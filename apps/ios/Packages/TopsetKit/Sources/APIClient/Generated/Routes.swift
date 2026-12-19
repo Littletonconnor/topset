@@ -76,6 +76,18 @@ enum Route: Sendable {
     case postInsightEvent(id: String)
     /// Lifts a dismissal early, from Settings › Home › Your AI. Idempotent.
     case deleteSuppression(id: String)
+    /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
+    case getChallenges
+    /// Invites friends to a challenge. Idempotent by id.
+    case startChallenge(challengeId: String)
+    /// Joins a challenge the lifter was invited to. Idempotent.
+    case acceptChallenge(challengeId: String)
+    /// Says no to an invite, silently. Idempotent.
+    case declineChallenge(challengeId: String)
+    /// Ends a running challenge with no result, for illness or injury. Once per member.
+    case pauseChallenge(challengeId: String)
+    /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
+    case leaveChallenge(challengeId: String)
     /// The lifter's friend link, made on first ask.
     case getFriendLink
     /// A new friend link; the old one stops working.
@@ -143,6 +155,12 @@ enum Route: Sendable {
         case .listInsights: "GET"
         case .postInsightEvent: "POST"
         case .deleteSuppression: "DELETE"
+        case .getChallenges: "GET"
+        case .startChallenge: "PUT"
+        case .acceptChallenge: "POST"
+        case .declineChallenge: "POST"
+        case .pauseChallenge: "POST"
+        case .leaveChallenge: "POST"
         case .getFriendLink: "GET"
         case .replaceFriendLink: "POST"
         case .getFriendInvite: "GET"
@@ -199,6 +217,12 @@ enum Route: Sendable {
         case .listInsights: "v1/insights"
         case .postInsightEvent(let id): "v1/insights/\(id)/events"
         case .deleteSuppression(let id): "v1/suppressions/\(id)"
+        case .getChallenges: "v1/friends/challenges"
+        case .startChallenge(let challengeId): "v1/friends/challenges/\(challengeId)"
+        case .acceptChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/accept"
+        case .declineChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/decline"
+        case .pauseChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/pause"
+        case .leaveChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/leave"
         case .getFriendLink: "v1/friends/link"
         case .replaceFriendLink: "v1/friends/link"
         case .getFriendInvite(let code): "v1/friends/invites/\(code)"
@@ -255,6 +279,12 @@ enum Route: Sendable {
         case .listInsights: [200]
         case .postInsightEvent: [204]
         case .deleteSuppression: [204]
+        case .getChallenges: [200]
+        case .startChallenge: [200]
+        case .acceptChallenge: [200]
+        case .declineChallenge: [204]
+        case .pauseChallenge: [204]
+        case .leaveChallenge: [204]
         case .getFriendLink: [200]
         case .replaceFriendLink: [200]
         case .getFriendInvite: [200]

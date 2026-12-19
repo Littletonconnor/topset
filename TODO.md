@@ -494,12 +494,16 @@ that adds the sender as a friend. Design: the canvas Friends page. Decision:
       id is live.
 - [ ] 🤖 Levels on the server keep the level shown last time (the 1% up,
       3% down hold) once the app stores it.
-- [ ] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
-      friends (QR + link), a friend's page with ⋯ (Challenge, Mute, Remove,
-      Block, Report), Cheer, You › Friends switches, empty states.
-- [ ] 🤖 Challenges: week, lift duel, weekly league and goal together;
-      scoring fixtures in `packages/training`; the Challenge sheet and each
-      challenge's page.
+- [x] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
+      friends (QR + link), a friend's page with ⋯ (Remove, Block, Report),
+      Cheer, You › Friends switches, empty states.
+- [x] 🤖 Challenges on the server: week, lift duel, weekly league and goal
+      together; scoring in `packages/training` with duel pace by level;
+      invites, accept, decline, pause, leave; results stored once due;
+      past challenges, trophies and the record on a friend's page.
+- [ ] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
+      invites and running challenges on the Friends tab, the result screen,
+      Past challenges, the trophy case and the record on a friend's page.
 - [ ] 🤖 Share card (new best, workout, week, month) in three sizes with the
       friend link; month recap with Friends in the month and three awards.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App

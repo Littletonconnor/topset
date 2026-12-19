@@ -9,6 +9,7 @@ import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
 import { LEVEL_LIFTS, liftLevel } from "@topset/training/liftLevel.ts";
 import { isRpe, rirFromRpe } from "@topset/training/rpe.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
+import type { ActiveProgram } from "./programs.ts";
 
 /** How far back Latest and a friend's page reach. */
 export const LATEST_DAYS = 14;
@@ -49,7 +50,14 @@ export interface Lifter {
   /** Distinct days with a finished workout, oldest first. */
   readonly days: readonly string[];
   readonly planned: number | null;
+  /** What planned days come from: the active program, or the usual days a week. */
+  readonly plan: PlanSource;
   readonly recent: readonly WorkoutHead[];
+}
+
+export interface PlanSource {
+  readonly active: ActiveProgram | null;
+  readonly usualDays: number;
 }
 
 export function weekOf(lifter: Lifter): FriendWeek {

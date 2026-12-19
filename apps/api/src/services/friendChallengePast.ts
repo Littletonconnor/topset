@@ -1,0 +1,67 @@
+// What a finished challenge reads as (RFC 0030, part 6): each stored result
+// with every member's score, newest first for a year, and how each member is
+// named: friends by name, league and goal members who aren't friends by
+// first name and initial, and anyone in a broken-up pair as a former friend.
+import type { ChallengeResult } from "@topset/schema/challenges.ts";
+import type { AthleteID } from "@topset/schema/ids.ts";
+import { trophiesOf } from "@topset/training/challengeScore.ts";
+import { addDays } from "@topset/training/weeks.ts";
+import type { Caller } from "./caller.ts";
+import type { ChallengeRow, ChallengeWorld, ResultRow } from "./friendChallengeLoad.ts";
+import type { Lifter } from "./friendFigures.ts";
+
+const PAST_DAYS = 365;
+const FORMER_FRIEND = "A former friend";
+
+export const pairKind = (challenge: ChallengeRow) => challenge.kind === "week" || challenge.kind === "duel";
+
+/** "Sam Kim" reads "Sam K." to league and goal members who are not friends. */
+const shortName = (name: string) => {
+  const [first, second] = name.trim().split(/\s+/u);
+  return second === undefined ? (first ?? name) : `${first} ${second.slice(0, 1)}.`;
+};
+
+export interface View {
+  readonly caller: Caller;
+  readonly world: ChallengeWorld;
+  readonly friends: ReadonlySet<AthleteID>;
+  readonly lifters: ReadonlyMap<AthleteID, Lifter>;
+  readonly today: string;
+  readonly now: Date;
+}
+
+export function nameOf(view: View, challenge: { pair: boolean }, id: AthleteID): string {
+  const name = view.world.people.get(id)?.name;
+  if (id === view.caller.athleteId || (view.friends.has(id) && name !== undefined)) {
+    return name ?? "";
+  }
+  return challenge.pair || name === undefined ? FORMER_FRIEND : shortName(name);
+}
+
+export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResult[] {
+  const since = addDays(view.today, -PAST_DAYS);
+  const pairs = new Map(view.world.challenges.map((c) => [c.id, pairKind(c)]));
+  return results
+    .filter((r) => r.athleteId === view.caller.athleteId && r.toDate >= since)
+    .toSorted((a, b) => b.toDate.localeCompare(a.toDate) || a.kind.localeCompare(b.kind))
+    .map((mine) => ({
+      challenge_id: mine.challengeId,
+      kind: mine.kind,
+      exercise_id: mine.exerciseId,
+      from: mine.fromDate,
+      to: mine.toDate,
+      outcome: mine.outcome,
+      trophies: trophiesOf(mine),
+      members: results
+        .filter((r) => r.challengeId === mine.challengeId && r.kind === mine.kind && r.fromDate === mine.fromDate)
+        .toSorted((a, b) => b.score - a.score)
+        .map((r) => ({
+          athlete_id: r.athleteId,
+          display_name: nameOf(view, { pair: pairs.get(r.challengeId) ?? true }, r.athleteId),
+          me: r.athleteId === view.caller.athleteId,
+          score: r.score,
+          gain_pct: r.gainPct,
+          outcome: r.outcome,
+        })),
+    }));
+}

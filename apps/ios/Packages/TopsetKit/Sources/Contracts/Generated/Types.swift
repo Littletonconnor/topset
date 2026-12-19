@@ -188,6 +188,36 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/suppressions/{id}`.
     /// - Remark: Generated from `#/paths//v1/suppressions/{id}/delete(deleteSuppression)`.
     func deleteSuppression(_ input: Operations.DeleteSuppression.Input) async throws -> Operations.DeleteSuppression.Output
+    /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/challenges`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/get(getChallenges)`.
+    func getChallenges(_ input: Operations.GetChallenges.Input) async throws -> Operations.GetChallenges.Output
+    /// Invites friends to a challenge. Idempotent by id.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/challenges/{challengeId}`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)`.
+    func startChallenge(_ input: Operations.StartChallenge.Input) async throws -> Operations.StartChallenge.Output
+    /// Joins a challenge the lifter was invited to. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/accept`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)`.
+    func acceptChallenge(_ input: Operations.AcceptChallenge.Input) async throws -> Operations.AcceptChallenge.Output
+    /// Says no to an invite, silently. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)`.
+    func declineChallenge(_ input: Operations.DeclineChallenge.Input) async throws -> Operations.DeclineChallenge.Output
+    /// Ends a running challenge with no result, for illness or injury. Once per member.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/pause`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)`.
+    func pauseChallenge(_ input: Operations.PauseChallenge.Input) async throws -> Operations.PauseChallenge.Output
+    /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/leave`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)`.
+    func leaveChallenge(_ input: Operations.LeaveChallenge.Input) async throws -> Operations.LeaveChallenge.Output
     /// The lifter's friend link, made on first ask.
     ///
     /// - Remark: HTTP `GET /v1/friends/link`.
@@ -690,6 +720,80 @@ extension APIProtocol {
         headers: Operations.DeleteSuppression.Input.Headers = .init()
     ) async throws -> Operations.DeleteSuppression.Output {
         try await deleteSuppression(Operations.DeleteSuppression.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/challenges`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/get(getChallenges)`.
+    package func getChallenges(headers: Operations.GetChallenges.Input.Headers = .init()) async throws -> Operations.GetChallenges.Output {
+        try await getChallenges(Operations.GetChallenges.Input(headers: headers))
+    }
+    /// Invites friends to a challenge. Idempotent by id.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/challenges/{challengeId}`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)`.
+    package func startChallenge(
+        path: Operations.StartChallenge.Input.Path,
+        headers: Operations.StartChallenge.Input.Headers = .init(),
+        body: Operations.StartChallenge.Input.Body
+    ) async throws -> Operations.StartChallenge.Output {
+        try await startChallenge(Operations.StartChallenge.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Joins a challenge the lifter was invited to. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/accept`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)`.
+    package func acceptChallenge(
+        path: Operations.AcceptChallenge.Input.Path,
+        headers: Operations.AcceptChallenge.Input.Headers = .init()
+    ) async throws -> Operations.AcceptChallenge.Output {
+        try await acceptChallenge(Operations.AcceptChallenge.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Says no to an invite, silently. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)`.
+    package func declineChallenge(
+        path: Operations.DeclineChallenge.Input.Path,
+        headers: Operations.DeclineChallenge.Input.Headers = .init()
+    ) async throws -> Operations.DeclineChallenge.Output {
+        try await declineChallenge(Operations.DeclineChallenge.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Ends a running challenge with no result, for illness or injury. Once per member.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/pause`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)`.
+    package func pauseChallenge(
+        path: Operations.PauseChallenge.Input.Path,
+        headers: Operations.PauseChallenge.Input.Headers = .init()
+    ) async throws -> Operations.PauseChallenge.Output {
+        try await pauseChallenge(Operations.PauseChallenge.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/leave`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)`.
+    package func leaveChallenge(
+        path: Operations.LeaveChallenge.Input.Path,
+        headers: Operations.LeaveChallenge.Input.Headers = .init()
+    ) async throws -> Operations.LeaveChallenge.Output {
+        try await leaveChallenge(Operations.LeaveChallenge.Input(
             path: path,
             headers: headers
         ))
@@ -10676,6 +10780,1839 @@ package enum Operations {
             }
         }
     }
+    /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/challenges`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/get(getChallenges)`.
+    package enum GetChallenges {
+        package static let id: Swift.String = "getChallenges"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetChallenges.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetChallenges.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetChallenges.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.GetChallenges.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Challenges)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Challenges {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetChallenges.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetChallenges.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The challenges.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/get(getChallenges)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetChallenges.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetChallenges.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetChallenges.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetChallenges.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/get(getChallenges)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetChallenges.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetChallenges.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetChallenges.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetChallenges.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/get(getChallenges)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetChallenges.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetChallenges.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Invites friends to a challenge. Idempotent by id.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/challenges/{challengeId}`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)`.
+    package enum StartChallenge {
+        package static let id: Swift.String = "startChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/path/challengeId`.
+                package var challengeId: Components.Schemas.ChallengeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - challengeId:
+                package init(challengeId: Components.Schemas.ChallengeID) {
+                    self.challengeId = challengeId
+                }
+            }
+            package var path: Operations.StartChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.StartChallenge.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.ChallengeSpec)
+            }
+            package var body: Operations.StartChallenge.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.StartChallenge.Input.Path,
+                headers: Operations.StartChallenge.Input.Headers = .init(),
+                body: Operations.StartChallenge.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Challenge)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Challenge {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.StartChallenge.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.StartChallenge.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The challenge, waiting on the friends.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.StartChallenge.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.StartChallenge.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.StartChallenge.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.StartChallenge.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a ChallengeSpec, or the wrong number of friends for its kind.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.StartChallenge.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.StartChallenge.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.StartChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.StartChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.StartChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.StartChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.StartChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.StartChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.StartChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.StartChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.StartChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.StartChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Someone invited is not a friend.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.StartChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.StartChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/PUT/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.StartChallenge.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.StartChallenge.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// One of this kind already runs between you, or the lift can't be dueled on.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/put(startChallenge)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.StartChallenge.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.StartChallenge.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Joins a challenge the lifter was invited to. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/accept`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)`.
+    package enum AcceptChallenge {
+        package static let id: Swift.String = "acceptChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/path/challengeId`.
+                package var challengeId: Components.Schemas.ChallengeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - challengeId:
+                package init(challengeId: Components.Schemas.ChallengeID) {
+                    self.challengeId = challengeId
+                }
+            }
+            package var path: Operations.AcceptChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AcceptChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AcceptChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.AcceptChallenge.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.AcceptChallenge.Input.Path,
+                headers: Operations.AcceptChallenge.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Challenge)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Challenge {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.AcceptChallenge.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.AcceptChallenge.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The challenge.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.AcceptChallenge.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.AcceptChallenge.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.AcceptChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.AcceptChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.AcceptChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.AcceptChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.AcceptChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.AcceptChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.AcceptChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.AcceptChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.AcceptChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.AcceptChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such challenge for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.AcceptChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.AcceptChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/accept/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.AcceptChallenge.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.AcceptChallenge.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// The invite ran out, or one of this kind already runs between you.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/accept/post(acceptChallenge)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.AcceptChallenge.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.AcceptChallenge.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Says no to an invite, silently. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)`.
+    package enum DeclineChallenge {
+        package static let id: Swift.String = "declineChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/path/challengeId`.
+                package var challengeId: Components.Schemas.ChallengeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - challengeId:
+                package init(challengeId: Components.Schemas.ChallengeID) {
+                    self.challengeId = challengeId
+                }
+            }
+            package var path: Operations.DeclineChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeclineChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeclineChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.DeclineChallenge.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.DeclineChallenge.Input.Path,
+                headers: Operations.DeclineChallenge.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Declined.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.DeclineChallenge.Output.NoContent)
+            /// Declined.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.DeclineChallenge.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeclineChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeclineChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.DeclineChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.DeclineChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeclineChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeclineChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.DeclineChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.DeclineChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/decline/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeclineChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeclineChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such challenge for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.DeclineChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.DeclineChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Ends a running challenge with no result, for illness or injury. Once per member.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/pause`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)`.
+    package enum PauseChallenge {
+        package static let id: Swift.String = "pauseChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/path/challengeId`.
+                package var challengeId: Components.Schemas.ChallengeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - challengeId:
+                package init(challengeId: Components.Schemas.ChallengeID) {
+                    self.challengeId = challengeId
+                }
+            }
+            package var path: Operations.PauseChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PauseChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PauseChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PauseChallenge.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.PauseChallenge.Input.Path,
+                headers: Operations.PauseChallenge.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Ended with no result.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PauseChallenge.Output.NoContent)
+            /// Ended with no result.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PauseChallenge.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PauseChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PauseChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PauseChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PauseChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PauseChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PauseChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PauseChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PauseChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PauseChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PauseChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such challenge for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PauseChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PauseChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/pause/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PauseChallenge.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PauseChallenge.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// This lifter already paused one of its challenges, or it has ended.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/pause/post(pauseChallenge)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.PauseChallenge.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.PauseChallenge.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/leave`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)`.
+    package enum LeaveChallenge {
+        package static let id: Swift.String = "leaveChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/path/challengeId`.
+                package var challengeId: Components.Schemas.ChallengeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - challengeId:
+                package init(challengeId: Components.Schemas.ChallengeID) {
+                    self.challengeId = challengeId
+                }
+            }
+            package var path: Operations.LeaveChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.LeaveChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.LeaveChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.LeaveChallenge.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.LeaveChallenge.Input.Path,
+                headers: Operations.LeaveChallenge.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Left.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.LeaveChallenge.Output.NoContent)
+            /// Left.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.LeaveChallenge.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.LeaveChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.LeaveChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.LeaveChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.LeaveChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.LeaveChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.LeaveChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.LeaveChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.LeaveChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.LeaveChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.LeaveChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such challenge for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.LeaveChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.LeaveChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/leave/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.LeaveChallenge.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.LeaveChallenge.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// A week or duel can only be paused.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/leave/post(leaveChallenge)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.LeaveChallenge.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.LeaveChallenge.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// The lifter's friend link, made on first ask.
     ///
     /// - Remark: HTTP `GET /v1/friends/link`.
@@ -13895,6 +15832,8 @@ extension Components {
         package typealias AthleteID = Swift.String
         /// - Remark: Generated from `#/components/schemas/CatalogExerciseID`.
         package typealias CatalogExerciseID = Swift.String
+        /// - Remark: Generated from `#/components/schemas/ChallengeID`.
+        package typealias ChallengeID = Swift.String
         /// - Remark: Generated from `#/components/schemas/ChangeID`.
         package typealias ChangeID = Swift.String
         /// - Remark: Generated from `#/components/schemas/ConnectionID`.
@@ -26719,6 +28658,10 @@ extension Components {
         package struct FriendPage: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/FriendPage/friend`.
             package var friend: Components.Schemas.Friend
+            /// - Remark: Generated from `#/components/schemas/FriendPage/record`.
+            package var record: Components.Schemas.HeadToHead
+            /// - Remark: Generated from `#/components/schemas/FriendPage/trophies`.
+            package var trophies: [Components.Schemas.TrophyCount]
             /// - Remark: Generated from `#/components/schemas/FriendPage/last_month_days`.
             package var lastMonthDays: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/FriendPage/lifts`.
@@ -26729,22 +28672,30 @@ extension Components {
             ///
             /// - Parameters:
             ///   - friend:
+            ///   - record:
+            ///   - trophies:
             ///   - lastMonthDays:
             ///   - lifts:
             ///   - workouts:
             package init(
                 friend: Components.Schemas.Friend,
+                record: Components.Schemas.HeadToHead,
+                trophies: [Components.Schemas.TrophyCount],
                 lastMonthDays: Swift.Int? = nil,
                 lifts: [Components.Schemas.SharedLift],
                 workouts: [Components.Schemas.FriendWorkout]
             ) {
                 self.friend = friend
+                self.record = record
+                self.trophies = trophies
                 self.lastMonthDays = lastMonthDays
                 self.lifts = lifts
                 self.workouts = workouts
             }
             package enum CodingKeys: String, CodingKey {
                 case friend
+                case record
+                case trophies
                 case lastMonthDays = "last_month_days"
                 case lifts
                 case workouts
@@ -26754,6 +28705,14 @@ extension Components {
                 self.friend = try container.decode(
                     Components.Schemas.Friend.self,
                     forKey: .friend
+                )
+                self.record = try container.decode(
+                    Components.Schemas.HeadToHead.self,
+                    forKey: .record
+                )
+                self.trophies = try container.decode(
+                    [Components.Schemas.TrophyCount].self,
+                    forKey: .trophies
                 )
                 self.lastMonthDays = try container.decodeIfPresent(
                     Swift.Int.self,
@@ -26769,6 +28728,8 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "friend",
+                    "record",
+                    "trophies",
                     "last_month_days",
                     "lifts",
                     "workouts"
@@ -26817,6 +28778,697 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "reason"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ChallengeKind`.
+        @frozen package enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case week = "week"
+            case duel = "duel"
+            case league = "league"
+            case goal = "goal"
+        }
+        /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
+        package struct ChallengeSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/id`.
+            package var id: Components.Schemas.ChallengeID
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/kind`.
+            package var kind: Components.Schemas.ChallengeKind
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/friend_ids`.
+            package var friendIds: [Components.Schemas.AthleteID]
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/exercise_id`.
+            package var exerciseId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/starts`.
+            @frozen package enum StartsPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case now = "now"
+                case monday = "monday"
+            }
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/starts`.
+            package var starts: Components.Schemas.ChallengeSpec.StartsPayload
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/rematch_of`.
+            package var rematchOf: Components.Schemas.ChallengeID?
+            /// Creates a new `ChallengeSpec`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - kind:
+            ///   - friendIds:
+            ///   - exerciseId:
+            ///   - starts:
+            ///   - rematchOf:
+            package init(
+                id: Components.Schemas.ChallengeID,
+                kind: Components.Schemas.ChallengeKind,
+                friendIds: [Components.Schemas.AthleteID],
+                exerciseId: Swift.String? = nil,
+                starts: Components.Schemas.ChallengeSpec.StartsPayload,
+                rematchOf: Components.Schemas.ChallengeID? = nil
+            ) {
+                self.id = id
+                self.kind = kind
+                self.friendIds = friendIds
+                self.exerciseId = exerciseId
+                self.starts = starts
+                self.rematchOf = rematchOf
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case kind
+                case friendIds = "friend_ids"
+                case exerciseId = "exercise_id"
+                case starts
+                case rematchOf = "rematch_of"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.ChallengeID.self,
+                    forKey: .id
+                )
+                self.kind = try container.decode(
+                    Components.Schemas.ChallengeKind.self,
+                    forKey: .kind
+                )
+                self.friendIds = try container.decode(
+                    [Components.Schemas.AthleteID].self,
+                    forKey: .friendIds
+                )
+                self.exerciseId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.starts = try container.decode(
+                    Components.Schemas.ChallengeSpec.StartsPayload.self,
+                    forKey: .starts
+                )
+                self.rematchOf = try container.decodeIfPresent(
+                    Components.Schemas.ChallengeID.self,
+                    forKey: .rematchOf
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "kind",
+                    "friend_ids",
+                    "exercise_id",
+                    "starts",
+                    "rematch_of"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ChallengeMember`.
+        package struct ChallengeMember: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/me`.
+            package var me: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/state`.
+            @frozen package enum StatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case invited = "invited"
+                case joined = "joined"
+                case left = "left"
+            }
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/state`.
+            package var state: Components.Schemas.ChallengeMember.StatePayload
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/score`.
+            package var score: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/gain_pct`.
+            package var gainPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/level`.
+            package var level: Components.Schemas.LiftLevelName?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/trained`.
+            package var trained: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/planned`.
+            package var planned: Swift.Int?
+            /// Creates a new `ChallengeMember`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - me:
+            ///   - state:
+            ///   - score:
+            ///   - gainPct:
+            ///   - level:
+            ///   - trained:
+            ///   - planned:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                me: Swift.Bool,
+                state: Components.Schemas.ChallengeMember.StatePayload,
+                score: Swift.Double? = nil,
+                gainPct: Swift.Double? = nil,
+                level: Components.Schemas.LiftLevelName? = nil,
+                trained: Swift.Int? = nil,
+                planned: Swift.Int? = nil
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.me = me
+                self.state = state
+                self.score = score
+                self.gainPct = gainPct
+                self.level = level
+                self.trained = trained
+                self.planned = planned
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case me
+                case state
+                case score
+                case gainPct = "gain_pct"
+                case level
+                case trained
+                case planned
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.me = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .me
+                )
+                self.state = try container.decode(
+                    Components.Schemas.ChallengeMember.StatePayload.self,
+                    forKey: .state
+                )
+                self.score = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .score
+                )
+                self.gainPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .gainPct
+                )
+                self.level = try container.decodeIfPresent(
+                    Components.Schemas.LiftLevelName.self,
+                    forKey: .level
+                )
+                self.trained = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .trained
+                )
+                self.planned = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .planned
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "me",
+                    "state",
+                    "score",
+                    "gain_pct",
+                    "level",
+                    "trained",
+                    "planned"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Challenge`.
+        package struct Challenge: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Challenge/id`.
+            package var id: Components.Schemas.ChallengeID
+            /// - Remark: Generated from `#/components/schemas/Challenge/kind`.
+            package var kind: Components.Schemas.ChallengeKind
+            /// - Remark: Generated from `#/components/schemas/Challenge/exercise_id`.
+            package var exerciseId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Challenge/starts_on`.
+            package var startsOn: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Challenge/ends_on`.
+            package var endsOn: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Challenge/state`.
+            @frozen package enum StatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case invited = "invited"
+                case running = "running"
+            }
+            /// - Remark: Generated from `#/components/schemas/Challenge/state`.
+            package var state: Components.Schemas.Challenge.StatePayload
+            /// - Remark: Generated from `#/components/schemas/Challenge/invited_by`.
+            package var invitedBy: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/Challenge/can_pause`.
+            package var canPause: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Challenge/members`.
+            package var members: [Components.Schemas.ChallengeMember]
+            /// Creates a new `Challenge`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - kind:
+            ///   - exerciseId:
+            ///   - startsOn:
+            ///   - endsOn:
+            ///   - state:
+            ///   - invitedBy:
+            ///   - canPause:
+            ///   - members:
+            package init(
+                id: Components.Schemas.ChallengeID,
+                kind: Components.Schemas.ChallengeKind,
+                exerciseId: Swift.String? = nil,
+                startsOn: Swift.String,
+                endsOn: Swift.String,
+                state: Components.Schemas.Challenge.StatePayload,
+                invitedBy: Components.Schemas.AthleteID,
+                canPause: Swift.Bool,
+                members: [Components.Schemas.ChallengeMember]
+            ) {
+                self.id = id
+                self.kind = kind
+                self.exerciseId = exerciseId
+                self.startsOn = startsOn
+                self.endsOn = endsOn
+                self.state = state
+                self.invitedBy = invitedBy
+                self.canPause = canPause
+                self.members = members
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case kind
+                case exerciseId = "exercise_id"
+                case startsOn = "starts_on"
+                case endsOn = "ends_on"
+                case state
+                case invitedBy = "invited_by"
+                case canPause = "can_pause"
+                case members
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.ChallengeID.self,
+                    forKey: .id
+                )
+                self.kind = try container.decode(
+                    Components.Schemas.ChallengeKind.self,
+                    forKey: .kind
+                )
+                self.exerciseId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.startsOn = try container.decode(
+                    Swift.String.self,
+                    forKey: .startsOn
+                )
+                self.endsOn = try container.decode(
+                    Swift.String.self,
+                    forKey: .endsOn
+                )
+                self.state = try container.decode(
+                    Components.Schemas.Challenge.StatePayload.self,
+                    forKey: .state
+                )
+                self.invitedBy = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .invitedBy
+                )
+                self.canPause = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .canPause
+                )
+                self.members = try container.decode(
+                    [Components.Schemas.ChallengeMember].self,
+                    forKey: .members
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "kind",
+                    "exercise_id",
+                    "starts_on",
+                    "ends_on",
+                    "state",
+                    "invited_by",
+                    "can_pause",
+                    "members"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ChallengeOutcome`.
+        @frozen package enum ChallengeOutcome: String, Codable, Hashable, Sendable, CaseIterable {
+            case won = "won"
+            case lost = "lost"
+            case tied = "tied"
+        }
+        /// - Remark: Generated from `#/components/schemas/TrophyKind`.
+        @frozen package enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case weekWon = "week_won"
+            case duelWon = "duel_won"
+            case leagueWeek = "league_week"
+            case seasonChampion = "season_champion"
+            case goalReached = "goal_reached"
+            case rematchWon = "rematch_won"
+        }
+        /// - Remark: Generated from `#/components/schemas/TrophyCount`.
+        package struct TrophyCount: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TrophyCount/kind`.
+            package var kind: Components.Schemas.TrophyKind
+            /// - Remark: Generated from `#/components/schemas/TrophyCount/count`.
+            package var count: Swift.Int
+            /// Creates a new `TrophyCount`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - count:
+            package init(
+                kind: Components.Schemas.TrophyKind,
+                count: Swift.Int
+            ) {
+                self.kind = kind
+                self.count = count
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case count
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.TrophyKind.self,
+                    forKey: .kind
+                )
+                self.count = try container.decode(
+                    Swift.Int.self,
+                    forKey: .count
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "count"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/HeadToHead`.
+        package struct HeadToHead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/HeadToHead/won`.
+            package var won: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/HeadToHead/lost`.
+            package var lost: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/HeadToHead/tied`.
+            package var tied: Swift.Int
+            /// Creates a new `HeadToHead`.
+            ///
+            /// - Parameters:
+            ///   - won:
+            ///   - lost:
+            ///   - tied:
+            package init(
+                won: Swift.Int,
+                lost: Swift.Int,
+                tied: Swift.Int
+            ) {
+                self.won = won
+                self.lost = lost
+                self.tied = tied
+            }
+            package enum CodingKeys: String, CodingKey {
+                case won
+                case lost
+                case tied
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.won = try container.decode(
+                    Swift.Int.self,
+                    forKey: .won
+                )
+                self.lost = try container.decode(
+                    Swift.Int.self,
+                    forKey: .lost
+                )
+                self.tied = try container.decode(
+                    Swift.Int.self,
+                    forKey: .tied
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "won",
+                    "lost",
+                    "tied"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ResultMember`.
+        package struct ResultMember: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ResultMember/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/ResultMember/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ResultMember/me`.
+            package var me: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ResultMember/score`.
+            package var score: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ResultMember/gain_pct`.
+            package var gainPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/outcome`.
+            package var outcome: Components.Schemas.ChallengeOutcome
+            /// Creates a new `ResultMember`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - me:
+            ///   - score:
+            ///   - gainPct:
+            ///   - outcome:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                me: Swift.Bool,
+                score: Swift.Double,
+                gainPct: Swift.Double? = nil,
+                outcome: Components.Schemas.ChallengeOutcome
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.me = me
+                self.score = score
+                self.gainPct = gainPct
+                self.outcome = outcome
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case me
+                case score
+                case gainPct = "gain_pct"
+                case outcome
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.me = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .me
+                )
+                self.score = try container.decode(
+                    Swift.Double.self,
+                    forKey: .score
+                )
+                self.gainPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .gainPct
+                )
+                self.outcome = try container.decode(
+                    Components.Schemas.ChallengeOutcome.self,
+                    forKey: .outcome
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "me",
+                    "score",
+                    "gain_pct",
+                    "outcome"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ChallengeResult`.
+        package struct ChallengeResult: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/challenge_id`.
+            package var challengeId: Components.Schemas.ChallengeID
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case week = "week"
+                case duel = "duel"
+                case leagueWeek = "league_week"
+                case season = "season"
+                case goal = "goal"
+            }
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
+            package var kind: Components.Schemas.ChallengeResult.KindPayload
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/exercise_id`.
+            package var exerciseId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/from`.
+            package var from: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/to`.
+            package var to: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/outcome`.
+            package var outcome: Components.Schemas.ChallengeOutcome
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/trophies`.
+            package var trophies: [Components.Schemas.TrophyKind]
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/members`.
+            package var members: [Components.Schemas.ResultMember]
+            /// Creates a new `ChallengeResult`.
+            ///
+            /// - Parameters:
+            ///   - challengeId:
+            ///   - kind:
+            ///   - exerciseId:
+            ///   - from:
+            ///   - to:
+            ///   - outcome:
+            ///   - trophies:
+            ///   - members:
+            package init(
+                challengeId: Components.Schemas.ChallengeID,
+                kind: Components.Schemas.ChallengeResult.KindPayload,
+                exerciseId: Swift.String? = nil,
+                from: Swift.String,
+                to: Swift.String,
+                outcome: Components.Schemas.ChallengeOutcome,
+                trophies: [Components.Schemas.TrophyKind],
+                members: [Components.Schemas.ResultMember]
+            ) {
+                self.challengeId = challengeId
+                self.kind = kind
+                self.exerciseId = exerciseId
+                self.from = from
+                self.to = to
+                self.outcome = outcome
+                self.trophies = trophies
+                self.members = members
+            }
+            package enum CodingKeys: String, CodingKey {
+                case challengeId = "challenge_id"
+                case kind
+                case exerciseId = "exercise_id"
+                case from
+                case to
+                case outcome
+                case trophies
+                case members
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.challengeId = try container.decode(
+                    Components.Schemas.ChallengeID.self,
+                    forKey: .challengeId
+                )
+                self.kind = try container.decode(
+                    Components.Schemas.ChallengeResult.KindPayload.self,
+                    forKey: .kind
+                )
+                self.exerciseId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.from = try container.decode(
+                    Swift.String.self,
+                    forKey: .from
+                )
+                self.to = try container.decode(
+                    Swift.String.self,
+                    forKey: .to
+                )
+                self.outcome = try container.decode(
+                    Components.Schemas.ChallengeOutcome.self,
+                    forKey: .outcome
+                )
+                self.trophies = try container.decode(
+                    [Components.Schemas.TrophyKind].self,
+                    forKey: .trophies
+                )
+                self.members = try container.decode(
+                    [Components.Schemas.ResultMember].self,
+                    forKey: .members
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "challenge_id",
+                    "kind",
+                    "exercise_id",
+                    "from",
+                    "to",
+                    "outcome",
+                    "trophies",
+                    "members"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Challenges`.
+        package struct Challenges: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Challenges/invites`.
+            package var invites: [Components.Schemas.Challenge]
+            /// - Remark: Generated from `#/components/schemas/Challenges/running`.
+            package var running: [Components.Schemas.Challenge]
+            /// - Remark: Generated from `#/components/schemas/Challenges/past`.
+            package var past: [Components.Schemas.ChallengeResult]
+            /// - Remark: Generated from `#/components/schemas/Challenges/trophies`.
+            package var trophies: [Components.Schemas.TrophyCount]
+            /// Creates a new `Challenges`.
+            ///
+            /// - Parameters:
+            ///   - invites:
+            ///   - running:
+            ///   - past:
+            ///   - trophies:
+            package init(
+                invites: [Components.Schemas.Challenge],
+                running: [Components.Schemas.Challenge],
+                past: [Components.Schemas.ChallengeResult],
+                trophies: [Components.Schemas.TrophyCount]
+            ) {
+                self.invites = invites
+                self.running = running
+                self.past = past
+                self.trophies = trophies
+            }
+            package enum CodingKeys: String, CodingKey {
+                case invites
+                case running
+                case past
+                case trophies
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.invites = try container.decode(
+                    [Components.Schemas.Challenge].self,
+                    forKey: .invites
+                )
+                self.running = try container.decode(
+                    [Components.Schemas.Challenge].self,
+                    forKey: .running
+                )
+                self.past = try container.decode(
+                    [Components.Schemas.ChallengeResult].self,
+                    forKey: .past
+                )
+                self.trophies = try container.decode(
+                    [Components.Schemas.TrophyCount].self,
+                    forKey: .trophies
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "invites",
+                    "running",
+                    "past",
+                    "trophies"
                 ])
             }
         }

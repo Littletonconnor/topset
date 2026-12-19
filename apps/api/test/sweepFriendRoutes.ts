@@ -39,7 +39,7 @@ async function makePal(ctx: SweepContext): Promise<Pal> {
 }
 
 /** The sweep lifter's one friend, made on first use. */
-async function friendOf(ctx: SweepContext): Promise<Pal> {
+export async function friendOf(ctx: SweepContext): Promise<Pal> {
   pal ??= makePal(ctx);
   return pal;
 }
