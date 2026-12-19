@@ -1,0 +1,154 @@
+# RFC 0030: Friends
+
+Status: Accepted (2026-12-19).
+
+## Summary
+
+Lifters train more consistently when people they know can see how they are doing. In a randomized trial of 790 adults, comparing activity with peers raised exercise class attendance by about 62%. Support from a team, without comparison, did not raise it [[1]](#sources). Topset's training stays private today. It has nowhere to put that effect to work without turning into a social feed, which the app rules out.
+
+This RFC adds **Friends**, a tab where a lifter sees the people they added. It shows how often each friend trained against their own plan this week, a named level on each shared main lift, and friends' finished workouts, each of which can be cheered. Friends can start four kinds of **challenge**: a week, a lift duel, a weekly league and a goal reached together. A lifter with no friends sees none of it beyond a Share button and a row in You. A lifter can share a moment as a card that opens Topset at "Add Sam as a friend?". Every comparison is made against each person's own plan or their own strength for their size, never raw weight, so a beginner and an advanced lifter can play the same game. Friends' data never reaches any AI. This is the first time one lifter's data reaches another, so privacy rules lead the design.
+
+## Problem
+
+Training alone leaves out the most reliable lever behavioural research has found for exercise, which is comparison with peers [[1]](#sources). Popular fitness apps add that lever through a public feed of posts, likes and comments. A feed brings content moderation, strangers and the urge to perform for an audience. Each of those works against a quiet, private training log, and Apple requires a way to filter, report and block wherever users can see each other's content [[2]](#sources).
+
+### Raw weight comparisons are unfair
+
+Ranking friends by the heaviest weight lifted rewards body size and sex rather than effort. A 60 kg lifter's 100 kg squat is a better performance than a 110 kg lifter's 140 kg squat. Powerlifting adjusts for this with formulas such as DOTS, a polynomial in body weight with separate female and male coefficients that puts every lifter on one scale [[3]](#sources). For older lifters, masters age multipliers such as the McCulloch numbers raise a 55-year-old's total by about 22% [[4]](#sources). A comparison that ignores body weight, sex and age teaches most lifters that they will never win.
+
+### Streaks and totals reward doing more, not doing the plan
+
+Day streaks and total-volume boards push people to train past their program. Training past the plan is the usual cause of stalls and lost recovery. Topset already scores a week against the lifter's own plan (RFC 0027). A friend comparison should use that same measure, so a lifter who trains three planned days scores as well as one who trains five.
+
+### Sharing has nowhere to land
+
+A lifter who sets a new best can screenshot a screen, but the image carries no way back into the app. Messages turns a link into a large preview card that the recipient can tap [[5]](#sources). A share that is that link gives every shared best a direct path to adding the sender as a friend.
+
+## Goals
+
+1. Nobody sees another lifter's data unless both have added each other through a link or code. Checked by API tests: friend reads return 403 for non-friends and for blocked lifters, in both directions.
+2. A friend sees only what the sharer's switches allow. Weights are off by default, and body weight, sex and age are never shown. League members who are not friends see a first name, an initial and points, nothing more. Checked by API tests over every friend read with each switch off.
+3. A lifter with no friends sees no tab, card, badge or prompt that exists only for friends. Checked by the no-friends screen tests.
+4. Levels and challenge scores each come from one shared fixture that TypeScript and Swift both run (`lift-levels.json`, `challenge-scores.json`). A lifter with no sex, birth year or body weight gets no level, and nothing is guessed. Checked by the fixtures.
+5. A 3-day plan done in full scores the same as a 5-day plan done in full, and no score can be raised by typing a lower RPE or logging extra days. Checked by `challenge-scores.json`.
+6. No friend data is reachable through MCP. Checked by a `check:repo` rule: no MCP tool imports the friends services.
+7. Every friend screen works without an AI connection, since none needs one. Checked by the no-AI screen tests.
+
+## Proposal
+
+### 1. Consent first: mutual links, four switches, block and report
+
+Friendship is always mutual. A lifter has one friend link, `mcp.gettopset.app/f/<code>`, also shown as a QR code. A person who opens it sees "Add Sam as a friend?", and one tap adds both. Topset does not read contacts, search people by name or suggest strangers, so a lifter can be reached only through a link they chose to send. Replacing the link makes old copies stop working. A lifter can have at most 100 friends.
+
+What friends see is set by four switches in You › Friends, each one covering all friends at once: days trained (on), new bests and workouts (on), strength for size (on) and weights (off). With weights off, workouts show lift names and new bests without loads, and strength shows levels and percent gained. Body weight, sex and birth year are used to work out levels and are never sent to anyone. Joining a challenge shows its members what that challenge scores, even where a switch is off. The start sheet says so, and joining counts as consent for that challenge only.
+
+A friend's ⋯ menu holds Challenge, Mute, Remove friend, Block and Report. Remove and block end every challenge the two share, with no result. Block also stops future links between the two people and is never announced. Report records the reason for the developer, handled like lifter feedback, and also blocks. Display names are the only text one lifter writes that another reads. Report and block meet the filtering, reporting and blocking that App Review guideline 1.2 asks for [[2]](#sources). Deleting an account removes the lifter from every friend list and challenge, and past results show "A former friend".
+
+Friend data is read only through the app's HTTP API with the lifter's session. MCP tools never import the friends services. A lifter's AI sees only that lifter's own training.
+
+This part comes first because every other part depends on it, and a mistake here cannot be taken back once data has been seen.
+
+### 2. Out of the way until a friend arrives
+
+Most lifters may never add anyone, and a feature they never use should cost them nothing. The tab bar keeps its four tabs (Today, Programs, History, You) until the lifter has a friend. The Friends tab appears when the first friendship is made, from either side, and goes away when the last one ends. SwiftUI's `TabView` (the tab bar container, like a router outlet with a fixed menu) adds and removes a tab with the system animation. Whether the tab shows is cached on the phone, so it never flickers at launch.
+
+Before a first friend there are three ways in, all on screens that already exist. One is Share on the workout summary and on a new best. Another is a You › Friends row holding the link, the QR code and the switches. The third is a link someone sent. The parts that need no friends reach everyone on screens they already use: a Level row on each lift page with the weight for the next level, a level-up moment on the workout summary, and the month recap. Nothing asks a lifter to invite anyone: there is no Friends card on Today, no badge and no repeated prompt.
+
+### 3. Compare each person with themselves
+
+**This week**: each friend's days trained over days planned, as dots, in the same form as Home's week strip. The list is ordered by share of plan, with no rank numbers. A friend who has not trained yet reads "Not started this week". Any running challenges sit above the list, one row each.
+
+**Strength**: for each lift that has standards (part 4), the friends who log that exact lift. Each row shows a level and the percent their estimated max rose over the last 12 weeks. Rows are ordered by level, with no rank numbers. Ranks appear only inside a challenge someone chose to join.
+
+**Latest**: friends' finished workouts, newest first. Each shows its lifts and new bests, and top sets if that friend shares weights. When two friends log workouts that overlap by 30 minutes or more, both cards read "Trained with Alex". A friend's page shows the same cards, both levels on each shared lift, and the two lifters' record in challenges ("You lead Alex 3–2").
+
+### 4. Lift levels
+
+A lift gets one of five levels, Beginner, Novice, Intermediate, Advanced or Elite, only where published standards exist. That is the barbell back squat, bench press and deadlift [[6]](#sources)[[7]](#sources). The lifts that Topset's calibration already relates to those three with measured ratios (front squat, incline and dumbbell bench press, overhead press, barbell row, Romanian deadlift) inherit them through those ratios. Every other lift shows its gain only, and no Level row is drawn.
+
+The base thresholds are the published male standards at 180 lb body weight, as multiples of body weight. They are bent along the DOTS body-weight curve [[3]](#sources) so that a 60 kg and a 120 kg lifter are each judged against lifters their size. Female thresholds come from the same curve with DOTS's female coefficients, which reproduce the published female squat standards within 4% at Advanced and Elite [[7]](#sources). The masters multiplier applies from age 40 [[4]](#sources). As a formula:
+
+```
+threshold_kg(level, lift, sex, bw, age) = base_multiple(level, lift) × 81.6 × D_sex(bw) ÷ D_male(81.6) ÷ age_multiplier(age)
+```
+
+`D` is the DOTS polynomial, with body weight clamped to 40–210 kg for men's standards and 40–150 kg for women's. The lifter chooses "Standards to compare against: Women's, Men's or neither". The default comes from the profile's sex, which Apple Health fills in with permission, and "neither" shows "No level yet" with the gain. Body weight is the 7-day average from Body. When the last weigh-in is older than 30 days, the level keeps its last value and the lift page asks for a weigh-in.
+
+The estimated max that earns a level is the best from working sets of 10 reps or fewer at RPE 8 or harder in the last 6 months. A level goes up once the estimate passes the line by 1%. It goes down only when the estimate is 3% under the line at a weekly check, so day-to-day body-weight swings never flip it. Only a set earns the level-up moment. A level that moves because body weight changed updates quietly. "Advanced at 335 lb, 35 lb to go" is the threshold rounded to the lifter's gym and shown through the load formatter.
+
+### 5. Cheers
+
+Cheer is one tap on a friend's workout, or a double tap on the card. A cheer records who cheered which workout, and each workout card shows the faces of the friends who cheered it. Cheers have no text. After a cheer, a Messages button opens a conversation with that friend for anything more, so Topset hosts no comments.
+
+### 6. Challenges
+
+One Challenge button on a friend's page opens four kinds. Two people can run at most one of each kind at a time. Each challenge can start now, with each plan cut to the days that remain, or on Monday.
+
+**Plan points.** The week and the league share one point table. Plan points are `300 × days trained ÷ days planned`, rounded, so 3 of 3 scores 300 and 4 of 5 scores 240. Days past the plan add nothing. Each person's planned days are frozen at the start of their own Monday, or at the challenge's start, so cutting a program midweek or skipping a day changes nothing. A deload day counts as a planned day. A lifter with no program answers "How many days this week?" once, from 1 to 7, and an Any days program uses its N a week.
+
+**Best points.** Each new best in estimated max scores 25, at most one per lift per week and at most three a week (75). A best counts only from a working set of 10 reps or fewer at RPE 7 or harder, logged in the app rather than imported. A best more than 15% above the last one asks "Is 2,250 lb right?" before it scores. Load, rep and volume bests never score.
+
+- **A week** (two people, to Sunday): plan points plus best points. A tie reads "Tied", and both get the card.
+- **A lift duel** (two people, 4 or 8 weeks): one lift both have logged at least 3 times in the last 8 weeks, on which both have finished calibrating. Assisted and bodyweight lifts are not offered. Each start is that person's best estimated max in the last 12 weeks. Gain counts only above it, and only from sets at RPE 8 or harder, where an RPE that is one off moves the estimate about 3%. Gains are judged against the usual monthly gain for each person's level, so "3.1%, twice your usual pace" can beat a beginner's raw 6%. The pace table lives in the fixture. Friends see percent and pace, never loads.
+- **A weekly league** (3 to 12 people, weekly for a 12-week season): plan points plus best points each week. A lifter is in at most 3 leagues. Members who are not friends with each other see first name, initial and points only, with an Add friend button. Someone who leaves keeps their points, marked "Left", until Sunday. The season card shows each member's best weeks, so a lifter who trains every week can win the season without winning a week.
+- **A goal together** (2 to 12 people, one month): the sum of everyone's planned days trained against the sum of their planned days, fixed on the 1st. There is no winner. Someone who leaves takes their untrained planned days off the goal.
+
+Each person's week runs Monday to Sunday in their own time zone. A result becomes final 12 hours after the last member's Sunday ends. A workout counts on the day it started, and a workout synced late counts if it arrives before the result is final. Edits after that change History but not the result. Any member can pause a challenge once, for illness or injury, which ends it with no result and offers a rematch. Scores are computed by the server on read, from synced workouts and each member's frozen plan. Only members, dates and frozen plans are stored.
+
+Friends notifications are capped at two a day in total, highest priority first: a result, a cheer, then "2 days left".
+
+### 7. Share a moment
+
+Share turns a new best, a workout, a week or a month into a card: flat blue or black with the lift's drawing, drawn on the phone in square, story and over-a-photo sizes. With an account, the share also carries the lifter's friend link. Messages shows the link's preview, and tapping it opens Topset at "Add Sam as a friend?" [[5]](#sources). The link page shows the same question with an App Store button when Topset is not installed. Without an account, only the image is shared.
+
+### 8. Month recap
+
+On the 1st, the lifter's own month (days against plan, lifts that moved, new bests) is built on the phone from local data, as Home already does. For a lifter with friends, Friends in that month follows, with three awards (most consistent, most strength gained, most new bests). It comes from the server under the same switches.
+
+### 9. Where the code lives
+
+A new Swift target (a module compiled on its own, like one package in a pnpm workspace), `Friends`, holds the tab, a friend's page, adding, challenges and the share card. It depends on `DesignSystem`, `Store` and `Training`, and its screens read from `Store` (RFC 0002). Friend data is cached in the phone's database so the tab opens instantly (RFC 0008). The API gets `/v1/friends/*` routes over a `friends` service, plus tables for links, friendships, blocks, reports, cheers, challenges, challenge members and frozen plans, and the four switches in settings. The levels and challenge scoring live in `packages/training`, with fixtures that the Swift port also runs.
+
+## Research
+
+### Sources
+
+1. [Zhang et al. 2016, Support or competition? How online social networks increase physical activity: a randomized controlled trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC5008041/). Peer-reviewed (Preventive Medicine Reports), 790 participants, four arms.
+2. [App Review Guidelines, 1.2 User-Generated Content](https://developer.apple.com/app-store/review/guidelines/). Official documentation.
+3. [How the DOTS score is calculated](https://dots-calculator.pages.dev/blog/how-dots-score-calculated). Secondary write-up of the DOTS formula and its published coefficients and body-weight ranges.
+4. [World Powerlifting Congress, Glossbrenner formula and masters age multiples (McCulloch numbers), 2026](https://worldpowerliftingcongress.com/wp-content/uploads/2026/02/Glossbrenner-Formula-2026.pdf). Federation rulebook document.
+5. [Apple, Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains). Official documentation.
+6. [Fitness Volt, Bench press vs deadlift strength standards](https://fitnessvolt.com/strength-standards/compare/bench-press-vs-deadlift). Industry dataset of self-reported lifts, by body weight.
+7. [Strength Level, squat strength standards](https://strengthlevel.com/strength-standards/squat-vs-behind-the-back-deadlift). Industry dataset of self-reported lifts.
+
+The thresholds in sources 6 and 7 come from users' self-reported lifts, not measured ones.
+
+### What we learned
+
+1. Peer comparison raised attendance by about 62% over control. Support from a team without comparison did not differ from control [[1]](#sources). The design leads with comparison but makes it fair and friendly, with no rank numbers outside opt-in games. The paper's per-week attendance figures do not match its per-participant ones, so only the adjusted effect is relied on.
+2. Apps where users see each other's content must filter objectionable material, offer reporting and blocking, and act on reports [[2]](#sources). Display names are the only free text that crosses between lifters, which keeps the moderation surface to one field.
+3. DOTS scores a powerlifting total with one polynomial in body weight per sex, valid from 40 kg to 210 kg for male lifters and from 40 kg to 150 kg for female lifters [[3]](#sources). It has no single-lift standards. It does give a body-weight curve. Bending the male squat standards along it for a 65 kg woman gives 247 lb at Advanced and 311 lb at Elite, against 232 lb and 303 lb in the published female standards [[7]](#sources). The curve runs higher at the lower levels (94 lb against 71 lb at Beginner), so female thresholds are slightly strict for new lifters.
+4. Masters multipliers start at 1.000 at 40 and reach 1.225 at 55 and 1.340 at 60 [[4]](#sources). The federation documents read for this RFC publish no junior table, so the design applies no adjustment under 23.
+5. A universal link opens the app when it is installed and the web page when it is not. The app's associated-domains entitlement already names `mcp.gettopset.app` [[5]](#sources).
+
+## Alternatives considered
+
+**A feed with posts and comments.** A feed is the most familiar social design and gives the most reasons to open the app. It also brings moderation, strangers and performing for others, and it would make Topset host conversations that Messages already handles. Cheers plus a Messages button keep the encouragement and drop the hosting.
+
+**Raw-weight leaderboards.** These are simple, and powerlifters understand them. They rank by body size and sex, so most lifters lose every week, which is the opposite of the push to keep showing up.
+
+**A single strength score (one number for the big three).** One number is easy to chase. It needs all three lifts, though, and it hides which lift moved. Per-lift levels work for a lifter who only benches.
+
+**Friends on Today with no tab.** This keeps the tab bar at four. It turns friends into a card, and challenges and a friend's page then have no home.
+
+**An always-on fifth tab.** A fixed tab is easier to find and to explain, which is why some fitness apps keep their sharing tab permanently. It costs every lifter who never adds anyone a tab and an empty state for good. A tab that appears with the first friend is first class for the people who play and invisible to everyone else.
+
+**Raw percent in a lift duel.** Raw percent is the simplest to read. A beginner gains several times faster than an advanced lifter, though, so raw duels between levels are decided before they start. Pacing by level keeps any two friends in the same game.
+
+## Tradeoffs and risks
+
+- A tab that comes and goes is unusual on iOS. Revisit if lifters with friends report not finding it.
+- Strength standards built from self-reported lifts may run high, and the duel pace table is an estimate. Both live in fixtures and can be retuned without changing the data model.
+- Without push notifications, a cheer is seen only when the app next opens. Push needs its own RFC (a service, certificates and opt-in).
+- Profile photos stay on the phone today, so friends see a coloured initial. Sending photos needs storage and its own consent switch.
+- Scores computed on read cost server time for each challenge read. A league of 8 over 12 weeks reads at most 8 × 84 days of sessions, within the MCP read budget. Revisit if reads pass 300 ms at p95.
