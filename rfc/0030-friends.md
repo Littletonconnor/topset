@@ -95,7 +95,7 @@ One Challenge button on a friend's page opens four kinds. Two people can run at 
 
 Each person's week runs Monday to Sunday in their own time zone. A result becomes final 12 hours after the last member's Sunday ends. A workout counts on the day it started, and a workout synced late counts if it arrives before the result is final. Edits after that change History but not the result. Any member can pause a challenge once, for illness or injury, which ends it with no result and offers a rematch. Scores are computed by the server on read, from synced workouts and each member's frozen plan. Only members, dates and frozen plans are stored.
 
-Friends notifications are capped at two a day in total, highest priority first: a result, a cheer, then "2 days left".
+Until push notifications exist, the only Friends notification is a local one the phone schedules from its cached scores: "2 days left" in a running challenge, at most one a day. Once push exists, its RFC caps Friends notifications at two a day in total, highest priority first: a result, a cheer, then "2 days left".
 
 ### 7. Share a moment
 
@@ -151,4 +151,4 @@ The thresholds in sources 6 and 7 come from users' self-reported lifts, not meas
 - Strength standards built from self-reported lifts may run high, and the duel pace table is an estimate. Both live in fixtures and can be retuned without changing the data model.
 - Without push notifications, a cheer is seen only when the app next opens. Push needs its own RFC (a service, certificates and opt-in).
 - Profile photos stay on the phone today, so friends see a coloured initial. Sending photos needs storage and its own consent switch.
-- Scores computed on read cost server time for each challenge read. A league of 8 over 12 weeks reads at most 8 × 84 days of sessions, within the MCP read budget. Revisit if reads pass 300 ms at p95.
+- Scores computed on read cost server time on each read. A league of 12 over a 12-week season reads at most 12 × 84 days of sessions. Every `/v1/friends/*` read has a p95 budget of 300 ms, the same as an MCP read (RFC 0008), as an entry in `perf-budgets.json` with the API test that measures it. Revisit, by storing weekly scores, if a read passes it.

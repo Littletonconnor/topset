@@ -91,6 +91,13 @@ On the next TestFlight build.
       12 a year.
 - [ ] 🙋 **Friends free or Pro.** Recommended **free**, since friends are
       how new lifters arrive.
+- [ ] 🙋 **Where Friends lives** (since 19 Dec; thread "Make Friends the
+      best gamification in fitness"). Recommended **a tab that appears with your first friend**;
+      the other choice is an always-on fifth tab. RFC 0030 is written for
+      the recommended answer.
+- [ ] 🙋 **Lift duels between different levels.** Recommended **paced by
+      level** ("3.1%, twice your usual pace"); the other choice is raw
+      percent.
 
 ### List Topset in Claude and ChatGPT
 
