@@ -13,3 +13,8 @@ export function repList(reps: readonly number[]): string {
 export function clip(text: string, max = 80): string {
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
+
+/** "twice", "3 times": how often something happened in a row. */
+export function times(n: number): string {
+  return n === 2 ? "twice" : `${n} times`;
+}
