@@ -1,6 +1,6 @@
 {
   "lintOverrides": 5,
-  "swiftLintOverrides": 6,
+  "swiftLintOverrides": 7,
   "tests": {
     "@topset/api": 626,
     "@topset/schema": 177,

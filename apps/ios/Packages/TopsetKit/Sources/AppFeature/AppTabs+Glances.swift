@@ -51,6 +51,7 @@ extension AppTabs {
         case .exercise(let id): sheet = .exercise(id)
         case .proposal(let id): sheet = .review(id)
         case .reports: Task { await openLatestCheckIn() }
+        case .friend(let code): sheet = .friendInvite(code)
         }
     }
 }

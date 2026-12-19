@@ -101,6 +101,7 @@ public struct SettingsScreen: View {
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
             row(.health, "Apple Health", detail: "Workouts, bodyweight and recovery", symbol: "heart")
+            FriendsRow { onRoute(.friends) }
         }
         Section(label: "App") {
             row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")

@@ -7,6 +7,7 @@ struct DeepLinkTests {
     @Test func roundTripsThroughItsURL() throws {
         for link in [
             DeepLink.workout, .exercise("barbell-bench-press"), .proposal("pro_01JBX0A7Q4M2W7D1B5R6K3N0PZ"), .reports,
+            .friend("7K3M9Q2X5V"),
         ] {
             let url = try #require(link.url)
             #expect(DeepLink(url: url) == link)
@@ -21,10 +22,18 @@ struct DeepLinkTests {
         #expect(DeepLink(url: report) == .reports)
     }
 
+    @Test func readsAFriendLink() throws {
+        let link = try #require(URL(string: "https://mcp.gettopset.app/f/7K3M9Q2X5V"))
+        #expect(DeepLink(url: link) == .friend("7K3M9Q2X5V"))
+        let button = try #require(URL(string: "topset://friends/7K3M9Q2X5V"))
+        #expect(DeepLink(url: button) == .friend("7K3M9Q2X5V"))
+    }
+
     @Test func refusesOtherURLs() throws {
         let urls = [
             "https://gettopset.app/workout", "https://mcp.gettopset.app/v1", "https://example.com/open/reports",
             "https://mcp.gettopset.app/open/proposals", "topset://settings", "topset://exercise", "topset://exercise/",
+            "https://mcp.gettopset.app/f/", "topset://friends",
         ]
         for text in urls {
             let url = try #require(URL(string: text))
