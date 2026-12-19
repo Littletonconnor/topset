@@ -59,7 +59,7 @@ struct SetCard: View {
 
     /// "Set 2", or "Warm-up".
     private var title: String {
-        label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        WorkoutProgress.title(ofLabel: label)
     }
 
     /// When a logged set was logged, while you change it.

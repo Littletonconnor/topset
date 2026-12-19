@@ -28,7 +28,7 @@ public enum Prefill {
     ///   - loadLb: the target load, or nil when the lifter picks it.
     ///   - last: the working sets of the last exposure, in order.
     public static func workingSets(sets: Int, reps: Bounds?, loadLb: Double?, last: [SetInput]) -> [Row] {
-        let lastWork = last.filter { $0.type != .warmup }
+        let lastWork = last.filter { $0.type != .warmup && !$0.type.isPart }
         let sameLoad = loadLb != nil && lastWork.first?.loadLb == loadLb
         let floor = reps.map { Int($0.min) }
         return (0..<max(sets, 1)).map { index in
@@ -71,7 +71,7 @@ public enum Prefill {
     /// subtitle. When the weight changed, each weight leads its own run:
     /// "240 × 4 · 235 × 4, 4, 4".
     public static func lastTimeText(_ sets: [SetInput]) -> String? {
-        let work = sets.filter { $0.type != .warmup && $0.reps != nil }
+        let work = sets.filter { $0.type != .warmup && !$0.type.isPart && $0.reps != nil }
         guard work.first?.loadLb != nil else { return nil }
         var runs: [(loadLb: Double?, reps: [Int])] = []
         for set in work {
@@ -95,7 +95,9 @@ public enum Prefill {
     /// rower. Lifts read as `lastTimeText(_:)` does.
     public static func lastTimeText(_ sets: [SetInput], columns: SetColumns) -> String? {
         guard columns.hasTime || columns.hasDistance else { return lastTimeText(sets) }
-        let figures = sets.filter { $0.type != .warmup }.map { columns.figure(of: $0) }.filter { !$0.isEmpty }
+        let figures = sets.filter { $0.type != .warmup && !$0.type.isPart }.map { columns.figure(of: $0) }.filter {
+            !$0.isEmpty
+        }
         return figures.isEmpty ? nil : figures.joined(separator: ", ")
     }
 }

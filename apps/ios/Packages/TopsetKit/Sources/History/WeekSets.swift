@@ -58,7 +58,7 @@ struct WeekSets: Hashable {
         }
         self.weeks = weeks
         average = weeks.isEmpty ? 0 : weeks.map(\.sets).reduce(0, +) / Double(weeks.count)
-        let work = inWindow.flatMap { $0.sets.filter { $0.type != .warmup && SetMath.didWork($0) } }
+        let work = inWindow.flatMap { $0.sets.filter { $0.type.isWork && SetMath.didWork($0) } }
         effort = (7...10).map { rpe in (rpe, work.filter { $0.rpe.map { Int($0.rounded()) } == rpe }.count) }
         unrated = work.filter { $0.rpe == nil }.count
     }

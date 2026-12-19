@@ -13969,11 +13969,20 @@ extension Components {
             @frozen package enum SchemePayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case straight = "straight"
                 case topBackoff = "top_backoff"
+                case restPause = "rest_pause"
+                case myoReps = "myo_reps"
+                case drop = "drop"
             }
             /// - Remark: Generated from `#/components/schemas/Prescription/scheme`.
             package var scheme: Components.Schemas.Prescription.SchemePayload
             /// - Remark: Generated from `#/components/schemas/Prescription/backoff_pct`.
             package var backoffPct: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/Prescription/mini_sets`.
+            package var miniSets: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/Prescription/pause_s`.
+            package var pauseS: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/Prescription/drop_pct`.
+            package var dropPct: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/Prescription/rest_s`.
             package var restS: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/Prescription/step_lb`.
@@ -14003,6 +14012,9 @@ extension Components {
             ///   - rpe:
             ///   - scheme:
             ///   - backoffPct:
+            ///   - miniSets:
+            ///   - pauseS:
+            ///   - dropPct:
             ///   - restS:
             ///   - stepLb:
             ///   - progression:
@@ -14019,6 +14031,9 @@ extension Components {
                 rpe: Components.Schemas.Range? = nil,
                 scheme: Components.Schemas.Prescription.SchemePayload,
                 backoffPct: Swift.Int? = nil,
+                miniSets: Swift.Int? = nil,
+                pauseS: Swift.Int? = nil,
+                dropPct: Swift.Int? = nil,
                 restS: Swift.Int? = nil,
                 stepLb: Components.Schemas.Lb? = nil,
                 progression: Components.Schemas.ProgressionRule? = nil,
@@ -14035,6 +14050,9 @@ extension Components {
                 self.rpe = rpe
                 self.scheme = scheme
                 self.backoffPct = backoffPct
+                self.miniSets = miniSets
+                self.pauseS = pauseS
+                self.dropPct = dropPct
                 self.restS = restS
                 self.stepLb = stepLb
                 self.progression = progression
@@ -14052,6 +14070,9 @@ extension Components {
                 case rpe
                 case scheme
                 case backoffPct = "backoff_pct"
+                case miniSets = "mini_sets"
+                case pauseS = "pause_s"
+                case dropPct = "drop_pct"
                 case restS = "rest_s"
                 case stepLb = "step_lb"
                 case progression
@@ -14100,6 +14121,18 @@ extension Components {
                     Swift.Int.self,
                     forKey: .backoffPct
                 )
+                self.miniSets = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .miniSets
+                )
+                self.pauseS = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .pauseS
+                )
+                self.dropPct = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .dropPct
+                )
                 self.restS = try container.decodeIfPresent(
                     Swift.Int.self,
                     forKey: .restS
@@ -14131,6 +14164,9 @@ extension Components {
                     "rpe",
                     "scheme",
                     "backoff_pct",
+                    "mini_sets",
+                    "pause_s",
+                    "drop_pct",
                     "rest_s",
                     "step_lb",
                     "progression",
@@ -14270,11 +14306,20 @@ extension Components {
             @frozen package enum SchemePayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case straight = "straight"
                 case topBackoff = "top_backoff"
+                case restPause = "rest_pause"
+                case myoReps = "myo_reps"
+                case drop = "drop"
             }
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/scheme`.
             package var scheme: Components.Schemas.PrescriptionSpec.SchemePayload
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/backoff_pct`.
             package var backoffPct: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/mini_sets`.
+            package var miniSets: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/pause_s`.
+            package var pauseS: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/drop_pct`.
+            package var dropPct: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/rest_s`.
             package var restS: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/step_lb`.
@@ -14304,6 +14349,9 @@ extension Components {
             ///   - rpe:
             ///   - scheme:
             ///   - backoffPct:
+            ///   - miniSets:
+            ///   - pauseS:
+            ///   - dropPct:
             ///   - restS:
             ///   - stepLb:
             ///   - progression:
@@ -14320,6 +14368,9 @@ extension Components {
                 rpe: Components.Schemas.Range? = nil,
                 scheme: Components.Schemas.PrescriptionSpec.SchemePayload,
                 backoffPct: Swift.Int? = nil,
+                miniSets: Swift.Int? = nil,
+                pauseS: Swift.Int? = nil,
+                dropPct: Swift.Int? = nil,
                 restS: Swift.Int? = nil,
                 stepLb: Components.Schemas.Lb? = nil,
                 progression: Components.Schemas.ProgressionRule? = nil,
@@ -14336,6 +14387,9 @@ extension Components {
                 self.rpe = rpe
                 self.scheme = scheme
                 self.backoffPct = backoffPct
+                self.miniSets = miniSets
+                self.pauseS = pauseS
+                self.dropPct = dropPct
                 self.restS = restS
                 self.stepLb = stepLb
                 self.progression = progression
@@ -14353,6 +14407,9 @@ extension Components {
                 case rpe
                 case scheme
                 case backoffPct = "backoff_pct"
+                case miniSets = "mini_sets"
+                case pauseS = "pause_s"
+                case dropPct = "drop_pct"
                 case restS = "rest_s"
                 case stepLb = "step_lb"
                 case progression
@@ -14401,6 +14458,18 @@ extension Components {
                     Swift.Int.self,
                     forKey: .backoffPct
                 )
+                self.miniSets = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .miniSets
+                )
+                self.pauseS = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .pauseS
+                )
+                self.dropPct = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .dropPct
+                )
                 self.restS = try container.decodeIfPresent(
                     Swift.Int.self,
                     forKey: .restS
@@ -14432,6 +14501,9 @@ extension Components {
                     "rpe",
                     "scheme",
                     "backoff_pct",
+                    "mini_sets",
+                    "pause_s",
+                    "drop_pct",
                     "rest_s",
                     "step_lb",
                     "progression",
@@ -16324,11 +16396,20 @@ extension Components {
                 @frozen package enum SchemePayload: String, Codable, Hashable, Sendable, CaseIterable {
                     case straight = "straight"
                     case topBackoff = "top_backoff"
+                    case restPause = "rest_pause"
+                    case myoReps = "myo_reps"
+                    case drop = "drop"
                 }
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/scheme`.
                 package var scheme: Components.Schemas.UpdatePrescriptionOp.SetPayload.SchemePayload?
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/backoff_pct`.
                 package var backoffPct: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/mini_sets`.
+                package var miniSets: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/pause_s`.
+                package var pauseS: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/drop_pct`.
+                package var dropPct: Swift.Int?
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/rest_s`.
                 package var restS: Swift.Int?
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/step_lb`.
@@ -16356,6 +16437,9 @@ extension Components {
                 ///   - rpe:
                 ///   - scheme:
                 ///   - backoffPct:
+                ///   - miniSets:
+                ///   - pauseS:
+                ///   - dropPct:
                 ///   - restS:
                 ///   - stepLb:
                 ///   - progression:
@@ -16370,6 +16454,9 @@ extension Components {
                     rpe: Components.Schemas.Range? = nil,
                     scheme: Components.Schemas.UpdatePrescriptionOp.SetPayload.SchemePayload? = nil,
                     backoffPct: Swift.Int? = nil,
+                    miniSets: Swift.Int? = nil,
+                    pauseS: Swift.Int? = nil,
+                    dropPct: Swift.Int? = nil,
                     restS: Swift.Int? = nil,
                     stepLb: Components.Schemas.Lb? = nil,
                     progression: Components.Schemas.ProgressionRule? = nil,
@@ -16384,6 +16471,9 @@ extension Components {
                     self.rpe = rpe
                     self.scheme = scheme
                     self.backoffPct = backoffPct
+                    self.miniSets = miniSets
+                    self.pauseS = pauseS
+                    self.dropPct = dropPct
                     self.restS = restS
                     self.stepLb = stepLb
                     self.progression = progression
@@ -16399,6 +16489,9 @@ extension Components {
                     case rpe
                     case scheme
                     case backoffPct = "backoff_pct"
+                    case miniSets = "mini_sets"
+                    case pauseS = "pause_s"
+                    case dropPct = "drop_pct"
                     case restS = "rest_s"
                     case stepLb = "step_lb"
                     case progression
@@ -16439,6 +16532,18 @@ extension Components {
                         Swift.Int.self,
                         forKey: .backoffPct
                     )
+                    self.miniSets = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .miniSets
+                    )
+                    self.pauseS = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .pauseS
+                    )
+                    self.dropPct = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .dropPct
+                    )
                     self.restS = try container.decodeIfPresent(
                         Swift.Int.self,
                         forKey: .restS
@@ -16468,6 +16573,9 @@ extension Components {
                         "rpe",
                         "scheme",
                         "backoff_pct",
+                        "mini_sets",
+                        "pause_s",
+                        "drop_pct",
                         "rest_s",
                         "step_lb",
                         "progression",
@@ -17629,6 +17737,7 @@ extension Components {
             case working = "working"
             case drop = "drop"
             case failure = "failure"
+            case mini = "mini"
         }
         /// - Remark: Generated from `#/components/schemas/LoggedVia`.
         @frozen package enum LoggedVia: String, Codable, Hashable, Sendable, CaseIterable {

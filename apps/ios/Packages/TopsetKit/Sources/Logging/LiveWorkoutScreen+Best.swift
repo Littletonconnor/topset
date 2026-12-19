@@ -11,7 +11,7 @@ extension LiveWorkoutScreen {
     /// What logging `set` plays: a tap, a finished lift, or a new best.
     func cueAfterLogging(_ set: WorkoutSet, endsLift: Bool) -> Cue {
         let plain: Cue = endsLift ? .liftDone : .setLogged
-        guard let exercise = set.exercise, set.type != .warmup,
+        guard let exercise = set.exercise, set.type.isWork,
             let found = exercise.liveBest(
                 previousBestLb: priorBests[exercise.exerciseID],
                 isCalibrating: calibrating[exercise.exerciseID] != nil),

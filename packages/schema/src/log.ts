@@ -5,8 +5,12 @@ import { rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionExerciseID, SessionID, SetID, VersionID } from "./ids.ts";
 import { DayKey, Instant, Lb, LocalDate, NoteBody, Range, Rpe, SlotKey, TimeZone } from "./primitives.ts";
 
-/** failure: a rep was missed. */
-export const SetType = z.enum(["warmup", "working", "drop", "failure"]);
+/**
+ * failure: a rep was missed. mini: more reps after a short pause at the same
+ * load (rest-pause, myo-reps); drop: more reps at a lighter load with no rest.
+ * A mini or drop belongs to the working set logged before it.
+ */
+export const SetType = z.enum(["warmup", "working", "drop", "failure", "mini"]);
 
 export const LoggedVia = z.enum(["row", "dock", "live_activity", "watch", "agent", "import"]);
 

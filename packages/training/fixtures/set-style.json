@@ -1,0 +1,24 @@
+{
+  "about": "Set styles. styleText: a prescription line's style part, with defaults filled in (rest-pause 2 minis, drop set 2 drops; myo-reps go on until a mini set comes in under 3). parts: non-warm-up sets as one line, each set with the minis (same load, '+') or drops ('↓') logged after it, RPE once at the end. another: whether a set's next part is due. Pounds. Worked by hand.",
+  "style_text": [
+    { "name": "straight has none", "input": { "scheme": "straight", "mini_sets": null, "pause_s": null, "drop_pct": null }, "expected": null },
+    { "name": "back-offs have none", "input": { "scheme": "top_backoff", "mini_sets": null, "pause_s": null, "drop_pct": null }, "expected": null },
+    { "name": "rest-pause defaults to two minis", "input": { "scheme": "rest_pause", "mini_sets": null, "pause_s": null, "drop_pct": null }, "expected": "rest-pause ×2" },
+    { "name": "rest-pause with three", "input": { "scheme": "rest_pause", "mini_sets": 3, "pause_s": 20, "drop_pct": null }, "expected": "rest-pause ×3" },
+    { "name": "myo-reps", "input": { "scheme": "myo_reps", "mini_sets": null, "pause_s": null, "drop_pct": null }, "expected": "myo-reps" },
+    { "name": "drop set defaults to two drops", "input": { "scheme": "drop", "mini_sets": null, "pause_s": null, "drop_pct": null }, "expected": "drop set ×2" }
+  ],
+  "parts": [
+    { "name": "straight sets", "sets": [{ "type": "warmup", "load_lb": 45, "reps": 10, "rpe": null }, { "type": "working", "load_lb": 50, "reps": 12, "rpe": 9 }, { "type": "working", "load_lb": 50, "reps": 11, "rpe": 9 }], "expected": "50 × 12 @ 9, 50 × 11 @ 9" },
+    { "name": "rest-pause", "sets": [{ "type": "working", "load_lb": 50, "reps": 12, "rpe": null }, { "type": "mini", "load_lb": 50, "reps": 4, "rpe": null }, { "type": "mini", "load_lb": 50, "reps": 3, "rpe": 9 }, { "type": "working", "load_lb": 50, "reps": 11, "rpe": 10 }, { "type": "mini", "load_lb": 50, "reps": 3, "rpe": null }], "expected": "50 × 12+4+3 @ 9, 50 × 11+3 @ 10" },
+    { "name": "drop set", "sets": [{ "type": "working", "load_lb": 60, "reps": 9, "rpe": 10 }, { "type": "drop", "load_lb": 45, "reps": 6, "rpe": null }, { "type": "drop", "load_lb": 35, "reps": 4, "rpe": null }], "expected": "60 × 9 ↓ 45 × 6 ↓ 35 × 4 @ 10" }
+  ],
+  "another": [
+    { "name": "rest-pause with one of two done", "input": { "scheme": "rest_pause", "mini_sets": null, "pause_s": null, "drop_pct": null }, "part_reps": [4], "expected": true },
+    { "name": "rest-pause with both done", "input": { "scheme": "rest_pause", "mini_sets": null, "pause_s": null, "drop_pct": null }, "part_reps": [4, 3], "expected": false },
+    { "name": "myo-reps before the first mini", "input": { "scheme": "myo_reps", "mini_sets": null, "pause_s": null, "drop_pct": null }, "part_reps": [], "expected": true },
+    { "name": "myo-reps still at 3", "input": { "scheme": "myo_reps", "mini_sets": null, "pause_s": null, "drop_pct": null }, "part_reps": [5, 4, 3], "expected": true },
+    { "name": "myo-reps end under 3", "input": { "scheme": "myo_reps", "mini_sets": null, "pause_s": null, "drop_pct": null }, "part_reps": [5, 4, 2], "expected": false },
+    { "name": "myo-reps capped at 3", "input": { "scheme": "myo_reps", "mini_sets": 3, "pause_s": null, "drop_pct": null }, "part_reps": [5, 5, 5], "expected": false }
+  ]
+}

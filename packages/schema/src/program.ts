@@ -5,6 +5,7 @@ import { ExerciseID, ProgramID, ProposalID, SessionID, VersionID } from "./ids.t
 import { DayKey, Goal, Lb, LocalDate, Range, Reason, SlotKey, Weekday } from "./primitives.ts";
 import { ProgramFocus } from "./programFocus.ts";
 import { ProgramResumes } from "./programResume.ts";
+import { SetScheme, setStyleDefaults, setStyleFields } from "./setStyle.ts";
 import { Target } from "./target.ts";
 
 export const ProgressionDouble = z.object({
@@ -40,9 +41,10 @@ export const PrescriptionFields = z.object({
   target: Target,
   /** Target effort {min: 7, max: 8}. */
   rpe: Range.nullable(),
-  /** top_backoff: one top set, the rest at −backoff_pct. */
-  scheme: z.enum(["straight", "top_backoff"]),
+  /** How each set is done: straight, top_backoff, rest_pause, myo_reps or drop. */
+  scheme: SetScheme,
   backoff_pct: z.number().int().min(5).max(30).nullable(),
+  ...setStyleFields,
   /** null = the Settings default for the exercise's mechanic. */
   rest_s: z.number().int().min(15).max(600).nullable(),
   /** null = the Gym step for the loading type. */
@@ -62,6 +64,7 @@ export const Prescription = PrescriptionFields.extend({
   rpe: fields.rpe.default(null),
   scheme: fields.scheme.default("straight"),
   backoff_pct: fields.backoff_pct.default(null),
+  ...setStyleDefaults,
   rest_s: fields.rest_s.default(null),
   step_lb: fields.step_lb.default(null),
   progression: fields.progression.default(null),

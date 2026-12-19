@@ -17,7 +17,7 @@ export interface ReviewSlot {
   readonly sets: number;
   readonly reps: Range | null;
   readonly rpe: Range | null;
-  readonly scheme?: "straight" | "top_backoff";
+  readonly scheme?: "straight" | "top_backoff" | "rest_pause" | "myo_reps" | "drop";
   /** The exercise's primary muscle group, or null when it has none. */
   readonly group: MuscleGroup | null;
   readonly mechanic: "compound" | "isolation";

@@ -58,9 +58,7 @@ extension LiveWorkoutScreen {
             hasNote: item.note != nil,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
-            canSuperset: !supersetCandidates(for: [item]).isEmpty,
-            loadMode: item.canSwitchLoad ? item.loadMode : nil,
-            warmsUp: Self.warmsUp(item),
+            style: SetsSheet.name(of: item.scheme),
             hasWhy: why != nil,
             hasCues: !cues(of: item).isEmpty,
             actions: menuActions(item, why: why ?? [])
@@ -194,11 +192,9 @@ extension LiveWorkoutScreen {
             history: { sheet = .history(exercise) },
             howTo: { sheet = .howTo(exercise, cues(of: exercise)) },
             why: { sheet = .why(exercise, why) },
-            warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },
-            addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
-            superset: { sheet = .superset(exercise) },
+            sets: { sheet = .sets(exercise) },
             changeFromNowOn: {
                 if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
             },

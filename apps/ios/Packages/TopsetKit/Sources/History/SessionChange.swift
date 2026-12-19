@@ -65,7 +65,7 @@ nonisolated enum SessionChange: Hashable, Sendable {
             }
             return reps((top.reps ?? 0) - (last.reps ?? 0))
         }
-        let most = { (sets: [SetInput]) in sets.filter { $0.type != .warmup }.compactMap(\.reps).max() ?? 0 }
+        let most = { (sets: [SetInput]) in sets.filter { $0.type.isWork }.compactMap(\.reps).max() ?? 0 }
         return reps(most(now) - most(before))
     }
 

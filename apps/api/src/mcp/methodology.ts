@@ -52,6 +52,16 @@ The evidence:
 - RPE climbs about one point over a block: 7 to 8 on barbell compounds, 7 to 9 on other compounds, 8 to 9 on isolation. RPE 10 only on the last set of isolation and machine work late in a block. Weak.
 - Exercise order: the lifter's priority muscle first, otherwise compounds before isolation. Prefer exercises that load the muscle long: seated leg curls grew the hamstrings 14% against 9% for lying (Maeo 2021, PMC7969179), and overhead extensions grew the triceps about 1.4 times pushdowns (Maeo 2022). Keep exercises fixed within a block; rotate 1–2 accessories per muscle between blocks. Moderate.
 
+## Set styles
+
+A prescription's scheme says how each set is done. The app runs each style the same way with or without an AI, and progression always judges the working set alone: once it reaches the top of the range, the load goes up.
+
+- rest_pause: the set to RPE 9–10, a pause (pause_s, 15 s by default), then as many reps as possible at the same load, mini_sets times (2 by default).
+- myo_reps: an activation set of 12–20 near failure, then minis of 3–5 reps with about 5 s between, until one comes in under 3 (or mini_sets of them).
+- drop: the set to RPE 9–10, then mini_sets drops (2 by default), each drop_pct lighter (20% by default) with no rest.
+- Use them on machines, cables and dumbbells for isolation and accessory work late in a session, not on barbell squats, deadlifts or presses. They save time rather than grow more: drop sets grew muscle as well as normal sets in less time (Sødal et al. 2023, Sports Medicine – Open, PMC10390395). Moderate. Rest-pause matched traditional sets for growth in trained lifters (Prestes et al. 2019, PubMed 28617715). Weak.
+- Sets per muscle: each mini or drop counts half a set, so a rest-pause set with 2 minis counts 2. Weak.
+
 ## A lift Topset doesn't know yet
 
 Every exercise has a calibration state, rebuilt from the logged sets (get_exercise_progress returns it):

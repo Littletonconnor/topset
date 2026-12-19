@@ -96,7 +96,7 @@ struct WarmUpSheet: View {
     /// Why the switch is off and can't turn on, and what to do instead.
     private var unavailableLine: LocalizedStringKey {
         if !warmUps.isEmpty { return "Warm-ups done. Your first working set is next." }
-        guard exercise.orderedSets.first(where: { $0.type != .warmup })?.loadLb != nil else {
+        guard exercise.orderedSets.first(where: { $0.type.isWork })?.loadLb != nil else {
             return "Enter today's weight to get a ramp up to it"
         }
         if isWarm { return "Earlier lifts today already warmed up these muscles" }
@@ -114,7 +114,7 @@ struct WarmUpSheet: View {
 
     /// "Ramps to 115 lb in 4 sets."
     private var rampLine: String {
-        guard let working = exercise.orderedSets.first(where: { $0.type != .warmup })?.loadLb else { return "" }
+        guard let working = exercise.orderedSets.first(where: { $0.type.isWork })?.loadLb else { return "" }
         let count = warmUps.count
         return count == 1
             ? String(localized: "One set before \(loadLabel(working)).")

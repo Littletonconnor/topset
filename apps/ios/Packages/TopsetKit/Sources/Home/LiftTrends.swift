@@ -19,7 +19,7 @@ enum LiftTrends {
         var names: [String: String] = [:]
         for workout in workouts {
             for exercise in workout.exercises {
-                let logged = exercise.sets.filter { $0.isLogged && $0.type != .warmup }
+                let logged = exercise.sets.filter { $0.isLogged && $0.type.isWork }
                 guard !logged.isEmpty, let traits = Catalog.exercise(exercise.exerciseID)?.traits else { continue }
                 if workout.startedAt >= rankFrom { sets[exercise.exerciseID, default: 0] += logged.count }
                 let inputs = logged.map(\.input)

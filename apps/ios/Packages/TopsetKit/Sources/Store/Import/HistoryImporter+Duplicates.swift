@@ -24,7 +24,7 @@ extension HistoryImporter {
         let workouts = (try? context.fetch(FetchDescriptor<Workout>())) ?? []
         return workouts.map { workout in
             let sets = workout.exercises.flatMap { exercise in
-                exercise.orderedSets.filter { $0.isLogged && $0.type != .warmup }.compactMap { set in
+                exercise.orderedSets.filter { $0.isLogged && $0.type.isWork }.compactMap { set in
                     set.reps.map { WorkingSet(exerciseID: exercise.exerciseID, loadLb: set.loadLb, reps: $0) }
                 }
             }

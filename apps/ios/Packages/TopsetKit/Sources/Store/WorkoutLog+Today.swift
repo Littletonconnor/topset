@@ -12,7 +12,7 @@ extension WorkoutLog {
     /// two lifts both read 5% or more under their estimates.
     @discardableResult
     public func todayLoads(after set: WorkoutSet) -> LoadChange? {
-        guard set.isLogged, set.type != .warmup, let exercise = set.exercise, exercise.workout != nil,
+        guard set.isLogged, set.type.isWork, let exercise = set.exercise, exercise.workout != nil,
             Self.isFirstWorkingSet(set, of: exercise)
         else { return nil }
         let learned = tapOffset(for: exercise.workout)
@@ -21,7 +21,7 @@ extension WorkoutLog {
     }
 
     static func isFirstWorkingSet(_ set: WorkoutSet, of exercise: WorkoutExercise) -> Bool {
-        exercise.orderedSets.first { $0.type != .warmup && $0.isLogged }?.id == set.id
+        exercise.orderedSets.first { $0.type.isWork && $0.isLogged }?.id == set.id
     }
 
     private var gymInput: GymInput {
@@ -34,7 +34,7 @@ extension WorkoutLog {
         guard let pct = exercise.backoffPct, let workout = exercise.workout, let reps = exercise.repRange,
             let catalog = Catalog.exercise(exercise.exerciseID), let loadLb = top.loadLb, let done = top.reps
         else { return nil }
-        let coming = exercise.orderedSets.filter { $0.type != .warmup && !$0.isLogged }
+        let coming = exercise.orderedSets.filter { $0.type.isWork && !$0.isLogged }
         guard let current = coming.first?.loadLb else { return nil }
         let kit = InSession.Kit(catalog.loadingType, gymInput, assisted: catalog.tracking == .assistedReps)
         guard !kit.assisted else { return nil }
@@ -58,7 +58,7 @@ extension WorkoutLog {
     private func lighterStart(after exercise: WorkoutExercise, offset: RatingOffset) -> LoadChange? {
         guard let workout = exercise.workout else { return nil }
         let order = workout.orderedExercises
-        let started = order.filter { lift in lift.sets.contains { $0.type != .warmup && $0.isLogged } }
+        let started = order.filter { lift in lift.sets.contains { $0.type.isWork && $0.isLogged } }
         var lifts: [TodayReading.Lift] = []
         for lift in started where lifts.count(where: { $0.reading != nil }) < 2 {
             lifts.append(TodayReading.Lift(groups: Self.groups(of: lift), reading: reading(of: lift, offset: offset)))
@@ -81,7 +81,7 @@ extension WorkoutLog {
             let kit = InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps)
             let start = TodayReading.start(plannedLb: planned, groups: Self.groups(of: lift), day: day, kit: kit)
             guard let reason = start.because else { continue }
-            let moving = lift.orderedSets.filter { $0.type != .warmup && $0.loadLb == planned }
+            let moving = lift.orderedSets.filter { $0.type.isWork && $0.loadLb == planned }
             guard !moving.isEmpty else { continue }
             for set in moving {
                 previous.append((set, planned))
@@ -99,7 +99,7 @@ extension WorkoutLog {
 
     /// The lift's reading from its first working set against its estimate.
     private func reading(of lift: WorkoutExercise, offset: RatingOffset) -> Double? {
-        guard let first = lift.orderedSets.first(where: { $0.type != .warmup && $0.isLogged }),
+        guard let first = lift.orderedSets.first(where: { $0.type.isWork && $0.isLogged }),
             let load = first.loadLb, let reps = first.reps, let catalog = Catalog.exercise(lift.exerciseID),
             catalog.tracking == .weightReps, let calibration = calibration(of: lift, offset: offset),
             calibration.state != .finding

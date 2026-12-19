@@ -13,6 +13,18 @@ export function didWork(set: Pick<SetInput, "reps" | "duration_s">): boolean {
 }
 
 /**
+ * A mini set (rest-pause, myo-reps) or a drop: more reps in the same set,
+ * after a short pause or at a lighter weight. It belongs to the working set
+ * logged before it.
+ */
+export function isSetPart(set: Pick<SetInput, "type">): boolean {
+  return set.type === "mini" || set.type === "drop";
+}
+
+/** How much one mini or drop adds to Sets per muscle: two of them make one more set. */
+export const SET_PART_CREDIT = 0.5;
+
+/**
  * A working, drop, failure or AMRAP set with RPE ≥ 7, or no RPE logged
  * (an unrated work set is assumed hard rather than dropped from volume).
  */
@@ -29,12 +41,15 @@ export function isHardSet(set: SetInput): boolean {
 /**
  * How many hard sets one logged row is worth. When left and right are logged
  * as separate rows, each row is half a set, so one set per side counts once.
+ * A mini or drop is worth SET_PART_CREDIT: a rest-pause set with two minis
+ * counts as two sets, and myo-reps with four as three.
  */
 export function hardSetCredit(set: SetInput): number {
   if (!isHardSet(set)) {
     return 0;
   }
-  return set.side === "left" || set.side === "right" ? 0.5 : 1;
+  const credit = isSetPart(set) ? SET_PART_CREDIT : 1;
+  return set.side === "left" || set.side === "right" ? credit / 2 : credit;
 }
 
 /**

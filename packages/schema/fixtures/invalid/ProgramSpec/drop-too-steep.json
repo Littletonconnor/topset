@@ -1,0 +1,30 @@
+{
+  "why": "A drop is at most 40% lighter.",
+  "input": {
+    "name": "Arms",
+    "goal": "hypertrophy",
+    "weeks": 4,
+    "days": [
+      {
+        "name": "Arms",
+        "weekday": "mon",
+        "prescriptions": [
+          {
+            "exercise_id": "triceps-pushdown",
+            "sets": 3,
+            "reps": {
+              "min": 10,
+              "max": 12
+            },
+            "target": {
+              "kind": "rpe"
+            },
+            "scheme": "drop",
+            "mini_sets": 2,
+            "drop_pct": 50
+          }
+        ]
+      }
+    ]
+  }
+}

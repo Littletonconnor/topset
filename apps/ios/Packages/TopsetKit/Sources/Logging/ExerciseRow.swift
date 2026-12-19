@@ -9,7 +9,7 @@ struct ExerciseRow: Identifiable {
     let entries: [WorkoutProgress.Entry]
 
     /// The sets the strip ticks under the drawing: working sets only, never a warm-up.
-    var workingSets: [WorkoutSet] { entries.flatMap(\.sets).filter { $0.type != .warmup } }
+    var workingSets: [WorkoutSet] { entries.flatMap(\.sets).filter { $0.type.isWork } }
 
     /// Every working set logged: the strip's check, matching its ticks. An
     /// unlogged warm-up doesn't hold it back.

@@ -4107,7 +4107,10 @@
             "type": "string",
             "enum": [
               "straight",
-              "top_backoff"
+              "top_backoff",
+              "rest_pause",
+              "myo_reps",
+              "drop"
             ]
           },
           "backoff_pct": {
@@ -4118,6 +4121,33 @@
             ],
             "minimum": 5,
             "maximum": 30
+          },
+          "mini_sets": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "pause_s": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 3,
+            "maximum": 30
+          },
+          "drop_pct": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 10,
+            "maximum": 40
           },
           "rest_s": {
             "default": null,
@@ -4161,6 +4191,9 @@
           "target",
           "scheme",
           "backoff_pct",
+          "mini_sets",
+          "pause_s",
+          "drop_pct",
           "rest_s",
           "warmups",
           "note"
@@ -4270,7 +4303,10 @@
             "type": "string",
             "enum": [
               "straight",
-              "top_backoff"
+              "top_backoff",
+              "rest_pause",
+              "myo_reps",
+              "drop"
             ]
           },
           "backoff_pct": {
@@ -4281,6 +4317,33 @@
             ],
             "minimum": 5,
             "maximum": 30
+          },
+          "mini_sets": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "pause_s": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 3,
+            "maximum": 30
+          },
+          "drop_pct": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 10,
+            "maximum": 40
           },
           "rest_s": {
             "default": null,
@@ -4323,6 +4386,9 @@
           "target",
           "scheme",
           "backoff_pct",
+          "mini_sets",
+          "pause_s",
+          "drop_pct",
           "rest_s",
           "warmups",
           "note"
@@ -5251,7 +5317,10 @@
                 "type": "string",
                 "enum": [
                   "straight",
-                  "top_backoff"
+                  "top_backoff",
+                  "rest_pause",
+                  "myo_reps",
+                  "drop"
                 ]
               },
               "backoff_pct": {
@@ -5261,6 +5330,30 @@
                 ],
                 "minimum": 5,
                 "maximum": 30
+              },
+              "mini_sets": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              },
+              "pause_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 3,
+                "maximum": 30
+              },
+              "drop_pct": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 10,
+                "maximum": 40
               },
               "rest_s": {
                 "type": [
@@ -5805,7 +5898,8 @@
           "warmup",
           "working",
           "drop",
-          "failure"
+          "failure",
+          "mini"
         ]
       },
       "LoggedVia": {

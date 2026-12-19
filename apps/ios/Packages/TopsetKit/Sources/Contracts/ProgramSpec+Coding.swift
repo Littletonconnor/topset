@@ -49,6 +49,9 @@ extension Prescription: Codable {
         case superset, sets, reps, target, rpe, scheme, progression, warmups, note
         case amrapLast = "amrap_last"
         case backoffPct = "backoff_pct"
+        case miniSets = "mini_sets"
+        case pauseSeconds = "pause_s"
+        case dropPct = "drop_pct"
         case restSeconds = "rest_s"
         case stepLb = "step_lb"
     }
@@ -67,6 +70,9 @@ extension Prescription: Codable {
         rpe = try container.decodeIfPresent(WireRange.self, forKey: .rpe)
         scheme = try container.decodeIfPresent(Scheme.self, forKey: .scheme) ?? .straight
         backoffPct = try container.decodeIfPresent(Int.self, forKey: .backoffPct)
+        miniSets = try container.decodeIfPresent(Int.self, forKey: .miniSets)
+        pauseSeconds = try container.decodeIfPresent(Int.self, forKey: .pauseSeconds)
+        dropPct = try container.decodeIfPresent(Int.self, forKey: .dropPct)
         restSeconds = try container.decodeIfPresent(Int.self, forKey: .restSeconds)
         stepLb = try container.decodeIfPresent(Double.self, forKey: .stepLb)
         progression = try container.decodeIfPresent(PlanProgression.self, forKey: .progression)
@@ -86,6 +92,9 @@ extension Prescription: Codable {
         try container.encode(rpe, forKey: .rpe)
         try container.encode(scheme, forKey: .scheme)
         try container.encode(backoffPct, forKey: .backoffPct)
+        try container.encode(miniSets, forKey: .miniSets)
+        try container.encode(pauseSeconds, forKey: .pauseSeconds)
+        try container.encode(dropPct, forKey: .dropPct)
         try container.encode(restSeconds, forKey: .restSeconds)
         try container.encode(stepLb, forKey: .stepLb)
         try container.encode(progression, forKey: .progression)
