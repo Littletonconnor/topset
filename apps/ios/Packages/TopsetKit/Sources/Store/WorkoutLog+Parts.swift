@@ -26,7 +26,7 @@ extension WorkoutLog {
         if sets.indices.contains(index + 1), sets[index + 1].type.isPart { return }
         guard let headIndex = sets[...index].lastIndex(where: { $0.type.isWork }) else { return }
         let head = sets[headIndex]
-        let parts = Array(sets[(headIndex + 1)...index])
+        let parts = Array(sets[(headIndex + 1)..<(index + 1)])
         guard style.wantsAnotherPart(parts.map { $0.reps ?? 0 }) else { return }
         let row = partRow(style, head: head, last: parts.last, exercise: exercise)
         for later in sets where later.position > set.position { later.position += 1 }
