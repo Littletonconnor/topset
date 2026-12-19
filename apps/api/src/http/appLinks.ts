@@ -1,4 +1,4 @@
-// App links: the file that lets the iPhone app claim /open/* links on this
+// App links: the file that lets the iPhone app claim /open/* and /f/* links on this
 // domain, and the page such a link shows where the app has not claimed it,
 // such as on a computer or before the app is installed.
 import { Hono } from "hono";
@@ -9,9 +9,9 @@ import type { HttpEnv } from "./context.ts";
 /** Team id and bundle id of the iPhone app, as Apple's App ID names it. */
 const IPHONE_APP_ID = "ZB22VWXUUQ.app.topset.Topset";
 
-/** Apple reads this to let the app open /open/* links itself. */
+/** Apple reads this to let the app open /open/* links and friend links itself. */
 export const APPLE_APP_SITE_ASSOCIATION = {
-  applinks: { details: [{ appIDs: [IPHONE_APP_ID], components: [{ "/": "/open/*" }] }] },
+  applinks: { details: [{ appIDs: [IPHONE_APP_ID], components: [{ "/": "/open/*" }, { "/": "/f/*" }] }] },
 } as const;
 
 const ID = /^[a-z]{3}_[0-9A-HJKMNP-TV-Z]{26}$/;
@@ -23,7 +23,7 @@ const TITLES: Readonly<Record<LinkKind, string>> = {
 
 const isKind = (kind: string): kind is LinkKind => LINK_KINDS.some((known) => known === kind);
 
-const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62);--accent:#0071E3;--on:#FFFFFF}
+export const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62);--accent:#0071E3;--on:#FFFFFF}
 @media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--ink:#000;--ink2:rgba(60,60,67,.78)}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 main{max-width:420px;margin:0 auto;padding:64px 20px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 24px;color:var(--ink2)}
