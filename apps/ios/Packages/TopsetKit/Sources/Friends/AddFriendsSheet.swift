@@ -18,6 +18,8 @@ public struct AddFriendsSheet: View {
     @State private var copied = 0
     @State private var failed = false
     @State private var asking = false
+    /// The link's QR code, drawn once per link rather than on every render.
+    @State private var code: (url: String, image: UIImage)?
 
     public init(sync: SyncService, onSignIn: @escaping () -> Void) {
         self.sync = sync
@@ -68,14 +70,15 @@ public struct AddFriendsSheet: View {
             }
             .task { if link == nil, sync.configuration != nil { await sync.loadFriendLink() } }
             .cue(.success, trigger: copied)
+            .task(id: link?.url) { drawCode() }
         }
     }
 
     private func linkSection(_ link: FriendLinkRecord) -> some View {
         Section {
             VStack(spacing: Space.s4) {
-                if let code = QRCode.image(for: link.url) {
-                    Image(uiImage: code)
+                if let code, code.url == link.url {
+                    Image(uiImage: code.image)
                         .interpolation(.none)
                         .resizable()
                         .scaledToFit()
@@ -107,6 +110,11 @@ public struct AddFriendsSheet: View {
                 "Anyone with your link can add you. Friends see what you choose below, never your weights unless you turn them on."
             )
         }
+    }
+
+    private func drawCode() {
+        guard let url = link?.url, code?.url != url, let image = QRCode.image(for: url) else { return }
+        code = (url, image)
     }
 
     private var waitingSection: some View {
