@@ -10,6 +10,7 @@
       "annotations": {
         "title": "Lifter profile",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -405,6 +406,7 @@
       "annotations": {
         "title": "Training summary",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -1263,6 +1265,7 @@
       "annotations": {
         "title": "Workouts",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -1763,6 +1766,7 @@
       "annotations": {
         "title": "Exercise progress",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -2371,6 +2375,7 @@
       "annotations": {
         "title": "Sleep and recovery",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -2569,6 +2574,7 @@
       "annotations": {
         "title": "Body weight and measurements",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -2810,6 +2816,7 @@
       "annotations": {
         "title": "Current program",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -3859,6 +3866,7 @@
       "annotations": {
         "title": "Search exercises",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -4270,6 +4278,7 @@
       "annotations": {
         "title": "Change log",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -4449,6 +4458,7 @@
       "annotations": {
         "title": "Progress reports",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -4717,6 +4727,7 @@
       "annotations": {
         "title": "Check a program",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -5718,7 +5729,7 @@
       "annotations": {
         "title": "Propose a program",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -6517,7 +6528,7 @@
       "annotations": {
         "title": "Propose a program change",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -8694,7 +8705,7 @@
       "annotations": {
         "title": "Propose a session tweak",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -9514,7 +9525,7 @@
       "annotations": {
         "title": "Save a progress report",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10140,7 +10151,7 @@
       "annotations": {
         "title": "Withdraw a proposal",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10212,7 +10223,7 @@
       "annotations": {
         "title": "Undo a change",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10333,6 +10344,7 @@
       "annotations": {
         "title": "Home",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -11553,7 +11565,7 @@
       "annotations": {
         "title": "Update a Home finding",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -11976,7 +11988,7 @@
       "annotations": {
         "title": "Resolve a Home finding",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -12077,6 +12089,7 @@
       "annotations": {
         "title": "Lifter feedback",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },

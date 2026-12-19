@@ -54,6 +54,7 @@ describe("pages outside the app", () => {
     ["/privacy", "<h1>Privacy</h1>"],
     ["/terms", "<h1>Terms of use</h1>"],
     ["/support", "<h1>Help</h1>"],
+    ["/ai", "<h1>Topset with your AI</h1>"],
   ])("serves %s without signing in, with a way to write to Topset", async (path, heading) => {
     const response = await fetch(`${served.url}${path}`);
     expect(response.status).toBe(200);

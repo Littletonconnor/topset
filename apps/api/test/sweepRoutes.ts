@@ -9,6 +9,7 @@ import { UndoResult } from "@topset/schema/syncRoutes.ts";
 import { z } from "zod";
 import { newId } from "../src/services/ids.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
+import { PAGE_ROUTE_CASES } from "./sweepPageRoutes.ts";
 import { PROGRAM_ROUTE_CASES } from "./sweepProgramRoutes.ts";
 import { aiNoteChange, pendingAdjustment } from "./sweepSetup.ts";
 
@@ -70,24 +71,6 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     status: 200,
     signedIn: false,
     make: (ctx) => new Request(`${ctx.url}/open/reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H`),
-  },
-  "GET /privacy": {
-    budget: "mcp_read",
-    status: 200,
-    signedIn: false,
-    make: (ctx) => new Request(`${ctx.url}/privacy`),
-  },
-  "GET /terms": {
-    budget: "mcp_read",
-    status: 200,
-    signedIn: false,
-    make: (ctx) => new Request(`${ctx.url}/terms`),
-  },
-  "GET /support": {
-    budget: "mcp_read",
-    status: 200,
-    signedIn: false,
-    make: (ctx) => new Request(`${ctx.url}/support`),
   },
   "ALL /v1": {
     budget: "mcp_read",
@@ -194,4 +177,5 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     },
   },
   ...PROGRAM_ROUTE_CASES,
+  ...PAGE_ROUTE_CASES,
 };

@@ -6,8 +6,10 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { routePath } from "hono/route";
 import { databaseIsUp } from "../services/health.ts";
+import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
+import { directoryChallengeRoutes } from "./directoryChallenge.ts";
 import { feedbackRoutes } from "./feedback.ts";
 import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { metricRoutes } from "./metrics.ts";
@@ -60,6 +62,8 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/", privacyRoutes());
   app.route("/", termsRoutes());
   app.route("/", supportRoutes());
+  app.route("/", aiGuideRoutes());
+  app.route("/", directoryChallengeRoutes(options.openaiChallenge));
 
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));

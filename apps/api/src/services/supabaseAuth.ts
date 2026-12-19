@@ -109,3 +109,21 @@ export function supabaseUserFinder(issuer: string, secretKey: string): UserFinde
     return idOfUser(made);
   };
 }
+
+/** Sets a Supabase user's password, for the directory reviewers' account. */
+export type PasswordSetter = (userId: string, password: string) => Promise<void>;
+
+/** Supabase Auth's admin user update, called with the project's secret key. */
+export function supabasePasswordSetter(issuer: string, secretKey: string): PasswordSetter {
+  return async (userId, password) => {
+    const response = await fetch(`${issuer}/admin/users/${encodeURIComponent(userId)}`, {
+      method: "PUT",
+      headers: { apikey: secretKey, "content-type": "application/json" },
+      body: JSON.stringify({ password }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      throw new Error(`Supabase's admin users endpoint answered ${response.status} setting a password`);
+    }
+  };
+}

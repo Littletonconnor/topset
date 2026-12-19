@@ -29,6 +29,8 @@ export interface HttpOptions {
   readonly revokeApple?: AppleRevoker | undefined;
   /** The MCP endpoint, called with the signed-in caller. Passed in, because http/ may not import mcp/. */
   readonly mcp: (request: Request, caller: Caller) => Promise<Response>;
+  /** ChatGPT's domain check token, served at /.well-known/openai-apps-challenge. */
+  readonly openaiChallenge?: string | undefined;
   /** The ceilings on bodies and request rates. Absent: REQUEST_LIMITS in requestLimits.ts. */
   readonly limits?: RequestLimits;
 }
