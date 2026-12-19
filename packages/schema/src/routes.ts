@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Proposal, ProposalListQuery } from "./audit.ts";
 import { Session } from "./log.ts";
 import { DateWindow, LocalDate } from "./primitives.ts";
+import { FRIEND_ROUTES } from "./friendRoutes.ts";
 import { HOME_ROUTES } from "./homeRoutes.ts";
 import { PROFILE_ROUTES } from "./profileRoutes.ts";
 import { signedOut } from "./route.ts";
@@ -145,4 +146,5 @@ export const ROUTES: readonly Route[] = [
   ...SYNC_ROUTES,
   ...PROFILE_ROUTES,
   ...HOME_ROUTES,
+  ...FRIEND_ROUTES,
 ];

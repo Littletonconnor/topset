@@ -1,0 +1,89 @@
+// The Friends routes over HTTP: the lifter's own token reads the tab, a
+// stranger's page is not found, and a friend link's page names its owner,
+// escaped, while a dead link has no page.
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { athletes } from "../src/db/athletes.ts";
+import { devToken } from "../src/services/auth.ts";
+import { userCaller } from "../src/services/caller.ts";
+import { deleteAccount } from "../src/services/deleteAccount.ts";
+import { cheerWorkout } from "../src/services/friendCheers.ts";
+import { acceptFriendInvite, getFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
+import { friendsTab } from "../src/services/friendReads.ts";
+import { AthleteID } from "@topset/schema/ids.ts";
+import { newId } from "../src/services/ids.ts";
+import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
+import { serveApp } from "./serve.ts";
+import type { Served } from "./serve.ts";
+
+let database: TestDatabase;
+let served: Served;
+const deps = () => database.deps;
+
+/** A fresh week3 lifter. Each test makes its own, because the suite runs tests in a shuffled order. */
+async function lifter(name: string) {
+  const id = newId("ath", AthleteID);
+  await seedWeek3(database.deps, { id, name });
+  return userCaller(id);
+}
+
+beforeAll(async () => {
+  database = await createTestDatabase();
+  served = await serveApp(database.deps);
+});
+
+afterAll(async () => {
+  await served.close();
+  await database.drop();
+});
+
+describe("the routes", () => {
+  it("answer the lifter and refuse a caller without a token", async () => {
+    const [ana, cal] = [await lifter("Ana"), await lifter("Cal")];
+    expect((await fetch(`${served.url}/v1/friends`)).status).toBe(401);
+    const own = await fetch(`${served.url}/v1/friends`, {
+      headers: { authorization: `Bearer ${devToken(ana.athleteId)}` },
+    });
+    expect(own.status).toBe(200);
+    const stranger = await fetch(`${served.url}/v1/friends/${cal.athleteId}`, {
+      headers: { authorization: `Bearer ${devToken(ana.athleteId)}` },
+    });
+    expect(stranger.status).toBe(404);
+  });
+
+  it("show a friend link's page with the owner's name, escaped, and no page for a dead link", async () => {
+    const ben = await lifter("Ben");
+    await deps().db.update(athletes).set({ displayName: `Ben <b>"B"</b>` }).where(eq(athletes.id, ben.athleteId));
+    const { code } = await getFriendLink(deps(), ben);
+    const page = await fetch(`${served.url}/f/${code}`);
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Add Ben &lt;b&gt;&quot;B&quot;&lt;/b&gt; as a friend?");
+    expect(html).toContain(`href="topset://friends/${code}"`);
+    expect((await fetch(`${served.url}/f/0000000000`)).status).toBe(404);
+    expect((await fetch(`${served.url}/f/not-a-code`)).status).toBe(404);
+  });
+
+  it("forget a deleted account: its friends no longer see it, nor its cheers", async () => {
+    const [ben, cal] = [await lifter("Ben"), await lifter("Cal")];
+    const { code } = await getFriendLink(deps(), cal);
+    await acceptFriendInvite(deps(), ben, code);
+    const [workout] = (await friendsTab(deps(), cal)).latest;
+    if (workout === undefined) {
+      throw new Error("Ben has a recent workout");
+    }
+    expect(await cheerWorkout(deps(), cal, { owner: ben.athleteId, sessionId: workout.session_id })).toBeNull();
+    await deleteAccount(deps(), ben);
+    expect((await friendsTab(deps(), cal)).people).toEqual([]);
+  });
+
+  it("open a friend link typed in lower case, or with O for 0 and I or L for 1", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    const { code } = await getFriendLink(deps(), ben);
+    const retyped = code.toLowerCase().replaceAll("0", "o").replaceAll("1", "l");
+    expect(await getFriendInvite(deps(), ana, retyped)).toMatchObject({ athlete_id: ben.athleteId });
+    expect((await fetch(`${served.url}/f/${retyped}`)).status).toBe(200);
+  });
+});
