@@ -45,7 +45,7 @@ function shapeProblem(spec: ChallengeSpec): Failure | null {
   return null;
 }
 
-/** A running or waiting challenge of this kind between the caller and the friend, other than `except`. */
+/** A running challenge, or an invite not yet run out, of this kind between the caller and the friend, other than `except`. */
 export async function alreadyRunning(
   deps: Deps,
   caller: Caller,
@@ -54,7 +54,7 @@ export async function alreadyRunning(
   const today = await todayOf(deps, caller);
   const live = (id: AthleteID) =>
     deps.db
-      .select({ id: challenges.id })
+      .select({ id: challenges.id, state: challengeMembers.state, until: challenges.invitedUntil })
       .from(challengeMembers)
       .innerJoin(challenges, eq(challenges.id, challengeMembers.challengeId))
       .where(
@@ -68,8 +68,11 @@ export async function alreadyRunning(
         ),
       );
   const [mine, theirs] = await Promise.all([live(caller.athleteId), live(pair.friend)]);
-  const ids = new Set(mine.map((row) => row.id));
-  return theirs.some((row) => ids.has(row.id));
+  const joined = new Map(mine.map((row) => [row.id, row.state === "joined"]));
+  // An invite still waiting blocks a second one; once it runs out, only a challenge both joined does.
+  return theirs.some(
+    (row) => joined.has(row.id) && ((row.state === "joined" && joined.get(row.id) === true) || row.until > deps.now()),
+  );
 }
 
 export async function leaguesOf(deps: Deps, caller: Caller): Promise<number> {

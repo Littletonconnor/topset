@@ -126,6 +126,15 @@ describe("a week between two friends", () => {
     const after = await getChallenges(at("2026-12-22T12:00:00Z"), ana);
     expect([after.running, after.past]).toEqual([[], []]);
   });
+});
+
+describe("invites", () => {
+  it("an invite that ran out no longer blocks a new one", async () => {
+    const { ana, ben } = await friends();
+    expect(await startChallenge(today(), ana, spec({ friend_ids: [ben.athleteId] }))).toBeNull();
+    const later = at("2026-12-19T12:00:00Z");
+    expect(await startChallenge(later, ben, spec({ friend_ids: [ana.athleteId] }))).toBeNull();
+  });
 
   it("a declined invite is gone for the one who declined", async () => {
     const { ana, ben } = await friends();
