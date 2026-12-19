@@ -31,13 +31,17 @@ export interface Adherence {
 }
 
 /**
- * Working sets with work in them. A side-logged row is half, so left + right
- * is one set. Minis and drops are part of the set before them, so they add none.
+ * One exercise's working sets with work in them. A side-logged row is half,
+ * so left + right is one set. A mini set or drop after a set is part of it and
+ * adds none; one with no set before it counts as a set of its own.
  */
 export function setsDone(sets: readonly SetInput[]): number {
   let done = 0;
+  let afterSet = false;
   for (const set of sets) {
-    if (set.type === "warmup" || isSetPart(set) || !didWork(set)) {
+    const part = isSetPart(set) && afterSet;
+    afterSet ||= set.type !== "warmup" && !isSetPart(set);
+    if (set.type === "warmup" || part || !didWork(set)) {
       continue;
     }
     done += set.side === "left" || set.side === "right" ? 0.5 : 1;
