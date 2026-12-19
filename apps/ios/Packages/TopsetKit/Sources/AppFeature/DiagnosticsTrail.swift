@@ -55,6 +55,8 @@ extension AppSheet {
         case .report: "report"
         case .body: "body"
         case .checkIn: "checkIn"
+        case .addFriends: "addFriends"
+        case .friendInvite: "friendInvite"
         }
     }
 }
