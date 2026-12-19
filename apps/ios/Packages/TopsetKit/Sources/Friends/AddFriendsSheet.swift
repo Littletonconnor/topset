@@ -50,18 +50,7 @@ public struct AddFriendsSheet: View {
             .background(Palette.bg)
             .navigationTitle("Add friends")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
-                }
-                if link != nil {
-                    ToolbarItem(placement: .primaryAction) {
-                        MoreMenu {
-                            Button("Make a new link", systemImage: "arrow.triangle.2.circlepath") { asking = true }
-                        }
-                    }
-                }
-            }
+            .toolbar { toolbar }
             .confirmationDialog("Make a new link?", isPresented: $asking, titleVisibility: .visible) {
                 Button("Make a new link") { Task { failed = !(await sync.replaceFriendLink()) } }
                 Button("Cancel", role: .cancel) {}
@@ -71,6 +60,20 @@ public struct AddFriendsSheet: View {
             .task { if link == nil, sync.configuration != nil { await sync.loadFriendLink() } }
             .cue(.success, trigger: copied)
             .task(id: link?.url) { drawCode() }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Close", systemImage: "xmark") { dismiss() }
+        }
+        if link != nil {
+            ToolbarItem(placement: .primaryAction) {
+                MoreMenu {
+                    Button("Make a new link", systemImage: "arrow.triangle.2.circlepath") { asking = true }
+                }
+            }
         }
     }
 
