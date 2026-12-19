@@ -91,8 +91,13 @@ On the next TestFlight build.
       12 a year.
 - [ ] 🙋 **Friends free or Pro.** Recommended **free**, since friends are
       how new lifters arrive.
-- [ ] 🙋 **What friends see by default.** Recommended **days trained, new
-      bests and est. max change on; loads and body weight off**.
+- [ ] 🙋 **Where Friends lives** (since 19 Dec; thread "Make Friends the
+      best gamification in fitness"). Recommended **a tab that appears with your first friend**;
+      the other choice is an always-on fifth tab. RFC 0030 is written for
+      the recommended answer.
+- [ ] 🙋 **Lift duels between different levels.** Recommended **paced by
+      level** ("3.1%, twice your usual pace"); the other choice is raw
+      percent.
 
 ### List Topset in Claude and ChatGPT
 
@@ -478,62 +483,34 @@ records who invited whom, and the free time is an Apple offer code.
 
 ## Friends
 
-Add friends, see how their training is going, and compare progress, as a
-light, fun push to keep showing up. This is not the social feed left out on
-13 Dec: no posts, comments or likes from strangers, only people you added.
-Design on the canvas and Connor's pick come before an RFC, which comes
-before code, because it is the first time one lifter's data reaches
-another.
+A Friends tab: who did their plan this week, named levels on squat, bench
+and deadlift, friends' workouts to cheer, four challenges and a share card
+that adds the sender as a friend. Design: the canvas Friends page. Decision:
+[RFC 0030](rfc/0030-friends.md) (Connor said build, 19 Dec).
 
-What the research says:
-
-- Hevy compares the heaviest weight on 38 lifts among people you follow.
-  That favours big lifters and turns into a weight contest. Topset compares
-  each lifter against their own start: percent gained in est. max, days
-  trained against their own plan, new bests. A beginner can beat an elite
-  lifter, and nobody has to show a load.
-- Apple's 1.2 applies once lifters see each other's names and photos: a way
-  to report a person, block them, filter offensive names, and published
-  contact details (support@gettopset.app).
-- Never upload contacts to find friends (5.1.2(iv), (v)); add people by link
-  or QR code only.
-- Game Center has friends and leaderboards, but it is for games and would
-  put a second sign-in and Apple's own pages in front of lifters.
-
-Recommended design, to draw on the canvas:
-
-- **Adding**: You › Friends › Add, which shares your link or shows a QR code.
-  Opening a friend's link asks "Add Sam as a friend?"; one tap and you are
-  friends both ways. Needs a Topset account, asked for at that moment.
-- **What friends see**, one switch each in You › Friends: days trained this
-  week (on), new bests (on), how much each lift's est. max moved (on),
-  loads and body weight (off). Off means hidden from friends, not deleted.
-- **Comparing**: a Friends page with This week (days trained against each
-  person's plan) and Strength gained (percent est. max change over 4 or 12
-  weeks, on lifts both of you train), you highlighted in your row. A
-  friend's page shows their recent new bests and how their lifts moved.
-- **Cheer**: one tap on a friend's new best (an SF Symbol, no comments);
-  they get a notification if they turned that on.
-- **Voice**: no streaks and no shame (day counts, never streaks); a quiet
-  week reads as nothing, not a loss.
-- **Without AI** it is complete. Friends' data never goes out over MCP: a
-  lifter's AI sees only that lifter's own training.
-
-- [ ] 🤖 Canvas: Friends page, friend's page, Add (link and QR), What
-      friends see, an empty state with one friend and with none, light and
-      dark. Options to pick at the bottom of the You page.
-- [ ] 🤖 RFC: friends, once Connor picks. What is shared and with whom, how
-      stats are computed (server side from synced sessions with
-      `packages/training`, cached so the page opens instantly from the
-      phone), block and report, removal and account deletion, limits (at
-      most 100 friends).
-- [ ] 🤖 API: friendships, invites, blocks and reports tables; routes for
-      add, remove, block, report and the friends page; tests.
-- [ ] 🤖 App: Friends in You, the Friends page and a friend's page, What
-      friends see, cheers, and a notification switch.
-- [ ] 🤖 Privacy: policy and App Privacy say what friends can see; App
-      Review notes explain how to report and block.
-- [ ] 🤖 Logs count friends added, cheers and reports; never names or ids.
+- [ ] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
+      and "next level at" in `packages/training` with `lift-levels.json`,
+      and the Swift port running the same fixture.
+- [ ] 🤖 API: friend links, friendships, blocks, reports, cheers and the
+      four What friends see switches; routes to add, remove, block, report,
+      cheer, and read the Friends tab and a friend's page; every read
+      filtered by the friend's switches; tests for non-friends and blocks.
+- [ ] 🤖 `check:repo`: no MCP tool imports the friends services.
+- [ ] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
+- [ ] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
+      friends (QR + link), a friend's page with ⋯ (Challenge, Mute, Remove,
+      Block, Report), Cheer, You › Friends switches, empty states.
+- [ ] 🤖 Challenges: week, lift duel, weekly league and goal together;
+      scoring fixtures in `packages/training`; the Challenge sheet and each
+      challenge's page.
+- [ ] 🤖 Share card (new best, workout, week, month) in three sizes with the
+      friend link; month recap with Friends in the month and three awards.
+- [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
+      Review notes say how to report and block.
+- [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
+      names or ids.
+- [ ] 🤖 Later: push notifications for cheers (own RFC); profile photos to
+      friends (storage + consent switch).
 
 ## Coaching that learns you
 
