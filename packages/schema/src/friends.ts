@@ -51,6 +51,7 @@ export const FriendLift = z.object({
   exercise_id: z.string(),
   /** The heaviest working set, only when the friend shares weights. */
   top_set: FriendTopSet.nullable(),
+  /** The best est. max on this lift in the last 6 months. */
   new_best: z.boolean(),
 });
 

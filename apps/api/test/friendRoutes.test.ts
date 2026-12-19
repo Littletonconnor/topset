@@ -8,7 +8,7 @@ import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { deleteAccount } from "../src/services/deleteAccount.ts";
 import { cheerWorkout } from "../src/services/friendCheers.ts";
-import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
+import { acceptFriendInvite, getFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
 import { friendsTab } from "../src/services/friendReads.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { newId } from "../src/services/ids.ts";
@@ -77,5 +77,13 @@ describe("the routes", () => {
     expect(await cheerWorkout(deps(), cal, { owner: ben.athleteId, sessionId: workout.session_id })).toBeNull();
     await deleteAccount(deps(), ben);
     expect((await friendsTab(deps(), cal)).people).toEqual([]);
+  });
+
+  it("open a friend link typed in lower case, or with O for 0 and I or L for 1", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    const { code } = await getFriendLink(deps(), ben);
+    const retyped = code.toLowerCase().replaceAll("0", "o").replaceAll("1", "l");
+    expect(await getFriendInvite(deps(), ana, retyped)).toMatchObject({ athlete_id: ben.athleteId });
+    expect((await fetch(`${served.url}/f/${retyped}`)).status).toBe(200);
   });
 });

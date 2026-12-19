@@ -2,8 +2,6 @@
 // and 4): days trained this week against days planned, each lift's level and
 // 12-week gain, and their latest workouts. Every figure compares a lifter with
 // their own plan or their own start, never with someone else's weights.
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
-import type { Athlete } from "@topset/schema/athlete.ts";
 import type { FriendWeek, LiftLevelName } from "@topset/schema/friends.ts";
 import type { AthleteID, SessionID } from "@topset/schema/ids.ts";
 import { epleyRir } from "@topset/training/e1rm.ts";
@@ -11,21 +9,17 @@ import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
 import { LEVEL_LIFTS, liftLevel } from "@topset/training/liftLevel.ts";
 import { isRpe, rirFromRpe } from "@topset/training/rpe.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
-import { sessions } from "../db/sessions.ts";
-import { userCaller } from "./caller.ts";
-import type { Caller, Deps } from "./caller.ts";
-import { historyOf, loadSessions, prsBySession } from "./history.ts";
-import { plannedDays } from "./plan.ts";
-import { blockOf } from "./periods.ts";
-import { getActiveProgram } from "./programs.ts";
-import { readContext } from "./readContext.ts";
 
 /** How far back Latest and a friend's page reach. */
 export const LATEST_DAYS = 14;
 /** The window a lift's gain is measured over, and that a lift must be logged in to show. */
 export const GAIN_DAYS = 84;
-/** Sets that earn a level: this recent, at most 10 reps, at RPE 8 or harder. */
-const LEVEL_DAYS = 182;
+/**
+ * Sets that earn a level: this recent, at most 10 reps, at RPE 8 or harder.
+ * Also how far back a friend's history loads, so a new best is the best in
+ * this window and a long history costs the tab nothing.
+ */
+export const LEVEL_DAYS = 182;
 const LEVEL_MAX_REPS = 10;
 const LEVEL_MIN_RPE = 8;
 
@@ -36,10 +30,18 @@ export interface WorkoutHead {
   readonly minutes: number | null;
 }
 
+/** What the tab reads about a lifter beyond their training. */
+export interface Profile {
+  readonly display_name: string;
+  readonly sex: "female" | "male" | "other" | null;
+  readonly birth_year: number | null;
+  readonly bodyweight_lb: number | null;
+}
+
 /** One lifter's training, loaded once for every figure on the tab. */
 export interface Lifter {
   readonly id: AthleteID;
-  readonly athlete: Athlete;
+  readonly athlete: Profile;
   readonly today: string;
   readonly history: LiftHistory;
   /** PR kinds by `${sessionId}:${exerciseId}`. */
@@ -48,75 +50,6 @@ export interface Lifter {
   readonly days: readonly string[];
   readonly planned: number | null;
   readonly recent: readonly WorkoutHead[];
-}
-
-const minutesOf = (row: { startedAt: Date | null; endedAt: Date | null; pausedS: number }): number | null =>
-  row.startedAt === null || row.endedAt === null
-    ? null
-    : Math.max(0, Math.round((row.endedAt.getTime() - row.startedAt.getTime()) / 60_000 - row.pausedS / 60));
-
-async function recentOf(deps: Deps, id: AthleteID, from: string): Promise<WorkoutHead[]> {
-  const rows = await deps.db
-    .select({
-      id: sessions.id,
-      name: sessions.name,
-      localDate: sessions.localDate,
-      startedAt: sessions.startedAt,
-      endedAt: sessions.endedAt,
-      pausedS: sessions.pausedS,
-    })
-    .from(sessions)
-    .where(
-      and(
-        eq(sessions.athleteId, id),
-        eq(sessions.status, "completed"),
-        isNull(sessions.deletedAt),
-        gte(sessions.localDate, from),
-      ),
-    )
-    .orderBy(desc(sessions.localDate), desc(sessions.startedAt))
-    .limit(30);
-  return rows.map((row) => ({ id: row.id, name: row.name, localDate: row.localDate, minutes: minutesOf(row) }));
-}
-
-/** Days the lifter's program plans this calendar week, or their usual days a week without one. */
-async function plannedThisWeek(deps: Deps, id: AthleteID, context: { athlete: Athlete; today: string }) {
-  const active = await getActiveProgram(deps, userCaller(id));
-  const block = blockOf(active);
-  if (active !== null && block !== null) {
-    const from = weekStart(context.today);
-    const dates = plannedDays({ version: active.version, block }, { from, to: addDays(from, 6) }).map((d) => d.date);
-    const count = new Set(dates).size;
-    return count === 0 ? null : count;
-  }
-  const usual = context.athlete.schedule.days.length;
-  return usual === 0 ? null : usual;
-}
-
-/**
- * Loads one lifter for the caller's Friends tab: the caller, or a lifter
- * already checked to be their friend. Sharing switches apply after this.
- */
-export async function loadLifter(deps: Deps, reader: Caller, id: AthleteID): Promise<Lifter> {
-  const caller = id === reader.athleteId ? reader : userCaller(id);
-  const context = await readContext(deps, caller);
-  const [loaded, planned, recent] = await Promise.all([
-    loadSessions(deps, caller, { exerciseIds: null, to: context.today }),
-    plannedThisWeek(deps, id, context),
-    recentOf(deps, id, addDays(context.today, -LATEST_DAYS)),
-  ]);
-  const history = historyOf(loaded);
-  const days = [...new Set(loaded.map((session) => session.local_date))];
-  return {
-    id,
-    athlete: context.athlete,
-    today: context.today,
-    history,
-    prs: prsBySession(loaded, history),
-    days,
-    planned,
-    recent,
-  };
 }
 
 export function weekOf(lifter: Lifter): FriendWeek {

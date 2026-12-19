@@ -469,7 +469,7 @@ const LIBRARIES = {
 
 /** Friends' training reaches only the lifters they added, in the app: no AI reads it, so MCP never imports it. */
 const NO_FRIENDS = [
-  "(^|/)services/friend[A-Z]",
+  "(^|/)services/friend",
   "MCP tools may not read friends: a friend shared their training with the lifter, not with the lifter's AI.",
 ] as const;
 

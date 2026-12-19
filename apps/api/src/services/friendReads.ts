@@ -10,6 +10,7 @@ import type {
   FriendWorkout,
   StrengthBoard,
 } from "@topset/schema/friends.ts";
+import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
 import { isRpe } from "@topset/training/rpe.ts";
@@ -17,7 +18,8 @@ import { addDays } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { cheerKey, cheersOn } from "./friendCheers.ts";
-import { gainOf, levelOf, liftsLogged, loadLifter, weekOf } from "./friendFigures.ts";
+import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
+import { loadLifters } from "./friendLoad.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 import { failure } from "./failures.ts";
@@ -51,17 +53,16 @@ async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[
 
 /** The reader (who sees all of their own) and the given friends, each loaded once. */
 async function peopleOf(deps: Deps, caller: Caller, friendIds: readonly AthleteID[]): Promise<Person[]> {
-  const ids = [caller.athleteId, ...friendIds];
   const [lifters, sharing, since] = await Promise.all([
-    Promise.all(ids.map(async (id) => loadLifter(deps, caller, id))),
+    loadLifters(deps, caller, friendIds),
     sharingOf(deps, caller, friendIds),
     friendsSince(deps, caller, friendIds),
   ]);
   const everything: FriendSharing = { days: true, workouts: true, strength: true, weights: true };
-  return lifters.map((lifter, index) => ({
+  return lifters.map((lifter) => ({
     lifter,
-    me: index === 0,
-    shares: index === 0 ? everything : (sharing.get(lifter.id) ?? everything),
+    me: lifter.id === caller.athleteId,
+    shares: lifter.id === caller.athleteId ? everything : (sharing.get(lifter.id) ?? DEFAULT_SHARING),
     since: since.get(lifter.id) ?? null,
   }));
 }

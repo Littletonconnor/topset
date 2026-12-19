@@ -21,6 +21,9 @@ const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 const newCode = (): string => Array.from(randomBytes(10), (byte) => ALPHABET[byte & 31]).join("");
 
+/** A code as stored: upper case, with the letters people misread for digits read as those digits. */
+export const normalCode = (code: string): string => code.toUpperCase().replaceAll(/[IL]/g, "1").replaceAll("O", "0");
+
 const linkOf = (code: string): FriendLink => ({ code, url: `${APP_ORIGIN}/f/${code}` });
 
 const noLink = (): Failure =>
@@ -56,7 +59,7 @@ async function ownerOf(deps: Deps, code: string): Promise<{ id: AthleteID; name:
     .select({ id: athletes.id, name: athletes.displayName })
     .from(friendLinks)
     .innerJoin(athletes, eq(athletes.id, friendLinks.athleteId))
-    .where(and(eq(friendLinks.code, code), isNull(athletes.deletedAt)));
+    .where(and(eq(friendLinks.code, normalCode(code)), isNull(athletes.deletedAt)));
   return row ?? null;
 }
 
