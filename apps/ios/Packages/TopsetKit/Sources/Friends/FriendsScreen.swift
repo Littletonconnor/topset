@@ -9,13 +9,16 @@ import SwiftUI
 /// workouts with Cheer. It reads the phone's copy, so it opens at once;
 /// sync keeps it fresh and pulling down reads it now.
 public struct FriendsScreen: View {
-    private let sync: SyncService
+    let sync: SyncService
     private let onSignIn: () -> Void
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
     @State private var adding = false
     @State private var cheers = 0
+    @State var accepting: String?
+    @State var rematching: Rematch?
+    @State var refusal: String?
 
     /// - Parameters:
     ///   - sync: reads the tab when pulled down, and a friend's page when opened.
@@ -45,7 +48,24 @@ public struct FriendsScreen: View {
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }
+            .navigationDestination(for: ChallengeRoute.self) { route in
+                ChallengeScreen(challengeID: route.challengeID, sync: sync)
+            }
+            .navigationDestination(for: PastChallengesRoute.self) { _ in PastChallengesScreen() }
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
+            .sheet(item: $rematching) { rematch in
+                ChallengeSheet(
+                    friend: rematch.friend, friends: states.first?.tab.people ?? [],
+                    lifts: rematch.spec.exerciseID.map { [$0] } ?? [], sync: sync, rematch: rematch.spec)
+            }
+            .alert(
+                "This challenge can't start",
+                isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
+            ) {
+                Button("OK") { refusal = nil }
+            } message: {
+                Text(verbatim: refusal ?? "")
+            }
             .cue(.lightTap, trigger: cheers)
         }
     }
@@ -61,6 +81,7 @@ public struct FriendsScreen: View {
                 CardButton("Add friends", systemImage: "person.badge.plus") { adding = true }
             }
         } else {
+            challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
             if !tab.strength.isEmpty { FriendsStrengthSection(boards: tab.strength) }
             if !tab.latest.isEmpty {
@@ -71,6 +92,7 @@ public struct FriendsScreen: View {
                     }
                 }
             }
+            pastLink(states.first?.challenges ?? .empty)
         }
     }
 
