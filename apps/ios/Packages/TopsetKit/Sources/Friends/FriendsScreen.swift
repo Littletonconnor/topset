@@ -14,6 +14,7 @@ public struct FriendsScreen: View {
 
     @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
+    @Query private var athletes: [Athlete]
     @State private var adding = false
     @State private var cheers = 0
     @State var accepting: String?
@@ -83,7 +84,7 @@ public struct FriendsScreen: View {
         } else {
             challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
-            if !tab.strength.isEmpty { FriendsStrengthSection(boards: tab.strength) }
+            if !tab.strength.isEmpty { FriendsStrengthSection(boards: tab.strength, sex: athletes.first?.sex) }
             if !tab.latest.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s3) {
                     SectionLabel("Latest")

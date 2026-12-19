@@ -87,4 +87,17 @@ enum FriendsText {
     static func initial(_ name: String) -> String {
         name.first.map { String($0).uppercased() } ?? "?"
     }
+
+    /// What the lifter's own level waits on: their sex in the profile first,
+    /// then a heavy enough set and a body weight.
+    static func levelHint(sex: String?) -> String {
+        guard sex == "female" || sex == "male" else {
+            return String(
+                localized: "Set your sex in You › Profile to see your level on each lift. Friends see only its name.")
+        }
+        return String(
+            localized:
+                "Your level shows after a set of 10 reps or fewer at RPE 8 or harder, with a body weight logged in You › Body."
+        )
+    }
 }

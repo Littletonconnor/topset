@@ -105,7 +105,9 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
 export function plannedIn(plan: PlanSource, span: { from: string; to: string }): number | null {
   const block = blockOf(plan.active);
   if (plan.active !== null && block !== null) {
-    const count = new Set(plannedDays({ version: plan.active.version, block }, span).map((d) => d.date)).size;
+    const days = plannedDays({ version: plan.active.version, block }, span);
+    // On any days every session sits on its week's first day, so count sessions, not dates.
+    const count = plan.active.version.schedule === "any_days" ? days.length : new Set(days.map((d) => d.date)).size;
     if (count > 0) {
       return count;
     }
