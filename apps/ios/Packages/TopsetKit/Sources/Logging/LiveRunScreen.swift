@@ -2,16 +2,17 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// A run or walk in progress: the distance big, then time, mile (or km) time,
-/// heart rate while something measures it, and the last whole mile. On a
-/// treadmill the time is the big number and the distance is typed at the end.
-/// Pause stops the clock; End shows only while paused, so a pocket can't end
-/// the run with one touch.
+/// A run or walk in progress, in pages you swipe between like Apple's Workout
+/// app: the figures (distance, mile time now, heart rate with its zone, time),
+/// the splits, and outdoors a map of the route. On a treadmill time leads and
+/// the distance is typed at the end. Pause stops the clock; End shows only
+/// while paused, so a pocket can't end the run with one touch.
 public struct LiveRunScreen: View {
     let track: RunTrack
     let walking: Bool
     let treadmill: Bool
     let locationDenied: Bool
+    let zones: HeartZones
     let onPause: () -> Void
     let onResume: () -> Void
     /// The typed distance in metres (a treadmill, or outside with no GPS distance), or nil.
@@ -21,17 +22,20 @@ public struct LiveRunScreen: View {
 
     @State private var typingDistance = false
     @State private var distanceText = ""
+    @State private var page = LiveRunPage.figures
     private let unit = RunUnit(.current)
     private let scale = DistanceUnit.long
 
     public init(
-        track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, onPause: @escaping () -> Void,
-        onResume: @escaping () -> Void, onEnd: @escaping (Double?) -> Void, onDiscard: @escaping () -> Void
+        track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, zones: HeartZones,
+        onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping (Double?) -> Void,
+        onDiscard: @escaping () -> Void
     ) {
         self.track = track
         self.walking = walking
         self.treadmill = treadmill
         self.locationDenied = locationDenied
+        self.zones = zones
         self.onPause = onPause
         self.onResume = onResume
         self.onEnd = onEnd
@@ -40,22 +44,21 @@ public struct LiveRunScreen: View {
 
     public var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            let seconds = track.seconds(at: context.date)
-            VStack(spacing: Space.s6) {
-                header
-                if treadmill {
-                    hero(timeText(seconds), label: "time")
-                } else {
-                    hero(String(format: "%.2f", scale.value(ofMetres: track.metres)), label: distanceWord)
+            let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
+            TabView(selection: $page) {
+                LiveRunFigures(reading: reading, treadmill: treadmill, header: header(reading))
+                    .tag(LiveRunPage.figures)
+                LiveRunSplits(track: track, reading: reading, header: header(reading)).tag(LiveRunPage.splits)
+                if !treadmill {
+                    LiveRunMap(track: track, reading: reading).tag(LiveRunPage.map)
                 }
-                figures(seconds: seconds, at: context.date)
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.top, Space.s4)
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .interactive))
         }
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) { dock }
+        .cue(.lightTap, trigger: track.wholeSplits)
         .alert(treadmill ? "Treadmill distance" : "How far did you go?", isPresented: $typingDistance) {
             TextField("Distance", text: $distanceText).keyboardType(.decimalPad)
             Button("Save") { onEnd(typedMetres) }.disabled(typedMetres == nil)
@@ -66,47 +69,23 @@ public struct LiveRunScreen: View {
         }
     }
 
-    private var header: some View {
+    /// What it is, and on the right only what needs a look: Paused, Weak GPS, Location off.
+    private func header(_ reading: LiveRunReading) -> some View {
         HStack {
-            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink2)
+            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
             Spacer()
-            if track.isPaused {
-                Text("Paused").font(.topsetHeadline).foregroundStyle(Palette.ink2)
-            } else if !treadmill {
-                Label(locationDenied ? "Location off" : "GPS", systemImage: "location")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            if let status = status(reading) {
+                Text(status).font(.topsetHeadline).foregroundStyle(Palette.attention)
             }
         }
-    }
-
-    private func hero(_ value: String, label: LocalizedStringKey) -> some View {
-        VStack(spacing: 0) {
-            Text(verbatim: value).numberStyle(.hero).foregroundStyle(Palette.ink)
-                .contentTransition(.numericText())
-            Text(label).font(.topsetCallout).foregroundStyle(Palette.ink2)
-        }
-        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 
-    private func figures(seconds: Double, at date: Date) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: Space.s4, verticalSpacing: Space.s4) {
-            GridRow {
-                if treadmill {
-                    StatFigure("Heart rate", value: bpmText(at: date))
-                } else {
-                    StatFigure("Time", value: timeText(seconds))
-                    StatFigure(unit == .mi ? "Mile time" : "Km time", value: paceText(seconds))
-                }
-            }
-            if !treadmill {
-                GridRow {
-                    StatFigure("Heart rate", value: bpmText(at: date))
-                    StatFigure(unit == .mi ? "Last mile" : "Last km", value: lastSplitText)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private func status(_ reading: LiveRunReading) -> LocalizedStringKey? {
+        if track.isPaused { return "Paused" }
+        if treadmill { return nil }
+        if locationDenied { return "Location off" }
+        return reading.weakSignal ? "Weak GPS" : nil
     }
 
     private var dock: some View {
@@ -145,25 +124,12 @@ public struct LiveRunScreen: View {
         }
     }
 
-    private var distanceWord: LocalizedStringKey { unit == .mi ? "miles" : "kilometres" }
-
-    private func paceText(_ seconds: Double) -> String {
-        guard track.metres >= 50, let pace = RunRecords.pace(metres: track.metres, seconds: seconds, unit: unit) else {
-            return "–:––"
-        }
-        return timeText(pace)
-    }
-
-    private var lastSplitText: String {
-        track.lastSplitSeconds.map(timeText) ?? "–:––"
-    }
-
-    private func bpmText(at date: Date) -> String {
-        track.currentBpm(at: date).map { "\($0) bpm" } ?? "–"
-    }
-
     private var typedMetres: Double? {
         let typed = Double(distanceText.replacingOccurrences(of: ",", with: "."))
         return typed.flatMap { $0 > 0 && $0 < 1000 ? scale.metres(fromValue: $0) : nil }
     }
+}
+
+enum LiveRunPage: Hashable {
+    case figures, splits, map
 }

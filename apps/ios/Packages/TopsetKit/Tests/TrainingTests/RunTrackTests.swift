@@ -105,4 +105,53 @@ struct RunTrackTests {
         #expect(took < .milliseconds(5))
         #expect(track.lastSplitSeconds == 270)
     }
+
+    @Test("mile time now reads the last 30 seconds, not the whole run")
+    func recentPace() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        // 111 m every 30 s for 5 minutes, then 111 m every 15 s.
+        for index in 0...10 { track.add(fix(Double(index) * 30, index)) }
+        for index in 1...4 { track.add(fix(300 + Double(index) * 15, 10 + index)) }
+        let now = start.addingTimeInterval(360)
+        let recent = track.recentPace(at: now) ?? 0
+        #expect((recent / 10).rounded() == 13)  // about 135 s per km; the whole run is about 245
+        #expect(track.recentPace(at: start.addingTimeInterval(10)) == nil)
+    }
+
+    @Test("standing still has no mile time now")
+    func standingStill() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        for index in 0...4 { track.add(fix(Double(index) * 30, index)) }
+        for second in stride(from: 130.0, through: 200, by: 10) { track.add(fix(second, 4)) }
+        #expect(track.recentPace(at: start.addingTimeInterval(200)) == nil)
+    }
+
+    @Test("no good fix for 10 seconds is a weak signal, but not while paused")
+    func weakSignal() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        track.add(fix(0, 0))
+        track.add(fix(5, 0, accuracy: 80))
+        #expect(!track.weakSignal(at: start.addingTimeInterval(8)))
+        #expect(track.weakSignal(at: start.addingTimeInterval(12)))
+        track.pause(at: start.addingTimeInterval(12))
+        #expect(!track.weakSignal(at: start.addingTimeInterval(40)))
+    }
+
+    @Test("the route keeps a line per stretch between pauses")
+    func route() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        for index in 0...3 { track.add(fix(Double(index) * 30, index)) }
+        track.pause(at: start.addingTimeInterval(100))
+        track.resume(at: start.addingTimeInterval(200))
+        for index in 0...2 { track.add(fix(210 + Double(index) * 30, index)) }
+        #expect(track.route.map(\.count) == [4, 3])
+    }
+
+    @Test("the mile you're on fills as you go")
+    func splitProgress() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        for index in 0...12 { track.add(fix(Double(index) * 30, index)) }
+        #expect(track.wholeSplits == 1)
+        #expect((track.splitProgress * 10).rounded() == 3)
+    }
 }

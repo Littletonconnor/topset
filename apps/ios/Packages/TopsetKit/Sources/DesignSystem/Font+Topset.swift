@@ -58,3 +58,26 @@ private struct NumberStyleModifier: ViewModifier {
             .tracking(-0.02 * style.size)
     }
 }
+
+extension View {
+    /// A live run's figure, rounded like Apple's Workout app so it reads at a
+    /// glance mid-stride. The lead line (distance, or time on a treadmill) is
+    /// the one big number; the others share one smaller size. Scales with
+    /// Dynamic Type relative to `.title`.
+    public func runFigure(lead: Bool) -> some View {
+        modifier(RunFigureModifier(lead: lead))
+    }
+}
+
+private struct RunFigureModifier: ViewModifier {
+    let lead: Bool
+    @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
+
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: (lead ? 88 : 52) * scale, weight: lead ? .bold : .semibold, design: .rounded))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+    }
+}

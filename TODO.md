@@ -65,8 +65,9 @@ On the next TestFlight build.
       show in the Health app.
 - [ ] 🙋 **Track a run**: Programs › Run or walk › Start, allow location,
       walk around the block with the phone locked (AirPods Pro 3 or a heart
-      rate strap on, if you have one), Pause, End. Check the distance, mile
-      time, splits and heart rate on the summary and in Health.
+      rate strap on, if you have one), swipe to Splits and the Map, Pause,
+      End. Check the distance, mile time, splits and heart rate on the summary
+      and in Health.
 - [ ] 🙋 **Runs**: with Apple
       Health allowed again (it now asks for workouts, distance and heart
       rate), check that a run your watch or running app saved shows on
@@ -77,12 +78,6 @@ On the next TestFlight build.
       the "ran with you?" ask on their Friends tab.
 
 ### Other decisions
-
-- [ ] 🙋 **Look over every running club state** (since 20 Dec; thread
-      "Design running clubs and mileage challenges";
-      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#artboard-CB-1-Where),
-      boards CB.1 to CB.8 and GO.A). Say what to change; clubs get built
-      once you're happy.
 
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The
@@ -496,7 +491,19 @@ records who invited whom, and the free time is an Apple offer code.
 
 Connor picked A · Log a run + Apple Health and A · a club is its own named
 group (20 Dec; canvas Workout page "Runs", Friends page "Running clubs and
-miles challenges"). Live recording of a run in Topset is left out.
+miles challenges"). Later on 20 Dec Connor asked for runs tracked live from
+Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
+
+- [x] Track a run or walk live from Programs: GPS distance, mile time now,
+      heart rate with zones, Splits and Map pages (LT.0, LT.0b).
+- [ ] The run on the Lock Screen and Dynamic Island while it runs.
+- [ ] Keep a run in progress across the app being closed or crashing.
+- [ ] A spoken split each mile.
+- [ ] Every running club state: invites you can read at a glance, each
+      member's miles and last run, delete, rename, clubs that close when
+      nobody runs (CB.1 to CB.8), and the goal sheet (GO.A).
+- [ ] Runs from Strava and other apps through Apple Health in the background,
+      the same run from two apps counted once (RI.A).
 
 - [x] Log a run from Today, runs from Apple Health with heart rate and
       splits, the Running page (mile time, records) and a run's page, run

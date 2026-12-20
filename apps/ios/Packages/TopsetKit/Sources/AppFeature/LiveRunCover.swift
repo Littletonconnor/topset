@@ -2,7 +2,9 @@ import DesignSystem
 import Health
 import Logging
 import Store
+import SwiftData
 import SwiftUI
+import Training
 
 /// A tracked run the log refused to save.
 nonisolated struct RunNotSaved: Error {}
@@ -28,6 +30,7 @@ struct LiveRunCover: ViewModifier {
 
 private struct LiveRunFlow: View {
     @Environment(\.modelContext) private var context
+    @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var tracker: RunTracker
     @State private var saved: RunEntry?
     let onClose: () -> Void
@@ -44,7 +47,8 @@ private struct LiveRunFlow: View {
             } else {
                 LiveRunScreen(
                     track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
-                    locationDenied: tracker.locationDenied, onPause: { tracker.pause() },
+                    locationDenied: tracker.locationDenied,
+                    zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
                     onResume: { tracker.resume() }, onEnd: { end(typedMetres: $0) },
                     onDiscard: {
                         tracker.discard()

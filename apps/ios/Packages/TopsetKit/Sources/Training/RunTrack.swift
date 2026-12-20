@@ -53,6 +53,21 @@ public struct RunTrack: Sendable {
     private var jumps = 0
     static let jumpsBeforeReanchor = 3
     private var floor: Double?
+    /// The route so far, one line per stretch between pauses, for the map.
+    public private(set) var route: [[Point]] = []
+    /// When the last fix good enough to keep arrived.
+    private var lastGoodFixAt: Date?
+
+    /// A place on the route.
+    public struct Point: Sendable, Equatable {
+        public var latitude: Double
+        public var longitude: Double
+    }
+
+    /// Mile time now looks back this many seconds of moving.
+    public static let recentWindow = 30.0
+    /// No good fix for this long, while moving, is a weak signal.
+    static let weakAfter = 10.0
 
     public init(startedAt: Date, unitMetres: Double) {
         self.startedAt = startedAt
@@ -81,6 +96,7 @@ public struct RunTrack: Sendable {
         self.pausedAt = nil
         last = nil
         jumps = 0
+        lastGoodFixAt = date
     }
 
     /// Adds a GPS fix. Ignored while paused, when unsure, out of order, or
@@ -90,8 +106,10 @@ public struct RunTrack: Sendable {
             return
         }
         defer { addClimb(fix.altitude) }
+        lastGoodFixAt = fix.at
         guard let last else {
             self.last = fix
+            route.append([Point(latitude: fix.latitude, longitude: fix.longitude)])
             return
         }
         let elapsed = fix.at.timeIntervalSince(last.at)
@@ -102,12 +120,14 @@ public struct RunTrack: Sendable {
             if jumps >= Self.jumpsBeforeReanchor {
                 self.last = fix
                 jumps = 0
+                route.append([Point(latitude: fix.latitude, longitude: fix.longitude)])
             }
             return
         }
         jumps = 0
         self.last = fix
         guard step > 0 else { return }
+        route[route.count - 1].append(Point(latitude: fix.latitude, longitude: fix.longitude))
         let sample = RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step)
         noteSplits(sample)
         metres += step
@@ -182,5 +202,39 @@ public struct RunTrack: Sendable {
         let dLon = (second.longitude - first.longitude) * .pi / 180
         let haversine = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
         return 2 * radius * asin(min(1, sqrt(haversine)))
+    }
+}
+
+// What the live screen reads each second.
+extension RunTrack {
+    /// No usable GPS fix for a while, so distance has stopped adding up.
+    public func weakSignal(at date: Date) -> Bool {
+        guard pausedAt == nil else { return false }
+        return date.timeIntervalSince(lastGoodFixAt ?? startedAt) > Self.weakAfter
+    }
+
+    /// Seconds per mile (or km) over the last `recentWindow` seconds of moving,
+    /// or nil when too little ground was covered to say (standing still).
+    public func recentPace(at date: Date) -> Double? {
+        guard unitMetres > 0 else { return nil }
+        let from = seconds(at: date) - Self.recentWindow
+        guard from >= 0 else { return nil }
+        var covered = 0.0
+        for sample in samples.reversed() {
+            if sample.end <= from { break }
+            let share = sample.start >= from ? 1 : (sample.end - from) / max(sample.end - sample.start, 0.001)
+            covered += sample.metres * share
+        }
+        guard covered >= 20 else { return nil }
+        return Self.recentWindow / covered * unitMetres
+    }
+
+    /// Whole miles (or km) done.
+    public var wholeSplits: Int { unitMetres > 0 ? Int(metres / unitMetres) : 0 }
+
+    /// How far into the mile (or km) you're on, 0 to 1.
+    public var splitProgress: Double {
+        guard unitMetres > 0 else { return 0 }
+        return metres.truncatingRemainder(dividingBy: unitMetres) / unitMetres
     }
 }
