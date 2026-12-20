@@ -6,16 +6,11 @@ import SwiftUI
 /// The Friends tab's challenge parts: a result that just ended, invites and
 /// running challenges, and the link to Past challenges.
 extension FriendsScreen {
-    /// A rematch to offer: the friend and the challenge it repeats.
-    struct Rematch: Identifiable {
-        let friend: FriendRecord
-        let spec: ChallengeSpecRecord
-        var id: String { spec.id }
-    }
-
     /// Results this recent show once at the top of the tab; older ones only in Past challenges.
     static let freshResultDays = 14
 
+    /// A result that just ended, then challenges that are running or need an
+    /// answer, above This week: what is live comes first.
     @ViewBuilder
     func challengesTop(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
         let challenges = state?.challenges ?? .empty
@@ -25,8 +20,39 @@ extension FriendsScreen {
                 result: result, onRematch: rematch(for: result, tab: tab),
                 onDone: { ChallengesBook(context: context).markSeen([result.id]) })
         }
+        if !ChallengeRowText.ordered(challenges).isEmpty { section(challenges, today: today) }
+    }
+
+    /// With nothing running, the explainer or the Start row sits below This
+    /// week, out of the way; it gives way to the first-friend card.
+    @ViewBuilder
+    func challengesBelow(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
+        let challenges = state?.challenges ?? .empty
+        if ChallengeRowText.ordered(challenges).isEmpty && !showsFirstFriend(state, tab: tab) {
+            section(challenges, today: LocalDate.string(for: .now))
+        }
+    }
+
+    private func section(_ challenges: ChallengesRecord, today: String) -> some View {
         FriendsChallengesSection(
-            challenges: challenges, today: today, onAccept: accept, onDecline: decline, accepting: accepting)
+            challenges: challenges, today: today, onStart: { starting = ChallengeStart() }, onAccept: accept,
+            onDecline: decline, accepting: accepting)
+    }
+
+    /// "Riley's in": the lifter's only friend, before either has played.
+    @ViewBuilder
+    func firstFriend(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
+        if showsFirstFriend(state, tab: tab), let friend = tab.people.first(where: { !$0.me }) {
+            FirstFriendCard(
+                friend: friend, onDismiss: { firstFriendDone = true },
+                onChallenge: { starting = ChallengeStart(friend: friend, kind: .week) })
+        }
+    }
+
+    func showsFirstFriend(_ state: FriendsState?, tab: FriendsTabRecord) -> Bool {
+        let challenges = state?.challenges ?? .empty
+        return !firstFriendDone && tab.people.filter { !$0.me }.count == 1
+            && ChallengeRowText.ordered(challenges).isEmpty && challenges.past.isEmpty
     }
 
     /// The newest result not yet seen, from the last two weeks.
@@ -50,7 +76,8 @@ extension FriendsScreen {
             even: kind == .miles && result.members.contains { $0.gainPct != nil })
         return {
             ChallengesBook(context: context).markSeen([result.id])
-            rematching = Rematch(friend: friend, spec: spec)
+            starting = ChallengeStart(
+                friend: friend, kind: kind, lifts: result.exerciseID.map { [$0] } ?? [], rematch: spec)
         }
     }
 
@@ -69,12 +96,17 @@ extension FriendsScreen {
         Task {
             let answer = await sync.acceptChallenge(challenge.id)
             accepting = nil
-            switch answer {
-            case .done: break
-            case .refused(let why): refusal = why
-            case .needsAccount: refusal = String(localized: "Sign in to join challenges.")
-            case .offline: refusal = String(localized: "Connect to the internet to accept.")
-            }
+            refusal = Self.refusal(answer)
+        }
+    }
+
+    /// What to tell the lifter when joining didn't work; nil when it did.
+    static func refusal(_ answer: SyncService.ChallengeAnswer) -> String? {
+        switch answer {
+        case .done: nil
+        case .refused(let why): why
+        case .needsAccount: String(localized: "Sign in to join challenges.")
+        case .offline: String(localized: "Connect to the internet to accept.")
         }
     }
 

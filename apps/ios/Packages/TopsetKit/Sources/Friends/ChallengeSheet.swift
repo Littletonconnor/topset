@@ -3,85 +3,101 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Challenge a friend: a week, a lift duel, a weekly league, a goal together,
-/// a miles duel or a miles goal. A league, a goal or a miles goal can take
-/// more friends. A duel picks one lift you both log, for 4 or 8 weeks; a miles
-/// duel can be evened out against each runner's usual week. Each starts now,
-/// or on Monday (the 1st for a goal). The friend gets an invite.
+/// One kind's details before it is sent: who joins, a duel's lift and length,
+/// a miles duel's Even it out, when it starts, its three steps, and what the
+/// friends will see. A pair takes one friend; a league, a goal or a miles goal
+/// takes more. The friends get an invite.
 struct ChallengeSheet: View {
-    let friend: FriendRecord
-    /// Every friend, for a league or a goal.
-    let friends: [FriendRecord]
-    /// Lifts both of you log, for a duel.
+    let kind: ChallengeKind
+    let friend: FriendRecord?
+    let tab: FriendsTabRecord
+    /// Lifts both of you log, from a friend's page; the tab's boards add more.
     let lifts: [String]
     let sync: SyncService
     var rematch: ChallengeSpecRecord?
+    /// First screen of the sheet, so it shows Cancel rather than Back.
+    var isRoot = false
 
     @Environment(\.dismiss) private var dismiss
-    @State private var kind: ChallengeKind = .week
+    @State private var pair: String?
     @State private var others: Set<String> = []
     @State private var lift: String?
     @State private var weeks = 4
     @State private var even = false
-    @State private var starts: ChallengeSpecRecord.Starts = .now
+    @State private var starts: ChallengeSpecRecord.Starts = .monday
     @State private var sending = false
     @State private var refusal: String?
 
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Picker("Challenge", selection: $kind) {
-                        ForEach(ChallengeKind.allCases, id: \.self) { kind in
-                            Text(verbatim: ChallengeText.kindName(kind)).tag(kind)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                } footer: {
-                    Text(verbatim: ChallengeText.kindDetail(kind))
-                }
-                if kind == .duel { duelSection }
-                if kind == .miles { milesSection }
-                if !kind.isPair { friendsSection }
-                Section {
-                    Picker("Starts", selection: $starts) {
-                        Text("Now").tag(ChallengeSpecRecord.Starts.now)
-                        Text(kind == .goal || kind == .milesGoal ? "On the 1st" : "Monday")
-                            .tag(ChallengeSpecRecord.Starts.monday)
-                    }
-                } footer: {
-                    if let refusal { Text(verbatim: refusal) }
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .navigationTitle("Challenge \(FriendsText.firstName(friend.displayName))")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
-            .onAppear(perform: prefill)
+    private var friends: [FriendRecord] { tab.people.filter { !$0.me } }
+
+    /// Lifts the reader and the picked friend both log.
+    private var shared: [String] {
+        let fromTab = tab.strength.filter { board in
+            board.rows.contains(where: \.me) && board.rows.contains { $0.athleteID == pair }
         }
+        .map(\.exerciseID)
+        return Array(Set(lifts + fromTab)).sorted { Catalog.name($0) < Catalog.name($1) }
+    }
+
+    var body: some View {
+        Form {
+            if kind.isPair { pairSection } else { friendsSection }
+            if kind == .duel { duelSection }
+            if kind == .miles { milesSection }
+            Section {
+                Picker("Starts", selection: $starts) {
+                    Text(kind == .goal || kind == .milesGoal ? "On the 1st" : "Monday")
+                        .tag(ChallengeSpecRecord.Starts.monday)
+                    Text("Now").tag(ChallengeSpecRecord.Starts.now)
+                }
+            } footer: {
+                if let refusal { Text(verbatim: refusal) }
+            }
+            Section {
+                ChallengeHowItWorks(kind: kind, showsHeading: false)
+            } header: {
+                Text("How it works")
+            } footer: {
+                Text("Joining shows everyone in it what this challenge scores, even where What friends see is off.")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle(ChallengeText.kindName(kind))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbar }
+        .onAppear(perform: prefill)
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel") { dismiss() }
+        if isRoot {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") { dismiss() }
+            }
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(sending ? "Sending" : "Send", action: send).disabled(!ready || sending)
         }
     }
 
+    private var pairSection: some View {
+        Section {
+            Picker("With", selection: $pair) {
+                ForEach(friends) { person in Text(verbatim: person.displayName).tag(Optional(person.athleteID)) }
+            }
+        }
+    }
+
     private var duelSection: some View {
         Section {
-            if lifts.isEmpty {
-                Text("A duel needs a lift you both log. Train one together for a few weeks first.")
+            if shared.isEmpty {
+                Text("A duel needs a lift you both log. Train one for a few weeks, then start a duel.")
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
             } else {
                 Picker("Lift", selection: $lift) {
-                    ForEach(lifts, id: \.self) { id in Text(verbatim: Catalog.name(id)).tag(Optional(id)) }
+                    ForEach(shared, id: \.self) { id in Text(verbatim: Catalog.name(id)).tag(Optional(id)) }
                 }
                 Picker("Length", selection: $weeks) {
                     Text("4 weeks").tag(4)
@@ -89,6 +105,7 @@ struct ChallengeSheet: View {
                 }
             }
         }
+        .onChange(of: pair) { lift = shared.contains(lift ?? "") ? lift : shared.first }
     }
 
     private var milesSection: some View {
@@ -101,7 +118,7 @@ struct ChallengeSheet: View {
 
     private var friendsSection: some View {
         Section("With") {
-            ForEach(friends.filter { !$0.me }) { person in
+            ForEach(friends) { person in
                 Toggle(isOn: member(person.athleteID)) {
                     Text(verbatim: person.displayName).font(.topsetBody)
                 }
@@ -120,26 +137,25 @@ struct ChallengeSheet: View {
     /// A pair has its one friend; a league or a goal 2 to 11, a miles goal 1 to 29; a duel a lift.
     private var ready: Bool {
         switch kind {
-        case .week, .miles: true
-        case .duel: lift != nil
+        case .week, .miles: pair != nil
+        case .duel: pair != nil && lift != nil
         case .league, .goal, .milesGoal: kind.friends.contains(others.count)
         }
     }
 
     private func prefill() {
-        others.insert(friend.athleteID)
-        lift = lifts.first
+        pair = friend?.athleteID ?? friends.first?.athleteID
+        if let friend { others.insert(friend.athleteID) }
+        lift = shared.first
         guard let rematch else { return }
-        kind = rematch.kind
         lift = rematch.exerciseID ?? lift
         weeks = rematch.weeks ?? weeks
         even = rematch.even
-        starts = .monday
     }
 
     private func send() {
         let spec = ChallengeSpecRecord(
-            id: "chl_\(ULID.make())", kind: kind, friendIDs: kind.isPair ? [friend.athleteID] : Array(others),
+            id: "chl_\(ULID.make())", kind: kind, friendIDs: kind.isPair ? [pair].compactMap { $0 } : Array(others),
             exerciseID: kind == .duel ? lift : nil, weeks: kind == .duel ? weeks : nil, starts: starts,
             rematchOf: rematch?.id, even: kind == .miles && even)
         sending = true
@@ -147,7 +163,9 @@ struct ChallengeSheet: View {
             let answer = await sync.startChallenge(spec)
             sending = false
             switch answer {
-            case .done: dismiss()
+            case .done:
+                ChallengeGuide.markSeen(kind)
+                dismiss()
             case .refused(let why): refusal = why
             case .needsAccount: refusal = String(localized: "Sign in to challenge friends.")
             case .offline: refusal = String(localized: "Connect to the internet to send a challenge.")
