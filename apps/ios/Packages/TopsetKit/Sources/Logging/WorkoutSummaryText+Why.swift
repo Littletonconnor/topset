@@ -21,7 +21,7 @@ extension WorkoutSummaryText {
     /// Same, up or down by how much, against the heaviest working set today.
     /// Nil for a lift with no weight, assisted lifts and timed or distance work.
     static func change(_ next: WorkoutResult.NextTime) -> Change? {
-        guard next.measure == nil, !assisted(next), let load = next.loadLb else { return nil }
+        guard next.measure == nil, !assisted(next), !bodyweightOnly(next), let load = next.loadLb else { return nil }
         guard let today = judged(next).compactMap(\.loadLb).max() else { return nil }
         let diff = load - today
         guard loadText(abs(diff)) != "0" else { return .same }
@@ -75,6 +75,11 @@ extension WorkoutSummaryText {
         default:
             return nil
         }
+    }
+
+    /// The weight-finding line for this lift; none for a bodyweight lift, which moves by reps.
+    static func calibrationLine(for next: WorkoutResult.NextTime) -> String? {
+        bodyweightOnly(next) ? nil : calibrationLine(next.calibration)
     }
 
     /// What a lift still being learnt means for its weight.

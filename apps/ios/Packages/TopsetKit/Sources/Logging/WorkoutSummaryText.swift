@@ -46,16 +46,23 @@ enum WorkoutSummaryText {
     }
 
     /// Next time's weight with its rep range, or the reps alone on a lift
-    /// with no weight; a hold's time, a carry's weight and distance, a
-    /// piece's distance. Nil when there is nothing to aim for.
+    /// with no weight, a bodyweight lift included; a hold's time, a carry's
+    /// weight and distance, a piece's distance. Nil when there is nothing to aim for.
     static func target(_ next: WorkoutResult.NextTime) -> Target? {
         if let measure = next.measure { return measuredTarget(next, measure) }
         let reps = next.reps.map(range)
-        if let load = next.loadLb {
+        if let load = next.loadLb, !bodyweightOnly(next) {
             let shown = next.addedLoad ? "+\(loadText(load))" : loadText(load)
             return Target(value: shown, unit: WeightUnit.current.symbol, detail: reps.map { "\($0) reps" })
         }
         return reps.map { Target(value: $0, unit: "reps", detail: nil) }
+    }
+
+    /// A lift done at bodyweight with nothing added: it moves by reps, so
+    /// it shows no weight and no weight-finding line.
+    static func bodyweightOnly(_ next: WorkoutResult.NextTime) -> Bool {
+        let assisted = next.columns?.columns.contains(.load(.assist)) ?? false
+        return next.measure == nil && !next.addedLoad && !assisted && (next.loadLb ?? 0) == 0
     }
 
     /// "0:45", "75 lb · 40–60 yd", "500 m · beat 1:58".

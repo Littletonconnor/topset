@@ -32,7 +32,7 @@ struct LiftResultRow: View {
             }
             NextTimeLine(next: next)
             WhyLines(next: next)
-            if let line = WorkoutSummaryText.calibrationLine(next.calibration) {
+            if let line = WorkoutSummaryText.calibrationLine(for: next) {
                 Label {
                     Text(verbatim: line)
                 } icon: {

@@ -59,6 +59,18 @@ struct WorkoutSummaryTextTests {
         #expect(WorkoutSummaryText.target(next(.hold, load: nil, reps: nil)) == nil)
     }
 
+    @Test("a bodyweight lift aims for reps, never 0 lb, and says nothing about finding its weight")
+    func bodyweightTarget() {
+        let lift = next(.hold, load: 0, reps: Bounds(min: 8, max: 12))
+        #expect(WorkoutSummaryText.target(lift) == .init(value: "8–12", unit: "reps", detail: nil))
+        #expect(WorkoutSummaryText.bodyweightOnly(lift))
+        var finding = lift
+        finding.calibration = .finding
+        #expect(WorkoutSummaryText.calibrationLine(for: finding) == nil)
+        #expect(!WorkoutSummaryText.bodyweightOnly(next(.hold, load: 0, added: true)))
+        #expect(!WorkoutSummaryText.bodyweightOnly(next(.hold)))
+    }
+
     @Test("today's sets name the weight once while it holds")
     func sets() {
         #expect(WorkoutSummaryText.sets(next(.addLoad)) == "195 × 8 · 8")
