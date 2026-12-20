@@ -1,6 +1,6 @@
 // The edge-case lifters' year, recorded call by call. writeSimLifters.ts
 // writes the recording before the Swift tests run, and the Swift port
-// replays every call (SimLiftersTests), so the phone and the server must set
+// replays every call (DoubleProgressionTests, CalibrateLoadTests), so the phone and the server must set
 // the same numbers for each of these lifters. Here: the lifters themselves
 // must never get a load the gym can't load, a broken reason or a bad jump.
 import { describe, expect, test } from "vitest";

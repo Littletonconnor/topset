@@ -4,11 +4,12 @@ import Testing
 
 // The simulated edge-case lifters' first numbers: each lift's calibration as
 // it finds its weight, and the working load that asks for, Swift against
-// TypeScript. The suite and its recording are in DoubleProgressionTests.
-extension SimLiftersTests {
+// TypeScript. The recording is loaded by DoubleProgressionTests.
+@Suite("Simulated edge-case lifters' first numbers, Swift against TypeScript")
+struct CalibrateLoadTests {
     @Test("every lift's first numbers match: its calibration and the load it asks for")
     func calibrations() throws {
-        let document = try #require(Self.document)
+        let document = try #require(DoubleProgressionTests.document)
         var misses: [String] = []
         for testCase in document.calibration {
             let lifter = lifterOf(testCase.name)
@@ -29,6 +30,6 @@ extension SimLiftersTests {
                         + "\(testCase.expected.loadLb)")
             }
         }
-        #expect(misses.isEmpty, Self.report(misses))
+        #expect(misses.isEmpty, DoubleProgressionTests.report(misses))
     }
 }

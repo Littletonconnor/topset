@@ -12,7 +12,9 @@ import Testing
 /// pound lifters: the Swift port writes them in the app's one shared unit,
 /// which a test running beside others can't switch.
 @Suite("Simulated edge-case lifters, Swift against TypeScript")
-struct SimLiftersTests {
+struct DoubleProgressionTests {
+    typealias Document = NextTargetInputTests.Document
+
     static let loaded = load()
     static let document = try? loaded.get()
 
@@ -127,8 +129,8 @@ struct SimLiftersTests {
     }
 }
 
-extension SimLiftersTests.Document {
-    func kit(_ kit: SimLiftersTests.Kit) -> InSession.Kit {
+extension NextTargetInputTests.Document {
+    func kit(_ kit: NextTargetInputTests.Kit) -> InSession.Kit {
         InSession.Kit(kit.loadingType, gym(kit.gym), assisted: kit.assisted)
     }
 }

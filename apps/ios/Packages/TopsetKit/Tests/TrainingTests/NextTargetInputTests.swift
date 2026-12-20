@@ -1,10 +1,11 @@
 @testable import Training
 
-// The shapes of sim-lifters.json, which SimLiftersTests (DoubleProgressionTests)
-// replays: the edge-case lifters' year, every call into the training math
+// The shapes of sim-lifters.json, which DoubleProgressionTests and
+// CalibrateLoadTests replay: the edge-case lifters' year, every call into the training math
 // recorded with TypeScript's answer. Gyms and load steps are named once at the
 // top and each case names one.
-extension SimLiftersTests {
+/// The recorded calls, grouped by kind; read by DoubleProgressionTests and CalibrateLoadTests.
+enum NextTargetInputTests {
     struct Document: Decodable, Sendable {
         let gyms: [String: GymInput]
         let steps: [String: LoadSteps]
