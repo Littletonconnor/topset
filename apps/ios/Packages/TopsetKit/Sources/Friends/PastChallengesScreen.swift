@@ -36,18 +36,23 @@ struct PastChallengesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Results grouped by the month they ended, in the order the server sent them.
+    /// Results grouped by the month they ended ("2026-12", read off the date
+    /// string), in the order the server sent them; each month's name is
+    /// formatted once, so at most 12 a render.
     private var months: [(month: String, results: [ChallengeResultRecord])] {
-        var groups: [(month: String, results: [ChallengeResultRecord])] = []
+        var groups: [(key: Substring, results: [ChallengeResultRecord])] = []
         for result in challenges.past {
-            let month = LocalDate.date(from: result.to).map { $0.formatted(.dateTime.month(.wide).year()) } ?? ""
-            if groups.last?.month == month {
+            let key = result.to.prefix(7)
+            if groups.last?.key == key {
                 groups[groups.count - 1].results.append(result)
             } else {
-                groups.append((month, [result]))
+                groups.append((key, [result]))
             }
         }
-        return groups
+        return groups.map { group in
+            let name = group.results.first.flatMap { LocalDate.date(from: $0.to) }
+            return (name.map { $0.formatted(.dateTime.month(.wide).year()) } ?? String(group.key), group.results)
+        }
     }
 
     private func row(_ result: ChallengeResultRecord) -> some View {
