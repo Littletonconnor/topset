@@ -119,6 +119,19 @@ extension SessionLimits {
         return isKey(String(day))
     }
 
+    /// A run's detail inside the server's bounds: heart rates it can't hold
+    /// are dropped, never the run (RunDetail in packages/schema/src/log.ts).
+    static func fitted(run: RunDetailRecord) -> RunDetailRecord {
+        let bpm: (Int?) -> Int? = { value in value.flatMap { (30...250).contains($0) ? $0 : nil } }
+        let splits = run.splits.prefix(200).compactMap { split -> RunDetailRecord.Split? in
+            guard split.meters.isFinite, (1...50_000).contains(split.meters), (1...86_400).contains(split.seconds)
+            else { return nil }
+            return RunDetailRecord.Split(meters: split.meters, seconds: split.seconds, avgBpm: bpm(split.avgBpm))
+        }
+        let gain = run.elevationGainM.flatMap { $0.isFinite && (0...20_000).contains($0) ? $0 : nil }
+        return RunDetailRecord(avgBpm: bpm(run.avgBpm), maxBpm: bpm(run.maxBpm), elevationGainM: gain, splits: splits)
+    }
+
     /// Metres, never negative.
     static func fitted(distanceM: Double?) -> Double? {
         distanceM.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
@@ -149,7 +162,8 @@ extension SessionExerciseRecord {
             note: exercise.note.flatMap { SessionLimits.fitted($0, to: SessionLimits.exerciseNoteLength) },
             sets: logged.enumerated().compactMap { index, set in
                 LoggedSetRecord(set: set, position: index + 1, athleteID: athleteID)
-            }
+            },
+            run: exercise.run.map(SessionLimits.fitted(run:))
         )
     }
 

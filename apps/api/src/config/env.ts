@@ -58,6 +58,15 @@ export const Env = z
           .filter((id) => id !== ""),
       )
       .pipe(z.array(z.string().regex(/^ath_[0-9A-HJKMNP-TV-Z]{26}$/, "an athlete id, ath_ and a ULID"))),
+    /**
+     * The token ChatGPT's plugin directory asks for to prove Topset owns this
+     * domain, served at /.well-known/openai-apps-challenge. Public once served;
+     * unset, that address answers 404.
+     */
+    OPENAI_APPS_CHALLENGE: z
+      .string()
+      .regex(/^[\w.-]{8,512}$/, "the token from ChatGPT's plugin directory")
+      .optional(),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),
     /** The topset-api Sentry project's DSN. Unset: nothing is sent to Sentry, logs still go to stdout. */

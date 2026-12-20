@@ -88,7 +88,7 @@ extension ExerciseHistory {
     /// Oldest first, from a date on: sessions with at least one loaded working set.
     public func work(since start: Date) -> [Work] {
         sessions.reversed().filter { $0.date >= start }.compactMap { session in
-            let working = session.sets.filter { $0.type != .warmup && ($0.reps ?? 0) > 0 }
+            let working = session.sets.filter { $0.type.isWork && ($0.reps ?? 0) > 0 }
             guard let top = working.compactMap(\.loadLb).max(), top > 0 else { return nil }
             return Work(id: session.id, date: session.date, topLoadLb: top, reps: working.compactMap(\.reps))
         }

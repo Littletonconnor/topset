@@ -59,7 +59,7 @@ nonisolated struct RepsAtWeight: Hashable, Sendable {
         var sets: [Double: Int] = [:]
         var best: [Double: [String: (date: Date, reps: Int)]] = [:]
         for session in history.sessions where session.date >= start {
-            for set in session.sets where set.type != .warmup {
+            for set in session.sets where set.type.isWork {
                 guard let load = set.loadLb, load > 0, let reps = set.reps, reps > 0 else { continue }
                 sets[load, default: 0] += 1
                 let old = best[load]?[session.id]?.reps ?? 0

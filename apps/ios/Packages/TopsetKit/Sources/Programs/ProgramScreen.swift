@@ -44,6 +44,11 @@ struct ProgramScreen: View {
     @State var recap: BlockRecap?
     /// A start date just picked; the program moves to it.
     @State var pickedStart: Date?
+    @State var showingGoals = false
+    /// The week whose check-in is open.
+    @State var openCheckIn: Int?
+    /// This program's block goals, in the order they were set.
+    @Query var blockGoals: [LifterGoal]
 
     init(
         program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void,
@@ -56,6 +61,7 @@ struct ProgramScreen: View {
         self.onRunAgain = onRunAgain
         let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
         _workouts = Query(WorkoutQuery.completed(in: span))
+        _blockGoals = Query(CheckInBuilder.goalQuery(program.id))
     }
 
     var body: some View {
@@ -71,6 +77,7 @@ struct ProgramScreen: View {
                     finishedSection
                 }
                 recapSection
+                goalsSection
                 if let plan, !startsLater {
                     WeekProgress(plan: plan, current: currentWeek, selected: $week)
                 }
@@ -80,6 +87,7 @@ struct ProgramScreen: View {
                 if let plan, let calendar {
                     weekDays(plan, calendar: calendar)
                 }
+                checkInsSection
                 if let plan { about(plan) }
             }
             .padding(.horizontal, Space.s4)
@@ -137,6 +145,10 @@ struct ProgramScreen: View {
         .navigationDestination(item: $openDay) { day in
             dayScreen(day)
         }
+        .navigationDestination(isPresented: $showingGoals) { GoalsScreen(program: program) }
+        .navigationDestination(item: $openCheckIn) { week in
+            CheckInLoader(programID: program.id, week: week, onRoute: onRoute)
+        }
         .onChange(of: pickedStart) {
             guard let pickedStart else { return }
             ProgramBook(context: context).start(program, on: pickedStart)
@@ -155,7 +167,9 @@ struct ProgramScreen: View {
             countRun()
         }
     }
+}
 
+extension ProgramScreen {
     var isActive: Bool { program.status == .active }
 
     /// In use but before its first day: one start card in place of the week bar's card.

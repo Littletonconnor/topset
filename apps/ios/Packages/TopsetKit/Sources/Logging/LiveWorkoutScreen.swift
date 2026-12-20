@@ -36,11 +36,12 @@ struct LiveWorkoutScreen: View {
     /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.
     @State var lighterDay: LighterDay?
     @State var sheet: Sheet?
-    @State var rpeSet: WorkoutSet?
     /// The rest bar swiped down to a pill; stays that way for the workout.
     @State var restTucked = false
     @State var confirmingDiscard = false
     @State var confirmingFinish = false
+    /// Every set is logged but some have no RPE: Finish asks once.
+    @State var confirmingRPE = false
     @State var removing: WorkoutExercise?
     /// A superset whose lifts Remove both lifts is asking about.
     @State var removingSuperset: WorkoutExercise?
@@ -61,13 +62,20 @@ struct LiveWorkoutScreen: View {
     @State var restOverAt: Date?
     /// The set the keypad types into, and what it holds; nil with the keypad away.
     @State var typing: SetTyping?
-    /// Lifts Topset isn't sure of yet: their loads move as working sets are rated; see `loadCalibration`.
-    @State var calibrating: [String: CalibrationState] = [:]
+    /// Lifts Topset isn't sure of yet, with where each first guess came
+    /// from: their loads move as working sets are rated; see `loadCalibration`.
+    @State var calibrations: [String: Calibration] = [:]
+    /// Each lift's last progression decision, read with `calibrating`, for Why this weight.
+    @State var decided: [String: ExerciseStatsQuery.Decided] = [:]
+    /// Lifts back after more than 4 weeks away, read with `calibrating`.
+    @State var backFromBreak: Set<String> = []
     /// Each lift's best est. 1RM before this workout, read with `calibrating`.
     @State var priorBests: [String: Double] = [:]
     /// The lifter's bar and plates, read with `calibrating`, so a floor pull
     /// under their plate height says to set the bar on blocks.
     @State var gym: GymInput = .standard
+    /// How far along each lift Topset isn't sure of is.
+    var calibrating: [String: CalibrationState] { calibrations.mapValues(\.state) }
     /// The first lift here back after weeks away, read with `calibrating`:
     /// it alone opens with "First day back".
     @State var firstBackFromBreak: WorkoutExercise.ID?

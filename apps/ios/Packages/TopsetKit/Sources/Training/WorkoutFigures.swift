@@ -28,7 +28,7 @@ public struct WorkoutFigures: Hashable, Sendable {
         for exercise in exercises {
             for set in exercise.sets {
                 tonnage += SetMath.tonnage(set, exercise.traits, bodyweightLb: bodyweightLb)
-                if set.type != .warmup { working += 1 }
+                if set.type != .warmup && !set.type.isPart { working += 1 }
             }
         }
         return WorkoutFigures(durationSeconds: durationSeconds, tonnageLb: tonnage, workingSets: working)

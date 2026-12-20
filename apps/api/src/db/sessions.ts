@@ -12,7 +12,7 @@ import {
   date,
   index,
 } from "drizzle-orm/pg-core";
-import type { PrescriptionSnapshot } from "@topset/schema/log.ts";
+import type { PrescriptionSnapshot, RunDetail } from "@topset/schema/log.ts";
 import type { z } from "zod";
 import { athletes } from "./athletes.ts";
 import { instant, rowColumns } from "./columns.ts";
@@ -78,6 +78,7 @@ export const sessionExercises = topset
       superset: text("superset"),
       prescribed: jsonb("prescribed").$type<z.infer<typeof PrescriptionSnapshot>>(),
       note: text("note"),
+      run: jsonb("run").$type<RunDetail>(),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),
@@ -97,7 +98,7 @@ export const sets = topset
       ...rowColumns(),
       sessionExerciseId: text("session_exercise_id").$type<SessionExerciseID>().notNull(),
       position: integer("position").notNull(),
-      type: text("type", { enum: ["warmup", "working", "drop", "failure"] }).notNull(),
+      type: text("type", { enum: ["warmup", "working", "drop", "failure", "mini"] }).notNull(),
       amrap: boolean("amrap").notNull().default(false),
       loadLb: doublePrecision("load_lb"),
       reps: integer("reps"),

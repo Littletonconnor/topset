@@ -6,8 +6,8 @@ import WidgetKit
 
 /// The top row. While a rest runs it is the timer, as the Clock app draws
 /// one: a draining ring, "Rest", and the time left in big blue digits. At
-/// zero the ring fills and the time counts up in grey, because the set
-/// under it is now what matters. With no rest, the next set takes the row.
+/// zero the ring fills and the time goes, because the set under it is now
+/// what matters. With no rest, the next set takes the row.
 struct LiveFigure: View {
     let state: WorkoutActivityAttributes.ContentState
     let phase: WorkoutActivityAttributes.Phase
@@ -27,7 +27,6 @@ struct LiveFigure: View {
                 FullRing(size: 50)
                 label(Text("Rest over"), detail: state.upNowLine, tint: Palette.accentText)
                 Spacer(minLength: 0)
-                RestTime(phase: phase, font: .liveOverrun)
             }
             .accessibilityElement(children: .combine)
         case .ready:
@@ -70,9 +69,8 @@ struct LiveFigure: View {
     }
 }
 
-/// The rest left counting down in blue, or how long it has run over,
-/// counting up in grey. Both are system timers, so they keep moving with
-/// the app closed.
+/// The rest left counting down in blue, a system timer, so it keeps moving
+/// with the app closed. Once rest is over it shows nothing: no time over.
 struct RestTime: View {
     let phase: WorkoutActivityAttributes.Phase
     let font: Font
@@ -82,10 +80,6 @@ struct RestTime: View {
         case .resting(let span):
             Text(timerInterval: span, countsDown: true)
                 .font(font).foregroundStyle(Palette.accentText)
-                .multilineTextAlignment(.trailing).minimumScaleFactor(0.6).lineLimit(1)
-        case .restOver(let since):
-            Text("+\(Text(since, style: .timer))")
-                .font(font).foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.trailing).minimumScaleFactor(0.6).lineLimit(1)
         default:
             EmptyView()

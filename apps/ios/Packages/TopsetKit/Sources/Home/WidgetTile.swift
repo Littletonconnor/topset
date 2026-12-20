@@ -2,7 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// The card every pinned chart sits in: a label with its symbol in the data
-/// colour, the picture and number, and a verdict of at most three words. It
+/// colour and a chevron when a tap opens something, the number, at most one
+/// picture, and one verdict line in plain words at the foot. It
 /// hugs its content, so it never reads as a Home Screen widget inside the app;
 /// the size only changes how much the picture shows.
 struct WidgetTile<Content: View>: View {
@@ -93,20 +94,26 @@ struct Verdict: Equatable {
 struct VerdictText: View {
     let verdict: Verdict
     var onEvent = false
-    var font: Font = .topsetFootnote.weight(.semibold)
 
     var body: some View {
-        Label(verdict.words, systemImage: systemImage)
-            .font(font)
-            .lineLimit(1)
-            .foregroundStyle(onEvent ? Palette.onRecord : colour)
+        Group {
+            // A neutral verdict is plain words: a dash before them reads as a minus sign.
+            if let systemImage {
+                Label(verdict.words, systemImage: systemImage)
+            } else {
+                Text(verbatim: verdict.words)
+            }
+        }
+        .font(.topsetFootnote.weight(.semibold))
+        .lineLimit(1)
+        .foregroundStyle(onEvent ? Palette.onRecord : colour)
     }
 
-    private var systemImage: String {
+    private var systemImage: String? {
         switch verdict.tone {
         case .up: "arrow.up.right"
         case .attention: "exclamationmark.circle.fill"
-        case .neutral: "minus"
+        case .neutral: nil
         }
     }
 

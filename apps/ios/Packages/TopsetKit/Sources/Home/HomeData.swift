@@ -42,7 +42,7 @@ nonisolated struct HomeData: Equatable, Sendable {
         }
     }
 
-    /// One muscle group's hard sets this week against its target.
+    /// One muscle group's hard sets this week against its target: the floor of its band.
     struct Volume: Equatable, Identifiable, Sendable {
         let group: String
         let sets: Double
@@ -80,11 +80,15 @@ nonisolated struct HomeData: Equatable, Sendable {
     var latestRecord: Record?
     var recordsThisMonth = 0
     var volume: [Volume] = []
+    /// `volume` with the muscle furthest behind its target first, then the most sets: the order the card lists them.
+    var volumeBehindFirst: [Volume] = []
     var program: Program?
     var lastNight: LastNight?
     var sleepNights = 0
     /// Oldest first, the last 12 weigh-ins.
     var weighIns: [Double] = []
+    /// The day of the first of `weighIns`.
+    var weighInsSince: Date?
     /// Every weigh-in of the last 90 days, for Wilks's body weight then and now.
     var bodyweights: [BodyEntry] = []
     /// Wilks on each scale, worked out here so the card only reads; the
@@ -117,8 +121,9 @@ nonisolated struct HomeData: Equatable, Sendable {
 /// How far a goal is: the lift's current estimated max against the target.
 nonisolated struct GoalProgress: Equatable, Identifiable, Sendable {
     let id: String
-    /// "Deadlift 315", "Bodyweight 185".
-    let title: String
+    /// "Deadlift", "Bodyweight".
+    let name: String
+    let isBodyweight: Bool
     let currentLb: Double?
     let targetLb: Double
     let reached: Bool

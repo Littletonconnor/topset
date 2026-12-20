@@ -27,8 +27,11 @@ extension Profile {
         ]
     }
 
-    /// Queued sends about the account, which Delete all data keeps.
+    /// Queued sends about the account, which Delete all data keeps. Friends
+    /// belong to the account: deleting workouts keeps who your friends are.
     static let accountSends: Set<OutboxEntry.Kind> = [
         .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection, .putFeedback, .putHomeLayout,
+        .putFriendSharing, .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend,
+        .declineChallenge, .pauseChallenge, .leaveChallenge,
     ]
 }

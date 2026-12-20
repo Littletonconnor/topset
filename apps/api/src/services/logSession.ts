@@ -48,6 +48,7 @@ function exerciseColumns(exercise: SessionExercise, sessionId: SessionID, meta: 
     superset: exercise.superset,
     prescribed: exercise.prescribed,
     note: exercise.note,
+    run: exercise.run,
   };
 }
 

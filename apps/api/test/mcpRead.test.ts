@@ -68,11 +68,39 @@ describe("tools/list", () => {
     expect(listed).toEqual(definitions.filter((definition) => READS.includes(definition.name)));
   });
 
-  it("marks every read read-only, idempotent and closed-world, with a title", async () => {
+  it("marks every read read-only, not destructive, idempotent and closed-world, with a title", async () => {
     const listed = Listed.parse(await mcp.listTools()).filter((tool) => READS.includes(tool.name));
     expect(listed.map((tool) => tool.annotations)).toEqual(
-      listed.map((tool) => ({ title: tool.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false })),
+      listed.map((tool) => ({
+        title: tool.title,
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      })),
     );
+  });
+
+  it("marks destructive every write that replaces, cancels, ends or undoes something", async () => {
+    // Claude's and ChatGPT's directories require each hint set, and destructive
+    // for anything but a purely additive write, undoable or not.
+    const writes = Listed.parse(await mcp.listTools()).filter((tool) => !READS.includes(tool.name));
+    const hints = z.object({ readOnlyHint: z.boolean(), destructiveHint: z.boolean() }).loose();
+    const destructive = writes
+      .filter((tool) => !hints.parse(tool.annotations).readOnlyHint)
+      .filter((tool) => hints.parse(tool.annotations).destructiveHint)
+      .map((tool) => tool.name)
+      .toSorted();
+    expect(destructive).toEqual([
+      "propose_program",
+      "propose_program_change",
+      "propose_session_adjustment",
+      "resolve_insight",
+      "revert_change",
+      "save_report",
+      "update_insight",
+      "withdraw_proposal",
+    ]);
   });
 });
 

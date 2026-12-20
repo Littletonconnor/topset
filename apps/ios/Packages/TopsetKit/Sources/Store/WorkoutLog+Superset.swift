@@ -117,7 +117,7 @@ extension WorkoutLog {
     public func removeLastRound(_ exercise: WorkoutExercise) {
         guard let workout = exercise.workout else { return }
         for lift in exercise.supersetLifts {
-            if let last = lift.orderedSets.last(where: { !$0.isLogged && $0.type != .warmup }) {
+            if let last = lift.orderedSets.last(where: { !$0.isLogged && $0.type.isWork }) {
                 context.delete(last)
             }
         }
@@ -126,7 +126,7 @@ extension WorkoutLog {
 
     /// True when some lift of the superset has a set left to take off.
     public static func canRemoveRound(_ exercise: WorkoutExercise) -> Bool {
-        exercise.supersetLifts.contains { lift in lift.sets.contains { !$0.isLogged && $0.type != .warmup } }
+        exercise.supersetLifts.contains { lift in lift.sets.contains { !$0.isLogged && $0.type.isWork } }
     }
 
     /// Takes every lift of the superset out of the workout.
@@ -221,7 +221,7 @@ public enum SupersetOrder {
         guard lifts.count > 1 else { return lifts.first?.orderedSets ?? [] }
         let sets = lifts.map(\.orderedSets)
         let warmups = sets.flatMap { $0.filter { $0.type == .warmup } }
-        let working = sets.map { $0.filter { $0.type != .warmup } }
+        let working = sets.map { $0.filter { $0.type.isWork } }
         let rounds = working.map(\.count).max() ?? 0
         let interleaved = (0..<rounds).flatMap { round in working.compactMap { round < $0.count ? $0[round] : nil } }
         return warmups + interleaved
@@ -230,7 +230,7 @@ public enum SupersetOrder {
     /// The round a working set is in, counting from 0; nil for a warm-up.
     public static func round(of set: WorkoutSet) -> Int? {
         guard set.type != .warmup, let lift = set.exercise else { return nil }
-        return lift.orderedSets.filter { $0.type != .warmup }.firstIndex { $0.id == set.id }
+        return lift.orderedSets.filter { $0.type.isWork }.firstIndex { $0.id == set.id }
     }
 
     /// True when another lift of the superset still has its set of this
@@ -239,7 +239,7 @@ public enum SupersetOrder {
         guard let lift = set.exercise, lift.superset != nil, let round = round(of: set) else { return false }
         return lift.supersetLifts.contains { other in
             guard other.id != lift.id else { return false }
-            let working = other.orderedSets.filter { $0.type != .warmup }
+            let working = other.orderedSets.filter { $0.type.isWork }
             return round < working.count && !working[round].isLogged
         }
     }

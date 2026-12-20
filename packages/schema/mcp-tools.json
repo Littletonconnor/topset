@@ -10,6 +10,7 @@
       "annotations": {
         "title": "Lifter profile",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -405,6 +406,7 @@
       "annotations": {
         "title": "Training summary",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -1263,6 +1265,7 @@
       "annotations": {
         "title": "Workouts",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -1547,7 +1550,8 @@
                                 "warmup",
                                 "working",
                                 "drop",
-                                "failure"
+                                "failure",
+                                "mini"
                               ]
                             },
                             "load_lb": {
@@ -1642,6 +1646,60 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "run": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "pace": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "avg_bpm": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "max_bpm": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "splits": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "pace",
+                              "avg_bpm",
+                              "max_bpm"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -1649,7 +1707,8 @@
                       "prescribed",
                       "display",
                       "prs",
-                      "note"
+                      "note",
+                      "run"
                     ],
                     "additionalProperties": false
                   }
@@ -1763,6 +1822,7 @@
       "annotations": {
         "title": "Exercise progress",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -2371,6 +2431,7 @@
       "annotations": {
         "title": "Sleep and recovery",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -2569,6 +2630,7 @@
       "annotations": {
         "title": "Body weight and measurements",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -2810,6 +2872,7 @@
       "annotations": {
         "title": "Current program",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -3481,7 +3544,10 @@
                             "type": "string",
                             "enum": [
                               "straight",
-                              "top_backoff"
+                              "top_backoff",
+                              "rest_pause",
+                              "myo_reps",
+                              "drop"
                             ]
                           },
                           "backoff_pct": {
@@ -3491,6 +3557,45 @@
                                 "type": "integer",
                                 "minimum": 5,
                                 "maximum": 30
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mini_sets": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 5
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pause_s": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 3,
+                                "maximum": 30
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "drop_pct": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 40
                               },
                               {
                                 "type": "null"
@@ -3633,6 +3738,9 @@
                           "rpe",
                           "scheme",
                           "backoff_pct",
+                          "mini_sets",
+                          "pause_s",
+                          "drop_pct",
                           "rest_s",
                           "step_lb",
                           "progression",
@@ -3859,6 +3967,7 @@
       "annotations": {
         "title": "Search exercises",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -4270,6 +4379,7 @@
       "annotations": {
         "title": "Change log",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -4449,6 +4559,7 @@
       "annotations": {
         "title": "Progress reports",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -4717,6 +4828,7 @@
       "annotations": {
         "title": "Check a program",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -5221,7 +5333,10 @@
                             "type": "string",
                             "enum": [
                               "straight",
-                              "top_backoff"
+                              "top_backoff",
+                              "rest_pause",
+                              "myo_reps",
+                              "drop"
                             ]
                           },
                           "backoff_pct": {
@@ -5231,6 +5346,45 @@
                                 "type": "integer",
                                 "minimum": 5,
                                 "maximum": 30
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mini_sets": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 5
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pause_s": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 3,
+                                "maximum": 30
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "drop_pct": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 40
                               },
                               {
                                 "type": "null"
@@ -5718,7 +5872,7 @@
       "annotations": {
         "title": "Propose a program",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -6223,7 +6377,10 @@
                             "type": "string",
                             "enum": [
                               "straight",
-                              "top_backoff"
+                              "top_backoff",
+                              "rest_pause",
+                              "myo_reps",
+                              "drop"
                             ]
                           },
                           "backoff_pct": {
@@ -6233,6 +6390,45 @@
                                 "type": "integer",
                                 "minimum": 5,
                                 "maximum": 30
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mini_sets": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 5
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pause_s": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 3,
+                                "maximum": 30
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "drop_pct": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 40
                               },
                               {
                                 "type": "null"
@@ -6517,7 +6713,7 @@
       "annotations": {
         "title": "Propose a program change",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -7108,7 +7304,10 @@
                           "type": "string",
                           "enum": [
                             "straight",
-                            "top_backoff"
+                            "top_backoff",
+                            "rest_pause",
+                            "myo_reps",
+                            "drop"
                           ]
                         },
                         "backoff_pct": {
@@ -7117,6 +7316,42 @@
                               "type": "integer",
                               "minimum": 5,
                               "maximum": 30
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mini_sets": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 5
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "pause_s": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 3,
+                              "maximum": 30
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "drop_pct": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 10,
+                              "maximum": 40
                             },
                             {
                               "type": "null"
@@ -7547,7 +7782,10 @@
                           "type": "string",
                           "enum": [
                             "straight",
-                            "top_backoff"
+                            "top_backoff",
+                            "rest_pause",
+                            "myo_reps",
+                            "drop"
                           ]
                         },
                         "backoff_pct": {
@@ -7557,6 +7795,45 @@
                               "type": "integer",
                               "minimum": 5,
                               "maximum": 30
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mini_sets": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 5
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "pause_s": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 3,
+                              "maximum": 30
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "drop_pct": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 10,
+                              "maximum": 40
                             },
                             {
                               "type": "null"
@@ -8101,7 +8378,10 @@
                                 "type": "string",
                                 "enum": [
                                   "straight",
-                                  "top_backoff"
+                                  "top_backoff",
+                                  "rest_pause",
+                                  "myo_reps",
+                                  "drop"
                                 ]
                               },
                               "backoff_pct": {
@@ -8111,6 +8391,45 @@
                                     "type": "integer",
                                     "minimum": 5,
                                     "maximum": 30
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "mini_sets": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 5
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "pause_s": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 3,
+                                    "maximum": 30
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "drop_pct": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 40
                                   },
                                   {
                                     "type": "null"
@@ -8694,7 +9013,7 @@
       "annotations": {
         "title": "Propose a session tweak",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -9190,7 +9509,8 @@
                           "warmup",
                           "working",
                           "drop",
-                          "failure"
+                          "failure",
+                          "mini"
                         ]
                       },
                       "duration_s": {
@@ -9514,7 +9834,7 @@
       "annotations": {
         "title": "Save a progress report",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10140,7 +10460,7 @@
       "annotations": {
         "title": "Withdraw a proposal",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10212,7 +10532,7 @@
       "annotations": {
         "title": "Undo a change",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10333,6 +10653,7 @@
       "annotations": {
         "title": "Home",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -10571,6 +10892,41 @@
                       "required": [
                         "kind",
                         "load_lb"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "lift_set"
+                        },
+                        "exercise_id": {
+                          "type": "string",
+                          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                        },
+                        "load_lb": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2000
+                        },
+                        "reps": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 30
+                        },
+                        "program_id": {
+                          "type": "string",
+                          "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "exercise_id",
+                        "load_lb",
+                        "reps",
+                        "program_id"
                       ],
                       "additionalProperties": false
                     }
@@ -11518,7 +11874,7 @@
       "annotations": {
         "title": "Update a Home finding",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -11941,7 +12297,7 @@
       "annotations": {
         "title": "Resolve a Home finding",
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -12042,6 +12398,7 @@
       "annotations": {
         "title": "Lifter feedback",
         "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },

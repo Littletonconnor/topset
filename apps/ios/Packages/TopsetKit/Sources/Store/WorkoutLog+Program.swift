@@ -117,8 +117,8 @@ extension WorkoutLog {
             measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
             ?? Prefill.workingSets(sets: plan.sets, reps: reps, loadLb: load, last: stats?.lastSets ?? [])
         // A top set and back-offs: the sets after the first go lighter by the program's percent.
+        entry.takeStyle(SchemeSettings(prescription))
         if prescription.scheme == .topBackoff, let pct = prescription.backoffPct {
-            entry.backoffPct = pct
             rows = Prefill.backOffs(rows, pct: pct) { Loads.snap($0, loadingType: exercise.loadingType, gym: gym) }
         }
         for (index, row) in rows.enumerated() {

@@ -33,7 +33,7 @@ export interface PrescriptionInput {
   readonly reps: Range | null;
   readonly rpe: Range | null;
   readonly target: Target;
-  readonly scheme?: "straight" | "top_backoff";
+  readonly scheme?: "straight" | "top_backoff" | "rest_pause" | "myo_reps" | "drop";
   readonly step_lb?: number | null;
 }
 

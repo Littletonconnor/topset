@@ -31,4 +31,14 @@ struct SetKeypadTests {
         #expect(SetKeypad.Plates(loading: .dumbbell, field: .weight, loadLb: 50, gym: gym) == nil)
         #expect(SetKeypad.Plates(loading: nil, field: .weight, loadLb: 50, gym: gym) == nil)
     }
+
+    @Test("the plan's RPE target rings its keys: one for 8, two for 7 to 8, none with no target")
+    func targetKeys() {
+        #expect(SetKeypad.isTarget(8, Bounds(min: 8, max: 8)))
+        #expect(!SetKeypad.isTarget(9, Bounds(min: 8, max: 8)))
+        #expect(SetKeypad.isTarget(7, Bounds(min: 7, max: 8)))
+        #expect(SetKeypad.isTarget(8, Bounds(min: 7, max: 8)))
+        #expect(!SetKeypad.isTarget(6, Bounds(min: 7, max: 8)))
+        #expect(!SetKeypad.isTarget(8, nil))
+    }
 }

@@ -84,7 +84,7 @@ public struct RootView: View {
         case .deleteAccount: deleteAccount()
         case .deleteAllData: deleteAllData()
         case .signOut: signOut()
-        case .connectAI, .connect, .signIn, .importHistory, .changeLog: break
+        case .connectAI, .connect, .signIn, .importHistory, .changeLog, .friends: break
         }
     }
 

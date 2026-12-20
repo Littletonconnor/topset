@@ -70,8 +70,6 @@ extension LiveWorkoutScreen {
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
     func commit(_ set: WorkoutSet, _ values: SetEntry.Values) {
         let firstRating = save(set, values, keepingBlanks: false)
-        // The keypad had its own RPE field, so the row never asks again.
-        if rpeSet?.id == set.id { rpeSet = nil }
         guard !set.isLogged else {
             // RPE added after the check moves the sets still to come, as logging
             // does. A correction never moves them again.
@@ -80,7 +78,6 @@ extension LiveWorkoutScreen {
         }
         if hold?.setID == set.id { hold = nil }
         toggle(set, via: .row, timing: false)
-        rpeSet = nil
     }
 
     /// Writes the typed numbers to the set; true when it gave the set its first RPE.
@@ -120,12 +117,14 @@ extension LiveWorkoutScreen {
     /// Which lifts are still finding their weight and each lift's best so
     /// far, read once when the lifts change, so a tap never waits on a fetch.
     func loadCalibration() {
-        calibrating = log.calibratingLifts(in: workout)
+        calibrations = log.unsureLifts(in: workout)
         gym = log.gym
         let exercises = workout.orderedExercises
         let ids = Set(exercises.map(\.exerciseID))
         priorBests = ExerciseStatsQuery.bestE1RMs(for: ids, in: context)
+        decided = ExerciseStatsQuery.decisions(for: ids, in: context)
         let back = ExerciseStatsQuery.backFromBreak(ids, on: workout.startedAt, in: context)
+        backFromBreak = back
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
     }
 

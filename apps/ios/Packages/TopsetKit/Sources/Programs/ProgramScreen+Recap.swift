@@ -41,7 +41,7 @@ extension ProgramScreen {
         var lifts: [String: BlockRecap.Lift] = [:]
         for workout in own {
             for exercise in workout.orderedExercises {
-                let sets = exercise.orderedSets.filter { $0.isLogged && $0.type != .warmup }.map(\.input)
+                let sets = exercise.orderedSets.filter { $0.isLogged && $0.type.isWork }.map(\.input)
                 guard !sets.isEmpty else { continue }
                 if lifts[exercise.exerciseID] == nil {
                     order.append(exercise.exerciseID)

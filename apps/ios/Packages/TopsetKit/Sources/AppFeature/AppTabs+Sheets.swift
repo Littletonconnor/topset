@@ -1,6 +1,8 @@
 import Activities
 import DesignSystem
+import Friends
 import History
+import Logging
 import Onboarding
 import Programs
 import Proposals
@@ -30,11 +32,15 @@ extension AppTabs {
             }
         case .importHistory: ImportHistoryFlow()
         case .importFile(let url): ImportHistoryFlow(file: url)
-        case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
-        case .nextBlock(let checkIn): NextBlockScreen(checkIn: checkIn) { self.sheet = nil }
+        case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
+        case .logRun: LogRunSheet()
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
+        case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
+        case .friendInvite(let code):
+            FriendInviteSheet(
+                code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .friends })
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
         }
@@ -115,12 +121,17 @@ enum AppSheet: Identifiable, Hashable {
     /// An export shared to Topset from another app.
     case importFile(URL)
     case changeLog
-    case reports
     case report(String)
     /// Body weight, measurements and photos.
     case body
-    /// The block check-in, from Home in a block's last week.
-    case nextBlock(BlockCheckIn)
+    /// Log a run, from Today.
+    case logRun
+    /// A week's check-in, from Today or a link.
+    case checkIn(WeeklyCheckIn)
+    /// Your friend link, QR code and what friends see.
+    case addFriends
+    /// "Add Sam as a friend?", from a friend link's code.
+    case friendInvite(String)
 
     var id: Self { self }
 }

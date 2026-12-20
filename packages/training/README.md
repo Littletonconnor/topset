@@ -6,32 +6,34 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 
 ## What's in it
 
-| File                  | Does                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| `src/e1rm.ts`         | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
-| `src/sets.ts`         | Hard sets, tonnage, top set                                                                   |
-| `src/volume.ts`       | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
-| `src/muscles.ts`      | The catalog's 25 muscles and the 9 groups they roll up into                                   |
-| `src/loads.ts`        | Snap a suggested load to what the gym can load; the "next weight up" step                     |
-| `src/readiness.ts`    | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
-| `src/progression/`    | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
-| `src/weeks.ts`        | Monday-start calendar weeks, and program weeks from any first day, on local dates             |
-| `src/summary.ts`      | Everything a progress report or `get_training_summary` needs for a period, in one call        |
-| `src/exposures.ts`    | One pass over the history: each lift's sessions with best e1RM, top set, tonnage and PRs      |
-| `src/prs.ts`          | e1RM, load, rep and volume PRs                                                                |
-| `src/trend.ts`        | e1RM trend: lb a week, up, flat or down                                                       |
-| `src/bodyTrend.ts`    | Body weight or a measurement: 7-day average, its 4-week change, and weekly averages           |
-| `src/flags.ts`        | Stall and RPE drift                                                                           |
-| `src/adherence.ts`    | Sessions and sets done against the plan                                                       |
-| `src/periods.ts`      | "last_week", "this_block" and the rest as dates, and what each is compared with               |
-| `src/periodVolume.ts` | Hard sets a week per group against typical target bands                                       |
-| `src/recovery.ts`     | Readiness for each day of a period                                                            |
-| `src/block.ts`        | A block review's sets by week                                                                 |
-| `src/warmups.ts`      | Warm-up sets before a lift's first working set                                                |
-| `src/calibration/`    | How sure Topset is of each lift's strength, and the load a lift with little history starts at |
-| `src/blockRamp.ts`    | A ramping block: each week's RPE range, and the sets a muscle earns by meeting its targets    |
-| `src/ratingOffset.ts` | How many reps a lifter's ratings run easy or hard, learned from what they lifted next         |
-| `src/swaps.ts`        | Lifts to swap in, ranked to keep the stimulus, and a swapped-in lift's first e1RM             |
+| File                       | Does                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/e1rm.ts`              | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
+| `src/sets.ts`              | Hard sets, tonnage, top set                                                                   |
+| `src/volume.ts`            | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
+| `src/muscles.ts`           | The catalog's 25 muscles and the 9 groups they roll up into                                   |
+| `src/loads.ts`             | Snap a suggested load to what the gym can load; the "next weight up" step                     |
+| `src/readiness.ts`         | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
+| `src/progression/`         | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
+| `src/weeks.ts`             | Monday-start calendar weeks, and program weeks from any first day, on local dates             |
+| `src/summary.ts`           | Everything a progress report or `get_training_summary` needs for a period, in one call        |
+| `src/exposures.ts`         | One pass over the history: each lift's sessions with best e1RM, top set, tonnage and PRs      |
+| `src/prs.ts`               | e1RM, load, rep and volume PRs                                                                |
+| `src/trend.ts`             | e1RM trend: lb a week, up, flat or down                                                       |
+| `src/bodyTrend.ts`         | Body weight or a measurement: 7-day average, its 4-week change, and weekly averages           |
+| `src/flags.ts`             | Stall and RPE drift                                                                           |
+| `src/adherence.ts`         | Sessions and sets done against the plan                                                       |
+| `src/periods.ts`           | "last_week", "this_block" and the rest as dates, and what each is compared with               |
+| `src/periodVolume.ts`      | Hard sets a week per group against typical target bands                                       |
+| `src/recovery.ts`          | Readiness for each day of a period                                                            |
+| `src/block.ts`             | A block review's sets by week                                                                 |
+| `src/warmups.ts`           | Warm-up sets before a lift's first working set                                                |
+| `src/calibration/`         | How sure Topset is of each lift's strength, and the load a lift with little history starts at |
+| `src/blockRamp.ts`         | A ramping block: each week's RPE range, and the sets a muscle earns by meeting its targets    |
+| `src/ratingOffset.ts`      | How many reps a lifter's ratings run easy or hard, learned from what they lifted next         |
+| `src/swaps.ts`             | Lifts to swap in, ranked to keep the stimulus, and a swapped-in lift's first e1RM             |
+| `src/blockGoals.ts`        | A block's goal on a lift as a set: the suggestion from its pace, and how it is going          |
+| `src/checkInHighlights.ts` | What a weekly check-in leads with: eight rules, decisions first, top three not seen           |
 
 ## The formulas, in plain words
 
@@ -130,6 +132,9 @@ The server computes every number in a weekly check-in or block review; the AI on
 - **Lifts** come ranked: PRs first, then stalls and drift, then most hard sets. The caller shows the first few.
 - **Fit check** (programFit) reads a program draft against the lifter's week before it starts, in this order: days (each on one of their weekdays, no two on one, no more than they train), time (each day's minutes against their session length; the fix drops enough sets from the longest day), equipment (every lift in their gym), each limit (matched to the movement patterns its body area loads; a limit with no match is shown as the lifter wrote it), sets a week (each group from the fewest a new program gives it, 2 fewer for a new lifter and 4 in a block of 2 weeks or less, to the top of its band; strength blocks are never low), each muscle to bring up (10, 12 or 14 sets a week by experience, two over where Topset starts a muscle, and within the first two lifts of some day) and lifts never logged, which start light. Each problem has one fix where one exists. The result is "Fits your week" or "N things to fix"; nothing blocks starting.
 - **Wilks** scales a squat, bench press and deadlift total by body weight with the original formula, men's or women's coefficients. **Where it stands** (wilksStanding) reads the score against each lifter's best raw full-power meet total since 2015 on OpenPowerlifting's public-domain data, by sex and meet age class (14–18, 19–23, 24–39, 40–49, 50–59, 60–69, 70+, by the age reached this year; every age without one). The table keeps the score at 21 percentiles and reads straight between them, floored to a whole percent from 0 to 99.
+- **Lift levels** (liftLevel) put one lift's estimated max at Beginner, Novice, Intermediate, Advanced or Elite. The base lines are men's estimated maxes at 180 lb body weight as multiples of it, for the squat, bench press and deadlift; front squat, incline and dumbbell bench press, overhead press, barbell row and Romanian deadlift reach them through the calibration priors' ratios. Lines bend along the DOTS body-weight curve (women's or men's coefficients, clamped to 40–150 or 40–210 kg) and ease by the McCulloch masters multiple from 40. A level shown before goes up only 1% past the next line and down only 3% under its own, so body-weight swings don't flip it. Any other lift has no level.
+- **Block goals** (blockGoals) are sets to hit by a block's end, such as 260 × 5, compared by e1RM with the reps all out, so 270 × 3 counts toward 260 × 5. The suggestion projects the block-start e1RM at the lift's pace (never below zero) over its training weeks and writes it at the bottom of the lift's rep range (1 to 10 reps), rounded down to the load step and at least a step above the start. Each week a goal is reached, flat (the lift has stalled), on pace (within 1% of the goal's e1RM of the straight line from start to goal), ahead or behind, with whole weeks behind.
+- **Check-in highlights** (checkInHighlights) come in this order: a goal behind two check-ins in a row, a flat muscle (+2 sets inside its band), the same weights rated at least 1 RPE harder on average across 2+ lifts (a lighter week while weeks are left), a strained muscle (−2 sets), a stalled lift and its next set, a short week (another week after two in a row), records, and a goal reached with 2+ weeks left (raise it when its pace points higher). The check-in shows the first three whose key was not seen; each key carries the value that changes.
 
 ## Commands
 

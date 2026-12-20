@@ -2,7 +2,7 @@
 // fulfils a planned one when it has the same day_key in the same week, so a
 // workout moved from Monday to Tuesday still counts. Weeks are the program's
 // when week_from is given, else calendar weeks.
-import { didWork } from "./sets.ts";
+import { didWork, isSetPart } from "./sets.ts";
 import type { SessionInput, SetInput } from "./types.ts";
 import { blockWeekStart } from "./periods.ts";
 import type { BlockInput } from "./periods.ts";
@@ -30,11 +30,18 @@ export interface Adherence {
   readonly missed: readonly string[];
 }
 
-/** Working sets with work in them. A side-logged row is half, so left + right is one set. */
+/**
+ * One exercise's working sets with work in them. A side-logged row is half,
+ * so left + right is one set. A mini set or drop after a set is part of it and
+ * adds none; one with no set before it counts as a set of its own.
+ */
 export function setsDone(sets: readonly SetInput[]): number {
   let done = 0;
+  let afterSet = false;
   for (const set of sets) {
-    if (set.type === "warmup" || !didWork(set)) {
+    const part = isSetPart(set) && afterSet;
+    afterSet ||= set.type !== "warmup" && !isSetPart(set);
+    if (set.type === "warmup" || part || !didWork(set)) {
       continue;
     }
     done += set.side === "left" || set.side === "right" ? 0.5 : 1;

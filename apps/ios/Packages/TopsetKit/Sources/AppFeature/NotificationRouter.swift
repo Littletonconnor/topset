@@ -1,7 +1,9 @@
 import Activities
 import Foundation
+import Logging
 import Observation
 import Store
+import UIKit
 import UserNotifications
 
 /// Opens what a tapped notification links to, and shows drafts and reminders as
@@ -31,6 +33,13 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        // With the app active, the rest dock and its chime say rest is over.
+        // Inactive (Control Center, the app switcher) the dock stays quiet, so
+        // the notification sounds.
+        guard notification.request.identifier == WorkoutActivity.restOverNotificationID else {
+            return [.banner, .sound]
+        }
+        let active = await MainActor.run { UIApplication.shared.applicationState == .active }
+        return active ? [] : [.banner, .sound]
     }
 }

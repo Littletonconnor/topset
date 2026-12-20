@@ -12,13 +12,14 @@ enum WorkoutSummaryText {
     }
 
     /// One line that closes the session: "2 new bests. 3 lifts go up next time."
-    /// A lift that drops or deloads is counted as going lighter.
+    /// A lift that drops or deloads is counted as going lighter; a day where
+    /// nothing moves says so for every lift.
     static func verdict(bests: Int, nextTimes: [WorkoutResult.NextTime]) -> String {
         let ups = nextTimes.filter { $0.decision == .addLoad }.count
         let downs = nextTimes.filter { $0.decision == .drop || $0.decision == .deload }.count
         let next =
             switch (ups, downs) {
-            case (0, 0): "Same weights next time."
+            case (0, 0): nextTimes.count == 1 ? "Same weight next time." : "Every lift stays at the same weight."
             case (_, 0): "\(lifts(ups)) up next time."
             case (0, _): "\(lifts(downs)) lighter next time."
             default: "\(lifts(ups)) up, \(downs) lighter next time."
@@ -35,13 +36,13 @@ enum WorkoutSummaryText {
         count == 1 ? "1 lift goes" : "\(count) lifts go"
     }
 
-    /// "Strongest yet. Est. max 247 lb, up 7 lb."
+    /// "Est. max 247 lb, up 7 lb on your last best."
     static func best(_ best: WorkoutResult.Best) -> String {
-        let max = "Strongest yet. Est. max \(loadLabel(best.best.e1rmLb, whole: true))"
+        let max = "Est. max \(loadLabel(best.best.e1rmLb, whole: true))"
         guard let previous = best.previousLb else { return "\(max)." }
         let gain = best.best.e1rmLb - previous
         guard loadText(gain, whole: true) != "0" else { return "\(max)." }
-        return "\(max), up \(loadLabel(gain, whole: true))."
+        return "\(max), up \(loadLabel(gain, whole: true)) on your last best."
     }
 
     /// Next time's weight with its rep range, or the reps alone on a lift
@@ -78,15 +79,6 @@ enum WorkoutSummaryText {
     static func sets(_ next: WorkoutResult.NextTime) -> String? {
         guard let columns = next.columns else { return ExerciseReadout.line(next.sets, added: next.addedLoad) }
         return ExerciseReadout.line(next.sets, columns: columns)
-    }
-
-    /// A quiet tag for a lift Topset is still learning.
-    static func calibration(_ state: CalibrationState) -> String? {
-        switch state {
-        case .finding: "Finding its weight"
-        case .settling: "Settling in"
-        case .calibrated: nil
-        }
     }
 
     private static func range(_ bounds: Bounds) -> String {

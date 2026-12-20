@@ -6,7 +6,9 @@ name: Seed demo lifters
 # from the Actions tab whenever the demo data should be fresh again; it
 # deletes and replaces everything those three accounts hold, and nothing else.
 # Each lifter signs in on the phone with their email and the 6-digit code,
-# which Cloudflare forwards to the owner's inbox.
+# which Cloudflare forwards to the owner's inbox. review@gettopset.app, the
+# account Claude's and ChatGPT's directory reviewers use, signs in with the
+# REVIEW_PASSWORD secret instead; without that secret it is left alone.
 
 on:
   workflow_dispatch:
@@ -38,3 +40,4 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          REVIEW_PASSWORD: ${{ secrets.REVIEW_PASSWORD }}

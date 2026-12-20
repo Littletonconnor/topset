@@ -6,9 +6,13 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { routePath } from "hono/route";
 import { databaseIsUp } from "../services/health.ts";
+import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
+import { directoryChallengeRoutes } from "./directoryChallenge.ts";
 import { feedbackRoutes } from "./feedback.ts";
+import { friendLinkRoutes } from "./friendLinkPage.ts";
+import { friendsRoutes } from "./friends.ts";
 import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
@@ -56,10 +60,12 @@ export function createHttpApp(options: HttpOptions) {
     (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),
   );
 
-  app.route("/", appLinkRoutes());
+  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options));
   app.route("/", privacyRoutes());
   app.route("/", termsRoutes());
   app.route("/", supportRoutes());
+  app.route("/", aiGuideRoutes());
+  app.route("/", directoryChallengeRoutes(options.openaiChallenge));
 
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
@@ -81,6 +87,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/programs", programRoutes(options));
   app.route("/v1/exercises", exerciseRoutes(options));
   app.route("/v1/feedback", feedbackRoutes(options));
+  app.route("/v1/friends", friendsRoutes(options));
   app.route("/v1/home", homeRoutes(options));
   app.route("/v1/goals", goalRoutes(options));
   app.route("/v1/insights", insightRoutes(options));

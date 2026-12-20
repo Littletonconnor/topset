@@ -10,7 +10,7 @@ export const PACKAGE_SWIFT = "apps/ios/Packages/TopsetKit/Package.swift";
 const KIT = "apps/ios/Packages/TopsetKit/";
 
 const BELOW_FEATURES = ["Store", "DesignSystem", "Training", "Contracts", "Activities"];
-const FEATURES = ["Home", "Logging", "Programs", "History", "Proposals", "Settings", "Onboarding"];
+const FEATURES = ["Home", "Logging", "Programs", "History", "Proposals", "Settings", "Onboarding", "Friends"];
 
 /** Each TopsetKit target and the targets it may import. A new target gets a row here and in RFC 0002. */
 export const SWIFT_LAYERS: Readonly<Record<string, readonly string[]>> = {

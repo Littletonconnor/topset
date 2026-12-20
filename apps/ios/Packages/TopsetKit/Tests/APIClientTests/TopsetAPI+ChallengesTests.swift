@@ -1,0 +1,38 @@
+import Contracts
+import Foundation
+import Synchronization
+import Testing
+
+@testable import APIClient
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+/// The challenge routes.
+extension TopsetAPITests {
+    @Test("starting a challenge PUTs its spec at its own id")
+    func startChallenge() async throws {
+        let body = """
+            {"id":"chl_1","kind":"week","exercise_id":null,"starts_on":"2026-12-15","ends_on":"2026-12-20",
+            "state":"invited","invited_by":"ath_1","can_pause":false,"members":[]}
+            """
+        let transport = StubTransport(status: 200, body: body)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let spec = ChallengeSpecRecord(id: "chl_1", kind: .week, friendIDs: ["ath_2"], starts: .now)
+        let started = try await api.startChallenge(spec)
+        #expect(started.state == .invited)
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.httpMethod == "PUT")
+        #expect(request.url?.path() == "/v1/friends/challenges/chl_1")
+    }
+
+    @Test("pausing a challenge that already ended counts as done")
+    func pauseEnded() async throws {
+        let transport = StubTransport(status: 409, body: #"{"error":"not_allowed"}"#)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        try await api.pauseChallenge("chl_1")
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.url?.path() == "/v1/friends/challenges/chl_1/pause")
+    }
+}

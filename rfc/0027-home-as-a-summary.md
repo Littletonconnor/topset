@@ -27,7 +27,7 @@ A layout the user arranges is preferred to one the system arranges [[4]](#source
 ## Goals
 
 1. **The week leads.** The week strip is the first thing on Home in every state, counts days lifted (two workouts on one day count once), and marks every planned day, lifted or not. Checked by unit tests of the week's plan.
-2. **Nothing red.** A planned day that passed without a workout keeps its mark and dims; the verdict is green on track, grey for what is left, orange only when the days left cannot hold what is left. Checked by the same tests.
+2. **Nothing red.** A planned day that passed without a workout keeps its mark and dims, and the week is never drawn in red. Checked by the same tests.
 3. **Today names its lifts.** A day still to start lists up to five lifts, each with its sets, reps, RPE and starting weight from the lifter's own sets.
 4. **Highlights work without AI.** Topset's own highlights need no connection; a connected AI's findings join them and take no space when there are none. Checked by unit tests of the highlights.
 5. **Pinned keeps the lifter's choices.** The layout record is unchanged, so every existing layout loads; the AI stack and the week stay out of Pinned; moving one chart leaves every other item in place. Checked by unit tests of the move.
@@ -37,7 +37,7 @@ A layout the user arranges is preferred to one the system arranges [[4]](#source
 
 ### 1. The week leads Home
 
-The seven days of the current calendar week, Monday first, sit at the top of Home on the page itself, under the title, not in a card: a card there read as one widget among many, and a week strip is how Fitness and Calendar draw a week. Each day is a disc with its letter: filled blue for a day lifted, a blue ring for today, a grey ring for a day the program plans. A planned day that passed without a workout keeps its grey ring and its letter dims. Under the days, one line holds the count of days lifted against the days planned ("1 of 4 this week") and one verdict. No title, date range, chevron or key: the days and the date over the title say all of it. A program on any days counts against its days a week; with no program, the line counts days alone ("2 days this week"). A tap opens History. The strip is drawn by SwiftUI views and SF Symbols, Apple's system icons, like the rest of the app ([RFC 0026](0026-quiet-and-native-design.md)).
+The seven days of the current calendar week, Monday first, sit at the top of Home on the page itself, under the title, not in a card: a card there read as one widget among many, and a week strip is how Fitness and Calendar draw a week. Each day is a disc with its letter: filled blue for a day lifted, a blue ring for today, a grey ring for a day the program plans. A planned day that passed without a workout keeps its grey ring and its letter dims. Nothing else sits with the days: no title, count, verdict, date range, chevron or key, because any line of text under the discs made the strip read as cluttered. The discs say the week at a glance; VoiceOver reads the count of days lifted against the days planned and its verdict ("2 of 4 days lifted this week. On track"). A program on any days counts against its days a week; with no program, the count is of days alone. A tap opens History. The strip is drawn by SwiftUI views and SF Symbols, Apple's system icons, like the rest of the app ([RFC 0026](0026-quiet-and-native-design.md)).
 
 ### 2. Today's card lists the lifts
 
@@ -50,6 +50,8 @@ Highlights are sentences: "Back squat est. max is up 10 lb", "New record on Benc
 ### 4. Pinned, edited from a list
 
 Pinned holds the charts and findings the lifter pinned, full width, in their order, each card as tall as what it shows, its title in ink with only its symbol in the data colour, with Edit beside the title and a row to every lift and chart in History under them. Edit Pinned is a sheet with the pinned items in a list to drag or delete and every other chart under them to add with one tap, the ready ones first. A long press on a chart offers Move up, Move down, Edit Pinned and Remove. Every change writes the existing layout record at once; the record's sizes stay, and a small chart draws at full width. Until the lifter's first edit, Topset adds charts as they become ready, as RFC 0016 decided.
+
+Every pinned card is built the same way, so a lifter learns one and reads them all. Its name is the same on the card, in Edit Pinned and in menus, in plain words: Sets per muscle, Records, Program, Days trained, Sleep, Body weight, Goal, Wilks. Under the name comes one number, at most one picture and one verdict line at the foot that says what the number means for the lifter in words, such as "3 more sets for chest" or "Down 2.1 lb since Nov 28". A neutral verdict is plain words with no symbol, because a dash before words reads as a minus sign. A card that opens something ends its name line with a chevron, and a verdict never repeats what the number already says, so Program shows "Week 3 of 8" with no weeks-left line. Sets per muscle shows each muscle against the low end of its weekly range, never one total across muscles, counts only hard sets as the training summary does, keeps a muscle trained in the last four weeks at 0 rather than dropping it, and opens the sets per muscle info sheet when tapped.
 
 ### 5. Where the code lives
 

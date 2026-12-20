@@ -46,9 +46,20 @@ public final class WorkoutExercise {
     /// A top set and back-offs: how much lighter the back-offs are, in
     /// percent. Today's top set sets them once it is logged. Nil otherwise.
     public var backoffPct: Int?
+    /// Rest-pause, myo-reps or a drop set: the scheme's wire name, and how
+    /// many minis or drops, the pause between them and how much lighter each
+    /// drop is. Nil for straight sets and top + back-offs. Mini sets and
+    /// drops are their own rows after each working set, added as it is logged.
+    public var setSchemeRaw: String?
+    public var miniSets: Int?
+    public var pauseSeconds: Int?
+    public var dropPct: Int?
     /// On a bodyweight lift: `.added` after Add weight, `.repsOnly` after
     /// Bodyweight only, nil to decide from the lift and its sets (see `loadMode`).
     public var chosenLoadMode: LoadMode?
+    /// A run's heart rate and splits as JSON: SwiftData can't store a record
+    /// with its own coding keys as a composite attribute.
+    var runData: Data?
     public var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     public var sets: [WorkoutSet] = []
@@ -106,8 +117,45 @@ public final class WorkoutExercise {
         return targetLoadLb.map { .load(lb: $0) } ?? .rpe
     }
 
+    /// How today's sets are done, as a program slot names it.
+    public var scheme: Prescription.Scheme {
+        if backoffPct != nil { return .topBackoff }
+        return setSchemeRaw.flatMap(Prescription.Scheme.init(rawValue:)) ?? .straight
+    }
+
+    /// Today's rest-pause, myo-reps or drop set, or nil. A lift in a superset
+    /// takes none: its next set is the other lift's.
+    public var style: SetStyle? {
+        guard superset == nil, let setSchemeRaw else { return nil }
+        return SetStyle(.init(scheme: setSchemeRaw, miniSets: miniSets, pauseS: pauseSeconds, dropPct: dropPct))
+    }
+
+    /// Today's scheme and its settings.
+    public var schemeSettings: SchemeSettings {
+        SchemeSettings(
+            scheme, backoffPct: backoffPct, miniSets: miniSets, pauseSeconds: pauseSeconds, dropPct: dropPct)
+    }
+
+    /// Takes the scheme and its settings from a program slot, another lift or the Sets sheet.
+    public func takeStyle(_ settings: SchemeSettings) {
+        let scheme = settings.scheme
+        backoffPct = scheme == .topBackoff ? (settings.backoffPct ?? 10) : nil
+        let styled = scheme != .straight && scheme != .topBackoff
+        setSchemeRaw = styled ? scheme.rawValue : nil
+        miniSets = styled ? settings.miniSets : nil
+        pauseSeconds = styled ? settings.pauseSeconds : nil
+        dropPct = scheme == .drop ? settings.dropPct : nil
+    }
+
     /// "3 × 6–8": the plan as the subtitle shows it.
     public var planText: String {
         StartingPlan.display(sets: plannedSets, reps: repRange)
+    }
+
+    /// A run's heart rate and splits, from Apple Health or typed with it; nil
+    /// for every other exercise and for a run nothing measured.
+    public var run: RunDetailRecord? {
+        get { runData.flatMap { try? JSONDecoder().decode(RunDetailRecord.self, from: $0) } }
+        set { runData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 }

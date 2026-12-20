@@ -1,6 +1,6 @@
 // Home's four tools, spread into TOOLS in tools.ts.
 import * as home from "./writeHome.ts";
-import { read, write } from "./toolContract.ts";
+import { read, write, replacingWrite } from "./toolContract.ts";
 import type { ToolContract } from "./toolContract.ts";
 
 export const HOME_TOOLS: readonly ToolContract[] = [
@@ -22,7 +22,7 @@ export const HOME_TOOLS: readonly ToolContract[] = [
     input: home.PublishInsightInput,
     output: home.InsightWriteOutput,
   }),
-  write({
+  replacingWrite({
     name: "update_insight",
     title: "Update a Home finding",
     scope: "home:write",
@@ -31,7 +31,7 @@ export const HOME_TOOLS: readonly ToolContract[] = [
     input: home.UpdateInsightInput,
     output: home.InsightWriteOutput,
   }),
-  write({
+  replacingWrite({
     name: "resolve_insight",
     title: "Resolve a Home finding",
     scope: "home:write",

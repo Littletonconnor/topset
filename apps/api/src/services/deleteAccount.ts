@@ -5,11 +5,13 @@ import { eq } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
+import { challengeMembers, challengePlans, challengeResults, challenges } from "../db/challenges.ts";
 import { changeEvents } from "../db/changes.ts";
 import type { Database } from "../db/client.ts";
 import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
 import { feedback } from "../db/feedback.ts";
+import { cheers, friendBlocks, friendLinks, friendReports, friendSharing, friendships } from "../db/friends.ts";
 import { goals, homeLayouts, insightEvents, insights, suppressions } from "../db/home.ts";
 import { idempotencyKeys } from "../db/idempotency.ts";
 import { dataSources, metrics } from "../db/metrics.ts";
@@ -60,6 +62,16 @@ export const TRAINING_TABLES: readonly Owned[] = [
 
 /** What makes the account: kept by Delete all data, removed with the account, athletes last. */
 export const ACCOUNT_TABLES: readonly Owned[] = [
+  challengeResults,
+  challengePlans,
+  challengeMembers,
+  challenges,
+  cheers,
+  friendships,
+  friendBlocks,
+  friendReports,
+  friendLinks,
+  friendSharing,
   homeLayouts,
   dataSources,
   feedback,
@@ -79,6 +91,14 @@ async function deleteFrom(tx: Transaction, tables: readonly Owned[], athleteId: 
   );
 }
 
+/** Other lifters' rows that name this one: their friendship, cheers on its workouts, blocks and reports of it. */
+async function deleteMentions(tx: Transaction, athleteId: AthleteID): Promise<void> {
+  await tx.delete(friendships).where(eq(friendships.friendId, athleteId));
+  await tx.delete(cheers).where(eq(cheers.ownerId, athleteId));
+  await tx.delete(friendBlocks).where(eq(friendBlocks.blockedId, athleteId));
+  await tx.delete(friendReports).where(eq(friendReports.reportedId, athleteId));
+}
+
 /**
  * Deletes every workout, program, draft, change, note, report, metric and Home
  * card the caller has. Their profile, settings, gyms and AI connections stay,
@@ -96,7 +116,10 @@ export async function deleteTrainingData(deps: Deps, caller: Caller): Promise<vo
  * sign-in) there is no sign-in to remove.
  */
 export async function deleteAccount(deps: Deps, caller: Caller, removeSignIn?: SignInRemover): Promise<void> {
-  await deps.db.transaction(async (tx) => deleteFrom(tx, [...TRAINING_TABLES, ...ACCOUNT_TABLES], caller.athleteId));
+  await deps.db.transaction(async (tx) => {
+    await deleteMentions(tx, caller.athleteId);
+    await deleteFrom(tx, [...TRAINING_TABLES, ...ACCOUNT_TABLES], caller.athleteId);
+  });
   const userId = userIdForAthlete(caller.athleteId);
   if (removeSignIn === undefined || userId === null) {
     return;

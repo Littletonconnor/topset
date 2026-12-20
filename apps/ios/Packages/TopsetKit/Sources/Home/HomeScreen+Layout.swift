@@ -55,9 +55,8 @@ extension HomeScreen {
         today = snapshot.today
         todayNote = snapshot.todayNote
         deload = WorkoutLog(context: context).earlyDeload(at: now)
-        // The block review reads every lift's sessions: worked out off the main actor.
-        checkIn = await BlockReviewer.offer(in: context.container, at: now)
-        checkInDetail = checkIn?.detail(now: now) ?? ""
+        // The check-in reads every lift's sessions: worked out off the main actor.
+        checkIn = await CheckInBuilder.due(in: context.container, at: now)
         // From the stats Home already holds, so the lineup costs no fetch.
         let lineup = Set(today.lineupIDs)
         loads = Dictionary(
@@ -83,7 +82,7 @@ extension HomeScreen {
                 dismiss: { answer(deload, take: false) })
         }
         if let checkIn {
-            BlockCheckInCard(checkIn: checkIn, detail: checkInDetail) { onRoute(.nextBlock(checkIn)) }
+            CheckInCard(checkIn: checkIn) { onRoute(.checkIn(checkIn)) }
         }
     }
 

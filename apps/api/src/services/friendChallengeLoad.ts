@@ -1,0 +1,55 @@
+// Loads the caller's challenges with every member, their names and time
+// zones, and the frozen plans and stored results under them, in a fixed
+// number of queries however many challenges there are.
+import { and, eq, inArray, ne } from "drizzle-orm";
+import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
+import { athletes } from "../db/athletes.ts";
+import { challengeMembers, challengePlans, challengeResults, challenges } from "../db/challenges.ts";
+import type { Caller, Deps } from "./caller.ts";
+
+export type ChallengeRow = typeof challenges.$inferSelect;
+export type MemberRow = typeof challengeMembers.$inferSelect;
+export type ResultRow = typeof challengeResults.$inferSelect;
+
+export interface ChallengeWorld {
+  readonly challenges: readonly ChallengeRow[];
+  /** Every member row of those challenges, declined ones included. */
+  readonly members: readonly MemberRow[];
+  readonly people: ReadonlyMap<AthleteID, { name: string; tz: string }>;
+  /** Frozen planned days by `${athleteId}:${challengeId}:${weekOf}`. */
+  readonly plans: ReadonlyMap<string, number>;
+  readonly results: readonly ResultRow[];
+}
+
+export const planKey = (athleteId: AthleteID, challengeId: ChallengeID, weekOf: string) =>
+  `${athleteId}:${challengeId}:${weekOf}`;
+
+/** The challenges the caller is in or was invited to, and has not declined. */
+export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<ChallengeWorld> {
+  const mine = await deps.db
+    .select({ id: challengeMembers.challengeId })
+    .from(challengeMembers)
+    .where(and(eq(challengeMembers.athleteId, caller.athleteId), ne(challengeMembers.state, "declined")));
+  const ids = mine.map((row) => row.id);
+  if (ids.length === 0) {
+    return { challenges: [], members: [], people: new Map(), plans: new Map(), results: [] };
+  }
+  const [rows, members, plans, results] = await Promise.all([
+    deps.db.select().from(challenges).where(inArray(challenges.id, ids)),
+    deps.db.select().from(challengeMembers).where(inArray(challengeMembers.challengeId, ids)),
+    deps.db.select().from(challengePlans).where(inArray(challengePlans.challengeId, ids)),
+    deps.db.select().from(challengeResults).where(inArray(challengeResults.challengeId, ids)),
+  ]);
+  const personIds = [...new Set(members.map((m) => m.athleteId))];
+  const named = await deps.db
+    .select({ id: athletes.id, name: athletes.displayName, tz: athletes.tz })
+    .from(athletes)
+    .where(inArray(athletes.id, personIds));
+  return {
+    challenges: rows,
+    members,
+    people: new Map(named.map((row) => [row.id, { name: row.name, tz: row.tz }])),
+    plans: new Map(plans.map((p) => [planKey(p.athleteId, p.challengeId, p.weekOf), p.planned])),
+    results,
+  };
+}

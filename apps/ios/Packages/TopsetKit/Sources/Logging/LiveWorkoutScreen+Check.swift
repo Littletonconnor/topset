@@ -23,11 +23,12 @@ extension LiveWorkoutScreen {
         goNext = false
         guard !set.isLogged else {
             log.unlog(set)
-            if rpeSet?.id == set.id { rpeSet = nil }
             return
         }
         restExercise = set.exercise?.name
         restOverAt = nil
+        // Rest-pause, myo-reps and drop sets: the next mini set or drop comes first.
+        log.planPart(after: set)
         // In a superset the next lift of the round follows straight away, and
         // after a lift's last set the next exercise does: no rest runs on.
         let roundContinues = SupersetOrder.roundContinues(after: set)
@@ -36,7 +37,6 @@ extension LiveWorkoutScreen {
         goNext = roundContinues
         logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
         logTick += 1
-        rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
         adjustLoads(after: set)
         advance(from: set.exercise)
     }

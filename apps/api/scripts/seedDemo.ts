@@ -4,10 +4,12 @@
 //
 // Needs DATABASE_URL (the database the API uses) and SUPABASE_SECRET_KEY.
 // SUPABASE_URL defaults to the project's own. Each lifter signs in on the
-// phone with their email and the 6-digit code Topset sends to it.
+// phone with their email and the 6-digit code Topset sends to it, except the
+// directory reviewers' account, which gets REVIEW_PASSWORD (at least 12
+// characters) and is skipped while that is unset.
 import { openDatabase } from "../src/db/client.ts";
 import { athleteIdForUser } from "../src/services/auth.ts";
-import { supabaseUserFinder } from "../src/services/supabaseAuth.ts";
+import { supabasePasswordSetter, supabaseUserFinder } from "../src/services/supabaseAuth.ts";
 import { DEMO_LIFTERS, reseedDemoLifter } from "./seeds/demo.ts";
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "https://wizgcgxtvqrfspurqakd.supabase.co";
@@ -19,15 +21,29 @@ async function main(): Promise<number> {
     console.error("db:demo: set DATABASE_URL and SUPABASE_SECRET_KEY.");
     return 2;
   }
+  const password = process.env.REVIEW_PASSWORD ?? "";
+  if (password !== "" && password.length < 12) {
+    console.error("db:demo: REVIEW_PASSWORD needs at least 12 characters.");
+    return 2;
+  }
   const findUser = supabaseUserFinder(`${SUPABASE_URL}/auth/v1`, secretKey);
+  const setPassword = supabasePasswordSetter(`${SUPABASE_URL}/auth/v1`, secretKey);
+  const lifters = DEMO_LIFTERS.filter((lifter) => lifter.password === undefined || password !== "");
+  if (lifters.length < DEMO_LIFTERS.length) {
+    console.log("db:demo: REVIEW_PASSWORD is unset, so the reviewers' account is left as it is.");
+  }
   const database = openDatabase({ url, poolMax: 2 });
   const today = new Date().toISOString().slice(0, 10);
   try {
     // One lifter at a time, so the output reads in order.
-    await DEMO_LIFTERS.reduce<Promise<unknown>>(
+    await lifters.reduce<Promise<unknown>>(
       async (previous, lifter) =>
         previous.then(async () => {
-          const athleteId = athleteIdForUser(await findUser(lifter.email));
+          const userId = await findUser(lifter.email);
+          if (lifter.password !== undefined) {
+            await setPassword(userId, password);
+          }
+          const athleteId = athleteIdForUser(userId);
           await reseedDemoLifter({ db: database.db, now: () => new Date() }, lifter, { athleteId, today });
           console.log(`db:demo: ${lifter.email} (${lifter.name}): ${lifter.about}.`);
           return lifter;

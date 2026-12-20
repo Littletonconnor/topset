@@ -94,11 +94,13 @@ public struct WorkoutLog {
             "set logged", area: "workout", ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
     }
 
-    /// Takes a logged set back to planned, keeping its numbers.
+    /// Takes a logged set back to planned, keeping its numbers. The mini set
+    /// or drop it planned goes with it.
     public func unlog(_ set: WorkoutSet) {
         guard set.isLogged, let workout = set.exercise?.workout else { return }
         set.completedAt = nil
         set.rpe = nil
+        for part in plannedParts(after: set) { context.delete(part) }
         commit(workout)
     }
 
@@ -120,11 +122,22 @@ public struct WorkoutLog {
         commit(workout)
     }
 
-    /// Switches a set between warm-up and working.
+    /// Switches a set between warm-up and working, and moves it to where
+    /// that kind goes: a new warm-up joins the warm-ups, after the last one
+    /// and before the first working set; a new working set leads the working
+    /// sets, after the last warm-up.
     public func setType(_ set: WorkoutSet, _ type: SetType) {
-        guard set.type != type, let workout = set.exercise?.workout else { return }
+        guard set.type != type, let exercise = set.exercise, let workout = exercise.workout else { return }
         set.type = type
         if type == .warmup { set.rpe = nil }
+        let rest = exercise.orderedSets.filter { $0.id != set.id }
+        let index =
+            type == .warmup
+            ? rest.firstIndex { $0.type != .warmup } ?? rest.count
+            : (rest.lastIndex { $0.type == .warmup }).map { $0 + 1 } ?? 0
+        var order = rest
+        order.insert(set, at: index)
+        for (place, each) in order.enumerated() { each.position = place + 1 }
         commit(workout)
     }
 

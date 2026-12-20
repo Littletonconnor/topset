@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."session_exercises" ADD COLUMN "run" jsonb;

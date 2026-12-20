@@ -15,38 +15,66 @@ export interface ToolContract {
    * never shown the tool.
    */
   readonly audience: "lifter" | "developer";
-  /** Reads carry readOnlyHint; writes carry destructiveHint false and idempotentHint true. */
+  /** Reads carry readOnlyHint; writes carry idempotentHint true and destructiveHint from `destructive`. */
   readonly readOnly: boolean;
+  /**
+   * A write that replaces, cancels, ends or undoes something already there,
+   * such as a pending proposal or a saved report. Only purely additive writes
+   * are false, as Claude's and ChatGPT's directories require: being undoable
+   * alone doesn't make a write non-destructive.
+   */
+  readonly destructive: boolean;
   readonly description: string;
   readonly input: z.ZodType;
   readonly output: z.ZodType;
 }
 
-type ToolFields = Omit<ToolContract, "readOnly" | "audience">;
+type ToolFields = Omit<ToolContract, "readOnly" | "audience" | "destructive">;
 
 /**
- * MCP tool annotations. Every tool works only on Topset's own data (closed
- * world). Reads change nothing; writes are reviewed proposals or undoable
- * entries keyed by idempotency_key, so none is destructive and a retry with
- * the same key writes nothing new.
+ * MCP tool annotations, each hint set explicitly. Every tool works only on the
+ * lifter's own Topset data (closed world). Reads change nothing; writes are
+ * keyed by idempotency_key, so a retry with the same key writes nothing new.
  */
 export function annotationsOf(tool: ToolContract) {
   return tool.readOnly
-    ? { title: tool.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false }
-    : { title: tool.title, readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+    ? { title: tool.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    : {
+        title: tool.title,
+        readOnlyHint: false,
+        destructiveHint: tool.destructive,
+        idempotentHint: true,
+        openWorldHint: false,
+      };
 }
 
 export const read = (tool: ToolFields & { readonly scope: Scope }): ToolContract => ({
   ...tool,
   audience: "lifter",
   readOnly: true,
+  destructive: false,
 });
 
-export const write = (tool: ToolFields): ToolContract => ({ ...tool, audience: "lifter", readOnly: false });
+/** A write that only adds something new. */
+export const write = (tool: ToolFields): ToolContract => ({
+  ...tool,
+  audience: "lifter",
+  readOnly: false,
+  destructive: false,
+});
+
+/** A write that replaces, cancels, ends or undoes something already there. */
+export const replacingWrite = (tool: ToolFields): ToolContract => ({
+  ...tool,
+  audience: "lifter",
+  readOnly: false,
+  destructive: true,
+});
 
 /** A read for Topset's developer, across every lifter, such as their feedback. */
 export const developerRead = (tool: ToolFields & { readonly scope: Scope }): ToolContract => ({
   ...tool,
   audience: "developer",
   readOnly: true,
+  destructive: false,
 });

@@ -1,18 +1,21 @@
 {
-  "about": "hardSetCredit: how many hard sets one logged row is worth. A hard set is a non-warm-up set with RPE ≥ 7 or no RPE. Side-logged rows are half a set each.",
+  "about": "hardSetCredit: how many hard sets one logged row is worth. A hard set is a non-warm-up set with RPE ≥ 7 or no RPE. Side-logged rows are half a set each. A mini set (rest-pause, myo-reps) or a drop is half a set, so two of them add one.",
   "cases": [
     { "name": "working @ 8", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": 8 }, "expected": 1 },
     { "name": "working @ 7 is the line", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": 7 }, "expected": 1 },
     { "name": "working @ 6 is too easy", "set": { "type": "working", "load_lb": 135, "reps": 8, "rpe": 6 }, "expected": 0 },
     { "name": "no RPE counts", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": null }, "expected": 1 },
     { "name": "warm-up never counts", "set": { "type": "warmup", "load_lb": 135, "reps": 5, "rpe": null }, "expected": 0 },
-    { "name": "drop set", "set": { "type": "drop", "load_lb": 135, "reps": 10, "rpe": 10 }, "expected": 1 },
+    { "name": "drop set is half a set", "set": { "type": "drop", "load_lb": 135, "reps": 10, "rpe": 10 }, "expected": 0.5 },
     { "name": "failure set", "set": { "type": "failure", "load_lb": 225, "reps": 3, "rpe": 10 }, "expected": 1 },
     { "name": "AMRAP", "set": { "type": "working", "amrap": true, "load_lb": 135, "reps": 14, "rpe": 10 }, "expected": 1 },
     { "name": "zero reps did no work", "set": { "type": "failure", "load_lb": 405, "reps": 0, "rpe": 10 }, "expected": 0 },
     { "name": "timed set", "set": { "type": "working", "load_lb": null, "reps": null, "rpe": null, "duration_s": 45 }, "expected": 1 },
     { "name": "timed set with no time", "set": { "type": "working", "load_lb": null, "reps": null, "rpe": null, "duration_s": null }, "expected": 0 },
     { "name": "left side alone is half a set", "set": { "type": "working", "load_lb": 40, "reps": 10, "rpe": 8, "side": "left" }, "expected": 0.5 },
-    { "name": "right side alone is half a set", "set": { "type": "working", "load_lb": 40, "reps": 10, "rpe": null, "side": "right" }, "expected": 0.5 }
+    { "name": "right side alone is half a set", "set": { "type": "working", "load_lb": 40, "reps": 10, "rpe": null, "side": "right" }, "expected": 0.5 },
+    { "name": "rest-pause mini, no RPE, is half a set", "set": { "type": "mini", "load_lb": 50, "reps": 4, "rpe": null }, "expected": 0.5 },
+    { "name": "side-logged mini is a quarter", "set": { "type": "mini", "load_lb": 20, "reps": 4, "rpe": null, "side": "left" }, "expected": 0.25 },
+    { "name": "0-rep mini did no work", "set": { "type": "mini", "load_lb": 50, "reps": 0, "rpe": null }, "expected": 0 }
   ]
 }

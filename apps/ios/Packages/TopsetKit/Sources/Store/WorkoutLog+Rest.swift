@@ -11,6 +11,15 @@ extension WorkoutLog {
         save()
     }
 
+    /// Sets the running rest to a preset: that much left from now, out of
+    /// that much, so a tap on 1:00 reads 1:00 whatever was left before.
+    public func restartRest(of workout: Workout, seconds: Int, now: Date = .now) {
+        guard workout.restEndsAt != nil, seconds > 0 else { return }
+        workout.restEndsAt = now.addingTimeInterval(TimeInterval(seconds))
+        workout.restTotalSeconds = seconds
+        save()
+    }
+
     public func endRest(of workout: Workout) {
         workout.restEndsAt = nil
         save()

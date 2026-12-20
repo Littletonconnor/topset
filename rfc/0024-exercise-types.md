@@ -103,6 +103,17 @@ Holds and carries count toward weekly hard sets for their primary muscles under 
 
 History and the exercise screen chart each type by its own best: longest hold, heaviest carry at its distance, best pace and longest distance for cardio, least help for assisted lifts. The workout summary lists every type's sets in the formats of part 2. `get_sessions` and `get_exercise_progress` return `duration_s`, `distance_m` and display strings in the lifter's units, so an AI quotes them without converting. A workout with cardio writes each cardio exercise to Apple Health through HealthKit, Apple's on-device health database and its API, as a workout of its own beside the lifting workout: the matching type (running, rowing, cycling and so on), from its first piece to its last, with its distance. HealthKit keeps one activity type per workout outside triathlons, so cardio cannot sit inside the strength workout as a typed activity [[4]](#sources).
 
+### 8. Runs on their own
+
+Added 2026-12-20. A run is a workout of one exercise: Outdoor Run or Treadmill Run with one set holding its distance and time. It is logged without a program, and runs from other apps come in from Apple Health.
+
+- **Log a run.** A sheet on Today takes the distance (miles for a lifter on pounds, kilometres on kilograms), the time typed like the set keypad's (4 5 1 8 is 45:18), when it was, and an optional average heart rate. The mile (or km) time is worked out as the lifter types. Save writes a finished workout, so the run counts as a day trained, reaches Apple Health as a run and syncs like any workout.
+- **Runs from Apple Health.** On each Health refresh the phone reads running workouts of the last 35 days that another app saved (an Apple Watch, Strava, Garmin, Nike Run Club) and adds each once, keyed by Health's workout id. A run brings its distance, time, average and maximum heart rate, elevation gain, and splits per mile or km built from Health's distance and heart-rate samples. Topset's own exports are never read back.
+- **Run detail.** A run's exercise carries an optional `run` object: average and maximum heart rate, elevation gain in metres, and up to 200 splits of metres, whole seconds and average heart rate. It is stored as one JSON column on the session's exercise, sent through sync, and read by MCP `get_sessions` as the pace, the heart rate and, at set detail, one line per split ("Mile 1 · 8:58 · 141 bpm").
+- **Running records.** Fastest mile (or km) from whole splits, or from a run's average pace when it has no splits; fastest 5K, 10K and half marathon at the average pace of a run at least that long; the longest run; and the most distance in one Monday-to-Sunday week. A tie keeps the earlier day. The math lives in the shared training package with fixtures both ports run.
+- **Running page.** Every way into Outdoor Run or Treadmill Run opens Running: this week's distance, the mile time run by run with faster at the top, the records, and every run. A run's page shows its distance, time, mile time, heart rate and splits.
+- **Heart rate.** An iPhone has no heart-rate sensor, so heart rate comes from what recorded the run, or is typed. Live recording of a run in Topset with GPS and a Bluetooth heart-rate monitor is left out of this part.
+
 ## Research
 
 ### Sources
@@ -142,5 +153,7 @@ Sources 1 to 4 are official documentation, sources 5 and 6 peer-reviewed researc
 The table's columns now depend on the exercise, so every view that draws sets (table, superset card, keypad, Live Activity, summary, history, export) has to read the type. The risk is a view that still assumes reps; contract tests on the encoder and a check over every catalog tracking value in the set formatter limit it.
 
 The hold timer is the first live timer inside a set row. If it ever costs a frame, the row falls back to the typed time, which is always available.
+
+A run from Apple Health and the same run typed by hand would count twice. The sheet says runs come in on their own, and a lifter can delete either from the day.
 
 Cardio gets no automatic progression. If lifters log cardio often enough to want it, a pace rule can be added under a new RFC.

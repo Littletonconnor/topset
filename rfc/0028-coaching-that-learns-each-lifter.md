@@ -1,6 +1,6 @@
 # RFC 0028: Coaching that learns each lifter
 
-Status: Accepted (2026-12-16). Extends [RFC 0023](0023-training-methodology.md) parts 5 and 6, and [RFC 0025](0025-training-rules-from-simulated-lifters.md).
+Status: Accepted (2026-12-16). Extends [RFC 0023](0023-training-methodology.md) parts 5 and 6, and [RFC 0025](0025-training-rules-from-simulated-lifters.md). Its block check-in is widened to weekly check-ins with goals by [RFC 0029](0029-block-goals-and-weekly-check-ins.md).
 
 ## Summary
 

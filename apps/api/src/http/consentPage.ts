@@ -1,7 +1,9 @@
 // The page an AI app's sign-in lands on: sign in to Topset by email, then
 // choose what the AI may do. Plain HTML and a little script, no build step.
-// It talks to Supabase Auth for sign-in and to this API for the rest.
+// It talks to Supabase Auth for sign-in and to this API for the rest. Only
+// the directory reviewers' account signs in with a password (reviewEmail.ts).
 
+import { REVIEW_EMAIL } from "../services/reviewEmail.ts";
 import type { BrandMark } from "./brandMarks.ts";
 import { brandMarks } from "./brandMarks.ts";
 
@@ -59,7 +61,8 @@ function choicesHtml(): string {
 const BODY = `<main>
 <section id="signin" hidden><div class="marks">${STACK}</div><h1>Sign in to Topset</h1><p>Use the email you use in the Topset app.</p>
 <form id="email-form"><input type="email" id="email" autocomplete="email" placeholder="you@example.com" required><button class="go">Email me a code</button></form>
-<form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form></section>
+<form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form>
+<form id="password-form" hidden><input type="password" id="password" autocomplete="current-password" placeholder="Password" required><button class="go">Sign in</button></form></section>
 <section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
 <div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts, body weight and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
 <p id="third"></p><p>You can change this or disconnect any time in Topset under You › AI connections.</p>
@@ -69,7 +72,7 @@ const BODY = `<main>
 
 /** The browser side: sign in, read the request, send the decision. Kept small and dependency-free. */
 function script(config: ConsentPageConfig): string {
-  return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const M=${JSON.stringify(AI_MARKS).replaceAll("<", String.raw`\u003C`)};const $=(id)=>document.getElementById(id);
+  return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const M=${JSON.stringify(AI_MARKS).replaceAll("<", String.raw`\u003C`)};const R=${JSON.stringify(REVIEW_EMAIL)};const $=(id)=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get("authorization_id");
 const fail=(text)=>{$("error").textContent=text;};
 const show=(name)=>{for(const s of ["signin","consent","setup"])$(s).hidden=s!==name;};
@@ -99,12 +102,17 @@ async function decide(approve){
   if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"That didn't go through. Start again from your AI app.");}
 }
 $("email-form").onsubmit=async(e)=>{e.preventDefault();const email=$("email").value.trim();
+  if(email.toLowerCase()===R){fail("");$("email-form").hidden=true;$("password-form").hidden=false;$("password").focus();return;}
   const r=await fetch(C.issuer+"/otp?redirect_to="+encodeURIComponent(location.href),{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify({email,create_user:true})});
   if(!r.ok){fail("Couldn't send the email. Wait a minute and try again.");return;}
   fail("");$("sent").textContent="We emailed "+email+". Enter the code, or open the link in that email on this device.";$("email-form").hidden=true;$("code-form").hidden=false;};
 $("code-form").onsubmit=async(e)=>{e.preventDefault();
   const r=await auth("/verify",{type:"email",email:$("email").value.trim(),token:$("code").value.trim()});
   const d=await r.json();if(!r.ok||!d.access_token){fail("That code didn't work. Check the newest email.");return;}
+  sessionStorage.setItem("topset_token",d.access_token);fail("");load();};
+$("password-form").onsubmit=async(e)=>{e.preventDefault();
+  const r=await auth("/token?grant_type=password",{email:$("email").value.trim(),password:$("password").value});
+  const d=await r.json();if(!r.ok||!d.access_token){fail("That password didn't work.");return;}
   sessionStorage.setItem("topset_token",d.access_token);fail("");load();};
 $("allow").onclick=()=>decide(true);$("deny").onclick=()=>decide(false);
 takeLinkToken();load();`;

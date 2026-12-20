@@ -19,6 +19,9 @@ public struct PrescriptionPatch: Hashable, Sendable {
     public var rpe: WireRange??
     public var scheme: Prescription.Scheme?
     public var backoffPct: Int??
+    public var miniSets: Int??
+    public var pauseSeconds: Int??
+    public var dropPct: Int??
     public var restSeconds: Int??
     public var stepLb: Double??
     public var progression: PlanProgression??
@@ -50,6 +53,9 @@ public struct PrescriptionPatch: Hashable, Sendable {
         Self.set(rpe, \.rpe, on: &next)
         Self.set(scheme, \.scheme, on: &next)
         Self.set(backoffPct, \.backoffPct, on: &next)
+        Self.set(miniSets, \.miniSets, on: &next)
+        Self.set(pauseSeconds, \.pauseSeconds, on: &next)
+        Self.set(dropPct, \.dropPct, on: &next)
         Self.set(restSeconds, \.restSeconds, on: &next)
         Self.set(stepLb, \.stepLb, on: &next)
         Self.set(progression, \.progression, on: &next)

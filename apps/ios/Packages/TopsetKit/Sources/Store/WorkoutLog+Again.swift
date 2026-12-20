@@ -14,7 +14,7 @@ extension WorkoutLog {
         guard activeWorkout() == nil else { return nil }
         let workout = start(name: past.name, at: date)
         for old in past.orderedExercises {
-            let done = old.sets.count(where: { $0.type != .warmup && $0.isLogged })
+            let done = old.sets.count(where: { $0.type.isWork && $0.isLogged })
             guard done > 0, let exercise = Catalog.exercise(old.exerciseID) else { continue }
             let entry = add(exercise, to: workout, for: athlete)
             matchWorkingSets(of: entry, to: done)
@@ -28,7 +28,7 @@ extension WorkoutLog {
 
     /// More sets copy the last; fewer drop working sets from the end.
     private func matchWorkingSets(of entry: WorkoutExercise, to count: Int) {
-        let working = entry.orderedSets.filter { $0.type != .warmup }
+        let working = entry.orderedSets.filter { $0.type.isWork }
         if working.count < count {
             for _ in working.count..<count { appendSet(to: entry) }
         } else {

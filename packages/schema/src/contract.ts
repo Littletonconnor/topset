@@ -25,6 +25,7 @@ import * as syncRoutes from "./syncRoutes.ts";
 import * as vocab from "./vocab.ts";
 import { ToolError } from "./mcp/envelope.ts";
 import * as feedback from "./feedback.ts";
+import { FRIEND_SCHEMAS } from "./friendContract.ts";
 import { HOME_SCHEMAS } from "./homeContract.ts";
 
 export const NAMED_SCHEMAS = {
@@ -161,6 +162,7 @@ export const NAMED_SCHEMAS = {
   ProtectedResourceMetadata: oauth.ProtectedResourceMetadata,
   Feedback: feedback.Feedback,
   FeedbackSpec: feedback.FeedbackSpec,
+  ...FRIEND_SCHEMAS,
   ...HOME_SCHEMAS,
 } satisfies Record<string, z.ZodType>;
 

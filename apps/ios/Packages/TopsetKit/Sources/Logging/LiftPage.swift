@@ -29,8 +29,6 @@ struct LiftPage: View {
     struct Actions {
         let sets: SetActions
         let addSet: () -> Void
-        /// The set whose RPE is still to ask: its line shows a blue RPE button.
-        let asksRPE: WorkoutSet?
         /// The set the keypad types into, and what it holds.
         let typing: SetTyping?
         /// True when a set takes an RPE: a working set, as Settings › Training asks.
@@ -39,6 +37,12 @@ struct LiftPage: View {
         var hold: HoldTimer?
         /// The lift whose new-best band shows, for four seconds after its record set.
         var newBestBand: String?
+
+        /// True when a set was logged without the RPE it takes: its line keeps
+        /// a blue RPE button until one is added, so a skipped RPE stays in sight.
+        func asksRPE(_ set: WorkoutSet) -> Bool {
+            set.isLogged && set.rpe == nil && takesRPE(set)
+        }
     }
 
     var exercise: WorkoutExercise { entry.exercise }
@@ -53,7 +57,7 @@ struct LiftPage: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
+        HStack(alignment: .titleMiddle, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name)
                     .font(.topsetTitle1)
@@ -62,6 +66,7 @@ struct LiftPage: View {
                     .accessibilityAddTraits(.isHeader)
                 if let pinned { Self.pinnedLine(pinned) }
             }
+            .titleMiddle(.title1)
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
                 .modifier(removeDialog)

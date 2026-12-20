@@ -8,17 +8,41 @@ import Training
 /// lifter turned that off. In a superset there's no rest until the
 /// round is done, then the superset's own rest. Rest runs only between sets:
 /// the last set of a lift, or a superset's last round, starts none, because
-/// what follows is the next exercise.
+/// what follows is the next exercise. Between a set and its mini sets runs
+/// the style's short pause, and none before a drop.
 enum RestPolicy {
     static let warmupSeconds = 60
+    /// A rest end noticed later than this was missed by the screen: the app
+    /// was in the background, where the notification sounded it.
+    static let lateCueSeconds: TimeInterval = 2
+
+    /// Whether the workout screen taps and chimes for a rest that ended at
+    /// `endedAt`: only with the app open, on time.
+    static func cuesInApp(endedAt: Date?, active: Bool, now: Date = .now) -> Bool {
+        guard active else { return false }
+        return now.timeIntervalSince(endedAt ?? now) < lateCueSeconds
+    }
 
     static func seconds(after set: WorkoutSet, athlete: Athlete?) -> Int {
         let preferences = athlete?.preferences
         guard preferences?.restAutostart ?? true, !endsLift(set) else { return 0 }
+        if let pause = partPause(after: set) { return pause }
         if set.type == .warmup { return endsWarmUps(set) ? warmupSeconds : 0 }
         guard let lift = set.exercise, lift.superset != nil else { return usual(after: set.exercise, preferences) }
         if SupersetOrder.roundContinues(after: set) { return 0 }
         return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, preferences)
+    }
+
+    /// The short pause before a set's next mini set (rest-pause, myo-reps),
+    /// or none before a drop; nil when no part comes next, and the usual
+    /// rest runs.
+    static func partPause(after set: WorkoutSet) -> Int? {
+        guard let lift = set.exercise, let style = lift.style else { return nil }
+        let sets = lift.orderedSets
+        guard let index = sets.firstIndex(where: { $0.id == set.id }), sets.indices.contains(index + 1),
+            sets[index + 1].type.isPart, !sets[index + 1].isLogged
+        else { return nil }
+        return style.pauseSeconds
     }
 
     /// True when `set` is the last one left of its lift, or of its superset:

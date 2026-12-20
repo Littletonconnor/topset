@@ -1,0 +1,53 @@
+import Home
+import Programs
+import Proposals
+import Store
+import SwiftUI
+
+/// Where each feature's routes lead: a tab, a sheet or the live workout.
+extension AppTabs {
+    func open(_ route: HomeRoute) {
+        let log = WorkoutLog(context: context)
+        switch route {
+        case .startWorkout: workout = log.start()
+        case .logRun: sheet = .logRun
+        case .programs: selection = .programs
+        case .startDay(let day): workout = log.start(day, for: athlete)
+        case .review(let id): sheet = .review(id)
+        case .exercise(let id): sheet = .exercise(id)
+        case .exerciseDay(let id, let day): sheet = .exerciseDay(id, day: day)
+        case .connectHealth: connectHealth()
+        case .connectAI: sheet = .connectAI
+        case .report(let id): sheet = .report(id)
+        case .history: selection = .history
+        case .body: sheet = .body
+        case .startAgain:
+            let book = ProgramBook(context: context)
+            if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
+        case .checkIn(let checkIn): sheet = .checkIn(checkIn)
+        case .newProgram(let start):
+            selection = .programs
+            switch start {
+            case .forMe: programStart = .forMe
+            case .build: programStart = .build
+            case .copy: programStart = .copy
+            case .ask: programStart = .ask
+            }
+        }
+    }
+
+    func open(_ route: ProgramsRoute) {
+        switch route {
+        case .review(let id): sheet = .review(id)
+        case .exercise(let id): sheet = .exercise(id)
+        case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
+        case .connectAI: sheet = .connectAI
+        }
+    }
+
+    func open(_ route: ProposalsRoute) {
+        switch route {
+        case .edit(let id): sheet = .editProposal(id)
+        }
+    }
+}

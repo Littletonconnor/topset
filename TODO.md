@@ -63,6 +63,10 @@ On the next TestFlight build.
       log a set; loads, plates and widgets should read in kilograms.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
+- [ ] 🙋 **Runs**: tap Log a run on Today and save one; then, with Apple
+      Health allowed again (it now asks for workouts, distance and heart
+      rate), check that a run your watch or running app saved shows on
+      History › Outdoor Run with its mile time and splits.
 
 ### Other decisions
 
@@ -76,6 +80,27 @@ On the next TestFlight build.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+- [ ] 🙋 **What Topset Pro adds** (since 18 Dec; thread "Plan subscriptions,
+      referrals and friends"). See Topset Pro. Recommended **connecting your
+      AI is Pro**: the app stays complete without it, and the AI connection
+      is what costs Topset to run. Other options: everything in the app is
+      free and Pro adds AI writes (programs, changes) only; or all free and
+      Pro is a supporter plan.
+- [ ] 🙋 **Pro prices.** Recommended **$4.99 a month or $29.99 a year**
+      (half off yearly) with a one-week free trial, beside Strong; Hevy is
+      $2.99 or $23.99, Fitbod $15.99 or $95.99.
+- [ ] 🙋 **Referral reward.** Recommended **a free month for both**: the
+      friend's first month, and the inviter's once the friend pays, at most
+      12 a year.
+- [ ] 🙋 **Friends free or Pro.** Recommended **free**, since friends are
+      how new lifters arrive.
+
+### List Topset in Claude and ChatGPT
+
+- [ ] 🙋 **Reviewer password, then submit to both directories** (since
+      19 Dec; thread "List Topset in Claude and ChatGPT directories"). Steps
+      under "Listed in Claude's and ChatGPT's directories" below.
 
 ### Cap spending on every service
 
@@ -92,55 +117,33 @@ step is left (thread "Cap spending and lock down third-party services"):
       hard limit $10. At the hard limit Railway stops the API until the next
       month.
 
-### Submit to the App Store
+### App Review
 
-Everything to paste is drawn on the
-[design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations),
-section "App Store" at the bottom of the Design system page: boards 0.13 to 0.18
-are the screenshots, 0.19 the product page, 0.20 App Privacy, age rating and
-App Review notes. The screenshots, ready to upload (1320 × 2868), are in the
-project files under `app-store/screenshots/`. In this order (since 17 Dec;
-thread "Prepare the App Store submission"):
+Topset 1.0 (build 568.1) was submitted on 18 Dec and is waiting for review. It
+releases on its own once Apple approves it. App Store Connect is filled in from
+the [design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
+boards 0.19 and 0.20; the screenshots are in the project files under
+`app-store/screenshots-6.3/` (1206 × 2622, the size the version page's iPhone
+slot takes). It is iPhone only (no Mac or Vision Pro), in 174 countries (not
+China mainland, which needs a security assessment and an AI filing first),
+EU non-trader, and not a medical device.
 
-- [x] 🙋 **Turn on support@gettopset.app.** Cloudflare › gettopset.app ›
-      Email › Email Routing › Enable, then add the custom address `support`
-      sending to your own inbox and verify it. The privacy policy, terms and
-      Help page all name this address, and Apple checks it works.
-- [ ] 🙋 **Read and OK the privacy policy** at
+- [ ] 🤖 **Watch Apple's emails**: Gmail files them under the Topset iOS
+      label, and the thread "Apple release to-do" reads it for App Review's
+      answer, then fixes and resubmits if Apple asks for anything.
+- [ ] 🤖 **Build with the iOS 27 SDK (Xcode 27) before April 2027.** Apple's
+      warning ITMS-90725 on build 568.1: uploads built with older SDKs stop
+      being accepted then. Move the macOS runner and `.xcode-version` once
+      Xcode 27 is out.
+- [x] 🙋 **Read and OK the privacy policy** (Connor OK'd 18 Dec) at
       [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and
       glance at [Help](https://mcp.gettopset.app/support) and
       [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
       edits `apps/api/src/http/privacyPage.ts`.
-- [x] 🙋 **Add the Sign in with Apple key to Railway.** Apple Developer ›
-      Keys › +, tick Sign in with Apple for app.topset.Topset, download the
-      .p8, then in Railway set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
-      `APPLE_SIGN_IN_KEY` (the file's whole text). Delete account then ends
-      Apple's grant, which App Review checks.
-- [ ] 🙋 **App Information** in App Store Connect: Subtitle, Primary
-      category Health & Fitness, Privacy Policy URL, and the age rating
-      answers (board 0.20; the result is 9+).
-- [ ] 🙋 **App Privacy:** enter the answers on board 0.20 (email, Health,
-      Fitness, other user content and user ID linked; crash, performance and
-      other diagnostic data not linked; nothing used for tracking), then
-      Publish.
-- [ ] 🙋 **The version page:** promotional text, description, keywords,
-      support URL and copyright from board 0.19, and the six screenshots in
-      order under iPhone 6.9-inch.
-- [ ] 🙋 **Price:** Pricing and Availability. Recommended Free, every
-      country; there are no in-app purchases.
-- [ ] 🙋 **App Review information:** paste the notes from board 0.20, turn
-      Sign-in required off, add your contact details, and attach a 1 to 2
-      minute screen recording of connecting Claude (the steps are in the
-      notes).
-- [ ] 🙋 **EU trader status** (since 18 Dec; thread "Apple release to-do").
-      App Store Connect › Business › Digital Services Act. Recommended: say
-      you are not a trader while Topset is free with no purchases, so no
-      address or phone is shown on the EU App Store. Once Topset charges (see
-      Before charging), switch to trader; your address, phone and email then
-      go on the page, so a business address may be worth getting first.
-- [ ] 🙋 **Submit:** once a build with these changes has passed macOS CI
-      and you've tried it from TestFlight, pick it on the version page, Add
-      for Review, then Submit.
+- [x] 🙋 **Send mail as support@gettopset.app** from Gmail (done 18 Dec):
+      SMTP `smtp.resend.com`, port 465 (SSL), user `resend`, a Resend API
+      key. Mail to support@ lands under the Topset Support label, and replies
+      go out from support@.
 
 ## Outcomes
 
@@ -258,8 +261,8 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Drafted 17 Dec: page copy, six screenshots, App Privacy and age rating
      answers, review notes, privacy policy and Help page; guidelines checked.
-   - Needs Connor: the steps under Waiting on Connor › Submit to the App
-     Store, then the submit button.
+   - Submitted 18 Dec (1.0, build 568.1); what's left is under Waiting on
+     Connor › App Review.
 
 ## Pass App Review
 
@@ -286,12 +289,12 @@ Live Activities only for a running workout.
       run (Actions › iOS › Run workflow on main) now also saves the six App
       Store screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the main screens on an iPad (`ipad/`) in its `screenshots`
       artifact.
-- [ ] 🙋 **Run the iOS workflow on main by hand** once this is merged, so the
-      new screenshots exist (cloud threads can't start it).
-- [ ] 🤖 **Fix what the iPad screenshots show** and swap the canvas-drawn App
-      Store screenshots for the real ones, with their captions.
-- [ ] 🤖 **Say where the AI consent is in the App Review notes** (board 0.20):
-      You › AI connections › Claude shows it first.
+- [x] 🤖 **iPad checked** (18 Dec run): every main screen works in the
+      iPhone window on iPad, nothing cut off.
+- [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
+      Lift, AI draft, History; 1320 × 2868, no alpha) in the project files
+      under `app-store/screenshots-real/`, replacing the canvas-drawn set.
+- [x] 🤖 **App Review notes say where the AI consent is** (board 0.20).
 - [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one
       1024 PNG, so iOS 26 makes its own dark, tinted and clear looks. The
       Stack's three bars as layers in Icon Composer, which only runs on a
@@ -300,23 +303,233 @@ Live Activities only for a running workout.
       product page): once the Sweep's audit is clean, tick VoiceOver, Larger
       Text, Dark Interface, Sufficient Contrast and Reduced Motion.
 
-### Before charging
+## Listed in Claude's and ChatGPT's directories
 
-Connor plans a subscription later (18 Dec); Topset launches free first.
-Before the first paid build:
+So a lifter finds and connects Topset from inside their own AI, not by
+pasting an address (thread "List Topset in Claude and ChatGPT directories",
+19 Dec). Claude lists it at
+[claude.ai/directory/manage](https://claude.ai/directory/manage) once an
+automatic policy scan passes; ChatGPT reviews by hand and Connor publishes
+after approval. The listing text, review cases and reviewer steps for both
+are in the project files under `ai-directories/`. **Done when Topset shows
+up in both directories and connects from there.**
 
-- [ ] 🙋 **Pick what stays free.** The free app must stay complete (Topset
-      works without AI, and Apple's 4.2), so decide what the subscription
-      adds.
-- [ ] 🤖 **Sell it with Apple's in-app purchase** (3.1.1): anything that
-      unlocks features, MCP access included. US lifters may also be sent to
-      a web checkout.
-- [ ] 🤖 **A paywall that meets 3.1.2**: price and renewal period shown
-      before buying, Restore Purchases, and Terms and Privacy links in the
-      app; a Terms of Use link on the App Store page.
+What both require, checked 19 Dec: every tool with a title and every hint
+set, destructive for any write that replaces, cancels or undoes something;
+OAuth sign-in; a public guide, privacy policy and support contact; a
+populated reviewer account that signs in without an emailed code. ChatGPT
+also wants a verified publisher, a domain check token, five positive and
+three negative test cases and a video. Neither lets a plugin sell or
+promote a subscription (see Topset Pro).
+
+- [x] 🤖 Every hint explicit; eight writes marked destructive (proposals,
+      save_report, withdraw, undo, update and resolve a Home finding).
+- [x] 🤖 Public guide at [mcp.gettopset.app/ai](https://mcp.gettopset.app/ai):
+      connect steps, what you allow, every tool by title, things to ask.
+- [x] 🤖 Reviewers' account review@gettopset.app: week 7 of a program in
+      kilograms with a stalled bench, seeded by "Seed demo lifters", and the only account the consent page
+      signs in with a password.
+- [x] 🤖 ChatGPT's domain check served at
+      `/.well-known/openai-apps-challenge` from `OPENAI_APPS_CHALLENGE`.
+- [ ] 🙋 **Reviewer password**: add a GitHub secret `REVIEW_PASSWORD`
+      (12 characters or more, kept in your password manager), then run
+      Actions › Seed demo lifters.
+- [ ] 🙋 **Claude**: add mcp.gettopset.app/v1 as a custom connector, sign in
+      as review@, ask the five test asks, then submit at
+      claude.ai/directory/manage with `ai-directories/claude.md`.
+- [ ] 🙋 **ChatGPT**: verify yourself as an individual on the OpenAI
+      Platform (Settings › Organization), upload
+      `ai-directories/chatgpt/topset-plugin.zip` on the Plugins page, put the
+      domain token it shows in Railway as `OPENAI_APPS_CHALLENGE`, connect,
+      record the five test cases, then submit with `ai-directories/chatgpt.md`
+      and publish once approved.
+
+## Topset Pro: monthly and yearly plans
+
+Researched 18 Dec (thread "Plan subscriptions, referrals and friends").
+Topset launches free; Pro comes later as an auto-renewing subscription, one
+subscription group with a monthly and a yearly plan. Nothing here is built
+until Connor answers the Pro picks under Waiting on Connor.
+
+What the research says:
+
+- **Apple's in-app purchase is required** for anything that unlocks a
+  feature, the AI connection included (3.1.1). Because the AI connection is
+  used outside the app, Pro may also be sold on the web, as long as it is
+  sold in the app too (3.1.3(b)). In the US the app may link to a web
+  checkout (since May 2025); the appeals court said in December 2025 that
+  Apple may charge some fee on those sales, and no rate is set yet. Web
+  checkout waits until that is settled.
+- **Inside ChatGPT, Topset can't sell or promote Pro** (plugin guidelines
+  5.3): if the AI connection is Pro, a tool may say Pro is needed and link
+  an information page, never a checkout or upgrade pitch. Claude's directory
+  policy applies the same care.
+- **The free app stays complete** (works without AI, Apple's 4.2). Logging,
+  progression, History, export and the lifter's data are never behind Pro.
+  If Pro lapses nothing is lost; only what Pro adds pauses.
+- **Rivals' prices** (checked Sep 2026): Hevy Pro $2.99 a month or $23.99 a
+  year; Strong Pro $4.99 or $29.99; Fitbod $15.99 or $95.99.
+- **Apple's cut**: 15% from day one in the Small Business Program (under $1M
+  a year in proceeds), otherwise 30% in a subscriber's first year and 15%
+  after. A plan must run at least 7 days and work on all the lifter's
+  devices (3.1.2(a)).
+- **Charging needs EU trader status** under the Digital Services Act:
+  Topset is a non-trader today, and a trader's address and phone show on the
+  App Store page in the EU.
+
+Plan, once the picks are in:
+
+- [ ] 🤖 **RFC: Topset Pro.** What Pro adds, prices, how the phone and server
+      agree on who has Pro, what pauses on lapse, and Apple's official
+      `@apple/app-store-server-library` (a new dependency) against
+      RevenueCat. Recommended: StoreKit 2 on the phone and Apple's library
+      on the server, because Topset already has a server that must know who
+      has Pro (the AI connection runs there), and a third party would add a
+      revenue cut and another copy of every purchase.
 - [ ] 🙋 **App Store Connect**: Paid Apps agreement, bank and tax forms,
-      the App Store Small Business Program (15% instead of 30%), and EU
-      trader status.
+      enrol in the Small Business Program, switch to EU trader, then create
+      the subscription group, the two plans and a one-week free trial for new
+      subscribers. Turn on Family Sharing for both plans.
+- [ ] 🤖 **Server entitlement.** One answer to "does this lifter have Pro,
+      and until when": an active Apple subscription or a free grant (next
+      section). The purchase carries the athlete id as its
+      `appAccountToken`; App Store Server Notifications V2 land on a new API
+      route that checks Apple's signature, and a daily job asks the App
+      Store Server API about any subscription whose renewal passed. Logs
+      say status and counts only, never transaction ids.
+- [ ] 🤖 **On the phone.** StoreKit 2's `Transaction.currentEntitlements`
+      decides on the phone, offline and instantly, and syncs up like any
+      other write. Works without a Topset account: a lifter can buy Pro
+      before signing in, and it links to their account once they do.
+- [ ] 🤖 **Paywall that meets 3.1.2**, designed on the canvas first: what
+      Pro adds in one line each, both prices with their renewal period
+      before Subscribe, the trial terms, Restore Purchases, Terms and Privacy
+      links. Apple's `SubscriptionStoreView` covers most of it natively. A
+      Terms of Use link on the App Store page.
+- [ ] 🤖 **You › Topset Pro**: the plan, renewal date, Manage (Apple's own
+      sheet), Restore, and Redeem a code (Apple's own offer code sheet).
+- [ ] 🤖 **The AI connection checks Pro** (if AI is the Pro feature): a
+      lifter without Pro can still sign in from their AI, and every tool
+      answers with one plain line on what Pro adds and where to start it,
+      never an error code.
+- [ ] 🤖 **Privacy**: App Privacy gains Purchases (linked to the lifter),
+      and the privacy policy says what Apple shares about a purchase.
+- [ ] 🤖 **Tests**: StoreKit testing in Xcode for buy, renew, lapse,
+      refund and restore; API tests for every notification type Apple sends.
+
+## Free Pro for people Connor picks
+
+Connor wants to give Pro to people he chooses, for free. Two ways, used for
+different people:
+
+- **A free grant, for friends, family and testers (recommended default).**
+  Connor tells his own AI "give Sam free Pro until June" (or "for good"),
+  and a developer-only MCP tool, gated like `list_feedback` by
+  `DEVELOPER_ATHLETE_IDS`, writes a grant: the athlete (found by their
+  sign-in email), an end date or none, and a reason from a fixed list.
+  The lifter sees "Pro, on the house" in You › Topset Pro with no
+  Subscribe button. Nothing is typed into the app to unlock it, which is
+  what 3.1.1 forbids ("its own mechanisms ... license keys, QR codes"), so
+  App Review sees a lifter whose account already has Pro. No Apple ID, card
+  or renewal involved, and Connor can end it any time.
+- **Apple offer codes, for strangers and promotions.** Up to 1 million
+  redemptions an app a quarter. One-time-use codes expire within six
+  months; custom codes (like LIFTFREE) can run with no end date and a
+  redemption cap. Redeemed in the App Store or in Topset's Redeem a code
+  sheet. They are a real subscription at a free price, so they renew into
+  paid unless the lifter cancels, which is wrong for "free for good".
+
+- [ ] 🤖 Grants table and migration, read by the server entitlement above.
+- [ ] 🤖 Developer-only MCP tools `grant_pro`, `end_pro_grant` and
+      `list_pro_grants`, with a reason the lifter never sees.
+- [ ] 🤖 You › Topset Pro shows the grant and its end date; a week before it
+      ends, one line says how to keep Pro.
+- [ ] 🙋 A custom offer code for each campaign, in App Store Connect.
+
+## Referral codes
+
+Every lifter gets a link to share; when a friend joins through it, both get
+something. App Review rejects referral codes that unlock features by
+themselves (3.1.1; Apple's developer forums show an app rejected for
+exactly this), so the reward always goes through Apple: the referral only
+records who invited whom, and the free time is an Apple offer code.
+
+- **The link**: `gettopset.app/r/<code>`, sent from the share sheet. It opens
+  Topset if it is installed and the App Store if not. Apple passes nothing
+  through an install, so a new lifter confirms "Invited by Sam?" in setup,
+  or types Sam's code; either way it only records the invite.
+- **The reward (recommended)**: the friend gets their first month of Pro free
+  (an offer code for new subscribers, shown right after the invite is
+  recorded); once the friend's first paid month renews, the inviter gets a
+  month free (a one-time-use code for existing subscribers, applied at
+  their next renewal, or a grant if they have no plan). At most 12 free
+  months a year per lifter. One-time-use codes are made in batches through
+  the App Store Connect API key Topset already has for TestFlight.
+- Before Pro exists, the same link adds the inviter as a friend (next
+  section), which is reason enough to share it.
+
+- [ ] 🤖 Referral codes and invites tables; `gettopset.app/r/` added to the
+      universal links.
+- [ ] 🤖 "Invite a friend" in You with the share sheet; "Invited by" in
+      setup, with typing a code as the fallback.
+- [ ] 🤖 Rewards: friend's code on invite, inviter's code on the first
+      renewal notification, the yearly cap, and You › Topset Pro listing
+      what each invite earned.
+- [ ] 🤖 Logs count invites, joins and rewards; never codes or who invited
+      whom.
+
+## Runs and running clubs
+
+Connor picked A · Log a run + Apple Health and A · a club is its own named
+group (20 Dec; canvas Workout page "Runs", Friends page "Running clubs and
+miles challenges"). Live recording of a run in Topset is left out.
+
+- [x] Log a run from Today, runs from Apple Health with heart rate and
+      splits, the Running page (mile time, records) and a run's page, run
+      detail in sync and `get_sessions`.
+- [ ] Running club: its own named group, up to 30 members, a monthly miles
+      goal (RC.1).
+- [ ] Weekly miles duel, with an optional "Even it out" (MI.1).
+- [ ] Monthly miles goal together, no ranking (MI.2).
+
+## Friends
+
+A Friends tab: who did their plan this week, named levels on squat, bench
+and deadlift, friends' workouts to cheer, four challenges and a share card
+that adds the sender as a friend. Design: the canvas Friends page. Decision:
+[RFC 0030](rfc/0030-friends.md) (Connor said build, 19 Dec).
+
+- [x] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
+      and "next level at" in `packages/training` with `lift-levels.json`,
+      and the Swift port running the same fixture.
+- [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
+      four What friends see switches; routes to add, remove, block, report,
+      cheer, and read the Friends tab and a friend's page; every read
+      filtered by the friend's switches; tests for non-friends and blocks.
+- [x] 🤖 Lint: no MCP tool imports the friends services (`no-restricted-imports` on `src/mcp/`).
+- [x] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
+- [ ] 🤖 The `/f/*` page gets an App Store button once Topset's App Store
+      id is live.
+- [ ] 🤖 Levels on the server keep the level shown last time (the 1% up,
+      3% down hold) once the app stores it.
+- [x] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
+      friends (QR + link), a friend's page with ⋯ (Remove, Block, Report),
+      Cheer, You › Friends switches, empty states.
+- [x] 🤖 Challenges on the server: week, lift duel, weekly league and goal
+      together; scoring in `packages/training` with duel pace by level;
+      invites, accept, decline, pause, leave; results stored once due;
+      past challenges, trophies and the record on a friend's page.
+- [x] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
+      invites and running challenges on the Friends tab, the result screen,
+      Past challenges, the trophy case and the record on a friend's page.
+- [ ] 🤖 Share card (new best, workout, week, month) in three sizes with the
+      friend link; month recap with Friends in the month and three awards.
+- [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
+      Review notes say how to report and block.
+- [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
+      names or ids.
+- [ ] 🤖 Later: push notifications for cheers (own RFC); profile photos to
+      friends (storage + consent switch).
 
 ## Coaching that learns you
 
@@ -605,8 +818,7 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
       environment: StoreKit's `AppTransaction` says which, a moment after
       launch (`testflight`, `production`, or `development` from Xcode).
 - [x] 🤖 The App Privacy answers for crash, performance and other diagnostic
-      data are drafted, with the rest, under Waiting on Connor › Submit to
-      the App Store.
+      data were answered and published in App Store Connect on 18 Dec.
 
 ## Fast builds
 
@@ -971,9 +1183,9 @@ from before then require it when they read settings.
 ### Opening to other people
 
 - [x] 🤖 Privacy policy: written 17 Dec; Connor's OK is under Waiting on
-      Connor › Submit to the App Store.
+      Connor › App Review.
 - [ ] 🤖 Public sign-up.
-- [ ] 🙋 Decide on billing.
+- [ ] 🙋 Decide on billing: see Topset Pro, under Waiting on Connor.
 
 ### Feedback replies
 
@@ -987,6 +1199,31 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## Goals and weekly check-ins
+
+Every block has a goal on each main lift, written as a set (squat 260 × 5 by
+the block's end), and every week ends in one check-in: how each goal is
+going, next week's set, and up to three highlights with their next step. It
+replaces Reports, the weekly summary and the block review
+([RFC 0029](rfc/0029-block-goals-and-weekly-check-ins.md)). Connor approved
+the design on the canvas Programs page (18 Dec). **Done when a lifter with no
+AI sets goals at a block's start, reads a check-in each Monday, changes sets
+from it, and the last week's check-in starts the next block.**
+
+- [x] 🤖 Goal and highlight math in `packages/training` and the Swift port,
+      fixtures `block-goals` and `check-in`.
+- [x] 🤖 Block goals stored and synced as `LifterGoal` kind `lift_set`; the
+      AI reads them in `get_home_context`; Home's Goal widget leaves them out.
+- [x] 🤖 Goals screen at a block's start and the goal sheet (typed weight and
+      reps, the pace it needs).
+- [x] 🤖 Check-in screen, the Monday card on Today, Goals and Check-ins on the
+      program page; Reports and the old block card go, and Sunday's summary
+      notification opens the check-in.
+- [x] 🤖 Change sets per muscle from a check-in through Review changes, and
+      the last week's check-in with the next block's changes.
+- [x] 🤖 Ask your AI about the week from a check-in; its saved report shows
+      under the verdict.
 
 ### Body weight and measurements
 

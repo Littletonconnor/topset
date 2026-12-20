@@ -101,6 +101,15 @@ describe("log_session", () => {
     expect(reverted.result.display).toBe("The logged workout is deleted.");
   });
 
+  it("counts a rest-pause set's mini sets as part of it", async () => {
+    const mcp = as(await connect());
+    const sets = [{ load_lb: 70, reps: 12, rpe: 9 }, ...[4, 3].map((reps) => ({ load_lb: 70, reps, type: "mini" }))];
+    const restPause = { ...SESSION, exercises: [{ exercise_id: "goblet-squat", sets }] };
+    const out = okOf(await mcp.call("log_session", { ...restPause, ...write() }), log.LogSessionOutput);
+    expect(out.session.display).toBe("Hotel gym · 1 set");
+    expect(out.session.lines[0]).toContain("12+4+3");
+  });
+
   it("refuses a date in the future", async () => {
     const error = errorOf(
       await as(await connect()).call("log_session", { ...SESSION, date: "2026-12-20", ...write() }),

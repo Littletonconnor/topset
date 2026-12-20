@@ -19,8 +19,6 @@ struct SetCard: View {
     let typing: SetTyping?
     /// A working set that takes an RPE, as Settings › Training asks.
     let takesRPE: Bool
-    /// "8" or "7–8": the effort the plan asks for.
-    let targetRPE: String?
     /// The hold timer, while it runs on this set.
     let hold: HoldTimer?
     let actions: SetActions
@@ -61,7 +59,7 @@ struct SetCard: View {
 
     /// "Set 2", or "Warm-up".
     private var title: String {
-        label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        WorkoutProgress.title(ofLabel: label)
     }
 
     /// When a logged set was logged, while you change it.
@@ -86,11 +84,13 @@ struct SetCard: View {
         }
     }
 
-    /// RPE: the logged or typed number, else the target in grey.
+    /// RPE: the logged or typed number, else a dash. Never the plan's target
+    /// in grey: the check doesn't log an RPE nobody picked, so the field shows
+    /// none. The target rings its keys on the RPE pad instead.
     private var rpeField: some View {
         let typed = typing.map { $0.entry.display(.rpe) }
         let logged = set.rpe.map(decimalText)
-        let value = typed.flatMap { $0.isEmpty ? nil : $0 } ?? logged ?? targetRPE ?? "–"
+        let value = typed.flatMap { $0.isEmpty ? nil : $0 } ?? logged ?? "–"
         let ghost = typed.map(\.isEmpty) ?? (logged == nil)
         return fieldBox(title: "RPE", value: value, ghost: ghost, field: .rpe)
             .frame(maxWidth: 76)

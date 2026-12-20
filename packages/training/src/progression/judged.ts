@@ -4,15 +4,15 @@ import { snapLoad, stepFor } from "../loads.ts";
 import { correctedRpe } from "../ratingOffset.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { SetInput } from "../types.ts";
-import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
+import type { Exposure, NextTargetInput, NextTargetResult, PrescriptionInput } from "./types.ts";
 
 /** Sets of more reps than this are judged by reps alone: RPE is unreliable that far from failure. */
 export const RPE_MAX_REPS = 15;
 
 /** The sets double progression judges: work sets, or just the top set for top + back-off. */
-export function judgedSets(exposure: Exposure, scheme: "straight" | "top_backoff"): SetInput[] {
+export function judgedSets(exposure: Exposure, scheme: NonNullable<PrescriptionInput["scheme"]>): SetInput[] {
   const work = exposure.sets.filter((s) => (s.type === "working" || s.type === "failure") && s.reps !== null);
-  if (scheme === "straight" || work.length === 0) {
+  if (scheme !== "top_backoff" || work.length === 0) {
     return work;
   }
   const top = work.reduce((a, b) => ((b.load_lb ?? 0) > (a.load_lb ?? 0) ? b : a));

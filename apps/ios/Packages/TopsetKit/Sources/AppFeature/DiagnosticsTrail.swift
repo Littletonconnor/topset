@@ -52,10 +52,12 @@ extension AppSheet {
         case .importHistory: "importHistory"
         case .importFile: "importFile"
         case .changeLog: "changeLog"
-        case .reports: "reports"
         case .report: "report"
         case .body: "body"
-        case .nextBlock: "nextBlock"
+        case .logRun: "logRun"
+        case .checkIn: "checkIn"
+        case .addFriends: "addFriends"
+        case .friendInvite: "friendInvite"
         }
     }
 }

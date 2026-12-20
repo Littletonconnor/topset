@@ -34,6 +34,9 @@ public final class Workout {
     /// The workout's id in Apple Health once it has been written there, so it
     /// is written once.
     public var healthWorkoutID: String?
+    /// The app that recorded a run brought in from Apple Health ("Strava",
+    /// "Workout"); nil for every workout logged in Topset.
+    public var healthSource: String?
     /// The `ImportBatch` this workout came in with; nil for workouts logged here.
     public var importID: String?
     /// The program this workout is a day of, and that day's key; nil for a
@@ -92,5 +95,12 @@ public enum LocalDate {
         let month = parts.month ?? 1
         let day = parts.day ?? 1
         return "\(year)-\(month < 10 ? "0" : "")\(month)-\(day < 10 ? "0" : "")\(day)"
+    }
+
+    /// The start of the day "2026-12-11" names, in `calendar`; nil for any other text.
+    public static func date(from text: String, calendar: Calendar = .current) -> Date? {
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 }

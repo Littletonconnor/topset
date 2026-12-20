@@ -83,7 +83,7 @@ struct DaySummary {
                 id: id, name: names[id] ?? id, lines: lines, supersetWith: paired,
                 supersetText: paired.isEmpty ? nil : "Superset with \(paired.formatted(.list(type: .and)))")
         }
-        let working = entries.flatMap(\.exercises).flatMap(\.sets).filter { $0.type != .warmup }.count
+        let working = entries.flatMap(\.exercises).flatMap(\.sets).filter { $0.type.isWork }.count
         subtitle = [Self.names(entries.map(\.name)), working == 1 ? "1 set" : "\(working) sets"]
             .compactMap { $0 }.joined(separator: " · ")
     }
@@ -118,7 +118,7 @@ struct DaySummary {
 
     /// The heaviest working set with a load, and the most reps at that load.
     nonisolated static func top(_ sets: [SetInput]) -> SetInput? {
-        sets.filter { $0.type != .warmup && ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
+        sets.filter { $0.type.isWork && ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
             lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
         }
     }

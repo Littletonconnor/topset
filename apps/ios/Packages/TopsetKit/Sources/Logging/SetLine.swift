@@ -7,8 +7,8 @@ import Training
 /// number in a disc (a warm-up's W in an outline), the set as one figure
 /// ("195 × 5"), the RPE you logged dim after it, and on the right a blue
 /// check once it's logged or an open circle that logs it as planned. A
-/// working set logged without its RPE shows a blue RPE button that opens
-/// the keypad on it. Tap the line to type into the set; press and hold
+/// working set logged without its RPE says "Add RPE" in blue where the RPE
+/// goes, which opens the RPE keys. Tap the line to type into the set; press and hold
 /// for its menu, or hold and drag to move it.
 struct SetLine: View {
     let set: WorkoutSet
@@ -35,16 +35,20 @@ struct SetLine: View {
                 }
                 .font(.topsetBody.weight(.medium)).monospacedDigit()
                 .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.min, alignment: .leading)
+                // "Add RPE" sits right after the set, where a logged RPE goes.
+                .frame(maxWidth: asksRPE ? nil : .infinity, minHeight: HitTarget.min, alignment: .leading)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(accessibilityText))
             .accessibilityHint(Text("Edit set"))
+            if asksRPE {
+                askButton
+                Spacer(minLength: 0)
+            }
             if isBest {
                 NewBestMark().motionTransition(.pop(.trailing))
             }
-            if asksRPE { askButton }
             check
         }
         .padding(.leading, Space.s1)
@@ -63,7 +67,7 @@ struct SetLine: View {
 
     /// "Set 2, 195 × 5, RPE 8, logged".
     private var accessibilityText: String {
-        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        let which = WorkoutProgress.title(ofLabel: label)
         var parts = [which, columns.figure(of: set.input)]
         if set.type != .warmup, let rpe = set.rpe { parts.append(String(localized: "RPE \(decimalText(rpe))")) }
         if set.isLogged { parts.append(String(localized: "logged")) }
@@ -75,12 +79,11 @@ struct SetLine: View {
         Button {
             actions.edit(set, .rpe)
         } label: {
-            Text("RPE")
-                .font(.topsetLabel)
-                .foregroundStyle(Palette.onAccent)
-                .padding(.horizontal, Space.s2)
-                .frame(minHeight: 24)
-                .background(Palette.accent, in: .capsule)
+            Text("Add RPE")
+                .font(.topsetBody.weight(.medium))
+                .foregroundStyle(.tint)
+                .lineLimit(1)
+                .padding(.horizontal, Space.s1)
                 .frame(minHeight: HitTarget.min)
                 .contentShape(.rect)
         }

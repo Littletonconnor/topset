@@ -94,7 +94,8 @@ struct MonthCalendar: View {
         }
     }
 
-    /// One day: its disc with the date, and the dot under it.
+    /// One day: its disc with the date, and the dot under it. The date keeps proportional digits: tabular ones pad
+    /// a 1 with empty space, which pulls 1, 11, 21 and 31 off the middle of their disc.
     private func mark(_ number: Int, date: Date, key: String?, count: Int) -> some View {
         let lifted = count > 0
         let isToday = Calendar.current.isDateInToday(date)
@@ -104,7 +105,6 @@ struct MonthCalendar: View {
         return VStack(spacing: 3) {
             Text(number.formatted())
                 .font(.system(.body, design: .rounded, weight: lifted || isToday ? .semibold : .regular))
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundStyle(lifted ? Palette.onAccent : date > .now && !isToday ? Palette.ink2 : Palette.ink)

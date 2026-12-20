@@ -5304,6 +5304,161 @@
       }
     },
     {
+      "name": "back from a deload: bodyweight pull-ups keep the reps they had reached",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": null,
+          "target": {
+            "kind": "bodyweight"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "bodyweight",
+          "tracking": "reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 12,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 12,
+                "rpe": null
+              }
+            ],
+            "deload": true
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 14,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 14,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 13,
+                "rpe": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 0,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Deload done. Aim for 13 on every set.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "back from a deload: reps past the range come back with the load",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 9
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 5
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 15,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 15,
+                "rpe": null
+              }
+            ],
+            "deload": true
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 17,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 17,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 17,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 5
+      },
+      "expected": {
+        "load_lb": 5,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Deload done. Back to 5. Aim for 17 on every set.",
+        "rule_applied": "double"
+      }
+    },
+    {
       "name": "first time with a planned load",
       "input": {
         "rule": {

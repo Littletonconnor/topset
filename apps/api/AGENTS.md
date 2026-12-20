@@ -66,7 +66,8 @@ the AI's tools, so the two can never disagree.
 - `pnpm vitest run test/<file>`: one test file.
 - `pnpm db:migrate`: apply migrations to `DATABASE_URL` (Railway's pre-deploy).
 - `pnpm db:demo`: make the three demo lifters' accounts in production and
-  rebuild their data dated from today (`scripts/seeds/demo.ts`). Needs
+  rebuild their data dated from today (`scripts/seeds/demo.ts`), plus the
+  directory reviewers' account when `REVIEW_PASSWORD` is set. Needs
   `DATABASE_URL` and `SUPABASE_SECRET_KEY`; the "Seed demo lifters" workflow runs it.
 - `COACHING_TRANSCRIPT=/tmp/asks.md pnpm vitest run test/coachingAsks.test.ts`:
   replays the 50 coaching asks in `test/coachingAsks.json` and writes every

@@ -1,8 +1,8 @@
 // The lifter's completed sessions as packages/training reads them, from one
 // query over sets, their exercise and session. Every progress figure (PRs,
 // trends, flags, summaries) is computed from this by liftHistory.
-import { and, asc, eq, inArray, isNull, lte } from "drizzle-orm";
-import type { ExerciseID } from "@topset/schema/ids.ts";
+import { and, asc, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
+import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { liftHistory } from "@topset/training/exposures.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
 import type { PrKind } from "@topset/training/prs.ts";
@@ -34,9 +34,23 @@ export interface LoggedSession {
   }[];
 }
 
-async function rowsFor(deps: Deps, caller: Caller, query: { exerciseIds: readonly ExerciseID[] | null; to: string }) {
+interface SessionQuery {
+  readonly exerciseIds: readonly ExerciseID[] | null;
+  readonly to: string;
+  readonly from?: string;
+  /** Leave out imported workouts, which never score in a challenge. */
+  readonly appOnly?: boolean;
+}
+
+/** Each lifter's rows: the caller's, and the friends' the caller may read once checked. */
+async function rowsFor(
+  deps: Deps,
+  caller: Caller,
+  query: SessionQuery & { readonly friendIds?: readonly AthleteID[] },
+) {
   return deps.db
     .select({
+      athleteId: sets.athleteId,
       sessionId: sessions.id,
       localDate: sessions.localDate,
       bodyweightLb: sessions.bodyweightLb,
@@ -61,35 +75,34 @@ async function rowsFor(deps: Deps, caller: Caller, query: { exerciseIds: readonl
     .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
     .where(
       and(
-        eq(sets.athleteId, caller.athleteId),
+        inArray(sets.athleteId, [caller.athleteId, ...(query.friendIds ?? [])]),
         eq(sessions.status, "completed"),
         isNull(sessions.deletedAt),
         isNull(sessionExercises.deletedAt),
         isNull(sets.deletedAt),
         lte(sessions.localDate, query.to),
+        query.from === undefined ? undefined : gte(sessions.localDate, query.from),
+        query.appOnly === true ? ne(sessions.source, "import") : undefined,
         query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
       ),
     )
-    .orderBy(asc(sessions.localDate), asc(sessions.startedAt), asc(sessionExercises.position), asc(sets.position));
+    .orderBy(
+      asc(sets.athleteId),
+      asc(sessions.localDate),
+      asc(sessions.startedAt),
+      asc(sessionExercises.position),
+      asc(sets.position),
+    );
 }
 
-/**
- * Completed sessions up to and including `to`, oldest first, holding only the
- * given exercises (every exercise when null).
- */
-export async function loadSessions(
-  deps: Deps,
-  caller: Caller,
-  query: { exerciseIds: readonly ExerciseID[] | null; to: string },
-): Promise<LoggedSession[]> {
+/** Groups one query's rows into each lifter's sessions, oldest first. */
+function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, LoggedSession[]> {
+  const byLifter = new Map<AthleteID, MutableSession[]>();
   const bySession = new Map<string, MutableSession>();
   const entries = new Map<string, MutableSession["exercises"][number]>();
-  for (const { sessionId, localDate, bodyweightLb, dayKey, entryId, exerciseId, slotKey, ...set } of await rowsFor(
-    deps,
-    caller,
-    query,
-  )) {
-    let session = bySession.get(sessionId);
+  for (const { athleteId, sessionId, localDate, bodyweightLb, dayKey, entryId, exerciseId, slotKey, ...set } of rows) {
+    const key = `${athleteId}:${sessionId}`;
+    let session = bySession.get(key);
     if (session === undefined) {
       session = {
         id: sessionId,
@@ -99,17 +112,38 @@ export async function loadSessions(
         day_key: dayKey,
         exercises: [],
       };
-      bySession.set(sessionId, session);
+      bySession.set(key, session);
+      byLifter.set(athleteId, [...(byLifter.get(athleteId) ?? []), session]);
     }
-    let entry = entries.get(entryId);
+    let entry = entries.get(`${athleteId}:${entryId}`);
     if (entry === undefined) {
       entry = { exercise_id: exerciseId, slot_key: slotKey, sets: [] };
-      entries.set(entryId, entry);
+      entries.set(`${athleteId}:${entryId}`, entry);
       session.exercises.push(entry);
     }
     entry.sets.push(set);
   }
-  return [...bySession.values()];
+  return byLifter;
+}
+
+/**
+ * Completed sessions up to and including `to` (and from `from`, when given),
+ * oldest first, holding only the given exercises (every exercise when null).
+ */
+export async function loadSessions(deps: Deps, caller: Caller, query: SessionQuery): Promise<LoggedSession[]> {
+  return grouped(await rowsFor(deps, caller, query)).get(caller.athleteId) ?? [];
+}
+
+/**
+ * The same for the caller and lifters already checked to be their friends,
+ * in one query, by lifter; the Friends tab reads every friend at once.
+ */
+export async function loadFriendSessions(
+  deps: Deps,
+  caller: Caller,
+  query: SessionQuery & { readonly friendIds: readonly AthleteID[] },
+): Promise<Map<AthleteID, LoggedSession[]>> {
+  return grouped(await rowsFor(deps, caller, query));
 }
 
 /** Each lift's exposures, oldest first, with PRs, from packages/training. */

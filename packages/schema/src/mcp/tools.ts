@@ -10,7 +10,7 @@ import * as summary from "./readSummary.ts";
 import * as training from "./readTraining.ts";
 import * as log from "./writeLog.ts";
 import * as program from "./writeProgram.ts";
-import { developerRead, read, write } from "./toolContract.ts";
+import { developerRead, read, write, replacingWrite } from "./toolContract.ts";
 import type { ToolContract } from "./toolContract.ts";
 
 export const TOOLS: readonly ToolContract[] = [
@@ -94,7 +94,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: program.ValidateProgramInput,
     output: program.ValidateProgramOutput,
   }),
-  write({
+  replacingWrite({
     name: "propose_program",
     title: "Propose a program",
     scope: "program:propose",
@@ -103,7 +103,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: program.ProposeProgramInput,
     output: program.ProposeProgramOutput,
   }),
-  write({
+  replacingWrite({
     name: "propose_program_change",
     title: "Propose a program change",
     scope: "program:propose",
@@ -112,7 +112,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: program.ProposeProgramChangeInput,
     output: program.ProposeProgramChangeOutput,
   }),
-  write({
+  replacingWrite({
     name: "propose_session_adjustment",
     title: "Propose a session tweak",
     scope: "program:propose",
@@ -139,7 +139,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: log.AddNoteInput,
     output: log.AddNoteOutput,
   }),
-  write({
+  replacingWrite({
     name: "save_report",
     title: "Save a progress report",
     scope: "notes:write",
@@ -157,7 +157,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: program.AddExerciseInput,
     output: program.AddExerciseOutput,
   }),
-  write({
+  replacingWrite({
     name: "withdraw_proposal",
     title: "Withdraw a proposal",
     scope: "program:propose",
@@ -165,7 +165,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: program.WithdrawProposalInput,
     output: program.WithdrawProposalOutput,
   }),
-  write({
+  replacingWrite({
     name: "revert_change",
     title: "Undo a change",
     scope: "original",

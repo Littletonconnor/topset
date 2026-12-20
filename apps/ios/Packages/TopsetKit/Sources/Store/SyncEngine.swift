@@ -74,6 +74,7 @@ public actor SyncEngine {
             ("home", { try await self.pullHome(using: api, now: now) }),
             ("programs", { try await self.pullLibrary(using: api, now: now) }),
             ("workouts", { try await self.pullRecent(using: api, now: now) }),
+            ("friends", { try await self.pullFriends(using: api, now: now) }),
         ]
         for (name, read) in reads {
             do {
@@ -123,15 +124,13 @@ public actor SyncEngine {
             try await api.deleteExercise(id)
         case .putMetrics:
             try await sendMetrics(using: api)
-        case .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection:
+        case .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection, .putFeedback:
             try await sendProfile(entry, using: api)
-        case .putFeedback:
-            // A message the lifter has since cleared from the phone has nothing left to send.
-            guard let message = fetchOne(FeedbackMessage.self, id: entry.recordID), let record = message.record
-            else { return }
-            try await api.putFeedback(record)
         case .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression:
             try await sendHome(entry, using: api)
+        case .putFriendSharing, .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend,
+            .declineChallenge, .pauseChallenge, .leaveChallenge:
+            try await sendFriends(entry, using: api)
         }
     }
 

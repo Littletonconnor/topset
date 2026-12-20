@@ -1,7 +1,9 @@
 // The demo lifters Connor signs in as to see the app in different states: a
 // first week, a stalled block in kilograms, and a year of training. Each one's
 // dates are placed relative to the day it is seeded, so its last workout is
-// always within the past week, however long ago the seed ran.
+// always within the past week, however long ago the seed ran. A fourth
+// account, review@, is the stalled block, for Claude's and ChatGPT's directory
+// reviewers: a running program gives every tool something to work on.
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { simulate } from "@topset/training/test/simulation.ts";
 import type { Year } from "@topset/training/test/simYear.ts";
@@ -12,6 +14,7 @@ import { userCaller } from "../../src/services/caller.ts";
 import type { Deps } from "../../src/services/caller.ts";
 import { deleteAccount } from "../../src/services/deleteAccount.ts";
 import { saveSession } from "../../src/services/logSession.ts";
+import { REVIEW_EMAIL } from "../../src/services/reviewEmail.ts";
 import { idMaker, insertAthlete } from "./build.ts";
 import { insertSettingsAndGym, insertWearableData } from "./setup.ts";
 import { sessionOf, workouts } from "./simulated.ts";
@@ -29,6 +32,8 @@ export interface DemoLifter {
   /** What the account shows, for the workflow's summary. */
   readonly about: string;
   readonly seed: DemoSeed;
+  /** Signs in with REVIEW_PASSWORD, not an emailed code: the directory reviewers' account. */
+  readonly password?: true;
 }
 
 /** The latest Monday before `today` (a week back when today is a Monday). */
@@ -102,6 +107,14 @@ export const DEMO_LIFTERS: readonly DemoLifter[] = [
     name: "Jordan",
     about: "A year of training in pounds: about 140 workouts, travel and a layoff",
     seed: aYear,
+  },
+  {
+    email: REVIEW_EMAIL,
+    name: "Sam",
+    about:
+      "Week 7 in kilograms with a stalled bench, for Claude's and ChatGPT's directory reviewers; signs in with a password",
+    seed: stalled,
+    password: true,
   },
 ];
 

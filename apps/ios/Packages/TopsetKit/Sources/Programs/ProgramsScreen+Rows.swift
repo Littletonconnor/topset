@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The Programs tab's records: All programs above Reports and the change log.
+/// The Programs tab's records: All programs above the change log.
 /// No counts beside the rows; the line under All programs says what's running.
 extension ProgramsScreen {
     /// Makes the program the last 4 weeks make, off the main actor, by the
@@ -37,14 +37,6 @@ extension ProgramsScreen {
                 }
                 .listRowBackground(Palette.surface1)
             }
-            NavigationLink(value: ProgramsPath.reports) {
-                Label {
-                    Text("Reports")
-                } icon: {
-                    RowIcon("chart.bar.doc.horizontal")
-                }
-            }
-            .listRowBackground(Palette.surface1)
             NavigationLink(value: ProgramsPath.changeLog) {
                 Label {
                     Text("Change log")

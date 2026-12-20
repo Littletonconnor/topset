@@ -1,0 +1,81 @@
+// When a challenge runs and when each of its results is due (RFC 0030, part
+// 6): a week runs to Sunday, a duel 4 or 8 weeks, a league 12 weeks scored
+// each week and then as a season, a goal to the month's end. A result is
+// final 12 hours after the period's last day ends for every member.
+import type { ChallengeKind } from "@topset/schema/challenges.ts";
+import type { ResultKind } from "@topset/training/challengeScore.ts";
+import { addDays, weekStart } from "@topset/training/weeks.ts";
+import { localDate } from "./periods.ts";
+
+export const LEAGUE_WEEKS = 12;
+/** An invite waits this long for an answer. */
+export const INVITE_DAYS = 3;
+/** Results wait this long after the last member's last day ends, so late syncs still count. */
+const SETTLE_MS = 12 * 3_600_000;
+
+export interface Period {
+  readonly kind: ResultKind;
+  readonly from: string;
+  readonly to: string;
+}
+
+const monthEnd = (date: string) => addDays(`${addDays(`${date.slice(0, 7)}-28`, 4).slice(0, 7)}-01`, -1);
+
+/** The first day: today, or the next Monday (the 1st of next month for a goal). */
+export function firstDay(kind: ChallengeKind, starts: "now" | "monday", today: string): string {
+  if (starts === "now") {
+    return today;
+  }
+  return kind === "goal" ? addDays(monthEnd(today), 1) : addDays(weekStart(today), 7);
+}
+
+/** The last day for a challenge starting on `from`. */
+export function lastDay(kind: ChallengeKind, from: string, weeks: number | null): string {
+  switch (kind) {
+    case "week": {
+      return addDays(weekStart(from), 6);
+    }
+    case "duel": {
+      return addDays(from, (weeks ?? 4) * 7 - 1);
+    }
+    case "league": {
+      return addDays(weekStart(from), LEAGUE_WEEKS * 7 - 1);
+    }
+    case "goal": {
+      return monthEnd(from);
+    }
+  }
+}
+
+/** Every period that gets a result, in order; a league's season comes last. */
+export function periodsOf(challenge: { kind: ChallengeKind; startsOn: string; endsOn: string }): Period[] {
+  const { kind, startsOn: from, endsOn: to } = challenge;
+  if (kind !== "league") {
+    return [{ kind, from, to }];
+  }
+  const weeks: Period[] = [];
+  for (let monday = weekStart(from); monday <= to; monday = addDays(monday, 7)) {
+    weeks.push({ kind: "league_week", from: monday < from ? from : monday, to: addDays(monday, 6) });
+  }
+  return [...weeks, { kind: "season", from, to }];
+}
+
+/** Whether every member's last day of the period ended at least 12 hours ago. */
+export function isDue(period: Period, timeZones: readonly string[], now: Date): boolean {
+  const settled = new Date(now.getTime() - SETTLE_MS);
+  return timeZones.every((tz) => localDate(settled, tz) > period.to);
+}
+
+/** The weeks a span touches, each cut to the span: what one frozen plan covers. */
+export function weeksIn(span: { from: string; to: string }): { weekOf: string; from: string; to: string }[] {
+  const weeks: { weekOf: string; from: string; to: string }[] = [];
+  for (let monday = weekStart(span.from); monday <= span.to; monday = addDays(monday, 7)) {
+    const sunday = addDays(monday, 6);
+    weeks.push({
+      weekOf: monday,
+      from: monday < span.from ? span.from : monday,
+      to: sunday > span.to ? span.to : sunday,
+    });
+  }
+  return weeks;
+}

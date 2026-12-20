@@ -1,4 +1,5 @@
 import Settings
+import Store
 import SwiftUI
 
 extension AppTabs {
@@ -10,7 +11,13 @@ extension AppTabs {
         case .signIn: sheet = .signIn
         case .importHistory: sheet = .importHistory
         case .changeLog: sheet = .changeLog
+        case .friends: sheet = .addFriends
         case .deleteAccount, .deleteAllData, .signOut: onLeave(route)
         }
     }
+}
+
+extension AppTabs {
+    /// The Friends tab shows from the first friend, from either side, until the last one goes.
+    var hasFriends: Bool { friends.first?.hasFriends ?? false }
 }

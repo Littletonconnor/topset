@@ -61,9 +61,7 @@ extension LiveWorkoutScreen {
                 logTitle: nil)
         }
         guard let next else { return nil }
-        let logTitle =
-            label(of: next).hasPrefix("W")
-            ? String(localized: "Log warm-up") : String(localized: "Log set \(label(of: next))")
+        let logTitle = Self.logTitle(label(of: next))
         if goNext {
             return WorkoutDock.Rest(phase: .superset, upNext: upNext(next), logTitle: logTitle)
         }
@@ -71,12 +69,22 @@ extension LiveWorkoutScreen {
         return WorkoutDock.Rest(phase: .over(since: since), upNext: upNext(next), logTitle: logTitle)
     }
 
+    /// "Log set 2", "Log warm-up", "Log mini set", "Log drop".
+    static func logTitle(_ label: String) -> String {
+        switch label {
+        case "+": String(localized: "Log mini set")
+        case "↓": String(localized: "Log drop")
+        case let warmUp where warmUp.hasPrefix("W"): String(localized: "Log warm-up")
+        default: String(localized: "Log set \(label)")
+        }
+    }
+
     /// "Back Squat" and "Set 2 · 240 × 4 @ 8": the set as load × reps @ RPE,
     /// with the RPE it aims for. Warm-ups never have one.
     func upNext(_ set: WorkoutSet) -> UpNext {
         let label = label(of: set)
         let warmUp = label.hasPrefix("W")
-        let which = warmUp ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        let which = WorkoutProgress.title(ofLabel: label)
         var figure = WorkoutProgress.figure(of: set)
         if !warmUp, let rpe = set.rpe { figure += " @ \(decimalText(rpe))" }
         return UpNext(lift: set.exercise?.name ?? "", set: "\(which) · \(figure)", figure: figure)

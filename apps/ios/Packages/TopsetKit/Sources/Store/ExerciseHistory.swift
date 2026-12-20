@@ -24,7 +24,7 @@ public struct ExerciseHistory: Hashable, Sendable {
         /// "185 × 8, 8, 8 @ 8": working sets the house way.
         public var text: String {
             Prefill.lastTimeText(sets)
-                ?? sets.filter { $0.type != .warmup }.map(PersonalBest.setText).joined(
+                ?? sets.filter { $0.type.isWork }.map(PersonalBest.setText).joined(
                     separator: ", ")
         }
     }
@@ -64,7 +64,7 @@ public struct ExerciseHistory: Hashable, Sendable {
     ) {
         self.init(
             sessions: workouts.map { workout in
-                let work = workout.sets.filter { $0.type != .warmup }
+                let work = workout.sets.filter { $0.type.isWork }
                 let best = E1RM.best(
                     work, tracking: traits.tracking, loadingType: traits.loadingType, bodyweightLb: bodyweightLb)
                 let measure = MeasureBest(traits.tracking)?.value(of: work, tracking: traits.tracking)
@@ -119,7 +119,7 @@ public struct ExerciseHistory: Hashable, Sendable {
             (
                 day: session.date,
                 sets: session.sets.compactMap { set -> RepRecords.Set? in
-                    guard set.type != .warmup, let reps = set.reps, let load = set.loadLb else { return nil }
+                    guard set.type.isWork, let reps = set.reps, let load = set.loadLb else { return nil }
                     return RepRecords.Set(loadLb: load, reps: reps)
                 }
             )

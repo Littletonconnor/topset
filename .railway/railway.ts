@@ -53,6 +53,8 @@ export default defineRailway((_ctx, project) => {
       APPLE_TEAM_ID: preserve(),
       APPLE_KEY_ID: preserve(),
       APPLE_SIGN_IN_KEY: preserve(),
+      // ChatGPT's domain check token for its plugin directory. Set by hand in Railway.
+      OPENAI_APPS_CHALLENGE: preserve(),
     },
   });
 

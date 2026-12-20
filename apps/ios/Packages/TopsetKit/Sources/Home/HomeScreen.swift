@@ -10,6 +10,8 @@ import Training
 /// destination and `AppFeature` decides what opens.
 public enum HomeRoute: Equatable, Sendable {
     case startWorkout
+    /// Log a run: distance and time typed in, the mile time worked out.
+    case logRun
     case programs
     /// Today's day from the active program.
     case startDay(ProgramDay)
@@ -31,8 +33,8 @@ public enum HomeRoute: Equatable, Sendable {
     case body
     /// The finished program again, from next Monday.
     case startAgain
-    /// The block check-in: what the next block changes, a switch per change.
-    case nextBlock(BlockCheckIn)
+    /// A week's check-in: goals, highlights and, in a block's last week, the next block.
+    case checkIn(WeeklyCheckIn)
     /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
     case newProgram(NewProgram)
 
@@ -95,11 +97,12 @@ public struct HomeScreen: View {
     @State var beat: TodayLineup.Beat?
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
-    /// The check-in in a block's last week, until the lifter answers it.
-    @State var checkIn: BlockCheckIn?
-    @State var checkInDetail = ""
-    /// Set when a check-in is answered, so the card leaves.
+    /// Last week's check-in until it is opened, or the block's last week's, which holds the next block.
+    @State var checkIn: WeeklyCheckIn?
+    /// Set when a block check-in is answered, so the card leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
+    /// Set when a check-in is opened, so its card leaves.
+    @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase
@@ -169,7 +172,9 @@ public struct HomeScreen: View {
         }
     }
 
+    @ViewBuilder
     private var headerButtons: some View {
+        Button("Log a run", systemImage: "figure.run") { onRoute(.logRun) }
         MoreMenu {
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
             Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
@@ -222,6 +227,7 @@ public struct HomeScreen: View {
         key += goals.map { "\($0.id):\($0.status.rawValue)" }
         key.append("\(insights.isEmpty)")
         key.append("\(checkInAnsweredAt)")
+        key.append("\(checkInOpenedAt)")
         return key
     }
 

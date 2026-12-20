@@ -30,7 +30,7 @@ extension WorkoutLog {
     /// (`calibratingLifts(in:)`), so a screen can ask without reading history.
     public func warmUpSteps(for exercise: WorkoutExercise, calibrating: Bool) -> [WarmUpPlan.Step] {
         guard let catalog = Catalog.exercise(exercise.exerciseID),
-            let first = exercise.orderedSets.first(where: { $0.type != .warmup }),
+            let first = exercise.orderedSets.first(where: { $0.type.isWork }),
             let working = first.loadLb
         else { return [] }
         let earlier = (exercise.workout?.orderedExercises ?? [])

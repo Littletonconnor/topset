@@ -4,6 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 import Training
+import UIKit
 
 extension LiveWorkoutScreen {
     /// Everything that opens over the live workout.
@@ -14,8 +15,10 @@ extension LiveWorkoutScreen {
         /// The note pinned to the lift, opened from its line under the name.
         case pinnedNote(WorkoutExercise)
         case warmUp(WorkoutExercise)
-        /// Why this weight, from the lift's ⋯: the lines to show.
-        case why(WorkoutExercise, [String])
+        /// Sets…, from the lift's ⋯: style, warm-up, superset and added weight.
+        case sets(WorkoutExercise)
+        /// Why this weight, from the lift's ⋯: the parts to show.
+        case why(WorkoutExercise, [WhyThisWeight.Part])
         /// How to do it, from the lift's ⋯: its form cues.
         case howTo(WorkoutExercise, [String])
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
@@ -31,6 +34,7 @@ extension LiveWorkoutScreen {
             case .note(let exercise): "note-\(exercise.id)"
             case .pinnedNote(let exercise): "pinned-note-\(exercise.id)"
             case .warmUp(let exercise): "warm-up-\(exercise.id)"
+            case .sets(let exercise): "sets-\(exercise.id)"
             case .why(let exercise, _): "why-\(exercise.id)"
             case .howTo(let exercise, _): "how-to-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
@@ -55,17 +59,47 @@ extension LiveWorkoutScreen {
         if wasOpen { open = WorkoutProgress(workout).opening }
     }
 
-    /// Finish straight away when every set is logged; otherwise say what's left
-    /// first. With no working set logged there's nothing to save, so offer to discard.
+    /// Finish straight away when every set is logged with its RPE; otherwise
+    /// say what's left first. With no working set logged there's nothing to
+    /// save, so offer to discard.
     func askToFinish() {
         let progress = WorkoutProgress(workout)
         if !WorkoutLog.hasWorkingSet(in: workout) {
             confirmingDiscard = true
         } else if progress.loggedCount < progress.totalCount {
             confirmingFinish = true
+        } else if !setsWithoutRPE.isEmpty {
+            confirmingRPE = true
         } else {
             finish()
         }
+    }
+
+    /// Logged sets that take an RPE, as Settings › Training asks, but have
+    /// none, in workout order.
+    var setsWithoutRPE: [WorkoutSet] {
+        workout.orderedExercises.flatMap(\.orderedSets).filter { set in
+            set.isLogged && set.rpe == nil && RestPolicy.asksForRPE(after: set, athlete: athlete)
+        }
+    }
+
+    var rpeMessage: String {
+        Self.rpeMessage(missing: setsWithoutRPE.count)
+    }
+
+    static func rpeMessage(missing: Int) -> String {
+        guard missing != 1 else {
+            return String(localized: "1 set has no RPE. Adding it lets next time's weights match how today felt.")
+        }
+        return String(
+            localized: "\(missing) sets have no RPE. Adding them lets next time's weights match how today felt.")
+    }
+
+    /// Opens the first set without an RPE on its lift, with the RPE keys up.
+    func addMissingRPE() {
+        guard let set = setsWithoutRPE.first else { return }
+        open = set.exercise?.id
+        type(set, .rpe)
     }
 
     var discardMessage: String {
@@ -114,11 +148,19 @@ extension LiveWorkoutScreen {
             let wait = (workout.restEndsAt?.timeIntervalSinceNow ?? 0) - mark
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             guard !Task.isCancelled else { return }
-            if mark > 0 { restCountTick += 1 }
+            let markAt = workout.restEndsAt?.addingTimeInterval(-mark)
+            let active = UIApplication.shared.applicationState == .active
+            if mark > 0, RestPolicy.cuesInApp(endedAt: markAt, active: active) { restCountTick += 1 }
         }
         resting = false
-        restOverTick += 1
-        announceRestOver()
+        // Out of the app at the end, the notification sounded it: no second
+        // chime, and no late tap on the way back in.
+        if RestPolicy.cuesInApp(
+            endedAt: workout.restEndsAt, active: UIApplication.shared.applicationState == .active)
+        {
+            restOverTick += 1
+            announceRestOver()
+        }
         let over = Date.now
         restOverAt = over
         try? await Task.sleep(for: .seconds(RestDock.overLimit))
@@ -159,8 +201,10 @@ extension LiveWorkoutScreen {
                 },
                 onChange: { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
             )
-        case .why(_, let lines):
-            ExplainSheet(title: "Why this weight", lines: lines)
+        case .sets(let exercise):
+            setsSheet(exercise)
+        case .why(_, let parts):
+            ExplainSheet(title: "Why this weight", parts: parts)
         case .howTo(_, let cues):
             ExplainSheet(title: "How to do it", lines: cues)
         case .rest:
@@ -169,6 +213,7 @@ extension LiveWorkoutScreen {
                 exercise: restExercise,
                 upNext: WorkoutProgress(workout).current.map(upNext),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
+                onPreset: { log.restartRest(of: workout, seconds: $0) },
                 onSkip: { log.endRest(of: workout) }
             )
         case .picker:
