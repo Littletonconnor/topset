@@ -489,8 +489,10 @@ miles challenges"). Live recording of a run in Topset is left out.
       detail in sync and `get_sessions`.
 - [ ] Running club: its own named group, up to 30 members, a monthly miles
       goal (RC.1).
-- [ ] Weekly miles duel, with an optional "Even it out" (MI.1).
-- [ ] Monthly miles goal together, no ranking (MI.2).
+- [x] Weekly miles duel, with an optional "Even it out" (MI.1).
+- [x] Monthly miles goal together, no ranking (MI.2).
+- [ ] Ran with a friend: add who you ran with after a run; they confirm
+      (RT.1).
 
 ## Friends
 

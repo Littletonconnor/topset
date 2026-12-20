@@ -3,6 +3,7 @@
 // days trained against days planned for a goal. Planned days come from the
 // week's frozen plan, or from the plan as it stands for a week not yet frozen.
 import { bestPoints, duelScore, planPoints, spanBests } from "@topset/training/challengeScore.ts";
+import { metresIn, milesScore } from "@topset/training/milesScore.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
 import type { Period } from "./friendChallengeDates.ts";
 import { weeksIn } from "./friendChallengeDates.ts";
@@ -19,6 +20,8 @@ export interface MemberScore {
   readonly gainPct: number | null;
   readonly trained: number;
   readonly planned: number;
+  /** Metres run in the span, for a miles duel or miles goal; null otherwise. */
+  readonly metres: number | null;
 }
 
 /** The plan for one week of a challenge, cut to the days it covers. */
@@ -59,6 +62,23 @@ function duelOf(context: Context, member: MemberRow, scope: { lifter: Lifter; sp
   return duelScore(side, exposures, weeks);
 }
 
+/** A miles duel or miles goal: the distance, and an evened duel's percent of the runner's usual week. */
+function milesOf(
+  context: Context,
+  member: MemberRow,
+  ran: { lifter: Lifter; span: { from: string; to: string } },
+): Omit<MemberScore, "trained"> {
+  const { span } = ran;
+  const metres = span.to < span.from ? 0 : metresIn(ran.lifter.runs, span);
+  if (context.period.kind === "miles_goal") {
+    return { score: metres, gainPct: null, planned: 0, metres };
+  }
+  const { even } = context.challenge;
+  const score = milesScore(metres, member.usualM, even);
+  // The phone shows an evened duel's percent beside the distance.
+  return { score, gainPct: even ? score : null, planned: 0, metres };
+}
+
 /** The member's score so far: up to today, or to the day they left. */
 export function memberScore(context: Context, member: MemberRow, lifter: Lifter): MemberScore {
   const { period } = context;
@@ -69,15 +89,18 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
   const trained = lifter.days.filter((day) => inSpan(day, span)).length;
   if (period.kind === "duel") {
     const duel = duelOf(context, member, { lifter, span });
-    return { score: duel.pace, gainPct: duel.gainPct, trained, planned: 0 };
+    return { score: duel.pace, gainPct: duel.gainPct, trained, planned: 0, metres: null };
+  }
+  if (period.kind === "miles" || period.kind === "miles_goal") {
+    return { ...milesOf(context, member, { lifter, span }), trained };
   }
   const planned = plannedOver(context, lifter);
   if (period.kind === "goal") {
     const counted = member.state === "left" ? Math.min(planned, trained) : planned;
-    return { score: trained, gainPct: null, trained, planned: counted };
+    return { score: trained, gainPct: null, trained, planned: counted, metres: null };
   }
   const bests = span.to < span.from ? [] : spanBests(lifter.history, span);
-  return { score: planPoints(trained, planned) + bestPoints(bests), gainPct: null, trained, planned };
+  return { score: planPoints(trained, planned) + bestPoints(bests), gainPct: null, trained, planned, metres: null };
 }
 
 /** The weeks of a challenge each joined member has reached, by their own today, that have no frozen plan yet. */
@@ -86,7 +109,8 @@ export function plansToFreeze(
   challenge: ChallengeRow,
   lifters: readonly { member: MemberRow; lifter: Lifter }[],
 ): { athleteId: Lifter["id"]; weekOf: string; planned: number }[] {
-  if (challenge.kind === "duel") {
+  // Only plan points freeze a plan; distance and a duel's gain need none.
+  if (challenge.kind === "duel" || challenge.kind === "miles" || challenge.kind === "miles_goal") {
     return [];
   }
   return lifters.flatMap(({ member, lifter }) =>

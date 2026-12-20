@@ -2,6 +2,7 @@
 // and 4): days trained this week against days planned, each lift's level and
 // 12-week gain, and their latest workouts. Every figure compares a lifter with
 // their own plan or their own start, never with someone else's weights.
+import type { RunDay } from "@topset/training/milesScore.ts";
 import type { FriendWeek, LiftLevelName } from "@topset/schema/friends.ts";
 import type { AthleteID, SessionID } from "@topset/schema/ids.ts";
 import { epleyRir } from "@topset/training/e1rm.ts";
@@ -49,6 +50,8 @@ export interface Lifter {
   readonly prs: ReadonlyMap<string, readonly string[]>;
   /** Distinct days with a finished workout, oldest first. */
   readonly days: readonly string[];
+  /** Each finished run's day and distance, oldest first. */
+  readonly runs: readonly RunDay[];
   readonly planned: number | null;
   /** What planned days come from: the active program, or the usual days a week. */
   readonly plan: PlanSource;

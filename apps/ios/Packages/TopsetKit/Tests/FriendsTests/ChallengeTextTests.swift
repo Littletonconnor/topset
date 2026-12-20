@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import Training
 
 @testable import Contracts
 @testable import Friends
@@ -64,6 +65,16 @@ struct ChallengeTextTests {
         #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the duel")
         #expect(ChallengeText.outcome(result(.leagueWeek, .tied)) == "Tied the league week")
         #expect(ChallengeText.outcome(result(.goal, .won)) == "Goal reached")
+        #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won the miles duel")
+        #expect(ChallengeText.outcome(result(.milesGoal, .lost)) == "Miles goal missed")
+    }
+
+    @Test("runs read as distance, with the share of a usual week when evened")
+    func distances() {
+        #expect(ChallengeText.ran(metres: 8046.72, ofUsual: nil, unit: .pounds) == "5 mi")
+        #expect(ChallengeText.ran(metres: 5000, ofUsual: 62.4, unit: .kilograms) == "5 km · 62% of usual")
+        #expect(ChallengeKind.miles.isPair)
+        #expect(ChallengeKind.milesGoal.friends == 1...29)
     }
 
     @Test("the record reads from the reader's side")

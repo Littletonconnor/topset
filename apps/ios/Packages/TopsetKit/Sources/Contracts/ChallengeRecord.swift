@@ -4,12 +4,22 @@ import Foundation
 // challengeParts.ts. Ids stay strings. Codable both ways, so the phone keeps
 // the last answer and the Friends tab opens with it.
 
-/// A week, a lift duel, a weekly league or a goal together.
+/// A week, a lift duel, a weekly league, a goal together, a miles duel or a miles goal.
 public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
-    case week, duel, league, goal
+    case week, duel, league, goal, miles
+    case milesGoal = "miles_goal"
 
-    /// A week and a duel are between two people; a league and a goal take 3 to 12.
-    public var isPair: Bool { self == .week || self == .duel }
+    /// A week, a duel and a miles duel are between two people; the rest take more.
+    public var isPair: Bool { self == .week || self == .duel || self == .miles }
+
+    /// The friends besides you each kind takes.
+    public var friends: ClosedRange<Int> {
+        switch self {
+        case .week, .duel, .miles: 1...1
+        case .league, .goal: 2...11
+        case .milesGoal: 1...29
+        }
+    }
 }
 
 /// PUT /v1/friends/challenges/{id}'s body.
@@ -24,10 +34,14 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
     public var weeks: Int?
     public var starts: Starts
     public var rematchOf: String?
+    /// A miles goal's distance in metres; nil lets the server suggest one.
+    public var goalM: Double?
+    /// A miles duel judged against each runner's usual week.
+    public var even: Bool
 
     public init(
         id: String, kind: ChallengeKind, friendIDs: [String], exerciseID: String? = nil, weeks: Int? = nil,
-        starts: Starts, rematchOf: String? = nil
+        starts: Starts, rematchOf: String? = nil, goalM: Double? = nil, even: Bool = false
     ) {
         self.id = id
         self.kind = kind
@@ -36,10 +50,13 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
         self.weeks = weeks
         self.starts = starts
         self.rematchOf = rematchOf
+        self.goalM = goalM
+        self.even = even
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, weeks, starts
+        case id, kind, weeks, starts, even
+        case goalM = "goal_m"
         case friendIDs = "friend_ids"
         case exerciseID = "exercise_id"
         case rematchOf = "rematch_of"
@@ -55,6 +72,8 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
         try container.encode(weeks, forKey: .weeks)
         try container.encode(starts, forKey: .starts)
         try container.encode(rematchOf, forKey: .rematchOf)
+        try container.encode(goalM, forKey: .goalM)
+        try container.encode(even, forKey: .even)
     }
 }
 
@@ -75,11 +94,13 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     /// A goal's days trained and planned so far.
     public var trained: Int?
     public var planned: Int?
+    /// Metres run so far in a miles duel or a miles goal.
+    public var metres: Double?
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, state, score, level, trained, planned
+        case me, state, score, level, trained, planned, metres
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"
@@ -100,9 +121,12 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
     public var invitedBy: String
     public var canPause: Bool
     public var members: [ChallengeMemberRecord]
+    /// A miles goal's distance in metres.
+    public var goalM: Double?
 
     enum CodingKeys: String, CodingKey {
         case id, kind, state, members
+        case goalM = "goal_m"
         case exerciseID = "exercise_id"
         case startsOn = "starts_on"
         case endsOn = "ends_on"
@@ -120,6 +144,8 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case seasonChampion = "season_champion"
     case goalReached = "goal_reached"
     case rematchWon = "rematch_won"
+    case milesWon = "miles_won"
+    case milesGoalReached = "miles_goal_reached"
 }
 
 /// One member's line in a finished challenge.
@@ -128,13 +154,16 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var me: Bool
     public var score: Double
+    /// A duel's gain, or an evened miles duel's percent of the runner's usual week.
     public var gainPct: Double?
+    /// Metres run, for a miles duel or a miles goal.
+    public var metres: Double?
     public var outcome: ChallengeOutcome
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, score, outcome
+        case me, score, outcome, metres
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"
@@ -144,8 +173,9 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
 /// One finished week, duel, league week, season or goal, stored once by the server.
 public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     public enum Kind: String, Codable, Hashable, Sendable {
-        case week, duel, season, goal
+        case week, duel, season, goal, miles
         case leagueWeek = "league_week"
+        case milesGoal = "miles_goal"
     }
 
     public var challengeID: String
@@ -175,7 +205,7 @@ public struct TrophyCountRecord: Codable, Hashable, Sendable, Identifiable {
     public var id: TrophyKind { kind }
 }
 
-/// Wins, losses and ties in weeks and duels between two lifters.
+/// Wins, losses and ties in weeks, duels and miles duels between two lifters.
 public struct HeadToHeadRecord: Codable, Hashable, Sendable {
     public var won: Int
     public var lost: Int

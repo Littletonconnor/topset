@@ -1,7 +1,6 @@
-// Starting and answering a challenge (RFC 0030, part 6). A challenge invites
-// friends and waits 3 days for them; two people run at most one of each kind
-// at a time, and a lifter is in at most 3 leagues. A duel's starts are fixed
-// when it is accepted: each side's best estimated max in the 12 weeks before.
+// Starting a challenge (RFC 0030, parts 6 and 10): it invites friends and
+// waits 3 days; two people run one of each kind at a time, a lifter is in at
+// most 3 leagues, and a duel's starts are its best max in the 12 weeks before.
 import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
@@ -16,6 +15,7 @@ import type { Failure } from "./failures.ts";
 import { INVITE_DAYS, firstDay, lastDay } from "./friendChallengeDates.ts";
 import { GAIN_DAYS, levelOf } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
+import { groupGoal } from "./friendMilesGoal.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { localDate } from "./periods.ts";
@@ -35,10 +35,17 @@ export async function todayOf(deps: Deps, caller: Caller): Promise<string> {
   return localDate(deps.now(), row?.tz ?? "UTC");
 }
 
+/** How many friends each kind takes. */
+const PAIR = { min: 1, max: 1 };
+const GROUP = { min: 2, max: 11 };
+const FRIENDS = { week: PAIR, duel: PAIR, miles: PAIR, league: GROUP, goal: GROUP, miles_goal: { min: 1, max: 29 } };
+
 function shapeProblem(spec: ChallengeSpec): Failure | null {
-  const pair = spec.kind === "week" || spec.kind === "duel";
-  if (pair ? spec.friend_ids.length !== 1 : spec.friend_ids.length < 2) {
-    return invalid(pair ? "A week or a duel is with one friend." : "A league or a goal needs 2 to 11 friends.");
+  const { min, max } = FRIENDS[spec.kind];
+  if (spec.friend_ids.length < min || spec.friend_ids.length > max) {
+    return invalid(
+      max === 1 ? "A week, a duel or a miles duel is with one friend." : `This kind takes ${min} to ${max} friends.`,
+    );
   }
   if (spec.kind === "duel" && (spec.exercise_id === null || spec.weeks === null)) {
     return invalid("A duel needs a lift and 4 or 8 weeks.");
@@ -153,6 +160,11 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       starts: spec.starts,
       invitedUntil: new Date(deps.now().getTime() + INVITE_DAYS * 86_400_000),
       rematchOf: spec.rematch_of,
+      goalM:
+        spec.kind === "miles_goal"
+          ? (spec.goal_m ?? (await groupGoal(deps, caller, { friendIds: spec.friend_ids, startsOn })))
+          : null,
+      even: spec.kind === "miles" && spec.even,
     });
     await tx
       .insert(challengeMembers)

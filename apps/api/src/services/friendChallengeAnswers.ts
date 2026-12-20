@@ -4,13 +4,15 @@
 // start to the day it was accepted, and fixes a duel's starts.
 import { and, eq } from "drizzle-orm";
 import type { ChallengeID } from "@topset/schema/ids.ts";
-import { daysBetween } from "@topset/training/weeks.ts";
+import { USUAL_WEEKS, usualWeek } from "@topset/training/milesScore.ts";
+import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { firstDay, lastDay } from "./friendChallengeDates.ts";
 import { LEAGUES_MAX, alreadyRunning, duelStarts, leaguesOf, todayOf } from "./friendChallengeStart.ts";
+import { loadLifters } from "./friendLoad.ts";
 
 const noChallenge = (): Failure =>
   failure("not_found", { message: "You're not in this challenge.", fix: "Pull to refresh your challenges." });
@@ -30,7 +32,7 @@ const mineOnly = (caller: Caller, id: ChallengeID) =>
 
 type Found = NonNullable<Awaited<ReturnType<typeof membership>>>;
 
-const isPair = (kind: Found["challenge"]["kind"]) => kind === "week" || kind === "duel";
+const isPair = (kind: Found["challenge"]["kind"]) => kind === "week" || kind === "duel" || kind === "miles";
 
 /** Why the invite can't be accepted now, or null. */
 async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today: string }): Promise<Failure | null> {
@@ -71,6 +73,32 @@ async function fixDuelStarts(deps: Deps, caller: Caller, found: Found & { starts
   return null;
 }
 
+/** Fixes each side's usual week for an evened miles duel: the 4 weeks before it starts. */
+async function fixUsualWeeks(deps: Deps, caller: Caller, found: { challenge: Found["challenge"]; startsOn: string }) {
+  const { challenge, startsOn } = found;
+  const lifters = await loadLifters(deps, caller, { friendIds: [challenge.athleteId], appOnly: true });
+  const before = { from: addDays(startsOn, -USUAL_WEEKS * 7), to: addDays(startsOn, -1) };
+  await Promise.all(
+    lifters.map((lifter) =>
+      deps.db
+        .update(challengeMembers)
+        .set({ usualM: usualWeek(lifter.runs, before) })
+        .where(and(eq(challengeMembers.athleteId, lifter.id), eq(challengeMembers.challengeId, challenge.id))),
+    ),
+  );
+}
+
+/** Fixes what a duel or an evened miles duel is judged from, as it starts. */
+async function fixStarts(deps: Deps, caller: Caller, found: Found & { startsOn: string }): Promise<Failure | null> {
+  if (found.challenge.kind === "duel") {
+    return fixDuelStarts(deps, caller, found);
+  }
+  if (found.challenge.kind === "miles" && found.challenge.even) {
+    await fixUsualWeeks(deps, caller, found);
+  }
+  return null;
+}
+
 /** Joins. Accepting twice changes nothing. A pair's late start moves to today, or to the next Monday. */
 export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeID): Promise<Failure | null> {
   const found = await membership(deps, caller, id);
@@ -88,9 +116,9 @@ export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeI
   }
   const late = isPair(challenge.kind) && challenge.startsOn < today;
   const startsOn = late ? firstDay(challenge.kind, challenge.starts, today) : challenge.startsOn;
-  const refusedDuel = challenge.kind === "duel" ? await fixDuelStarts(deps, caller, { ...found, startsOn }) : null;
-  if (refusedDuel !== null) {
-    return refusedDuel;
+  const notFixed = await fixStarts(deps, caller, { ...found, startsOn });
+  if (notFixed !== null) {
+    return notFixed;
   }
   if (late) {
     const weeks = Math.round((daysBetween(challenge.startsOn, challenge.endsOn) + 1) / 7);
@@ -141,7 +169,7 @@ export async function leaveChallenge(deps: Deps, caller: Caller, id: ChallengeID
   if (found === null || found.member.state === "declined") {
     return noChallenge();
   }
-  if (found.challenge.kind === "week" || found.challenge.kind === "duel") {
+  if (isPair(found.challenge.kind)) {
     return refused("A week or a duel can be paused, not left.", "Pause it for illness or injury.");
   }
   if (found.member.state !== "left") {
