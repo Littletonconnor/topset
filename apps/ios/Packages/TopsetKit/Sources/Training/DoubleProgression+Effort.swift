@@ -64,14 +64,25 @@ extension DoubleProgression {
         up <= 0 ? "No help next time." : "Assist down to \(loadText(up))."
     }
 
-    /// A step over 10% of the load waits until every set beats the top of the range by two reps.
+    /// Whether an earlier try at `up`, among the sessions Topset reads, missed the bottom of the range.
+    private static func triedBefore(_ judged: Judged, _ up: Double) -> Bool {
+        let input = judged.input
+        return input.history.contains { exposure in
+            let sets = exposure.deload ? [] : judgedSets(exposure, scheme: input.prescription.scheme)
+            return !sets.isEmpty && liftedLoad(sets, assisted: input.isAssisted) == up && outcome(sets, input) == .miss
+        }
+    }
+
+    /// A step over 10% of the load waits until every set beats the top of the
+    /// range by two reps, four once a try at that load has missed, so a lifter
+    /// doesn't cycle between two dumbbells.
     private static func waitForBigStep(_ judged: Judged, _ up: Double) -> NextTargetResult? {
         let load = judged.load
         let top = Int(judged.input.prescription.reps?.max ?? 0)
         let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
-        let aim = top + bigStepExtraReps
-        guard !judged.input.linear, !judged.input.isAssisted, load > 0, (up - load) / load > bigStep, fewest < aim
-        else { return nil }
+        guard !judged.input.linear, !judged.input.isAssisted, load > 0, (up - load) / load > bigStep else { return nil }
+        let aim = top + bigStepExtraReps * (triedBefore(judged, up) ? 2 : 1)
+        guard fewest < aim else { return nil }
         return judged.result(load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load)).")
     }
 
