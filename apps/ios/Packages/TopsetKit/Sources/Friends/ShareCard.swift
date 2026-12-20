@@ -1,0 +1,78 @@
+import DesignSystem
+import Store
+import SwiftUI
+
+/// The image a lifter shares: one moment on flat blue or black, white type,
+/// the lift's drawing, their name top left and the Stack mark top right, the
+/// one big number low on the left. Drawn on the phone at a fixed text size,
+/// so every card looks the same whatever the lifter's Dynamic Type.
+struct ShareCard: View {
+    enum Size: String, CaseIterable, Identifiable, Sendable {
+        case square, story
+        var id: Self { self }
+        /// Points; rendered at 3×, so 1080 wide.
+        var frame: CGSize { self == .square ? CGSize(width: 360, height: 360) : CGSize(width: 360, height: 640) }
+    }
+
+    enum Backdrop: String, CaseIterable, Identifiable, Sendable {
+        case blue, black
+        var id: Self { self }
+    }
+
+    let moment: ShareMoment
+    let name: String
+    var size: Size = .square
+    var backdrop: Backdrop = .blue
+    var weights = true
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            (backdrop == .blue ? Palette.accent : Palette.bg)
+            if let exerciseID = moment.exerciseID {
+                ExerciseIcon(exerciseID, size: size == .square ? 140 : 240)
+                    .frame(
+                        maxWidth: .infinity, maxHeight: .infinity, alignment: size == .square ? .topTrailing : .center
+                    )
+                    .padding(.top, size == .square ? 56 : 0)
+                    .padding(.trailing, size == .square ? Space.s4 : 0)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Space.s2) {
+                    FriendFace(name: name, me: true, size: 28)
+                    Text(verbatim: name).font(.topsetHeadline)
+                    Spacer(minLength: 0)
+                    StackBars(size: 22, tint: Palette.onAccent)
+                }
+                Spacer(minLength: 0)
+                words
+            }
+            .padding(Space.s5)
+        }
+        .foregroundStyle(Palette.onAccent)
+        .frame(width: size.frame.width, height: size.frame.height)
+        .environment(\.colorScheme, .dark)
+        .dynamicTypeSize(.large)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            HStack(spacing: Space.s1) {
+                if moment.kind == .best {
+                    Image(systemName: "star.fill").foregroundStyle(Palette.record)
+                }
+                Text(verbatim: moment.kicker)
+            }
+            .font(.topsetCallout)
+            Text(verbatim: moment.title).font(.topsetTitle3)
+            Text(verbatim: weights ? moment.headline : moment.headlineWithoutWeights)
+                .font(.topsetLargeTitle)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(verbatim: weights ? moment.detail : moment.detailWithoutWeights)
+                .font(.topsetFootnote)
+                .opacity(0.85)
+                .lineLimit(2)
+        }
+    }
+}

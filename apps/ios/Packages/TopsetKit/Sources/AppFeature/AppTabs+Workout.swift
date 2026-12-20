@@ -1,3 +1,4 @@
+import Friends
 import Health
 import History
 import Home
@@ -9,7 +10,7 @@ import SwiftUI
 
 /// What the live workout opens from other features: Ask your AI about today
 /// or a lift, a lift's plan from now on, your AI's change to today, and a
-/// lift's whole history.
+/// lift's whole history, and the share card from the summary.
 extension AppTabs {
     var workoutLinks: WorkoutLinks {
         WorkoutLinks { link, onSaved in
@@ -32,6 +33,8 @@ extension AppTabs {
                 AnyView(ProposalReviewScreen(proposalID: proposalID) { _ in })
             case .exerciseHistory(let exerciseID):
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
+            case .share(let moment):
+                AnyView(ShareSheet(moment: moment))
             }
         }
     }

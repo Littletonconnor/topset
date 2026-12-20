@@ -12,12 +12,14 @@ struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
     var permissions: SystemPermissions = .none
+    var links: WorkoutLinks = .none
     let onDone: () -> Void
 
     @Environment(\.modelContext) private var context
     @State private var writingNote = false
     /// The early deload this workout found, until the lifter answers it.
     @State private var deload: EarlyDeload?
+    @State private var sharing: ShareMoment?
 
     var body: some View {
         ScrollView {
@@ -48,6 +50,14 @@ struct WorkoutSummaryScreen: View {
         .safeAreaBar(edge: .bottom) { dock }
         .sheet(isPresented: $writingNote) {
             NoteSheet(initial: workout.note ?? "") { text, _ in WorkoutLog(context: context).saveNote(text, on: workout)
+            }
+        }
+        .sheet(item: $sharing) { moment in links.content(.share(moment)) { _ in } }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Share", systemImage: "square.and.arrow.up") {
+                    sharing = WorkoutSummaryText.shareMoment(result)
+                }
             }
         }
         .cueOnAppear(.workoutDone)
