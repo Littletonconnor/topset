@@ -13,7 +13,7 @@ extension ProgramScreen {
     /// Goals and Check-ins, once either has something to open.
     @ViewBuilder
     var blockSection: some View {
-        let weeks = CheckInBuilder(context: context).weeks(of: program)
+        let weeks = CheckInBuilder.weeks(of: program)
         let goalsRow = showsGoalsRow
         if goalsRow || !weeks.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {

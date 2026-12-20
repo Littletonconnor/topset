@@ -1,7 +1,6 @@
 import DesignSystem
 import Foundation
 import Store
-import SwiftData
 import SwiftUI
 
 /// Every week of a program with a check-in, newest first, with its dates. A
@@ -10,13 +9,12 @@ struct CheckInsScreen: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
 
-    @Environment(\.modelContext) private var context
     @State private var openCheckIn: Int?
 
     var body: some View {
         List {
             Section {
-                ForEach(CheckInBuilder(context: context).weeks(of: program), id: \.self) { week in
+                ForEach(CheckInBuilder.weeks(of: program), id: \.self) { week in
                     Button {
                         openCheckIn = week
                     } label: {
