@@ -71,10 +71,10 @@ final class PerfTests: XCTestCase {
     }
 
     /// "scroll_hitches": milliseconds of hitching per second of scrolling
-    /// History's calendar, its Lifts list and an exercise's page.
+    /// History's lifts list, its calendar and an exercise's page.
     @MainActor func testScrolling() {
         var ratios: [Double] = []
-        for screen in ["history", "history-lifts", "exercise"] {
+        for screen in ["history", "history-calendar", "exercise"] {
             let app = Launch.app(.init(screen: screen, perfFile: file))
             Launch.settle(2)
             for _ in 0..<runs {
