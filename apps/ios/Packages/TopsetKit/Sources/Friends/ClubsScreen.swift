@@ -4,31 +4,51 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Running clubs: invites waiting on an answer, then the lifter's clubs, each
-/// with the month's distance against its goal. New club starts one with
-/// friends. A club opens its own page.
+/// Running clubs: invites that need an answer on top, then the lifter's clubs
+/// (at most 3), each a card with the month against its goal and their own
+/// part. New club starts one with friends; at 3 clubs it goes away and an
+/// invite says why it can't be accepted yet. A club opens its own page.
 struct ClubsScreen: View {
     let sync: SyncService
 
     @Query private var states: [FriendsState]
     @State private var making = false
-    @State private var answering: String?
-    @State private var refusal: String?
 
     private var clubs: ClubsRecord { states.first?.clubs ?? .empty }
+    private var invites: [ClubRecord] { clubs.clubs.filter { $0.state == .invited } }
+    private var joined: [ClubRecord] { clubs.clubs.filter { $0.state == .joined } }
+    private var friends: [FriendRecord] { states.first?.tab.people.filter { !$0.me } ?? [] }
+    private var atLimit: Bool { joined.count >= ClubText.clubsMax }
+    private var today: String { LocalDate.string(for: .now) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
-                if clubs.clubs.isEmpty {
-                    EmptyCard(
-                        systemImage: "figure.run", title: "Run as a club",
-                        message: "Pick a name and invite friends. Each month you share one distance goal."
-                    ) {
-                        CardButton("New club", systemImage: "plus") { making = true }
+                if !invites.isEmpty {
+                    VStack(alignment: .leading, spacing: Space.s3) {
+                        SectionLabel("Needs you")
+                        ForEach(invites) { club in
+                            ClubInviteCard(club: club, atLimit: atLimit, sync: sync)
+                        }
                     }
+                }
+                if joined.isEmpty {
+                    first
                 } else {
-                    list
+                    VStack(alignment: .leading, spacing: Space.s3) {
+                        HStack {
+                            SectionLabel("Your clubs")
+                            Spacer()
+                            Text(verbatim: "\(joined.count) of \(ClubText.clubsMax)")
+                                .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        }
+                        ForEach(joined) { club in
+                            NavigationLink(value: ClubRoute(clubID: club.id)) {
+                                ClubCard(club: club, today: today)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, Space.s4)
@@ -38,73 +58,122 @@ struct ClubsScreen: View {
         .navigationTitle("Running clubs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("New club", systemImage: "plus") { making = true }
+            if !atLimit && !friends.isEmpty && !joined.isEmpty {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("New club", systemImage: "plus") { making = true }
+                }
             }
         }
         .refreshable { await sync.syncNow() }
         .sheet(isPresented: $making) {
-            NewClubSheet(friends: states.first?.tab.people.filter { !$0.me } ?? [], sync: sync)
-        }
-        .alert(
-            "This club can't be joined",
-            isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
-        ) {
-            Button("OK") { refusal = nil }
-        } message: {
-            Text(verbatim: refusal ?? "")
+            NewClubSheet(friends: friends, sync: sync)
         }
     }
 
-    private var list: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(clubs.clubs.enumerated()), id: \.element.id) { index, club in
-                if index > 0 { Divider().padding(.leading, Space.s4) }
-                if club.state == .invited {
-                    invite(club)
-                } else {
-                    NavigationLink(value: ClubRoute(clubID: club.id)) {
-                        HStack {
-                            ClubSummary(club: club)
-                            Chevron()
+    /// Before the first club: what a club is, and New club (or a friend first).
+    private var first: some View {
+        EmptyCard(
+            systemImage: "figure.run", title: "Run as a club",
+            message: friends.isEmpty
+                ? "A club runs a monthly miles goal with friends. Add a friend first, then make one."
+                : "Pick a name and invite friends. Each month you share one distance goal; nobody is ranked."
+        ) {
+            if friends.isEmpty {
+                NavigationLink(value: FriendsListRoute()) {
+                    Label("Add a friend first", systemImage: "person.badge.plus")
+                }
+            } else {
+                CardButton("New club", systemImage: "plus") { making = true }
+            }
+        }
+    }
+}
+
+/// An invite waiting on the lifter: who sent it, who's in, and Accept or Not
+/// now. At 3 clubs, Accept gives way to the reason; Not now still works.
+struct ClubInviteCard: View {
+    let club: ClubRecord
+    let atLimit: Bool
+    let sync: SyncService
+
+    @State private var answering = false
+    @State private var refusal: String?
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                NavigationLink(value: ClubRoute(clubID: club.id)) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: club.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                            Text(
+                                verbatim:
+                                    "\(ClubText.invite(club)) · \(ClubText.people(club)) · \(ClubText.month(club))"
+                            )
+                            .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                         }
-                        .padding(.horizontal, Space.s4)
-                        .padding(.vertical, Space.s3)
-                        .contentShape(.rect)
+                        Spacer(minLength: Space.s2)
+                        Chevron()
                     }
-                    .buttonStyle(.plain)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                if atLimit {
+                    Text("You're in 3 clubs. Leave one to accept; the invite waits.")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                if let refusal {
+                    Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                HStack(spacing: Space.s3) {
+                    if !atLimit {
+                        Button(answering ? "Accepting" : "Accept") { answer(join: true) }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    Button("Not now") { answer(join: false) }
+                        .buttonStyle(.bordered)
+                }
+                .disabled(answering)
+            }
+        }
+    }
+
+    private func answer(join: Bool) {
+        answering = true
+        Task {
+            let outcome: SyncService.StepAnswer
+            if join {
+                outcome = await sync.joinClub(club.id)
+            } else {
+                outcome = await sync.declineClub(club.id)
+            }
+            answering = false
+            refusal = ClubSteps.problem(outcome)
+        }
+    }
+}
+
+/// One of the lifter's clubs on Running clubs: name, the month against its
+/// goal with days left, the bar, and their own part.
+struct ClubCard: View {
+    let club: ClubRecord
+    let today: String
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                HStack {
+                    ClubSummary(club: club)
+                    Chevron()
+                }
+                if let mine = ClubText.mine(club, today: today) {
+                    Text(verbatim: mine).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                }
+                if let closing = ClubText.closing(club) {
+                    Text(verbatim: closing).font(.topsetFootnote).foregroundStyle(Palette.attention)
                 }
             }
-        }
-        .cardSurface()
-    }
-
-    private func invite(_ club: ClubRecord) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: club.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: "\(ClubText.invite(club)) · \(ClubText.people(club))")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            }
-            HStack(spacing: Space.s3) {
-                Button(answering == club.id ? "Joining" : "Join") { answer(club, join: true) }
-                    .buttonStyle(.borderedProminent)
-                Button("Not now") { answer(club, join: false) }
-                    .buttonStyle(.bordered)
-            }
-            .disabled(answering != nil)
-        }
-        .padding(Space.s4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func answer(_ club: ClubRecord, join: Bool) {
-        answering = club.id
-        Task {
-            let outcome = join ? await sync.joinClub(club.id) : await sync.declineClub(club.id)
-            answering = nil
-            refusal = ClubSteps.problem(outcome)
+            .contentShape(.rect)
         }
     }
 }
@@ -125,22 +194,6 @@ struct ClubSummary: View {
             ClubBar(fill: ClubText.fill(club))
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// The month's distance against the goal, as one rounded bar.
-struct ClubBar: View {
-    let fill: Double
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.ink.opacity(0.08))
-                Capsule().fill(Palette.accent).frame(width: proxy.size.width * fill)
-            }
-        }
-        .frame(height: 6)
-        .accessibilityHidden(true)
     }
 }
 

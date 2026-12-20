@@ -228,6 +228,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/friends/clubs/{clubId}`.
     /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/put(makeClub)`.
     func makeClub(_ input: Operations.MakeClub.Input) async throws -> Operations.MakeClub.Output
+    /// Ends a club for everyone and removes its months. Only its maker, while a member.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/clubs/{clubId}`.
+    /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)`.
+    func deleteClub(_ input: Operations.DeleteClub.Input) async throws -> Operations.DeleteClub.Output
     /// Invites more of the lifter's own friends. Already invited or joined ones change nothing.
     ///
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/invite`.
@@ -243,11 +248,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/decline`.
     /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/decline/post(declineClub)`.
     func declineClub(_ input: Operations.DeclineClub.Input) async throws -> Operations.DeclineClub.Output
-    /// Leaves a club; what the lifter ran this month still counts. Idempotent.
+    /// Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/leave`.
     /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/leave/post(leaveClub)`.
     func leaveClub(_ input: Operations.LeaveClub.Input) async throws -> Operations.LeaveClub.Output
+    /// Renames a club. Only its maker, or its earliest member once the maker left.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/clubs/{clubId}/name`.
+    /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)`.
+    func renameClub(_ input: Operations.RenameClub.Input) async throws -> Operations.RenameClub.Output
     /// Sets this month's goal. Only the club's maker, or its longest member once the maker left.
     ///
     /// - Remark: HTTP `PUT /v1/friends/clubs/{clubId}/goal`.
@@ -885,6 +895,19 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// Ends a club for everyone and removes its months. Only its maker, while a member.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/clubs/{clubId}`.
+    /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)`.
+    package func deleteClub(
+        path: Operations.DeleteClub.Input.Path,
+        headers: Operations.DeleteClub.Input.Headers = .init()
+    ) async throws -> Operations.DeleteClub.Output {
+        try await deleteClub(Operations.DeleteClub.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// Invites more of the lifter's own friends. Already invited or joined ones change nothing.
     ///
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/invite`.
@@ -926,7 +949,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Leaves a club; what the lifter ran this month still counts. Idempotent.
+    /// Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/leave`.
     /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/leave/post(leaveClub)`.
@@ -937,6 +960,21 @@ extension APIProtocol {
         try await leaveClub(Operations.LeaveClub.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Renames a club. Only its maker, or its earliest member once the maker left.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/clubs/{clubId}/name`.
+    /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)`.
+    package func renameClub(
+        path: Operations.RenameClub.Input.Path,
+        headers: Operations.RenameClub.Input.Headers = .init(),
+        body: Operations.RenameClub.Input.Body
+    ) async throws -> Operations.RenameClub.Output {
+        try await renameClub(Operations.RenameClub.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Sets this month's goal. Only the club's maker, or its longest member once the maker left.
@@ -13443,6 +13481,322 @@ package enum Operations {
             }
         }
     }
+    /// Ends a club for everyone and removes its months. Only its maker, while a member.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/clubs/{clubId}`.
+    /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)`.
+    package enum DeleteClub {
+        package static let id: Swift.String = "deleteClub"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/path/clubId`.
+                package var clubId: Components.Schemas.ClubID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - clubId:
+                package init(clubId: Components.Schemas.ClubID) {
+                    self.clubId = clubId
+                }
+            }
+            package var path: Operations.DeleteClub.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteClub.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteClub.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.DeleteClub.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.DeleteClub.Input.Path,
+                headers: Operations.DeleteClub.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Deleted.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.DeleteClub.Output.NoContent)
+            /// Deleted.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.DeleteClub.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeleteClub.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeleteClub.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.DeleteClub.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.DeleteClub.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeleteClub.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeleteClub.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.DeleteClub.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.DeleteClub.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeleteClub.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeleteClub.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such club for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.DeleteClub.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.DeleteClub.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/DELETE/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeleteClub.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeleteClub.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the club's maker can delete it.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/delete(deleteClub)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.DeleteClub.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.DeleteClub.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Invites more of the lifter's own friends. Already invited or joined ones change nothing.
     ///
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/invite`.
@@ -14381,7 +14735,7 @@ package enum Operations {
             }
         }
     }
-    /// Leaves a club; what the lifter ran this month still counts. Idempotent.
+    /// Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/friends/clubs/{clubId}/leave`.
     /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/leave/post(leaveClub)`.
@@ -14610,6 +14964,398 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Renames a club. Only its maker, or its earliest member once the maker left.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/clubs/{clubId}/name`.
+    /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)`.
+    package enum RenameClub {
+        package static let id: Swift.String = "renameClub"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/path/clubId`.
+                package var clubId: Components.Schemas.ClubID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - clubId:
+                package init(clubId: Components.Schemas.ClubID) {
+                    self.clubId = clubId
+                }
+            }
+            package var path: Operations.RenameClub.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RenameClub.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RenameClub.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.RenameClub.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.ClubRename)
+            }
+            package var body: Operations.RenameClub.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.RenameClub.Input.Path,
+                headers: Operations.RenameClub.Input.Headers = .init(),
+                body: Operations.RenameClub.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Club)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Club {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RenameClub.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RenameClub.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The club.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RenameClub.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.RenameClub.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RenameClub.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RenameClub.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a ClubRename.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.RenameClub.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.RenameClub.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RenameClub.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RenameClub.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.RenameClub.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.RenameClub.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RenameClub.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RenameClub.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.RenameClub.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.RenameClub.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RenameClub.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RenameClub.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such club for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.RenameClub.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.RenameClub.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/clubs/{clubId}/name/PUT/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RenameClub.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RenameClub.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Someone else names this club.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/clubs/{clubId}/name/put(renameClub)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.RenameClub.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.RenameClub.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
                             response: self
                         )
                     }
@@ -34030,6 +34776,140 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ClubRename`.
+        package struct ClubRename: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ClubRename/name`.
+            package var name: Swift.String
+            /// Creates a new `ClubRename`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            package init(name: Swift.String) {
+                self.name = name
+            }
+            package enum CodingKeys: String, CodingKey {
+                case name
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "name"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ClubRunDay`.
+        package struct ClubRunDay: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ClubRunDay/local_date`.
+            package var localDate: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ClubRunDay/metres`.
+            package var metres: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ClubRunDay/seconds`.
+            package var seconds: Swift.Double?
+            /// Creates a new `ClubRunDay`.
+            ///
+            /// - Parameters:
+            ///   - localDate:
+            ///   - metres:
+            ///   - seconds:
+            package init(
+                localDate: Swift.String,
+                metres: Swift.Double,
+                seconds: Swift.Double? = nil
+            ) {
+                self.localDate = localDate
+                self.metres = metres
+                self.seconds = seconds
+            }
+            package enum CodingKeys: String, CodingKey {
+                case localDate = "local_date"
+                case metres
+                case seconds
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.localDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                self.metres = try container.decode(
+                    Swift.Double.self,
+                    forKey: .metres
+                )
+                self.seconds = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .seconds
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "local_date",
+                    "metres",
+                    "seconds"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ClubGoalChoices`.
+        package struct ClubGoalChoices: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ClubGoalChoices/usual_m`.
+            package var usualM: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ClubGoalChoices/easy_m`.
+            package var easyM: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ClubGoalChoices/challenging_m`.
+            package var challengingM: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ClubGoalChoices/stretch_m`.
+            package var stretchM: Swift.Double
+            /// Creates a new `ClubGoalChoices`.
+            ///
+            /// - Parameters:
+            ///   - usualM:
+            ///   - easyM:
+            ///   - challengingM:
+            ///   - stretchM:
+            package init(
+                usualM: Swift.Double,
+                easyM: Swift.Double,
+                challengingM: Swift.Double,
+                stretchM: Swift.Double
+            ) {
+                self.usualM = usualM
+                self.easyM = easyM
+                self.challengingM = challengingM
+                self.stretchM = stretchM
+            }
+            package enum CodingKeys: String, CodingKey {
+                case usualM = "usual_m"
+                case easyM = "easy_m"
+                case challengingM = "challenging_m"
+                case stretchM = "stretch_m"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.usualM = try container.decode(
+                    Swift.Double.self,
+                    forKey: .usualM
+                )
+                self.easyM = try container.decode(
+                    Swift.Double.self,
+                    forKey: .easyM
+                )
+                self.challengingM = try container.decode(
+                    Swift.Double.self,
+                    forKey: .challengingM
+                )
+                self.stretchM = try container.decode(
+                    Swift.Double.self,
+                    forKey: .stretchM
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "usual_m",
+                    "easy_m",
+                    "challenging_m",
+                    "stretch_m"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ClubMember`.
         package struct ClubMember: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ClubMember/athlete_id`.
@@ -34044,11 +34924,22 @@ extension Components {
             @frozen package enum StatePayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case invited = "invited"
                 case joined = "joined"
+                case declined = "declined"
             }
             /// - Remark: Generated from `#/components/schemas/ClubMember/state`.
             package var state: Components.Schemas.ClubMember.StatePayload
+            /// - Remark: Generated from `#/components/schemas/ClubMember/invited_by`.
+            package var invitedBy: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ClubMember/invited_on`.
+            package var invitedOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ClubMember/can_invite_again`.
+            package var canInviteAgain: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ClubMember/metres`.
             package var metres: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ClubMember/runs`.
+            package var runs: [Components.Schemas.ClubRunDay]
+            /// - Remark: Generated from `#/components/schemas/ClubMember/usual_m`.
+            package var usualM: Swift.Double?
             /// Creates a new `ClubMember`.
             ///
             /// - Parameters:
@@ -34057,21 +34948,36 @@ extension Components {
             ///   - me:
             ///   - friend:
             ///   - state:
+            ///   - invitedBy:
+            ///   - invitedOn:
+            ///   - canInviteAgain:
             ///   - metres:
+            ///   - runs:
+            ///   - usualM:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
                 me: Swift.Bool,
                 friend: Swift.Bool,
                 state: Components.Schemas.ClubMember.StatePayload,
-                metres: Swift.Double
+                invitedBy: Swift.String? = nil,
+                invitedOn: Swift.String? = nil,
+                canInviteAgain: Swift.Bool,
+                metres: Swift.Double,
+                runs: [Components.Schemas.ClubRunDay],
+                usualM: Swift.Double? = nil
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
                 self.me = me
                 self.friend = friend
                 self.state = state
+                self.invitedBy = invitedBy
+                self.invitedOn = invitedOn
+                self.canInviteAgain = canInviteAgain
                 self.metres = metres
+                self.runs = runs
+                self.usualM = usualM
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -34079,7 +34985,12 @@ extension Components {
                 case me
                 case friend
                 case state
+                case invitedBy = "invited_by"
+                case invitedOn = "invited_on"
+                case canInviteAgain = "can_invite_again"
                 case metres
+                case runs
+                case usualM = "usual_m"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -34103,9 +35014,29 @@ extension Components {
                     Components.Schemas.ClubMember.StatePayload.self,
                     forKey: .state
                 )
+                self.invitedBy = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .invitedBy
+                )
+                self.invitedOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .invitedOn
+                )
+                self.canInviteAgain = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .canInviteAgain
+                )
                 self.metres = try container.decode(
                     Swift.Double.self,
                     forKey: .metres
+                )
+                self.runs = try container.decode(
+                    [Components.Schemas.ClubRunDay].self,
+                    forKey: .runs
+                )
+                self.usualM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .usualM
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
@@ -34113,7 +35044,12 @@ extension Components {
                     "me",
                     "friend",
                     "state",
-                    "metres"
+                    "invited_by",
+                    "invited_on",
+                    "can_invite_again",
+                    "metres",
+                    "runs",
+                    "usual_m"
                 ])
             }
         }
@@ -34125,6 +35061,8 @@ extension Components {
             package var goalM: Swift.Double
             /// - Remark: Generated from `#/components/schemas/ClubMonth/metres`.
             package var metres: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/ClubMonth/mine_m`.
+            package var mineM: Swift.Double
             /// - Remark: Generated from `#/components/schemas/ClubMonth/reached`.
             package var reached: Swift.Bool
             /// Creates a new `ClubMonth`.
@@ -34133,22 +35071,26 @@ extension Components {
             ///   - month:
             ///   - goalM:
             ///   - metres:
+            ///   - mineM:
             ///   - reached:
             package init(
                 month: Swift.String,
                 goalM: Swift.Double,
                 metres: Swift.Double,
+                mineM: Swift.Double,
                 reached: Swift.Bool
             ) {
                 self.month = month
                 self.goalM = goalM
                 self.metres = metres
+                self.mineM = mineM
                 self.reached = reached
             }
             package enum CodingKeys: String, CodingKey {
                 case month
                 case goalM = "goal_m"
                 case metres
+                case mineM = "mine_m"
                 case reached
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -34165,6 +35107,10 @@ extension Components {
                     Swift.Double.self,
                     forKey: .metres
                 )
+                self.mineM = try container.decode(
+                    Swift.Double.self,
+                    forKey: .mineM
+                )
                 self.reached = try container.decode(
                     Swift.Bool.self,
                     forKey: .reached
@@ -34173,6 +35119,7 @@ extension Components {
                     "month",
                     "goal_m",
                     "metres",
+                    "mine_m",
                     "reached"
                 ])
             }
@@ -34192,12 +35139,24 @@ extension Components {
             package var state: Components.Schemas.Club.StatePayload
             /// - Remark: Generated from `#/components/schemas/Club/invited_by`.
             package var invitedBy: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Club/maker`.
+            package var maker: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Club/can_rename`.
+            package var canRename: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Club/can_delete`.
+            package var canDelete: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Club/closes_on`.
+            package var closesOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Club/invite_ends_on`.
+            package var inviteEndsOn: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Club/can_edit_goal`.
             package var canEditGoal: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Club/month`.
             package var month: Swift.String
             /// - Remark: Generated from `#/components/schemas/Club/goal_m`.
             package var goalM: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/Club/goal_choices`.
+            package var goalChoices: Components.Schemas.ClubGoalChoices
             /// - Remark: Generated from `#/components/schemas/Club/metres`.
             package var metres: Swift.Double
             /// - Remark: Generated from `#/components/schemas/Club/members`.
@@ -34211,9 +35170,15 @@ extension Components {
             ///   - name:
             ///   - state:
             ///   - invitedBy:
+            ///   - maker:
+            ///   - canRename:
+            ///   - canDelete:
+            ///   - closesOn:
+            ///   - inviteEndsOn:
             ///   - canEditGoal:
             ///   - month:
             ///   - goalM:
+            ///   - goalChoices:
             ///   - metres:
             ///   - members:
             ///   - months:
@@ -34222,9 +35187,15 @@ extension Components {
                 name: Swift.String,
                 state: Components.Schemas.Club.StatePayload,
                 invitedBy: Swift.String? = nil,
+                maker: Swift.String,
+                canRename: Swift.Bool,
+                canDelete: Swift.Bool,
+                closesOn: Swift.String? = nil,
+                inviteEndsOn: Swift.String? = nil,
                 canEditGoal: Swift.Bool,
                 month: Swift.String,
                 goalM: Swift.Double,
+                goalChoices: Components.Schemas.ClubGoalChoices,
                 metres: Swift.Double,
                 members: [Components.Schemas.ClubMember],
                 months: [Components.Schemas.ClubMonth]
@@ -34233,9 +35204,15 @@ extension Components {
                 self.name = name
                 self.state = state
                 self.invitedBy = invitedBy
+                self.maker = maker
+                self.canRename = canRename
+                self.canDelete = canDelete
+                self.closesOn = closesOn
+                self.inviteEndsOn = inviteEndsOn
                 self.canEditGoal = canEditGoal
                 self.month = month
                 self.goalM = goalM
+                self.goalChoices = goalChoices
                 self.metres = metres
                 self.members = members
                 self.months = months
@@ -34245,9 +35222,15 @@ extension Components {
                 case name
                 case state
                 case invitedBy = "invited_by"
+                case maker
+                case canRename = "can_rename"
+                case canDelete = "can_delete"
+                case closesOn = "closes_on"
+                case inviteEndsOn = "invite_ends_on"
                 case canEditGoal = "can_edit_goal"
                 case month
                 case goalM = "goal_m"
+                case goalChoices = "goal_choices"
                 case metres
                 case members
                 case months
@@ -34270,6 +35253,26 @@ extension Components {
                     Swift.String.self,
                     forKey: .invitedBy
                 )
+                self.maker = try container.decode(
+                    Swift.String.self,
+                    forKey: .maker
+                )
+                self.canRename = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .canRename
+                )
+                self.canDelete = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .canDelete
+                )
+                self.closesOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .closesOn
+                )
+                self.inviteEndsOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .inviteEndsOn
+                )
                 self.canEditGoal = try container.decode(
                     Swift.Bool.self,
                     forKey: .canEditGoal
@@ -34281,6 +35284,10 @@ extension Components {
                 self.goalM = try container.decode(
                     Swift.Double.self,
                     forKey: .goalM
+                )
+                self.goalChoices = try container.decode(
+                    Components.Schemas.ClubGoalChoices.self,
+                    forKey: .goalChoices
                 )
                 self.metres = try container.decode(
                     Swift.Double.self,
@@ -34299,9 +35306,15 @@ extension Components {
                     "name",
                     "state",
                     "invited_by",
+                    "maker",
+                    "can_rename",
+                    "can_delete",
+                    "closes_on",
+                    "invite_ends_on",
                     "can_edit_goal",
                     "month",
                     "goal_m",
+                    "goal_choices",
                     "metres",
                     "members",
                     "months"

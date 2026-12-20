@@ -98,8 +98,12 @@ enum Route: Sendable {
     case joinClub(clubId: String)
     /// Says no to a club invite, silently. Idempotent.
     case declineClub(clubId: String)
-    /// Leaves a club; what the lifter ran this month still counts. Idempotent.
+    /// Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.
     case leaveClub(clubId: String)
+    /// Renames a club. Only its maker, or its earliest member once the maker left.
+    case renameClub(clubId: String)
+    /// Ends a club for everyone and removes its months. Only its maker, while a member.
+    case deleteClub(clubId: String)
     /// Sets this month's goal. Only the club's maker, or its longest member once the maker left.
     case setClubGoal(clubId: String)
     /// Ran with asks waiting on the lifter, and who they ran with on their own runs.
@@ -193,6 +197,8 @@ enum Route: Sendable {
         case .joinClub: "POST"
         case .declineClub: "POST"
         case .leaveClub: "POST"
+        case .renameClub: "PUT"
+        case .deleteClub: "DELETE"
         case .setClubGoal: "PUT"
         case .getRunsTogether: "GET"
         case .getRunNearby: "GET"
@@ -268,6 +274,8 @@ enum Route: Sendable {
         case .joinClub(let clubId): "v1/friends/clubs/\(clubId)/join"
         case .declineClub(let clubId): "v1/friends/clubs/\(clubId)/decline"
         case .leaveClub(let clubId): "v1/friends/clubs/\(clubId)/leave"
+        case .renameClub(let clubId): "v1/friends/clubs/\(clubId)/name"
+        case .deleteClub(let clubId): "v1/friends/clubs/\(clubId)"
         case .setClubGoal(let clubId): "v1/friends/clubs/\(clubId)/goal"
         case .getRunsTogether: "v1/friends/runs"
         case .getRunNearby(let sessionId): "v1/friends/runs/\(sessionId)/nearby"
@@ -343,6 +351,8 @@ enum Route: Sendable {
         case .joinClub: [200]
         case .declineClub: [204]
         case .leaveClub: [204]
+        case .renameClub: [200]
+        case .deleteClub: [204]
         case .setClubGoal: [200]
         case .getRunsTogether: [200]
         case .getRunNearby: [200]

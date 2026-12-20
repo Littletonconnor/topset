@@ -76,6 +76,10 @@ On the next TestFlight build.
       duel from Challenge, make a club in Friends › Running clubs, and on a
       run's page tap Add who you ran with; check the friend sees the invite or
       the "ran with you?" ask on their Friends tab.
+- [ ] 🙋 **Club states**: in a club, open Invite friends (each friend shows
+      In, Waiting or Not now), set the month's goal with Easy, Challenging or
+      Stretch and the number pad, rename the club, then delete it from ⋯; a
+      friend's Friends tab should show the invite with Accept and Not now.
 
 ### Other decisions
 
@@ -499,9 +503,11 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 - [ ] The run on the Lock Screen and Dynamic Island while it runs.
 - [ ] Keep a run in progress across the app being closed or crashing.
 - [ ] A spoken split each mile.
-- [ ] Every running club state: invites you can read at a glance, each
+- [x] Every running club state: invites you can read at a glance, each
       member's miles and last run, delete, rename, clubs that close when
       nobody runs (CB.1 to CB.8), and the goal sheet (GO.A).
+- [ ] Club notifications (an invite, a friend joining, the goal reached, a
+      club about to close), once Topset sends push notifications.
 - [ ] Runs from Strava and other apps through Apple Health in the background,
       the same run from two apps counted once (RI.A).
 

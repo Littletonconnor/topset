@@ -38,6 +38,17 @@ extension TopsetAPI {
         try club(try await send(.setClubGoal(clubId: id), body: ClubGoalRecord(goalM: metres)))
     }
 
+    /// Renames. Throws `APIError.rejected(status: 409, …)` when someone else names it.
+    public func renameClub(_ id: String, name: String) async throws -> ClubRecord {
+        try club(try await send(.renameClub(clubId: id), body: ClubRenameRecord(name: name)))
+    }
+
+    /// Ends the club for everyone. Throws `APIError.rejected(status: 409, …)` for anyone but its maker.
+    /// A club that is gone counts as done.
+    public func deleteClub(_ id: String) async throws {
+        try await send(.deleteClub(clubId: id), alsoAccepting: [404])
+    }
+
     private func club(_ data: Data) throws -> ClubRecord {
         try WireFormat.decoder().decode(ClubRecord.self, from: data)
     }

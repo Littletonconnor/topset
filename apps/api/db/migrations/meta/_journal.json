@@ -169,6 +169,13 @@
       "when": 1797750538905,
       "tag": "0023_ran_with",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797795677104,
+      "tag": "0024_club_states",
+      "breakpoints": true
     }
   ]
 }

@@ -2,81 +2,14 @@
 // sees what each ran this month (you first, then by name, never ranked, and
 // non-friends by first name and initial), the maker sets the goal, a month
 // that ends is kept with whether it was reached, and a lifter is in at most 3.
-import type { ClubSpec } from "@topset/schema/clubs.ts";
-import { AthleteID, CatalogExerciseID, ClubID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { userCaller } from "../src/services/caller.ts";
-import type { Caller, Deps } from "../src/services/caller.ts";
-import { inviteToClub, joinClub, leaveClub, makeClub } from "../src/services/clubActions.ts";
+import { describe, expect, it } from "vitest";
+import { inviteToClub, joinClub, makeClub } from "../src/services/clubActions.ts";
+import { leaveClub } from "../src/services/clubEnd.ts";
 import { setClubGoal } from "../src/services/clubGoal.ts";
 import { getClubs } from "../src/services/clubReads.ts";
 import { deleteAccount } from "../src/services/deleteAccount.ts";
-import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
-import { isFailure } from "../src/services/failures.ts";
-import { newId } from "../src/services/ids.ts";
-import { saveSession } from "../src/services/logSession.ts";
-import { listSessions } from "../src/services/sessions.ts";
-import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { SEED_NOW, createTestDatabase } from "./database.ts";
-import type { TestDatabase } from "./database.ts";
-
-let database: TestDatabase;
-
-const at = (iso: string): Deps => ({ ...database.deps, now: () => new Date(iso) });
-const today = (): Deps => at(SEED_NOW.toISOString());
-const LATER = "2026-12-19T12:00:00Z";
-const MILE = 1609.344;
-
-async function lifter(name: string): Promise<Caller> {
-  const id = newId("ath", AthleteID);
-  await seedWeek3(database.deps, { id, name });
-  return userCaller(id);
-}
-
-async function befriend(one: Caller, other: Caller) {
-  const { code } = await getFriendLink(today(), other);
-  const added = await acceptFriendInvite(today(), one, code);
-  if (isFailure(added)) {
-    throw new Error(added.error.message);
-  }
-}
-
-const club = (friends: readonly Caller[]): ClubSpec => ({
-  id: newId("clb", ClubID),
-  name: "Dawn milers",
-  friend_ids: friends.map((f) => f.athleteId),
-});
-
-/** An outdoor run of `metres` on `localDate`, logged like the phone's Log a run. */
-async function runOn(of: Caller, localDate: string, metres: number) {
-  const [session] = await listSessions(today(), of, { from: "2026-12-01", to: "2026-12-31" });
-  const [first] = session?.exercises ?? [];
-  const [set] = first?.sets ?? [];
-  if (session === undefined || first === undefined || set === undefined) {
-    throw new Error("week3 seeds sessions");
-  }
-  const exercise = {
-    ...first,
-    id: newId("sex", SessionExerciseID),
-    exercise_id: CatalogExerciseID.parse("outdoor-run"),
-  };
-  const run = { ...set, id: newId("set", SetID), position: 1, type: "working" as const, load_lb: null, reps: null };
-  const refused = await saveSession(today(), of, {
-    ...session,
-    id: newId("ses", SessionID),
-    local_date: localDate,
-    exercises: [{ ...exercise, sets: [{ ...run, rpe: null, duration_s: 1800, distance_m: metres, planned: null }] }],
-  });
-  expect(refused).toBeNull();
-}
-
-beforeAll(async () => {
-  database = await createTestDatabase();
-});
-
-afterAll(async () => {
-  await database.drop();
-});
+import { LATER, MILE, at, befriend, club, lifter, runOn, today, useClubWorld } from "./clubWorld.ts";
+useClubWorld();
 
 describe("a running club", () => {
   it("adds up everyone's month, unranked, with the goal its maker sets, and keeps the month once it ends", async () => {
@@ -109,15 +42,26 @@ describe("a running club", () => {
       ["Ben Cole", true, 8000],
       ["Cam L.", false, 3000],
     ]);
+    const ben2 = running[0]?.members.find((m) => m.display_name === "Ben Cole");
+    expect(ben2?.runs).toEqual([{ local_date: "2026-12-17", metres: 8000, seconds: 1800 }]);
+    expect(running.map((c) => [c.maker, c.can_rename, c.can_delete, c.closes_on])).toEqual([
+      ["Ana Ruiz", true, true, null],
+    ]);
 
     expect(await leaveClub(at(LATER), cam, made.id)).toBeNull();
     const after = (await getClubs(at("2027-01-02T12:00:00Z"), ana)).clubs;
+    expect(after.map((c) => [c.goal_choices.usual_m, Math.round(c.goal_choices.challenging_m / MILE)])).toEqual([
+      [13_000, 9],
+    ]);
+    expect(after.flatMap((c) => c.members.map((m) => m.usual_m))).toEqual([5000, 8000]);
     expect(after.flatMap((c) => c.members.map((m) => m.display_name))).toEqual(["Ana Ruiz", "Ben Cole"]);
     expect(after.map((c) => [c.month, c.metres, c.months])).toEqual([
-      ["2027-01", 0, [{ month: "2026-12", goal_m: 15_000, metres: 16_000, reached: true }]],
+      ["2027-01", 0, [{ month: "2026-12", goal_m: 15_000, metres: 16_000, mine_m: 5000, reached: true }]],
     ]);
   });
+});
 
+describe("who a club takes", () => {
   it("invites only friends, and a lifter is in at most 3 clubs", async () => {
     const [ana, ben, cam] = [await lifter("Ana"), await lifter("Ben"), await lifter("Cam")];
     await befriend(ana, ben);

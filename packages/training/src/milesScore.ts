@@ -55,3 +55,40 @@ export function suggestedGoal(lastMonthMetres: number, members: number, unit: "m
 
 /** A goal is reached once the group's distance meets it. */
 export const milesGoalReached = (metres: number, goalMetres: number): boolean => goalMetres > 0 && metres >= goalMetres;
+
+/** Whole months before this one that make a member's usual month. */
+export const USUAL_MONTHS = 3;
+
+/** A member's usual month: the average of the months given that had runs, or 0 with none. */
+export function usualMonth(monthTotals: readonly number[]): number {
+  const ran = monthTotals.filter((metres) => metres > 0);
+  return ran.length === 0 ? 0 : ran.reduce((sum, metres) => sum + metres, 0) / ran.length;
+}
+
+export interface GoalChoices {
+  readonly easy: number;
+  readonly challenging: number;
+  readonly stretch: number;
+}
+
+/** Shares of the club's usual month each choice asks for. */
+const CHOICE_SHARES = { easy: 0.9, challenging: 1.1, stretch: 1.25 } as const;
+/** The choices when nobody has run yet: 20, 30, 40 mi or 30, 50, 70 km. */
+const FIRST_CHOICES = { mi: [20, 30, 40], km: [30, 50, 70] } as const;
+
+/**
+ * Easy, Challenging and Stretch goals for a club whose members usually run
+ * `usualMetres` a month between them: 90%, 110% and 125% of it in whole
+ * miles (or km), each at least one more than the last.
+ */
+export function goalChoices(usualMetres: number, unit: "mi" | "km"): GoalChoices {
+  const step = unit === "mi" ? METRES_PER_MILE : 1000;
+  const whole = (share: number) => Math.max(1, Math.round((usualMetres * share) / step));
+  const [easy, second, third]: readonly [number, number, number] =
+    usualMetres > 0
+      ? [whole(CHOICE_SHARES.easy), whole(CHOICE_SHARES.challenging), whole(CHOICE_SHARES.stretch)]
+      : FIRST_CHOICES[unit];
+  const challenging = Math.max(second, easy + 1);
+  const stretch = Math.max(third, challenging + 1);
+  return { easy: easy * step, challenging: challenging * step, stretch: stretch * step };
+}

@@ -11,17 +11,23 @@ import type { Caller, Deps } from "./caller.ts";
 
 const RUNS = RUN_EXERCISES.map((id) => CatalogExerciseID.parse(id));
 
+/** A day's runs with their moving time, for a club member's month. */
+export type TimedRunDay = RunDay & { readonly seconds: number | null };
+
 /** Runs from `from` to `to` for the caller and each lifter given, by local day. Callers pass only lifters the reader may see. */
 export async function runDaysOf(
   deps: Deps,
   caller: Caller,
   query: { ids: readonly AthleteID[]; from: string; to: string },
-): Promise<Map<AthleteID, RunDay[]>> {
-  const byLifter = new Map<AthleteID, RunDay[]>();
+): Promise<Map<AthleteID, TimedRunDay[]>> {
+  const byLifter = new Map<AthleteID, TimedRunDay[]>();
   const ids = [...new Set([caller.athleteId, ...query.ids])];
   const metres = sql<number>`sum(${sets.distanceM})`.mapWith(Number);
+  const seconds = sql<number | null>`sum(${sets.durationS})`.mapWith((value: unknown) =>
+    value === null ? null : Number(value),
+  );
   const rows = await deps.db
-    .select({ athleteId: sessions.athleteId, localDate: sessions.localDate, metres })
+    .select({ athleteId: sessions.athleteId, localDate: sessions.localDate, metres, seconds })
     .from(sets)
     .innerJoin(
       sessionExercises,
@@ -47,7 +53,7 @@ export async function runDaysOf(
     if (row.metres > 0) {
       byLifter.set(row.athleteId, [
         ...(byLifter.get(row.athleteId) ?? []),
-        { local_date: row.localDate, metres: row.metres },
+        { local_date: row.localDate, metres: row.metres, seconds: row.seconds },
       ]);
     }
   }
