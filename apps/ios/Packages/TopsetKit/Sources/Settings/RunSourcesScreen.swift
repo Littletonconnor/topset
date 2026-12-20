@@ -127,7 +127,8 @@ private struct RunApp: Identifiable {
         RunApp(name: "Apple Watch", match: "Apple Watch", setting: "Comes in on its own", symbol: "applewatch"),
         RunApp(
             name: "Strava", match: "Strava",
-            setting: "In Strava: You › Settings › Apps and devices › Health › Send to Health", symbol: "figure.run"),
+            setting: "In Strava: You › Settings › Applications, Services, and Devices › Health › Connect",
+            symbol: "figure.run"),
         RunApp(
             name: "Garmin Connect", match: "Garmin",
             setting: "In Garmin Connect: More › Settings › Connected apps › Apple Health", symbol: "figure.run"),

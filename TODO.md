@@ -81,8 +81,8 @@ On the next TestFlight build.
       Stretch and the number pad, rename the club, then delete it from ⋯; a
       friend's Friends tab should show the invite with Accept and Not now.
 - [ ] 🙋 **Strava runs in clubs** (since 20 Dec; thread "Design running clubs
-      and mileage challenges"): in Strava, turn on Settings › Apple Health ›
-      write workouts. Record a run with Strava while Topset is closed; it
+      and mileage challenges"): in Strava, go to You › Settings › Applications,
+      Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it
       should appear in History "· Strava" and in your club's miles without
       opening Topset. You › Runs from your apps lists Strava. If
       the TestFlight upload fails on signing, enable HealthKit Background
