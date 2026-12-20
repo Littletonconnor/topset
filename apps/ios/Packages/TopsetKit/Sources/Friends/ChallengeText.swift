@@ -3,7 +3,7 @@ import Foundation
 import Store
 
 /// Every line the challenge screens write, kept apart from the views so each
-/// wording is tested. Scores read as points, pace or days, never loads.
+/// wording is tested. Scores read as points, pace, days or distance, never loads.
 enum ChallengeText {
     /// "Week", "Lift duel", "Weekly league", "Goal together".
     static func kindName(_ kind: ChallengeKind) -> String {
@@ -12,6 +12,8 @@ enum ChallengeText {
         case .duel: "Lift duel"
         case .league: "Weekly league"
         case .goal: "Goal together"
+        case .miles: "Miles duel"
+        case .milesGoal: "Miles goal"
         }
     }
 
@@ -22,6 +24,8 @@ enum ChallengeText {
         case .duel: "Who gains more on one lift, judged against the usual pace for each level."
         case .league: "Points every week for 12 weeks, with a season champion."
         case .goal: "Everyone's planned days for a month, as one team. No winner."
+        case .miles: "Who runs farther this week. Even it out to judge each against their own usual week."
+        case .milesGoal: "One distance for the month, run together. No ranking."
         }
     }
 
@@ -60,6 +64,8 @@ enum ChallengeText {
         case .duel: "a lift duel"
         case .league: "a weekly league"
         case .goal: "a goal together"
+        case .miles: "a miles duel"
+        case .milesGoal: "a miles goal"
         }
     }
 
@@ -93,6 +99,8 @@ enum ChallengeText {
         case .goal:
             guard let trained = member.trained, let planned = member.planned else { return nil }
             return "\(trained) of \(planned) days"
+        case .miles, .milesGoal:
+            return member.metres.map { ran(metres: $0, ofUsual: member.gainPct) }
         }
     }
 
@@ -117,6 +125,8 @@ enum ChallengeText {
         case .leagueWeek: what = "the league week"
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
+        case .miles: what = "the miles duel"
+        case .milesGoal: return result.outcome == .won ? "Miles goal reached" : "Miles goal missed"
         }
         switch result.outcome {
         case .won: return "You won \(what)"
@@ -127,34 +137,13 @@ enum ChallengeText {
         }
     }
 
-    /// A result member's score: points, pace, or days for a goal.
+    /// A result member's score: points, pace, days for a goal, or distance.
     static func resultScore(_ member: ResultMemberRecord, kind: ChallengeResultRecord.Kind) -> String {
         switch kind {
         case .duel: "↑\(tenth(member.gainPct ?? 0))% · \(tenth(member.score))× usual pace"
         case .goal: member.score == 1 ? "1 day" : "\(Int(member.score.rounded())) days"
+        case .miles, .milesGoal: ran(metres: member.metres ?? 0, ofUsual: member.gainPct)
         case .week, .leagueWeek, .season: points(member.score)
-        }
-    }
-
-    static func trophyName(_ kind: TrophyKind) -> String {
-        switch kind {
-        case .weekWon: "Week won"
-        case .duelWon: "Duel won"
-        case .leagueWeek: "League week"
-        case .seasonChampion: "Season champion"
-        case .goalReached: "Goal reached"
-        case .rematchWon: "Rematch won"
-        }
-    }
-
-    static func trophySymbol(_ kind: TrophyKind) -> String {
-        switch kind {
-        case .weekWon: "calendar"
-        case .duelWon: "figure.strengthtraining.traditional"
-        case .leagueWeek: "list.number"
-        case .seasonChampion: "crown"
-        case .goalReached: "flag.checkered"
-        case .rematchWon: "arrow.triangle.2.circlepath"
         }
     }
 

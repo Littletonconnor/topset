@@ -135,8 +135,16 @@ export function seasonPoints(weekly: readonly number[]): number {
 /** A goal is met when the group trained every planned day it counted. */
 export const goalReached = (trained: number, planned: number): boolean => planned > 0 && trained >= planned;
 
-export type ResultKind = "week" | "duel" | "league_week" | "season" | "goal";
-export type TrophyKind = "week_won" | "duel_won" | "league_week" | "season_champion" | "goal_reached" | "rematch_won";
+export type ResultKind = "week" | "duel" | "league_week" | "season" | "goal" | "miles" | "miles_goal";
+export type TrophyKind =
+  | "week_won"
+  | "duel_won"
+  | "league_week"
+  | "season_champion"
+  | "goal_reached"
+  | "rematch_won"
+  | "miles_won"
+  | "miles_goal_reached";
 
 export interface MemberResult {
   readonly kind: ResultKind;
@@ -152,6 +160,8 @@ const TROPHY: Readonly<Record<ResultKind, TrophyKind>> = {
   league_week: "league_week",
   season: "season_champion",
   goal: "goal_reached",
+  miles: "miles_won",
+  miles_goal: "miles_goal_reached",
 };
 
 /** The trophies one member's result earns. A tie earns none, except equal points at a league's top. */
@@ -169,9 +179,9 @@ export interface HeadToHead {
   readonly tied: number;
 }
 
-/** The record between two lifters, from the caller's outcomes in weeks and duels between just the two. */
+/** The record between two lifters, from the caller's outcomes in weeks, duels and miles duels between just the two. */
 export function headToHead(results: readonly Pick<MemberResult, "kind" | "outcome">[]): HeadToHead {
-  const counted = results.filter((r) => r.kind === "week" || r.kind === "duel");
+  const counted = results.filter((r) => r.kind === "week" || r.kind === "duel" || r.kind === "miles");
   return {
     won: counted.filter((r) => r.outcome === "won").length,
     lost: counted.filter((r) => r.outcome === "lost").length,

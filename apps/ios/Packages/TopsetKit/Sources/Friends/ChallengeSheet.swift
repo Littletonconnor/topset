@@ -3,10 +3,11 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Challenge a friend: a week, a lift duel, a weekly league or a goal
-/// together. A league or a goal can take more friends. A duel picks one lift
-/// you both log, for 4 or 8 weeks. Each starts now, with each plan cut to the
-/// days left, or on Monday (the 1st for a goal). The friend gets an invite.
+/// Challenge a friend: a week, a lift duel, a weekly league, a goal together,
+/// a miles duel or a miles goal. A league, a goal or a miles goal can take
+/// more friends. A duel picks one lift you both log, for 4 or 8 weeks; a miles
+/// duel can be evened out against each runner's usual week. Each starts now,
+/// or on Monday (the 1st for a goal). The friend gets an invite.
 struct ChallengeSheet: View {
     let friend: FriendRecord
     /// Every friend, for a league or a goal.
@@ -21,6 +22,7 @@ struct ChallengeSheet: View {
     @State private var others: Set<String> = []
     @State private var lift: String?
     @State private var weeks = 4
+    @State private var even = false
     @State private var starts: ChallengeSpecRecord.Starts = .now
     @State private var sending = false
     @State private var refusal: String?
@@ -40,11 +42,13 @@ struct ChallengeSheet: View {
                     Text(verbatim: ChallengeText.kindDetail(kind))
                 }
                 if kind == .duel { duelSection }
+                if kind == .miles { milesSection }
                 if !kind.isPair { friendsSection }
                 Section {
                     Picker("Starts", selection: $starts) {
                         Text("Now").tag(ChallengeSpecRecord.Starts.now)
-                        Text(kind == .goal ? "On the 1st" : "Monday").tag(ChallengeSpecRecord.Starts.monday)
+                        Text(kind == .goal || kind == .milesGoal ? "On the 1st" : "Monday")
+                            .tag(ChallengeSpecRecord.Starts.monday)
                     }
                 } footer: {
                     if let refusal { Text(verbatim: refusal) }
@@ -87,6 +91,14 @@ struct ChallengeSheet: View {
         }
     }
 
+    private var milesSection: some View {
+        Section {
+            Toggle("Even it out", isOn: $even)
+        } footer: {
+            Text("Each of you is judged by the share of your own usual week, from the 4 weeks before.")
+        }
+    }
+
     private var friendsSection: some View {
         Section("With") {
             ForEach(friends.filter { !$0.me }) { person in
@@ -105,12 +117,12 @@ struct ChallengeSheet: View {
             })
     }
 
-    /// A pair has its one friend; a league or a goal 2 to 11; a duel a lift.
+    /// A pair has its one friend; a league or a goal 2 to 11, a miles goal 1 to 29; a duel a lift.
     private var ready: Bool {
         switch kind {
-        case .week: true
+        case .week, .miles: true
         case .duel: lift != nil
-        case .league, .goal: (2...11).contains(others.count)
+        case .league, .goal, .milesGoal: kind.friends.contains(others.count)
         }
     }
 
@@ -121,6 +133,7 @@ struct ChallengeSheet: View {
         kind = rematch.kind
         lift = rematch.exerciseID ?? lift
         weeks = rematch.weeks ?? weeks
+        even = rematch.even
         starts = .monday
     }
 
@@ -128,7 +141,7 @@ struct ChallengeSheet: View {
         let spec = ChallengeSpecRecord(
             id: "chl_\(ULID.make())", kind: kind, friendIDs: kind.isPair ? [friend.athleteID] : Array(others),
             exerciseID: kind == .duel ? lift : nil, weeks: kind == .duel ? weeks : nil, starts: starts,
-            rematchOf: rematch?.id)
+            rematchOf: rematch?.id, even: kind == .miles && even)
         sending = true
         Task {
             let answer = await sync.startChallenge(spec)

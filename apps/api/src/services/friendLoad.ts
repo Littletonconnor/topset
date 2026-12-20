@@ -4,6 +4,8 @@
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
+import type { RunDay } from "@topset/training/milesScore.ts";
+import { isRun } from "@topset/training/runRecords.ts";
 import { addDays, daysBetween, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { metrics } from "../db/metrics.ts";
@@ -13,6 +15,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
 import type { Lifter, PlanSource, WorkoutHead } from "./friendFigures.ts";
 import { historyOf, loadFriendSessions, prsBySession } from "./history.ts";
+import type { LoggedSession } from "./history.ts";
 import { blockOf, localDate } from "./periods.ts";
 import { plannedDays } from "./plan.ts";
 import { toProgram, toVersion } from "./programs.ts";
@@ -116,6 +119,19 @@ export function plannedIn(plan: PlanSource, span: { from: string; to: string }):
   return plan.usualDays === 0 ? null : Math.max(1, usual);
 }
 
+/** Each run's day and distance: an Outdoor or Treadmill Run's working sets. */
+function runsOf(logged: readonly LoggedSession[]): RunDay[] {
+  return logged.flatMap((session) =>
+    session.exercises
+      .filter((entry) => isRun(entry.exercise_id))
+      .map((entry) => ({
+        local_date: session.local_date,
+        metres: entry.sets.reduce((sum, set) => sum + (set.type === "warmup" ? 0 : (set.distance_m ?? 0)), 0),
+      }))
+      .filter((run) => run.metres > 0),
+  );
+}
+
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
 export async function loadLifters(
   deps: Deps,
@@ -152,6 +168,7 @@ export async function loadLifters(
       history,
       prs: prsBySession(own, history),
       days: [...new Set(own.map((session) => session.local_date))],
+      runs: runsOf(own),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
       recent: (recent.get(row.id) ?? []).filter((head) => head.localDate <= today),

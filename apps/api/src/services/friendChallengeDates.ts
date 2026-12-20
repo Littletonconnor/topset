@@ -1,6 +1,7 @@
 // When a challenge runs and when each of its results is due (RFC 0030, part
-// 6): a week runs to Sunday, a duel 4 or 8 weeks, a league 12 weeks scored
-// each week and then as a season, a goal to the month's end. A result is
+// 6 and 10): a week or miles duel runs to Sunday, a duel 4 or 8 weeks, a
+// league 12 weeks scored each week and then as a season, a goal or miles
+// goal to the month's end. A result is
 // final 12 hours after the period's last day ends for every member.
 import type { ChallengeKind } from "@topset/schema/challenges.ts";
 import type { ResultKind } from "@topset/training/challengeScore.ts";
@@ -26,13 +27,14 @@ export function firstDay(kind: ChallengeKind, starts: "now" | "monday", today: s
   if (starts === "now") {
     return today;
   }
-  return kind === "goal" ? addDays(monthEnd(today), 1) : addDays(weekStart(today), 7);
+  return kind === "goal" || kind === "miles_goal" ? addDays(monthEnd(today), 1) : addDays(weekStart(today), 7);
 }
 
 /** The last day for a challenge starting on `from`. */
 export function lastDay(kind: ChallengeKind, from: string, weeks: number | null): string {
   switch (kind) {
-    case "week": {
+    case "week":
+    case "miles": {
       return addDays(weekStart(from), 6);
     }
     case "duel": {
@@ -41,7 +43,8 @@ export function lastDay(kind: ChallengeKind, from: string, weeks: number | null)
     case "league": {
       return addDays(weekStart(from), LEAGUE_WEEKS * 7 - 1);
     }
-    case "goal": {
+    case "goal":
+    case "miles_goal": {
       return monthEnd(from);
     }
   }

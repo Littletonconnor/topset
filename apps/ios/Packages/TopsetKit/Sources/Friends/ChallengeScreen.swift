@@ -53,7 +53,8 @@ struct ChallengeScreen: View {
         } message: { ending in
             Text(
                 ending == .leave
-                    ? "Your points so far count to Sunday."
+                    ? (challenge?.kind == .milesGoal
+                        ? "Your distance so far still counts." : "Your points so far count to Sunday.")
                     : "For illness or injury. It ends for everyone with no result, and you can start a rematch later."
             )
         }
@@ -85,7 +86,7 @@ struct ChallengeScreen: View {
             )
             .font(.topsetCallout)
             .foregroundStyle(Palette.ink2)
-            Text(verbatim: ChallengeText.kindDetail(challenge.kind))
+            Text(verbatim: ChallengeText.goalProgress(challenge) ?? ChallengeText.kindDetail(challenge.kind))
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
         }

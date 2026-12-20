@@ -34,19 +34,29 @@ function scoreToday(view: View, challenge: ChallengeRow, member: MemberRow): Mem
   return memberScore({ world: view.world, challenge, period }, member, lifter);
 }
 
+/** A goal reads in days trained of planned; every other kind in its score, and runs in metres. */
+function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
+  if (score === null) {
+    return { score: null, metres: null, gain_pct: null, trained: null, planned: null };
+  }
+  const goal = kind === "goal";
+  return {
+    score: goal ? null : score.score,
+    metres: score.metres,
+    gain_pct: score.gainPct,
+    trained: goal ? score.trained : null,
+    planned: goal ? score.planned : null,
+  };
+}
+
 function liveMember(view: View, challenge: ChallengeRow, member: MemberRow): ChallengeMember {
-  const score = scoreToday(view, challenge, member);
-  const goal = challenge.kind === "goal";
   return {
     athlete_id: member.athleteId,
     display_name: nameOf(view, { pair: pairKind(challenge) }, member.athleteId),
     me: member.athleteId === view.caller.athleteId,
     state: member.state === "declined" ? "invited" : member.state,
-    score: goal || score === null ? null : score.score,
-    gain_pct: score?.gainPct ?? null,
     level: member.level,
-    trained: goal && score !== null ? score.trained : null,
-    planned: goal && score !== null ? score.planned : null,
+    ...figuresOf(challenge.kind, scoreToday(view, challenge, member)),
   };
 }
 
@@ -62,6 +72,8 @@ function challengeOf(view: View, challenge: ChallengeRow, state: Challenge["stat
     state,
     invited_by: challenge.athleteId,
     can_pause: state === "running" && mine?.state === "joined",
+    goal_m: challenge.goalM,
+    even: challenge.even,
     members: members.map((m) => liveMember(view, challenge, m)),
   };
 }

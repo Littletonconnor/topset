@@ -28909,6 +28909,8 @@ extension Components {
             case duel = "duel"
             case league = "league"
             case goal = "goal"
+            case miles = "miles"
+            case milesGoal = "miles_goal"
         }
         /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
         package struct ChallengeSpec: Codable, Hashable, Sendable {
@@ -28929,6 +28931,10 @@ extension Components {
             package var starts: Components.Schemas.ChallengeSpec.StartsPayload
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/rematch_of`.
             package var rematchOf: Components.Schemas.ChallengeID?
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/goal_m`.
+            package var goalM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/even`.
+            package var even: Swift.Bool
             /// Creates a new `ChallengeSpec`.
             ///
             /// - Parameters:
@@ -28938,13 +28944,17 @@ extension Components {
             ///   - exerciseId:
             ///   - starts:
             ///   - rematchOf:
+            ///   - goalM:
+            ///   - even:
             package init(
                 id: Components.Schemas.ChallengeID,
                 kind: Components.Schemas.ChallengeKind,
                 friendIds: [Components.Schemas.AthleteID],
                 exerciseId: Swift.String? = nil,
                 starts: Components.Schemas.ChallengeSpec.StartsPayload,
-                rematchOf: Components.Schemas.ChallengeID? = nil
+                rematchOf: Components.Schemas.ChallengeID? = nil,
+                goalM: Swift.Double? = nil,
+                even: Swift.Bool
             ) {
                 self.id = id
                 self.kind = kind
@@ -28952,6 +28962,8 @@ extension Components {
                 self.exerciseId = exerciseId
                 self.starts = starts
                 self.rematchOf = rematchOf
+                self.goalM = goalM
+                self.even = even
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -28960,6 +28972,8 @@ extension Components {
                 case exerciseId = "exercise_id"
                 case starts
                 case rematchOf = "rematch_of"
+                case goalM = "goal_m"
+                case even
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -28987,13 +29001,23 @@ extension Components {
                     Components.Schemas.ChallengeID.self,
                     forKey: .rematchOf
                 )
+                self.goalM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .goalM
+                )
+                self.even = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .even
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "kind",
                     "friend_ids",
                     "exercise_id",
                     "starts",
-                    "rematch_of"
+                    "rematch_of",
+                    "goal_m",
+                    "even"
                 ])
             }
         }
@@ -29015,6 +29039,8 @@ extension Components {
             package var state: Components.Schemas.ChallengeMember.StatePayload
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/score`.
             package var score: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/metres`.
+            package var metres: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/gain_pct`.
             package var gainPct: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/level`.
@@ -29031,6 +29057,7 @@ extension Components {
             ///   - me:
             ///   - state:
             ///   - score:
+            ///   - metres:
             ///   - gainPct:
             ///   - level:
             ///   - trained:
@@ -29041,6 +29068,7 @@ extension Components {
                 me: Swift.Bool,
                 state: Components.Schemas.ChallengeMember.StatePayload,
                 score: Swift.Double? = nil,
+                metres: Swift.Double? = nil,
                 gainPct: Swift.Double? = nil,
                 level: Components.Schemas.LiftLevelName? = nil,
                 trained: Swift.Int? = nil,
@@ -29051,6 +29079,7 @@ extension Components {
                 self.me = me
                 self.state = state
                 self.score = score
+                self.metres = metres
                 self.gainPct = gainPct
                 self.level = level
                 self.trained = trained
@@ -29062,6 +29091,7 @@ extension Components {
                 case me
                 case state
                 case score
+                case metres
                 case gainPct = "gain_pct"
                 case level
                 case trained
@@ -29089,6 +29119,10 @@ extension Components {
                     Swift.Double.self,
                     forKey: .score
                 )
+                self.metres = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .metres
+                )
                 self.gainPct = try container.decodeIfPresent(
                     Swift.Double.self,
                     forKey: .gainPct
@@ -29111,6 +29145,7 @@ extension Components {
                     "me",
                     "state",
                     "score",
+                    "metres",
                     "gain_pct",
                     "level",
                     "trained",
@@ -29141,6 +29176,10 @@ extension Components {
             package var invitedBy: Components.Schemas.AthleteID
             /// - Remark: Generated from `#/components/schemas/Challenge/can_pause`.
             package var canPause: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Challenge/goal_m`.
+            package var goalM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/Challenge/even`.
+            package var even: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Challenge/members`.
             package var members: [Components.Schemas.ChallengeMember]
             /// Creates a new `Challenge`.
@@ -29154,6 +29193,8 @@ extension Components {
             ///   - state:
             ///   - invitedBy:
             ///   - canPause:
+            ///   - goalM:
+            ///   - even:
             ///   - members:
             package init(
                 id: Components.Schemas.ChallengeID,
@@ -29164,6 +29205,8 @@ extension Components {
                 state: Components.Schemas.Challenge.StatePayload,
                 invitedBy: Components.Schemas.AthleteID,
                 canPause: Swift.Bool,
+                goalM: Swift.Double? = nil,
+                even: Swift.Bool,
                 members: [Components.Schemas.ChallengeMember]
             ) {
                 self.id = id
@@ -29174,6 +29217,8 @@ extension Components {
                 self.state = state
                 self.invitedBy = invitedBy
                 self.canPause = canPause
+                self.goalM = goalM
+                self.even = even
                 self.members = members
             }
             package enum CodingKeys: String, CodingKey {
@@ -29185,6 +29230,8 @@ extension Components {
                 case state
                 case invitedBy = "invited_by"
                 case canPause = "can_pause"
+                case goalM = "goal_m"
+                case even
                 case members
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -29221,6 +29268,14 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .canPause
                 )
+                self.goalM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .goalM
+                )
+                self.even = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .even
+                )
                 self.members = try container.decode(
                     [Components.Schemas.ChallengeMember].self,
                     forKey: .members
@@ -29234,6 +29289,8 @@ extension Components {
                     "state",
                     "invited_by",
                     "can_pause",
+                    "goal_m",
+                    "even",
                     "members"
                 ])
             }
@@ -29252,6 +29309,8 @@ extension Components {
             case seasonChampion = "season_champion"
             case goalReached = "goal_reached"
             case rematchWon = "rematch_won"
+            case milesWon = "miles_won"
+            case milesGoalReached = "miles_goal_reached"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -29352,6 +29411,8 @@ extension Components {
             package var score: Swift.Double
             /// - Remark: Generated from `#/components/schemas/ResultMember/gain_pct`.
             package var gainPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/metres`.
+            package var metres: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/ResultMember/outcome`.
             package var outcome: Components.Schemas.ChallengeOutcome
             /// Creates a new `ResultMember`.
@@ -29362,6 +29423,7 @@ extension Components {
             ///   - me:
             ///   - score:
             ///   - gainPct:
+            ///   - metres:
             ///   - outcome:
             package init(
                 athleteId: Components.Schemas.AthleteID,
@@ -29369,6 +29431,7 @@ extension Components {
                 me: Swift.Bool,
                 score: Swift.Double,
                 gainPct: Swift.Double? = nil,
+                metres: Swift.Double? = nil,
                 outcome: Components.Schemas.ChallengeOutcome
             ) {
                 self.athleteId = athleteId
@@ -29376,6 +29439,7 @@ extension Components {
                 self.me = me
                 self.score = score
                 self.gainPct = gainPct
+                self.metres = metres
                 self.outcome = outcome
             }
             package enum CodingKeys: String, CodingKey {
@@ -29384,6 +29448,7 @@ extension Components {
                 case me
                 case score
                 case gainPct = "gain_pct"
+                case metres
                 case outcome
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -29408,6 +29473,10 @@ extension Components {
                     Swift.Double.self,
                     forKey: .gainPct
                 )
+                self.metres = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .metres
+                )
                 self.outcome = try container.decode(
                     Components.Schemas.ChallengeOutcome.self,
                     forKey: .outcome
@@ -29418,6 +29487,7 @@ extension Components {
                     "me",
                     "score",
                     "gain_pct",
+                    "metres",
                     "outcome"
                 ])
             }
@@ -29433,6 +29503,8 @@ extension Components {
                 case leagueWeek = "league_week"
                 case season = "season"
                 case goal = "goal"
+                case miles = "miles"
+                case milesGoal = "miles_goal"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
             package var kind: Components.Schemas.ChallengeResult.KindPayload

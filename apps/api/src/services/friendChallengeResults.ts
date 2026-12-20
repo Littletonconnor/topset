@@ -5,6 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { HeadToHead, TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { goalReached, headToHead, outcomes, seasonPoints, trophiesOf } from "@topset/training/challengeScore.ts";
+import { milesGoalReached } from "@topset/training/milesScore.ts";
 import type { Outcome } from "@topset/training/challengeScore.ts";
 import { challengeMembers, challengeResults } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -45,13 +46,20 @@ function scored(context: PeriodContext, counted: readonly { member: MemberRow; l
       const weeks = stored.filter(
         (r) => r.challengeId === challenge.id && r.kind === "league_week" && r.athleteId === member.athleteId,
       );
-      return { score: seasonPoints(weeks.map((r) => r.score)), gainPct: null, trained: 0, planned: 0 };
+      return { score: seasonPoints(weeks.map((r) => r.score)), gainPct: null, trained: 0, planned: 0, metres: null };
     });
   }
   return counted.map(({ member, lifter }) => memberScore(context, member, lifter));
 }
 
-function outcomesOf(period: Period, scores: readonly MemberScore[]): Outcome[] {
+function outcomesOf(challenge: ChallengeRow, period: Period, scores: readonly MemberScore[]): Outcome[] {
+  if (period.kind === "miles_goal") {
+    const reached = milesGoalReached(
+      scores.reduce((total, s) => total + (s.metres ?? 0), 0),
+      challenge.goalM ?? 0,
+    );
+    return scores.map(() => (reached ? "won" : "lost"));
+  }
   if (period.kind === "goal") {
     const sum = (pick: (s: MemberScore) => number) => scores.reduce((total, s) => total + pick(s), 0);
     const reached = goalReached(
@@ -86,7 +94,7 @@ function periodResults(
     return [];
   }
   const scores = scored(context, counted);
-  const results = outcomesOf(period, scores);
+  const results = outcomesOf(challenge, period, scores);
   const { createdAt, createdBy, updatedAt, updatedBy } = context.meta;
   return counted.map(({ member }, i) => ({
     createdAt,
@@ -101,6 +109,7 @@ function periodResults(
     toDate: period.to,
     score: scores[i]?.score ?? 0,
     gainPct: scores[i]?.gainPct ?? null,
+    metres: scores[i]?.metres ?? null,
     outcome: results[i] ?? "lost",
     rematch: challenge.rematchOf !== null && lostTheFirst(world, challenge, member.athleteId),
   }));
@@ -147,7 +156,7 @@ export function trophyCase(rows: readonly ResultRow[]): TrophyCount[] {
   return [...counts].map(([kind, count]) => ({ kind, count }));
 }
 
-/** A friend's trophy case and the caller's record against them in weeks and duels. */
+/** A friend's trophy case and the caller's record against them in weeks, duels and miles duels. */
 export async function rivalryWith(
   deps: Deps,
   caller: Caller,

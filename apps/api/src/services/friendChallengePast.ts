@@ -13,7 +13,8 @@ import type { Lifter } from "./friendFigures.ts";
 const PAST_DAYS = 365;
 const FORMER_FRIEND = "A former friend";
 
-export const pairKind = (challenge: ChallengeRow) => challenge.kind === "week" || challenge.kind === "duel";
+export const pairKind = (challenge: ChallengeRow) =>
+  challenge.kind === "week" || challenge.kind === "duel" || challenge.kind === "miles";
 
 /** "Sam Kim" reads "Sam K." to league and goal members who are not friends. */
 const shortName = (name: string) => {
@@ -38,6 +39,18 @@ export function nameOf(view: View, challenge: { pair: boolean }, id: AthleteID):
   return challenge.pair || name === undefined ? FORMER_FRIEND : shortName(name);
 }
 
+/** A miles goal ranks no one: you first, then by name. */
+const byMeThenName =
+  (view: View) =>
+  (a: ResultRow, b: ResultRow): number => {
+    const me = view.caller.athleteId;
+    if (a.athleteId === me || b.athleteId === me) {
+      return a.athleteId === me ? -1 : 1;
+    }
+    const name = (r: ResultRow) => view.world.people.get(r.athleteId)?.name ?? "";
+    return name(a).localeCompare(name(b));
+  };
+
 export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResult[] {
   const since = addDays(view.today, -PAST_DAYS);
   const pairs = new Map(view.world.challenges.map((c) => [c.id, pairKind(c)]));
@@ -54,13 +67,14 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
       trophies: trophiesOf(mine),
       members: results
         .filter((r) => r.challengeId === mine.challengeId && r.kind === mine.kind && r.fromDate === mine.fromDate)
-        .toSorted((a, b) => b.score - a.score)
+        .toSorted(mine.kind === "miles_goal" ? byMeThenName(view) : (a, b) => b.score - a.score)
         .map((r) => ({
           athlete_id: r.athleteId,
           display_name: nameOf(view, { pair: pairs.get(r.challengeId) ?? true }, r.athleteId),
           me: r.athleteId === view.caller.athleteId,
           score: r.score,
           gain_pct: r.gainPct,
+          metres: r.metres,
           outcome: r.outcome,
         })),
     }));

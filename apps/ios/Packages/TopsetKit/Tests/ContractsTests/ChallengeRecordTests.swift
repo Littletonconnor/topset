@@ -32,7 +32,10 @@ struct ChallengeRecordTests {
     func spec() throws {
         let spec = ChallengeSpecRecord(id: "chl_1", kind: .week, friendIDs: ["ath_2"], starts: .now)
         let sent = try JSONSerialization.jsonObject(with: try WireFormat.encoder().encode(spec)) as? [String: Any]
-        #expect(sent?.keys.sorted() == ["exercise_id", "friend_ids", "id", "kind", "rematch_of", "starts", "weeks"])
+        #expect(
+            sent?.keys.sorted() == [
+                "even", "exercise_id", "friend_ids", "goal_m", "id", "kind", "rematch_of", "starts", "weeks",
+            ])
         #expect(sent?["weeks"] is NSNull)
     }
 

@@ -139,6 +139,20 @@ On the 1st, the lifter's own month (days against plan, lifts that moved, new bes
 
 A new Swift target (a module compiled on its own, like one package in a pnpm workspace), `Friends`, holds the tab, a friend's page, adding, challenges and the share card. It depends on `DesignSystem`, `Store` and `Training`, and its screens read from `Store` (RFC 0002). Friend data is cached in the phone's database so the tab opens instantly (RFC 0008). The API gets `/v1/friends/*` routes over a `friends` service, plus tables for links, friendships, blocks, reports, cheers, challenges, challenge members and frozen plans, and the four switches in settings. The levels live in `packages/training`, with fixtures that the Swift port also runs. Challenge scoring lives there too, run only by the server: the phone shows stored results and the server's scores, so it has no port. Challenges add tables for challenges, members, frozen plans and results; trophies and the record are read from results.
 
+### 10. Runs with friends
+
+Added 2026-12-20. Runs are workouts of Outdoor Run or Treadmill Run (RFC 0024, part 8), so friends already see them as days trained. This part adds three things around distance. Friends see distance and mile time, never heart rate, splits or a route.
+
+**A weekly miles duel** (two people, Monday to Sunday): whoever runs more distance wins. With "Even it out" on, each side scores their distance as a percent of their own weekly average over the 4 weeks before the start, to a whole percent, so a 10-mile week against a usual 8 (125%) beats 15 against a usual 15 (100%). A side with no runs in those 4 weeks uses 5 km a week. Equal scores tie. A win adds a **Miles won** trophy and counts in the record between the two, like a week.
+
+**A monthly miles goal** (2 to 30 people, one calendar month): the sum of everyone's distance against a goal set when it starts. Topset suggests the group's distance last month plus 5%, rounded to a whole mile (or 5 km), and 20 miles a member when nobody ran; whoever started it can change it until the 1st. There is no ranking: the page lists You first, then everyone by name with their distance. Reaching it adds a **Miles goal reached** trophy for every member. Someone who leaves keeps what they ran in the sum.
+
+**Running clubs.** A club is a named group of up to 30 people with a monthly miles goal. Whoever makes it invites their friends; a member can invite their own friends too, so members need not all be friends with each other, and they see each other by first name and initial only, with an Add friend button. Each month's goal is a monthly miles goal owned by the club: it starts on the 1st for everyone who is a member then, with the goal suggested as above and editable by the club's maker until the 1st. A lifter is in at most 3 clubs. The club page shows the month's bar, everyone's distance this month, and the club's last 12 months. Clubs never rank members.
+
+**Ran with.** After a run, Ran with on the run's page (and on Log a run) picks friends who ran with you, with friends who logged a run starting within 30 minutes of yours listed first. Each gets one request. Yes links their run that started within 30 minutes of yours, or, when they have none, adds one to their log with your distance and time and no heart rate. The link shows only once both said yes: "Ran with Jordan" on both runs' pages and one card for both in Latest, with one Cheer. Either can remove it. Each friend page counts runs together and distance together this month.
+
+Scores, goals and requests are computed and stored by the server like other challenges. Requests and invites are two taps that wait on the server with the same 10-second rule as part 6.
+
 ## Research
 
 ### Sources

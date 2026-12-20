@@ -38,18 +38,29 @@ extension FriendsScreen {
         return challenges.past.first { !seen.contains($0.id) && $0.to >= since }
     }
 
-    /// Rematch for a week or a duel against one friend still on the tab.
+    /// Rematch for a week, a duel or a miles duel against one friend still on the tab.
     func rematch(for result: ChallengeResultRecord, tab: FriendsTabRecord) -> (() -> Void)? {
-        guard result.kind == .week || result.kind == .duel,
+        guard let kind = Self.pairKind(result.kind),
             let other = result.members.first(where: { !$0.me }),
             let friend = tab.people.first(where: { $0.athleteID == other.athleteID })
         else { return nil }
         let spec = ChallengeSpecRecord(
-            id: result.challengeID, kind: result.kind == .duel ? .duel : .week, friendIDs: [friend.athleteID],
-            exerciseID: result.exerciseID, weeks: nil, starts: .monday)
+            id: result.challengeID, kind: kind, friendIDs: [friend.athleteID],
+            exerciseID: result.exerciseID, weeks: nil, starts: .monday,
+            even: kind == .miles && result.members.contains { $0.gainPct != nil })
         return {
             ChallengesBook(context: context).markSeen([result.id])
             rematching = Rematch(friend: friend, spec: spec)
+        }
+    }
+
+    /// The challenge a pair's result came from; nil for a league, a season or a goal.
+    static func pairKind(_ kind: ChallengeResultRecord.Kind) -> ChallengeKind? {
+        switch kind {
+        case .week: .week
+        case .duel: .duel
+        case .miles: .miles
+        case .leagueWeek, .season, .goal, .milesGoal: nil
         }
     }
 

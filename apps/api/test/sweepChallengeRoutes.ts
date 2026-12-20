@@ -43,6 +43,8 @@ const goal = (friendIds: AthleteID[]): ChallengeSpec => ({
   weeks: null,
   starts: "now",
   rematch_of: null,
+  goal_m: null,
+  even: false,
 });
 
 /** A goal the sweep lifter started (joined) or was invited to by their friend. */

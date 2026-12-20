@@ -9876,7 +9876,9 @@
           "week",
           "duel",
           "league",
-          "goal"
+          "goal",
+          "miles",
+          "miles_goal"
         ]
       },
       "ChallengeSpec": {
@@ -9890,7 +9892,7 @@
           },
           "friend_ids": {
             "minItems": 1,
-            "maxItems": 11,
+            "maxItems": 29,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AthleteID"
@@ -9930,6 +9932,19 @@
           },
           "rematch_of": {
             "$ref": "#/components/schemas/ChallengeID"
+          },
+          "goal_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "maximum": 10000000
+          },
+          "even": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -9938,7 +9953,9 @@
           "friend_ids",
           "exercise_id",
           "weeks",
-          "starts"
+          "starts",
+          "goal_m",
+          "even"
         ],
         "additionalProperties": false
       },
@@ -9963,6 +9980,13 @@
             ]
           },
           "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metres": {
+            "default": null,
             "type": [
               "number",
               "null"
@@ -10000,6 +10024,7 @@
           "me",
           "state",
           "score",
+          "metres",
           "gain_pct",
           "trained",
           "planned"
@@ -10042,6 +10067,17 @@
           "can_pause": {
             "type": "boolean"
           },
+          "goal_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "even": {
+            "default": false,
+            "type": "boolean"
+          },
           "members": {
             "type": "array",
             "items": {
@@ -10058,6 +10094,8 @@
           "state",
           "invited_by",
           "can_pause",
+          "goal_m",
+          "even",
           "members"
         ],
         "additionalProperties": false
@@ -10078,7 +10116,9 @@
           "league_week",
           "season_champion",
           "goal_reached",
-          "rematch_won"
+          "rematch_won",
+          "miles_won",
+          "miles_goal_reached"
         ]
       },
       "TrophyCount": {
@@ -10146,6 +10186,13 @@
               "null"
             ]
           },
+          "metres": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "outcome": {
             "$ref": "#/components/schemas/ChallengeOutcome"
           }
@@ -10156,6 +10203,7 @@
           "me",
           "score",
           "gain_pct",
+          "metres",
           "outcome"
         ],
         "additionalProperties": false
@@ -10173,7 +10221,9 @@
               "duel",
               "league_week",
               "season",
-              "goal"
+              "goal",
+              "miles",
+              "miles_goal"
             ]
           },
           "exercise_id": {
