@@ -57,9 +57,9 @@ public final class WorkoutExercise {
     /// On a bodyweight lift: `.added` after Add weight, `.repsOnly` after
     /// Bodyweight only, nil to decide from the lift and its sets (see `loadMode`).
     public var chosenLoadMode: LoadMode?
-    /// A run's heart rate and splits, from Apple Health or typed with it; nil
-    /// for every other exercise and for a run nothing measured.
-    public var run: RunDetailRecord?
+    /// A run's heart rate and splits as JSON: SwiftData can't store a record
+    /// with its own coding keys as a composite attribute.
+    var runData: Data?
     public var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     public var sets: [WorkoutSet] = []
@@ -150,5 +150,12 @@ public final class WorkoutExercise {
     /// "3 × 6–8": the plan as the subtitle shows it.
     public var planText: String {
         StartingPlan.display(sets: plannedSets, reps: repRange)
+    }
+
+    /// A run's heart rate and splits, from Apple Health or typed with it; nil
+    /// for every other exercise and for a run nothing measured.
+    public var run: RunDetailRecord? {
+        get { runData.flatMap { try? JSONDecoder().decode(RunDetailRecord.self, from: $0) } }
+        set { runData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 }
