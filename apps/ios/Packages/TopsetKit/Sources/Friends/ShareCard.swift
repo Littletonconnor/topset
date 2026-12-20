@@ -7,14 +7,14 @@ import SwiftUI
 /// one big number low on the left. Drawn on the phone at a fixed text size,
 /// so every card looks the same whatever the lifter's Dynamic Type.
 struct ShareCard: View {
-    enum Size: String, CaseIterable, Identifiable {
+    enum Size: String, CaseIterable, Identifiable, Sendable {
         case square, story
         var id: Self { self }
         /// Points; rendered at 3×, so 1080 wide.
         var frame: CGSize { self == .square ? CGSize(width: 360, height: 360) : CGSize(width: 360, height: 640) }
     }
 
-    enum Backdrop: String, CaseIterable, Identifiable {
+    enum Backdrop: String, CaseIterable, Identifiable, Sendable {
         case blue, black
         var id: Self { self }
     }

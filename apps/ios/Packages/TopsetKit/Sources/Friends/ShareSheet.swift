@@ -17,8 +17,6 @@ public struct ShareSheet: View {
     @State private var size: ShareCard.Size = .square
     @State private var backdrop: ShareCard.Backdrop = .blue
     @State private var weights = true
-    /// The card drawn once per choice, never in `body`.
-    @State private var image: Image?
 
     public init(moment: ShareMoment) {
         self.moment = moment
@@ -61,7 +59,6 @@ public struct ShareSheet: View {
             .navigationTitle("Share")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .task(id: "\(size)\(backdrop)\(weights)\(name)") { draw() }
         }
     }
 
@@ -71,22 +68,15 @@ public struct ShareSheet: View {
             Button("Close", systemImage: "xmark") { dismiss() }
         }
         ToolbarItem(placement: .primaryAction) {
-            if let image {
-                let preview = SharePreview(moment.title, image: image)
-                if let link, let url = URL(string: link) {
-                    ShareLink(item: image, message: Text(url.absoluteString), preview: preview) {
-                        Label("Share", systemImage: "square.and.arrow.up")
-                    }
-                } else {
-                    ShareLink(item: image, preview: preview) { Label("Share", systemImage: "square.and.arrow.up") }
+            let item = ShareImage(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)
+            let preview = SharePreview(moment.title)
+            if let link, let url = URL(string: link) {
+                ShareLink(item: item, message: Text(url.absoluteString), preview: preview) {
+                    Label("Share", systemImage: "square.and.arrow.up")
                 }
+            } else {
+                ShareLink(item: item, preview: preview) { Label("Share", systemImage: "square.and.arrow.up") }
             }
         }
-    }
-
-    private func draw() {
-        let renderer = ImageRenderer(content: card)
-        renderer.scale = 3
-        image = renderer.uiImage.map { Image(uiImage: $0) }
     }
 }
