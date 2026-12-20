@@ -5,7 +5,7 @@ import SwiftUI
 /// Where you are in the block, first on the program's page: "Week 4 of 8"
 /// with the week's dates, then one segment a week (done, now, to come,
 /// deloads striped). Tapping a segment shows that week's days below; away
-/// from this week, This week brings it back. Before the program starts, the
+/// from this week, This week beside the dates brings it back. Before the program starts, the
 /// start card shows the segments alone.
 struct WeekProgress: View {
     let plan: ProgramSpec
@@ -21,11 +21,12 @@ struct WeekProgress: View {
                 Text(verbatim: "Week \(selected) of \(plan.weeks)").font(.topsetTitle2).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
+                if let dates {
+                    Text(verbatim: dates).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
                 if selected != current, current != nil {
                     Button("This week") { selected = current ?? selected }
                         .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
-                } else if let dates {
-                    Text(verbatim: dates).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
             WeekSegments(plan: plan, current: current, selected: $selected)
