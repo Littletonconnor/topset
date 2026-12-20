@@ -31,15 +31,20 @@ struct WidgetTile<Content: View>: View {
                     .foregroundStyle(event ? Palette.onRecord : Palette.ink)
                 if corner != nil || opens { Spacer(minLength: Space.s1) }
                 if let corner {
-                    Text(verbatim: corner).font(.caption.weight(.medium)).foregroundStyle(Palette.ink2).lineLimit(1)
+                    Text(verbatim: corner).font(.caption.weight(.medium))
+                        .foregroundStyle(event ? Palette.onRecord : Palette.ink2).lineLimit(1)
                         .layoutPriority(-1)
                 }
                 if opens {
-                    Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink3)
+                    Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+                        .foregroundStyle(event ? Palette.onRecord : Palette.ink3)
                         .accessibilityHidden(true)
                 }
             }
+            // On the gold fill every word is dark: white or grey text there is unreadable in dark mode.
             content.frame(maxWidth: .infinity, alignment: .topLeading)
+                .foregroundStyle(event ? AnyShapeStyle(Palette.onRecord) : AnyShapeStyle(.primary))
+                .environment(\.onWidgetEvent, event)
             if let verdict { VerdictText(verdict: verdict, onEvent: event) }
         }
         .padding(Space.s4)
@@ -52,6 +57,11 @@ struct WidgetTile<Content: View>: View {
     private var background: AnyShapeStyle {
         event ? AnyShapeStyle(Palette.recordFill) : AnyShapeStyle(Palette.surface1)
     }
+}
+
+extension EnvironmentValues {
+    /// Whether this tile is on the gold event fill, where text takes `Palette.onRecord`.
+    @Entry var onWidgetEvent = false
 }
 
 /// How tall each size is; small and medium share a row height.
@@ -130,12 +140,15 @@ struct VerdictText: View {
 struct WidgetNumber: View {
     let value: String
     var unit: String?
+    @Environment(\.onWidgetEvent) private var onEvent
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(verbatim: value).numberStyle(.lg).foregroundStyle(Palette.ink).lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if let unit { Text(verbatim: unit).font(.topsetCallout).foregroundStyle(Palette.ink2) }
+            Text(verbatim: value).numberStyle(.lg).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            if let unit {
+                Text(verbatim: unit).font(.topsetCallout).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink2)
+            }
         }
     }
 }
