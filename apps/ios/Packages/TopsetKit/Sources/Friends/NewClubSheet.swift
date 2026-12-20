@@ -22,9 +22,9 @@ struct NewClubSheet: View {
                     TextField("Name", text: $name, prompt: Text("Dawn milers"))
                         .textInputAutocapitalization(.words)
                 } footer: {
-                    Text("Each month the club shares one distance goal. Nobody is ranked.")
+                    Text("The first goal comes from what you all ran last month. You can change it any time.")
                 }
-                FriendPicks(friends: friends, picked: $invited, title: "Invite")
+                FriendPicks(friends: friends, picked: $invited, title: "Invite friends")
                 if let refusal {
                     Section { Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
                 }
@@ -62,7 +62,7 @@ struct NewClubSheet: View {
     }
 }
 
-/// One switch per friend, for inviting to a club.
+/// One row per friend with a tick circle, for inviting to a club, like Invite friends.
 struct FriendPicks: View {
     let friends: [FriendRecord]
     @Binding var picked: Set<String>
@@ -71,16 +71,25 @@ struct FriendPicks: View {
     var body: some View {
         Section(title) {
             ForEach(friends) { person in
-                Toggle(
-                    isOn: Binding(
-                        get: { picked.contains(person.athleteID) },
-                        set: { on in
-                            if on { picked.insert(person.athleteID) } else { picked.remove(person.athleteID) }
-                        })
-                ) {
-                    Text(verbatim: person.displayName).font(.topsetBody)
+                let on = picked.contains(person.athleteID)
+                Button {
+                    if on { picked.remove(person.athleteID) } else { picked.insert(person.athleteID) }
+                } label: {
+                    HStack(spacing: Space.s3) {
+                        FriendFace(name: person.displayName, size: 32)
+                        Text(verbatim: person.displayName).font(.topsetBody).lineLimit(1)
+                        Spacer(minLength: Space.s2)
+                        Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(on ? Palette.accent : Palette.ink3)
+                    }
+                    .foregroundStyle(Palette.ink)
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .cue(.selection, trigger: picked)
     }
 }

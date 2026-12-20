@@ -54,4 +54,9 @@ extension ClubText {
         let dayWord = days == 1 ? "1 day" : "\(days) days"
         return "\(ran) run so far, so \(ChallengeText.distance(left, unit: unit)) to go in \(dayWord)."
     }
+
+    /// "December goal", over the month card's number.
+    static func goalLabel(_ club: ClubRecord) -> String {
+        "\(monthName(club.month)) goal"
+    }
 }

@@ -177,8 +177,12 @@ struct ClubHeader: View {
             }
             Card {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    Text(verbatim: ClubText.month(club)).font(.topsetHeadline).monospacedDigit()
-                        .foregroundStyle(Palette.ink)
+                    Text(verbatim: ClubText.goalLabel(club)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                        Text(verbatim: ClubText.number(club.metres)).numberStyle(.lg).foregroundStyle(Palette.ink)
+                        Text(verbatim: "of \(ChallengeText.distance(club.goalM))").font(.topsetBody)
+                            .foregroundStyle(Palette.ink2)
+                    }
                     ClubBar(fill: ClubText.fill(club))
                     Text(
                         verbatim: [ClubText.toGo(club), ClubText.pace(club, today: today)].compactMap { $0 }
