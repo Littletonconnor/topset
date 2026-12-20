@@ -303,6 +303,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/friends`.
     /// - Remark: Generated from `#/paths//v1/friends/get(getFriends)`.
     func getFriends(_ input: Operations.GetFriends.Input) async throws -> Operations.GetFriends.Output
+    /// Friends in last calendar month: days, strength gained, new bests and three awards.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/month`.
+    /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)`.
+    func getFriendsMonth(_ input: Operations.GetFriendsMonth.Input) async throws -> Operations.GetFriendsMonth.Output
     /// What friends see of the lifter.
     ///
     /// - Remark: HTTP `GET /v1/friends/sharing`.
@@ -1058,6 +1063,13 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/friends/get(getFriends)`.
     package func getFriends(headers: Operations.GetFriends.Input.Headers = .init()) async throws -> Operations.GetFriends.Output {
         try await getFriends(Operations.GetFriends.Input(headers: headers))
+    }
+    /// Friends in last calendar month: days, strength gained, new bests and three awards.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/month`.
+    /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)`.
+    package func getFriendsMonth(headers: Operations.GetFriendsMonth.Input.Headers = .init()) async throws -> Operations.GetFriendsMonth.Output {
+        try await getFriendsMonth(Operations.GetFriendsMonth.Input(headers: headers))
     }
     /// What friends see of the lifter.
     ///
@@ -17664,6 +17676,218 @@ package enum Operations {
             }
         }
     }
+    /// Friends in last calendar month: days, strength gained, new bests and three awards.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/month`.
+    /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)`.
+    package enum GetFriendsMonth {
+        package static let id: Swift.String = "getFriendsMonth"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/month/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendsMonth.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendsMonth.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetFriendsMonth.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.GetFriendsMonth.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/month/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/month/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FriendsMonth)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FriendsMonth {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendsMonth.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendsMonth.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The month.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetFriendsMonth.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetFriendsMonth.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/month/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/month/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendsMonth.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendsMonth.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetFriendsMonth.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetFriendsMonth.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/month/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/month/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendsMonth.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendsMonth.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetFriendsMonth.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetFriendsMonth.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// What friends see of the lifter.
     ///
     /// - Remark: HTTP `GET /v1/friends/sharing`.
@@ -32755,6 +32979,192 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "reason"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MonthAwardKind`.
+        @frozen package enum MonthAwardKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case consistent = "consistent"
+            case strength = "strength"
+            case bests = "bests"
+        }
+        /// - Remark: Generated from `#/components/schemas/MonthPerson`.
+        package struct MonthPerson: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/me`.
+            package var me: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/days`.
+            package var days: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/planned`.
+            package var planned: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/strength_pct`.
+            package var strengthPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/new_bests`.
+            package var newBests: Swift.Int?
+            /// Creates a new `MonthPerson`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - me:
+            ///   - days:
+            ///   - planned:
+            ///   - strengthPct:
+            ///   - newBests:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                me: Swift.Bool,
+                days: Swift.Int? = nil,
+                planned: Swift.Int? = nil,
+                strengthPct: Swift.Double? = nil,
+                newBests: Swift.Int? = nil
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.me = me
+                self.days = days
+                self.planned = planned
+                self.strengthPct = strengthPct
+                self.newBests = newBests
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case me
+                case days
+                case planned
+                case strengthPct = "strength_pct"
+                case newBests = "new_bests"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.me = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .me
+                )
+                self.days = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .days
+                )
+                self.planned = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .planned
+                )
+                self.strengthPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .strengthPct
+                )
+                self.newBests = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .newBests
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "me",
+                    "days",
+                    "planned",
+                    "strength_pct",
+                    "new_bests"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MonthAward`.
+        package struct MonthAward: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MonthAward/kind`.
+            package var kind: Components.Schemas.MonthAwardKind
+            /// - Remark: Generated from `#/components/schemas/MonthAward/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// Creates a new `MonthAward`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - athleteId:
+            package init(
+                kind: Components.Schemas.MonthAwardKind,
+                athleteId: Components.Schemas.AthleteID
+            ) {
+                self.kind = kind
+                self.athleteId = athleteId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case athleteId = "athlete_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.MonthAwardKind.self,
+                    forKey: .kind
+                )
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "athlete_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FriendsMonth`.
+        package struct FriendsMonth: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FriendsMonth/month`.
+            package var month: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FriendsMonth/people`.
+            package var people: [Components.Schemas.MonthPerson]
+            /// - Remark: Generated from `#/components/schemas/FriendsMonth/awards`.
+            package var awards: [Components.Schemas.MonthAward]
+            /// Creates a new `FriendsMonth`.
+            ///
+            /// - Parameters:
+            ///   - month:
+            ///   - people:
+            ///   - awards:
+            package init(
+                month: Swift.String,
+                people: [Components.Schemas.MonthPerson],
+                awards: [Components.Schemas.MonthAward]
+            ) {
+                self.month = month
+                self.people = people
+                self.awards = awards
+            }
+            package enum CodingKeys: String, CodingKey {
+                case month
+                case people
+                case awards
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.month = try container.decode(
+                    Swift.String.self,
+                    forKey: .month
+                )
+                self.people = try container.decode(
+                    [Components.Schemas.MonthPerson].self,
+                    forKey: .people
+                )
+                self.awards = try container.decode(
+                    [Components.Schemas.MonthAward].self,
+                    forKey: .awards
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "month",
+                    "people",
+                    "awards"
                 ])
             }
         }

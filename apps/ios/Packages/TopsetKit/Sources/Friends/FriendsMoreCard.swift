@@ -1,5 +1,6 @@
 import Contracts
 import DesignSystem
+import Store
 import SwiftUI
 
 /// Below This week, one card of links instead of long lists: lifts compared
@@ -10,6 +11,8 @@ struct FriendsMoreCard: View {
     let tab: FriendsTabRecord
     let challenges: ChallengesRecord
     let clubs: ClubsRecord
+    /// Friends in last month, for the recap row.
+    var month: FriendsMonthRecord?
 
     private struct Row {
         let title: LocalizedStringKey
@@ -31,6 +34,11 @@ struct FriendsMoreCard: View {
         }
         let symbol = "figure.run"
         rows.append(Row(title: "Running clubs", detail: ClubText.row(clubs), symbol: symbol, route: .clubs))
+        if let month, let start = LocalDate.date(from: "\(month.month)-01", calendar: .iso) {
+            let name = MonthRecapText.monthName(start)
+            let detail = String(localized: "Your month and friends’ awards")
+            rows.append(Row(title: "\(name) recap", detail: detail, symbol: "calendar", route: .recap(start)))
+        }
         if !challenges.past.isEmpty || !challenges.trophies.isEmpty {
             rows.append(Row(title: "Past challenges", detail: nil, symbol: "trophy", route: .past))
         }
@@ -77,4 +85,6 @@ struct FriendsMoreCard: View {
 /// Where a row of the card goes.
 enum FriendsMoreRoute: Hashable {
     case strength, latest, clubs, past
+    /// The month recap for the month that starts on this day.
+    case recap(Date)
 }

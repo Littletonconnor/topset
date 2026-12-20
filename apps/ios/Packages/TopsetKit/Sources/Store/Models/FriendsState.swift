@@ -28,6 +28,8 @@ public final class FriendsState {
     var clubsData: Data?
     /// `RunsTogetherRecord` as JSON; nil before the first read.
     var runsData: Data?
+    /// `FriendsMonthRecord` as JSON; nil before the first read, or without friends.
+    var monthData: Data?
 
     public static let rowID = "friends"
 
@@ -72,6 +74,15 @@ public final class FriendsState {
     /// Ran with asks waiting on the lifter, and who they ran with.
     public var runsTogether: RunsTogetherRecord {
         runsData.flatMap { try? WireFormat.decoder().decode(RunsTogetherRecord.self, from: $0) } ?? .empty
+    }
+
+    /// Friends in last month, for the month recap.
+    public var month: FriendsMonthRecord? {
+        monthData.flatMap { try? WireFormat.decoder().decode(FriendsMonthRecord.self, from: $0) }
+    }
+
+    func apply(_ month: FriendsMonthRecord?) {
+        monthData = month.flatMap { try? WireFormat.encoder().encode($0) }
     }
 
     func apply(_ runs: RunsTogetherRecord) {

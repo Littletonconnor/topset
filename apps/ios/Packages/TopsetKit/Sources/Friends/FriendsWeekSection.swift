@@ -19,7 +19,11 @@ struct FriendsWeekSection: View {
                 ForEach(Array(people.prefix(Self.shown + 1).enumerated()), id: \.element.id) { index, person in
                     if index > 0 { Divider().padding(.leading, 68) }
                     if person.me {
-                        row(person)
+                        // A hidden chevron keeps your days in the same column as each friend's.
+                        HStack {
+                            row(person)
+                            Chevron().padding(.trailing, Space.s4).hidden()
+                        }
                     } else {
                         NavigationLink(value: FriendPageRoute(friendID: person.athleteID)) {
                             HStack {

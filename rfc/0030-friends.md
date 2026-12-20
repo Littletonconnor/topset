@@ -133,7 +133,7 @@ Share turns a new best, a workout, a week or a month into a card: flat blue or b
 
 ### 8. Month recap
 
-On the 1st, the lifter's own month (days against plan, lifts that moved, new bests) is built on the phone from local data, as Home already does. For a lifter with friends, Friends in that month follows, with three awards (most consistent, most strength gained, most new bests). It comes from the server under the same switches.
+On the 1st, the lifter's own month (days trained against the month before, lifts that moved, new bests) is built on the phone from local data, as Home already does. A new best is a day whose est. max beats every earlier day of that lift in the six months before, as on the Friends tab, and a lift moved when its best in the month beat its best in the three months before. History opens the recap under each finished month, and the Friends tab links last month's. For a lifter with friends, Friends in that month follows, with three awards (most consistent, most strength gained, most new bests). It comes from the server under the same switches, read with the tab and kept on the phone, so the recap opens at once. Most consistent is the largest share of each lifter's own planned days, capped at all of them, with more days breaking a tie; most strength gained is the mean percent each lifter's lifts moved on their own three months before. A tie gives the award to everyone tied, and nobody is ranked.
 
 ### 9. Where the code lives
 

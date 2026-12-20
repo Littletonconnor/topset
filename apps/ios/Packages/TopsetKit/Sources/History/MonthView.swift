@@ -64,6 +64,7 @@ struct MonthView: View {
                 if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
             footer
+            if !workouts.isEmpty, grid.interval.end <= .now { MonthRecapRow(month: grid.interval.start) }
             if !offDays.rows.isEmpty { OffDaysCard(rows: offDays.rows) }
         }
         .sheet(item: $day, onDismiss: startAgain) { day in

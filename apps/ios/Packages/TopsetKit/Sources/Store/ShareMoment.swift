@@ -1,15 +1,15 @@
 import Foundation
 
-/// One moment a lifter can share as a card: a new best or a whole workout,
+/// One moment a lifter can share as a card: a new best, a whole workout or a month,
 /// with its words already written, so the card only lays them out. Every
 /// number has a form without weights, for a lifter who keeps loads private.
 public struct ShareMoment: Hashable, Sendable, Identifiable {
     public enum Kind: String, Hashable, Sendable {
-        case best, workout
+        case best, workout, month
     }
 
     public var kind: Kind
-    /// "New best", or the workout's day: "Thursday".
+    /// "New best", the workout's day ("Thursday"), or the month ("November").
     public var kicker: String
     /// The lift or workout name: "Back Squat", "Upper A".
     public var title: String
