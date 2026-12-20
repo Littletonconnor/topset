@@ -76,9 +76,9 @@ struct FriendPageScreen: View {
         )
         .sheet(isPresented: $challenging) {
             if let friend {
-                ChallengeSheet(
-                    friend: friend, friends: tab.people.filter { !$0.me },
-                    lifts: page?.lifts.map(\.exerciseID) ?? [], sync: sync)
+                ChallengeStartSheet(
+                    start: ChallengeStart(friend: friend, lifts: page?.lifts.map(\.exerciseID) ?? []), tab: tab,
+                    sync: sync)
             }
         }
         .task { await sync.refreshFriend(friendID) }

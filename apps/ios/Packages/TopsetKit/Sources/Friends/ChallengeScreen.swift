@@ -15,6 +15,8 @@ struct ChallengeScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
     @State private var confirming: Ending?
+    @State private var showsRules = false
+    @State private var tipClosed = false
 
     enum Ending: Identifiable {
         case pause, leave
@@ -31,6 +33,12 @@ struct ChallengeScreen: View {
             if let challenge {
                 VStack(alignment: .leading, spacing: Space.s5) {
                     header(challenge)
+                    if !tipClosed && ChallengeGuide.isNew(challenge.kind) {
+                        ChallengeTipCard(kind: challenge.kind) {
+                            ChallengeGuide.markSeen(challenge.kind)
+                            tipClosed = true
+                        }
+                    }
                     members(challenge)
                 }
                 .padding(.horizontal, Space.s4)
@@ -40,9 +48,15 @@ struct ChallengeScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if let challenge { menu(challenge) }
+            ToolbarItemGroup(placement: .primaryAction) {
+                if let challenge {
+                    Button("How it works", systemImage: "info.circle") { showsRules = true }
+                    menu(challenge)
+                }
             }
+        }
+        .sheet(isPresented: $showsRules) {
+            if let challenge { ChallengeRulesSheet(kind: challenge.kind) }
         }
         .confirmationDialog(
             confirming == .leave ? "Leave this challenge?" : "Pause this challenge?",

@@ -1,0 +1,116 @@
+import Contracts
+import Foundation
+
+/// What each kind of challenge is, in plain words: its glyph, how long it
+/// runs, one line on how you win for the start sheet, and three steps for
+/// "How it works", shown once per kind and always behind ⓘ. Kept apart from
+/// the views so each wording is tested.
+enum ChallengeGuide {
+    struct Step: Hashable {
+        let title: String
+        let detail: String
+    }
+
+    /// The kinds for lifting, then for running, in the start sheet's order.
+    static let lifting: [ChallengeKind] = [.week, .duel, .league, .goal]
+    static let running: [ChallengeKind] = [.miles, .milesGoal]
+
+    static func symbol(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week: "calendar"
+        case .duel: "dumbbell"
+        case .league: "trophy"
+        case .goal: "person.2"
+        case .miles: "figure.run"
+        case .milesGoal: "target"
+        }
+    }
+
+    /// "7 days", "4 or 8 weeks".
+    static func length(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week, .miles: "7 days"
+        case .duel: "4 or 8 weeks"
+        case .league: "12 weeks"
+        case .goal, .milesGoal: "1 month"
+        }
+    }
+
+    /// How you win, in one sentence.
+    static func line(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week: "Who gets through more of their own plan, Monday to Sunday."
+        case .duel: "Who gains more est. max on one lift, paced by level so any two lifters play fair."
+        case .league: "Up to 12 people. Points each week for plan days and new bests; a champion after 12 weeks."
+        case .goal: "One target for the month: everyone’s planned days added up. No winner."
+        case .miles: "Who runs farther by Sunday, or more of their own usual week."
+        case .milesGoal: "One distance for the month, run together. No ranking."
+        }
+    }
+
+    /// "How a week works".
+    static func heading(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week: "How a week works"
+        case .duel: "How a duel works"
+        case .league: "How a league works"
+        case .goal: "How a goal together works"
+        case .miles: "How a miles duel works"
+        case .milesGoal: "How a miles goal works"
+        }
+    }
+
+    /// Three steps, each a verb first.
+    static func steps(_ kind: ChallengeKind) -> [Step] {
+        switch kind {
+        case .week:
+            [
+                Step(title: "Each of you trains your own plan", detail: "A 3-day plan counts the same as a 5-day one"),
+                Step(title: "A planned day done earns points", detail: "New bests add a few more; extra days don’t"),
+                Step(title: "More points by Sunday wins", detail: "A tie is a tie"),
+            ]
+        case .duel:
+            [
+                Step(title: "Train the lift as your plan says", detail: "Sets of 10 or fewer at RPE 8 or harder count"),
+                Step(title: "Your est. max gain is measured", detail: "Against your own start, never their weight"),
+                Step(title: "Paced by level", detail: "Each gain is set against the usual gain for your level"),
+            ]
+        case .league:
+            [
+                Step(title: "Score points each week", detail: "Plan days done and new bests"),
+                Step(title: "The week’s top scorer takes it", detail: "Places show only inside the league"),
+                Step(title: "After 12 weeks, a champion", detail: "Most weeks won, then most points"),
+            ]
+        case .goal:
+            [
+                Step(
+                    title: "Everyone’s plan adds up to one target", detail: "Each person’s planned days for the month"),
+                Step(title: "Each planned day anyone trains counts", detail: "Days past a plan don’t"),
+                Step(title: "Reach it together", detail: "No winner; everyone gets Goal reached"),
+            ]
+        case .miles:
+            [
+                Step(title: "Every run counts", detail: "Runs you track and runs from Apple Health"),
+                Step(title: "The farther total by Sunday wins", detail: "Distance only, at any pace"),
+                Step(title: "Even it out", detail: "Judges each runner by their own usual week"),
+            ]
+        case .milesGoal:
+            [
+                Step(title: "Pick a distance for the month", detail: "Everyone’s runs add up"),
+                Step(title: "Every run moves the bar", detail: "Logged or from Apple Health"),
+                Step(title: "Reach it together", detail: "Nobody is ranked"),
+            ]
+        }
+    }
+
+    private static func seenKey(_ kind: ChallengeKind) -> String { "challenge.howItWorks.\(kind.rawValue)" }
+
+    /// True until the lifter has seen how this kind works once.
+    static func isNew(_ kind: ChallengeKind, defaults: UserDefaults = .standard) -> Bool {
+        !defaults.bool(forKey: seenKey(kind))
+    }
+
+    static func markSeen(_ kind: ChallengeKind, defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: seenKey(kind))
+    }
+}

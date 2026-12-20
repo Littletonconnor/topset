@@ -550,6 +550,11 @@ that adds the sender as a friend. Design: the canvas Friends page. Decision:
 - [x] 🤖 Month recap from History and the Friends tab: days against the month
       before, workouts, sets, new bests, lifts that moved; Friends in the month
       with three awards (`GET /v1/friends/month`); Share as a card.
+- [x] 🤖 Challenges explain themselves the first time: a Challenges section
+      on the tab (running above This week, an explainer below it before the
+      first game), a start sheet with one line of rules per kind, How it works
+      once per kind with ⓘ always, one row shape (Needs you, Running,
+      Waiting), and a card for the first friend.
 - [ ] 🤖 Share from a lift page, the week on Today and a challenge result; a
       week card; the over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App

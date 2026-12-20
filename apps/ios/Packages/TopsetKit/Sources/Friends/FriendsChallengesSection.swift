@@ -3,36 +3,46 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Challenges on the Friends tab: invites waiting on an answer, then each
-/// running challenge with the reader's score and the days left. A running
-/// challenge opens its own page. Nothing shows when there is none.
+/// Challenges on the Friends tab, always there once you have a friend.
+/// Running ones show the score and a small graphic, invites wait for an
+/// answer, and Start opens the start sheet. With nothing running, a lifter
+/// who has never played reads what a challenge is; one who has sees a
+/// single Start a challenge row.
 struct FriendsChallengesSection: View {
+    /// Rows on the tab before "All N challenges".
+    static let shown = 3
+
     let challenges: ChallengesRecord
     let today: String
+    let onStart: () -> Void
     let onAccept: (ChallengeRecord) -> Void
     let onDecline: (ChallengeRecord) -> Void
     /// The invite being accepted, whose button waits for the server.
     let accepting: String?
 
+    private var hasPlayed: Bool { !challenges.past.isEmpty || !challenges.trophies.isEmpty }
+
     var body: some View {
-        let all = challenges.invites + challenges.running
-        if !all.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s3) {
+        let all = ChallengeRowText.ordered(challenges)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(alignment: .firstTextBaseline) {
                 SectionLabel("Challenges")
+                Spacer()
+                if !all.isEmpty {
+                    Button("Start", action: onStart).font(.topsetBody)
+                }
+            }
+            if all.isEmpty {
+                if hasPlayed { startRow } else { ChallengesIntroCard(onStart: onStart) }
+            } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(all.enumerated()), id: \.element.id) { index, challenge in
-                        if index > 0 { Divider().padding(.leading, Space.s4) }
-                        if challenge.state == .invited {
-                            invite(challenge)
-                        } else {
-                            NavigationLink(value: ChallengeRoute(challengeID: challenge.id)) {
-                                HStack {
-                                    running(challenge)
-                                    Chevron().padding(.trailing, Space.s4)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
+                    ForEach(Array(all.prefix(Self.shown).enumerated()), id: \.element.id) { index, challenge in
+                        if index > 0 { Divider().padding(.leading, 68) }
+                        row(challenge)
+                    }
+                    if all.count > Self.shown {
+                        Divider().padding(.leading, Space.s4)
+                        SeeAllRow(title: String(localized: "All \(all.count) challenges"), route: ChallengesListRoute())
                     }
                 }
                 .cardSurface()
@@ -40,61 +50,76 @@ struct FriendsChallengesSection: View {
         }
     }
 
-    private func heading(_ challenge: ChallengeRecord) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: ChallengeText.title(challenge.kind, exerciseID: challenge.exerciseID))
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.ink)
-            Text(
-                verbatim: [
-                    ChallengeText.who(challenge.members),
-                    ChallengeText.timing(startsOn: challenge.startsOn, endsOn: challenge.endsOn, today: today),
-                ].joined(separator: " · ")
-            )
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-        }
-    }
-
-    private func running(_ challenge: ChallengeRecord) -> some View {
-        HStack(spacing: Space.s3) {
-            heading(challenge)
-            Spacer(minLength: Space.s2)
-            if let mine = challenge.members.first(where: \.me),
-                let score = ChallengeText.score(mine, kind: challenge.kind)
-            {
-                Text(verbatim: score)
-                    .font(.topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.trailing)
-            }
-        }
-        .padding(.leading, Space.s4)
-        .padding(.vertical, Space.s3)
-        .frame(minHeight: 56)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func invite(_ challenge: ChallengeRecord) -> some View {
-        let waitingOnMe = challenge.members.first(where: \.me)?.state == .invited
-        return VStack(alignment: .leading, spacing: Space.s3) {
-            Text(verbatim: ChallengeText.invite(challenge))
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.ink)
-            Text(verbatim: ChallengeText.kindDetail(challenge.kind))
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-            if waitingOnMe {
-                HStack(spacing: Space.s2) {
-                    CardButton("Not now", .gray) { onDecline(challenge) }
-                    CardButton(accepting == challenge.id ? "Joining" : "Accept") { onAccept(challenge) }
-                        .disabled(accepting == challenge.id)
+    @ViewBuilder
+    private func row(_ challenge: ChallengeRecord) -> some View {
+        if ChallengeRowText.group(challenge) == .needsYou {
+            ChallengeInviteRow(challenge: challenge, accepting: accepting, onAccept: onAccept, onDecline: onDecline)
+        } else {
+            NavigationLink(value: ChallengeRoute(challengeID: challenge.id)) {
+                HStack {
+                    ChallengeRow(challenge: challenge, today: today)
+                    Chevron().padding(.trailing, Space.s4)
                 }
             }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var startRow: some View {
+        Button(action: onStart) {
+            HStack(spacing: Space.s3) {
+                Image(systemName: "plus")
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.accent)
+                    .frame(width: 40, height: 40)
+                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Start a challenge").font(.topsetBody).foregroundStyle(Palette.ink)
+                    Text("Week, lift duel, league or goal").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: 60)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .cardSurface()
+    }
+}
+
+/// For a lifter who has never played: the four lifting kinds, one sentence
+/// on why anyone can win, and Start a challenge.
+struct ChallengesIntroCard: View {
+    let onStart: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(alignment: .top) {
+                ForEach(ChallengeGuide.lifting, id: \.self) { kind in
+                    VStack(spacing: Space.s1) {
+                        ChallengeGlyph(kind: kind)
+                        Text(verbatim: ChallengeText.kindName(kind))
+                            .font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+            Text(
+                "A friendly game on your own plans. Everyone is measured against themselves, so a beginner can beat an elite lifter."
+            )
+            .font(.topsetCallout.weight(.regular))
+            .foregroundStyle(Palette.ink2)
+            CardButton("Start a challenge", action: onStart)
         }
         .padding(Space.s4)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
 }
 
@@ -102,3 +127,6 @@ struct FriendsChallengesSection: View {
 struct ChallengeRoute: Hashable {
     let challengeID: String
 }
+
+/// Every challenge, pushed from "All N challenges".
+struct ChallengesListRoute: Hashable {}

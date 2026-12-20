@@ -94,8 +94,13 @@ public final class FriendsState {
         seenResultsData.flatMap { try? WireFormat.decoder().decode(Set<String>.self, from: $0) } ?? []
     }
 
+    /// Stores invites and running challenges soonest ending first, so the
+    /// screens list them without sorting.
     func apply(_ challenges: ChallengesRecord) {
-        challengesData = (try? WireFormat.encoder().encode(challenges)) ?? challengesData
+        var sorted = challenges
+        sorted.invites.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
+        sorted.running.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
+        challengesData = (try? WireFormat.encoder().encode(sorted)) ?? challengesData
     }
 
     func markSeen(_ ids: Set<String>) {

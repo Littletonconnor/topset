@@ -17,7 +17,8 @@ public struct FriendsScreen: View {
     @Query private var athletes: [Athlete]
     @State private var adding = false
     @State var accepting: String?
-    @State var rematching: Rematch?
+    @State var starting: ChallengeStart?
+    @AppStorage("friends.firstFriendCard.done") var firstFriendDone = false
     @State var refusal: String?
 
     /// - Parameters:
@@ -47,10 +48,8 @@ public struct FriendsScreen: View {
             .refreshable { await sync.syncNow() }
             .modifier(FriendsDestinations(sync: sync, sex: athletes.first?.sex, people: states.first?.tab.people ?? []))
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
-            .sheet(item: $rematching) { rematch in
-                ChallengeSheet(
-                    friend: rematch.friend, friends: states.first?.tab.people ?? [],
-                    lifts: rematch.spec.exerciseID.map { [$0] } ?? [], sync: sync, rematch: rematch.spec)
+            .sheet(item: $starting) { start in
+                ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
             }
             .alert(
                 "This challenge can't start",
@@ -74,8 +73,10 @@ public struct FriendsScreen: View {
             }
         } else {
             RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], sync: sync)
+            firstFriend(states.first, tab: tab)
             challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
+            challengesBelow(states.first, tab: tab)
             FriendsMoreCard(
                 tab: tab, challenges: states.first?.challenges ?? .empty, clubs: states.first?.clubs ?? .empty,
                 month: states.first?.month)
@@ -103,6 +104,7 @@ private struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: ChallengeRoute.self) { route in
                 ChallengeScreen(challengeID: route.challengeID, sync: sync)
             }
+            .navigationDestination(for: ChallengesListRoute.self) { _ in ChallengesListScreen(sync: sync) }
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
