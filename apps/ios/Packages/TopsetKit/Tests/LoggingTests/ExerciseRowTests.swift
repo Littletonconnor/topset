@@ -71,4 +71,38 @@ struct ExerciseRowTests {
         #expect(ExerciseRow.dropPlace(of: "b", onto: "b", in: rows) == nil)
         #expect(ExerciseRow.dropPlace(of: "x", onto: "b", in: rows) == nil)
     }
+
+    @Test("a lift dragged to another place makes the pager find its page again; adding or removing one doesn't")
+    func isReorder() {
+        #expect(ExerciseRow.isReorder(from: ["a", "b", "c"], to: ["b", "c", "a"]))
+        #expect(!ExerciseRow.isReorder(from: ["a", "b", "c"], to: ["a", "b", "c"]))
+        #expect(!ExerciseRow.isReorder(from: ["a", "b"], to: ["a", "b", "c"]))
+        #expect(!ExerciseRow.isReorder(from: ["a", "b", "c"], to: ["a", "c"]))
+        #expect(!ExerciseRow.isReorder(from: ["a", "b"], to: ["a", "d"]))
+    }
+
+    @Test("dragging the first lift away and back keeps every row on its own lift")
+    func dragFirstLiftAway() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let workout = log.start()
+        let ids = ["back-squat", "barbell-bench-press", "deadlift"]
+        let lifts = try ids.map { id in log.add(try #require(Catalog.exercise(id)), to: workout, for: nil) }
+        func rows() -> [ExerciseRow] { ExerciseRow.rows(WorkoutProgress(workout).blocks) }
+        let before = rows().map(\.id)
+        // Held and dragged right over the other two tiles, then back to the front.
+        log.place(lifts[0], before: lifts[2], wholeSuperset: true)
+        log.place(lifts[0], before: nil, wholeSuperset: true)
+        #expect(rows().map(\.id) == [lifts[1].id, lifts[2].id, lifts[0].id])
+        #expect(ExerciseRow.isReorder(from: before, to: rows().map(\.id)))
+        log.place(lifts[0], before: lifts[1], wholeSuperset: true)
+        let after = rows()
+        #expect(after.map(\.id) == before)
+        for row in after {
+            let entry = try #require(row.entries.first)
+            #expect(entry.exercise.id == row.id)
+            #expect(entry.sets.allSatisfy { $0.exercise?.id == row.id })
+        }
+        #expect(after.first?.entries.first?.exercise.exerciseID == "back-squat")
+    }
 }

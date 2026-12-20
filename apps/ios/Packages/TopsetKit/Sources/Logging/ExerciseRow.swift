@@ -37,6 +37,13 @@ struct ExerciseRow: Identifiable {
         neighbour(of: other, in: rows, step: 1)?.id == id || neighbour(of: other, in: rows, step: -1)?.id == id
     }
 
+    /// True when the same rows now stand in another order: a lift dragged
+    /// in the strip, never one added or taken away. The pager has to find
+    /// its page again then, as the page at its offset is another lift's.
+    static func isReorder(from old: [ID], to new: [ID]) -> Bool {
+        old != new && old.count == new.count && Set(old) == Set(new)
+    }
+
     /// Where a dragged row goes as it passes over `target`: it takes the
     /// target's place, so dragged right it lands after the target and dragged
     /// left before it. `.some(nil)` is the end of the workout; nil means no move.

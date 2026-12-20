@@ -13,7 +13,20 @@ extension LiveWorkoutScreen {
         let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
         let count: Int = rows.count
         let shown: WorkoutExercise.ID? = shownRow(rows)?.id
-        return ScrollView(.horizontal) {
+        return ScrollViewReader { proxy in
+            pages(rows, count: count, shown: shown)
+                // A lift moved in the strip, or the screen came back: the scroll
+                // view keeps its offset, not its page, so the page there could be
+                // another lift's while `pageID` still names this one. Put it back.
+                .onChange(of: rows.map(\.id)) { was, now in
+                    if ExerciseRow.isReorder(from: was, to: now) { realign(shown, proxy) }
+                }
+                .onAppear { realign(shown, proxy) }
+        }
+    }
+
+    private func pages(_ rows: [ExerciseRow], count: Int, shown: WorkoutExercise.ID?) -> some View {
+        ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 if rows.isEmpty {
                     // No lifts yet: one page, so a change your AI has waiting still shows.
@@ -36,6 +49,13 @@ extension LiveWorkoutScreen {
             // A swipe landed on another lift: open it. The pager setting it from `open` matches already.
             if let id, id != shown { open = id }
         }
+    }
+
+    /// Scrolls straight to the page of the lift on screen, with no slide.
+    private func realign(_ id: WorkoutExercise.ID?, _ proxy: ScrollViewProxy) {
+        guard let id else { return }
+        pageID = id
+        proxy.scrollTo(id, anchor: .leading)
     }
 
     /// One lift's page, scrolling up and down under the strip.
