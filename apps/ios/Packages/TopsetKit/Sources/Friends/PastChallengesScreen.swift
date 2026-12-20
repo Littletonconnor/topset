@@ -8,6 +8,8 @@ import SwiftUI
 /// year by month, newest first, with who won and everyone's score.
 struct PastChallengesScreen: View {
     @Query private var states: [FriendsState]
+    /// The results by month, worked out when the results change, never in `body`.
+    @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
 
     private var challenges: ChallengesRecord { states.first?.challenges ?? .empty }
 
@@ -32,16 +34,17 @@ struct PastChallengesScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
+        .onChange(of: challenges.past, initial: true) { _, past in months = Self.months(past) }
         .navigationTitle("Past challenges")
         .navigationBarTitleDisplayMode(.inline)
     }
 
     /// Results grouped by the month they ended ("2026-12", read off the date
     /// string), in the order the server sent them; each month's name is
-    /// formatted once, so at most 12 a render.
-    private var months: [(month: String, results: [ChallengeResultRecord])] {
+    /// formatted once.
+    static func months(_ past: [ChallengeResultRecord]) -> [(month: String, results: [ChallengeResultRecord])] {
         var groups: [(key: Substring, results: [ChallengeResultRecord])] = []
-        for result in challenges.past {
+        for result in past {
             let key = result.to.prefix(7)
             if groups.last?.key == key {
                 groups[groups.count - 1].results.append(result)
