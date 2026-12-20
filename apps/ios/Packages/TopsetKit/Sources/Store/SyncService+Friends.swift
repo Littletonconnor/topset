@@ -99,7 +99,7 @@ extension SyncService {
     ) async -> ChallengeAnswer {
         guard let configuration else { return .needsAccount }
         do {
-            return .done(try await call(try await configuration.api()))
+            return .done(try await call(try await configuration.interactiveAPI()))
         } catch APIError.rejected(status: 409, let message), APIError.rejected(status: 404, let message) {
             return .refused(message ?? String(localized: "That challenge can't start right now."))
         } catch AuthError.signedOut, APIError.unauthorized {
@@ -119,7 +119,7 @@ extension SyncService {
     ) async -> FriendsOutcome<Value> {
         guard let configuration else { return .needsAccount }
         do {
-            return .done(try await call(try await configuration.api()))
+            return .done(try await call(try await configuration.interactiveAPI()))
         } catch APIError.rejected(status: 404, _) {
             return .gone
         } catch AuthError.signedOut, APIError.unauthorized {

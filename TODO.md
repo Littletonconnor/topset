@@ -501,7 +501,7 @@ that adds the sender as a friend. Design: the canvas Friends page. Decision:
       together; scoring in `packages/training` with duel pace by level;
       invites, accept, decline, pause, leave; results stored once due;
       past challenges, trophies and the record on a friend's page.
-- [ ] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
+- [x] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
       invites and running challenges on the Friends tab, the result screen,
       Past challenges, the trophy case and the record on a friend's page.
 - [ ] 🤖 Share card (new best, workout, week, month) in three sizes with the

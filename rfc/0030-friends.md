@@ -123,7 +123,7 @@ Each person's week runs Monday to Sunday in their own time zone. A result become
 
 A tie earns no Week won or Duel won. Trophies are drawn in ink, the same as every other mark, never gold, and a friend sees only the trophy and its count, never who it was won against.
 
-**Starting one.** A challenge to one friend waits until they accept, at the top of their Friends tab, for 3 days. A league or goal starts with whoever accepted by its first day, provided at least 2 have. Declining is silent.
+**Starting one.** A challenge to one friend waits until they accept, at the top of their Friends tab, for 3 days. A league or goal starts with whoever accepted by its first day, provided at least 2 have. Declining is silent. Sending and accepting are the two taps that wait on the server, because the limits (one of each kind per pair, 3 leagues, a duel lift each side has trained) are checked against everyone's data there. They answer within 10 seconds or say the phone is offline, never waiting for a network the way sync does, and show no spinner: the button reads Sending, or Joining, until the answer. Declining, pausing and leaving write on the phone and sync like any other change.
 
 Until push notifications exist, the only Friends notification is a local one the phone schedules from its cached scores: "2 days left" in a running challenge, at most one a day. Once push exists, its RFC caps Friends notifications at two a day in total, highest priority first: a result, a cheer, then "2 days left".
 

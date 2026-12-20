@@ -88,7 +88,7 @@ struct FriendsChallengesSection: View {
             if waitingOnMe {
                 HStack(spacing: Space.s2) {
                     CardButton("Not now", .gray) { onDecline(challenge) }
-                    CardButton("Accept") { onAccept(challenge) }
+                    CardButton(accepting == challenge.id ? "Joining" : "Accept") { onAccept(challenge) }
                         .disabled(accepting == challenge.id)
                 }
             }

@@ -65,7 +65,7 @@ struct ChallengeSheet: View {
             Button("Cancel") { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button("Send", action: send).disabled(!ready || sending)
+            Button(sending ? "Sending" : "Send", action: send).disabled(!ready || sending)
         }
     }
 
