@@ -5,18 +5,19 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Log a run: the distance typed straight in with the keypad already up, the
+/// Log a run or a walk: Run or Walk on top, then the distance typed straight in with the keypad already up, the
 /// time typed like the set keypad's (4 5 1 8 is 45:18), and the mile time
 /// worked out as each digit lands. Outside or on a treadmill, when it was, and
 /// an optional average heart rate. Save writes to the phone and closes in the
-/// same frame; the run counts as a day trained, reaches Apple Health as a run
-/// and syncs afterwards. Runs other apps record come in from Apple Health on
-/// their own, so this is for the ones nothing recorded.
+/// same frame; it counts as a day trained, reaches Apple Health as a run or a
+/// walk and syncs afterwards. Runs and walks other apps record come in from
+/// Apple Health on their own, so this is for the ones nothing recorded.
 public struct LogRunSheet: View {
     enum Field: Hashable { case distance, time, heartRate }
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @State private var walking = false
     @State private var treadmill = false
     @State private var distanceText = ""
     @State private var timeDigits = ""
@@ -36,9 +37,15 @@ public struct LogRunSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Where", selection: $treadmill) {
-                        Text("Outdoor").tag(false)
-                        Text("Treadmill").tag(true)
+                    VStack(spacing: Space.s2) {
+                        Picker("Kind", selection: $walking) {
+                            Text("Run").tag(false)
+                            Text("Walk").tag(true)
+                        }
+                        Picker("Where", selection: $treadmill) {
+                            Text("Outdoor").tag(false)
+                            Text("Treadmill").tag(true)
+                        }
                     }
                     .pickerStyle(.segmented)
                 }
@@ -54,12 +61,12 @@ public struct LogRunSheet: View {
                 Section {
                     heartRateRow
                 } footer: {
-                    Text("Runs your watch or running app saves to Apple Health come in on their own.")
+                    Text("Runs and walks your watch or app saves to Apple Health come in on their own.")
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .navigationTitle("Log a run")
+            .navigationTitle(walking ? "Log a walk" : "Log a run")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .onAppear { focus = .distance }
@@ -165,7 +172,7 @@ public struct LogRunSheet: View {
         // The run ends when it was logged for, so it never reaches past now.
         let start = min(date, .now).addingTimeInterval(-seconds)
         return RunEntry(
-            exerciseID: treadmill ? RunExercises.treadmill : RunExercises.outdoor, startedAt: start, metres: metres,
+            exerciseID: RunExercises.logged(walking: walking, treadmill: treadmill), startedAt: start, metres: metres,
             seconds: seconds, detail: detail)
     }
 

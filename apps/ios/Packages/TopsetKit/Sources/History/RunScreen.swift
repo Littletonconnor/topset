@@ -24,7 +24,7 @@ struct RunScreen: View {
                 if !run.splits.isEmpty {
                     splitList(run.splits)
                 }
-                RanWithCard(run: run)
+                if !run.isWalk { RanWithCard(run: run) }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)

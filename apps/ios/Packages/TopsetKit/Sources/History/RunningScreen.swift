@@ -9,24 +9,27 @@ import Training
 /// Running, the page every run leads to: this week's distance, the mile time
 /// run by run (faster is up), the running records and every run, newest
 /// first. Runs logged by hand and runs from Apple Health read the same. The
-/// runs load off the main thread; the page draws at once.
+/// runs load off the main thread; the page draws at once. With `walks`, the
+/// same page is Walking, for walks and hikes.
 struct RunningScreen: View {
+    var walks = false
     @Environment(\.modelContext) private var context
     @State private var page: RunningPage?
     @State private var opened: RunSummary?
     private let unit = RunUnit(.current)
     private let scale = DistanceUnit.long
+    private var words: RunningWords { RunningWords(walks: walks) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                Text("Running").font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+                Text(verbatim: words.title).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 if let page {
                     if page.runs.isEmpty {
                         ContentUnavailableView(
-                            "Your runs show here", systemImage: "figure.run",
-                            description: Text("Log a run, or let runs your watch saves to Apple Health come in."))
+                            words.emptyTitle, systemImage: walks ? "figure.walk" : "figure.run",
+                            description: Text(verbatim: words.emptyDetail))
                     } else {
                         week(page)
                         paceChart(page.paces)
@@ -43,15 +46,15 @@ struct RunningScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
-        .titleOnScroll(String(localized: "Running"), after: 48)
+        .titleOnScroll(words.title, after: 48)
         .background(Palette.bg)
         .navigationDestination(item: $opened) { RunScreen(run: $0) }
         .task { await load() }
     }
 
     private func load() async {
-        let runs = await RunQuery.load(from: context.container)
-        page = await RunningPage.of(runs, unit: unit, today: LocalDate.string(for: .now))
+        let runs = await RunQuery.load(from: context.container, walks: walks)
+        page = await RunningPage.of(runs, unit: unit, today: LocalDate.string(for: .now), walks: walks)
     }
 
     /// This week's distance as the one big number, with how many runs.
@@ -59,7 +62,7 @@ struct RunningScreen: View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Text("This week").font(.topsetFootnote).foregroundStyle(Palette.ink2)
             Text(verbatim: scale.text(page.weekMetres)).numberStyle(.hero).foregroundStyle(Palette.ink)
-            Text(page.weekRuns == 1 ? "1 run" : "\(page.weekRuns) runs")
+            Text(verbatim: words.count(page.weekRuns))
                 .font(.topsetCallout).foregroundStyle(Palette.ink2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,7 +91,7 @@ struct RunningScreen: View {
                     }
                 }
                 .frame(height: 160)
-                .accessibilityLabel(Text(unit == .mi ? "Mile time, each run" : "Km time, each run"))
+                .accessibilityLabel(Text(verbatim: words.chartLabel(unit)))
             }
             .padding(Space.s4)
             .cardSurface()
@@ -97,7 +100,7 @@ struct RunningScreen: View {
 
     private func list(_ runs: [RunSummary]) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Text("Runs").font(.topsetHeadline).foregroundStyle(Palette.ink)
+            Text(verbatim: words.list).font(.topsetHeadline).foregroundStyle(Palette.ink)
             VStack(spacing: 0) {
                 ForEach(Array(runs.enumerated()), id: \.element.id) { index, run in
                     if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
@@ -160,7 +163,7 @@ nonisolated struct RunningPage: Sendable {
     let records: [Record]
 
     @concurrent
-    static func of(_ runs: [RunSummary], unit: RunUnit, today: String) async -> RunningPage {
+    static func of(_ runs: [RunSummary], unit: RunUnit, today: String, walks: Bool = false) async -> RunningPage {
         let monday = LocalDay.weekStart(today)
         let thisWeek = runs.filter { $0.localDate >= monday }
         var pace: [String: Double] = [:]
@@ -172,10 +175,11 @@ nonisolated struct RunningPage: Sendable {
         }
         return RunningPage(
             runs: Array(runs.prefix(50)), weekMetres: thisWeek.map(\.metres).reduce(0, +), weekRuns: thisWeek.count,
-            paces: paces, pace: pace, records: cells(runs, unit: unit))
+            paces: paces, pace: pace, records: cells(runs, unit: unit, walks: walks))
     }
 
-    private static func cells(_ runs: [RunSummary], unit: RunUnit) -> [Record] {
+    /// Fastest mile, 5K and longest; walks skip the 5K, which isn't a walking record.
+    private static func cells(_ runs: [RunSummary], unit: RunUnit, walks: Bool) -> [Record] {
         let records = RunRecords.of(runs.map(\.input), unit: unit)
         let scale = DistanceUnit.long
         let newest = runs.first?.localDate
@@ -189,7 +193,7 @@ nonisolated struct RunningPage: Sendable {
                     title: String(localized: unit == .mi ? "Fastest mile" : "Fastest km"), value: timeText(split.value),
                     detail: day(split.localDate), isNew: split.localDate == newest))
         }
-        if let fiveK = records.efforts.first(where: { $0.key == .fiveK }) {
+        if !walks, let fiveK = records.efforts.first(where: { $0.key == .fiveK }) {
             cells.append(
                 .init(
                     title: fiveK.key.title, value: timeText(fiveK.value), detail: day(fiveK.localDate),
@@ -198,7 +202,8 @@ nonisolated struct RunningPage: Sendable {
         if let longest = records.longest {
             cells.append(
                 .init(
-                    title: String(localized: "Longest run"), value: scale.text(longest.value),
+                    title: walks ? String(localized: "Longest walk") : String(localized: "Longest run"),
+                    value: scale.text(longest.value),
                     detail: day(longest.localDate), isNew: longest.localDate == newest))
         }
         return cells

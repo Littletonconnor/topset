@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { runPace, runRecords } from "../src/runRecords.ts";
+import { isRun, isWalk, runPace, runRecords } from "../src/runRecords.ts";
 import type { RunInput, RunRecords, RunUnit } from "../src/runRecords.ts";
 import { fixture } from "./loadFixture.ts";
 
@@ -28,6 +28,15 @@ describe("run pace", () => {
   test("no pace without a time or a distance", () => {
     expect(runPace({ metres: 5000, seconds: null }, "km")).toBeNull();
     expect(runPace({ metres: 0, seconds: 600 }, "km")).toBeNull();
+  });
+});
+
+describe("runs and walks", () => {
+  test("a walk or a hike is a walk, never a run, so running challenges leave it out", () => {
+    expect(isWalk("walk")).toBe(true);
+    expect(isWalk("hike")).toBe(true);
+    expect(isRun("treadmill-walk")).toBe(false);
+    expect(isWalk("outdoor-run")).toBe(false);
   });
 });
 
