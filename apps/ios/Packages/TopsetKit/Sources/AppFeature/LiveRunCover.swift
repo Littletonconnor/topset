@@ -33,6 +33,7 @@ private struct LiveRunFlow: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var tracker: RunTracker
     @State private var saved: RunEntry?
+    @State private var review: RunReview?
     let onClose: () -> Void
 
     init(start: RunStart, onClose: @escaping () -> Void) {
@@ -43,7 +44,7 @@ private struct LiveRunFlow: View {
     var body: some View {
         Group {
             if let saved {
-                RunSummaryScreen(entry: saved, onDone: onClose)
+                RunSummaryScreen(entry: saved, review: review, onDone: onClose)
             } else {
                 LiveRunScreen(
                     track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
@@ -65,12 +66,23 @@ private struct LiveRunFlow: View {
             onClose()
             return
         }
-        guard WorkoutLog(context: context).logRun(entry) != nil else {
+        guard let workout = WorkoutLog(context: context).logRun(entry) else {
             // Only a run exercise missing from the catalog gets here: finish checked the distance and time.
             Diagnostics.report(RunNotSaved(), area: "health.run_save")
             onClose()
             return
         }
+        review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
         saved = entry
+    }
+
+    /// The saved run against the earlier ones of the same kind (outdoor run, treadmill walk, …).
+    private static func review(of workoutID: String, kind: String, in context: ModelContext) -> RunReview? {
+        let runs = RunQuery.runs(in: context, walks: RunExercises.isWalk(kind))
+        guard let run = runs.first(where: { $0.workoutID == workoutID }) else { return nil }
+        let earlier = runs.filter { $0.exerciseID == kind && $0.workoutID != workoutID }
+        return RunReview(
+            run: run.input, bpm: run.avgBpm, earlier: earlier.map { (run: $0.input, bpm: $0.avgBpm) },
+            unit: RunUnit(.current))
     }
 }

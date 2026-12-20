@@ -1,3 +1,4 @@
+import Contracts
 import CoreLocation
 import Foundation
 import HealthKit
