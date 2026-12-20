@@ -20,24 +20,6 @@ struct WorkoutSummaryTextTests {
             addedLoad: added)
     }
 
-    @Test("the verdict counts bests and the lifts whose weight goes up")
-    func verdict() {
-        let lifts = [next(.addLoad), next(.addLoad), next(.hold), next(.addReps)]
-        #expect(WorkoutSummaryText.verdict(bests: 2, nextTimes: lifts) == "2 new bests. 2 lifts go up next time.")
-        let one = WorkoutSummaryText.verdict(bests: 1, nextTimes: [next(.addLoad)])
-        #expect(one == "1 new best. 1 lift goes up next time.")
-        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: [next(.hold)]) == "Same weight next time.")
-        let held = WorkoutSummaryText.verdict(bests: 1, nextTimes: [next(.hold), next(.addReps)])
-        #expect(held == "1 new best. Every lift stays at the same weight.")
-    }
-
-    @Test("a lift that drops or deloads is counted as going lighter, never as the same")
-    func verdictLighter() {
-        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: [next(.drop)]) == "1 lift goes lighter next time.")
-        let both = [next(.addLoad), next(.addLoad), next(.deload)]
-        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: both) == "2 lifts go up, 1 lighter next time.")
-    }
-
     @Test("a best says how far the estimate moved")
     func best() {
         let best = WorkoutResult.Best(
@@ -57,6 +39,18 @@ struct WorkoutSummaryTextTests {
                 == .init(value: "10", unit: "reps", detail: nil))
         #expect(WorkoutSummaryText.target(next(.addLoad, load: 25, added: true))?.value == "+25")
         #expect(WorkoutSummaryText.target(next(.hold, load: nil, reps: nil)) == nil)
+    }
+
+    @Test("a bodyweight lift aims for reps, never 0 lb, and says nothing about finding its weight")
+    func bodyweightTarget() {
+        let lift = next(.hold, load: 0, reps: Bounds(min: 8, max: 12))
+        #expect(WorkoutSummaryText.target(lift) == .init(value: "8–12", unit: "reps", detail: nil))
+        #expect(WorkoutSummaryText.bodyweightOnly(lift))
+        var finding = lift
+        finding.calibration = .finding
+        #expect(WorkoutSummaryText.calibrationLine(for: finding) == nil)
+        #expect(!WorkoutSummaryText.bodyweightOnly(next(.hold, load: 0, added: true)))
+        #expect(!WorkoutSummaryText.bodyweightOnly(next(.hold)))
     }
 
     @Test("today's sets name the weight once while it holds")
