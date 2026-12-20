@@ -69,9 +69,23 @@ public struct RunTrack: Sendable {
     /// No good fix for this long, while moving, is a weak signal.
     static let weakAfter = 10.0
 
-    public init(startedAt: Date, unitMetres: Double) {
+    /// On a treadmill the distance is steps times this stride; nil outside,
+    /// where GPS measures it.
+    public let stride: StepStride?
+    /// Steps counted while moving.
+    public internal(set) var steps = 0
+    /// The last pedometer reading, to take the next one's steps from.
+    var lastStep: StepMark?
+    var lastStepAt: Date?
+    /// Steps and GPS metres building up to the next outdoor stretch.
+    var window = StepWindow()
+    /// Outdoor stretches with good GPS, to learn the stride from.
+    public internal(set) var stretches: [StepStride.Stretch] = []
+
+    public init(startedAt: Date, unitMetres: Double, stride: StepStride? = nil) {
         self.startedAt = startedAt
         self.unitMetres = unitMetres
+        self.stride = stride
         splitBoundary = unitMetres
     }
 
@@ -97,6 +111,11 @@ public struct RunTrack: Sendable {
         last = nil
         jumps = 0
         lastGoodFixAt = date
+        lastStepAt = date
+        window = StepWindow()
+        // Steps taken while paused stay out: the next reading counts from here.
+        let now = offset(date)
+        lastStep?.at = now
     }
 
     /// Adds a GPS fix. Ignored while paused, when unsure, out of order, or
@@ -128,9 +147,13 @@ public struct RunTrack: Sendable {
         self.last = fix
         guard step > 0 else { return }
         route[route.count - 1].append(Point(latitude: fix.latitude, longitude: fix.longitude))
-        let sample = RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step)
+        add(RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step))
+    }
+
+    /// Adds ground covered, from GPS or from steps.
+    mutating func add(_ sample: RunSplitter.Distance) {
         noteSplits(sample)
-        metres += step
+        metres += sample.metres
         samples.append(sample)
     }
 
@@ -153,6 +176,42 @@ public struct RunTrack: Sendable {
         }
     }
 
+    public func splits(unitMetres: Double) -> [RunSplitter.Split] {
+        RunSplitter.splits(samples, beats: beats, unitMetres: unitMetres)
+    }
+
+    func offset(_ date: Date) -> Double {
+        max(0, date.timeIntervalSince(startedAt) - pausedSeconds)
+    }
+
+    /// Great-circle distance between two fixes, in metres.
+    static func metres(from first: Fix, to second: Fix) -> Double {
+        let radius = 6_371_008.8
+        let lat1 = first.latitude * .pi / 180
+        let lat2 = second.latitude * .pi / 180
+        let dLat = lat2 - lat1
+        let dLon = (second.longitude - first.longitude) * .pi / 180
+        let haversine = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * radius * asin(min(1, sqrt(haversine)))
+    }
+}
+
+// Heart rate from what the lifter wears, and climb from the GPS altitude.
+extension RunTrack {
+    fileprivate mutating func addClimb(_ altitude: Double?) {
+        guard let altitude else { return }
+        guard let base = floor else {
+            floor = altitude
+            return
+        }
+        if altitude < base {
+            floor = altitude
+        } else if altitude - base >= Self.climbStep {
+            climb += altitude - base
+            floor = altitude
+        }
+    }
+
     /// Adds a heart rate reading. Ignored while paused or when it isn't a pulse.
     public mutating func add(bpm: Double, at date: Date) {
         guard pausedAt == nil, (30...250).contains(bpm), date >= startedAt else { return }
@@ -170,39 +229,6 @@ public struct RunTrack: Sendable {
     }
 
     public var maxBpm: Int? { beats.map(\.bpm).max().map { Int($0.rounded()) } }
-
-    public func splits(unitMetres: Double) -> [RunSplitter.Split] {
-        RunSplitter.splits(samples, beats: beats, unitMetres: unitMetres)
-    }
-
-    private func offset(_ date: Date) -> Double {
-        max(0, date.timeIntervalSince(startedAt) - pausedSeconds)
-    }
-
-    private mutating func addClimb(_ altitude: Double?) {
-        guard let altitude else { return }
-        guard let base = floor else {
-            floor = altitude
-            return
-        }
-        if altitude < base {
-            floor = altitude
-        } else if altitude - base >= Self.climbStep {
-            climb += altitude - base
-            floor = altitude
-        }
-    }
-
-    /// Great-circle distance between two fixes, in metres.
-    static func metres(from first: Fix, to second: Fix) -> Double {
-        let radius = 6_371_008.8
-        let lat1 = first.latitude * .pi / 180
-        let lat2 = second.latitude * .pi / 180
-        let dLat = lat2 - lat1
-        let dLon = (second.longitude - first.longitude) * .pi / 180
-        let haversine = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
-        return 2 * radius * asin(min(1, sqrt(haversine)))
-    }
 }
 
 // What the live screen reads each second.
@@ -228,6 +254,9 @@ extension RunTrack {
         guard covered >= 20 else { return nil }
         return Self.recentWindow / covered * unitMetres
     }
+
+    /// Seconds into the mile (or km) you're on.
+    public func splitSeconds(at date: Date) -> Double { max(0, seconds(at: date) - splitStartedAt) }
 
     /// Whole miles (or km) done.
     public var wholeSplits: Int { unitMetres > 0 ? Int(metres / unitMetres) : 0 }

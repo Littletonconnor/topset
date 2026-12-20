@@ -2,23 +2,46 @@ import Logging
 import Store
 import SwiftUI
 
-/// Puts the closed workout above the tab bar on every tab. Only iOS versions
-/// with `tabViewBottomAccessory(isEnabled:)` can hide it again in place; on
-/// older ones it stays off and Home's "Workout still open" card is the way back.
+/// Puts the closed workout, or the run or walk put away, above the tab bar on
+/// every tab. Only iOS versions with `tabViewBottomAccessory(isEnabled:)` can
+/// hide it again in place; on older ones it stays off, Home's "Workout still
+/// open" card is the way back to a workout, and a run can't be put away.
 struct WorkoutAccessoryBar: ViewModifier {
     let workout: Workout?
     let athlete: Athlete?
+    let run: LiveRun?
+    /// The run is on screen, not in the bar.
+    let runShown: Bool
     let onOpen: () -> Void
+    let onOpenRun: () -> Void
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
-            content.tabViewBottomAccessory(isEnabled: workout != nil) {
-                if let workout {
+            content.tabViewBottomAccessory(isEnabled: awayRun != nil || workout != nil) {
+                if let run = awayRun, let tracker = run.tracker {
+                    RunAccessory(
+                        track: tracker.track, walking: run.walking, onOpen: onOpenRun,
+                        onPause: { tracker.pause() }, onResume: { tracker.resume() })
+                } else if let workout {
                     WorkoutAccessory(workout: workout, athlete: athlete, onOpen: onOpen)
                 }
             }
         } else {
             content
         }
+    }
+
+    /// A run that is tracking off screen.
+    private var awayRun: LiveRun? {
+        guard let run, !runShown, run.tracker != nil, run.saved == nil else { return nil }
+        return run
+    }
+}
+
+/// Whether a run can be put away to the bar above the tab bar.
+enum RunAccessoryBar {
+    static var available: Bool {
+        if #available(iOS 26.1, *) { return true }
+        return false
     }
 }

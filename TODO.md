@@ -80,6 +80,12 @@ On the next TestFlight build.
       In, Waiting or Not now), set the month's goal with Easy, Challenging or
       Stretch and the number pad, rename the club, then delete it from ⋯; a
       friend's Friends tab should show the invite with Accept and Not now.
+- [ ] 🙋 **Treadmill distance from steps** (since 20 Dec; thread "Design running
+      clubs and mileage challenges"): do one outdoor walk of 10 minutes or
+      more, then a treadmill walk with the phone in a pocket; distance, mile
+      time and speed should climb live. Compare with the treadmill's display
+      and use Treadmill shows something else? if it's off. Also tap the
+      chevron during a run and check the bar above the tab bar.
 
 ### Other decisions
 

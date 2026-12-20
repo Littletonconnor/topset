@@ -10,9 +10,10 @@ import os
 /// Tracks a run or walk live. Outside, GPS gives the distance, climb and route
 /// with the screen locked. Heart rate comes through a Health workout session
 /// from what the lifter wears (AirPods Pro 3, Powerbeats Pro 2, a Bluetooth
-/// strap) when Health lets Topset save workouts. On a treadmill only time and
-/// heart rate run; the distance is typed at the end. The session saves
-/// nothing to Health: the finished run is written once, as every run is.
+/// strap) when Health lets Topset save workouts. On a treadmill the distance
+/// is the steps the phone counts times the lifter's stride, learned from the
+/// steps and GPS of their outdoor runs and walks. The session saves nothing
+/// to Health: the finished run is written once, as every run is.
 @MainActor
 @Observable
 public final class RunTracker {
@@ -34,12 +35,18 @@ public final class RunTracker {
     @ObservationIgnored private var session: HKWorkoutSession?
     @ObservationIgnored private var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored private var relay: HeartRelay?
+    @ObservationIgnored private let stepCounter = StepCounter()
 
     public init(walking: Bool, treadmill: Bool, startedAt: Date = .now) {
         self.walking = walking
         self.treadmill = treadmill
-        track = RunTrack(startedAt: startedAt, unitMetres: RunUnit(.current).metres)
+        track = RunTrack(
+            startedAt: startedAt, unitMetres: RunUnit(.current).metres,
+            stride: treadmill ? StepCounter.stride(walking: walking) : nil)
     }
+
+    /// The treadmill's distance comes from a stride learned outdoors, not yet the phone's own estimate.
+    public var strideLearned: Bool { track.stride?.isLearned ?? false }
 
     /// The exercise the run is saved as.
     public var exerciseID: String { RunExercises.logged(walking: walking, treadmill: treadmill) }
@@ -50,6 +57,9 @@ public final class RunTracker {
         started = true
         if !treadmill { followLocation() }
         followHeartRate()
+        stepCounter.start(from: track.startedAt) { [weak self] steps, metres, date in
+            self?.track.add(steps: steps, phoneMetres: metres, at: date)
+        }
         Diagnostics.note(
             "run tracking started", area: "health", ["walking": .bool(walking), "treadmill": .bool(treadmill)])
     }
@@ -59,12 +69,13 @@ public final class RunTracker {
     public func resume() { track.resume(at: .now) }
 
     /// Stops tracking and returns the run to save, or nil when it's too short
-    /// to keep. `typedMetres` is a treadmill's distance, read off its display.
+    /// to keep. `typedMetres` is a distance typed when nothing measured one.
     public func finish(typedMetres: Double? = nil) -> RunEntry? {
         let now = Date.now
         let seconds = track.seconds(at: now)
         stop(at: now)
         let metres = typedMetres ?? track.metres
+        if !treadmill { StepCounter.learn(walking: walking, track.stretches) }
         guard metres > 0, seconds >= 1 else {
             Diagnostics.note("run tracking ended empty", area: "health")
             return nil
@@ -92,7 +103,17 @@ public final class RunTracker {
         Diagnostics.note("run tracking discarded", area: "health")
     }
 
+    /// The treadmill's display said `metres`: the stride moves toward what that
+    /// makes each step, weighted like a few minutes outside.
+    public func correct(to metres: Double, seconds: Double) {
+        guard treadmill, track.steps > 0, seconds > 0 else { return }
+        let stretch = StepStride.Stretch(
+            stepsPerMinute: Double(track.steps) / seconds * 60, metresPerStep: metres / Double(track.steps))
+        StepCounter.learn(walking: walking, [stretch], weight: 3)
+    }
+
     private func stop(at date: Date) {
+        stepCounter.stop()
         updates?.cancel()
         updates = nil
         background?.invalidate()

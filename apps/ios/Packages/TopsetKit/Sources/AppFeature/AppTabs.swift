@@ -50,8 +50,10 @@ struct AppTabs: View {
     @State var zoomSource: String?
     /// Keeps Topset running with the phone locked, so the Live Activity can sound the end of a rest.
     @State var liveSession = LiveWorkoutSession()
-    /// The tracked run or walk on screen, and one waiting for the start sheet to close.
-    @State var runStart: RunStart?
+    /// The tracked run or walk, on screen or put away above the tab bar, and
+    /// one waiting for the start sheet to close.
+    @State var run: LiveRun?
+    @State var runShown = false
     @State var runAfterSheet: RunStart?
     /// Add a past run was tapped: Log a run opens once the start sheet closes.
     @State var pastRunNext = false
@@ -90,9 +92,13 @@ struct AppTabs: View {
         }
         // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.
         .tabBarMinimizeBehavior(.onScrollDown)
-        .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
+        .modifier(
+            WorkoutAccessoryBar(
+                workout: minimized, athlete: athlete, run: run, runShown: runShown, onOpen: { reopen() },
+                onOpenRun: { runShown = true })
+        )
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
-        .modifier(LiveRunCover(start: $runStart))
+        .modifier(LiveRunCover(run: $run, shown: $runShown))
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
                 .zoomFrom(zoomSource)

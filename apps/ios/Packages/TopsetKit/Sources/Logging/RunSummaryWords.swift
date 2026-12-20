@@ -13,6 +13,7 @@ struct RunSummaryWords {
     var mile: Bool { unit == .mi }
     var unitText: String { mile ? "mi" : "km" }
     var paceUnit: String { mile ? "/mi" : "/km" }
+    var speedUnit: String { mile ? "mph" : "km/h" }
 
     var title: String {
         let treadmill = exerciseID != RunExercises.outdoor && exerciseID != RunExercises.walk

@@ -104,7 +104,8 @@ extension AppTabs {
         zoomSource = nil
         if let start = runAfterSheet {
             runAfterSheet = nil
-            runStart = start
+            run = LiveRun(start)
+            runShown = true
         } else if pastRunNext {
             pastRunNext = false
             sheet = .logRun

@@ -11,13 +11,18 @@ import Training
 public struct RunSummaryScreen: View {
     let entry: RunEntry
     let review: RunReview?
+    /// A treadmill's distance from steps: the display's own figure replaces it.
+    let onFix: ((Double) -> Void)?
     let onDone: () -> Void
     private let unit = RunUnit(.current)
     private let scale = DistanceUnit.long
 
-    public init(entry: RunEntry, review: RunReview?, onDone: @escaping () -> Void) {
+    public init(
+        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, onDone: @escaping () -> Void
+    ) {
         self.entry = entry
         self.review = review
+        self.onFix = onFix
         self.onDone = onDone
     }
 
@@ -36,6 +41,7 @@ public struct RunSummaryScreen: View {
                     RunBestBand(lines: review.bests.map { words.best($0) })
                 }
                 hero
+                if let onFix { TreadmillFix(metres: entry.metres, onFix: onFix) }
                 if let review, !review.changes.isEmpty {
                     RunChangesCard(changes: review.changes, words: words)
                 }
@@ -69,17 +75,20 @@ public struct RunSummaryScreen: View {
                     Text(verbatim: words.unitText).font(.topsetTitle3).foregroundStyle(Palette.ink2)
                 }
                 Text(verbatim: heroLine).font(.topsetBody).foregroundStyle(Palette.ink2)
-                if entry.detail?.avgBpm != nil || entry.detail?.elevationGainM != nil {
-                    HStack(spacing: Space.s6) {
-                        if let bpm = entry.detail?.avgBpm {
-                            StatFigure("Avg heart rate", value: "\(bpm) bpm")
-                        }
-                        if let climb = entry.detail?.elevationGainM {
-                            StatFigure("Climb", value: words.climb(climb))
-                        }
+                HStack(spacing: Space.s6) {
+                    if let speed = RunRecords.pace(metres: entry.metres, seconds: entry.seconds, unit: unit)
+                        .flatMap({ $0 > 0 ? 3600 / $0 : nil })
+                    {
+                        StatFigure("Avg speed", value: String(format: "%.1f", speed), unit: words.speedUnit)
                     }
-                    .padding(.top, Space.s1)
+                    if let bpm = entry.detail?.avgBpm {
+                        StatFigure("Avg heart rate", value: "\(bpm) bpm", tint: Palette.dataHRV)
+                    }
+                    if let climb = entry.detail?.elevationGainM {
+                        StatFigure("Climb", value: words.climb(climb))
+                    }
                 }
+                .padding(.top, Space.s1)
             }
             .accessibilityElement(children: .combine)
         }

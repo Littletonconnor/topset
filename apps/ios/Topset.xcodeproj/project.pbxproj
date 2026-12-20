@@ -478,6 +478,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads sleep, HRV and resting heart rate to show how recovered you are, and body weight, waist and body fat for your Body page. An AI you connect sees them only if you allow it.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Topset uses your location during a run or walk you start, to measure its distance, mile time and route. It stays on your phone and in Apple Health.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Topset counts your steps during a run or walk you start, to measure a treadmill's distance and learn your stride. It stays on your phone.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Topset saves each finished workout to Apple Health, with its distance for cardio, and the body weight, waist and body fat you log.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -515,6 +516,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads sleep, HRV and resting heart rate to show how recovered you are, and body weight, waist and body fat for your Body page. An AI you connect sees them only if you allow it.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Topset uses your location during a run or walk you start, to measure its distance, mile time and route. It stays on your phone and in Apple Health.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Topset counts your steps during a run or walk you start, to measure a treadmill's distance and learn your stride. It stays on your phone.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Topset saves each finished workout to Apple Health, with its distance for cardio, and the body weight, waist and body fat you log.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
