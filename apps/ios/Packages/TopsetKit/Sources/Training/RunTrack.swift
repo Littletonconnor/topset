@@ -48,6 +48,10 @@ public struct RunTrack: Sendable {
     public private(set) var pausedAt: Date?
     private var pausedSeconds = 0.0
     private var last: Fix?
+    /// Fixes in a row too far from `last` to be run. After a few, `last` was
+    /// the bad one (a first fix off by a block), so the newest takes its place.
+    private var jumps = 0
+    static let jumpsBeforeReanchor = 3
     private var floor: Double?
 
     public init(startedAt: Date, unitMetres: Double) {
@@ -76,6 +80,7 @@ public struct RunTrack: Sendable {
         pausedSeconds += max(0, date.timeIntervalSince(pausedAt))
         self.pausedAt = nil
         last = nil
+        jumps = 0
     }
 
     /// Adds a GPS fix. Ignored while paused, when unsure, out of order, or
@@ -92,7 +97,15 @@ public struct RunTrack: Sendable {
         let elapsed = fix.at.timeIntervalSince(last.at)
         guard elapsed > 0 else { return }
         let step = Self.metres(from: last, to: fix)
-        guard step / elapsed <= Self.fastestSpeed else { return }
+        guard step / elapsed <= Self.fastestSpeed else {
+            jumps += 1
+            if jumps >= Self.jumpsBeforeReanchor {
+                self.last = fix
+                jumps = 0
+            }
+            return
+        }
+        jumps = 0
         self.last = fix
         guard step > 0 else { return }
         let sample = RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step)

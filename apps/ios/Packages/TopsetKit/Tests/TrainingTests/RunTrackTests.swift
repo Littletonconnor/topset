@@ -36,6 +36,16 @@ struct RunTrackTests {
         #expect(track.metres > 100)
     }
 
+    @Test("a bad first fix gives way to the good ones after it")
+    func badFirstFix() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        track.add(fix(0, 40))
+        for index in 1...10 { track.add(fix(Double(index) * 30, index)) }
+        // Three good fixes are dropped as jumps from the bad one, then the third
+        // takes its place, and the seven after it count.
+        #expect((track.metres / 10).rounded() == 78)
+    }
+
     @Test("a pause takes its time out and starts a new line")
     func pause() {
         var track = RunTrack(startedAt: start, unitMetres: 1000)
