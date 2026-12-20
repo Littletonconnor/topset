@@ -25,6 +25,13 @@ describe("selectTests", () => {
     expect(tests).not.toContain("WidgetsTests");
   });
 
+  test("the TypeScript training math runs TrainingTests, which replays it", () => {
+    expect(selectTests(targets, ["packages/training/src/progression/stall.ts"])).toEqual({
+      kind: "some",
+      tests: ["TrainingTests"],
+    });
+  });
+
   test("a test file runs only its own target", () => {
     expect(selectTests(targets, [file("Tests/HistoryTests/MonthSummaryTests.swift")])).toEqual({
       kind: "some",

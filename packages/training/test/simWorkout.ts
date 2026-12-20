@@ -1,6 +1,6 @@
 // One simulated workout: each lift of the day, with Topset's calibration of
 // it read from everything logged so far, as the app reads it.
-import { calibrateMany } from "../src/calibration/firstLoad.ts";
+import { calibrateMany, calibratedLoad } from "../src/calibration/firstLoad.ts";
 import type { Calibration } from "../src/calibration/types.ts";
 import { DEFAULT_STEPS } from "../src/types.ts";
 import type { GymInput } from "../src/types.ts";
@@ -10,6 +10,7 @@ import { KG_STEPS, exercise, isDeloadWeek } from "./simProgram.ts";
 import type { SimExercise, Slot } from "./simProgram.ts";
 import type { LiftLog, LiftMemory } from "./simSession.ts";
 import type { Random } from "./simRandom.ts";
+import { isRecording, recordCalibration } from "./simRecord.ts";
 
 /** Near-failure sessions stop counting toward rating practice after this many. */
 const NEAR_FAILURE_CAP = 6;
@@ -43,15 +44,42 @@ function memoryOf(state: State, id: string): LiftMemory {
   return found;
 }
 
-export function calibrationOf(state: State, id: string, date: string): Calibration | undefined {
-  const histories = Object.fromEntries([...state.memory].map(([key, m]) => [key, m.history]));
-  const lifter = {
+function lifterOf(state: State) {
+  return {
     experience: state.persona.experience,
     sex: state.persona.sex,
     bodyweight_lb: state.persona.bodyweight_lb,
     near_failure_sessions: Math.min(state.nearFailure, NEAR_FAILURE_CAP),
   };
-  return calibrateMany([id], { lifter, as_of: date, histories, exercise }).get(id);
+}
+
+function historiesOf(state: State) {
+  return Object.fromEntries([...state.memory].map(([key, m]) => [key, m.history]));
+}
+
+export function calibrationOf(state: State, id: string, date: string): Calibration | undefined {
+  return calibrateMany([id], { lifter: lifterOf(state), as_of: date, histories: historiesOf(state), exercise }).get(id);
+}
+
+/** Sessions of a lift while it finds its weight are where the first numbers are set; those are recorded. */
+const RECORDED_SESSIONS = 6;
+
+/** The bottom of the reps at the top RPE: the set calibration asks a load for. */
+function firstTarget(slot: Slot): { reps: number; rpe: number } {
+  return { reps: slot.prescription.reps?.min ?? 8, rpe: slot.prescription.rpe?.max ?? 8 };
+}
+
+function recordFirstNumbers(state: State, day: Day & { readonly slot: Slot }, calibration: Calibration): void {
+  const { slot } = day;
+  const ex = exercise(slot.exercise_id);
+  const own = state.memory.get(slot.exercise_id)?.history.length ?? 0;
+  if (!isRecording() || ex?.tracking !== "weight_reps" || own > RECORDED_SESSIONS) {
+    return;
+  }
+  const target = firstTarget(slot);
+  const load = calibratedLoad(calibration, target, { exercise: ex, gym: day.gym });
+  const call = { lifter: lifterOf(state), histories: historiesOf(state), target, gym: day.gym };
+  recordCalibration({ lift: slot.exercise_id, date: day.date }, call, { calibration, load_lb: load });
 }
 
 /** A lift the day can run: in the catalog, and not a barbell lift in a gym away from home. */
@@ -77,6 +105,7 @@ function lift(state: State, slot: Slot, day: Day & { readonly form: number }): L
   if (ex === null || calibration === undefined) {
     return null;
   }
+  recordFirstNumbers(state, { ...day, slot }, calibration);
   const { persona, random } = state;
   const context = {
     persona,

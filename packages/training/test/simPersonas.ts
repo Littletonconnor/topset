@@ -18,7 +18,7 @@ const KINDS: readonly Kind[] = [
 ];
 
 /** Male e1RM in pounds for each experience level; dumbbells per hand. Pull-ups are a multiple of bodyweight. */
-const STRENGTH: Readonly<Record<string, Readonly<Record<Experience, number>>>> = {
+export const STRENGTH: Readonly<Record<string, Readonly<Record<Experience, number>>>> = {
   "back-squat": { new: 135, intermediate: 255, advanced: 385 },
   "barbell-bench-press": { new: 115, intermediate: 205, advanced: 290 },
   "barbell-row": { new: 95, intermediate: 175, advanced: 245 },
@@ -31,7 +31,7 @@ const STRENGTH: Readonly<Record<string, Readonly<Record<Experience, number>>>> =
   "dumbbell-curl": { new: 22, intermediate: 38, advanced: 52 },
 };
 
-const GROWTH: Readonly<Record<Experience, { gain: number; ceiling: number }>> = {
+export const GROWTH: Readonly<Record<Experience, { gain: number; ceiling: number }>> = {
   new: { gain: 0.03, ceiling: 1.6 },
   intermediate: { gain: 0.012, ceiling: 1.2 },
   advanced: { gain: 0.005, ceiling: 1.07 },

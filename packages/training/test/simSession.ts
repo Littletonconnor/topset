@@ -14,6 +14,7 @@ import type { SimExercise, Slot } from "./simProgram.ts";
 import { loadFor } from "./simLifter.ts";
 import type { Persona } from "./simLifter.ts";
 import type { Random } from "./simRandom.ts";
+import { recordLayoff, recordWarmUps } from "./simRecord.ts";
 
 /** What Topset knows about one lift between workouts, as the app keeps it. */
 export interface LiftMemory {
@@ -95,7 +96,9 @@ export function startLoad(context: SessionContext, memory: LiftMemory) {
       gym: context.gym,
       assisted: context.exercise.tracking === "assisted_reps",
     };
-    const back = afterLayoff(planned, { last: memory.last_date, today: context.date, age: context.persona.age }, kit);
+    const dates = { last: memory.last_date, today: context.date, age: context.persona.age };
+    const back = afterLayoff(planned, dates, kit);
+    recordLayoff({ lift: context.exercise.id, date: context.date }, { load_lb: planned, dates, kit }, back);
     start = back.load_lb;
     layoff = back.because;
   }
@@ -135,7 +138,7 @@ export function suggested(context: SessionContext): number | null {
 
 export function warmups(context: SessionContext, start: number): WarmUpSet[] {
   const { exercise, slot, calibration } = context;
-  return warmUpSets({
+  const input = {
     working_lb: start,
     reps: slot.prescription.reps?.max ?? 8,
     loading_type: exercise.loading_type,
@@ -145,5 +148,8 @@ export function warmups(context: SessionContext, start: number): WarmUpSet[] {
     warm: false,
     calibrating: calibration.state !== "calibrated",
     gym: context.gym,
-  });
+  };
+  const sets = warmUpSets(input);
+  recordWarmUps({ lift: exercise.id, date: context.date }, input, sets);
+  return sets;
 }

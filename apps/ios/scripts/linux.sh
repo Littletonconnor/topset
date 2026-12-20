@@ -67,6 +67,10 @@ for target in package.targets {
 }
 EOF
 
+# The simulated edge-case lifters' recorded year, from the TypeScript on this
+# commit, for TrainingTests to replay through the Swift port.
+node "$repo/packages/training/test/writeSimLifters.ts" "$ios/build/sim-lifters.json"
+
 run=(swift test --package-path "$scratch" -Xswiftc -warnings-as-errors)
 if command -v swift >/dev/null 2>&1 && swift --version 2>/dev/null | grep -q "Swift version $version "; then
   "${run[@]}"
