@@ -15,13 +15,16 @@ extension HealthService {
 
     /// Starts listening for new workouts in Health, with background delivery
     /// so iOS wakes Topset for one. Once per launch, and only after the lifter was asked.
-    public func watchRuns(onNewRuns: (@MainActor () -> Void)? = nil) {
+    public func watchRuns(onNewRuns: (@MainActor () async -> Void)? = nil) {
         if let onNewRuns { self.onNewRuns = onNewRuns }
         guard isAvailable, hasAsked, runObserver == nil else { return }
         let query = HKObserverQuery(
             sampleType: HKObjectType.workoutType(), predicate: nil,
-            updateHandler: Self.observed { [weak self] in
-                Task { @MainActor in await self?.runsArrived() }
+            updateHandler: Self.observed { [weak self] finished in
+                Task { @MainActor in
+                    await self?.runsArrived()
+                    finished()
+                }
             })
         runObserver = query
         store.execute(query)
@@ -30,11 +33,12 @@ extension HealthService {
         }
     }
 
-    /// Health saw a new workout: reads the last few days for runs and hands them on.
+    /// Health saw a new workout: reads the last few days for runs and hands
+    /// them on, returning once they are saved and sent.
     private func runsArrived() async {
         let now = Date.now
         let count = await importRuns(since: now.addingTimeInterval(-3 * 86_400), now: now)
-        if count > 0 { onNewRuns?() }
+        if count > 0 { await onNewRuns?() }
     }
 
     /// Saves each run, walk and hike another app recorded that the phone
@@ -86,17 +90,22 @@ extension HealthService {
     }
 
     /// HealthKit calls these off the main thread, so they are built outside the main actor.
-    private nonisolated static func observed(_ onChange: @escaping @Sendable () -> Void)
-        -> @Sendable (HKObserverQuery, @escaping HKObserverQueryCompletionHandler, (any Error)?) -> Void
-    {
+    /// Health may suspend Topset once `done` runs, so it waits on this queue
+    /// (not the main thread) until the runs are saved and sent, at most 25 s.
+    private nonisolated static func observed(
+        _ onChange: @escaping @Sendable (_ finished: @escaping @Sendable () -> Void) -> Void
+    ) -> @Sendable (HKObserverQuery, @escaping HKObserverQueryCompletionHandler, (any Error)?) -> Void {
         { _, done, error in
             if let error {
                 runLog.error("Run observer failed: \(error.localizedDescription, privacy: .public)")
                 Task { @MainActor in Diagnostics.report(error, area: "health.run_observer") }
             } else {
-                onChange()
+                let finished = DispatchSemaphore(value: 0)
+                onChange { finished.signal() }
+                if finished.wait(timeout: .now() + 25) == .timedOut {
+                    runLog.error("Run import outlasted the background wake")
+                }
             }
-            // The import runs on its own; Health only needs to know the change was seen.
             done()
         }
     }

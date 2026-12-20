@@ -20,6 +20,14 @@ enum BackgroundSync {
         }
     }
 
+    /// Sends what is waiting and returns once it is sent, for a wake that
+    /// must not end before the send does (a run Health handed over).
+    static func send(_ sync: SyncService) async {
+        let held = UIApplication.shared.beginBackgroundTask(withName: "sync.runs")
+        await sync.flush()
+        if held != .invalid { UIApplication.shared.endBackgroundTask(held) }
+    }
+
     private static func end() {
         guard task != .invalid else { return }
         UIApplication.shared.endBackgroundTask(task)

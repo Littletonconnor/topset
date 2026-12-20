@@ -35,7 +35,7 @@ public final class HealthService {
     /// Wakes Topset when another app saves a run to Health, even when it's closed.
     @ObservationIgnored var runObserver: HKObserverQuery?
     /// Called after runs arrive that way, so they reach clubs and friends at once.
-    @ObservationIgnored var onNewRuns: (@MainActor () -> Void)?
+    @ObservationIgnored var onNewRuns: (@MainActor () async -> Void)?
 
     public init(container: ModelContainer, defaults: UserDefaults = .standard) {
         self.container = container
