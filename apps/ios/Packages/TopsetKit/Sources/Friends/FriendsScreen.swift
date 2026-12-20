@@ -75,7 +75,8 @@ public struct FriendsScreen: View {
         } else {
             challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
-            FriendsMoreCard(tab: tab, challenges: states.first?.challenges ?? .empty)
+            FriendsMoreCard(
+                tab: tab, challenges: states.first?.challenges ?? .empty, clubs: states.first?.clubs ?? .empty)
         }
     }
 }
@@ -104,9 +105,11 @@ private struct FriendsDestinations: ViewModifier {
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
                 case .latest: LatestScreen(sync: sync)
+                case .clubs: ClubsScreen(sync: sync)
                 case .past: PastChallengesScreen()
                 }
             }
+            .navigationDestination(for: ClubRoute.self) { route in ClubScreen(clubID: route.clubID, sync: sync) }
             .navigationDestination(for: FriendsListRoute.self) { _ in FriendsListScreen(people: people) }
             .navigationDestination(for: StrengthBoardRoute.self) { route in
                 StrengthBoardScreen(exerciseID: route.exerciseID)

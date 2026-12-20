@@ -1,9 +1,10 @@
 // The Friends schemas, spread into NAMED_SCHEMAS in contract.ts: friends,
 // sharing, the tab and a friend's page, and challenges with their results
-// and trophies, so Swift gets a named type for each.
+// and trophies, and running clubs, so Swift gets a named type for each.
 import type { z } from "zod";
 import * as challengeParts from "./challengeParts.ts";
 import * as challenges from "./challenges.ts";
+import * as clubs from "./clubs.ts";
 import * as friends from "./friends.ts";
 
 export const FRIEND_SCHEMAS = {
@@ -35,4 +36,11 @@ export const FRIEND_SCHEMAS = {
   ResultMember: challenges.ResultMember,
   ChallengeResult: challenges.ChallengeResult,
   Challenges: challenges.Challenges,
+  ClubSpec: clubs.ClubSpec,
+  ClubInvite: clubs.ClubInvite,
+  ClubGoal: clubs.ClubGoal,
+  ClubMember: clubs.ClubMember,
+  ClubMonth: clubs.ClubMonth,
+  Club: clubs.Club,
+  Clubs: clubs.Clubs,
 } satisfies Record<string, z.ZodType>;

@@ -88,6 +88,20 @@ enum Route: Sendable {
     case pauseChallenge(challengeId: String)
     /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
     case leaveChallenge(challengeId: String)
+    /// Club invites and the clubs the lifter is in, each with this month's goal and distance.
+    case getClubs
+    /// Makes a club and invites friends to it. Idempotent by id.
+    case makeClub(clubId: String)
+    /// Invites more of the lifter's own friends. Already invited or joined ones change nothing.
+    case inviteToClub(clubId: String)
+    /// Joins a club the lifter was invited to. Idempotent.
+    case joinClub(clubId: String)
+    /// Says no to a club invite, silently. Idempotent.
+    case declineClub(clubId: String)
+    /// Leaves a club; what the lifter ran this month still counts. Idempotent.
+    case leaveClub(clubId: String)
+    /// Sets this month's goal. Only the club's maker, or its longest member once the maker left.
+    case setClubGoal(clubId: String)
     /// The lifter's friend link, made on first ask.
     case getFriendLink
     /// A new friend link; the old one stops working.
@@ -161,6 +175,13 @@ enum Route: Sendable {
         case .declineChallenge: "POST"
         case .pauseChallenge: "POST"
         case .leaveChallenge: "POST"
+        case .getClubs: "GET"
+        case .makeClub: "PUT"
+        case .inviteToClub: "POST"
+        case .joinClub: "POST"
+        case .declineClub: "POST"
+        case .leaveClub: "POST"
+        case .setClubGoal: "PUT"
         case .getFriendLink: "GET"
         case .replaceFriendLink: "POST"
         case .getFriendInvite: "GET"
@@ -223,6 +244,13 @@ enum Route: Sendable {
         case .declineChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/decline"
         case .pauseChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/pause"
         case .leaveChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/leave"
+        case .getClubs: "v1/friends/clubs"
+        case .makeClub(let clubId): "v1/friends/clubs/\(clubId)"
+        case .inviteToClub(let clubId): "v1/friends/clubs/\(clubId)/invite"
+        case .joinClub(let clubId): "v1/friends/clubs/\(clubId)/join"
+        case .declineClub(let clubId): "v1/friends/clubs/\(clubId)/decline"
+        case .leaveClub(let clubId): "v1/friends/clubs/\(clubId)/leave"
+        case .setClubGoal(let clubId): "v1/friends/clubs/\(clubId)/goal"
         case .getFriendLink: "v1/friends/link"
         case .replaceFriendLink: "v1/friends/link"
         case .getFriendInvite(let code): "v1/friends/invites/\(code)"
@@ -285,6 +313,13 @@ enum Route: Sendable {
         case .declineChallenge: [204]
         case .pauseChallenge: [204]
         case .leaveChallenge: [204]
+        case .getClubs: [200]
+        case .makeClub: [200]
+        case .inviteToClub: [200]
+        case .joinClub: [200]
+        case .declineClub: [204]
+        case .leaveClub: [204]
+        case .setClubGoal: [200]
         case .getFriendLink: [200]
         case .replaceFriendLink: [200]
         case .getFriendInvite: [200]

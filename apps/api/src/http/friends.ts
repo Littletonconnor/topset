@@ -1,6 +1,6 @@
 // /v1/friends (RFC 0030): the lifter's friend link, adding through someone
 // else's, the Friends tab, a friend's page, cheers, the sharing switches, and
-// remove, block and report. Thin: parse, call a service. An AI's token is
+// remove, block and report, challenges and running clubs. Thin: parse, call a service. An AI's token is
 // refused on every route, and MCP has no friends tools.
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -21,6 +21,7 @@ import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { challengeRoutes } from "./friendChallenges.ts";
+import { clubRoutes } from "./clubs.ts";
 import { lifterOnly } from "./lifterOnly.ts";
 
 const refuse = (c: Context<HttpEnv>, refused: Failure) =>
@@ -135,6 +136,7 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json(await friendsTab(deps, c.get("caller"))))
     .route("/", challengeRoutes(options))
+    .route("/", clubRoutes(options))
     .route("/", linkRoutes(options))
     .route("/", cheerRoutes(options))
     .route("/", friendRoutes(options));

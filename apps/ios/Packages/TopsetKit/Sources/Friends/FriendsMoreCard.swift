@@ -3,11 +3,13 @@ import DesignSystem
 import SwiftUI
 
 /// Below This week, one card of links instead of long lists: lifts compared
-/// with friends, their latest workouts, and past challenges. Each opens its
-/// own screen, so the tab stays one screen tall with any number of friends.
+/// with friends, their latest workouts, running clubs and past challenges.
+/// Each opens its own screen, so the tab stays one screen tall with any
+/// number of friends.
 struct FriendsMoreCard: View {
     let tab: FriendsTabRecord
     let challenges: ChallengesRecord
+    let clubs: ClubsRecord
 
     private struct Row {
         let title: LocalizedStringKey
@@ -27,6 +29,8 @@ struct FriendsMoreCard: View {
             let symbol = "figure.strengthtraining.traditional"
             rows.append(Row(title: "Latest workouts", detail: detail, symbol: symbol, route: .latest))
         }
+        let symbol = "figure.run"
+        rows.append(Row(title: "Running clubs", detail: ClubText.row(clubs), symbol: symbol, route: .clubs))
         if !challenges.past.isEmpty || !challenges.trophies.isEmpty {
             rows.append(Row(title: "Past challenges", detail: nil, symbol: "trophy", route: .past))
         }
@@ -72,5 +76,5 @@ struct FriendsMoreCard: View {
 
 /// Where a row of the card goes.
 enum FriendsMoreRoute: Hashable {
-    case strength, latest, past
+    case strength, latest, clubs, past
 }

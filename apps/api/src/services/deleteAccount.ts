@@ -7,6 +7,7 @@ import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
 import { challengeMembers, challengePlans, challengeResults, challenges } from "../db/challenges.ts";
 import { changeEvents } from "../db/changes.ts";
+import { clubMembers, clubMonths, clubs } from "../db/clubs.ts";
 import type { Database } from "../db/client.ts";
 import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
@@ -66,6 +67,9 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   challengePlans,
   challengeMembers,
   challenges,
+  clubMonths,
+  clubMembers,
+  clubs,
   cheers,
   friendships,
   friendBlocks,

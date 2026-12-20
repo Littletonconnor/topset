@@ -7,6 +7,7 @@ import { Proposal, ProposalListQuery } from "./audit.ts";
 import { Session } from "./log.ts";
 import { DateWindow, LocalDate } from "./primitives.ts";
 import { CHALLENGE_ROUTES } from "./challengeRoutes.ts";
+import { CLUB_ROUTES } from "./clubRoutes.ts";
 import { FRIEND_ROUTES } from "./friendRoutes.ts";
 import { HOME_ROUTES } from "./homeRoutes.ts";
 import { PROFILE_ROUTES } from "./profileRoutes.ts";
@@ -148,5 +149,6 @@ export const ROUTES: readonly Route[] = [
   ...PROFILE_ROUTES,
   ...HOME_ROUTES,
   ...CHALLENGE_ROUTES,
+  ...CLUB_ROUTES,
   ...FRIEND_ROUTES,
 ];
