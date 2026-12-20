@@ -29,6 +29,11 @@ struct ProgramScreen: View {
     /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
     @Query(WorkoutQuery.inProgress()) private var running: [Workout]
     @State var week = 1
+    /// This week when the screen last followed the calendar: once a day rolls
+    /// into the next week, the selection moves with it unless the lifter
+    /// picked another week.
+    @State var followedWeek: Int?
+    @Environment(\.scenePhase) private var scenePhase
     @State var openDay: ProgramDay?
     @State private var editing = false
     @State private var confirmingDelete = false
@@ -152,25 +157,47 @@ struct ProgramScreen: View {
         .onChange(of: pickedStart) {
             guard let pickedStart else { return }
             ProgramBook(context: context).start(program, on: pickedStart)
-            week = program.calendar?.currentWeek() ?? 1
+            showThisWeek()
         }
         .navigationDestination(isPresented: $showingVersions) {
             ProgramHistoryScreen(program: program, entries: changes)
         }
         .task(id: recapKey) { await loadRecap() }
         .onAppear {
-            week = calendar?.currentWeek() ?? 1
+            showThisWeek()
             countRun()
         }
         .onChange(of: isActive) {
-            week = program.calendar?.currentWeek() ?? 1
+            showThisWeek()
             countRun()
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { followToday() }
+        }
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) { followToday() }
         }
     }
 }
 
 extension ProgramScreen {
     var isActive: Bool { program.status == .active }
+
+    /// Selects the calendar's week now.
+    func showThisWeek() {
+        let now = program.calendar?.currentWeek() ?? 1
+        week = now
+        followedWeek = now
+    }
+
+    /// A screen left open overnight: once today is in a new week, select it,
+    /// unless the lifter had moved to another week.
+    func followToday() {
+        let now = program.calendar?.currentWeek() ?? 1
+        guard now != followedWeek else { return }
+        if week == followedWeek { week = now }
+        followedWeek = now
+    }
 
     /// In use but before its first day: one start card in place of the week bar's card.
     var startsLater: Bool { isActive && program.calendar?.hasStarted() == false }
