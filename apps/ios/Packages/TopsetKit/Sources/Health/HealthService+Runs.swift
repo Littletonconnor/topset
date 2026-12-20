@@ -44,8 +44,19 @@ extension HealthService {
     /// Saves each run, walk and hike another app recorded that the phone
     /// doesn't have yet, as a finished workout. Leaves out apps the lifter
     /// turned off; of two recordings of one outing keeps the richer, even when
-    /// it arrives later. Returns how many came in.
+    /// it arrives later. Returns how many came in. One import at a time: a
+    /// second waits for the first, so one outing is never saved twice.
     func importRuns(since: Date, now: Date) async -> Int {
+        let previous = runImport
+        let task = Task { @MainActor in
+            _ = await previous?.value
+            return await self.importRunsNow(since: since, now: now)
+        }
+        runImport = task
+        return await task.value
+    }
+
+    private func importRunsNow(since: Date, now: Date) async -> Int {
         let log = WorkoutLog(context: container.mainContext)
         let known = log.healthRunIDs(since: since)
         let entries = await RunImport(store: store).runs(
