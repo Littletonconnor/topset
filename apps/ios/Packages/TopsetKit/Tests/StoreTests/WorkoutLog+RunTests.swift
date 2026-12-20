@@ -54,3 +54,40 @@ struct RunLogTests {
         #expect(log.healthRunIDs(since: start.addingTimeInterval(-60)) == ["health-1"])
     }
 }
+
+extension RunLogTests {
+    @Test("saving a run stays inside its budget with 150 runs on the phone")
+    func logRunBudget() throws {
+        let limit = try Self.budget("log_run")
+        let start = Date(timeIntervalSince1970: 1_780_000_000)
+        for day in 0..<150 {
+            log.logRun(
+                RunEntry(
+                    exerciseID: RunExercises.outdoor, startedAt: start.addingTimeInterval(Double(day) * 86_400),
+                    metres: 5000, seconds: 1500))
+        }
+        let next = start.addingTimeInterval(151 * 86_400)
+        func entry(_ index: Int) -> RunEntry {
+            RunEntry(
+                exerciseID: RunExercises.treadmill, startedAt: next.addingTimeInterval(Double(index) * 3600),
+                metres: 3000, seconds: 900)
+        }
+        log.logRun(entry(0))
+        let clock = ContinuousClock()
+        let times = (1...5).map { index in clock.measure { log.logRun(entry(index)) } }
+        let fastest = try #require(times.min())
+        #expect(fastest < .milliseconds(limit), "log_run took \(fastest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/WorkoutLog+RunTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
+    }
+}

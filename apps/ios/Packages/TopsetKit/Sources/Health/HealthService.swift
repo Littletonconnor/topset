@@ -99,6 +99,9 @@ public final class HealthService {
         return changed + runs
     }
 
+    /// The most runs one refresh saves.
+    static let runBatch = 20
+
     /// Saves each run another app recorded that the phone doesn't have yet,
     /// as a finished workout. Returns how many came in.
     func importRuns(since: Date, now: Date) async -> Int {
@@ -107,8 +110,16 @@ public final class HealthService {
         let entries = await RunImport(store: store).runs(
             since: since, now: now, skipping: known, unit: RunUnit(.current))
         // Checked again: a run saved while Health was being read is not saved twice.
-        let fresh = entries.filter { !log.healthRunIDs(since: since).contains($0.health?.id ?? "") }
-        for entry in fresh { log.logRun(entry) }
+        let saved = log.healthRunIDs(since: since)
+        // Newest first and at most a batch a pass, each save its own short turn on
+        // the main actor, so a first import never holds the screen; the rest come next refresh.
+        let fresh = entries.filter { !saved.contains($0.health?.id ?? "") }
+            .sorted { $0.startedAt > $1.startedAt }
+            .prefix(Self.runBatch)
+        for entry in fresh {
+            log.logRun(entry)
+            await Task.yield()
+        }
         if !fresh.isEmpty { Diagnostics.note("runs imported", area: "health", ["count": .int(fresh.count)]) }
         return fresh.count
     }
