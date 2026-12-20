@@ -177,6 +177,8 @@ extension ChallengeSheet {
             board.rows.contains(where: \.me) && board.rows.contains { $0.athleteID == pair }
         }
         .map(\.exerciseID)
-        return Array(Set(lifts + fromTab)).map { ($0, Catalog.name($0)) }.sorted { $0.1 < $1.1 }.map(\.0)
+        // The lifts handed in belong to the friend the sheet opened with.
+        let fromStart = pair != nil && pair == friend?.athleteID ? lifts : []
+        return Array(Set(fromStart + fromTab)).map { ($0, Catalog.name($0)) }.sorted { $0.1 < $1.1 }.map(\.0)
     }
 }
