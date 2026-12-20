@@ -14,8 +14,10 @@ public struct LiveRunScreen: View {
     let locationDenied: Bool
     let onPause: () -> Void
     let onResume: () -> Void
-    /// The treadmill's typed distance in metres, or nil outside.
+    /// The typed distance in metres (a treadmill, or outside with no GPS distance), or nil.
     let onEnd: (Double?) -> Void
+    /// End without keeping the run.
+    let onDiscard: () -> Void
 
     @State private var typingDistance = false
     @State private var distanceText = ""
@@ -24,7 +26,7 @@ public struct LiveRunScreen: View {
 
     public init(
         track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, onPause: @escaping () -> Void,
-        onResume: @escaping () -> Void, onEnd: @escaping (Double?) -> Void
+        onResume: @escaping () -> Void, onEnd: @escaping (Double?) -> Void, onDiscard: @escaping () -> Void
     ) {
         self.track = track
         self.walking = walking
@@ -33,6 +35,7 @@ public struct LiveRunScreen: View {
         self.onPause = onPause
         self.onResume = onResume
         self.onEnd = onEnd
+        self.onDiscard = onDiscard
     }
 
     public var body: some View {
@@ -53,12 +56,13 @@ public struct LiveRunScreen: View {
         }
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) { dock }
-        .alert("Treadmill distance", isPresented: $typingDistance) {
+        .alert(treadmill ? "Treadmill distance" : "How far did you go?", isPresented: $typingDistance) {
             TextField("Distance", text: $distanceText).keyboardType(.decimalPad)
             Button("Save") { onEnd(typedMetres) }.disabled(typedMetres == nil)
+            Button("Discard", role: .destructive, action: onDiscard)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(unit == .mi ? "In miles, from the treadmill's display." : "In km, from the treadmill's display.")
+            Text(distanceMessage)
         }
     }
 
@@ -109,7 +113,7 @@ public struct LiveRunScreen: View {
         HStack(spacing: Space.s2) {
             if track.isPaused {
                 SecondaryButton("End", systemImage: "stop.fill") {
-                    if treadmill { typingDistance = true } else { onEnd(nil) }
+                    if needsDistance { typingDistance = true } else { onEnd(nil) }
                 }
                 PrimaryButton("Resume", systemImage: "play.fill", action: onResume)
             } else {
@@ -126,6 +130,18 @@ public struct LiveRunScreen: View {
         case (false, true): String(localized: "Treadmill run")
         case (true, false): String(localized: "Outdoor walk")
         case (true, true): String(localized: "Treadmill walk")
+        }
+    }
+
+    /// A treadmill, or GPS measured too little to keep: the distance is typed.
+    private var needsDistance: Bool { treadmill || track.metres < 10 }
+
+    private var distanceMessage: LocalizedStringKey {
+        switch (treadmill, unit) {
+        case (true, .mi): "In miles, from the treadmill's display."
+        case (true, .km): "In km, from the treadmill's display."
+        case (false, .mi): "GPS measured no distance. Type it in miles to keep the run."
+        case (false, .km): "GPS measured no distance. Type it in km to keep the run."
         }
     }
 

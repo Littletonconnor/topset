@@ -25,6 +25,7 @@ public final class RunTracker {
     /// Heart rate arrives from something the lifter wears.
     public var hasHeartRate: Bool { !track.beats.isEmpty }
 
+    @ObservationIgnored private var started = false
     @ObservationIgnored private var updates: Task<Void, Never>?
     @ObservationIgnored private var service: CLServiceSession?
     @ObservationIgnored private var background: CLBackgroundActivitySession?
@@ -42,7 +43,10 @@ public final class RunTracker {
     /// The exercise the run is saved as.
     public var exerciseID: String { RunExercises.logged(walking: walking, treadmill: treadmill) }
 
+    /// Starts tracking once; a second call does nothing.
     public func start() {
+        guard !started else { return }
+        started = true
         if !treadmill { followLocation() }
         followHeartRate()
         Diagnostics.note(

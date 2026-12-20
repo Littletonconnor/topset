@@ -4,6 +4,9 @@ import Logging
 import Store
 import SwiftUI
 
+/// A tracked run the log refused to save.
+nonisolated struct RunNotSaved: Error {}
+
 /// A run or walk to start, from Programs › Run or walk.
 struct RunStart: Identifiable, Hashable {
     let id = UUID()
@@ -42,7 +45,11 @@ private struct LiveRunFlow: View {
                 LiveRunScreen(
                     track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
                     locationDenied: tracker.locationDenied, onPause: { tracker.pause() },
-                    onResume: { tracker.resume() }, onEnd: { end(typedMetres: $0) })
+                    onResume: { tracker.resume() }, onEnd: { end(typedMetres: $0) },
+                    onDiscard: {
+                        tracker.discard()
+                        onClose()
+                    })
             }
         }
         .onAppear { tracker.start() }
@@ -50,8 +57,13 @@ private struct LiveRunFlow: View {
     }
 
     private func end(typedMetres: Double?) {
-        guard let entry = tracker.finish(typedMetres: typedMetres), WorkoutLog(context: context).logRun(entry) != nil
-        else {
+        guard let entry = tracker.finish(typedMetres: typedMetres) else {
+            onClose()
+            return
+        }
+        guard WorkoutLog(context: context).logRun(entry) != nil else {
+            // Only a run exercise missing from the catalog gets here: finish checked the distance and time.
+            Diagnostics.report(RunNotSaved(), area: "health.run_save")
             onClose()
             return
         }
