@@ -15,7 +15,8 @@ extension PlanProgression.Kind {
         switch self {
         case .double: "Add reps at the same load until every set reaches the top of the range, then add load."
         case .fixed: "Loads stay where you set them until you change them."
-        case .ai: "Your AI proposes new loads each week as drafts. When it goes quiet, double progression takes over."
+        case .ai:
+            "Your AI proposes new loads as drafts. Between its updates, double progression keeps every lift moving."
         }
     }
 }

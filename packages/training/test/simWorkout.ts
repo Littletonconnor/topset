@@ -4,7 +4,6 @@ import { calibrateMany } from "../src/calibration/firstLoad.ts";
 import type { Calibration } from "../src/calibration/types.ts";
 import { DEFAULT_STEPS } from "../src/types.ts";
 import type { GymInput } from "../src/types.ts";
-import { daysBetween } from "../src/weeks.ts";
 import type { Body, Persona } from "./simLifter.ts";
 import { runLift } from "./simLift.ts";
 import { KG_STEPS, exercise, isDeloadWeek } from "./simProgram.ts";
@@ -64,8 +63,12 @@ function runnable(state: State, slot: Slot, day: Day): SimExercise | null {
   return ex;
 }
 
-function quietDays(state: State, date: string): number | null {
-  return state.persona.rule === "ai" && state.aiSentOn !== null ? daysBetween(state.aiSentOn, date) : null;
+/**
+ * Days since the AI's last update, as the app passes it: never, so the rules keep every lift moving between an
+ * AI's updates and its accepted loads reset the start. (The math still holds for an AI that names quiet days.)
+ */
+function quietDays(): null {
+  return null;
 }
 
 function lift(state: State, slot: Slot, day: Day & { readonly form: number }): LiftLog | null {
@@ -86,7 +89,7 @@ function lift(state: State, slot: Slot, day: Day & { readonly form: number }): L
     deload: isDeloadWeek(day.week),
     e1rm: (state.body.e1rm.get(slot.exercise_id) ?? 1) * day.form,
     calibration,
-    ai_quiet_days: quietDays(state, day.date),
+    ai_quiet_days: quietDays(),
   };
   return runLift(context, memoryOf(state, slot.exercise_id));
 }

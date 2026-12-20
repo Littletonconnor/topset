@@ -13,6 +13,8 @@ extension DoubleProgression {
     static let maxDrop = 0.2
     static let bigStep = 0.1
     static let bigStepExtraReps = 2
+    /// A dumbbell step over this share of the load points the lifter to their gym's dumbbell steps.
+    static let hugeStep = 0.25
 
     /// Whether this lift's ratings are practised enough to move load: 4 sessions with a set at RPE 9+.
     static func trustedRatings(_ judged: Judged) -> Bool {
@@ -83,7 +85,11 @@ extension DoubleProgression {
         guard !judged.input.linear, !judged.input.isAssisted, load > 0, (up - load) / load > bigStep else { return nil }
         let aim = top + bigStepExtraReps * (triedBefore(judged, up) ? 2 : 1)
         guard fewest < aim else { return nil }
-        return judged.result(load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load)).")
+        // A dumbbell jump of over a quarter: the rack may have smaller steps than You › Units and equipment says.
+        let gym = judged.input.loadingType == .dumbbell && (up - load) / load > hugeStep
+        let hint = gym ? ", or check your dumbbell steps" : ""
+        return judged.result(
+            load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load))\(hint).")
     }
 
     /// Two steps when trusted ratings show two or more points of room, within the session cap.
@@ -108,15 +114,27 @@ extension DoubleProgression {
         return judged.result(twice, .addLoad, "Hit \(judged.hit). Climbing fast, so adding \(loadLabel(twice - load)).")
     }
 
+    /// Reps past the top on every set at which a reps-only lift leads with adding weight.
+    static let wellPastReps = 5
+
+    /// More reps, and adding weight once the reps run well past the range.
+    private static func onTopRepsOnly(_ judged: Judged) -> NextTargetResult {
+        let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
+        let top = Int(judged.input.prescription.reps?.max ?? Double(fewest))
+        let because =
+            fewest >= top + wellPastReps
+            ? "Hit \(judged.hit), well past \(top). Add weight next time, or aim for \(fewest + 1)."
+            : "Hit \(judged.hit). Aim for \(fewest + 1) on every set, or add weight when you want it."
+        return judged.result(judged.load, .addReps, because)
+    }
+
     /// Top reps: one step, two with trusted room to spare or a fast pace, reps first when the step is big.
     static func onTop(_ judged: Judged) -> NextTargetResult {
         let load = judged.load
         // A bodyweight lift logged as reps alone earns more reps, never a load
         // the lifter didn't choose to add.
         if judged.input.tracking == .reps, load == 0 {
-            let more = (judged.sets.map { $0.reps ?? 0 }.min() ?? 0) + 1
-            return judged.result(
-                load, .addReps, "Hit \(judged.hit). Aim for \(more) on every set, or add weight when you want it.")
+            return onTopRepsOnly(judged)
         }
         // An assisted lift with no help left: the next step is the lift on its own.
         if judged.input.isAssisted, load <= 0 {
