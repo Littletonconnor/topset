@@ -1,14 +1,14 @@
 import DesignSystem
 import SwiftUI
 
-/// Start a run or walk: Run or Walk, Outdoor or Treadmill, then Start. Nothing
-/// to type: Topset tracks the distance and time from there. The last choice
-/// comes back picked. A run nothing recorded can still be typed in from Add a
-/// past run.
+/// Start a run or walk: four tiles, and tapping one starts it after a 3-2-1.
+/// Nothing to type: Topset tracks the distance and time from there, from GPS
+/// outside and from steps on a treadmill. The last kind has an outline. A run
+/// nothing recorded can still be typed in from Add a past run.
 public struct StartRunSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("run.walking") private var walking = false
-    @AppStorage("run.treadmill") private var treadmill = false
+    @AppStorage("run.walking") private var lastWalking = false
+    @AppStorage("run.treadmill") private var lastTreadmill = false
     let onStart: (_ walking: Bool, _ treadmill: Bool) -> Void
     let onPastRun: () -> Void
 
@@ -19,78 +19,98 @@ public struct StartRunSheet: View {
 
     public var body: some View {
         NavigationStack {
-            Form {
-                choice
-                heartRate
-                pastRun
+            ScrollView {
+                VStack(spacing: Space.s4) {
+                    LazyVGrid(
+                        columns: [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible())], spacing: Space.s3
+                    ) {
+                        ForEach(RunKindTile.all) { tile($0) }
+                    }
+                    heartRate
+                    Button("Add a past run") {
+                        dismiss()
+                        onPastRun()
+                    }
+                    .font(.topsetBody)
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.top, Space.s2)
             }
-            .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .navigationTitle(walking ? "Start a walk" : "Start a run")
+            .navigationTitle("Run or walk")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .safeAreaBar(edge: .bottom) {
-                PrimaryButton("Start", systemImage: "play.fill") {
-                    dismiss()
-                    onStart(walking, treadmill)
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-            }
         }
         .presentationDetents([.medium, .large])
     }
 
-    private var choice: some View {
-        Section {
-            VStack(spacing: Space.s2) {
-                Picker("Kind", selection: $walking) {
-                    Text("Run").tag(false)
-                    Text("Walk").tag(true)
-                }
-                Picker("Where", selection: $treadmill) {
-                    Text("Outdoor").tag(false)
-                    Text("Treadmill").tag(true)
-                }
+    private func tile(_ kind: RunKindTile) -> some View {
+        let (walking, treadmill) = (kind.walking, kind.treadmill)
+        let last = walking == lastWalking && treadmill == lastTreadmill
+        return Button {
+            lastWalking = walking
+            lastTreadmill = treadmill
+            dismiss()
+            onStart(walking, treadmill)
+        } label: {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                Image(systemName: kind.symbol).font(.title2).foregroundStyle(Palette.accentText)
+                    .frame(height: 32, alignment: .leading)
+                Text(kind.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(kind.line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .pickerStyle(.segmented)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+            .padding(Space.s3)
+            .cardSurface()
+            .overlay {
+                if last { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.accent, lineWidth: 2) }
+            }
+            .contentShape(.rect)
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
+        .buttonStyle(.plain)
+        .accessibilityHint("Starts after three seconds")
     }
 
     private var heartRate: some View {
-        Section {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Heart rate").foregroundStyle(Palette.ink)
-                    Text("From AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth chest strap you wear")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            } icon: {
-                Image(systemName: "heart").foregroundStyle(Palette.ink2)
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Heart rate").font(.topsetBody).foregroundStyle(Palette.ink)
+                Text("From AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth chest strap you wear")
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
-        } footer: {
-            Text(footer)
+        } icon: {
+            Image(systemName: "heart.fill").foregroundStyle(Palette.dataHRV)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.s3)
+        .cardSurface()
     }
+}
 
-    private var pastRun: some View {
-        Section {
-            Button("Add a past run") {
-                dismiss()
-                onPastRun()
-            }
-        }
-    }
+/// One of the four ways to go.
+private struct RunKindTile: Identifiable {
+    let title: LocalizedStringKey
+    let line: LocalizedStringKey
+    let symbol: String
+    let walking: Bool
+    let treadmill: Bool
+    var id: String { symbol }
 
-    private var footer: LocalizedStringKey {
-        treadmill
-            ? "Time and heart rate run live. Type the treadmill's distance when you finish."
-            : "Keep the phone with you; it can stay locked in a pocket."
-    }
+    static let all = [
+        RunKindTile(
+            title: "Outdoor run", line: "Distance from GPS", symbol: "figure.run", walking: false, treadmill: false),
+        RunKindTile(
+            title: "Outdoor walk", line: "Distance from GPS", symbol: "figure.walk", walking: true, treadmill: false),
+        RunKindTile(
+            title: "Treadmill run", line: "Distance from your steps", symbol: "figure.run.treadmill", walking: false,
+            treadmill: true),
+        RunKindTile(
+            title: "Treadmill walk", line: "Distance from your steps", symbol: "figure.walk.treadmill", walking: true,
+            treadmill: true),
+    ]
 }

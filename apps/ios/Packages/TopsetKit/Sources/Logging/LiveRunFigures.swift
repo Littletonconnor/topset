@@ -3,7 +3,8 @@ import SwiftUI
 import Training
 
 /// The first page: the lines a glance needs mid-stride, each one VoiceOver
-/// element. A line with nothing to show (no heart rate, no pace yet) is left out.
+/// element, the same for runs and walks. A line with nothing to show (no heart
+/// rate, no pace yet) is left out. On a treadmill the distance is from steps.
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
     let treadmill: Bool
@@ -13,22 +14,32 @@ struct LiveRunFigures<Header: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.bottom, Space.s2)
-                if treadmill {
-                    RunFigureLine(timeText(reading.seconds), label: Text("Time"), lead: true, paused: reading.paused)
-                    heartLine
-                } else {
-                    RunFigureLine(
-                        reading.distanceText, unit: reading.unitText, label: Text("Distance"), lead: true,
-                        paused: reading.paused)
-                    paceLine
-                    heartLine
-                    RunFigureLine(timeText(reading.seconds), label: Text("Time"), paused: reading.paused)
-                }
+                RunFigureLine(
+                    reading.distanceText, unit: reading.unitText,
+                    label: treadmill ? Text("Distance from your steps") : Text("Distance"), lead: true,
+                    paused: reading.paused)
+                paceLine
+                speedLine
+                heartLine
+                RunFigureLine(timeText(reading.seconds), label: Text("Time"), paused: reading.paused)
             }
             .padding(.horizontal, Space.s5)
             .padding(.top, Space.s4)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// Miles (or km) an hour, now and on average.
+    @ViewBuilder private var speedLine: some View {
+        if let now = reading.recentSpeed {
+            let avg = reading.avgSpeed.map { reading.speedText($0) } ?? ""
+            RunFigureLine(
+                reading.speedText(now), unit: reading.speedUnitText,
+                label: avg.isEmpty ? Text("Speed now") : Text("Speed now · avg \(avg)"), paused: reading.paused)
+        } else if let avg = reading.avgSpeed {
+            RunFigureLine(
+                reading.speedText(avg), unit: reading.speedUnitText, label: Text("Avg speed"), paused: reading.paused)
+        }
     }
 
     @ViewBuilder private var paceLine: some View {
@@ -116,70 +127,5 @@ struct HeartZoneBar: View {
             .accessibilityHidden(true)
             Text("Zone \(zone)").font(.topsetCallout).foregroundStyle(Palette.dataHRV)
         }
-    }
-}
-
-/// The second page: each whole mile (or km) with its time and heart rate, and
-/// the one you're on filling.
-struct LiveRunSplits<Header: View>: View {
-    let track: RunTrack
-    let reading: LiveRunReading
-    let header: Header
-
-    var body: some View {
-        let mile = reading.unit == .mi
-        let splits = Array(track.splits(unitMetres: reading.unit.metres).prefix(reading.wholeSplits))
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                header
-                Text("Splits").font(.topsetTitle1).foregroundStyle(Palette.ink)
-                Card {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Grid(alignment: .leading, horizontalSpacing: Space.s4, verticalSpacing: Space.s3) {
-                            GridRow {
-                                Text(mile ? "Mile" : "Km")
-                                Text("Time")
-                                Text("Heart rate").gridColumnAlignment(.trailing)
-                            }
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                            ForEach(Array(splits.enumerated()), id: \.offset) { index, split in
-                                GridRow {
-                                    Text(verbatim: "\(index + 1)").foregroundStyle(Palette.ink2)
-                                    Text(verbatim: timeText(split.seconds)).font(.topsetTitle3).monospacedDigit()
-                                    Text(verbatim: split.avgBpm.map { "\($0) bpm" } ?? "")
-                                        .foregroundStyle(Palette.ink2).monospacedDigit()
-                                }
-                                .accessibilityElement(children: .combine)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        current(mile: mile)
-                    }
-                }
-            }
-            .padding(.horizontal, Space.s5)
-            .padding(.top, Space.s4)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-    }
-
-    private func current(mile: Bool) -> some View {
-        let done = String(format: "%.2f", reading.splitProgress)
-        return VStack(alignment: .leading, spacing: Space.s2) {
-            HStack {
-                Text(mile ? "Mile \(reading.wholeSplits + 1)" : "Km \(reading.wholeSplits + 1)")
-                    .font(.topsetHeadline)
-                Spacer()
-                Text(verbatim: "\(done) of 1 \(reading.unitText)").foregroundStyle(Palette.ink2).monospacedDigit()
-            }
-            Capsule().fill(Palette.track).frame(height: 6)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule().fill(Palette.accent).frame(width: proxy.size.width * reading.splitProgress)
-                    }
-                }
-        }
-        .padding(.top, Space.s3)
-        .accessibilityElement(children: .combine)
     }
 }

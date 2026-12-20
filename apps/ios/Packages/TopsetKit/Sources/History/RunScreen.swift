@@ -50,10 +50,10 @@ struct RunScreen: View {
                     StatFigure(unit == .mi ? "Mile time" : "Km time", value: timeText(pace))
                 }
                 if let bpm = run.avgBpm {
-                    StatFigure("Avg heart rate", value: "\(bpm) bpm")
+                    StatFigure("Avg heart rate", value: "\(bpm) bpm", tint: Palette.dataHRV)
                 }
                 if let bpm = run.maxBpm {
-                    StatFigure("Max", value: "\(bpm) bpm")
+                    StatFigure("Max", value: "\(bpm) bpm", tint: Palette.dataHRV)
                 }
             }
         }
@@ -72,7 +72,7 @@ struct RunScreen: View {
                         Text(verbatim: label(index, row.split)).foregroundStyle(Palette.ink)
                         Spacer()
                         if let bpm = row.bpm {
-                            Text(verbatim: "\(bpm) bpm").foregroundStyle(Palette.ink2)
+                            Text(verbatim: "\(bpm) bpm").foregroundStyle(Palette.dataHRV)
                         }
                         Text(verbatim: timeText(row.split.seconds)).foregroundStyle(Palette.ink)
                             .frame(minWidth: 56, alignment: .trailing)

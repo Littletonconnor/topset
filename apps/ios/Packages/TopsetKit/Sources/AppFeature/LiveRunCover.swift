@@ -16,14 +16,47 @@ struct RunStart: Identifiable, Hashable {
     let treadmill: Bool
 }
 
-/// The live run or walk over everything: the live screen while it runs, then
-/// the summary of the saved run. Ending one that went nowhere keeps nothing.
+/// The run or walk under way, kept above the cover so putting it away to use
+/// the rest of the app keeps it tracking: the bar above the tab bar reads it.
+@MainActor
+@Observable
+final class LiveRun {
+    let walking: Bool
+    let treadmill: Bool
+    /// Nil while the 3-2-1 counts down.
+    private(set) var tracker: RunTracker?
+    var saved: RunEntry?
+    var review: RunReview?
+    var workout: Workout?
+
+    init(_ start: RunStart) {
+        walking = start.walking
+        treadmill = start.treadmill
+    }
+
+    func begin() {
+        guard tracker == nil else { return }
+        let tracker = RunTracker(walking: walking, treadmill: treadmill)
+        self.tracker = tracker
+        tracker.start()
+    }
+}
+
+/// The live run or walk over everything: a 3-2-1, the live screen while it
+/// runs, then the summary of the saved run. Ending one that went nowhere keeps nothing.
 struct LiveRunCover: ViewModifier {
-    @Binding var start: RunStart?
+    @Binding var run: LiveRun?
+    /// On screen, rather than riding in the bar above the tab bar.
+    @Binding var shown: Bool
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(item: $start) { start in
-            LiveRunFlow(start: start) { self.start = nil }
+        content.fullScreenCover(isPresented: $shown) {
+            if let live = run {
+                LiveRunFlow(run: live, onPutAway: { shown = false }) {
+                    shown = false
+                    run = nil
+                }
+            }
         }
     }
 }
@@ -31,37 +64,38 @@ struct LiveRunCover: ViewModifier {
 private struct LiveRunFlow: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
-    @State private var tracker: RunTracker
-    @State private var saved: RunEntry?
-    @State private var review: RunReview?
+    let run: LiveRun
+    let onPutAway: () -> Void
     let onClose: () -> Void
-
-    init(start: RunStart, onClose: @escaping () -> Void) {
-        _tracker = State(initialValue: RunTracker(walking: start.walking, treadmill: start.treadmill))
-        self.onClose = onClose
-    }
 
     var body: some View {
         Group {
-            if let saved {
-                RunSummaryScreen(entry: saved, review: review, onDone: onClose)
+            if let saved = run.saved {
+                RunSummaryScreen(
+                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil, onDone: onClose)
+            } else if let tracker = run.tracker {
+                live(tracker)
             } else {
-                LiveRunScreen(
-                    track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
-                    locationDenied: tracker.locationDenied,
-                    zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
-                    onResume: { tracker.resume() }, onEnd: { end(typedMetres: $0) },
-                    onDiscard: {
-                        tracker.discard()
-                        onClose()
-                    })
+                RunCountdown { run.begin() }
             }
         }
-        .onAppear { tracker.start() }
         .interactiveDismissDisabled()
     }
 
-    private func end(typedMetres: Double?) {
+    private func live(_ tracker: RunTracker) -> some View {
+        LiveRunScreen(
+            track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
+            locationDenied: tracker.locationDenied,
+            zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
+            onResume: { tracker.resume() }, onEnd: { end(tracker, typedMetres: $0) },
+            onDiscard: {
+                tracker.discard()
+                onClose()
+            },
+            onPutAway: RunAccessoryBar.available ? onPutAway : nil)
+    }
+
+    private func end(_ tracker: RunTracker, typedMetres: Double?) {
         guard let entry = tracker.finish(typedMetres: typedMetres) else {
             onClose()
             return
@@ -72,8 +106,22 @@ private struct LiveRunFlow: View {
             onClose()
             return
         }
-        review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
-        saved = entry
+        run.workout = workout
+        run.review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
+        run.saved = entry
+    }
+
+    /// The treadmill's display replaces the distance from steps, and the stride learns from it.
+    private func fix(to metres: Double) {
+        guard var entry = run.saved, let set = run.workout?.orderedExercises.first?.orderedSets.first else { return }
+        run.tracker?.correct(to: metres, seconds: entry.seconds)
+        WorkoutLog(context: context).measure(set, durationS: set.durationS, distanceM: metres)
+        entry.metres = metres
+        run.saved = entry
+        if let workout = run.workout {
+            run.review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
+        }
+        Diagnostics.note("treadmill distance fixed", area: "health")
     }
 
     /// The saved run against the earlier ones of the same kind (outdoor run, treadmill walk, …).

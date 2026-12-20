@@ -41,7 +41,9 @@ extension AppTabs {
         case .exercise(let id): sheet = .exercise(id)
         case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
         case .connectAI: sheet = .connectAI
-        case .trackRun: sheet = .startRun
+        case .trackRun:
+            // One run at a time: a run under way opens again.
+            if run != nil { runShown = true } else { sheet = .startRun }
         }
     }
 

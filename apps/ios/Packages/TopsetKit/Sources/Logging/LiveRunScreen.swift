@@ -3,10 +3,11 @@ import SwiftUI
 import Training
 
 /// A run or walk in progress, in pages you swipe between like Apple's Workout
-/// app: the figures (distance, mile time now, heart rate with its zone, time),
-/// the splits, and outdoors a map of the route. On a treadmill time leads and
-/// the distance is typed at the end. Pause stops the clock; End shows only
-/// while paused, so a pocket can't end the run with one touch.
+/// app: the figures (distance, mile time and speed now, heart rate with its
+/// zone, time), the splits, and outdoors a map of the route. Runs and walks
+/// look the same; on a treadmill the distance comes from steps. Pause stops
+/// the clock; End shows only while paused, so a pocket can't end the run with
+/// one touch. The chevron puts it away to use the rest of the app.
 public struct LiveRunScreen: View {
     let track: RunTrack
     let walking: Bool
@@ -19,6 +20,8 @@ public struct LiveRunScreen: View {
     let onEnd: (Double?) -> Void
     /// End without keeping the run.
     let onDiscard: () -> Void
+    /// Puts the run away, still tracking, to use the rest of the app; nil where it can't come back.
+    let onPutAway: (() -> Void)?
 
     @State private var typingDistance = false
     @State private var distanceText = ""
@@ -29,7 +32,7 @@ public struct LiveRunScreen: View {
     public init(
         track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, zones: HeartZones,
         onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping (Double?) -> Void,
-        onDiscard: @escaping () -> Void
+        onDiscard: @escaping () -> Void, onPutAway: (() -> Void)? = nil
     ) {
         self.track = track
         self.walking = walking
@@ -40,6 +43,7 @@ public struct LiveRunScreen: View {
         self.onResume = onResume
         self.onEnd = onEnd
         self.onDiscard = onDiscard
+        self.onPutAway = onPutAway
     }
 
     public var body: some View {
@@ -59,7 +63,7 @@ public struct LiveRunScreen: View {
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) { dock }
         .cue(.lightTap, trigger: track.wholeSplits)
-        .alert(treadmill ? "Treadmill distance" : "How far did you go?", isPresented: $typingDistance) {
+        .alert("How far did you go?", isPresented: $typingDistance) {
             TextField("Distance", text: $distanceText).keyboardType(.decimalPad)
             Button("Save") { onEnd(typedMetres) }.disabled(typedMetres == nil)
             Button("Discard", role: .destructive, action: onDiscard)
@@ -69,21 +73,33 @@ public struct LiveRunScreen: View {
         }
     }
 
-    /// What it is, and on the right only what needs a look: Paused, Weak GPS, Location off.
+    /// What it is, and on the right only what needs a look: Paused, Weak GPS,
+    /// Location off, No steps. The chevron before it puts the run away.
     private func header(_ reading: LiveRunReading) -> some View {
-        HStack {
-            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-            Spacer()
-            if let status = status(reading) {
-                Text(status).font(.topsetHeadline).foregroundStyle(Palette.attention)
+        HStack(spacing: Space.s2) {
+            if let onPutAway {
+                Button(action: onPutAway) {
+                    Image(systemName: "chevron.down").font(.topsetHeadline).foregroundStyle(Palette.ink2)
+                        .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Use the app while you go")
             }
+            HStack {
+                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Spacer()
+                if let status = status(reading) {
+                    Text(status).font(.topsetHeadline).foregroundStyle(Palette.attention)
+                }
+            }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
     }
 
     private func status(_ reading: LiveRunReading) -> LocalizedStringKey? {
         if track.isPaused { return "Paused" }
-        if treadmill { return nil }
+        if treadmill { return reading.stepsQuiet ? "No steps" : nil }
         if locationDenied { return "Location off" }
         return reading.weakSignal ? "Weak GPS" : nil
     }
@@ -112,13 +128,13 @@ public struct LiveRunScreen: View {
         }
     }
 
-    /// A treadmill, or GPS measured too little to keep: the distance is typed.
-    private var needsDistance: Bool { treadmill || track.metres < 10 }
+    /// GPS or steps measured too little to keep: the distance is typed.
+    private var needsDistance: Bool { track.metres < 10 }
 
     private var distanceMessage: LocalizedStringKey {
         switch (treadmill, unit) {
-        case (true, .mi): "In miles, from the treadmill's display."
-        case (true, .km): "In km, from the treadmill's display."
+        case (true, .mi): "Steps measured no distance. Type the treadmill's, in miles, to keep the run."
+        case (true, .km): "Steps measured no distance. Type the treadmill's, in km, to keep the run."
         case (false, .mi): "GPS measured no distance. Type it in miles to keep the run."
         case (false, .km): "GPS measured no distance. Type it in km to keep the run."
         }

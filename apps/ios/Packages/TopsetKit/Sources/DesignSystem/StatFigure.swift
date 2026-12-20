@@ -3,6 +3,7 @@ import SwiftUI
 /// A label, a big tabular number and an optional change, three across:
 /// Time, Sets, Workouts. Changes are facts ("+6% vs last"), never praise. A
 /// detail is a quiet line under the number, such as the date a rep max was set.
+/// A tint is a data colour for what the number measures (heart rate's red).
 ///
 /// A figure has no surface of its own: it sits in whatever holds it, a list
 /// row or one `Card` around the whole row of figures, never a tile per number.
@@ -12,15 +13,18 @@ public struct StatFigure: View {
     private let unit: String?
     private let delta: String?
     private let detail: String?
+    private let tint: Color
 
     public init(
-        _ label: LocalizedStringKey, value: String, unit: String? = nil, delta: String? = nil, detail: String? = nil
+        _ label: LocalizedStringKey, value: String, unit: String? = nil, delta: String? = nil, detail: String? = nil,
+        tint: Color = Palette.ink
     ) {
         self.label = label
         self.value = value
         self.unit = unit
         self.delta = delta
         self.detail = detail
+        self.tint = tint
     }
 
     public var body: some View {
@@ -31,7 +35,7 @@ public struct StatFigure: View {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value)
                     .numberStyle(.sm)
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(tint)
                 if let unit {
                     Text(unit)
                         .font(.topsetFootnote.weight(.semibold))
