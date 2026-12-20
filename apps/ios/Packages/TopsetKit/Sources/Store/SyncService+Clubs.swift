@@ -45,6 +45,16 @@ extension SyncService {
         await clubRequest(area: "clubs.goal") { _ = try await $0.setClubGoal(id, metres: metres) }
     }
 
+    /// Renames a club.
+    public func renameClub(_ id: String, name: String) async -> StepAnswer {
+        await clubRequest(area: "clubs.rename") { _ = try await $0.renameClub(id, name: name) }
+    }
+
+    /// Ends a club for everyone.
+    public func deleteClub(_ id: String) async -> StepAnswer {
+        await clubRequest(area: "clubs.delete") { try await $0.deleteClub(id) }
+    }
+
     private func clubRequest(area: StaticString, _ call: @Sendable (TopsetAPI) async throws -> Void) async
         -> StepAnswer
     {
