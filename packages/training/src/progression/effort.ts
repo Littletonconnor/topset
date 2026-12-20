@@ -8,6 +8,7 @@ import { displayUnit } from "../units.ts";
 import { daysBetween } from "../weeks.ts";
 import { assistDown, onTopWithoutHelp } from "./assisted.ts";
 import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
+import { triedBefore } from "./reach.ts";
 import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -72,13 +73,19 @@ function onTopRepsOnly(judged: Judged): NextTargetResult {
   return result(judged, { load_lb: judged.load, decision: "add_reps", because });
 }
 
-/** A step over 10% of the load waits until every set beats the top of the range by two reps; linear progression takes it. */
+/**
+ * A step over 10% of the load waits until every set beats the top of the range by two reps, four once a try at
+ * that load has missed, so a lifter doesn't cycle between two dumbbells. Linear progression takes it.
+ */
 function waitForBigStep(judged: Judged, up: number): NextTargetResult | null {
   const { load, assisted, hit } = judged;
   const max = judged.input.prescription.reps?.max ?? 0;
   const fewest = Math.min(...judged.sets.map((s) => s.reps ?? 0));
-  const aim = max + BIG_STEP_EXTRA_REPS;
-  if (judged.input.linear === true || assisted || load <= 0 || (up - load) / load <= BIG_STEP || fewest >= aim) {
+  if (judged.input.linear === true || assisted || load <= 0 || (up - load) / load <= BIG_STEP) {
+    return null;
+  }
+  const aim = max + BIG_STEP_EXTRA_REPS * (triedBefore(judged, up) ? 2 : 1);
+  if (fewest >= aim) {
     return null;
   }
   const because = clip(`Hit ${hit}. Aim for ${aim} before adding ${loadText(up - load)} ${displayUnit()}.`);

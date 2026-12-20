@@ -1,5 +1,5 @@
 {
-  "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand. From the third stall, a load the lifter now misses the bottom of the range at drops again (5%, 10% when 2+ reps short) once every 3 sessions. The ai rule also falls back while the lift is still finding its weight (not calibrated): the AI proposes reps and RPE, and the rules ramp the load. A stall measures each run of 3 sessions against the best of the 6 before it, back to the last break of more than 2 weeks. A drop that rounds down past 20% and past twice its share (10 to 5 lb dumbbells) holds instead. A lift's own pace (pace_pct_per_week, from its log) adds a second step at the top of the range when load × pace × days since the previous session ÷ 7 covers both steps, within the 5% cap. rating_offset (whole reps, default 0) reads every rating through the lifter's rating offset: RPE minus the offset, held at 6 and 10, with 6 and below and 10 never moving.",
+  "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand. From the third stall, a load the lifter now misses the bottom of the range at drops again (5%, 10% when 2+ reps short) once every 3 sessions. The ai rule also falls back while the lift is still finding its weight (not calibrated): the AI proposes reps and RPE, and the rules ramp the load. A stall measures each run of 3 sessions against the best of the 6 before it, back to the last break of more than 2 weeks. A drop that rounds down past 20% and past twice its share (10 to 5 lb dumbbells) holds instead. A lift's own pace (pace_pct_per_week, from its log) adds a second step at the top of the range when load × pace × days since the previous session ÷ 7 covers both steps, within the 5% cap. rating_offset (whole reps, default 0) reads every rating through the lifter's rating offset: RPE minus the offset, held at 6 and 10, with 6 and below and 10 never moving. Three misses in a row with no reps gained, where a stall can't drop the load: an assisted lift takes 5% more help (10% when 2+ reps short); on coarse kit the next load down comes once the best set is 3+ reps under the range; with nothing lighter, an easier variation is suggested. A big step (over 10%) that missed before waits for 4 reps past the top, not 2.",
   "cases": [
     {
       "name": "double: every set at the top, at target RPE → add the step",
@@ -7703,6 +7703,695 @@
         "decision": "add_load",
         "sets_delta": 0,
         "because": "Hit 8, 8, 8. Adding 5 lb.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: a dumbbell 3 or more reps under the range 3 times, no reps gained, steps down to the next dumbbell",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-05",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "load_lb": 10,
+        "decision": "drop",
+        "sets_delta": 0,
+        "because": "Under 12 3 times at 15. Dropping to 10.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: a dumbbell within 2 reps of the range holds, however many misses",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 10,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-05",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 10,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 10,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 10,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "load_lb": 15,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Under 12 3 times at 15. Holding 15.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: misses still gaining reps hold the dumbbell",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-05",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "load_lb": 15,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Under 12 3 times at 15. Holding 15.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: the lightest dumbbell far out of reach holds and suggests an easier variation",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 5,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-05",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 5,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 5,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 5
+      },
+      "expected": {
+        "load_lb": 5,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Under 12 3 times at 5. It's the lightest here: an easier variation fits better.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: a big dumbbell step that missed before waits for 4 reps past the top",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 14,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 14,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 14,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-05",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 6,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 6,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 6,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-25",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 14,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 14,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 14,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 20
+      },
+      "expected": {
+        "load_lb": 20,
+        "decision": "add_reps",
+        "sets_delta": 0,
+        "because": "Hit 14, 14, 14. Aim for 16 before adding 5 lb.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: an assisted lift under the range 3 times, no reps gained, takes more help",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "assisted",
+            "assist_lb": 40
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "machine",
+          "tracking": "assisted_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 4,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 4,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-05",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 4,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 4,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 5,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 40,
+                "reps": 4,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 40
+      },
+      "expected": {
+        "load_lb": 45,
+        "decision": "drop",
+        "sets_delta": 0,
+        "because": "Under 6 3 times at 40. Assist up to 45.",
         "rule_applied": "double"
       }
     }
