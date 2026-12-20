@@ -141,7 +141,12 @@ struct ClubInviteCard: View {
     private func answer(join: Bool) {
         answering = true
         Task {
-            let outcome = join ? await sync.joinClub(club.id) : await sync.declineClub(club.id)
+            let outcome: SyncService.StepAnswer
+            if join {
+                outcome = await sync.joinClub(club.id)
+            } else {
+                outcome = await sync.declineClub(club.id)
+            }
             answering = false
             refusal = ClubSteps.problem(outcome)
         }

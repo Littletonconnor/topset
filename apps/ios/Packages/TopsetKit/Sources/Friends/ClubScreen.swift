@@ -166,7 +166,12 @@ struct ClubScreen: View {
 
     private func act(delete: Bool) {
         Task {
-            let answer = delete ? await sync.deleteClub(clubID) : await sync.leaveClub(clubID)
+            let answer: SyncService.StepAnswer
+            if delete {
+                answer = await sync.deleteClub(clubID)
+            } else {
+                answer = await sync.leaveClub(clubID)
+            }
             refusal = ClubSteps.problem(answer)
             if refusal == nil { dismiss() }
         }

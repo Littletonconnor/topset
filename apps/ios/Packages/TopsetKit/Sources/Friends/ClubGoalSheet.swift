@@ -19,12 +19,18 @@ struct ClubGoalSheet: View {
 
     private var today: String { LocalDate.string(for: .now) }
 
-    private var choices: [(label: String, value: Int)] {
+    private struct Choice: Identifiable {
+        let label: String
+        let value: Int
+        var id: String { label }
+    }
+
+    private var choices: [Choice] {
         guard let goal = club.goalChoices else { return [] }
         return [
-            (String(localized: "Easy"), ClubGoalEntry(metres: goal.easyM).value),
-            (String(localized: "Challenging"), ClubGoalEntry(metres: goal.challengingM).value),
-            (String(localized: "Stretch"), ClubGoalEntry(metres: goal.stretchM).value),
+            Choice(label: String(localized: "Easy"), value: ClubGoalEntry(metres: goal.easyM).value),
+            Choice(label: String(localized: "Challenging"), value: ClubGoalEntry(metres: goal.challengingM).value),
+            Choice(label: String(localized: "Stretch"), value: ClubGoalEntry(metres: goal.stretchM).value),
         ]
     }
 
@@ -83,7 +89,7 @@ struct ClubGoalSheet: View {
     /// Easy, Challenging and Stretch: label above, number below. The one matching the goal is filled.
     private var chips: some View {
         HStack(spacing: Space.s2) {
-            ForEach(choices, id: \.label) { choice in
+            ForEach(choices) { choice in
                 let on = entry.value == choice.value
                 Button {
                     Motion.animate(.layout) { entry.pick(choice.value) }
