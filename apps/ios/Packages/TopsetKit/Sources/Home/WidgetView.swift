@@ -12,7 +12,7 @@ struct WidgetView: View {
 
     var body: some View {
         switch widget.type {
-        // Retired: History's Lifts tab charts each lift's est. max. Home drops it on load.
+        // Retired: each lift's page in History charts its est. max. Home drops it on load.
         case .strength: EmptyView()
         case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.history) }

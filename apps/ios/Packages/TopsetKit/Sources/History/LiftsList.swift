@@ -4,140 +4,150 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Every lift you've done, like Stocks: its est. 1RM (or a hold's, carry's
-/// or cardio's own best), a sparkline over three months and how far it
-/// moved. Tap a lift for its page.
+/// Your lifts, the way History opens: Recent, what you did in the two weeks
+/// up to your last workout, newest first with the day you did it; then All
+/// lifts, A to Z. Each row names the lift and its est. max (or a hold's,
+/// carry's or cardio's own best) and opens its page. A search shows one list
+/// of the lifts that match.
 struct LiftsList: View {
-    enum Order: String, CaseIterable, Identifiable {
-        case recent = "Recent"
-        case name = "A–Z"
-        case improved = "Most improved"
-        var id: String { rawValue }
-    }
-
     let search: String
 
     @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
-    @State private var order = Order.recent
-    /// The lifts in the chosen order, worked out only when the search, the
-    /// order, the lifts or their trends change, never on each redraw.
-    @State private var shown: [ExerciseStats] = []
+    /// The lists, worked out only when the search or the lifts change, never on each redraw.
+    @State private var lists = Lists(recent: [], all: [])
 
-    /// The window the sparklines and changes cover.
+    /// How far back from the last workout Recent reaches.
+    static let recentDays = 14
+    /// The window each lift's latest figure comes from.
     static let months = 3
 
     var body: some View {
         if stats.isEmpty {
             ContentUnavailableView {
-                Label("Your lifts show here", systemImage: "chart.line.uptrend.xyaxis")
+                Label("Your lifts show here", systemImage: "dumbbell")
             } description: {
                 Text("Each lift you log gets its own page: its est. 1RM, your records and every session.")
             }
         } else {
             VStack(alignment: .leading, spacing: Space.s2) {
-                let header =
-                    typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1)) : AnyLayout(HStackLayout())
-                header {
-                    SectionLabel(verbatim: "Est. max · \(Self.months) months")
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
-                    Menu {
-                        Picker("Order", selection: $order) {
-                            ForEach(Order.allCases) { Text(verbatim: $0.rawValue).tag($0) }
-                        }
-                    } label: {
-                        HStack(spacing: 2) {
-                            Text(verbatim: order.rawValue)
-                            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
-                        }
-                        .font(.topsetCallout).foregroundStyle(Palette.accentText)
+                if !search.isEmpty {
+                    if lists.all.isEmpty {
+                        ContentUnavailableView.search(text: search)
+                    } else {
+                        rows(lists.all, showsDay: true)
                     }
-                }
-                VStack(spacing: 0) {
-                    ForEach(Array(shown.enumerated()), id: \.element.exerciseID) { index, stat in
-                        if index > 0 { Divider().overlay(Palette.separator).padding(.leading, 68) }
-                        NavigationLink(value: ExerciseScreen.Route(stat.exerciseID)) {
-                            LiftTrendRow(stat: stat, trend: trends[stat.exerciseID])
-                        }
-                        .buttonStyle(.plain)
+                } else {
+                    if !lists.recent.isEmpty {
+                        header("Recent")
+                        rows(lists.recent, showsDay: true)
+                        header("All lifts").padding(.top, Space.s4)
                     }
+                    rows(lists.all, showsDay: false)
                 }
-                .cardSurface()
             }
             .task(id: stats.map(\.lastPerformedAt)) {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
-                if order == .improved { arrange() }
             }
-            .onChange(of: Arrangement(search: search, order: order, ids: stats.map(\.exerciseID)), initial: true) {
-                arrange()
+            .onChange(of: Arrangement(search: search, ids: stats.map(\.exerciseID)), initial: true) {
+                lists = Self.lists(stats, search: search)
             }
         }
     }
 
-    /// What the order depends on, so it is worked out again only when one changes.
+    private func header(_ title: LocalizedStringKey) -> some View {
+        Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink)
+            .padding(.horizontal, Space.s1)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func rows(_ lifts: [ExerciseStats], showsDay: Bool) -> some View {
+        LazyVStack(spacing: 0) {
+            ForEach(Array(lifts.enumerated()), id: \.element.exerciseID) { index, stat in
+                if index > 0 { Divider().overlay(Palette.separator).padding(.leading, 68) }
+                NavigationLink(value: ExerciseScreen.Route(stat.exerciseID)) {
+                    LiftListRow(stat: stat, trend: trends[stat.exerciseID], showsDay: showsDay)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .cardSurface()
+    }
+
+    /// What the lists depend on, so they are worked out again only when one changes.
     private struct Arrangement: Equatable {
         let search: String
-        let order: Order
         let ids: [String]
     }
 
-    private func arrange() {
-        let matching = search.isEmpty ? stats : stats.filter { $0.name.localizedStandardContains(search) }
-        switch order {
-        case .recent: shown = matching
-        case .name: shown = matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        case .improved:
-            var shares: [String: Double] = [:]
-            for stat in matching { shares[stat.exerciseID] = Self.share(trends[stat.exerciseID]) }
-            shown = matching.sorted {
-                shares[$0.exerciseID, default: -.infinity] > shares[$1.exerciseID, default: -.infinity]
-            }
+    /// Recent and All lifts.
+    struct Lists: Equatable {
+        /// Lifts done in the two weeks up to the latest, newest first; none while searching.
+        let recent: [ExerciseStats]
+        /// Every lift A to Z, or the ones a search matches.
+        let all: [ExerciseStats]
+
+        static func == (lhs: Lists, rhs: Lists) -> Bool {
+            lhs.recent.map(\.exerciseID) == rhs.recent.map(\.exerciseID)
+                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID)
         }
     }
 
-    /// Change over the window as a share of where it started, so lifts of
-    /// any size compare.
-    static func share(_ trend: LiftTrend?) -> Double {
-        guard let trend, let change = trend.change, let first = trend.values.first, first > 0 else { return -.infinity }
-        return change / first
+    /// Splits the lifts, newest first as stored, into the two lists.
+    static func lists(_ stats: [ExerciseStats], search: String) -> Lists {
+        let byName: (ExerciseStats, ExerciseStats) -> Bool = {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
+        guard search.isEmpty else {
+            return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
+        }
+        let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
+        return Lists(recent: stats.filter { ids.contains($0.exerciseID) }, all: stats.sorted(by: byName))
+    }
+
+    /// The lifts done within `recentDays` of the latest one, so a lifter back
+    /// from a break still sees what they did last.
+    static func recentIDs(_ lifts: [(id: String, at: Date)]) -> Set<String> {
+        guard let latest = lifts.map(\.at).max(),
+            let from = Calendar.current.date(byAdding: .day, value: -recentDays, to: latest)
+        else { return [] }
+        return Set(lifts.filter { $0.at > from }.map(\.id))
     }
 }
 
-/// One lift: its drawing, name and number on the left; the sparkline and
-/// the change on the right.
-struct LiftTrendRow: View {
+/// One lift: its drawing, name and figure, and the day you last did it.
+struct LiftListRow: View {
     let stat: ExerciseStats
     let trend: LiftTrend?
+    let showsDay: Bool
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // At the accessibility sizes the trend moves under the name, so the
-        // name and its figure keep the row's width instead of "Ro…".
         let large = typeSize.isAccessibilitySize
-        let layout =
-            large
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s2))
-            : AnyLayout(HStackLayout(spacing: Space.s3))
-        layout {
+        HStack(spacing: Space.s3) {
             ExerciseIcon(stat.exerciseID, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 1)
-                Text(verbatim: Self.value(stat, trend: trend)).font(.topsetFootnote).monospacedDigit()
-                    .foregroundStyle(Palette.ink2).lineLimit(large ? 2 : 1)
-            }
-            if !large { Spacer(minLength: Space.s2) }
-            if let trend, trend.values.count >= 2 {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Sparkline(values: trend.values, up: (trend.change ?? 0) > 0)
-                        .frame(width: 52, height: 18)
-                    if let change = Self.change(trend) { ChangeLabel(change: change) }
+                let value = Self.value(stat, trend: trend)
+                if !value.isEmpty {
+                    Text(verbatim: value).font(.topsetFootnote).monospacedDigit()
+                        .foregroundStyle(Palette.ink2).lineLimit(large ? 2 : 1)
+                }
+                if showsDay, large {
+                    Text(verbatim: Self.day(stat.lastPerformedAt, now: .now))
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
+            Spacer(minLength: Space.s2)
+            if showsDay, !large {
+                Text(verbatim: Self.day(stat.lastPerformedAt, now: .now))
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .fixedSize()
+            }
+            Chevron()
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
@@ -157,51 +167,21 @@ struct LiftTrendRow: View {
         return stat.bestSetText.map { "Best set \($0)" } ?? ""
     }
 
-    /// "+19 lb" (green), "Same", "−3 lb" over the window.
-    static func change(_ trend: LiftTrend) -> SessionChange? {
-        guard let change = trend.change else { return nil }
-        if let best = trend.best {
-            guard let text = best.changeText(change, scale: trend.scale) else { return .same }
-            return change > 0 ? .up(text) : .down(text)
-        }
-        let shown = WeightUnit.current.fromPounds(change).rounded()
-        guard shown != 0 else { return .same }
-        let size = "\(decimalText(abs(shown))) \(WeightUnit.current.symbol)"
-        return shown > 0 ? .up("+\(size)") : .down("−\(size)")
-    }
-}
-
-/// A small line through a lift's values, its last point as a dot.
-struct Sparkline: View {
-    let values: [Double]
-    let up: Bool
-
-    var body: some View {
-        GeometryReader { proxy in
-            let points = Self.points(values, in: proxy.size)
-            let color = up ? Palette.statusUp : Palette.ink3
-            ZStack {
-                Path { path in
-                    guard let first = points.first else { return }
-                    path.move(to: first)
-                    for point in points.dropFirst() { path.addLine(to: point) }
-                }
-                .stroke(color, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-                if let last = points.last {
-                    Circle().fill(color).frame(width: 5, height: 5).position(last)
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    static func points(_ values: [Double], in size: CGSize) -> [CGPoint] {
-        guard let low = values.min(), let high = values.max(), values.count > 1 else { return [] }
-        let span = max(high - low, 1)
-        return values.enumerated().map { index, value in
-            CGPoint(
-                x: 2 + CGFloat(index) * (size.width - 4) / CGFloat(values.count - 1),
-                y: size.height - 3 - CGFloat((value - low) / span) * (size.height - 6))
+    /// "Today", "Yesterday", the weekday within the last week ("Fri"), else
+    /// the date ("Nov 28", with the year once it isn't this one).
+    static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+        let start = calendar.startOfDay(for: date)
+        let today = calendar.startOfDay(for: now)
+        let days = calendar.dateComponents([.day], from: start, to: today).day ?? 0
+        switch days {
+        case ...0: return String(localized: "Today")
+        case 1: return String(localized: "Yesterday")
+        case 2...6: return date.formatted(.dateTime.weekday(.abbreviated))
+        default:
+            let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+            return sameYear
+                ? date.formatted(.dateTime.month(.abbreviated).day())
+                : date.formatted(.dateTime.month(.abbreviated).day().year())
         }
     }
 }

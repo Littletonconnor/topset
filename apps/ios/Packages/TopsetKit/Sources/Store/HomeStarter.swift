@@ -131,8 +131,8 @@ public enum HomeStarter {
         return item(type, stage, facts)
     }
 
-    /// Charts Home no longer draws: the Est. max card, whose lifts History's
-    /// Lifts tab now charts one above another. Older layouts may still hold one.
+    /// Charts Home no longer draws: the Est. max card; each lift's page in
+    /// History charts its est. max. Older layouts may still hold one.
     public static let retired: Set<WidgetType> = [.strength]
 
     /// The items without retired charts. A stack left with one chart becomes
