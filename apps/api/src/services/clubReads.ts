@@ -70,6 +70,10 @@ function usualOf(world: ClubWorld, athleteId: AthleteID, month: string): number 
 /** In first, then waiting, then Not now. */
 const stateOrder: Record<ClubMember["state"], number> = { joined: 0, invited: 1, declined: 2 };
 
+/** The state a member is listed with; rows that left aren't listed. */
+const memberState = (state: ClubMemberRow["state"]): ClubMember["state"] =>
+  state === "joined" || state === "declined" ? state : "invited";
+
 function memberOf(view: View, member: ClubMemberRow, month: string): ClubMember {
   const me = member.athleteId === view.caller.athleteId;
   const asked = member.state !== "joined";
@@ -78,7 +82,7 @@ function memberOf(view: View, member: ClubMemberRow, month: string): ClubMember 
     display_name: nameOf(view, member.athleteId),
     me,
     friend: view.friends.has(member.athleteId),
-    state: member.state === "joined" ? "joined" : member.state === "declined" ? "declined" : "invited",
+    state: memberState(member.state),
     invited_by: asked ? nameOf(view, member.invitedBy) : null,
     invited_on: asked ? member.invitedOn : null,
     can_invite_again: member.state === "declined" && member.inviteCount < 2,
@@ -113,18 +117,29 @@ function choicesOf(view: View, rows: readonly ClubMemberRow[], month: string): C
   return { usual_m: usual, easy_m: choices.easy, challenging_m: choices.challenging, stretch_m: choices.stretch };
 }
 
+/** The caller is in the club, or has an invite still open. */
+function open(world: ClubWorld, mine: ClubMemberRow): mine is ClubMemberRow & { state: "invited" | "joined" } {
+  return (mine.state === "invited" || mine.state === "joined") && !expired(world, mine);
+}
+
+/** A quiet club's last day, shown in its last quiet month while nobody has run. */
+function closesOn(world: ClubWorld, club: ClubRow, runs: number): string | null {
+  const month = world.today.slice(0, 7);
+  return runs === 0 && quietMonths(world, club) === QUIET_MONTHS_TO_CLOSE - 1 ? monthEnd(month) : null;
+}
+
+/** While invited, the last day to answer. */
+function answerBy(mine: ClubMemberRow): string | null {
+  return mine.state === "invited" && mine.invitedOn !== null ? inviteEndsOn(mine.invitedOn) : null;
+}
+
 function clubOf(view: View, club: ClubRow): Club | null {
   const { world, caller } = view;
   const month = world.today.slice(0, 7);
   const rows = world.members.filter((m) => m.clubId === club.id);
   const mine = rows.find((m) => m.athleteId === caller.athleteId);
   const goal = world.months.find((m) => m.clubId === club.id && m.month === month);
-  if (
-    mine === undefined ||
-    (mine.state !== "invited" && mine.state !== "joined") ||
-    expired(world, mine) ||
-    goal === undefined
-  ) {
+  if (mine === undefined || goal === undefined || !open(world, mine)) {
     return null;
   }
   const runs = clubMetres(world, club.id, month);
@@ -137,8 +152,8 @@ function clubOf(view: View, club: ClubRow): Club | null {
     maker: nameOf(view, club.athleteId),
     can_rename: setter,
     can_delete: mine.state === "joined" && club.athleteId === caller.athleteId,
-    closes_on: runs === 0 && quietMonths(world, club) === QUIET_MONTHS_TO_CLOSE - 1 ? monthEnd(month) : null,
-    invite_ends_on: mine.state === "invited" && mine.invitedOn !== null ? inviteEndsOn(mine.invitedOn) : null,
+    closes_on: closesOn(world, club, runs),
+    invite_ends_on: answerBy(mine),
     can_edit_goal: setter,
     month,
     goal_m: goal.goalM,

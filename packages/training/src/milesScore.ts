@@ -83,14 +83,12 @@ const FIRST_CHOICES = { mi: [20, 30, 40], km: [30, 50, 70] } as const;
  */
 export function goalChoices(usualMetres: number, unit: "mi" | "km"): GoalChoices {
   const step = unit === "mi" ? METRES_PER_MILE : 1000;
-  const [first, second, third] =
+  const whole = (share: number) => Math.max(1, Math.round((usualMetres * share) / step));
+  const [easy, second, third]: readonly [number, number, number] =
     usualMetres > 0
-      ? [CHOICE_SHARES.easy, CHOICE_SHARES.challenging, CHOICE_SHARES.stretch].map((share) =>
-          Math.max(1, Math.round((usualMetres * share) / step)),
-        )
+      ? [whole(CHOICE_SHARES.easy), whole(CHOICE_SHARES.challenging), whole(CHOICE_SHARES.stretch)]
       : FIRST_CHOICES[unit];
-  const easy = first ?? 1;
-  const challenging = Math.max(second ?? 1, easy + 1);
-  const stretch = Math.max(third ?? 1, challenging + 1);
+  const challenging = Math.max(second, easy + 1);
+  const stretch = Math.max(third, challenging + 1);
   return { easy: easy * step, challenging: challenging * step, stretch: stretch * step };
 }

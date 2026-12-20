@@ -83,7 +83,7 @@ describe("club goal choices", () => {
   });
 
   test("keeps each choice at least one more than the last, and starts at 20, 30, 40 mi", () => {
-    const small = goalChoices(1 * MILE, "mi");
+    const small = goalChoices(MILE, "mi");
     expect([small.easy, small.challenging, small.stretch].map((m) => Math.round(m / MILE))).toEqual([1, 2, 3]);
     const none = goalChoices(0, "km");
     expect([none.easy, none.challenging, none.stretch]).toEqual([30_000, 50_000, 70_000]);

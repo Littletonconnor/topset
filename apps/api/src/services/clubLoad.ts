@@ -9,7 +9,7 @@ import { addDays } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { clubMembers, clubMonths, clubs } from "../db/clubs.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { endClub } from "./clubActions.ts";
+import { endClubs } from "./clubEnd.ts";
 import { lifterUnits } from "./lifterUnits.ts";
 import { localDate } from "./periods.ts";
 import { runDaysOf } from "./runDays.ts";
@@ -164,9 +164,11 @@ export async function loadClubWorld(deps: Deps, caller: Caller): Promise<ClubWor
   ]);
   const loaded: ClubWorld = { today, ...rows, names: new Map(named.map((row) => [row.id, row.name])), runs };
   const closed = loaded.clubs.filter((club) => quietMonths(loaded, club) >= QUIET_MONTHS_TO_CLOSE);
-  for (const club of closed) {
-    await endClub(deps, club.id);
-  }
+  await endClubs(
+    deps,
+    caller,
+    closed.map((club) => club.id),
+  );
   const world: ClubWorld =
     closed.length === 0 ? loaded : { ...loaded, clubs: loaded.clubs.filter((club) => !closed.includes(club)) };
   const added = await addMonths(deps, caller, world);

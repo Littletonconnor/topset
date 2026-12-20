@@ -52,7 +52,7 @@ struct ClubScreen: View {
                         onTap: { sheet = .member($0) })
                     let asked = club.members.filter { $0.state != .joined }
                     if !asked.isEmpty { ClubInvitedCard(members: asked, today: today) }
-                    if !club.months.isEmpty { months(club.months) }
+                    if !club.months.isEmpty { ClubMonthsCard(months: club.months) }
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
@@ -129,38 +129,6 @@ struct ClubScreen: View {
             if club.canDelete {
                 Button("Delete club", systemImage: "trash", role: .destructive) { confirm = .delete }
             }
-        }
-    }
-
-    private func months(_ months: [ClubMonthRecord]) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel("Months before")
-            VStack(spacing: 0) {
-                ForEach(Array(months.enumerated()), id: \.element.id) { index, month in
-                    if index > 0 { Divider().padding(.leading, Space.s4) }
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: ClubText.pastMonth(month))
-                                .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink)
-                            if let part = ClubText.part(month) {
-                                Text(verbatim: part).font(.topsetFootnote).monospacedDigit()
-                                    .foregroundStyle(Palette.ink2)
-                            }
-                        }
-                        Spacer(minLength: Space.s2)
-                        if month.reached {
-                            Image(systemName: "flag.checkered")
-                                .foregroundStyle(Palette.ink2)
-                                .accessibilityLabel("Reached")
-                        }
-                    }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.vertical, Space.s2)
-                    .frame(minHeight: 44)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .cardSurface()
         }
     }
 

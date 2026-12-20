@@ -1,11 +1,11 @@
 // Making, joining and leaving running clubs (RFC 0030, part 10). A club takes
 // up to 30 people and a lifter is in at most 3. Its maker invites their
 // friends and any member invites their own.
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { ClubSpec } from "@topset/schema/clubs.ts";
 import type { AthleteID, ClubID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
-import { clubMembers, clubMonths, clubs } from "../db/clubs.ts";
+import { clubMembers, clubs } from "../db/clubs.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -41,7 +41,7 @@ async function notFriends(deps: Deps, caller: Caller, ids: readonly AthleteID[])
     : failure("not_found", { message: "Invite only your friends.", fix: "Add them as a friend first." });
 }
 
-async function membership(deps: Deps, caller: Caller, id: ClubID) {
+export async function membership(deps: Deps, caller: Caller, id: ClubID) {
   const [row] = await deps.db
     .select()
     .from(clubMembers)
@@ -65,7 +65,7 @@ function invitation(meta: ReturnType<typeof writeMeta>, club: { id: ClubID; by: 
 const askable = (row: { state: string; inviteCount: number }) =>
   row.state === "left" || (row.state === "declined" && row.inviteCount < 2);
 
-const mineOnly = (caller: Caller, id: ClubID) =>
+export const mineOnly = (caller: Caller, id: ClubID) =>
   and(eq(clubMembers.athleteId, caller.athleteId), eq(clubMembers.clubId, id));
 
 /** Makes the club with the caller in it and invites their friends. Sending the same id again changes nothing. */
@@ -131,20 +131,20 @@ export async function inviteToClub(
         .insert(clubMembers)
         .values(fresh.map(invitation(meta, { id: invite.id, by: caller.athleteId, on: today })));
     }
-    for (const id of again) {
-      const row = byId.get(id);
+    if (again.length > 0) {
+      // Someone who said Not now is asked once more; someone who left starts over.
       await tx
         .update(clubMembers)
         .set({
           state: "invited",
           invitedBy: caller.athleteId,
           invitedOn: today,
-          inviteCount: row?.state === "declined" ? row.inviteCount + 1 : 1,
+          inviteCount: sql`case when ${clubMembers.state} = 'declined' then ${clubMembers.inviteCount} + 1 else 1 end`,
           joinedOn: null,
           leftOn: null,
           updatedAt: meta.updatedAt,
         })
-        .where(and(eq(clubMembers.athleteId, id), eq(clubMembers.clubId, invite.id)));
+        .where(and(inArray(clubMembers.athleteId, again), eq(clubMembers.clubId, invite.id)));
     }
   });
   return null;
@@ -178,53 +178,6 @@ export async function declineClub(deps: Deps, caller: Caller, id: ClubID): Promi
   }
   if (mine.state === "invited") {
     await deps.db.update(clubMembers).set({ state: "declined", updatedAt: deps.now() }).where(mineOnly(caller, id));
-  }
-  return null;
-}
-
-/** Removes a club, its members and its months: nobody can open it again. */
-export async function endClub(deps: Deps, id: ClubID): Promise<void> {
-  await deps.db.transaction(async (tx) => {
-    await tx.delete(clubMonths).where(eq(clubMonths.clubId, id));
-    await tx.delete(clubMembers).where(eq(clubMembers.clubId, id));
-    await tx.delete(clubs).where(eq(clubs.id, id));
-  });
-}
-
-/** Ends the club for everyone. Only its maker, while still in it. */
-export async function deleteClub(deps: Deps, caller: Caller, id: ClubID): Promise<Failure | null> {
-  const mine = await membership(deps, caller, id);
-  if (mine?.state !== "joined") {
-    return noClub();
-  }
-  const [club] = await deps.db.select({ maker: clubs.athleteId }).from(clubs).where(eq(clubs.id, id));
-  if (club?.maker !== caller.athleteId) {
-    return failure("not_allowed", { message: "Only the club's maker can delete it.", fix: "Leave the club instead." });
-  }
-  await endClub(deps, id);
-  return null;
-}
-
-/** Leaves; what the caller ran this month still counts. The last member leaving ends the club. Leaving twice changes nothing. */
-export async function leaveClub(deps: Deps, caller: Caller, id: ClubID): Promise<Failure | null> {
-  const mine = await membership(deps, caller, id);
-  if (mine === null || mine.state === "declined") {
-    return noClub();
-  }
-  if (mine.state === "joined") {
-    const today = await todayOf(deps, caller);
-    await deps.db
-      .update(clubMembers)
-      .set({ state: "left", leftOn: today, updatedAt: deps.now() })
-      .where(mineOnly(caller, id));
-    const [left] = await deps.db
-      .select({ id: clubMembers.athleteId })
-      .from(clubMembers)
-      .where(and(eq(clubMembers.clubId, id), eq(clubMembers.state, "joined")))
-      .limit(1);
-    if (left === undefined) {
-      await endClub(deps, id);
-    }
   }
   return null;
 }
