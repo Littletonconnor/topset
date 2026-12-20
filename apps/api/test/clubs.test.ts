@@ -10,6 +10,7 @@ import type { Caller, Deps } from "../src/services/caller.ts";
 import { inviteToClub, joinClub, leaveClub, makeClub } from "../src/services/clubActions.ts";
 import { setClubGoal } from "../src/services/clubGoal.ts";
 import { getClubs } from "../src/services/clubReads.ts";
+import { deleteAccount } from "../src/services/deleteAccount.ts";
 import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { newId } from "../src/services/ids.ts";
@@ -128,5 +129,20 @@ describe("a running club", () => {
     expect((await makeClub(today(), ana, club([])))?.error.code).toBe("not_allowed");
     const { clubs } = await getClubs(today(), ben);
     expect(clubs.map((c) => c.state)).toEqual(["invited", "invited", "invited"]);
+  });
+});
+
+describe("a club's maker deleting their account", () => {
+  it("ends for everyone when its maker deletes their account, freeing their places", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    await befriend(ana, ben);
+    const made = club([ben]);
+    expect(await makeClub(today(), ana, made)).toBeNull();
+    expect(await joinClub(today(), ben, made.id)).toBeNull();
+    await deleteAccount(today(), ana);
+    expect((await getClubs(today(), ben)).clubs).toEqual([]);
+    expect(await makeClub(today(), ben, club([]))).toBeNull();
+    expect(await makeClub(today(), ben, club([]))).toBeNull();
+    expect(await makeClub(today(), ben, club([]))).toBeNull();
   });
 });
