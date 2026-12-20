@@ -70,6 +70,15 @@ public struct ExerciseScreen: View {
     }
 
     public var body: some View {
+        // Every run leads to Running: its records and runs, not a lift's charts.
+        if RunExercises.isRun(exerciseID) {
+            RunningScreen()
+        } else {
+            liftBody
+        }
+    }
+
+    private var liftBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header

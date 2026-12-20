@@ -21,6 +21,9 @@ struct LiftRecords: Hashable {
 
     let cells: [Cell]
 
+    /// Records worked out elsewhere, such as a runner's.
+    init(cells: [Cell]) { self.cells = cells }
+
     init(_ history: ExerciseHistory, tracking: Tracking = .weightReps) {
         let newest = history.sessions.first?.date
         let day = Self.day

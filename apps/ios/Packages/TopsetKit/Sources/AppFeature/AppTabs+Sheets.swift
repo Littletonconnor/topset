@@ -2,6 +2,7 @@ import Activities
 import DesignSystem
 import Friends
 import History
+import Logging
 import Onboarding
 import Programs
 import Proposals
@@ -34,6 +35,7 @@ extension AppTabs {
         case .report(let id): closable(ReportLookupScreen(id: id))
         case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
+        case .logRun: LogRunSheet()
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
         case .friendInvite(let code):
@@ -122,6 +124,8 @@ enum AppSheet: Identifiable, Hashable {
     case report(String)
     /// Body weight, measurements and photos.
     case body
+    /// Log a run, from Today.
+    case logRun
     /// A week's check-in, from Today or a link.
     case checkIn(WeeklyCheckIn)
     /// Your friend link, QR code and what friends see.

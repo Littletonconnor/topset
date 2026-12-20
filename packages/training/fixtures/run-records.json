@@ -1,0 +1,438 @@
+{
+  "about": "A runner's records (runRecords): fastest whole mile or km (splits at least 99% of the unit, else the average pace of a run at least that long), fastest 5K, 10K and half at the best average pace of a run at least that long, longest run, and most metres in a Monday-to-Sunday week (to the tenth). Seconds round half away from zero. A tie keeps the earlier day. Expected values come from an independent Python mirror.",
+  "run_records": [
+    {
+      "name": "no runs: no records",
+      "input": {
+        "runs": [],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": null,
+        "efforts": [],
+        "longest": null,
+        "most_week": null
+      }
+    },
+    {
+      "name": "a typed 5.2 mi run: its average pace is the fastest mile, and it counts as a 5K",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-19",
+            "metres": 8368.588800000001,
+            "seconds": 2718,
+            "splits": []
+          }
+        ],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 523,
+          "local_date": "2026-12-19"
+        },
+        "efforts": [
+          {
+            "key": "5k",
+            "value": 1624,
+            "local_date": "2026-12-19"
+          }
+        ],
+        "longest": {
+          "value": 8368.588800000001,
+          "local_date": "2026-12-19"
+        },
+        "most_week": {
+          "value": 8368.6,
+          "local_date": "2026-12-14"
+        }
+      }
+    },
+    {
+      "name": "splits: the fastest whole mile wins; the short last split never counts",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-13",
+            "metres": 8368.588800000001,
+            "seconds": 2715,
+            "splits": [
+              {
+                "metres": 1609.344,
+                "seconds": 538
+              },
+              {
+                "metres": 1609.344,
+                "seconds": 524
+              },
+              {
+                "metres": 1609.344,
+                "seconds": 519
+              },
+              {
+                "metres": 1609.344,
+                "seconds": 515
+              },
+              {
+                "metres": 1609.344,
+                "seconds": 521
+              },
+              {
+                "metres": 321.8688,
+                "seconds": 98
+              }
+            ]
+          }
+        ],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 515,
+          "local_date": "2026-12-13"
+        },
+        "efforts": [
+          {
+            "key": "5k",
+            "value": 1622,
+            "local_date": "2026-12-13"
+          }
+        ],
+        "longest": {
+          "value": 8368.588800000001,
+          "local_date": "2026-12-13"
+        },
+        "most_week": {
+          "value": 8368.6,
+          "local_date": "2026-12-07"
+        }
+      }
+    },
+    {
+      "name": "a GPS mile 0.5% short still counts as a whole mile",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-06",
+            "metres": 4828.032,
+            "seconds": 1560,
+            "splits": [
+              {
+                "metres": 1601.29728,
+                "seconds": 500
+              },
+              {
+                "metres": 1609.344,
+                "seconds": 530
+              },
+              {
+                "metres": 1617.3907199999999,
+                "seconds": 530
+              }
+            ]
+          }
+        ],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 503,
+          "local_date": "2026-12-06"
+        },
+        "efforts": [],
+        "longest": {
+          "value": 4828.032,
+          "local_date": "2026-12-06"
+        },
+        "most_week": {
+          "value": 4828.0,
+          "local_date": "2026-11-30"
+        }
+      }
+    },
+    {
+      "name": "distance only: longest and weekly distance, no pace or efforts",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-01",
+            "metres": 8000,
+            "seconds": null,
+            "splits": []
+          },
+          {
+            "local_date": "2026-12-03",
+            "metres": 4000,
+            "seconds": null,
+            "splits": []
+          }
+        ],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": null,
+        "efforts": [],
+        "longest": {
+          "value": 8000,
+          "local_date": "2026-12-01"
+        },
+        "most_week": {
+          "value": 12000.0,
+          "local_date": "2026-11-30"
+        }
+      }
+    },
+    {
+      "name": "efforts come from the best average pace of a run at least that long",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-11-29",
+            "metres": 16254.3744,
+            "seconds": 5600,
+            "splits": []
+          },
+          {
+            "local_date": "2026-12-06",
+            "metres": 9977.9328,
+            "seconds": 3000,
+            "splits": []
+          },
+          {
+            "local_date": "2026-12-07",
+            "metres": 5005.05984,
+            "seconds": 1500,
+            "splits": []
+          }
+        ],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 482,
+          "local_date": "2026-12-07"
+        },
+        "efforts": [
+          {
+            "key": "5k",
+            "value": 1498,
+            "local_date": "2026-12-07"
+          },
+          {
+            "key": "10k",
+            "value": 3445,
+            "local_date": "2026-11-29"
+          }
+        ],
+        "longest": {
+          "value": 16254.3744,
+          "local_date": "2026-11-29"
+        },
+        "most_week": {
+          "value": 16254.4,
+          "local_date": "2026-11-23"
+        }
+      }
+    },
+    {
+      "name": "a half marathon and a 10K come from the same long run",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-11-01",
+            "metres": 21100,
+            "seconds": 7200,
+            "splits": []
+          }
+        ],
+        "unit": "km"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 341,
+          "local_date": "2026-11-01"
+        },
+        "efforts": [
+          {
+            "key": "5k",
+            "value": 1706,
+            "local_date": "2026-11-01"
+          },
+          {
+            "key": "10k",
+            "value": 3412,
+            "local_date": "2026-11-01"
+          },
+          {
+            "key": "half",
+            "value": 7199,
+            "local_date": "2026-11-01"
+          }
+        ],
+        "longest": {
+          "value": 21100,
+          "local_date": "2026-11-01"
+        },
+        "most_week": {
+          "value": 21100.0,
+          "local_date": "2026-10-26"
+        }
+      }
+    },
+    {
+      "name": "kilometres: splits per km; a tie keeps the earlier day",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-10",
+            "metres": 5000,
+            "seconds": 1500,
+            "splits": [
+              {
+                "metres": 1000,
+                "seconds": 300
+              },
+              {
+                "metres": 1000,
+                "seconds": 295
+              },
+              {
+                "metres": 1000,
+                "seconds": 300
+              },
+              {
+                "metres": 1000,
+                "seconds": 305
+              },
+              {
+                "metres": 1000,
+                "seconds": 300
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-02",
+            "metres": 3000,
+            "seconds": 900,
+            "splits": [
+              {
+                "metres": 1000,
+                "seconds": 295
+              },
+              {
+                "metres": 1000,
+                "seconds": 300
+              },
+              {
+                "metres": 1000,
+                "seconds": 305
+              }
+            ]
+          }
+        ],
+        "unit": "km"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 295,
+          "local_date": "2026-12-02"
+        },
+        "efforts": [
+          {
+            "key": "5k",
+            "value": 1500,
+            "local_date": "2026-12-10"
+          }
+        ],
+        "longest": {
+          "value": 5000,
+          "local_date": "2026-12-10"
+        },
+        "most_week": {
+          "value": 5000.0,
+          "local_date": "2026-12-07"
+        }
+      }
+    },
+    {
+      "name": "most in a week sums Monday to Sunday; Sunday belongs to the week before Monday",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-13",
+            "metres": 5000,
+            "seconds": 1600,
+            "splits": []
+          },
+          {
+            "local_date": "2026-12-14",
+            "metres": 7000,
+            "seconds": 2200,
+            "splits": []
+          },
+          {
+            "local_date": "2026-12-20",
+            "metres": 3000,
+            "seconds": 950,
+            "splits": []
+          },
+          {
+            "local_date": "2026-12-07",
+            "metres": 6000,
+            "seconds": 1900,
+            "splits": []
+          }
+        ],
+        "unit": "km"
+      },
+      "expected": {
+        "fastest_split": {
+          "value": 314,
+          "local_date": "2026-12-14"
+        },
+        "efforts": [
+          {
+            "key": "5k",
+            "value": 1571,
+            "local_date": "2026-12-14"
+          }
+        ],
+        "longest": {
+          "value": 7000,
+          "local_date": "2026-12-14"
+        },
+        "most_week": {
+          "value": 11000.0,
+          "local_date": "2026-12-07"
+        }
+      }
+    },
+    {
+      "name": "a run under a mile with no splits gives no fastest mile",
+      "input": {
+        "runs": [
+          {
+            "local_date": "2026-12-18",
+            "metres": 1200,
+            "seconds": 400,
+            "splits": []
+          }
+        ],
+        "unit": "mi"
+      },
+      "expected": {
+        "fastest_split": null,
+        "efforts": [],
+        "longest": {
+          "value": 1200,
+          "local_date": "2026-12-18"
+        },
+        "most_week": {
+          "value": 1200.0,
+          "local_date": "2026-12-14"
+        }
+      }
+    }
+  ]
+}

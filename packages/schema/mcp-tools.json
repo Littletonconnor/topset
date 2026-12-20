@@ -1646,6 +1646,60 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "run": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "pace": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "avg_bpm": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "max_bpm": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "splits": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "pace",
+                              "avg_bpm",
+                              "max_bpm"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -1653,7 +1707,8 @@
                       "prescribed",
                       "display",
                       "prs",
-                      "note"
+                      "note",
+                      "run"
                     ],
                     "additionalProperties": false
                   }

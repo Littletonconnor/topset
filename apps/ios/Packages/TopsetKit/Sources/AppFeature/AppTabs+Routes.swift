@@ -10,6 +10,7 @@ extension AppTabs {
         let log = WorkoutLog(context: context)
         switch route {
         case .startWorkout: workout = log.start()
+        case .logRun: sheet = .logRun
         case .programs: selection = .programs
         case .startDay(let day): workout = log.start(day, for: athlete)
         case .review(let id): sheet = .review(id)

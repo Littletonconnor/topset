@@ -23,6 +23,7 @@ import { prescriptionLine } from "./programSlots.ts";
 import { getActiveProgram, versionsById } from "./programs.ts";
 import type { VersionLabel } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
+import { runLine } from "./runLine.ts";
 import { exerciseSetsLine } from "./setMeasures.ts";
 import { getSetup } from "./setup.ts";
 import type { Setup } from "./setup.ts";
@@ -81,6 +82,7 @@ function exerciseLine(entry: SessionExercise, session: Session, shaping: Shaping
     display: exerciseSetsLine(entry.exercise_id, working(entry)),
     prs: [...(shaping.prs.get(`${session.id}:${entry.exercise_id}`) ?? [])],
     note: entry.note,
+    run: runLine(entry, shaping.input.detail === "sets"),
   };
 }
 

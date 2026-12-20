@@ -63,6 +63,10 @@ On the next TestFlight build.
       log a set; loads, plates and widgets should read in kilograms.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
+- [ ] 🙋 **Runs**: tap Log a run on Today and save one; then, with Apple
+      Health allowed again (it now asks for workouts, distance and heart
+      rate), check that a run your watch or running app saved shows on
+      History › Outdoor Run with its mile time and splits.
 
 ### Other decisions
 
@@ -473,6 +477,20 @@ records who invited whom, and the free time is an Apple offer code.
       what each invite earned.
 - [ ] 🤖 Logs count invites, joins and rewards; never codes or who invited
       whom.
+
+## Runs and running clubs
+
+Connor picked A · Log a run + Apple Health and A · a club is its own named
+group (20 Dec; canvas Workout page "Runs", Friends page "Running clubs and
+miles challenges"). Live recording of a run in Topset is left out.
+
+- [x] Log a run from Today, runs from Apple Health with heart rate and
+      splits, the Running page (mile time, records) and a run's page, run
+      detail in sync and `get_sessions`.
+- [ ] Running club: its own named group, up to 30 members, a monthly miles
+      goal (RC.1).
+- [ ] Weekly miles duel, with an optional "Even it out" (MI.1).
+- [ ] Monthly miles goal together, no ranking (MI.2).
 
 ## Friends
 
