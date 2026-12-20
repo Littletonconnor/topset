@@ -36,7 +36,7 @@ public final class RunTracker {
     public init(walking: Bool, treadmill: Bool, startedAt: Date = .now) {
         self.walking = walking
         self.treadmill = treadmill
-        track = RunTrack(startedAt: startedAt)
+        track = RunTrack(startedAt: startedAt, unitMetres: RunUnit(.current).metres)
     }
 
     /// The exercise the run is saved as.

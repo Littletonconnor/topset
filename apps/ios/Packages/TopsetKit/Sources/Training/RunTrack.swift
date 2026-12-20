@@ -34,6 +34,13 @@ public struct RunTrack: Sendable {
     static let climbStep = 3.0
 
     public let startedAt: Date
+    /// A mile or a km, for the last whole split.
+    public let unitMetres: Double
+    /// The time of the last whole mile (or km), kept as fixes arrive so a
+    /// screen reading it once a second does no work.
+    public private(set) var lastSplitSeconds: Double?
+    private var splitBoundary: Double
+    private var splitStartedAt = 0.0
     public private(set) var metres = 0.0
     public private(set) var climb = 0.0
     public private(set) var samples: [RunSplitter.Distance] = []
@@ -43,8 +50,10 @@ public struct RunTrack: Sendable {
     private var last: Fix?
     private var floor: Double?
 
-    public init(startedAt: Date) {
+    public init(startedAt: Date, unitMetres: Double) {
         self.startedAt = startedAt
+        self.unitMetres = unitMetres
+        splitBoundary = unitMetres
     }
 
     public var isPaused: Bool { pausedAt != nil }
@@ -86,8 +95,29 @@ public struct RunTrack: Sendable {
         guard step / elapsed <= Self.fastestSpeed else { return }
         self.last = fix
         guard step > 0 else { return }
+        let sample = RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step)
+        noteSplits(sample)
         metres += step
-        samples.append(RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step))
+        samples.append(sample)
+    }
+
+    /// Moves the last whole split on when a sample crosses a mile (or km),
+    /// sharing the sample by time the way `RunSplitter` does.
+    private mutating func noteSplits(_ sample: RunSplitter.Distance) {
+        guard unitMetres > 0 else { return }
+        var covered = metres
+        var left = sample.metres
+        var from = sample.start
+        while left > 0, covered + left >= splitBoundary {
+            let needed = splitBoundary - covered
+            let at = from + (sample.end - from) * (needed / left)
+            lastSplitSeconds = (at - splitStartedAt).rounded()
+            splitStartedAt = at
+            covered = splitBoundary
+            left -= needed
+            from = at
+            splitBoundary += unitMetres
+        }
     }
 
     /// Adds a heart rate reading. Ignored while paused or when it isn't a pulse.
@@ -110,12 +140,6 @@ public struct RunTrack: Sendable {
 
     public func splits(unitMetres: Double) -> [RunSplitter.Split] {
         RunSplitter.splits(samples, beats: beats, unitMetres: unitMetres)
-    }
-
-    /// The time of the last whole mile (or km), once there is one.
-    public func lastSplitSeconds(unitMetres: Double) -> Double? {
-        guard metres >= unitMetres else { return nil }
-        return splits(unitMetres: unitMetres).last { $0.metres >= unitMetres * 0.99 }?.seconds
     }
 
     private func offset(_ date: Date) -> Double {

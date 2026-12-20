@@ -139,7 +139,7 @@ public struct LiveRunScreen: View {
     }
 
     private var lastSplitText: String {
-        track.lastSplitSeconds(unitMetres: unit.metres).map(timeText) ?? "–:––"
+        track.lastSplitSeconds.map(timeText) ?? "–:––"
     }
 
     private func bpmText(at date: Date) -> String {
