@@ -6,67 +6,27 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The program's Goals and Check-ins: the set each main lift is working
-/// toward this block, with Edit, then every finished week's check-in.
+/// The program's block, behind two rows under the week: Goals, the set each
+/// main lift is working toward, and Check-ins, every finished week's read.
+/// Each opens its own page, so the week stays the first thing on the screen.
 extension ProgramScreen {
-    /// Goals once set; before that, while the block runs, one card to set them.
+    /// Goals and Check-ins, once either has something to open.
     @ViewBuilder
-    var goalsSection: some View {
-        if !blockGoals.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Goals").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: Space.s2)
-                    if isActive {
-                        Button("Edit") { showingGoals = true }
-                    }
-                }
-                VStack(spacing: 0) {
-                    ForEach(Array(blockGoals.enumerated()), id: \.element.id) { index, goal in
-                        if index > 0 { Divider().padding(.leading, Space.s4) }
-                        goalRow(goal)
-                    }
-                }
-                .cardSurface()
-            }
-        } else if isActive, !startsLater, program.current.map({ !CheckInBuilder.mainLifts($0.plan).isEmpty }) ?? false {
-            EmptyCard(
-                systemImage: "flag", title: "Set this block's goals",
-                message: "A set to hit on each main lift by the block's end, suggested from your pace."
-            ) {
-                CardButton("Set goals", .tinted) { showingGoals = true }
-            }
-        }
-    }
-
-    private func goalRow(_ goal: LifterGoal) -> some View {
-        HStack {
-            Text(verbatim: goal.exerciseID.map(Catalog.name) ?? "").font(.topsetBody).foregroundStyle(Palette.ink)
-            Spacer(minLength: Space.s3)
-            Text(verbatim: HouseText.set(loadLb: goal.loadLb, reps: goal.reps, rpe: nil))
-                .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink2)
-        }
-        .padding(.horizontal, Space.s4)
-        .frame(minHeight: HitTarget.min)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Every week with a check-in, newest first.
-    @ViewBuilder
-    var checkInsSection: some View {
+    var blockSection: some View {
         let weeks = CheckInBuilder(context: context).weeks(of: program)
-        if !weeks.isEmpty {
+        let goalsRow = showsGoalsRow
+        if goalsRow || !weeks.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
-                Text("Check-ins").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                Text("This block").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
-                    ForEach(Array(weeks.enumerated()), id: \.element) { index, week in
-                        if index > 0 { Divider().padding(.leading, Space.s4) }
-                        Button {
-                            openCheckIn = week
-                        } label: {
-                            checkInRow(week).contentShape(.rect)
+                    if goalsRow {
+                        blockRow("Goals", systemImage: "flag", detail: goalsLine) { showingGoals = true }
+                    }
+                    if goalsRow, !weeks.isEmpty { Divider().padding(.leading, Space.s4 + 30 + Space.s3) }
+                    if !weeks.isEmpty {
+                        blockRow("Check-ins", systemImage: "checklist", detail: Self.checkInsLine(weeks)) {
+                            showingCheckIns = true
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 .cardSurface()
@@ -74,21 +34,53 @@ extension ProgramScreen {
         }
     }
 
-    private func checkInRow(_ week: Int) -> some View {
-        HStack {
-            Text(verbatim: String(localized: "Week \(week)")).font(.topsetBody).foregroundStyle(Palette.ink)
-            Spacer(minLength: Space.s3)
-            if let calendar = program.calendar {
-                Text(
-                    verbatim: DateRangeText.days(
-                        from: calendar.firstDate(week: week), to: calendar.lastDate(week: week))
-                )
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+    /// Goals once set; before that, while the block runs and has a main lift to set one on.
+    private var showsGoalsRow: Bool {
+        if !blockGoals.isEmpty { return true }
+        guard isActive, !startsLater, let version = program.current else { return false }
+        return !CheckInBuilder.mainLifts(version.plan).isEmpty
+    }
+
+    /// "Back Squat, Deadlift · by Jan 17", or the ask to set them.
+    private var goalsLine: String {
+        let names = blockGoals.compactMap { $0.exerciseID.map(Catalog.name) }
+        let end = program.calendar.map { $0.lastDate(week: $0.weeks) }
+        return Self.goalsLine(names: names, by: end)
+    }
+
+    /// The lifts with a goal and the block's last day; with none yet, what the row does.
+    static func goalsLine(names: [String], by end: Date?) -> String {
+        guard !names.isEmpty else { return String(localized: "A set to hit on each main lift") }
+        let lifts = names.formatted(.list(type: .and))
+        guard let end else { return lifts }
+        return "\(lifts) · by \(end.formatted(.dateTime.month(.abbreviated).day()))"
+    }
+
+    /// "Week 2 is the latest", from the weeks newest first.
+    static func checkInsLine(_ weeks: [Int]) -> String {
+        guard let latest = weeks.first else { return "" }
+        return String(localized: "Week \(latest) is the latest")
+    }
+
+    private func blockRow(
+        _ title: LocalizedStringKey, systemImage: String, detail: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: Space.s3) {
+                RowIcon(systemImage)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Chevron()
             }
-            Chevron()
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s3)
+            .frame(minHeight: HitTarget.min)
+            .contentShape(.rect)
         }
-        .padding(.horizontal, Space.s4)
-        .frame(minHeight: HitTarget.min)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 }

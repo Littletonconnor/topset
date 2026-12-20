@@ -2,35 +2,35 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// Where you are in the block at a glance: "Week 4 of 8", one segment a
-/// week (done, now, to come, deloads striped), and what this week asks.
-/// Tapping a segment shows that week's days below. Before the program
-/// starts, the start card shows the segments alone.
+/// Where you are in the block, first on the program's page: "Week 4 of 8"
+/// with the week's dates, then one segment a week (done, now, to come,
+/// deloads striped). Tapping a segment shows that week's days below; away
+/// from this week, This week brings it back. Before the program starts, the
+/// start card shows the segments alone.
 struct WeekProgress: View {
     let plan: ProgramSpec
     /// The calendar's week now.
     let current: Int?
     @Binding var selected: Int
+    /// The selected week's dates, "Dec 7 – 13".
+    var dates: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "Week \(selected) of \(plan.weeks)").font(.topsetTitle3).foregroundStyle(Palette.ink)
+                Text(verbatim: "Week \(selected) of \(plan.weeks)").font(.topsetTitle2).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
-                if PlanWeek.deload(in: plan, week: selected) != nil {
-                    Text("Deload week").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                } else if selected != current, current != nil {
+                if selected != current, current != nil {
                     Button("This week") { selected = current ?? selected }
                         .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
+                } else if let dates {
+                    Text(verbatim: dates).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
             WeekSegments(plan: plan, current: current, selected: $selected)
-            if let note = PlanWeek.note(plan, week: selected) {
-                Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
         }
-        .padding(Space.s4)
-        .cardSurface()
+        .padding(.horizontal, Space.s1)
     }
 }
 

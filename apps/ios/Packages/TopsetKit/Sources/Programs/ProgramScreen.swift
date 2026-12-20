@@ -6,9 +6,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One program: where you are in the block, the selected week's days as
-/// rows you tick through, a waiting change from your AI, and what the plan
-/// is. A day opens its exercises; Edit opens the editor; Start begins the
+/// One program, week first: which week of the block you're in and the
+/// selected week's days as rows you tick through, then a waiting change from
+/// your AI, then the block's Goals and Check-ins behind a row each. A day
+/// opens its exercises; Edit opens the editor; Start begins the
 /// next planned day; ⋯ stops it, keeping its place. Before it starts, its
 /// start date can move; once stopped or finished, it shows what the run came
 /// to, picks up again at the week it stopped in, or runs again from week 1.
@@ -50,8 +51,7 @@ struct ProgramScreen: View {
     /// A start date just picked; the program moves to it.
     @State var pickedStart: Date?
     @State var showingGoals = false
-    /// The week whose check-in is open.
-    @State var openCheckIn: Int?
+    @State var showingCheckIns = false
     /// This program's block goals, in the order they were set.
     @Query var blockGoals: [LifterGoal]
 
@@ -81,19 +81,14 @@ struct ProgramScreen: View {
                 if !isActive {
                     finishedSection
                 }
-                recapSection
-                goalsSection
-                if let plan, !startsLater {
-                    WeekProgress(plan: plan, current: currentWeek, selected: $week)
+                if let plan, let calendar {
+                    weekSection(plan, calendar: calendar)
                 }
                 if let change {
                     WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
                 }
-                if let plan, let calendar {
-                    weekDays(plan, calendar: calendar)
-                }
-                checkInsSection
-                if let plan { about(plan) }
+                recapSection
+                blockSection
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -151,8 +146,8 @@ struct ProgramScreen: View {
             dayScreen(day)
         }
         .navigationDestination(isPresented: $showingGoals) { GoalsScreen(program: program) }
-        .navigationDestination(item: $openCheckIn) { week in
-            CheckInLoader(programID: program.id, week: week, onRoute: onRoute)
+        .navigationDestination(isPresented: $showingCheckIns) {
+            CheckInsScreen(program: program, onRoute: onRoute)
         }
         .onChange(of: pickedStart) {
             guard let pickedStart else { return }
