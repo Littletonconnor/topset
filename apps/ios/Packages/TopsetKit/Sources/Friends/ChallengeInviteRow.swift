@@ -26,11 +26,8 @@ struct ChallengeInviteRow: View {
             }
             HStack(spacing: Space.s2) {
                 CardButton("Not now", .gray) { onDecline(challenge) }
-                CardButton(accepting == challenge.id ? "Joining" : "Accept") {
-                    ChallengeGuide.markSeen(challenge.kind)
-                    onAccept(challenge)
-                }
-                .disabled(accepting == challenge.id)
+                CardButton(accepting == challenge.id ? "Joining" : "Accept") { onAccept(challenge) }
+                    .disabled(accepting == challenge.id)
             }
         }
         .padding(Space.s4)

@@ -17,6 +17,11 @@ enum ChallengeRowText {
         return challenge.members.first(where: \.me)?.state == .invited ? .needsYou : .waiting
     }
 
+    /// Whether anything needs an answer or is running, without sorting.
+    static func isEmpty(_ challenges: ChallengesRecord) -> Bool {
+        challenges.invites.isEmpty && challenges.running.isEmpty
+    }
+
     /// Needs you, then running with the soonest ending first, then waiting.
     static func ordered(_ challenges: ChallengesRecord) -> [ChallengeRecord] {
         (challenges.invites + challenges.running).sorted {

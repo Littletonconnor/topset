@@ -85,6 +85,7 @@ struct ChallengesListScreen: View {
             let answer = await sync.acceptChallenge(challenge.id)
             accepting = nil
             refusal = FriendsScreen.refusal(answer)
+            if refusal == nil { ChallengeGuide.markSeen(challenge.kind) }
         }
     }
 

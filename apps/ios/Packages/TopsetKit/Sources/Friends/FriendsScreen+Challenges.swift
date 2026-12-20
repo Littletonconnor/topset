@@ -20,7 +20,7 @@ extension FriendsScreen {
                 result: result, onRematch: rematch(for: result, tab: tab),
                 onDone: { ChallengesBook(context: context).markSeen([result.id]) })
         }
-        if !ChallengeRowText.ordered(challenges).isEmpty { section(challenges, today: today) }
+        if !ChallengeRowText.isEmpty(challenges) { section(challenges, today: today) }
     }
 
     /// With nothing running, the explainer or the Start row sits below This
@@ -28,7 +28,7 @@ extension FriendsScreen {
     @ViewBuilder
     func challengesBelow(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
         let challenges = state?.challenges ?? .empty
-        if ChallengeRowText.ordered(challenges).isEmpty && !showsFirstFriend(state, tab: tab) {
+        if ChallengeRowText.isEmpty(challenges) && !showsFirstFriend(state, tab: tab) {
             section(challenges, today: LocalDate.string(for: .now))
         }
     }
@@ -52,7 +52,7 @@ extension FriendsScreen {
     func showsFirstFriend(_ state: FriendsState?, tab: FriendsTabRecord) -> Bool {
         let challenges = state?.challenges ?? .empty
         return !firstFriendDone && tab.people.filter { !$0.me }.count == 1
-            && ChallengeRowText.ordered(challenges).isEmpty && challenges.past.isEmpty
+            && ChallengeRowText.isEmpty(challenges) && challenges.past.isEmpty
     }
 
     /// The newest result not yet seen, from the last two weeks.
@@ -97,6 +97,7 @@ extension FriendsScreen {
             let answer = await sync.acceptChallenge(challenge.id)
             accepting = nil
             refusal = Self.refusal(answer)
+            if refusal == nil { ChallengeGuide.markSeen(challenge.kind) }
         }
     }
 
