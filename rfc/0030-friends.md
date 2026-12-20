@@ -86,14 +86,44 @@ One Challenge button on a friend's page opens four kinds. Two people can run at 
 
 **Plan points.** The week and the league share one point table. Plan points are `300 × days trained ÷ days planned`, rounded, so 3 of 3 scores 300 and 4 of 5 scores 240. Days past the plan add nothing. Each person's planned days are frozen at the start of their own Monday, or at the challenge's start, so cutting a program midweek or skipping a day changes nothing. A deload day counts as a planned day. A lifter with no program answers "How many days this week?" once, from 1 to 7, and an Any days program uses its N a week.
 
-**Best points.** Each new best in estimated max scores 25, at most one per lift per week and at most three a week (75). A best counts only from a working set of 10 reps or fewer at RPE 7 or harder, logged in the app rather than imported. A best more than 15% above the last one asks "Is 2,250 lb right?" before it scores. Load, rep and volume bests never score.
+**Best points.** Each new best in estimated max scores 25, at most one per lift per week and at most three a week (75). A best counts only from a working set of 10 reps or fewer at RPE 7 or harder, logged in the app rather than imported. A lift's first best has nothing to beat, so it scores nothing, and a best more than 15% above the last one scores nothing either, since it is most often a typo; it still shows in History. Load, rep and volume bests never score.
 
 - **A week** (two people, to Sunday): plan points plus best points. A tie reads "Tied", and both get the card.
-- **A lift duel** (two people, 4 or 8 weeks): one lift both have logged at least 3 times in the last 8 weeks, on which both have finished calibrating. Assisted and bodyweight lifts are not offered. Each start is that person's best estimated max in the last 12 weeks. Gain counts only above it, and only from sets at RPE 8 or harder, where an RPE that is one off moves the estimate about 3%. Gains are judged against the usual monthly gain for each person's level, so "3.1%, twice your usual pace" can beat a beginner's raw 6%. The pace table lives in the fixture. Friends see percent and pace, never loads.
+- **A lift duel** (two people, 4 or 8 weeks): one lift both have logged at least 3 times in the last 8 weeks, on which both have finished calibrating. Assisted and bodyweight lifts are not offered. Each start is that person's best estimated max in the last 12 weeks. Gain counts only above it, and only from sets at RPE 8 or harder, where an RPE that is one off moves the estimate about 3%. Gains are judged against the usual monthly gain for each person's level at the start, so "3.1%, twice your usual pace" can beat a beginner's raw 6%. Pace is `gain ÷ (usual monthly gain × weeks ÷ 4.35)`, to a tenth, and the higher pace wins; equal paces tie. Friends see percent and pace, never loads.
+
+  | Level at the start                             | Usual gain a month |
+  | ---------------------------------------------- | ------------------ |
+  | Beginner                                       | 2.5%               |
+  | Novice                                         | 1.25%              |
+  | Intermediate                                   | 1.0%               |
+  | Advanced                                       | 0.6%               |
+  | Elite                                          | 0.25%              |
+  | No level, lift first logged under 6 months ago | 1.25%              |
+  | No level, lift logged for 6 months or more     | 1.0%               |
+
+  Intermediate is anchored on competitive powerlifters, whose totals rose about 10.7% a year for men and faster for women [[8]](#sources). The other rows keep the ratios between training levels in the strength gains reported for untrained, moderately trained, trained, advanced and elite lifters (40%, 20%, 16%, 10% and 2%) [[9]](#sources), scaled so trained reads 1.0%. Elite's ratio gives 0.125%, which would count one percent eight times over, so Elite is held at 0.25%.
+
 - **A weekly league** (3 to 12 people, weekly for a 12-week season): plan points plus best points each week. A lifter is in at most 3 leagues. Members who are not friends with each other see first name, initial and points only, with an Add friend button. Someone who leaves keeps their points, marked "Left", until Sunday. The season card shows each member's best weeks, so a lifter who trains every week can win the season without winning a week.
 - **A goal together** (2 to 12 people, one month): the sum of everyone's planned days trained against the sum of their planned days, fixed on the 1st. There is no winner. Someone who leaves takes their untrained planned days off the goal.
 
 Each person's week runs Monday to Sunday in their own time zone. A result becomes final 12 hours after the last member's Sunday ends. A workout counts on the day it started, and a workout synced late counts if it arrives before the result is final. Edits after that change History but not the result. Any member can pause a challenge once, for illness or injury, which ends it with no result and offers a rematch. Scores are computed by the server on read, from synced workouts and each member's frozen plan. Only members, dates and frozen plans are stored.
+
+**When one ends.** At its final time the server stores the result once: each member's score, and who won, lost or tied. A stored result never changes, so a workout edited later changes History and not the result, and the past list and trophies read stored rows only. A week or a league week is final 12 hours after the last member's Sunday ends, a duel 12 hours after its last day, and a goal 12 hours after the month's last day. The phone shows a result once, at the top of the Friends tab, with both scores, what it earned, Rematch and Cheer. A rematch is the same kind with the same people and lift, starting Monday.
+
+**Past challenges.** The Friends tab ends with Past challenges, newest first by month, each row naming the kind, the people and the outcome. A friend's page shows the record between the two lifters: wins and losses in weeks and duels between them, with ties counted apart ("You lead Alex 4–3, 1 tied"). Leagues and goals are not head to head, so they stay out of the record. A paused challenge has no result and counts nowhere. After a friend is removed or blocked, past rows keep the result and read "A former friend".
+
+**Trophies.** A result can add a trophy to the lifter's case, shown on their page to every friend, each kind with a count:
+
+- **Week won**: winning a week.
+- **Duel won**, named by lift ("Bench duel won").
+- **League week**: the most points in a league week; equal points all get it.
+- **Season champion**: the most points over a 12-week season, counting each member's best 10 weeks, so one missed week does not decide it.
+- **Goal reached**: every member of a goal the group met.
+- **Rematch won**: winning a rematch against the person who won the first one.
+
+A tie earns no Week won or Duel won. Trophies are drawn in ink, the same as every other mark, never gold, and a friend sees only the trophy and its count, never who it was won against.
+
+**Starting one.** A challenge to one friend waits until they accept, at the top of their Friends tab, for 3 days. A league or goal starts with whoever accepted by its first day, provided at least 2 have. Declining is silent. Sending and accepting are the two taps that wait on the server, because the limits (one of each kind per pair, 3 leagues, a duel lift each side has trained) are checked against everyone's data there. They answer within 10 seconds or say the phone is offline, never waiting for a network the way sync does, and show no spinner: the button reads Sending, or Joining, until the answer. Declining, pausing and leaving write on the phone and sync like any other change.
 
 Until push notifications exist, the only Friends notification is a local one the phone schedules from its cached scores: "2 days left" in a running challenge, at most one a day. Once push exists, its RFC caps Friends notifications at two a day in total, highest priority first: a result, a cheer, then "2 days left".
 
@@ -107,7 +137,7 @@ On the 1st, the lifter's own month (days against plan, lifts that moved, new bes
 
 ### 9. Where the code lives
 
-A new Swift target (a module compiled on its own, like one package in a pnpm workspace), `Friends`, holds the tab, a friend's page, adding, challenges and the share card. It depends on `DesignSystem`, `Store` and `Training`, and its screens read from `Store` (RFC 0002). Friend data is cached in the phone's database so the tab opens instantly (RFC 0008). The API gets `/v1/friends/*` routes over a `friends` service, plus tables for links, friendships, blocks, reports, cheers, challenges, challenge members and frozen plans, and the four switches in settings. The levels and challenge scoring live in `packages/training`, with fixtures that the Swift port also runs.
+A new Swift target (a module compiled on its own, like one package in a pnpm workspace), `Friends`, holds the tab, a friend's page, adding, challenges and the share card. It depends on `DesignSystem`, `Store` and `Training`, and its screens read from `Store` (RFC 0002). Friend data is cached in the phone's database so the tab opens instantly (RFC 0008). The API gets `/v1/friends/*` routes over a `friends` service, plus tables for links, friendships, blocks, reports, cheers, challenges, challenge members and frozen plans, and the four switches in settings. The levels live in `packages/training`, with fixtures that the Swift port also runs. Challenge scoring lives there too, run only by the server: the phone shows stored results and the server's scores, so it has no port. Challenges add tables for challenges, members, frozen plans and results; trophies and the record are read from results.
 
 ## Research
 
@@ -120,6 +150,8 @@ A new Swift target (a module compiled on its own, like one package in a pnpm wor
 5. [Apple, Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains). Official documentation.
 6. [Fitness Volt, Bench press vs deadlift strength standards](https://fitnessvolt.com/strength-standards/compare/bench-press-vs-deadlift). Industry dataset of self-reported lifts, by body weight.
 7. [Strength Level, squat strength standards](https://strengthlevel.com/strength-standards/squat-vs-behind-the-back-deadlift). Industry dataset of self-reported lifts.
+8. [Latella et al. 2020, Long-term strength adaptation: a 15-year analysis of powerlifting athletes](https://pmc.ncbi.nlm.nih.gov/articles/PMC7448836/). Peer-reviewed (Journal of Strength and Conditioning Research), 1,897 competitive lifters' meet results.
+9. [Kraemer and Ratamess 2004, Fundamentals of resistance training: progression and exercise prescription](https://paulogentil.com/pdf/Fundamentals%20of%20Resistance%20Training%20Progression%20and%20Exercise%20Prescription.pdf). Peer-reviewed review (Medicine and Science in Sports and Exercise 36(4):674–688), restating the American College of Sports Medicine's 2002 position stand.
 
 The thresholds in sources 6 and 7 come from users' self-reported lifts, not measured ones.
 
@@ -130,6 +162,8 @@ The thresholds in sources 6 and 7 come from users' self-reported lifts, not meas
 3. DOTS scores a powerlifting total with one polynomial in body weight per sex, valid from 40 kg to 210 kg for male lifters and from 40 kg to 150 kg for female lifters [[3]](#sources). It has no single-lift standards. It does give a body-weight curve. Bending the male squat standards along it for a 65 kg woman gives 247 lb at Advanced and 311 lb at Elite, against 232 lb and 303 lb in the published female standards [[7]](#sources). The curve runs higher at the lower levels (94 lb against 71 lb at Beginner), so female thresholds are slightly strict for new lifters.
 4. Masters multipliers start at 1.000 at 40 and reach 1.225 at 55 and 1.340 at 60 [[4]](#sources). The federation documents read for this RFC publish no junior table, so the design applies no adjustment under 23.
 5. A universal link opens the app when it is installed and the web page when it is not. The app's associated-domains entitlement already names `mcp.gettopset.app` [[5]](#sources).
+6. Men's powerlifting totals rose about 54.75 kg, or 10.7%, a year, and women's about 43.8 kg a year. The weakest quarter of men gained about 77 kg a year against 37 kg for the strongest [[8]](#sources), so stronger lifters gain more slowly. These are meet totals of competitive lifters, so they anchor the trained rows of the pace table and not the beginner rows.
+7. Strength rose about 40% in untrained people, 20% in moderately trained, 16% in trained, 10% in advanced and 2% in elite athletes, over studies lasting from 4 weeks to 2 years [[9]](#sources). The spread of study lengths means only the ratios between levels are used, not the percentages themselves.
 
 ## Alternatives considered
 
@@ -148,7 +182,7 @@ The thresholds in sources 6 and 7 come from users' self-reported lifts, not meas
 ## Tradeoffs and risks
 
 - A tab that comes and goes is unusual on iOS. Revisit if lifters with friends report not finding it.
-- Strength standards built from self-reported lifts may run high, and the duel pace table is an estimate. Both live in fixtures and can be retuned without changing the data model.
+- Strength standards built from self-reported lifts may run high, and the duel pace table is derived from ratios rather than measured by level. Both live in `packages/training` and can be retuned without changing the data model.
 - Without push notifications, a cheer is seen only when the app next opens. Push needs its own RFC (a service, certificates and opt-in).
 - Profile photos stay on the phone today, so friends see a coloured initial. Sending photos needs storage and its own consent switch.
 - Scores computed on read cost server time on each read. A league of 12 over a 12-week season reads at most 12 × 84 days of sessions. Every `/v1/friends/*` read has a p95 budget of 300 ms, the same as an MCP read (RFC 0008), as an entry in `perf-budgets.json` with the API test that measures it. Revisit, by storing weekly scores, if a read passes it.

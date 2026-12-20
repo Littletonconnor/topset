@@ -4,7 +4,7 @@ import Foundation
 import SwiftData
 import os
 
-/// Friends: the waiting cheers, switches and removals go up, then the tab,
+/// Friends: the waiting cheers, switches, removals and challenge answers go up, then the tab,
 /// the lifter's link and switches, and each friend's page the phone keeps
 /// come down. Reads only the lifter's own session can make (RFC 0030).
 extension SyncEngine {
@@ -26,6 +26,9 @@ extension SyncEngine {
         case .reportFriend:
             guard parts.count == 3, let reason = FriendReportRecord.Reason(rawValue: parts[2]) else { return }
             try await api.reportFriend(parts[0], report: FriendReportRecord(id: parts[1], reason: reason))
+        case .declineChallenge: try await api.declineChallenge(entry.recordID)
+        case .pauseChallenge: try await api.pauseChallenge(entry.recordID)
+        case .leaveChallenge: try await api.leaveChallenge(entry.recordID)
         default:
             return
         }
@@ -40,6 +43,7 @@ extension SyncEngine {
         state.apply(tab, at: now)
         if state.linkCode == nil { state.apply(try await api.friendLink()) }
         if !waiting(.putFriendSharing) { state.apply(try await api.friendSharing()) }
+        try await pullChallenges(into: state, using: api)
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
         for page in (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? [] {
             guard friendIDs.contains(page.id) else {

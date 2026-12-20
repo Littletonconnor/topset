@@ -4,10 +4,11 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: how often they trained, the lifts you both log with each
+/// A friend's page: how long you've been friends, the lifts you both log with each
 /// level side by side, and their recent workouts with Cheer. Opens from the
 /// last copy on the phone and reads a fresh one behind it. The ⋯ menu holds
-/// Remove friend, Block and Report.
+/// Remove friend, Block and Report. Challenge starts a game with them, and
+/// the header carries your record against them over a case of their trophies.
 struct FriendPageScreen: View {
     let friendID: String
     let sync: SyncService
@@ -18,6 +19,7 @@ struct FriendPageScreen: View {
     @Query private var states: [FriendsState]
     @State private var asking: FriendAction?
     @State private var cheers = 0
+    @State private var challenging = false
 
     init(friendID: String, sync: SyncService) {
         self.friendID = friendID
@@ -34,7 +36,14 @@ struct FriendPageScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 if let friend { header(friend) }
+                if let friend, friend.athleteID != me?.athleteID {
+                    CardButton("Challenge \(FriendsText.firstName(friend.displayName))", systemImage: "flag.2.crossed")
+                    {
+                        challenging = true
+                    }
+                }
                 if let page {
+                    TrophyCase(trophies: page.trophies ?? [])
                     FriendLiftsSection(lifts: page.lifts, name: FriendsText.firstName(page.friend.displayName))
                     if !page.workouts.isEmpty {
                         VStack(alignment: .leading, spacing: Space.s3) {
@@ -65,6 +74,13 @@ struct FriendPageScreen: View {
                 act(action, reason: reason)
             }
         )
+        .sheet(isPresented: $challenging) {
+            if let friend {
+                ChallengeSheet(
+                    friend: friend, friends: tab.people.filter { !$0.me },
+                    lifts: page?.lifts.map(\.exerciseID) ?? [], sync: sync)
+            }
+        }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }
         .cue(.lightTap, trigger: cheers)
@@ -76,8 +92,10 @@ struct FriendPageScreen: View {
             Text(verbatim: friend.displayName)
                 .font(.topsetTitle1)
                 .foregroundStyle(Palette.ink)
-            let lines = [FriendsText.since(friend.friendsSince), FriendsText.lastMonth(page?.lastMonthDays)].compactMap
-            { $0 }
+            let lines = [
+                FriendsText.since(friend.friendsSince),
+                ChallengeText.record(page?.record, name: FriendsText.firstName(friend.displayName)),
+            ].compactMap { $0 }
             if !lines.isEmpty {
                 Text(verbatim: lines.joined(separator: " · "))
                     .font(.topsetCallout)

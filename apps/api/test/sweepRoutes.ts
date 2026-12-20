@@ -9,6 +9,7 @@ import { UndoResult } from "@topset/schema/syncRoutes.ts";
 import { z } from "zod";
 import { newId } from "../src/services/ids.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
+import { CHALLENGE_ROUTE_CASES } from "./sweepChallengeRoutes.ts";
 import { FRIEND_ROUTE_CASES } from "./sweepFriendRoutes.ts";
 import { PAGE_ROUTE_CASES } from "./sweepPageRoutes.ts";
 import { PROGRAM_ROUTE_CASES } from "./sweepProgramRoutes.ts";
@@ -180,4 +181,5 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   ...PROGRAM_ROUTE_CASES,
   ...PAGE_ROUTE_CASES,
   ...FRIEND_ROUTE_CASES,
+  ...CHALLENGE_ROUTE_CASES,
 };

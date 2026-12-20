@@ -2,6 +2,7 @@
 // filtered by each friend's sharing switches. Friendship is mutual and made
 // only through a friend link. Nothing here reaches MCP.
 import { z } from "zod";
+import { HeadToHead, TrophyCount } from "./challengeParts.ts";
 import { AthleteID, FriendReportID, SessionID } from "./ids.ts";
 import { Instant, Lb, LocalDate, Rpe } from "./primitives.ts";
 
@@ -106,6 +107,10 @@ export const SharedLift = z.object({
 
 export const FriendPage = z.object({
   friend: Friend,
+  /** Weeks and duels between the reader and this friend. */
+  record: HeadToHead,
+  /** This friend's trophy case. */
+  trophies: z.array(TrophyCount),
   /** Days trained last calendar month; null when they don't share days. */
   last_month_days: z.number().int().nullable(),
   lifts: z.array(SharedLift),

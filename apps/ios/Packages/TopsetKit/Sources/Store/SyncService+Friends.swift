@@ -71,12 +71,55 @@ extension SyncService {
         return false
     }
 
+    /// How starting or joining a challenge went.
+    public enum ChallengeAnswer: Equatable, Sendable {
+        case done(ChallengeRecord)
+        /// The server said no, and why: a running one of this kind, a lift not trained, an invite that ran out.
+        case refused(String)
+        case needsAccount
+        case offline
+    }
+
+    /// Invites friends to a challenge.
+    public func startChallenge(_ spec: ChallengeSpecRecord) async -> ChallengeAnswer {
+        await challengeRequest(area: "challenges.start") { api in
+            try await self.engine.startChallenge(spec, using: api)
+        }
+    }
+
+    /// Joins a challenge the lifter was invited to.
+    public func acceptChallenge(_ id: String) async -> ChallengeAnswer {
+        await challengeRequest(area: "challenges.accept") { api in
+            try await self.engine.acceptChallenge(id, using: api)
+        }
+    }
+
+    private func challengeRequest(
+        area: StaticString, _ call: (TopsetAPI) async throws -> ChallengeRecord
+    ) async -> ChallengeAnswer {
+        guard let configuration else { return .needsAccount }
+        do {
+            return .done(try await call(try await configuration.interactiveAPI()))
+        } catch APIError.rejected(status: 409, let message), APIError.rejected(status: 404, let message) {
+            return .refused(message ?? String(localized: "That challenge can't start right now."))
+        } catch AuthError.signedOut, APIError.unauthorized {
+            status = .needsSignIn
+            return .needsAccount
+        } catch AuthError.offline, APIError.unavailable(_), APIError.notHTTP {
+            return .offline
+        } catch {
+            SyncEngine.log.error("Challenge request failed: \(String(describing: error), privacy: .public)")
+            Diagnostics.report(error, area: "\(area)")
+            return .offline
+        }
+    }
+
     private func friendsRequest<Value: Sendable>(
         area: StaticString, _ call: (TopsetAPI) async throws -> Value
     ) async -> FriendsOutcome<Value> {
         guard let configuration else { return .needsAccount }
         do {
-            return .done(try await call(try await configuration.api()))
+            return .done(try await call(try await configuration.interactiveAPI()))
         } catch APIError.rejected(status: 404, _) {
             return .gone
         } catch AuthError.signedOut, APIError.unauthorized {

@@ -5,26 +5,6 @@ import Observation
 import SwiftData
 import os
 
-/// Where the app syncs to and as whom. Until the lifter signs in there is
-/// none, and the outbox simply keeps every change on the phone, ready to send.
-public struct SyncConfiguration: Sendable {
-    public var baseURL: URL
-    /// Hands out a fresh access token for each pass.
-    public var account: AccountSession
-    public var athleteID: AthleteID
-
-    public init(baseURL: URL, account: AccountSession, athleteID: AthleteID) {
-        self.baseURL = baseURL
-        self.account = account
-        self.athleteID = athleteID
-    }
-
-    /// The API, signed in with a token good for at least another minute.
-    func api() async throws(AuthError) -> TopsetAPI {
-        TopsetAPI(baseURL: baseURL, token: try await account.accessToken())
-    }
-}
-
 /// Runs sync in the background after changes, and says how it is going.
 /// Screens never wait on it: it only reads the outbox the store already wrote.
 @MainActor

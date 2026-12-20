@@ -3,7 +3,7 @@ import Contracts
 import Foundation
 import SwiftData
 
-/// The lifter's profile, settings, gyms and AI connections. The phone sends
+/// The lifter's profile, settings, gyms, feedback and AI connections. The phone sends
 /// the first three whole when they change; connections only the server makes,
 /// so the phone reads them back and sends the lifter's switches and Disconnect.
 extension SyncEngine {
@@ -23,6 +23,11 @@ extension SyncEngine {
         case .deleteGym:
             guard let id = GymID(rawValue: entry.recordID) else { return }
             try await api.deleteGym(id)
+        case .putFeedback:
+            // A message the lifter has since cleared from the phone has nothing left to send.
+            guard let message = fetchOne(FeedbackMessage.self, id: entry.recordID), let record = message.record
+            else { return }
+            try await api.putFeedback(record)
         default:
             try await sendConnection(entry, using: api)
         }

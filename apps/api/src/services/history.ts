@@ -1,7 +1,7 @@
 // The lifter's completed sessions as packages/training reads them, from one
 // query over sets, their exercise and session. Every progress figure (PRs,
 // trends, flags, summaries) is computed from this by liftHistory.
-import { and, asc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { liftHistory } from "@topset/training/exposures.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
@@ -38,6 +38,8 @@ interface SessionQuery {
   readonly exerciseIds: readonly ExerciseID[] | null;
   readonly to: string;
   readonly from?: string;
+  /** Leave out imported workouts, which never score in a challenge. */
+  readonly appOnly?: boolean;
 }
 
 /** Each lifter's rows: the caller's, and the friends' the caller may read once checked. */
@@ -80,6 +82,7 @@ async function rowsFor(
         isNull(sets.deletedAt),
         lte(sessions.localDate, query.to),
         query.from === undefined ? undefined : gte(sessions.localDate, query.from),
+        query.appOnly === true ? ne(sessions.source, "import") : undefined,
         query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
       ),
     )

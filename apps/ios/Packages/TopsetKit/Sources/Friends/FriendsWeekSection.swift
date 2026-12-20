@@ -4,15 +4,19 @@ import SwiftUI
 
 /// This week on the Friends tab: the reader, then each friend, with days
 /// trained against their own plan. No ranks: a 3-day plan done reads as
-/// well as a 5-day one. Each friend's row opens their page.
+/// well as a 5-day one. Each friend's row opens their page. Past the first
+/// five friends, "All friends" opens the whole list.
 struct FriendsWeekSection: View {
+    static let shown = 5
     let people: [FriendRecord]
+
+    private var friendCount: Int { people.filter { !$0.me }.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionLabel("This week")
             VStack(spacing: 0) {
-                ForEach(Array(people.enumerated()), id: \.element.id) { index, person in
+                ForEach(Array(people.prefix(Self.shown + 1).enumerated()), id: \.element.id) { index, person in
                     if index > 0 { Divider().padding(.leading, 68) }
                     if person.me {
                         row(person)
@@ -25,6 +29,10 @@ struct FriendsWeekSection: View {
                         }
                         .buttonStyle(.plain)
                     }
+                }
+                if friendCount > Self.shown {
+                    Divider().padding(.leading, Space.s4)
+                    SeeAllRow(title: String(localized: "All \(friendCount) friends"), route: FriendsListRoute())
                 }
             }
             .cardSurface()

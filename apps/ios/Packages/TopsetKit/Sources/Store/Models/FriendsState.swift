@@ -20,6 +20,10 @@ public final class FriendsState {
     /// never flickers while the tab decodes.
     public var hasFriends: Bool
     public var updatedAt: Date
+    /// `ChallengesRecord` as JSON; nil before the first read.
+    var challengesData: Data?
+    /// Results the lifter has seen, by result id, so each shows once.
+    var seenResultsData: Data?
 
     public static let rowID = "friends"
 
@@ -47,6 +51,23 @@ public final class FriendsState {
         tabData = (try? WireFormat.encoder().encode(tab)) ?? tabData
         hasFriends = tab.people.contains { !$0.me }
         updatedAt = date
+    }
+
+    public var challenges: ChallengesRecord {
+        challengesData.flatMap { try? WireFormat.decoder().decode(ChallengesRecord.self, from: $0) } ?? .empty
+    }
+
+    /// Result ids already shown at the top of the tab.
+    public var seenResults: Set<String> {
+        seenResultsData.flatMap { try? WireFormat.decoder().decode(Set<String>.self, from: $0) } ?? []
+    }
+
+    func apply(_ challenges: ChallengesRecord) {
+        challengesData = (try? WireFormat.encoder().encode(challenges)) ?? challengesData
+    }
+
+    func markSeen(_ ids: Set<String>) {
+        seenResultsData = try? WireFormat.encoder().encode(seenResults.union(ids))
     }
 
     func apply(_ sharing: FriendSharingRecord) {

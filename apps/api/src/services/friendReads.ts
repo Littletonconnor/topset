@@ -17,6 +17,7 @@ import { isRpe } from "@topset/training/rpe.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { rivalryWith } from "./friendChallengeResults.ts";
 import { cheerKey, cheersOn } from "./friendCheers.ts";
 import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
@@ -54,7 +55,7 @@ async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[
 /** The reader (who sees all of their own) and the given friends, each loaded once. */
 async function peopleOf(deps: Deps, caller: Caller, friendIds: readonly AthleteID[]): Promise<Person[]> {
   const [lifters, sharing, since] = await Promise.all([
-    loadLifters(deps, caller, friendIds),
+    loadLifters(deps, caller, { friendIds }),
     sharingOf(deps, caller, friendIds),
     friendsSince(deps, caller, friendIds),
   ]);
@@ -188,5 +189,6 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
       .filter((id) => theirs.includes(id))
       .map((id) => ({ exercise_id: id, mine: levelOf(me.lifter, id), theirs: levelOf(friend.lifter, id) })),
     workouts: await workoutsOf(deps, caller, { people: [me, friend], limit: PAGE_WORKOUTS, friendIds }),
+    ...(await rivalryWith(deps, caller, friendId)),
   };
 }

@@ -77,14 +77,32 @@ enum FriendsText {
         return "Friends since \(month)"
     }
 
-    /// "Trained 12 days in the last month", nil when they don't share days.
-    static func lastMonth(_ days: Int?) -> String? {
-        guard let days else { return nil }
-        return days == 1 ? "Trained 1 day in the last month" : "Trained \(days) days in the last month"
-    }
-
     /// The initial on a friend's face: "A".
     static func initial(_ name: String) -> String {
         name.first.map { String($0).uppercased() } ?? "?"
+    }
+
+    /// What the lifter's own level waits on: their sex in the profile first,
+    /// then a heavy enough set and a body weight.
+    static func levelHint(sex: String?) -> String {
+        guard sex == "female" || sex == "male" else {
+            return String(
+                localized: "Set your sex in You › Profile to see your level on each lift. Friends see only its name.")
+        }
+        return String(
+            localized:
+                "Your level shows after a set of 10 reps or fewer at RPE 8 or harder, with a body weight logged in You › Body."
+        )
+    }
+
+    /// "6 lifts to compare".
+    static func liftCount(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 lift to compare") : String(localized: "\(count) lifts to compare")
+    }
+
+    /// The newest shared workout: "Sam · Workout A".
+    static func latestDetail(_ workout: FriendWorkoutRecord?) -> String? {
+        guard let workout else { return nil }
+        return "\(firstName(workout.displayName)) · \(workout.name)"
     }
 }

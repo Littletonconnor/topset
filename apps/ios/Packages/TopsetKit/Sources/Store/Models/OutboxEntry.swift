@@ -46,6 +46,10 @@ public final class OutboxEntry {
         case blockFriend = "block_friend"
         /// Record id "<friend id>:<report id>:<reason>".
         case reportFriend = "report_friend"
+        /// Challenges: record id, the challenge's id.
+        case declineChallenge = "decline_challenge"
+        case pauseChallenge = "pause_challenge"
+        case leaveChallenge = "leave_challenge"
 
         /// Sends go in this order, oldest first within each: an exercise before
         /// the program naming it, and a decision before the program upload that
@@ -55,7 +59,8 @@ public final class OutboxEntry {
             switch self {
             case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
                 .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression, .putFriendSharing,
-                .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend:
+                .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend, .declineChallenge,
+                .pauseChallenge, .leaveChallenge:
                 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram, .deleteProgram, .deleteExercise: 2

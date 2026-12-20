@@ -9,13 +9,16 @@ import SwiftUI
 /// workouts with Cheer. It reads the phone's copy, so it opens at once;
 /// sync keeps it fresh and pulling down reads it now.
 public struct FriendsScreen: View {
-    private let sync: SyncService
+    let sync: SyncService
     private let onSignIn: () -> Void
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
+    @Query private var athletes: [Athlete]
     @State private var adding = false
-    @State private var cheers = 0
+    @State var accepting: String?
+    @State var rematching: Rematch?
+    @State var refusal: String?
 
     /// - Parameters:
     ///   - sync: reads the tab when pulled down, and a friend's page when opened.
@@ -42,17 +45,26 @@ public struct FriendsScreen: View {
                 }
             }
             .refreshable { await sync.syncNow() }
-            .navigationDestination(for: FriendPageRoute.self) { route in
-                FriendPageScreen(friendID: route.friendID, sync: sync)
-            }
+            .modifier(FriendsDestinations(sync: sync, sex: athletes.first?.sex, people: states.first?.tab.people ?? []))
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
-            .cue(.lightTap, trigger: cheers)
+            .sheet(item: $rematching) { rematch in
+                ChallengeSheet(
+                    friend: rematch.friend, friends: states.first?.tab.people ?? [],
+                    lifts: rematch.spec.exerciseID.map { [$0] } ?? [], sync: sync, rematch: rematch.spec)
+            }
+            .alert(
+                "This challenge can't start",
+                isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
+            ) {
+                Button("OK") { refusal = nil }
+            } message: {
+                Text(verbatim: refusal ?? "")
+            }
         }
     }
 
     @ViewBuilder
     private func content(_ tab: FriendsTabRecord) -> some View {
-        let me = tab.people.first { $0.me }
         if tab.people.allSatisfy(\.me) {
             EmptyCard(
                 systemImage: "person.2", title: "Add a friend",
@@ -61,29 +73,43 @@ public struct FriendsScreen: View {
                 CardButton("Add friends", systemImage: "person.badge.plus") { adding = true }
             }
         } else {
+            challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
-            if !tab.strength.isEmpty { FriendsStrengthSection(boards: tab.strength) }
-            if !tab.latest.isEmpty {
-                VStack(alignment: .leading, spacing: Space.s3) {
-                    SectionLabel("Latest")
-                    ForEach(tab.latest) { workout in
-                        FriendWorkoutCard(workout: workout, meID: me?.athleteID) { cheer(workout, me: me) }
-                    }
-                }
-            }
+            FriendsMoreCard(tab: tab, challenges: states.first?.challenges ?? .empty)
         }
-    }
-
-    private func cheer(_ workout: FriendWorkoutRecord, me: FriendRecord?) {
-        guard let me else { return }
-        if !workout.cheered { cheers += 1 }
-        FriendsBook(context: context).toggleCheer(
-            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
-        sync.schedule()
     }
 }
 
 /// A friend's page, pushed from a row on the tab.
 struct FriendPageRoute: Hashable {
     let friendID: String
+}
+
+/// Every screen the Friends tab pushes: a friend's page, a challenge, the
+/// links under This week, the whole friend list and one lift's board.
+private struct FriendsDestinations: ViewModifier {
+    let sync: SyncService
+    let sex: String?
+    let people: [FriendRecord]
+
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: FriendPageRoute.self) { route in
+                FriendPageScreen(friendID: route.friendID, sync: sync)
+            }
+            .navigationDestination(for: ChallengeRoute.self) { route in
+                ChallengeScreen(challengeID: route.challengeID, sync: sync)
+            }
+            .navigationDestination(for: FriendsMoreRoute.self) { route in
+                switch route {
+                case .strength: StrengthScreen(sex: sex)
+                case .latest: LatestScreen(sync: sync)
+                case .past: PastChallengesScreen()
+                }
+            }
+            .navigationDestination(for: FriendsListRoute.self) { _ in FriendsListScreen(people: people) }
+            .navigationDestination(for: StrengthBoardRoute.self) { route in
+                StrengthBoardScreen(exerciseID: route.exerciseID)
+            }
+    }
 }

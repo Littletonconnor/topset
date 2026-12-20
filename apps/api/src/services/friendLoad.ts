@@ -4,14 +4,14 @@
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { addDays, weekStart } from "@topset/training/weeks.ts";
+import { addDays, daysBetween, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { metrics } from "../db/metrics.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
-import type { Lifter, WorkoutHead } from "./friendFigures.ts";
+import type { Lifter, PlanSource, WorkoutHead } from "./friendFigures.ts";
 import { historyOf, loadFriendSessions, prsBySession } from "./history.ts";
 import { blockOf, localDate } from "./periods.ts";
 import { plannedDays } from "./plan.ts";
@@ -101,22 +101,28 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
   return byLifter;
 }
 
-type Active = Awaited<ReturnType<typeof activeOf>> extends Map<AthleteID, infer A> ? A : never;
-
-/** Days the program plans this calendar week, or the usual days a week without one. */
-function plannedThisWeek(active: Active | undefined, usualDays: number, today: string): number | null {
-  const block = blockOf(active ?? null);
-  if (active !== undefined && block !== null) {
-    const from = weekStart(today);
-    const dates = plannedDays({ version: active.version, block }, { from, to: addDays(from, 6) }).map((d) => d.date);
-    const count = new Set(dates).size;
-    return count === 0 ? null : count;
+/** Days planned in a span, or the usual days a week cut to its length; null with neither. */
+export function plannedIn(plan: PlanSource, span: { from: string; to: string }): number | null {
+  const block = blockOf(plan.active);
+  if (plan.active !== null && block !== null) {
+    const days = plannedDays({ version: plan.active.version, block }, span);
+    // On any days every session sits on its week's first day, so count sessions, not dates.
+    const count = plan.active.version.schedule === "any_days" ? days.length : new Set(days.map((d) => d.date)).size;
+    if (count > 0) {
+      return count;
+    }
   }
-  return usualDays === 0 ? null : usualDays;
+  const usual = Math.round((plan.usualDays * (daysBetween(span.from, span.to) + 1)) / 7);
+  return plan.usualDays === 0 ? null : Math.max(1, usual);
 }
 
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
-export async function loadLifters(deps: Deps, caller: Caller, friendIds: readonly AthleteID[]): Promise<Lifter[]> {
+export async function loadLifters(
+  deps: Deps,
+  caller: Caller,
+  scope: { readonly friendIds: readonly AthleteID[]; readonly appOnly?: boolean },
+): Promise<Lifter[]> {
+  const { friendIds } = scope;
   const profiles = await profilesOf(deps, caller, friendIds);
   const now = deps.now();
   const todays = new Map(profiles.map(({ row }) => [row.id, localDate(now, row.tz)]));
@@ -127,6 +133,7 @@ export async function loadLifters(deps: Deps, caller: Caller, friendIds: readonl
       exerciseIds: null,
       from: addDays(earliest, -LEVEL_DAYS),
       to: addDays(earliest, 2),
+      appOnly: scope.appOnly ?? false,
     }),
     activeOf(deps, caller, friendIds),
     recentOf(deps, caller, { friendIds, from: addDays(earliest, -LATEST_DAYS) }),
@@ -137,6 +144,7 @@ export async function loadLifters(deps: Deps, caller: Caller, friendIds: readonl
     const today = todays.get(row.id) ?? earliest;
     const own = (loaded.get(row.id) ?? []).filter((session) => session.local_date <= today);
     const history = historyOf(own);
+    const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
     return {
       id: row.id,
       athlete: { display_name: row.displayName, sex: row.sex, birth_year: row.birthYear, bodyweight_lb: bodyweightLb },
@@ -144,7 +152,8 @@ export async function loadLifters(deps: Deps, caller: Caller, friendIds: readonl
       history,
       prs: prsBySession(own, history),
       days: [...new Set(own.map((session) => session.local_date))],
-      planned: plannedThisWeek(active.get(row.id), row.schedule.days.length, today),
+      planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
+      plan,
       recent: (recent.get(row.id) ?? []).filter((head) => head.localDate <= today),
     };
   });

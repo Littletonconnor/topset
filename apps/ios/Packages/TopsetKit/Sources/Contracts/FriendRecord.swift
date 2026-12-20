@@ -211,9 +211,13 @@ public struct FriendPageRecord: Codable, Hashable, Sendable {
     public var lastMonthDays: Int?
     public var lifts: [SharedLiftRecord]
     public var workouts: [FriendWorkoutRecord]
+    /// Weeks and duels between the reader and this friend; nil in a copy saved before challenges.
+    public var record: HeadToHeadRecord?
+    /// This friend's trophy case.
+    public var trophies: [TrophyCountRecord]?
 
     enum CodingKeys: String, CodingKey {
-        case friend, lifts, workouts
+        case friend, lifts, workouts, record, trophies
         case lastMonthDays = "last_month_days"
     }
 }
