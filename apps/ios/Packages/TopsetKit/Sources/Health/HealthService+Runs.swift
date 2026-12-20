@@ -43,7 +43,8 @@ extension HealthService {
 
     /// Saves each run, walk and hike another app recorded that the phone
     /// doesn't have yet, as a finished workout. Leaves out apps the lifter
-    /// turned off and a second recording of a run already here. Returns how many came in.
+    /// turned off; of two recordings of one outing keeps the richer, even when
+    /// it arrives later. Returns how many came in.
     func importRuns(since: Date, now: Date) async -> Int {
         let log = WorkoutLog(context: container.mainContext)
         let known = log.healthRunIDs(since: since)
@@ -52,41 +53,42 @@ extension HealthService {
         // Checked again: a run saved while Health was being read is not saved twice.
         let saved = log.healthRunIDs(since: since)
         let skipped = RunSources.skipped()
-        var here = (RunQuery.runs(in: container.mainContext) + RunQuery.runs(in: container.mainContext, walks: true))
+        let here = (RunQuery.runs(in: container.mainContext) + RunQuery.runs(in: container.mainContext, walks: true))
             .filter { $0.startedAt >= since.addingTimeInterval(-RunMatch.startWindow) }
-            .map { (start: $0.startedAt, metres: $0.metres) }
-        // The richest recording first and at most a batch a pass, each save its own short
-        // turn on the main actor, so a first import never holds the screen; the rest come next refresh.
         let fresh = entries.filter { entry in
             !saved.contains(entry.health?.id ?? "") && !skipped.contains(entry.health?.source ?? "")
         }
-        .sorted { Self.richer($0, than: $1) }
-        var kept = 0
-        for entry in fresh where kept < Self.runBatch {
-            let run = (start: entry.startedAt, metres: entry.metres)
-            guard !here.contains(where: { RunMatch.same($0, run) }) else { continue }
-            log.logRun(entry)
-            here.append(run)
-            kept += 1
+        let plan = RunMatch.plan(
+            fresh: fresh.map {
+                RunRecording(
+                    start: $0.startedAt, metres: $0.metres, detail: Self.detailScore($0.detail), replaceable: true)
+            },
+            here: here.map {
+                RunRecording(
+                    start: $0.startedAt, metres: $0.metres, detail: Self.detailScore($0.detail),
+                    replaceable: $0.source != nil)
+            },
+            limit: Self.runBatch)
+        for index in plan.replace {
+            if let old = log.workout(here[index].workoutID) { log.delete(old) }
+        }
+        // Each save its own short turn on the main actor, so a first import
+        // never holds the screen; the rest come next refresh.
+        for index in plan.save {
+            log.logRun(fresh[index])
             await Task.yield()
         }
-        if kept > 0 { Diagnostics.note("runs imported", area: "health", ["count": .int(kept)]) }
-        if kept < fresh.count {
-            Diagnostics.note("runs left out", area: "health", ["count": .int(fresh.count - kept)])
+        let kept = plan.save.count
+        if kept > 0 {
+            Diagnostics.note(
+                "runs imported", area: "health", ["count": .int(kept), "replaced": .int(plan.replace.count)])
         }
         return kept
     }
 
-    /// Of two recordings of one outing, the one with splits and heart rate
-    /// comes in; otherwise newest first.
-    private static func richer(_ first: RunEntry, than second: RunEntry) -> Bool {
-        let mine = detailScore(first)
-        let theirs = detailScore(second)
-        return mine == theirs ? first.startedAt > second.startedAt : mine > theirs
-    }
-
-    private static func detailScore(_ entry: RunEntry) -> Int {
-        (entry.detail?.splits.count ?? 0) + (entry.detail?.avgBpm == nil ? 0 : 1)
+    /// Splits plus one for heart rate: of two recordings of one outing, the higher comes in.
+    private static func detailScore(_ detail: RunDetailRecord?) -> Int {
+        (detail?.splits.count ?? 0) + (detail?.avgBpm == nil ? 0 : 1)
     }
 
     /// HealthKit calls these off the main thread, so they are built outside the main actor.

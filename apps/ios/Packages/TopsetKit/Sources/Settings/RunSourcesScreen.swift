@@ -14,11 +14,11 @@ struct RunSourcesScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var skipped = RunSources.skipped()
-    @State private var recent: [RunSummary] = []
+    @State private var sources: [String] = []
+    @State private var recent: [RecentRun] = []
     @State private var needsAsking = false
 
     var body: some View {
-        let sources = Set(recent.compactMap(\.source)).sorted()
         Form {
             if needsAsking {
                 Section {
@@ -60,39 +60,40 @@ struct RunSourcesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             needsAsking = await permissions.healthNeedsAsking()
-            recent = (RunQuery.runs(in: context) + RunQuery.runs(in: context, walks: true))
+            let runs = (RunQuery.runs(in: context) + RunQuery.runs(in: context, walks: true))
                 .filter { $0.source != nil }
                 .sorted { $0.startedAt > $1.startedAt }
+            sources = Set(runs.compactMap(\.source)).sorted()
+            recent = runs.prefix(3).map(recentRun)
         }
     }
 
     /// The last three runs that came in, with the app that recorded them.
     private var lastIn: some View {
         Section(label: "Last brought in") {
-            ForEach(recent.prefix(3)) { run in
+            ForEach(recent) { run in
                 LabeledContent {
-                    Text(verbatim: run.pace(RunUnit(.current)).map { "\(timeText($0)) \(paceUnit)" } ?? "")
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink2)
+                    Text(verbatim: run.pace).monospacedDigit().foregroundStyle(Palette.ink2)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "\(run.name) · \(distanceText(run.metres))").foregroundStyle(Palette.ink)
-                        Text(
-                            verbatim:
-                                "\(run.startedAt.formatted(.relative(presentation: .named))) · \(run.source ?? "")"
-                        )
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text(verbatim: run.title).foregroundStyle(Palette.ink)
+                        Text(verbatim: run.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
             }
         }
     }
 
-    private var paceUnit: String { RunUnit(.current) == .mi ? "/mi" : "/km" }
-
-    private func distanceText(_ metres: Double) -> String {
-        let value = String(format: "%.2f", DistanceUnit.long.value(ofMetres: metres))
-        return "\(value) \(RunUnit(.current) == .mi ? "mi" : "km")"
+    /// Formatted once when the page opens, not on every render.
+    private func recentRun(_ run: RunSummary) -> RecentRun {
+        let unit = RunUnit(.current)
+        let value = String(format: "%.2f", DistanceUnit.long.value(ofMetres: run.metres))
+        let paceUnit = unit == .mi ? "/mi" : "/km"
+        return RecentRun(
+            id: run.workoutID,
+            title: "\(run.name) · \(value) \(unit == .mi ? "mi" : "km")",
+            detail: "\(run.startedAt.formatted(.relative(presentation: .named))) · \(run.source ?? "")",
+            pace: run.pace(unit).map { "\(timeText($0)) \(paceUnit)" } ?? "")
     }
 
     private func binding(_ source: String) -> Binding<Bool> {
@@ -103,6 +104,14 @@ struct RunSourcesScreen: View {
                 skipped = RunSources.skipped()
             })
     }
+}
+
+/// One row of Last brought in, its words already formatted.
+private struct RecentRun: Identifiable {
+    let id: String
+    let title: String
+    let detail: String
+    let pace: String
 }
 
 /// A running app that saves to Apple Health, and the one setting that turns it on.
