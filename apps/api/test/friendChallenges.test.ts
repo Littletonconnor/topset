@@ -1,6 +1,6 @@
 // Challenges: a week between two friends runs once both say yes, is stored
 // once it is due with who won, earns the winner a trophy and moves the record
-// on each friend's page; a pause ends it with no result; two people run one
+// on each friend's page, and its loser can ask for a rematch; a pause ends it with no result; two people run one
 // of each kind at a time; a duel needs a lift both train hard.
 import { Challenges } from "@topset/schema/challenges.ts";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
@@ -111,6 +111,8 @@ describe("a week between two friends", () => {
       { won: 0, lost: 1, tied: 0 },
       [{ kind: "week_won", count: 1 }],
     ]);
+    const rematch = spec({ friend_ids: [ana.athleteId], rematch_of: week.id });
+    expect(await startChallenge(at("2026-12-22T12:00:00Z"), ben, rematch)).toBeNull();
   });
 
   it("a second week can't start while one runs, and a pause ends it with no result", async () => {
@@ -146,7 +148,7 @@ describe("invites", () => {
 });
 
 describe("starting", () => {
-  it("refuses a stranger, the wrong number of friends, a friend named twice and a duel on a lift without weight", async () => {
+  it("refuses a stranger, the wrong number of friends, a friend named twice, a duel on a lift without weight and a made-up rematch", async () => {
     const { ana, ben } = await friends();
     const stranger = await lifter("Cy");
     expect((await startChallenge(today(), ana, spec({ friend_ids: [stranger.athleteId] })))?.error.code).toBe(
@@ -158,6 +160,8 @@ describe("starting", () => {
     expect((await startChallenge(today(), ana, twice))?.error.code).toBe("invalid_input");
     const pullUps = spec({ kind: "duel", friend_ids: [ben.athleteId], exercise_id: "pull-up", weeks: 4 });
     expect((await startChallenge(today(), ana, pullUps))?.error.code).toBe("not_allowed");
+    const fakeRematch = spec({ friend_ids: [ben.athleteId], rematch_of: newId("chl", ChallengeID) });
+    expect((await startChallenge(today(), ana, fakeRematch))?.error.code).toBe("invalid_input");
   });
 
   it("a duel on a lift neither trains is refused when accepted", async () => {

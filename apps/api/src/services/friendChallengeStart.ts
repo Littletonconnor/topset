@@ -16,6 +16,7 @@ import type { Failure } from "./failures.ts";
 import { INVITE_DAYS, firstDay, lastDay } from "./friendChallengeDates.ts";
 import { GAIN_DAYS, levelOf } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
+import { rematchProblem } from "./friendChallengeRematch.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
@@ -114,7 +115,7 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
   if (spec.friend_ids.length === 1 && (await alreadyRunning(deps, caller, pair))) {
     return refused("You already have one of these going.", "Finish it, or pick another kind.");
   }
-  return kindProblem(deps, caller, spec);
+  return (await kindProblem(deps, caller, spec)) ?? rematchProblem(deps, caller, spec);
 }
 
 /** The league limit and a duel's lift. */
