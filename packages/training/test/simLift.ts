@@ -9,6 +9,7 @@ import type { NextTargetResult, ProgressionRule } from "../src/progression/types
 import type { SetInput } from "../src/types.ts";
 import { DELOAD } from "./simProgram.ts";
 import { liftSet } from "./simLifter.ts";
+import { recordNextTarget, recordOffDay, recordSetToSet } from "./simRecord.ts";
 import { capacity, ideal, startLoad, suggested, warmups } from "./simSession.ts";
 import type { LiftLog, LiftMemory, SessionContext } from "./simSession.ts";
 
@@ -48,7 +49,16 @@ function moveWhileFinding(context: SessionContext, run: Running, set: SetInput):
     assisted: context.exercise.tracking === "assisted_reps",
   };
   const target = { reps, rpe: rpe ?? { min: 7, max: 9 } };
-  const moved = nextSetLoad({ load_lb: run.load, set: { reps: set.reps, rpe: set.rpe }, target, first, ...run }, kit);
+  const input = {
+    load_lb: run.load,
+    set: { reps: set.reps, rpe: set.rpe },
+    target,
+    first,
+    adjustments: run.adjustments,
+    settled: run.settled,
+  };
+  const moved = nextSetLoad(input, kit);
+  recordSetToSet({ lift: context.exercise.id, date: context.date }, { input, kit }, moved);
   run.settled ||= onTarget(set, context);
   if (moved.because !== null && moved.load_lb !== run.load) {
     run.moves.push(moved.because);
@@ -69,7 +79,9 @@ function lighterDay(context: SessionContext, run: Running, set: SetInput): void 
     assisted: exercise.tracking === "assisted_reps",
   };
   const first = { load_lb: set.load_lb, reps: set.reps, rpe: set.rpe };
-  const offer = offDayOffer({ planned_lb: run.load, e1rm_lb: calibration.e1rm_lb }, first, kit);
+  const lift = { planned_lb: run.load, e1rm_lb: calibration.e1rm_lb };
+  const offer = offDayOffer(lift, first, kit);
+  recordOffDay({ lift: exercise.id, date: context.date }, { lift, first_set: first, kit }, offer);
   if (offer !== null && random.chance(0.7)) {
     run.moves.push(offer.because ?? "");
     run.load = offer.load_lb;
@@ -129,7 +141,7 @@ function next(
     exercise,
     history: memory.history,
   };
-  return nextTarget({
+  const input = {
     ...base,
     pace_pct_per_week: historyPace(base, context.persona.experience, exercise.mechanic),
     rule: RULES[context.persona.rule],
@@ -139,7 +151,10 @@ function next(
     calibration_state: context.calibration.state,
     ai_quiet_days: context.ai_quiet_days,
     ai_name: "Claude",
-  });
+  };
+  const result = nextTarget(input);
+  recordNextTarget({ lift: exercise.id, date: context.date }, input, result);
+  return result;
 }
 
 /** Runs the lift, records it in `memory` and returns what the checks read. */

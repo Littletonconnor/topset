@@ -2,8 +2,9 @@
 // Package.swift: the test targets that changed, and every test target that
 // depends, directly or through other targets, on a source target that
 // changed. What every test reads, such as Package.swift, the shared fixtures,
-// the Xcode version or the scripts that run them, selects every test; files
-// the package never reads, such as the API, select none.
+// the Xcode version or the scripts that run them, selects every test; the
+// TypeScript training math selects TrainingTests, which replays its answers;
+// files the package never reads, such as the API, select none.
 import type { SwiftTarget } from "./swiftPackage.ts";
 
 export const PACKAGE_DIR = "apps/ios/Packages/TopsetKit/";
@@ -18,6 +19,9 @@ const EVERY_TEST = [
   /^\.xcode-version$/,
   /^\.github\/workflows\/ios\.yml$/,
 ];
+
+/** The TypeScript training math: TrainingTests replays the simulated lifters' calls into it. */
+const TRAINING_MATH = /^packages\/training\/(src|test)\//;
 
 export type Selection =
   | { readonly kind: "all"; readonly because: string }
@@ -53,7 +57,9 @@ export function selectTests(targets: readonly SwiftTarget[], changedFiles: reado
       return { kind: "all", because: file };
     }
     const target = file.startsWith(PACKAGE_DIR) ? targetOf(file) : null;
-    if (target !== null && names.has(target)) {
+    if (TRAINING_MATH.test(file) && names.has("TrainingTests")) {
+      changed.add("TrainingTests");
+    } else if (target !== null && names.has(target)) {
       changed.add(target);
     } else if (file.startsWith(PACKAGE_DIR) && !file.endsWith(".md")) {
       return { kind: "all", because: file };

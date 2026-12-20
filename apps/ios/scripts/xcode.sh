@@ -308,6 +308,9 @@ case "${1:-}" in
         echo "ios: testing only $ONLY_TESTING"
         ;;
     esac
+    # The simulated edge-case lifters' recorded year, from the TypeScript on
+    # this commit, for TrainingTests to replay through the Swift port.
+    node ../../packages/training/test/writeSimLifters.ts build/sim-lifters.json
     # One build-for-testing compiles the app, its extensions and every test,
     # for any simulator, and only then do the tests run on the one booted
     # simulator rather than on clones, which would each boot from cold;
