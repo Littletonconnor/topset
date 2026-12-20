@@ -119,6 +119,11 @@ enum DoubleProgression {
         if action != .hold, streak >= limit, let dropped = dropAfterMisses(judged, action: action, streak: streak) {
             return dropped
         }
+        if streak >= outOfReachMisses, !gainingReps(judged, streak: streak),
+            let lighter = outOfReach(judged, streak: streak)
+        {
+            return lighter
+        }
         let because =
             streak >= 2
             ? "Under \(minimum) \(times(streak)) at \(load). Holding \(load)."
@@ -171,7 +176,7 @@ enum DoubleProgression {
         return next > load ? next : nil
     }
 
-    private static func times(_ count: Int) -> String {
+    static func times(_ count: Int) -> String {
         count == 2 ? "twice" : "\(count) times"
     }
 }

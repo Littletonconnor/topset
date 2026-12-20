@@ -6,11 +6,8 @@ import { onStall } from "./stall.ts";
 import type { Judged, Outcome } from "./judged.ts";
 import type { ExerciseInput } from "../types.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
-import { clip, loadText, repList } from "./voice.ts";
-
-function times(n: number): string {
-  return n === 2 ? "twice" : `${n} times`;
-}
+import { outOfReach } from "./reach.ts";
+import { clip, loadText, repList, times } from "./voice.ts";
 
 /** Consecutive recent non-deload exposures that missed the bottom of the range at this load. */
 function missStreak(input: NextTargetInput, load: number, assisted: boolean): number {
@@ -38,14 +35,20 @@ function onShort(judged: Judged): NextTargetResult {
   return result(judged, { load_lb: load, decision: "hold", because });
 }
 
+/** The program's miss rule once it has run out of patience, else the out-of-reach rule; null when the load holds. */
+function afterMisses(judged: Judged, streak: number): NextTargetResult | null {
+  const { rule } = judged.input;
+  const action = rule.kind === "double" ? (rule.miss_action ?? "hold") : "hold";
+  const limit = rule.kind === "double" ? (rule.miss_limit ?? 2) : 2;
+  const dropped = action !== "hold" && streak >= limit ? dropAfterMisses(judged, action, streak) : null;
+  return dropped ?? outOfReach(judged, streak);
+}
+
 function onMiss(judged: Judged): NextTargetResult {
   const { input, load, assisted, hit } = judged;
-  const rule = input.rule.kind === "double" ? input.rule : { kind: "double" as const };
   const min = input.prescription.reps?.min ?? 0;
   const streak = missStreak(input, load, assisted);
-  const action = rule.miss_action ?? "hold";
-  const dropped =
-    action !== "hold" && streak >= (rule.miss_limit ?? 2) ? dropAfterMisses(judged, action, streak) : null;
+  const dropped = afterMisses(judged, streak);
   if (dropped !== null) {
     return dropped;
   }
