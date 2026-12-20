@@ -1,5 +1,5 @@
 import { timeText } from "../measures.ts";
-import { afterDeload } from "./afterDeload.ts";
+import { afterDeload, beforeDeload } from "./afterDeload.ts";
 import { doubleProgression } from "./double.ts";
 import { isMeasured, measuredTarget } from "./measured.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
@@ -119,6 +119,13 @@ function timeOrDistance(input: NextTargetInput, applied: Applied): NextTargetRes
   return measured ?? plannedMeasure(input, applied);
 }
 
+/** The week after a deload, from what the last session before it earned, judged as it was then. */
+function fromDeload(input: NextTargetInput, applied: Applied): NextTargetResult {
+  const before = beforeDeload(input);
+  const earned = before.length === 0 ? null : baseTarget({ ...input, history: before }).load_lb;
+  return afterDeload(input, applied, earned) ?? firstTime(input, applied);
+}
+
 function baseTarget(input: NextTargetInput): NextTargetResult {
   const applied: Applied = input.rule.kind;
   const measured = timeOrDistance(input, applied);
@@ -127,7 +134,7 @@ function baseTarget(input: NextTargetInput): NextTargetResult {
   }
   const last = input.history[0];
   if (last?.deload === true) {
-    return afterDeload(input, applied) ?? firstTime(input, applied);
+    return fromDeload(input, applied);
   }
   const assisted = input.exercise.tracking === "assisted_reps";
   const scheme = input.prescription.scheme ?? "straight";

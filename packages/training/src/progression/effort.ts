@@ -21,6 +21,8 @@ const UNTRUSTED_TOLERANCE = 2;
 const PER_POINT = 0.04;
 const MAX_DROP = 0.2;
 const BIG_STEP = 0.1;
+/** Sessions at a load that must read too hard before top reps above the RPE range drop it. */
+const HEAVY_SESSIONS = 3;
 const BIG_STEP_EXTRA_REPS = 2;
 /** A dumbbell step over this share of the load points the lifter to their gym's dumbbell steps. */
 const HUGE_STEP = 0.25;
@@ -159,23 +161,26 @@ function dropping(judged: Judged, load: number): NextTargetResult {
   return result(judged, { load_lb: load, decision: "drop", because });
 }
 
-/** Two or more points too hard across recent sessions, with trusted ratings: the load that fits. */
-function tooHard(judged: Judged): number | null {
-  if (judged.assisted || !trustedRatings(judged)) {
+/** Two or more points too hard across `sessions` or more recent sessions at this load, trusted: the load that fits. */
+function tooHard(judged: Judged, sessions = 2): number | null {
+  if (judged.assisted || !trustedRatings(judged) || atThisLoad(judged, 3).length < sessions) {
     return null;
   }
   const room = effortRoom(judged);
   return room === null || room > -2 ? null : dropFor(judged, -room);
 }
 
-/** Top reps above the RPE range: moves on reps until ratings are trusted, then holds or drops. */
+/**
+ * Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops once three sessions at
+ * this load read too hard. Every rep was made, so two hard days may just be a bad week; dropping on them bounces loads.
+ */
 export function onHeavy(judged: Judged): NextTargetResult {
   const { input, load, hit } = judged;
   const top = input.prescription.rpe?.max ?? 10;
   if (!trustedRatings(judged) && hardestForTarget(judged) - top <= UNTRUSTED_TOLERANCE) {
     return onTop(judged);
   }
-  const lighter = tooHard(judged);
+  const lighter = tooHard(judged, HEAVY_SESSIONS);
   if (lighter !== null) {
     return dropping(judged, lighter);
   }

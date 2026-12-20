@@ -1668,7 +1668,7 @@
       }
     },
     {
-      "name": "effort: trusted ratings, two sessions two points too hard → drop 8%",
+      "name": "effort: trusted ratings, two sessions two points too hard with every rep made → hold",
       "input": {
         "rule": {
           "kind": "double"
@@ -1720,6 +1720,183 @@
           },
           {
             "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-19",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-18",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 185
+      },
+      "expected": {
+        "load_lb": 185,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Hit 8, 8, 8 at RPE 10. Same 185 until it's RPE 8.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "effort: trusted ratings, three sessions two points too hard → drop 8%",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 10
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-24",
             "sets": [
               {
                 "type": "working",
@@ -5218,7 +5395,7 @@
       }
     },
     {
-      "name": "back from a deload: the load before it",
+      "name": "back from a deload: on to the step the last session earned",
       "input": {
         "rule": {
           "kind": "double"
@@ -5288,6 +5465,92 @@
                 "type": "working",
                 "load_lb": 185,
                 "reps": 8,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 185
+      },
+      "expected": {
+        "load_lb": 190,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Deload done. On to 190, as earned before it.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "back from a deload: the load before it when that session earned no step",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 165,
+                "reps": 8,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 165,
+                "reps": 8,
+                "rpe": null
+              }
+            ],
+            "deload": true
+          },
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "warmup",
+                "load_lb": 135,
+                "reps": 5,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
                 "rpe": 8
               }
             ]
@@ -5436,7 +5699,7 @@
               {
                 "type": "working",
                 "load_lb": 5,
-                "reps": 17,
+                "reps": 16,
                 "rpe": 7
               },
               {
@@ -5454,7 +5717,7 @@
         "load_lb": 5,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Deload done. Back to 5. Aim for 17 on every set.",
+        "because": "Deload done. Back to 5. Aim for 16 on every set.",
         "rule_applied": "double"
       }
     },

@@ -27,7 +27,14 @@ enum NextTarget {
         let applied = input.rule.kind
         if let measured = timeOrDistance(input, applied) { return measured }
         let last = input.history.first
-        if last?.deload ?? false { return afterDeload(input, applied) }
+        if last?.deload ?? false {
+            // What the last session before the deload earned, judged as it was then.
+            let before = beforeDeload(input)
+            var then = input
+            then.history = before
+            let earned = before.isEmpty ? nil : baseTarget(then).loadLb
+            return afterDeload(input, applied, earned: earned)
+        }
         let judged = last.map { DoubleProgression.judgedSets($0, scheme: input.prescription.scheme) } ?? []
         if judged.isEmpty { return firstTime(input, applied) }
         let lifted = DoubleProgression.liftedLoad(judged, assisted: input.isAssisted)
@@ -136,19 +143,36 @@ enum NextTarget {
         }
     }
 
-    /// The week after a deload: back to the last load lifted before it, and the reps past the range it had reached.
-    private static func afterDeload(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied)
-        -> NextTargetResult
-    {
+    /// The history from the last session before the deload that has sets to judge; empty with none.
+    private static func beforeDeload(_ input: NextTargetInput) -> [Exposure] {
+        let scheme = input.prescription.scheme
+        guard
+            let index = input.history.firstIndex(where: {
+                !$0.deload && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
+            })
+        else { return [] }
+        return Array(input.history[index...])
+    }
+
+    /// The week after a deload: on to the load the last session before it earned (`earned`, that session's own next
+    /// target) when that is a step forward, else back to the load lifted then, with the reps past the range it had
+    /// reached.
+    private static func afterDeload(
+        _ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied, earned: Double?
+    ) -> NextTargetResult {
         let scheme = input.prescription.scheme
         let before = input.history.first {
             !$0.deload && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
         }
         let sets = before.map { DoubleProgression.judgedSets($0, scheme: scheme) } ?? []
-        let load =
+        let lifted =
             before.map { _ in DoubleProgression.liftedLoad(sets, assisted: input.isAssisted) } ?? plannedLoad(input)
-        guard let load else { return firstTime(input, applied) }
-        return input.result(load: load, .hold, backFromDeload(input, load: load, sets: sets), applied)
+        guard let lifted else { return firstTime(input, applied) }
+        if let earned, input.isAssisted ? earned < lifted : earned > lifted {
+            return input.result(
+                load: earned, .hold, "Deload done. On to \(loadText(earned)), as earned before it.", applied)
+        }
+        return input.result(load: lifted, .hold, backFromDeload(input, load: lifted, sets: sets), applied)
     }
 
     /// What to say after a deload: back to the load before it, and to the reps
