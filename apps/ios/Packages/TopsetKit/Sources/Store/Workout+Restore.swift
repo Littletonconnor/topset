@@ -58,6 +58,7 @@ extension WorkoutExercise {
         slotKey = record.slotKey
         superset = record.superset
         note = record.note
+        run = record.run
     }
 
     /// The exercise as the catalog knows it. One the phone can't find yet (a

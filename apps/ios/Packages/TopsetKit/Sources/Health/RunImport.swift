@@ -1,0 +1,80 @@
+import Contracts
+import Foundation
+import HealthKit
+import Store
+import Training
+
+/// Runs other apps saved to Apple Health (Apple Watch's Workout app, Strava,
+/// Garmin, Nike Run Club and the like), with the distance, time, heart rate,
+/// climb and per-mile or per-km splits the recording holds. Topset's own
+/// workouts in Health are skipped: the phone already has them.
+struct RunImport {
+    let store: HKHealthStore
+
+    /// Every run since `since` that isn't in `known`, oldest first, with
+    /// splits per `unit`. A run Health holds no distance for is left out.
+    func runs(since: Date, now: Date, skipping known: Set<String>, unit: RunUnit) async -> [RunEntry] {
+        let running = HKQuery.predicateForWorkouts(with: .running)
+        let window = HKQuery.predicateForSamples(withStart: since, end: now)
+        let topset = HKQuery.predicateForObjects(from: HKSource.default())
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            running, window, NSCompoundPredicate(notPredicateWithSubpredicate: topset),
+        ])
+        let query = HKSampleQueryDescriptor(
+            predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 200)
+        guard let workouts = try? await query.result(for: store) else { return [] }
+        var entries: [RunEntry] = []
+        for workout in workouts where !known.contains(workout.uuid.uuidString) {
+            if let entry = await entry(for: workout, unit: unit) { entries.append(entry) }
+        }
+        return entries
+    }
+
+    private func entry(for workout: HKWorkout, unit: RunUnit) async -> RunEntry? {
+        let distanceType = HKQuantityType(.distanceWalkingRunning)
+        let bpmUnit = HKUnit.count().unitDivided(by: .minute())
+        guard let metres = workout.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter()),
+            metres > 0, workout.duration >= 1
+        else { return nil }
+        let heart = workout.statistics(for: HKQuantityType(.heartRate))
+        let indoor = workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool ?? false
+        let climb = (workout.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter())
+        let splits = await splits(of: workout, unit: unit, bpm: bpmUnit)
+        let detail = RunDetailRecord(
+            avgBpm: heart?.averageQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) },
+            maxBpm: heart?.maximumQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) },
+            elevationGainM: climb, splits: splits)
+        return RunEntry(
+            exerciseID: indoor ? RunExercises.treadmill : RunExercises.outdoor, startedAt: workout.startDate,
+            metres: metres, seconds: workout.duration, detail: detail,
+            health: (workout.uuid.uuidString, workout.sourceRevision.source.name))
+    }
+
+    /// Per-mile or per-km splits from the run's own distance samples, with the
+    /// heart rate read during each. Empty when the recording has no samples.
+    private func splits(of workout: HKWorkout, unit: RunUnit, bpm: HKUnit) async -> [RunDetailRecord.Split] {
+        let start = workout.startDate
+        let during = HKQuery.predicateForSamples(withStart: start, end: workout.endDate)
+        let distance = HKSampleQueryDescriptor(
+            predicates: [
+                .quantitySample(
+                    type: HKQuantityType(.distanceWalkingRunning), predicate: HKQuery.predicateForObjects(from: workout)
+                )
+            ],
+            sortDescriptors: [SortDescriptor(\.startDate)])
+        let heart = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.heartRate), predicate: during)],
+            sortDescriptors: [SortDescriptor(\.startDate)])
+        let samples = ((try? await distance.result(for: store)) ?? []).map {
+            RunSplitter.Distance(
+                start: $0.startDate.timeIntervalSince(start), end: $0.endDate.timeIntervalSince(start),
+                metres: $0.quantity.doubleValue(for: .meter()))
+        }
+        let beats = ((try? await heart.result(for: store)) ?? []).map {
+            RunSplitter.Beat(at: $0.startDate.timeIntervalSince(start), bpm: $0.quantity.doubleValue(for: bpm))
+        }
+        return RunSplitter.splits(samples, beats: beats, unitMetres: unit.metres).map {
+            RunDetailRecord.Split(meters: $0.metres, seconds: Int($0.seconds), avgBpm: $0.avgBpm)
+        }
+    }
+}

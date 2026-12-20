@@ -64,6 +64,7 @@ function exerciseOf(log: LiftLog, at: { athlete: AthleteID; position: number; cl
     superset: null,
     prescribed: null,
     note: null,
+    run: null,
     sets,
   };
   return exercise;

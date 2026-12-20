@@ -49,6 +49,7 @@ function toExercise(row: ExerciseRow, setRows: readonly SetRow[]): SessionExerci
     superset: row.superset,
     prescribed: row.prescribed,
     note: row.note,
+    run: row.run,
     sets: setRows
       .filter((set) => set.sessionExerciseId === row.id)
       .map((set) => measuredSet(toSet(set), exerciseById(row.exerciseId)?.tracking ?? null)),

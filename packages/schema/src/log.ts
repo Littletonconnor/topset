@@ -47,6 +47,27 @@ export const LoggedSet = z.object({
   edit_count: z.number().int().min(0).default(0),
 });
 
+/** One split of a run: a whole mile or km, the last one shorter. */
+export const RunSplit = z.object({
+  meters: z.number().min(1).max(50_000),
+  seconds: z.number().int().min(1).max(86_400),
+  /** Null when nothing measured heart rate. */
+  avg_bpm: z.number().int().min(30).max(250).nullable(),
+});
+
+/**
+ * What a run adds to its distance and time: heart rate and splits. Every field
+ * is null or empty when nothing measured it; a typed run may hold only an
+ * average heart rate. Pace is computed, never stored.
+ */
+export const RunDetail = z.object({
+  avg_bpm: z.number().int().min(30).max(250).nullable(),
+  max_bpm: z.number().int().min(30).max(250).nullable(),
+  elevation_gain_m: z.number().min(0).max(20_000).nullable(),
+  /** Per mile for a lifter on pounds when it was recorded, per km on kilograms. */
+  splits: z.array(RunSplit).max(200),
+});
+
 /** The plan for one exercise as it stood that day. Adherence compares against it. */
 export const PrescriptionSnapshot = z.object({
   sets: z.number().int().min(1).max(10),
@@ -71,6 +92,8 @@ export const SessionExercise = z.object({
   note: z.string().max(1000).nullable(),
   /** Room for drop-set and back-off marathons: a workout over a limit is never saved at all. */
   sets: z.array(LoggedSet).max(100),
+  /** Heart rate and splits of a run (Outdoor or Treadmill Run); null for every other exercise. */
+  run: RunDetail.nullable().default(null),
 });
 
 /** One workout. */
@@ -108,4 +131,5 @@ export const Session = z.object({
 export type SetType = z.infer<typeof SetType>;
 export type LoggedSet = z.infer<typeof LoggedSet>;
 export type SessionExercise = z.infer<typeof SessionExercise>;
+export type RunDetail = z.infer<typeof RunDetail>;
 export type Session = z.infer<typeof Session>;

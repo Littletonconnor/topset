@@ -45,6 +45,8 @@ public final class HealthService {
     static let readTypes: Set<HKObjectType> = [
         HKQuantityType(.heartRateVariabilitySDNN), HKQuantityType(.restingHeartRate), HKQuantityType(.bodyMass),
         HKQuantityType(.waistCircumference), HKQuantityType(.bodyFatPercentage), HKCategoryType(.sleepAnalysis),
+        // Runs other apps recorded: the workout, its distance and the heart rate during it.
+        HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.heartRate),
     ]
 
     static var shareTypes: Set<HKSampleType> {
@@ -90,10 +92,25 @@ public final class HealthService {
         defer { reading = false }
         let records = await HealthReader(store: store, calendar: .current).read(days: Self.days, now: now)
         let changed = await metrics.record(records, at: now)
+        let runs = await importRuns(since: now.addingTimeInterval(-Double(Self.days) * 86_400), now: now)
         await exportWorkouts(since: now.addingTimeInterval(-7 * 86_400))
         await exportBody()
         lastRead = now
-        return changed
+        return changed + runs
+    }
+
+    /// Saves each run another app recorded that the phone doesn't have yet,
+    /// as a finished workout. Returns how many came in.
+    func importRuns(since: Date, now: Date) async -> Int {
+        let log = WorkoutLog(context: container.mainContext)
+        let known = log.healthRunIDs(since: since)
+        let entries = await RunImport(store: store).runs(
+            since: since, now: now, skipping: known, unit: RunUnit(.current))
+        // Checked again: a run saved while Health was being read is not saved twice.
+        let fresh = entries.filter { !log.healthRunIDs(since: since).contains($0.health?.id ?? "") }
+        for entry in fresh { log.logRun(entry) }
+        if !fresh.isEmpty { Diagnostics.note("runs imported", area: "health", ["count": .int(fresh.count)]) }
+        return fresh.count
     }
 
     /// Writes each finished workout of the last week that Health does not have yet.
@@ -104,6 +121,12 @@ public final class HealthService {
         let log = WorkoutLog(context: container.mainContext)
         let export = WorkoutExport(store: store)
         for workout in log.workoutsAwaitingHealth(since: since) {
+            // A run on its own goes to Health as a run only, not inside a strength workout.
+            let cardio = CardioSession.of(workout)
+            if cardio.count == workout.exercises.count, cardio.count == 1, let run = cardio.first {
+                if let id = await export.write(run) { log.recordHealthWorkout(workout, id: id) }
+                continue
+            }
             guard let end = workout.endedAt,
                 let id = await export.write(name: workout.name, id: workout.id, start: workout.startedAt, end: end)
             else { continue }

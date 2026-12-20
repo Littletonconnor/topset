@@ -21557,6 +21557,119 @@ extension Components {
             package var note: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SessionExercise/sets`.
             package var sets: [Components.Schemas.LoggedSet]
+            /// - Remark: Generated from `#/components/schemas/SessionExercise/run`.
+            package struct RunPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/avg_bpm`.
+                package var avgBpm: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/max_bpm`.
+                package var maxBpm: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/elevation_gain_m`.
+                package var elevationGainM: Swift.Double?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload`.
+                package struct SplitsPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload/meters`.
+                    package var meters: Swift.Double
+                    /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload/seconds`.
+                    package var seconds: Swift.Int
+                    /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload/avg_bpm`.
+                    package var avgBpm: Swift.Int?
+                    /// Creates a new `SplitsPayloadPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - meters:
+                    ///   - seconds:
+                    ///   - avgBpm:
+                    package init(
+                        meters: Swift.Double,
+                        seconds: Swift.Int,
+                        avgBpm: Swift.Int? = nil
+                    ) {
+                        self.meters = meters
+                        self.seconds = seconds
+                        self.avgBpm = avgBpm
+                    }
+                    package enum CodingKeys: String, CodingKey {
+                        case meters
+                        case seconds
+                        case avgBpm = "avg_bpm"
+                    }
+                    package init(from decoder: any Swift.Decoder) throws {
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+                        self.meters = try container.decode(
+                            Swift.Double.self,
+                            forKey: .meters
+                        )
+                        self.seconds = try container.decode(
+                            Swift.Int.self,
+                            forKey: .seconds
+                        )
+                        self.avgBpm = try container.decodeIfPresent(
+                            Swift.Int.self,
+                            forKey: .avgBpm
+                        )
+                        try decoder.ensureNoAdditionalProperties(knownKeys: [
+                            "meters",
+                            "seconds",
+                            "avg_bpm"
+                        ])
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/splits`.
+                package typealias SplitsPayload = [Components.Schemas.SessionExercise.RunPayload.SplitsPayloadPayload]
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/splits`.
+                package var splits: Components.Schemas.SessionExercise.RunPayload.SplitsPayload
+                /// Creates a new `RunPayload`.
+                ///
+                /// - Parameters:
+                ///   - avgBpm:
+                ///   - maxBpm:
+                ///   - elevationGainM:
+                ///   - splits:
+                package init(
+                    avgBpm: Swift.Int? = nil,
+                    maxBpm: Swift.Int? = nil,
+                    elevationGainM: Swift.Double? = nil,
+                    splits: Components.Schemas.SessionExercise.RunPayload.SplitsPayload
+                ) {
+                    self.avgBpm = avgBpm
+                    self.maxBpm = maxBpm
+                    self.elevationGainM = elevationGainM
+                    self.splits = splits
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case avgBpm = "avg_bpm"
+                    case maxBpm = "max_bpm"
+                    case elevationGainM = "elevation_gain_m"
+                    case splits
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.avgBpm = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .avgBpm
+                    )
+                    self.maxBpm = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .maxBpm
+                    )
+                    self.elevationGainM = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .elevationGainM
+                    )
+                    self.splits = try container.decode(
+                        Components.Schemas.SessionExercise.RunPayload.SplitsPayload.self,
+                        forKey: .splits
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "avg_bpm",
+                        "max_bpm",
+                        "elevation_gain_m",
+                        "splits"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/SessionExercise/run`.
+            package var run: Components.Schemas.SessionExercise.RunPayload?
             /// Creates a new `SessionExercise`.
             ///
             /// - Parameters:
@@ -21575,6 +21688,7 @@ extension Components {
             ///   - prescribed:
             ///   - note:
             ///   - sets:
+            ///   - run:
             package init(
                 id: Components.Schemas.SessionExerciseID,
                 athleteId: Components.Schemas.AthleteID,
@@ -21590,7 +21704,8 @@ extension Components {
                 superset: Swift.String? = nil,
                 prescribed: Components.Schemas.PrescriptionSnapshot? = nil,
                 note: Swift.String? = nil,
-                sets: [Components.Schemas.LoggedSet]
+                sets: [Components.Schemas.LoggedSet],
+                run: Components.Schemas.SessionExercise.RunPayload? = nil
             ) {
                 self.id = id
                 self.athleteId = athleteId
@@ -21607,6 +21722,7 @@ extension Components {
                 self.prescribed = prescribed
                 self.note = note
                 self.sets = sets
+                self.run = run
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -21624,6 +21740,7 @@ extension Components {
                 case prescribed
                 case note
                 case sets
+                case run
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -21687,6 +21804,10 @@ extension Components {
                     [Components.Schemas.LoggedSet].self,
                     forKey: .sets
                 )
+                self.run = try container.decodeIfPresent(
+                    Components.Schemas.SessionExercise.RunPayload.self,
+                    forKey: .run
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "athlete_id",
@@ -21702,7 +21823,8 @@ extension Components {
                     "superset",
                     "prescribed",
                     "note",
-                    "sets"
+                    "sets",
+                    "run"
                 ])
             }
         }

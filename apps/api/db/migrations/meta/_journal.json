@@ -134,6 +134,13 @@
       "when": 1797703139453,
       "tag": "0018_friends",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797726846610,
+      "tag": "0019_run_detail",
+      "breakpoints": true
     }
   ]
 }

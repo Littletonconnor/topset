@@ -32,7 +32,8 @@
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
           "display": "215 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
-          "note": null
+          "note": null,
+          "run": null
         },
         {
           "exercise": {
@@ -42,7 +43,8 @@
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
           "display": "175 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
-          "note": null
+          "note": null,
+          "run": null
         }
       ],
       "more_exercises": 0,
@@ -75,7 +77,8 @@
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
           "display": "325 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
-          "note": null
+          "note": null,
+          "run": null
         },
         {
           "exercise": {
@@ -85,7 +88,8 @@
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
           "display": "380 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
-          "note": null
+          "note": null,
+          "run": null
         }
       ],
       "more_exercises": 0,

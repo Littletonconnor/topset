@@ -113,6 +113,7 @@ function exercisesFor(
     superset: null,
     prescribed: null,
     note: null,
+    run: null,
     sets: lines.map((set, position) => loggedSet(plan.athlete, { at: at(), position: position + 1, set }, id)),
   }));
   return { exercises, minutes };

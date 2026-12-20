@@ -57,6 +57,9 @@ public final class WorkoutExercise {
     /// On a bodyweight lift: `.added` after Add weight, `.repsOnly` after
     /// Bodyweight only, nil to decide from the lift and its sets (see `loadMode`).
     public var chosenLoadMode: LoadMode?
+    /// A run's heart rate and splits, from Apple Health or typed with it; nil
+    /// for every other exercise and for a run nothing measured.
+    public var run: RunDetailRecord?
     public var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     public var sets: [WorkoutSet] = []
