@@ -1,7 +1,7 @@
 import Contracts
 import Foundation
 
-/// A run typed on Log a run, or brought in from Apple Health.
+/// A run tracked live, typed on Add a past run, or brought in from Apple Health.
 public struct RunEntry: Sendable {
     /// Outdoor Run or Treadmill Run.
     public var exerciseID: String

@@ -20,6 +20,25 @@ extension ProgramsScreen {
             experience: athlete?.experience ?? .intermediate, rest: rest)
     }
 
+    /// Run or walk: a tracked run or walk, outside or on a treadmill, without a program.
+    var runOrWalk: some View {
+        Section {
+            Button {
+                onRoute(.trackRun)
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Run or walk").foregroundStyle(Palette.ink)
+                        Text("Distance and time, tracked as you go").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                } icon: {
+                    RowIcon("figure.run")
+                }
+            }
+            .listRowBackground(Palette.surface1)
+        }
+    }
+
     var records: some View {
         Section {
             if !programs.isEmpty {

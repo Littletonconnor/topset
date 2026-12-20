@@ -1,0 +1,240 @@
+// A run or walk the phone tracks live: GPS fixes become distance, pauses come
+// out of the time, heart rate readings are kept for the splits, and climb adds
+// up the rises. Pure, so the live screen and its tests share it.
+
+import Foundation
+
+/// The running sum of a tracked run or walk. Times are moving time: seconds
+/// from the start with every pause taken out.
+public struct RunTrack: Sendable {
+    /// One GPS reading.
+    public struct Fix: Sendable {
+        public var at: Date
+        public var latitude: Double
+        public var longitude: Double
+        /// Metres; negative when the phone has no position.
+        public var accuracy: Double
+        public var altitude: Double?
+
+        public init(at: Date, latitude: Double, longitude: Double, accuracy: Double, altitude: Double? = nil) {
+            self.at = at
+            self.latitude = latitude
+            self.longitude = longitude
+            self.accuracy = accuracy
+            self.altitude = altitude
+        }
+    }
+
+    /// Fixes less sure than this are left out: a city block of error would add
+    /// distance nobody ran.
+    public static let worstAccuracy = 30.0
+    /// Faster than any runner (about 27 mph): a jump like that is a bad fix.
+    public static let fastestSpeed = 12.0
+    /// Rises smaller than this are GPS noise, not climb.
+    static let climbStep = 3.0
+
+    public let startedAt: Date
+    /// A mile or a km, for the last whole split.
+    public let unitMetres: Double
+    /// The time of the last whole mile (or km), kept as fixes arrive so a
+    /// screen reading it once a second does no work.
+    public private(set) var lastSplitSeconds: Double?
+    private var splitBoundary: Double
+    private var splitStartedAt = 0.0
+    public private(set) var metres = 0.0
+    public private(set) var climb = 0.0
+    public private(set) var samples: [RunSplitter.Distance] = []
+    public private(set) var beats: [RunSplitter.Beat] = []
+    public private(set) var pausedAt: Date?
+    private var pausedSeconds = 0.0
+    private var last: Fix?
+    /// Fixes in a row too far from `last` to be run. After a few, `last` was
+    /// the bad one (a first fix off by a block), so the newest takes its place.
+    private var jumps = 0
+    static let jumpsBeforeReanchor = 3
+    private var floor: Double?
+    /// The route so far, one line per stretch between pauses, for the map.
+    public private(set) var route: [[Point]] = []
+    /// When the last fix good enough to keep arrived.
+    private var lastGoodFixAt: Date?
+
+    /// A place on the route.
+    public struct Point: Sendable, Equatable {
+        public var latitude: Double
+        public var longitude: Double
+    }
+
+    /// Mile time now looks back this many seconds of moving.
+    public static let recentWindow = 30.0
+    /// No good fix for this long, while moving, is a weak signal.
+    static let weakAfter = 10.0
+
+    public init(startedAt: Date, unitMetres: Double) {
+        self.startedAt = startedAt
+        self.unitMetres = unitMetres
+        splitBoundary = unitMetres
+    }
+
+    public var isPaused: Bool { pausedAt != nil }
+
+    /// Moving time at `date`: pauses so far, and the one running now, left out.
+    public func seconds(at date: Date) -> Double {
+        let end = pausedAt ?? date
+        return max(0, end.timeIntervalSince(startedAt) - pausedSeconds)
+    }
+
+    public mutating func pause(at date: Date) {
+        guard pausedAt == nil else { return }
+        pausedAt = date
+    }
+
+    /// The first fix after a pause starts a new line, so walking back to where
+    /// the pause began adds nothing.
+    public mutating func resume(at date: Date) {
+        guard let pausedAt else { return }
+        pausedSeconds += max(0, date.timeIntervalSince(pausedAt))
+        self.pausedAt = nil
+        last = nil
+        jumps = 0
+        lastGoodFixAt = date
+    }
+
+    /// Adds a GPS fix. Ignored while paused, when unsure, out of order, or
+    /// when it would mean running faster than anyone can.
+    public mutating func add(_ fix: Fix) {
+        guard pausedAt == nil, fix.accuracy >= 0, fix.accuracy <= Self.worstAccuracy, fix.at >= startedAt else {
+            return
+        }
+        defer { addClimb(fix.altitude) }
+        lastGoodFixAt = fix.at
+        guard let last else {
+            self.last = fix
+            route.append([Point(latitude: fix.latitude, longitude: fix.longitude)])
+            return
+        }
+        let elapsed = fix.at.timeIntervalSince(last.at)
+        guard elapsed > 0 else { return }
+        let step = Self.metres(from: last, to: fix)
+        guard step / elapsed <= Self.fastestSpeed else {
+            jumps += 1
+            if jumps >= Self.jumpsBeforeReanchor {
+                self.last = fix
+                jumps = 0
+                route.append([Point(latitude: fix.latitude, longitude: fix.longitude)])
+            }
+            return
+        }
+        jumps = 0
+        self.last = fix
+        guard step > 0 else { return }
+        route[route.count - 1].append(Point(latitude: fix.latitude, longitude: fix.longitude))
+        let sample = RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step)
+        noteSplits(sample)
+        metres += step
+        samples.append(sample)
+    }
+
+    /// Moves the last whole split on when a sample crosses a mile (or km),
+    /// sharing the sample by time the way `RunSplitter` does.
+    private mutating func noteSplits(_ sample: RunSplitter.Distance) {
+        guard unitMetres > 0 else { return }
+        var covered = metres
+        var left = sample.metres
+        var from = sample.start
+        while left > 0, covered + left >= splitBoundary {
+            let needed = splitBoundary - covered
+            let at = from + (sample.end - from) * (needed / left)
+            lastSplitSeconds = (at - splitStartedAt).rounded()
+            splitStartedAt = at
+            covered = splitBoundary
+            left -= needed
+            from = at
+            splitBoundary += unitMetres
+        }
+    }
+
+    /// Adds a heart rate reading. Ignored while paused or when it isn't a pulse.
+    public mutating func add(bpm: Double, at date: Date) {
+        guard pausedAt == nil, (30...250).contains(bpm), date >= startedAt else { return }
+        beats.append(RunSplitter.Beat(at: offset(date), bpm: bpm))
+    }
+
+    /// The latest heart rate, while it is fresh (from the last 15 seconds).
+    public func currentBpm(at date: Date) -> Int? {
+        guard let beat = beats.last, seconds(at: date) - beat.at <= 15 else { return nil }
+        return Int(beat.bpm.rounded())
+    }
+
+    public var avgBpm: Int? {
+        beats.isEmpty ? nil : Int((beats.map(\.bpm).reduce(0, +) / Double(beats.count)).rounded())
+    }
+
+    public var maxBpm: Int? { beats.map(\.bpm).max().map { Int($0.rounded()) } }
+
+    public func splits(unitMetres: Double) -> [RunSplitter.Split] {
+        RunSplitter.splits(samples, beats: beats, unitMetres: unitMetres)
+    }
+
+    private func offset(_ date: Date) -> Double {
+        max(0, date.timeIntervalSince(startedAt) - pausedSeconds)
+    }
+
+    private mutating func addClimb(_ altitude: Double?) {
+        guard let altitude else { return }
+        guard let base = floor else {
+            floor = altitude
+            return
+        }
+        if altitude < base {
+            floor = altitude
+        } else if altitude - base >= Self.climbStep {
+            climb += altitude - base
+            floor = altitude
+        }
+    }
+
+    /// Great-circle distance between two fixes, in metres.
+    static func metres(from first: Fix, to second: Fix) -> Double {
+        let radius = 6_371_008.8
+        let lat1 = first.latitude * .pi / 180
+        let lat2 = second.latitude * .pi / 180
+        let dLat = lat2 - lat1
+        let dLon = (second.longitude - first.longitude) * .pi / 180
+        let haversine = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * radius * asin(min(1, sqrt(haversine)))
+    }
+}
+
+// What the live screen reads each second.
+extension RunTrack {
+    /// No usable GPS fix for a while, so distance has stopped adding up.
+    public func weakSignal(at date: Date) -> Bool {
+        guard pausedAt == nil else { return false }
+        return date.timeIntervalSince(lastGoodFixAt ?? startedAt) > Self.weakAfter
+    }
+
+    /// Seconds per mile (or km) over the last `recentWindow` seconds of moving,
+    /// or nil when too little ground was covered to say (standing still).
+    public func recentPace(at date: Date) -> Double? {
+        guard unitMetres > 0 else { return nil }
+        let from = seconds(at: date) - Self.recentWindow
+        guard from >= 0 else { return nil }
+        var covered = 0.0
+        for sample in samples.reversed() {
+            if sample.end <= from { break }
+            let share = sample.start >= from ? 1 : (sample.end - from) / max(sample.end - sample.start, 0.001)
+            covered += sample.metres * share
+        }
+        guard covered >= 20 else { return nil }
+        return Self.recentWindow / covered * unitMetres
+    }
+
+    /// Whole miles (or km) done.
+    public var wholeSplits: Int { unitMetres > 0 ? Int(metres / unitMetres) : 0 }
+
+    /// How far into the mile (or km) you're on, 0 to 1.
+    public var splitProgress: Double {
+        guard unitMetres > 0 else { return 0 }
+        return metres.truncatingRemainder(dividingBy: unitMetres) / unitMetres
+    }
+}

@@ -10,8 +10,6 @@ import Training
 /// destination and `AppFeature` decides what opens.
 public enum HomeRoute: Equatable, Sendable {
     case startWorkout
-    /// Log a run: distance and time typed in, the mile time worked out.
-    case logRun
     case programs
     /// Today's day from the active program.
     case startDay(ProgramDay)
@@ -174,7 +172,6 @@ public struct HomeScreen: View {
 
     @ViewBuilder
     private var headerButtons: some View {
-        Button("Log a run or walk", systemImage: "figure.run") { onRoute(.logRun) }
         MoreMenu {
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
             Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
