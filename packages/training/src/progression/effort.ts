@@ -7,6 +7,7 @@ import { DEFAULT_GYM } from "../types.ts";
 import { displayUnit } from "../units.ts";
 import { daysBetween } from "../weeks.ts";
 import { assistDown, onTopWithoutHelp } from "./assisted.ts";
+import { onTopRepsOnly } from "./repsOnly.ts";
 import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
 import { triedBefore } from "./reach.ts";
 import type { Judged } from "./judged.ts";
@@ -21,6 +22,8 @@ const PER_POINT = 0.04;
 const MAX_DROP = 0.2;
 const BIG_STEP = 0.1;
 const BIG_STEP_EXTRA_REPS = 2;
+/** A dumbbell step over this share of the load points the lifter to their gym's dumbbell steps. */
+const HUGE_STEP = 0.25;
 
 /** Whether this lift's ratings are practised enough to move load: 4 sessions with a set at RPE 9+. */
 export function trustedRatings(judged: Judged): boolean {
@@ -63,14 +66,10 @@ function adding(judged: Judged, up: number, felt: string): NextTargetResult {
   return result(judged, { load_lb: up, decision: "add_load", because: clip(`Hit ${judged.hit}${felt}. ${change}`) });
 }
 
-/**
- * A bodyweight lift logged as reps alone (push-ups, pull-ups): the top of the
- * range earns more reps, never a load the lifter didn't choose to add.
- */
-function onTopRepsOnly(judged: Judged): NextTargetResult {
-  const more = Math.min(...judged.sets.map((s) => s.reps ?? 0)) + 1;
-  const because = clip(`Hit ${judged.hit}. Aim for ${more} on every set, or add weight when you want it.`);
-  return result(judged, { load_lb: judged.load, decision: "add_reps", because });
+/** A dumbbell jump of over a quarter: the rack may have smaller steps than You › Units and equipment says. */
+function gymHint(judged: Judged, up: number): string {
+  const huge = judged.input.exercise.loading_type === "dumbbell" && (up - judged.load) / judged.load > HUGE_STEP;
+  return huge ? ", or check your dumbbell steps" : "";
 }
 
 /**
@@ -88,8 +87,8 @@ function waitForBigStep(judged: Judged, up: number): NextTargetResult | null {
   if (fewest >= aim) {
     return null;
   }
-  const because = clip(`Hit ${hit}. Aim for ${aim} before adding ${loadText(up - load)} ${displayUnit()}.`);
-  return result(judged, { load_lb: load, decision: "add_reps", because });
+  const because = `Hit ${hit}. Aim for ${aim} before adding ${loadText(up - load)} ${displayUnit()}${gymHint(judged, up)}.`;
+  return result(judged, { load_lb: load, decision: "add_reps", because: clip(because) });
 }
 
 /** Two steps when trusted ratings show two or more points of room, within the session cap. */

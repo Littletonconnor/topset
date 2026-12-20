@@ -1,8 +1,8 @@
-// A run as get_sessions reads it: pace over the whole run, heart rate, and
-// each split on request, in the lifter's unit. Every other exercise gets null.
+// A run or a walk as get_sessions reads it: pace over the whole of it, heart
+// rate, and each split on request, in the lifter's unit. Every other exercise gets null.
 import type { RunDetail } from "@topset/schema/log.ts";
 import { timeText } from "@topset/training/measures.ts";
-import { isRun, runPace } from "@topset/training/runRecords.ts";
+import { isRun, isWalk, runPace } from "@topset/training/runRecords.ts";
 import type { RunUnit } from "@topset/training/runRecords.ts";
 import { displayUnit } from "@topset/training/units.ts";
 
@@ -39,9 +39,9 @@ function totals(sets: RunEntry["sets"]): { metres: number; seconds: number | nul
   return { metres, seconds: timed ? work.reduce((total, set) => total + (set.duration_s ?? 0), 0) : null };
 }
 
-/** A run's pace and heart rate, with splits when `withSplits`; null for anything but a run. */
+/** A run's or walk's pace and heart rate, with splits when `withSplits`; null for anything else. */
 export function runLine(entry: RunEntry, withSplits: boolean): RunLine | null {
-  if (!isRun(entry.exercise_id)) {
+  if (!isRun(entry.exercise_id) && !isWalk(entry.exercise_id)) {
     return null;
   }
   const unit: RunUnit = displayUnit() === "lb" ? "mi" : "km";

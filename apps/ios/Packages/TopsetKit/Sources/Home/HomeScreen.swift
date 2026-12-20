@@ -174,7 +174,7 @@ public struct HomeScreen: View {
 
     @ViewBuilder
     private var headerButtons: some View {
-        Button("Log a run", systemImage: "figure.run") { onRoute(.logRun) }
+        Button("Log a run or walk", systemImage: "figure.run") { onRoute(.logRun) }
         MoreMenu {
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
             Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }

@@ -103,7 +103,7 @@ public final class HealthService {
     /// The most runs one refresh saves.
     static let runBatch = 20
 
-    /// Saves each run another app recorded that the phone doesn't have yet,
+    /// Saves each run, walk and hike another app recorded that the phone doesn't have yet,
     /// as a finished workout. Returns how many came in.
     func importRuns(since: Date, now: Date) async -> Int {
         let log = WorkoutLog(context: container.mainContext)

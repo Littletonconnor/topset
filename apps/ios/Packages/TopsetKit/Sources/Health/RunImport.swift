@@ -4,21 +4,23 @@ import HealthKit
 import Store
 import Training
 
-/// Runs other apps saved to Apple Health (Apple Watch's Workout app, Strava,
-/// Garmin, Nike Run Club and the like), with the distance, time, heart rate,
-/// climb and per-mile or per-km splits the recording holds. Topset's own
-/// workouts in Health are skipped: the phone already has them.
+/// Runs, walks and hikes other apps saved to Apple Health (Apple Watch's
+/// Workout app, Strava, Garmin, Nike Run Club and the like), with the
+/// distance, time, heart rate, climb and per-mile or per-km splits the
+/// recording holds. Topset's own workouts in Health are skipped: the phone
+/// already has them.
 struct RunImport {
     let store: HKHealthStore
 
-    /// Every run since `since` that isn't in `known`, oldest first, with
-    /// splits per `unit`. A run Health holds no distance for is left out.
+    /// Every run, walk and hike since `since` that isn't in `known`, oldest
+    /// first, with splits per `unit`. One Health holds no distance for is left out.
     func runs(since: Date, now: Date, skipping known: Set<String>, unit: RunUnit) async -> [RunEntry] {
-        let running = HKQuery.predicateForWorkouts(with: .running)
+        let onFoot = NSCompoundPredicate(
+            orPredicateWithSubpredicates: [.running, .walking, .hiking].map { HKQuery.predicateForWorkouts(with: $0) })
         let window = HKQuery.predicateForSamples(withStart: since, end: now)
         let topset = HKQuery.predicateForObjects(from: HKSource.default())
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-            running, window, NSCompoundPredicate(notPredicateWithSubpredicate: topset),
+            onFoot, window, NSCompoundPredicate(notPredicateWithSubpredicate: topset),
         ])
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 200)
@@ -45,9 +47,18 @@ struct RunImport {
             maxBpm: heart?.maximumQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) },
             elevationGainM: climb, splits: splits)
         return RunEntry(
-            exerciseID: indoor ? RunExercises.treadmill : RunExercises.outdoor, startedAt: workout.startDate,
+            exerciseID: Self.exerciseID(workout.workoutActivityType, indoor: indoor), startedAt: workout.startDate,
             metres: metres, seconds: workout.duration, detail: detail,
             health: (workout.uuid.uuidString, workout.sourceRevision.source.name))
+    }
+
+    /// The catalog exercise a Health workout is saved as.
+    static func exerciseID(_ type: HKWorkoutActivityType, indoor: Bool) -> String {
+        switch type {
+        case .walking: indoor ? RunExercises.treadmillWalk : RunExercises.walk
+        case .hiking: RunExercises.hike
+        default: indoor ? RunExercises.treadmill : RunExercises.outdoor
+        }
     }
 
     /// Per-mile or per-km splits from the run's own distance samples, with the

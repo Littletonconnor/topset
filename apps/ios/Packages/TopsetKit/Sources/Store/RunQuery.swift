@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Training
 
-/// One finished run, as the running page and a run's page read it.
+/// One finished run or walk, as the running page and a run's page read it.
 public struct RunSummary: Hashable, Sendable, Identifiable {
     public var id: String { workoutID }
     public var workoutID: String
@@ -25,6 +25,9 @@ public struct RunSummary: Hashable, Sendable, Identifiable {
             splits: (detail?.splits ?? []).map { RunSplit(metres: $0.meters, seconds: Double($0.seconds)) })
     }
 
+    /// True for a walk or a hike.
+    public var isWalk: Bool { RunExercises.isWalk(exerciseID) }
+
     public var avgBpm: Int? { detail?.avgBpm }
     public var maxBpm: Int? { detail?.maxBpm }
 
@@ -37,27 +40,29 @@ public struct RunSummary: Hashable, Sendable, Identifiable {
     public func pace(_ unit: RunUnit) -> Double? { RunRecords.pace(metres: metres, seconds: seconds, unit: unit) }
 }
 
-/// Reads every finished run, newest first.
+/// Reads every finished run, or every finished walk, newest first.
 public enum RunQuery {
     /// On a context of its own, off the main actor, so the running page draws at once and fills in.
     @concurrent
-    public static func load(from container: ModelContainer) async -> [RunSummary] {
-        runs(in: ModelContext(container))
+    public static func load(from container: ModelContainer, walks: Bool = false) async -> [RunSummary] {
+        runs(in: ModelContext(container), walks: walks)
     }
 
-    public static func runs(in context: ModelContext) -> [RunSummary] {
-        let ids = RunExercises.ids
+    public static func runs(in context: ModelContext, walks: Bool = false) -> [RunSummary] {
+        let ids = RunExercises.ids(walks: walks)
         let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { ids.contains($0.exerciseID) })
         let rows = (try? context.fetch(descriptor)) ?? []
         return rows.compactMap(summary).sorted { $0.startedAt > $1.startedAt }
     }
 
-    /// One run by its workout's id.
+    /// One run or walk by its workout's id.
     public static func run(_ workoutID: String, in context: ModelContext) -> RunSummary? {
         var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == workoutID })
         descriptor.fetchLimit = 1
         guard let workout = try? context.fetch(descriptor).first else { return nil }
-        return workout.orderedExercises.first { RunExercises.isRun($0.exerciseID) }.flatMap(summary)
+        return workout.orderedExercises.first {
+            RunExercises.isRun($0.exerciseID) || RunExercises.isWalk($0.exerciseID)
+        }.flatMap(summary)
     }
 
     private static func summary(_ row: WorkoutExercise) -> RunSummary? {

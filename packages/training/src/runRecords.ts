@@ -12,6 +12,14 @@ export function isRun(exerciseId: string): boolean {
   return RUN_EXERCISES.includes(exerciseId);
 }
 
+/** The catalog's walks: the exercises a walk is logged as, outside first. A hike counts as a walk. */
+export const WALK_EXERCISES: readonly string[] = ["walk", "treadmill-walk", "incline-treadmill-walk", "hike"];
+
+/** True for an exercise that is a walk or a hike. Running challenges and clubs count runs only. */
+export function isWalk(exerciseId: string): boolean {
+  return WALK_EXERCISES.includes(exerciseId);
+}
+
 /** One split of a run: usually a whole mile or km, the last one shorter. */
 export interface RunSplit {
   readonly metres: number;
