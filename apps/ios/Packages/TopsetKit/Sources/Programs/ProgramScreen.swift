@@ -52,6 +52,8 @@ struct ProgramScreen: View {
     @State var pickedStart: Date?
     @State var showingGoals = false
     @State var showingCheckIns = false
+    /// The Goals row's line, worked out when the goals or the program's dates change, never in `body`.
+    @State var goalsText = ""
     /// This program's block goals, in the order they were set.
     @Query var blockGoals: [LifterGoal]
 

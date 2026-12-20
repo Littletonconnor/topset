@@ -20,7 +20,7 @@ extension ProgramScreen {
                 Text("This block").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
                     if goalsRow {
-                        blockRow("Goals", systemImage: "flag", detail: goalsLine) { showingGoals = true }
+                        blockRow("Goals", systemImage: "flag", detail: goalsText) { showingGoals = true }
                     }
                     if goalsRow, !weeks.isEmpty { Divider().padding(.leading, Space.s4 + 30 + Space.s3) }
                     if !weeks.isEmpty {
@@ -31,7 +31,15 @@ extension ProgramScreen {
                 }
                 .cardSurface()
             }
+            .onChange(of: goalsKey, initial: true) { goalsText = goalsLine }
         }
+    }
+
+    /// Changes when a goal is set or removed, or the program's dates move.
+    private var goalsKey: [String] {
+        blockGoals.compactMap(\.exerciseID) + [
+            program.startedOn, "\(program.resumes.count)", "\(program.calendar?.weeks ?? 0)",
+        ]
     }
 
     /// Goals once set; before that, while the block runs and has a main lift to set one on.
