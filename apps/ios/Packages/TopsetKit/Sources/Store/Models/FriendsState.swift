@@ -24,6 +24,10 @@ public final class FriendsState {
     var challengesData: Data?
     /// Results the lifter has seen, by result id, so each shows once.
     var seenResultsData: Data?
+    /// `ClubsRecord` as JSON; nil before the first read.
+    var clubsData: Data?
+    /// `RunsTogetherRecord` as JSON; nil before the first read.
+    var runsData: Data?
 
     public static let rowID = "friends"
 
@@ -55,6 +59,23 @@ public final class FriendsState {
 
     public var challenges: ChallengesRecord {
         challengesData.flatMap { try? WireFormat.decoder().decode(ChallengesRecord.self, from: $0) } ?? .empty
+    }
+
+    public var clubs: ClubsRecord {
+        clubsData.flatMap { try? WireFormat.decoder().decode(ClubsRecord.self, from: $0) } ?? .empty
+    }
+
+    func apply(_ clubs: ClubsRecord) {
+        clubsData = (try? WireFormat.encoder().encode(clubs)) ?? clubsData
+    }
+
+    /// Ran with asks waiting on the lifter, and who they ran with.
+    public var runsTogether: RunsTogetherRecord {
+        runsData.flatMap { try? WireFormat.decoder().decode(RunsTogetherRecord.self, from: $0) } ?? .empty
+    }
+
+    func apply(_ runs: RunsTogetherRecord) {
+        runsData = (try? WireFormat.encoder().encode(runs)) ?? runsData
     }
 
     /// Result ids already shown at the top of the tab.

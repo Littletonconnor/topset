@@ -95,6 +95,7 @@ struct FriendPageScreen: View {
             let lines = [
                 FriendsText.since(friend.friendsSince),
                 ChallengeText.record(page?.record, name: FriendsText.firstName(friend.displayName)),
+                RanWithText.together(page?.runsTogether),
             ].compactMap { $0 }
             if !lines.isEmpty {
                 Text(verbatim: lines.joined(separator: " · "))

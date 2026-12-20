@@ -67,6 +67,10 @@ On the next TestFlight build.
       Health allowed again (it now asks for workouts, distance and heart
       rate), check that a run your watch or running app saved shows on
       History › Outdoor Run with its mile time and splits.
+- [ ] 🙋 **Running with friends**: with a friend on Topset, start a miles
+      duel from Challenge, make a club in Friends › Running clubs, and on a
+      run's page tap Add who you ran with; check the friend sees the invite or
+      the "ran with you?" ask on their Friends tab.
 
 ### Other decisions
 
@@ -487,11 +491,11 @@ miles challenges"). Live recording of a run in Topset is left out.
 - [x] Log a run from Today, runs from Apple Health with heart rate and
       splits, the Running page (mile time, records) and a run's page, run
       detail in sync and `get_sessions`.
-- [ ] Running club: its own named group, up to 30 members, a monthly miles
+- [x] Running club: its own named group, up to 30 members, a monthly miles
       goal (RC.1).
 - [x] Weekly miles duel, with an optional "Even it out" (MI.1).
 - [x] Monthly miles goal together, no ranking (MI.2).
-- [ ] Ran with a friend: add who you ran with after a run; they confirm
+- [x] Ran with a friend: add who you ran with after a run; they confirm
       (RT.1).
 
 ## Friends

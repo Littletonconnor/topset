@@ -115,6 +115,11 @@ export const FriendPage = z.object({
   last_month_days: z.number().int().nullable(),
   lifts: z.array(SharedLift),
   workouts: z.array(FriendWorkout),
+  /** Runs the reader and this friend ran together this month, and their distance; null before any. */
+  runs_together: z
+    .object({ runs: z.number().int().min(1), metres: z.number() })
+    .nullable()
+    .default(null),
 });
 
 export const FriendReportSpec = z.object({
