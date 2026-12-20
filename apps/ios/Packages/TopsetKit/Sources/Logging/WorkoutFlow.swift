@@ -36,7 +36,8 @@ public struct WorkoutFlow: View {
     private var content: some View {
         NavigationStack {
             if let result {
-                WorkoutSummaryScreen(result: result, workout: workout, permissions: permissions, onDone: onClose)
+                WorkoutSummaryScreen(
+                    result: result, workout: workout, permissions: permissions, links: links, onDone: onClose)
             } else {
                 LiveWorkoutScreen(
                     workout: workout,
