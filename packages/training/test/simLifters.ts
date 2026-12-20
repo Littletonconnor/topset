@@ -1,6 +1,7 @@
 // Runs the edge-case lifters with every call into the training math recorded,
 // and gathers the calls into one document in the shapes the shared fixtures
-// use: fixtures/sim-lifters.json, which the Swift port replays.
+// use. writeSimLifters.ts writes it to apps/ios/build/sim-lifters.json, never
+// committed, and the Swift port replays it.
 import type { CalibrationExercise } from "../src/calibration/types.ts";
 import { DEFAULT_STEPS } from "../src/types.ts";
 import type { GymInput, StepsInput } from "../src/types.ts";
@@ -79,7 +80,7 @@ export function runEdgeLifters(): EdgeRun {
   }
   const document: Record<string, unknown> = {
     about:
-      "Written by the simulation, not by hand: edge-case lifters (test/simEdgeLifters.ts) train a year, and every call the app's order makes into the training math is recorded with TypeScript's answer. The Swift port must give the same answer to each. Rewrite it with SIM_LIFTERS_WRITE=1 pnpm vitest run test/simLifters.test.ts after a change to the math, then make Swift agree. A next_target case's history is its lifter's first `sessions` sessions of `lift`, newest first; a calibration case's histories are each lift's first `sessions[id]`. Only breaks of 3 weeks or more, and only first sets that could earn a lighter day, are recorded; a call already recorded for a lifter is not repeated. Loads are pounds; gyms and load steps are named in `gyms` and `steps`.",
+      "Written by the simulation, not by hand: edge-case lifters (test/simEdgeLifters.ts) train a year, and every call the app's order makes into the training math is recorded with TypeScript's answer. The Swift port must give the same answer to each. It is written fresh before every Swift test run (scripts/xcode.sh, scripts/linux.sh), so a change to the math that Swift doesn't match fails there. A next_target case's history is its lifter's first `sessions` sessions of `lift`, newest first; a calibration case's histories are each lift's first `sessions[id]`. Only breaks of 3 weeks or more, and only first sets that could earn a lighter day, are recorded; a call already recorded for a lifter is not repeated. Loads are pounds; gyms and load steps are named in `gyms` and `steps`.",
     seed: EDGE_SEED,
     weeks: WEEKS,
     gyms: GYMS,

@@ -2,7 +2,7 @@
 // and heaviest loads, ratings far off the truth or missing, long breaks,
 // injuries, hotel gyms, assisted pull-ups and each progression rule. They
 // train a year with every call into the math recorded, and the Swift port
-// replays those calls (fixtures/sim-lifters.json).
+// replays those calls (writeSimLifters.ts writes them for it).
 import type { Persona } from "./simLifter.ts";
 import { EDGES } from "./simEdgeCast.ts";
 import type { Edge } from "./simEdgeCast.ts";
