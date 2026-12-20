@@ -13,8 +13,10 @@ struct RunningWords {
 
     var emptyDetail: String {
         walks
-            ? String(localized: "Log a walk, or let walks and hikes your watch saves to Apple Health come in.")
-            : String(localized: "Log a run, or let runs your watch saves to Apple Health come in.")
+            ? String(
+                localized:
+                    "Start a walk from Programs, or let walks and hikes your watch saves to Apple Health come in.")
+            : String(localized: "Start a run from Programs, or let runs your watch saves to Apple Health come in.")
     }
 
     var list: String { walks ? String(localized: "Walks") : String(localized: "Runs") }

@@ -28,7 +28,7 @@ extension WorkoutLog {
         set.updatedAt = end
         insertSet(set, into: row)
         _ = finish(workout, at: end)
-        Diagnostics.note("run saved", area: "workout", ["from": .name(entry.health == nil ? "typed" : "health")])
+        Diagnostics.note("run saved", area: "workout", ["from": .name(entry.health == nil ? "phone" : "health")])
         return workout
     }
 

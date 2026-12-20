@@ -36,6 +36,10 @@ extension AppTabs {
         case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .logRun: LogRunSheet()
+        case .startRun:
+            StartRunSheet(
+                onStart: { walking, treadmill in runAfterSheet = RunStart(walking: walking, treadmill: treadmill) },
+                onPastRun: { pastRunNext = true })
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
         case .friendInvite(let code):
@@ -94,6 +98,19 @@ extension AppTabs {
         sheet = .importFile(url)
     }
 
+    /// Start a run or walk asked for the live screen, or Add a past run for Log a run:
+    /// either opens once the start sheet has gone.
+    func afterSheet() {
+        zoomSource = nil
+        if let start = runAfterSheet {
+            runAfterSheet = nil
+            runStart = start
+        } else if pastRunNext {
+            pastRunNext = false
+            sheet = .logRun
+        }
+    }
+
     private func closable(_ screen: some View) -> some View {
         NavigationStack {
             screen.toolbar {
@@ -124,8 +141,10 @@ enum AppSheet: Identifiable, Hashable {
     case report(String)
     /// Body weight, measurements and photos.
     case body
-    /// Log a run, from Today.
+    /// Type in a past run or walk that nothing recorded.
     case logRun
+    /// Start a tracked run or walk, from Programs.
+    case startRun
     /// A week's check-in, from Today or a link.
     case checkIn(WeeklyCheckIn)
     /// Your friend link, QR code and what friends see.

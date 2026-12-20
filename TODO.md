@@ -63,7 +63,11 @@ On the next TestFlight build.
       log a set; loads, plates and widgets should read in kilograms.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
-- [ ] 🙋 **Runs**: tap Log a run on Today and save one; then, with Apple
+- [ ] 🙋 **Track a run**: Programs › Run or walk › Start, allow location,
+      walk around the block with the phone locked (AirPods Pro 3 or a heart
+      rate strap on, if you have one), Pause, End. Check the distance, mile
+      time, splits and heart rate on the summary and in Health.
+- [ ] 🙋 **Runs**: with Apple
       Health allowed again (it now asks for workouts, distance and heart
       rate), check that a run your watch or running app saved shows on
       History › Outdoor Run with its mile time and splits.
@@ -73,6 +77,12 @@ On the next TestFlight build.
       the "ran with you?" ask on their Friends tab.
 
 ### Other decisions
+
+- [ ] 🙋 **Look over every running club state** (since 20 Dec; thread
+      "Design running clubs and mileage challenges";
+      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#artboard-CB-1-Where),
+      boards CB.1 to CB.8 and GO.A). Say what to change; clubs get built
+      once you're happy.
 
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The

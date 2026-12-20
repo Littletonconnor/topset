@@ -9,7 +9,7 @@ import SwiftUI
 /// from your AI waiting for a decision, then All programs and the change
 /// log. Each program holds its own goals and weekly check-ins. With nothing running it offers the ways to start one.
 public struct ProgramsScreen: View {
-    private let onRoute: (ProgramsRoute) -> Void
+    let onRoute: (ProgramsRoute) -> Void
 
     @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
@@ -136,6 +136,7 @@ public struct ProgramsScreen: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
+            runOrWalk
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
                     ForEach(waiting) { proposal in
