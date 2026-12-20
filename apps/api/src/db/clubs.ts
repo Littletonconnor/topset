@@ -3,7 +3,7 @@
 // the club's maker. A month's distance is summed from members' runs when
 // read, so a run edited later still counts. Row-level security with no
 // policies keeps all of it out of Supabase's data API.
-import { date, doublePrecision, foreignKey, index, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { date, doublePrecision, foreignKey, index, integer, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { AthleteID, ClubID } from "@topset/schema/ids.ts";
 import { athletes } from "./athletes.ts";
 import { rowColumns } from "./columns.ts";
@@ -35,6 +35,10 @@ export const clubMembers = topset
       clubId: text("club_id").$type<ClubID>().notNull(),
       state: text("state", { enum: ["invited", "joined", "declined", "left"] }).notNull(),
       invitedBy: text("invited_by").$type<AthleteID>().notNull(),
+      /** The inviter's local day of the latest invite; an invite left unanswered ends with the month after next. */
+      invitedOn: date("invited_on", { mode: "string" }),
+      /** Invites so far: after a Not now, the club may ask once more. */
+      inviteCount: integer("invite_count").notNull().default(1),
       /** The member's local day of joining; their runs count from it. */
       joinedOn: date("joined_on", { mode: "string" }),
       /** The member's local day of leaving; their runs count up to it. */
