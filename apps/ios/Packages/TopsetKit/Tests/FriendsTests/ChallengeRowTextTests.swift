@@ -77,6 +77,7 @@ struct ChallengeRowTextTests {
                 },
             ])
         #expect(ChallengeRowText.fill(goal) == 0.5)
+        #expect(ChallengeRowText.title(goal) == "December goal")
         #expect(ChallengeRowText.detail(goal, today: "2026-12-17").hasPrefix("4 of 8 days · "))
     }
 

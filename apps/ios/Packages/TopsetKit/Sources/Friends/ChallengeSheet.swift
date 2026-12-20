@@ -22,6 +22,7 @@ struct ChallengeSheet: View {
     @State private var pair: String?
     @State private var others: Set<String> = []
     @State private var lift: String?
+    @State private var shared: [String] = []
     @State private var weeks = 4
     @State private var even = false
     @State private var starts: ChallengeSpecRecord.Starts = .monday
@@ -29,15 +30,6 @@ struct ChallengeSheet: View {
     @State private var refusal: String?
 
     private var friends: [FriendRecord] { tab.people.filter { !$0.me } }
-
-    /// Lifts the reader and the picked friend both log.
-    private var shared: [String] {
-        let fromTab = tab.strength.filter { board in
-            board.rows.contains(where: \.me) && board.rows.contains { $0.athleteID == pair }
-        }
-        .map(\.exerciseID)
-        return Array(Set(lifts + fromTab)).sorted { Catalog.name($0) < Catalog.name($1) }
-    }
 
     var body: some View {
         Form {
@@ -105,7 +97,10 @@ struct ChallengeSheet: View {
                 }
             }
         }
-        .onChange(of: pair) { lift = shared.contains(lift ?? "") ? lift : shared.first }
+        .onChange(of: pair) {
+            shared = sharedLifts(with: pair)
+            lift = shared.contains(lift ?? "") ? lift : shared.first
+        }
     }
 
     private var milesSection: some View {
@@ -146,6 +141,7 @@ struct ChallengeSheet: View {
     private func prefill() {
         pair = friend?.athleteID ?? friends.first?.athleteID
         if let friend { others.insert(friend.athleteID) }
+        shared = sharedLifts(with: pair)
         lift = shared.first
         guard let rematch else { return }
         lift = rematch.exerciseID ?? lift
@@ -171,5 +167,16 @@ struct ChallengeSheet: View {
             case .offline: refusal = String(localized: "Connect to the internet to send a challenge.")
             }
         }
+    }
+}
+
+extension ChallengeSheet {
+    /// Lifts the reader and `pair` both log, by name; worked out when the pair changes, never in `body`.
+    fileprivate func sharedLifts(with pair: String?) -> [String] {
+        let fromTab = tab.strength.filter { board in
+            board.rows.contains(where: \.me) && board.rows.contains { $0.athleteID == pair }
+        }
+        .map(\.exerciseID)
+        return Array(Set(lifts + fromTab)).map { ($0, Catalog.name($0)) }.sorted { $0.1 < $1.1 }.map(\.0)
     }
 }

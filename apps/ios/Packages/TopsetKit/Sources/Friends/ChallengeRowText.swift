@@ -47,9 +47,14 @@ enum ChallengeRowText {
         }
     }
 
+    /// "December", from the month number in "2026-12-14": a lookup, no date parsing or formatting per row.
     private static func month(_ date: String) -> String {
-        LocalDate.date(from: date).map { $0.formatted(.dateTime.month(.wide)) } ?? "This month"
+        let parts = date.split(separator: "-")
+        guard parts.count == 3, let number = Int(parts[1]), (1...12).contains(number) else { return "This month" }
+        return monthNames[number - 1]
     }
+
+    private static let monthNames = Calendar.current.standaloneMonthSymbols
 
     /// The score in words, then the time: "You 240 · Riley 180 · 3 days left", "Sent · waiting for Riley".
     static func detail(_ challenge: ChallengeRecord, today: String) -> String {
