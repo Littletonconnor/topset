@@ -36,7 +36,7 @@ struct FriendsMoreCard: View {
         rows.append(
             Row(
                 title: "Running clubs",
-                detail: ClubText.row(clubs) ?? String(localized: "Run a monthly miles goal together"), symbol: symbol,
+                detail: ClubText.row(clubs), symbol: symbol,
                 route: .clubs))
         if let month, let start = LocalDate.date(from: "\(month.month)-01", calendar: .iso) {
             let name = MonthRecapText.monthName(start)
