@@ -4,10 +4,11 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What the workout showed, right after Finish: the best moment first (the
-/// biggest gain on last time), then time, sets and lifts, one line that
-/// closes the session, then every lift once: what was done, any
-/// new best, and next time's weight with the reason. Facts, never praise.
+/// What the workout showed, right after Finish, light enough to read in a
+/// glance: the one big moment (new bests, or the biggest gain on last time),
+/// time, sets and lifts on one line, what went well in green, what to work
+/// on in orange, and the lifts whose weight goes up. Every lift's sets, why
+/// and what adds weight sit one tap away in its sheet.
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
@@ -20,26 +21,34 @@ struct WorkoutSummaryScreen: View {
     /// The early deload this workout found, until the lifter answers it.
     @State private var deload: EarlyDeload?
     @State private var sharing: ShareMoment?
+    /// The lift whose sheet is open.
+    @State private var opened: WorkoutResult.NextTime?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if let lead = result.lead {
-                    Text(verbatim: lead.text)
-                        .font(.topsetHeadline)
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, Space.s1)
-                        .padding(.top, -Space.s2)
-                }
-                tiles
+                if let moment = WorkoutSummaryText.moment(result) { SummaryMoment(moment: moment) }
+                Text(verbatim: WorkoutSummaryText.meta(result))
+                    .font(.topsetBody)
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
+                    .padding(.top, -Space.s3)
                 if let deload {
                     DeloadOfferCard(
                         headline: deload.headline, detail: deload.detail,
                         take: deload.week == nil ? nil : { answer(deload, take: true) },
                         dismiss: { answer(deload, take: false) })
                 }
-                lifts
+                SummaryLinesSection(title: "Went well", lines: WorkoutSummaryText.wentWell(result), result: result) {
+                    opened = $0
+                }
+                let work = WorkoutSummaryText.workOn(result)
+                if !work.isEmpty {
+                    SummaryLinesSection(title: "Work on", lines: work, result: result) { opened = $0 }
+                }
+                NextTimeSection(result: result) { opened = $0 }
                 WeeklySummaryOffer(permissions: permissions)
             }
             .padding(.horizontal, Space.s4)
@@ -53,6 +62,7 @@ struct WorkoutSummaryScreen: View {
             }
         }
         .sheet(item: $sharing) { moment in links.content(.share(moment)) { _ in } }
+        .sheet(item: $opened) { next in LiftResultSheet(next: next, best: result.best(for: next.exerciseID)) }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Share", systemImage: "square.and.arrow.up") {
@@ -88,35 +98,6 @@ struct WorkoutSummaryScreen: View {
             StackBars(size: 40, order: .fromBottom)
         }
         .padding(.top, Space.s4)
-    }
-
-    private var tiles: some View {
-        Card {
-            HStack(alignment: .top, spacing: Space.s4) {
-                StatFigure("Time", value: FigureText.duration(result.figures.durationSeconds))
-                StatFigure("Sets", value: result.figures.workingSets.formatted())
-                StatFigure("Lifts", value: result.nextTimes.count.formatted())
-            }
-        }
-    }
-
-    private var lifts: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text(verbatim: WorkoutSummaryText.verdict(bests: result.bests.count, nextTimes: result.nextTimes))
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, Space.s1)
-            InfoHeader("Next time", topic: .progression)
-                .padding(.horizontal, Space.s1)
-            Card {
-                VStack(spacing: Space.s4) {
-                    ForEach(result.nextTimes) { next in
-                        if next.id != result.nextTimes.first?.id { Divider() }
-                        LiftResultRow(next: next, best: result.best(for: next.exerciseID))
-                    }
-                }
-            }
-        }
     }
 
     private var dock: some View {
