@@ -46,6 +46,11 @@ extension SyncEngine {
         try await pullChallenges(into: state, using: api)
         state.apply(try await api.clubs())
         state.apply(try await api.runsTogether())
+        if state.hasFriends {
+            state.apply(try await api.friendsMonth())
+        } else {
+            state.apply(nil as FriendsMonthRecord?)
+        }
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
         for page in (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? [] {
             guard friendIDs.contains(page.id) else {

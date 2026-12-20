@@ -122,6 +122,8 @@ enum Route: Sendable {
     case acceptFriendInvite(code: String)
     /// The Friends tab: this week, latest workouts and strength boards.
     case getFriends
+    /// Friends in last calendar month: days, strength gained, new bests and three awards.
+    case getFriendsMonth
     /// What friends see of the lifter.
     case getFriendSharing
     /// Sets what friends see of the lifter, for every friend at once.
@@ -202,6 +204,7 @@ enum Route: Sendable {
         case .getFriendInvite: "GET"
         case .acceptFriendInvite: "POST"
         case .getFriends: "GET"
+        case .getFriendsMonth: "GET"
         case .getFriendSharing: "GET"
         case .putFriendSharing: "PUT"
         case .getFriend: "GET"
@@ -276,6 +279,7 @@ enum Route: Sendable {
         case .getFriendInvite(let code): "v1/friends/invites/\(code)"
         case .acceptFriendInvite(let code): "v1/friends/invites/\(code)"
         case .getFriends: "v1/friends"
+        case .getFriendsMonth: "v1/friends/month"
         case .getFriendSharing: "v1/friends/sharing"
         case .putFriendSharing: "v1/friends/sharing"
         case .getFriend(let id): "v1/friends/\(id)"
@@ -350,6 +354,7 @@ enum Route: Sendable {
         case .getFriendInvite: [200]
         case .acceptFriendInvite: [200]
         case .getFriends: [200]
+        case .getFriendsMonth: [200]
         case .getFriendSharing: [200]
         case .putFriendSharing: [204]
         case .getFriend: [200]

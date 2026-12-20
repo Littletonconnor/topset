@@ -528,8 +528,13 @@ that adds the sender as a friend. Design: the canvas Friends page. Decision:
 - [x] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
       invites and running challenges on the Friends tab, the result screen,
       Past challenges, the trophy case and the record on a friend's page.
-- [ ] 🤖 Share card (new best, workout, week, month) in three sizes with the
-      friend link; month recap with Friends in the month and three awards.
+- [x] 🤖 Share card from Workout complete (biggest new best, or the workout):
+      square or story, blue or black, Show weights, sent with the friend link.
+- [x] 🤖 Month recap from History and the Friends tab: days against the month
+      before, workouts, sets, new bests, lifts that moved; Friends in the month
+      with three awards (`GET /v1/friends/month`); Share as a card.
+- [ ] 🤖 Share from a lift page, the week on Today and a challenge result; a
+      week card; the over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
       Review notes say how to report and block.
 - [ ] 🤖 Logs count friends added, cheers, challenges and reports; never

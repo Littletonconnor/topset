@@ -63,6 +63,13 @@ export const FRIEND_ROUTES: readonly Route[] = [
     responses: { 200: { description: "The tab.", body: "FriendsTab" }, ...lifterOnly },
   },
   {
+    operationId: "getFriendsMonth",
+    method: "get",
+    path: "/v1/friends/month",
+    summary: "Friends in last calendar month: days, strength gained, new bests and three awards.",
+    responses: { 200: { description: "The month.", body: "FriendsMonth" }, ...lifterOnly },
+  },
+  {
     operationId: "getFriendSharing",
     method: "get",
     path: "/v1/friends/sharing",

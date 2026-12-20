@@ -22,8 +22,14 @@ public struct HistoryScreen: View {
     @Query private var earliest: [Workout]
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
+    /// A finished month's recap, drawn by `AppFeature`.
+    private let recap: (Date) -> AnyView
 
-    public init(onAgain: @escaping (Workout) -> Void = { _ in }) {
+    public init(
+        onAgain: @escaping (Workout) -> Void = { _ in },
+        recap: @escaping (Date) -> AnyView = { _ in AnyView(EmptyView()) }
+    ) {
+        self.recap = recap
         self.onAgain = onAgain
         // Debug builds launched with `-TopsetScreen history-lifts` open on the Lifts list.
         _mode = State(initialValue: ScreenTour.page(in: "history") == "lifts" ? .lifts : .calendar)
@@ -67,6 +73,7 @@ public struct HistoryScreen: View {
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
+            .navigationDestination(for: MonthRecapRoute.self) { route in recap(route.month) }
         }
     }
 

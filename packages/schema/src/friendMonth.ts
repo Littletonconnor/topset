@@ -1,0 +1,38 @@
+// Friends in the month (RFC 0030, part 8): last calendar month for the reader
+// and each friend, through each friend's sharing switches, with three awards.
+// The reader's own month is built on the phone; this is the friends' part.
+import { z } from "zod";
+import { Month } from "./clubs.ts";
+import { AthleteID } from "./ids.ts";
+
+/** Most of their plan done, most strength gained, most new bests. */
+export const MonthAwardKind = z.enum(["consistent", "strength", "bests"]);
+
+export const MonthPerson = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  me: z.boolean(),
+  /** Days trained in the month; null when they don't share days. */
+  days: z.number().int().min(0).max(31).nullable(),
+  /** Days their plan asked for in the month; null without a plan, or when they don't share days. */
+  planned: z.number().int().min(1).max(31).nullable(),
+  /** Mean percent their lifts' est. max moved on the 3 months before, to a tenth; null when not shared or nothing to compare. */
+  strength_pct: z.number().nullable(),
+  /** New bests set in the month; null when they don't share workouts. */
+  new_bests: z.number().int().min(0).nullable(),
+});
+
+/** One award; a tie gives it to each lifter tied. */
+export const MonthAward = z.object({ kind: MonthAwardKind, athlete_id: AthleteID });
+
+export const FriendsMonth = z.object({
+  month: Month,
+  /** The reader first, then friends by name. Empty when there are no friends. */
+  people: z.array(MonthPerson),
+  awards: z.array(MonthAward),
+});
+
+export type MonthAwardKind = z.infer<typeof MonthAwardKind>;
+export type MonthPerson = z.infer<typeof MonthPerson>;
+export type MonthAward = z.infer<typeof MonthAward>;
+export type FriendsMonth = z.infer<typeof FriendsMonth>;

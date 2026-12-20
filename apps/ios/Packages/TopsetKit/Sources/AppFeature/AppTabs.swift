@@ -66,7 +66,7 @@ struct AppTabs: View {
                 AppTab.programs.label
             }
             Tab(value: AppTab.history) {
-                HistoryScreen(onAgain: startAgain)
+                HistoryScreen(onAgain: startAgain) { AnyView(MonthRecapScreen(month: $0)) }
             } label: {
                 AppTab.history.label
             }
