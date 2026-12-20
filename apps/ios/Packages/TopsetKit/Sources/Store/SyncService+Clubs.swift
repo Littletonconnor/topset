@@ -1,6 +1,7 @@
 import APIClient
 import Contracts
 import Foundation
+import os
 
 /// The running club steps. Each waits on the server, like starting a
 /// challenge, because a club is shared with other people.
