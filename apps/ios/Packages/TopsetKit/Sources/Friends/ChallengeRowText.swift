@@ -22,11 +22,20 @@ enum ChallengeRowText {
         challenges.invites.isEmpty && challenges.running.isEmpty
     }
 
-    /// Needs you, then running with the soonest ending first, then waiting.
-    static func ordered(_ challenges: ChallengesRecord) -> [ChallengeRecord] {
-        (challenges.invites + challenges.running).sorted {
-            (group($0), $0.endsOn, $0.id) < (group($1), $1.endsOn, $1.id)
+    /// The non-empty groups in order: needs you, running, waiting, each
+    /// soonest ending first. The phone stores both lists already sorted, so
+    /// this only splits invites.
+    static func groups(_ challenges: ChallengesRecord) -> [(Group, [ChallengeRecord])] {
+        let needsYou = challenges.invites.filter { group($0) == .needsYou }
+        let waiting = challenges.invites.filter { group($0) != .needsYou }
+        return [(Group.needsYou, needsYou), (.running, challenges.running), (.waiting, waiting)].filter {
+            !$0.1.isEmpty
         }
+    }
+
+    /// Every row in group order, as on the tab.
+    static func ordered(_ challenges: ChallengesRecord) -> [ChallengeRecord] {
+        groups(challenges).flatMap(\.1)
     }
 
     private static func others(_ challenge: ChallengeRecord) -> [ChallengeMemberRecord] {

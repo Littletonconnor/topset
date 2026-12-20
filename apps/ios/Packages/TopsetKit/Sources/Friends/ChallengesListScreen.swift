@@ -16,11 +16,7 @@ struct ChallengesListScreen: View {
     @State private var refusal: String?
 
     private var groups: [(ChallengeRowText.Group, [ChallengeRecord])] {
-        let all = ChallengeRowText.ordered(states.first?.challenges ?? .empty)
-        return [ChallengeRowText.Group.needsYou, .running, .waiting].compactMap { group in
-            let rows = all.filter { ChallengeRowText.group($0) == group }
-            return rows.isEmpty ? nil : (group, rows)
-        }
+        ChallengeRowText.groups(states.first?.challenges ?? .empty)
     }
 
     var body: some View {
