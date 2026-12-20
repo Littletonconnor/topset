@@ -8,55 +8,23 @@ import { displayUnit } from "../units.ts";
 import { daysBetween } from "../weeks.ts";
 import { assistDown, onTopWithoutHelp } from "./assisted.ts";
 import { onTopRepsOnly } from "./repsOnly.ts";
-import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
+import { effortRoom, effortRooms, median, trustedRatings } from "./effortRoom.ts";
+import { nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
 import { triedBefore } from "./reach.ts";
 import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
 
-/** Sessions with a set at RPE 9 or 10 before this lift's ratings move load. */
-export const TRUSTED_SESSIONS = 4;
 /** Ratings within this many points of target count as on target until trusted. */
 const UNTRUSTED_TOLERANCE = 2;
 const PER_POINT = 0.04;
 const MAX_DROP = 0.2;
 const BIG_STEP = 0.1;
-/** Sessions at a load that must read too hard before top reps above the RPE range drop it. */
+/** Rated sessions at a load that must each read too hard before top reps above the RPE range drop it. */
 const HEAVY_SESSIONS = 3;
 const BIG_STEP_EXTRA_REPS = 2;
 /** A dumbbell step over this share of the load points the lifter to their gym's dumbbell steps. */
 const HUGE_STEP = 0.25;
-
-/** Whether this lift's ratings are practised enough to move load: 4 sessions with a set at RPE 9+. */
-export function trustedRatings(judged: Judged): boolean {
-  const near = judged.input.history.filter(
-    (e) => e.deload !== true && e.sets.some((s) => s.type !== "warmup" && (s.rpe ?? 0) >= 9),
-  );
-  return near.length >= TRUSTED_SESSIONS;
-}
-
-function median(values: readonly number[]): number {
-  const sorted = values.toSorted((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
-}
-
-/**
- * Points of room under the RPE target (negative: over it), the median of the
- * last 2–3 rated sessions at this load, with reps past the top counted as room. Null with fewer than 2: one session
- * is not a trend.
- */
-export function effortRoom(judged: Judged): number | null {
-  const top = judged.input.prescription.rpe?.max;
-  if (top === undefined) {
-    return null;
-  }
-  const rooms = atThisLoad(judged, 3).flatMap((sets) => {
-    const rated = sets.map((s) => rpeForTarget(s, judged.input)).filter((r) => r !== null);
-    return rated.length === 0 ? [] : [top - Math.max(...rated)];
-  });
-  return rooms.length >= 2 ? median(rooms) : null;
-}
 
 /** The most a load may rise in one session: 5% once calibrated, 10% before. */
 function cap(judged: Judged): number {
@@ -161,18 +129,25 @@ function dropping(judged: Judged, load: number): NextTargetResult {
   return result(judged, { load_lb: load, decision: "drop", because });
 }
 
-/** Two or more points too hard across `sessions` or more recent sessions at this load, trusted: the load that fits. */
-function tooHard(judged: Judged, sessions = 2): number | null {
-  if (judged.assisted || !trustedRatings(judged) || atThisLoad(judged, 3).length < sessions) {
+/**
+ * Two or more points too hard with trusted ratings: the load that fits. By the median of recent sessions, or with
+ * `every`, only once each of the last 3 rated sessions at this load reads that hard, by the least hard of them.
+ */
+function tooHard(judged: Judged, every = false): number | null {
+  if (judged.assisted || !trustedRatings(judged)) {
     return null;
   }
-  const room = effortRoom(judged);
-  return room === null || room > -2 ? null : dropFor(judged, -room);
+  const rooms = effortRooms(judged);
+  if (rooms.length < (every ? HEAVY_SESSIONS : 2)) {
+    return null;
+  }
+  const room = every ? Math.max(...rooms) : median(rooms);
+  return room > -2 ? null : dropFor(judged, -room);
 }
 
 /**
- * Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops once three sessions at
- * this load read too hard. Every rep was made, so two hard days may just be a bad week; dropping on them bounces loads.
+ * Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops once each of three
+ * sessions at this load reads too hard. Every rep was made, so hard days may just be a bad week; dropping bounces loads.
  */
 export function onHeavy(judged: Judged): NextTargetResult {
   const { input, load, hit } = judged;
@@ -180,7 +155,7 @@ export function onHeavy(judged: Judged): NextTargetResult {
   if (!trustedRatings(judged) && hardestForTarget(judged) - top <= UNTRUSTED_TOLERANCE) {
     return onTop(judged);
   }
-  const lighter = tooHard(judged, HEAVY_SESSIONS);
+  const lighter = tooHard(judged, true);
   if (lighter !== null) {
     return dropping(judged, lighter);
   }

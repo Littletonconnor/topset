@@ -13,7 +13,7 @@ extension DoubleProgression {
     static let maxDrop = 0.2
     static let bigStep = 0.1
     static let bigStepExtraReps = 2
-    /// Sessions at a load that must read too hard before top reps above the RPE range drop it.
+    /// Rated sessions at a load that must each read too hard before top reps above the RPE range drop it.
     static let heavySessions = 3
     /// A dumbbell step over this share of the load points the lifter to their gym's dumbbell steps.
     static let hugeStep = 0.25
@@ -43,12 +43,22 @@ extension DoubleProgression {
     /// the last 2–3 rated sessions at this load, with reps past the top
     /// counted as room. Nil with fewer than 2.
     static func effortRoom(_ judged: Judged) -> Double? {
-        guard let top = judged.input.prescription.rpe?.max else { return nil }
-        let rooms = atThisLoad(judged, limit: 3).compactMap { sets in
+        let rooms = effortRooms(judged)
+        guard rooms.count >= 2 else { return nil }
+        return median(rooms)
+    }
+
+    /// Points of room under the RPE target (negative: over it) in each of the last 3 rated sessions at this load,
+    /// newest first, with reps past the top counted as room.
+    static func effortRooms(_ judged: Judged) -> [Double] {
+        guard let top = judged.input.prescription.rpe?.max else { return [] }
+        return atThisLoad(judged, limit: 3).compactMap { sets in
             sets.compactMap { rpeForTarget($0, judged.input) }.max().map { top - $0 }
         }
-        guard rooms.count >= 2 else { return nil }
-        let sorted = rooms.sorted()
+    }
+
+    private static func median(_ values: [Double]) -> Double {
+        let sorted = values.sorted()
         let mid = sorted.count / 2
         return sorted.count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
     }
@@ -158,12 +168,14 @@ extension DoubleProgression {
         judged.sets.map { rpeForTarget($0, judged.input) ?? 0 }.max() ?? 0
     }
 
-    /// Two or more points too hard across recent sessions, with trusted ratings: the load that fits. `sessions` is
-    /// how many rated sessions at this load must agree first.
-    private static func tooHard(_ judged: Judged, sessions: Int = 2) -> Double? {
-        guard !judged.input.isAssisted, trustedRatings(judged), atThisLoad(judged, limit: 3).count >= sessions,
-            let room = effortRoom(judged), room <= -2
-        else { return nil }
+    /// Two or more points too hard with trusted ratings: the load that fits. By the median of recent sessions, or
+    /// with `every`, only once each of the last 3 rated sessions at this load reads that hard, by the least hard.
+    private static func tooHard(_ judged: Judged, every: Bool = false) -> Double? {
+        guard !judged.input.isAssisted, trustedRatings(judged) else { return nil }
+        let rooms = effortRooms(judged)
+        guard rooms.count >= (every ? heavySessions : 2) else { return nil }
+        let room = every ? (rooms.max() ?? 0) : median(rooms)
+        guard room <= -2 else { return nil }
         let pct = min(perPoint * (-room).rounded(.down), maxDrop)
         let input = judged.input
         return Loads.lighter(judged.load, by: pct, loadingType: input.loadingType, gym: input.gym)
@@ -174,13 +186,13 @@ extension DoubleProgression {
         return judged.result(load, .drop, "Hit \(judged.hit) at RPE \(felt). Dropping to \(loadText(load)).")
     }
 
-    /// Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops only once three
-    /// sessions at this load read too hard. Every rep was made, so two hard days are as likely a bad week as a load
-    /// that doesn't fit, and dropping on them makes loads bounce.
+    /// Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops once each of three
+    /// sessions at this load reads too hard. Every rep was made, so hard days may just be a bad week, and dropping on
+    /// them makes loads bounce.
     static func onHeavy(_ judged: Judged) -> NextTargetResult {
         let top = judged.input.prescription.rpe?.max ?? 10
         if !trustedRatings(judged), hardestForTarget(judged) - top <= untrustedTolerance { return onTop(judged) }
-        if let lighter = tooHard(judged, sessions: heavySessions) { return dropping(judged, lighter) }
+        if let lighter = tooHard(judged, every: true) { return dropping(judged, lighter) }
         let felt = decimalText(hardest(judged))
         let load = loadText(judged.load)
         return judged.result(
