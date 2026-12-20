@@ -75,7 +75,8 @@ async function rowsFor(
     .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
     .where(
       and(
-        inArray(sets.athleteId, [caller.athleteId, ...(query.friendIds ?? [])]),
+        // On sessions, so Postgres starts from its (athlete, date) index rather than testing each set's lifter.
+        inArray(sessions.athleteId, [caller.athleteId, ...(query.friendIds ?? [])]),
         eq(sessions.status, "completed"),
         isNull(sessions.deletedAt),
         isNull(sessionExercises.deletedAt),
