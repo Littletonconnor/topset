@@ -55,7 +55,7 @@ export const GetSessionsOutput = z.object({
           display: z.string(),
           prs: z.array(PrKind),
           note: z.string().nullable(),
-          /** A run's pace and heart rate; null for every other exercise. */
+          /** A run's or walk's pace and heart rate; null for every other exercise. */
           run: z
             .object({
               /** "8:43 /mi", in the lifter's unit; null without both distance and time. */

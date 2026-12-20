@@ -14,8 +14,13 @@ describe("runLine", () => {
     }
   });
 
-  it("is null for anything but a run", () => {
+  it("is null for anything but a run or a walk", () => {
     expect(runLine({ exercise_id: "barbell-bench-press", sets: [], run: null }, true)).toBeNull();
+  });
+
+  it("gives a walk its mile time too", () => {
+    const walk = { exercise_id: "walk", sets: [set(3218.688, 1800)], run: null };
+    expect(runLine(walk, false)).toEqual({ pace: "15:00 /mi", avg_bpm: null, max_bpm: null });
   });
 
   it("gives the mile time and heart rate, with splits only on request", () => {

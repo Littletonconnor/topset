@@ -113,6 +113,7 @@ Added 2026-12-20. A run is a workout of one exercise: Outdoor Run or Treadmill R
 - **Running records.** Fastest mile (or km) from whole splits, or from a run's average pace when it has no splits; fastest 5K, 10K and half marathon at the average pace of a run at least that long; the longest run; and the most distance in one Monday-to-Sunday week. A tie keeps the earlier day. The math lives in the shared training package with fixtures both ports run.
 - **Running page.** Every way into Outdoor Run or Treadmill Run opens Running: this week's distance, the mile time run by run with faster at the top, the records, and every run. A run's page shows its distance, time, mile time, heart rate and splits.
 - **Heart rate.** An iPhone has no heart-rate sensor, so heart rate comes from what recorded the run, or is typed. Live recording of a run in Topset with GPS and a Bluetooth heart-rate monitor is left out of this part.
+- **Walks.** Added 2026-12-20. A walk is logged and read the same way: Log a run has a Run / Walk switch (Walk or Treadmill Walk), the Health import also reads walking and hiking workouts (as Walk, Treadmill Walk or Hike), and every way into Walk, Treadmill Walk, Incline Treadmill Walk or Hike opens Walking, the Running page for walks, with the fastest mile and the longest walk as its records. `get_sessions` gives a walk the same pace line. Running challenges and clubs count runs only.
 
 ## Research
 
