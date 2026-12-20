@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// You › Apple Health: what Topset saves to Health, the latest of what it
-/// really reads from Health, the apps whose runs come in, and one way to change access. Which AI sees health data is on each
+/// really reads from Health, and one way to change access. Which AI sees health data is on each
 /// AI's own connection screen, so this page is about Health alone.
 struct HealthScreen: View {
     let permissions: SystemPermissions
@@ -35,7 +35,6 @@ struct HealthScreen: View {
                 SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
             }
             readings
-            RunSourcesSection()
             access
         }
         .scrollContentBackground(.hidden)

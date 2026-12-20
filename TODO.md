@@ -84,7 +84,7 @@ On the next TestFlight build.
       and mileage challenges"): in Strava, turn on Settings › Apple Health ›
       write workouts. Record a run with Strava while Topset is closed; it
       should appear in History "· Strava" and in your club's miles without
-      opening Topset. You › Apple Health › Runs from your apps lists Strava. If
+      opening Topset. You › Runs from your apps lists Strava. If
       the TestFlight upload fails on signing, enable HealthKit Background
       Delivery on the app id at developer.apple.com.
 - [ ] 🙋 **Treadmill distance from steps** (since 20 Dec; thread "Design running
