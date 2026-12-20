@@ -1,6 +1,7 @@
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 
 /// Every week of a program with a check-in, newest first, with its dates. A
