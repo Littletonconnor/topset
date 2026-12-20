@@ -88,7 +88,7 @@ enum ChallengeRowText {
             return "You \(ChallengeText.distance(mine)) · \(name) \(ChallengeText.distance(theirs))"
         case .league:
             guard let place = place(challenge) else { return nil }
-            return "You’re \(place.formatted(.number.notation(.automatic)))\(suffix(place)) this week"
+            return "You’re \(place)\(suffix(place)) this week"
         case .goal:
             let trained = challenge.members.compactMap(\.trained).reduce(0, +)
             let planned = challenge.members.compactMap(\.planned).reduce(0, +)

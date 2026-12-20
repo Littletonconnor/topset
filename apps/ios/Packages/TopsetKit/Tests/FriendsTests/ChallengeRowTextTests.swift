@@ -57,6 +57,7 @@ struct ChallengeRowTextTests {
                 member("Cy") { $0.score = 100 },
             ])
         #expect(ChallengeRowText.place(league) == 2)
+        #expect(ChallengeRowText.detail(league, today: "2026-12-17").hasPrefix("You’re 2nd this week · "))
         #expect(ChallengeRowText.title(league) == "League with Ben and 1 more")
         #expect(ChallengeRowText.bars(league) == nil)
         #expect(ChallengeRowText.fill(league) == nil)
