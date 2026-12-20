@@ -40,6 +40,26 @@ extension WorkoutSummaryText {
         var id: String { "\(kind)-\(exerciseID ?? title)" }
     }
 
+    /// Everything the light summary shows, worked out once when the screen
+    /// opens so the view only lays it out.
+    struct Summary: Equatable {
+        var moment: Moment?
+        var meta: String
+        var wentWell: [Line]
+        var workOn: [Line]
+        var goingUp: [WorkoutResult.NextTime]
+        var holding: [WorkoutResult.NextTime]
+
+        init(_ result: WorkoutResult) {
+            moment = WorkoutSummaryText.moment(result)
+            meta = WorkoutSummaryText.meta(result)
+            wentWell = WorkoutSummaryText.wentWell(result)
+            workOn = WorkoutSummaryText.workOn(result)
+            goingUp = WorkoutSummaryText.goingUp(result)
+            holding = WorkoutSummaryText.holding(result)
+        }
+    }
+
     /// The most Went well shows, so it stays a glance.
     static let wellLimit = 3
 

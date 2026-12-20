@@ -15,6 +15,20 @@ struct WorkoutSummaryScreen: View {
     var permissions: SystemPermissions = .none
     var links: WorkoutLinks = .none
     let onDone: () -> Void
+    /// The moment, the lists and the lifts, worked out once from the result.
+    private let summary: WorkoutSummaryText.Summary
+
+    init(
+        result: WorkoutResult, workout: Workout, permissions: SystemPermissions = .none, links: WorkoutLinks = .none,
+        onDone: @escaping () -> Void
+    ) {
+        self.result = result
+        self.workout = workout
+        self.permissions = permissions
+        self.links = links
+        self.onDone = onDone
+        summary = WorkoutSummaryText.Summary(result)
+    }
 
     @Environment(\.modelContext) private var context
     @State private var writingNote = false
@@ -28,8 +42,8 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if let moment = WorkoutSummaryText.moment(result) { SummaryMoment(moment: moment) }
-                Text(verbatim: WorkoutSummaryText.meta(result))
+                if let moment = summary.moment { SummaryMoment(moment: moment) }
+                Text(verbatim: summary.meta)
                     .font(.topsetBody)
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
@@ -41,14 +55,13 @@ struct WorkoutSummaryScreen: View {
                         take: deload.week == nil ? nil : { answer(deload, take: true) },
                         dismiss: { answer(deload, take: false) })
                 }
-                SummaryLinesSection(title: "Went well", lines: WorkoutSummaryText.wentWell(result), result: result) {
+                SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) {
                     opened = $0
                 }
-                let work = WorkoutSummaryText.workOn(result)
-                if !work.isEmpty {
-                    SummaryLinesSection(title: "Work on", lines: work, result: result) { opened = $0 }
+                if !summary.workOn.isEmpty {
+                    SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
                 }
-                NextTimeSection(result: result) { opened = $0 }
+                NextTimeSection(up: summary.goingUp, same: summary.holding) { opened = $0 }
                 WeeklySummaryOffer(permissions: permissions)
             }
             .padding(.horizontal, Space.s4)

@@ -5,14 +5,15 @@ import SwiftUI
 /// Next time: the lifts going up, then one row that shows the lifts
 /// repeating their weight. Each lift opens its sheet.
 struct NextTimeSection: View {
-    let result: WorkoutResult
+    /// The lifts whose weight goes up.
+    let up: [WorkoutResult.NextTime]
+    /// The lifts repeating their weight.
+    let same: [WorkoutResult.NextTime]
     let open: (WorkoutResult.NextTime) -> Void
 
     @State private var showingSame = false
 
     var body: some View {
-        let up = WorkoutSummaryText.goingUp(result)
-        let same = WorkoutSummaryText.holding(result)
         VStack(alignment: .leading, spacing: Space.s2) {
             InfoHeader("Next time", topic: .progression).padding(.horizontal, Space.s1)
             Card {
