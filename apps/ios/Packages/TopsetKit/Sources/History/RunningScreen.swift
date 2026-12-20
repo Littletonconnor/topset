@@ -104,7 +104,7 @@ struct RunningScreen: View {
                     Button {
                         opened = run
                     } label: {
-                        row(run)
+                        row(run, pace: page?.pace[run.id])
                     }
                     .buttonStyle(.plain)
                 }

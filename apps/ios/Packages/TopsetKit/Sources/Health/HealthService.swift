@@ -4,6 +4,7 @@ import HealthKit
 import Observation
 import Store
 import SwiftData
+import Training
 import os
 
 /// Apple Health for the rest of the app: asks for access when the lifter taps

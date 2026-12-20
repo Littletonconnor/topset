@@ -26,7 +26,7 @@ struct WorkoutExport {
         let distance = cardio.metres.flatMap { metres in
             Self.distanceType(cardio.kind).map { (type: $0, metres: metres) }
         }
-        await write(
+        return await write(
             tag: (cardio.name, cardio.externalID), type: Self.activityType(cardio.kind),
             span: (cardio.start, cardio.end), distance: distance)
     }
