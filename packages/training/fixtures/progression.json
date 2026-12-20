@@ -1,5 +1,5 @@
 {
-  "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand. From the third stall, a load the lifter now misses the bottom of the range at drops again (5%, 10% when 2+ reps short) once every 3 sessions. The ai rule also falls back while the lift is still finding its weight (not calibrated): the AI proposes reps and RPE, and the rules ramp the load. A stall measures each run of 3 sessions against the best of the 6 before it, back to the last break of more than 2 weeks. A drop that rounds down past 20% and past twice its share (10 to 5 lb dumbbells) holds instead. A lift's own pace (pace_pct_per_week, from its log) adds a second step at the top of the range when load × pace × days since the previous session ÷ 7 covers both steps, within the 5% cap. rating_offset (whole reps, default 0) reads every rating through the lifter's rating offset: RPE minus the offset, held at 6 and 10, with 6 and below and 10 never moving. Three misses in a row with no reps gained, where a stall can't drop the load: an assisted lift takes 5% more help (10% when 2+ reps short); on coarse kit the next load down comes once the best set is 3+ reps under the range; with nothing lighter, an easier variation is suggested. A big step (over 10%) that missed before waits for 4 reps past the top, not 2.",
+  "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand. From the third stall, a load the lifter now misses the bottom of the range at drops again (5%, 10% when 2+ reps short) once every 3 sessions. The ai rule also falls back while the lift is still finding its weight (not calibrated): the AI proposes reps and RPE, and the rules ramp the load. A stall measures each run of 3 sessions against the best of the 6 before it, back to the last break of more than 2 weeks. A drop that rounds down past 20% and past twice its share (10 to 5 lb dumbbells) holds instead. A lift's own pace (pace_pct_per_week, from its log) adds a second step at the top of the range when load × pace × days since the previous session ÷ 7 covers both steps, within the 5% cap. rating_offset (whole reps, default 0) reads every rating through the lifter's rating offset: RPE minus the offset, held at 6 and 10, with 6 and below and 10 never moving. Three misses in a row with no reps gained, where a stall can't drop the load: an assisted lift takes 5% more help (10% when 2+ reps short); on coarse kit the next load down comes once the best set is 3+ reps under the range; with nothing lighter, an easier variation is suggested. A big step (over 10%) that missed before waits for 4 reps past the top, not 2. A reps-only lift whose every set is 5 or more reps past the top leads with adding weight. A dumbbell step over a quarter of the load points the lifter to their gym's dumbbell steps.",
   "cases": [
     {
       "name": "double: every set at the top, at target RPE → add the step",
@@ -8392,6 +8392,124 @@
         "decision": "drop",
         "sets_delta": 0,
         "because": "Under 6 3 times at 40. Assist up to 45.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: reps only, every set 5 or more past the top, leads with adding weight",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": null,
+          "target": {
+            "kind": "bodyweight"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "bodyweight",
+          "tracking": "reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 15,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 15,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 16,
+                "rpe": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 0,
+        "decision": "add_reps",
+        "sets_delta": 0,
+        "because": "Hit 15, 15, 16, well past 10. Add weight next time, or aim for 16.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: a dumbbell jump over a quarter of the load points to the gym's dumbbell steps",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-09",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 10,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 10,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 10,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 10
+      },
+      "expected": {
+        "load_lb": 10,
+        "decision": "add_reps",
+        "sets_delta": 0,
+        "because": "Hit 15, 15, 15. Aim for 17 before adding 5 lb, or check your dumbbell steps.",
         "rule_applied": "double"
       }
     }
