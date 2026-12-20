@@ -99,13 +99,14 @@ jobs:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
 
-      # A pull request builds and runs only the test targets its change can
-      # reach, from the target graph in Package.swift; main runs every test.
+      # Node picks a pull request's tests and writes the simulated lifters'
+      # recording that TrainingTests replays (scripts/xcode.sh test).
       - uses: actions/setup-node@v7
-        if: github.event_name == 'pull_request'
         with:
           node-version-file: .nvmrc
 
+      # A pull request builds and runs only the test targets its change can
+      # reach, from the target graph in Package.swift; main runs every test.
       - name: Pick the tests
         if: github.event_name == 'pull_request'
         run: |
