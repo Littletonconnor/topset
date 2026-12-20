@@ -1,5 +1,5 @@
 {
-  "id": "8f725056-c83c-4b5b-8d29-16ff11671de9",
+  "id": "1882f5ac-ab35-4972-a719-41814112e2b4",
   "prevId": "c75112a4-22c7-49b3-96a1-ea59edb399d8",
   "version": "7",
   "dialect": "postgresql",
@@ -1260,6 +1260,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "closed_on": {
+          "name": "closed_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {

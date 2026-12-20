@@ -41,6 +41,18 @@ describe("who's in a club and who isn't yet", () => {
     const [mine] = (await getClubs(at("2027-03-02T12:00:00Z"), ana)).clubs;
     expect(mine?.members.map((m) => m.me)).toEqual([true]);
   });
+
+  it("treats a lapsed invite as nobody: it can't be accepted, and the club may ask again", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    await befriend(ana, ben);
+    const made = club([ben]);
+    expect(await makeClub(today(), ana, made)).toBeNull();
+    const later = at("2027-03-02T12:00:00Z");
+    expect((await joinClub(later, ben, made.id))?.error.code).toBe("not_found");
+    expect(await inviteToClub(later, ana, { id: made.id, friendIds: [ben.athleteId] })).toBeNull();
+    expect((await getClubs(later, ben)).clubs.map((c) => c.state)).toEqual(["invited"]);
+    expect(await joinClub(later, ben, made.id)).toBeNull();
+  });
 });
 
 describe("renaming, deleting and clubs that don't linger", () => {
@@ -78,6 +90,7 @@ describe("renaming, deleting and clubs that don't linger", () => {
     expect((await getClubs(at("2027-02-10T12:00:00Z"), ana)).clubs.map((c) => c.closes_on)).toEqual([null]);
     expect((await getClubs(at("2027-03-10T12:00:00Z"), ana)).clubs.map((c) => c.closes_on)).toEqual(["2027-03-31"]);
     expect((await getClubs(at("2027-04-02T12:00:00Z"), ana)).clubs).toEqual([]);
+    expect((await leaveClub(at("2027-04-02T12:00:00Z"), ana, made.id))?.error.code).toBe("not_found");
     expect(await makeClub(today(), ana, club([]))).toBeNull();
   });
 });

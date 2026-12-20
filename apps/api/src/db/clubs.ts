@@ -17,6 +17,8 @@ export const clubs = topset
       id: text("id").$type<ClubID>().notNull(),
       ...rowColumns(),
       name: text("name").notNull(),
+      /** Set once three whole months pass with no runs: the club leaves every list. */
+      closedOn: date("closed_on", { mode: "string" }),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

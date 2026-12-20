@@ -10,16 +10,13 @@ import {
   CLUB_MONTHS,
   QUIET_MONTHS_TO_CLOSE,
   clubMetres,
-  inviteEndsOn,
   loadClubWorld,
   memberMetres,
   memberRuns,
-  monthBefore,
-  monthEnd,
-  monthStart,
   quietMonths,
 } from "./clubLoad.ts";
 import type { ClubMemberRow, ClubRow, ClubWorld } from "./clubLoad.ts";
+import { inviteEndsOn, inviteLapsed, monthBefore, monthEnd, monthStart } from "./clubDates.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { lifterUnits } from "./lifterUnits.ts";
 
@@ -50,8 +47,7 @@ export function goalSetter(world: Pick<ClubWorld, "members">, club: ClubRow): At
 }
 
 /** Invited and not answered, past the month after next. */
-const expired = (world: Pick<ClubWorld, "today">, member: ClubMemberRow) =>
-  member.state === "invited" && member.invitedOn !== null && world.today > inviteEndsOn(member.invitedOn);
+const expired = (world: Pick<ClubWorld, "today">, member: ClubMemberRow) => inviteLapsed(member, world.today);
 
 /** In, waiting, or Not now: who a club page lists. */
 const listed = (world: Pick<ClubWorld, "today">, member: ClubMemberRow) =>

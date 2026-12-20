@@ -2,14 +2,14 @@
 // and a year of members' runs, in a fixed number of queries however many
 // clubs there are, and makes this month's goal the first time it is read. A
 // club nobody ran in for three whole months closes as it is read.
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { AthleteID, ClubID } from "@topset/schema/ids.ts";
 import { metresIn, suggestedGoal } from "@topset/training/milesScore.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { clubMembers, clubMonths, clubs } from "../db/clubs.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { endClubs } from "./clubEnd.ts";
+import { monthBefore, monthEnd, monthStart } from "./clubDates.ts";
 import { lifterUnits } from "./lifterUnits.ts";
 import { localDate } from "./periods.ts";
 import { runDaysOf } from "./runDays.ts";
@@ -32,14 +32,6 @@ export interface ClubWorld {
 
 /** Months of history a club page shows. */
 export const CLUB_MONTHS = 12;
-
-export const monthStart = (month: string) => `${month}-01`;
-export const monthEnd = (month: string) => addDays(monthStart(addDays(`${month}-28`, 7).slice(0, 7)), -1);
-export const monthBefore = (month: string) => addDays(monthStart(month), -1).slice(0, 7);
-const monthAfter = (month: string) => addDays(monthEnd(month), 1).slice(0, 7);
-
-/** An invite not answered ends with the month after next. */
-export const inviteEndsOn = (invitedOn: string) => monthEnd(monthAfter(monthAfter(invitedOn.slice(0, 7))));
 
 /** A club with this many whole months in a row with no runs closes. */
 export const QUIET_MONTHS_TO_CLOSE = 3;
@@ -103,11 +95,19 @@ async function rowsOf(deps: Deps, caller: Caller) {
     return { clubs: [], members: [], months: [] };
   }
   const [clubRows, members, months] = await Promise.all([
-    deps.db.select().from(clubs).where(inArray(clubs.id, ids)),
+    deps.db
+      .select()
+      .from(clubs)
+      .where(and(inArray(clubs.id, ids), isNull(clubs.closedOn))),
     deps.db.select().from(clubMembers).where(inArray(clubMembers.clubId, ids)),
     deps.db.select().from(clubMonths).where(inArray(clubMonths.clubId, ids)),
   ]);
-  return { clubs: clubRows, members, months };
+  const open = new Set(clubRows.map((club) => club.id));
+  return {
+    clubs: clubRows,
+    members: members.filter((m) => open.has(m.clubId)),
+    months: months.filter((m) => open.has(m.clubId)),
+  };
 }
 
 /** This month's goal for each club that has none yet: last month's distance plus 5%, rounded in the reader's unit. */
@@ -164,11 +164,21 @@ export async function loadClubWorld(deps: Deps, caller: Caller): Promise<ClubWor
   ]);
   const loaded: ClubWorld = { today, ...rows, names: new Map(named.map((row) => [row.id, row.name])), runs };
   const closed = loaded.clubs.filter((club) => quietMonths(loaded, club) >= QUIET_MONTHS_TO_CLOSE);
-  await endClubs(
-    deps,
-    caller,
-    closed.map((club) => club.id),
-  );
+  if (closed.length > 0) {
+    // Closed, not deleted: the club leaves every list and stops counting toward the 3, and its rows stay.
+    await deps.db
+      .update(clubs)
+      .set({ closedOn: today })
+      .where(
+        and(
+          inArray(
+            clubs.id,
+            closed.map((club) => club.id),
+          ),
+          isNull(clubs.closedOn),
+        ),
+      );
+  }
   const world: ClubWorld =
     closed.length === 0 ? loaded : { ...loaded, clubs: loaded.clubs.filter((club) => !closed.includes(club)) };
   const added = await addMonths(deps, caller, world);
