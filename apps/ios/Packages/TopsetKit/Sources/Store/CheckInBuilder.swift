@@ -77,6 +77,12 @@ public struct CheckInBuilder {
     /// The weeks with a check-in, newest first: every finished week, and the
     /// running week once it is the block's last.
     public func weeks(of program: Program, at date: Date = .now) -> [Int] {
+        Self.weeks(of: program, at: date)
+    }
+
+    /// The weeks with a check-in, newest first, from the program's own dates:
+    /// no fetch, so a screen can read it while it draws.
+    public static func weeks(of program: Program, at date: Date = .now) -> [Int] {
         guard let schedule = program.calendar, schedule.hasStarted(now: date) else { return [] }
         let week = schedule.week(of: date)
         let finished = program.status == .active ? min(week - 1, schedule.weeks) : schedule.weeks

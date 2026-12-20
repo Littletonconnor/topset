@@ -18,63 +18,42 @@ extension ProgramScreen {
         return calendar.currentWeek()
     }
 
+    /// Week N of M with its dates and the week bar, the selected week's days, then what the week asks.
+    /// Before the first day, the start card above holds the week bar.
+    func weekSection(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            if !startsLater {
+                WeekProgress(
+                    plan: plan, current: currentWeek, selected: $week,
+                    dates: DateRangeText.days(from: calendar.firstDate(week: week), to: calendar.lastDate(week: week)))
+            }
+            weekDays(plan, calendar: calendar)
+            if let note = PlanWeek.note(plan, week: week) {
+                Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
+            }
+        }
+    }
+
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         let deload = PlanWeek.deload(in: plan, week: week)
         let done = calendar.done(
             week: week, days: plan.days, log: ProgramLog(programID: program.id, workouts: workouts))
-        let first = calendar.firstDate(week: week)
-        let last = calendar.lastDate(week: week)
-        return VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: week == currentWeek ? "This week" : "Week \(week)")
-                    .font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Space.s2)
-                Text(verbatim: DateRangeText.days(from: first, to: last))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        return VStack(spacing: 0) {
+            ForEach(Array(calendar.inWeekOrder(plan.days).enumerated()), id: \.element.id) { index, day in
+                if index > 0 { Divider().padding(.leading, Space.s4 + 40 + Space.s3) }
+                ProgramDayRow(
+                    day: day,
+                    date: day.weekday.map { calendar.date(week: week, weekday: $0) },
+                    place: day.weekday == nil ? index + 1 : nil,
+                    done: done[day.dayKey] != nil,
+                    thisWeek: DayWeek(
+                        day: day, deload: deload,
+                        changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
+                ) { openDay = day }
             }
-            VStack(spacing: 0) {
-                ForEach(Array(calendar.inWeekOrder(plan.days).enumerated()), id: \.element.id) { index, day in
-                    if index > 0 { Divider().padding(.leading, Space.s4 + 40 + Space.s3) }
-                    ProgramDayRow(
-                        day: day,
-                        date: day.weekday.map { calendar.date(week: week, weekday: $0) },
-                        place: day.weekday == nil ? index + 1 : nil,
-                        done: done[day.dayKey] != nil,
-                        thisWeek: DayWeek(
-                            day: day, deload: deload,
-                            changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
-                    ) { openDay = day }
-                }
-            }
-            .cardSurface()
         }
-    }
-
-    /// The plan in two lines: goal and days a week, then how weights go up.
-    func about(_ plan: ProgramSpec) -> some View {
-        let goal = plan.goal.prefix(1).uppercased() + plan.goal.dropFirst()
-        let days =
-            plan.schedule == .anyDays || ProgramCalendar.runsOnAnyDays(plan.days)
-            ? "\(plan.days.count) a week, any days"
-            : plan.days.count == 1 ? "1 day a week" : "\(plan.days.count) days a week"
-        let deload = plan.deload == nil ? "No deload" : "Deload: \(PlanText.deload(plan.deload).lowercased())"
-        return VStack(alignment: .leading, spacing: Space.s3) {
-            Text("About this plan").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(goal) · \(plan.weeks) weeks · \(days)").font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-                Text(verbatim: "\(PlanText.progression(plan.progression)) · \(deload)")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                if plan.ramp {
-                    Text(verbatim: PlanText.ramp(true))
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.s4)
-            .cardSurface()
-        }
+        .cardSurface()
     }
 
     func dayScreen(_ day: ProgramDay) -> some View {
