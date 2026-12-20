@@ -34,6 +34,9 @@ public final class Workout {
     /// The workout's id in Apple Health once it has been written there, so it
     /// is written once.
     public var healthWorkoutID: String?
+    /// The app that recorded a run brought in from Apple Health ("Strava",
+    /// "Workout"); nil for every workout logged in Topset.
+    public var healthSource: String?
     /// The `ImportBatch` this workout came in with; nil for workouts logged here.
     public var importID: String?
     /// The program this workout is a day of, and that day's key; nil for a

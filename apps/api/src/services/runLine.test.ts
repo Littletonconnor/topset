@@ -1,0 +1,43 @@
+import { useDisplayUnit } from "@topset/training/units.ts";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { runLine } from "./runLine.ts";
+
+const set = (distance_m: number | null, duration_s: number | null) => ({ type: "working", distance_m, duration_s });
+
+describe("runLine", () => {
+  let restore: ReturnType<typeof useDisplayUnit> | null = null;
+  afterEach(() => {
+    if (restore) {
+      useDisplayUnit(restore);
+      restore = null;
+    }
+  });
+
+  it("is null for anything but a run", () => {
+    expect(runLine({ exercise_id: "barbell-bench-press", sets: [], run: null }, true)).toBeNull();
+  });
+
+  it("gives the mile time and heart rate, with splits only on request", () => {
+    const run = {
+      avg_bpm: 150,
+      max_bpm: 171,
+      elevation_gain_m: null,
+      splits: [
+        { meters: 1609.344, seconds: 538, avg_bpm: 141 },
+        { meters: 321.9, seconds: 101, avg_bpm: null },
+      ],
+    };
+    const entry = { exercise_id: "outdoor-run", sets: [set(1931.244, 640)], run };
+    expect(runLine(entry, false)).toEqual({ pace: "8:53 /mi", avg_bpm: 150, max_bpm: 171 });
+    expect(runLine(entry, true)?.splits).toEqual(["Mile 1 · 8:58 · 141 bpm", "0.2 mi · 1:41"]);
+  });
+
+  it("reads per km for a lifter on kilograms, and no pace without a time", () => {
+    restore = useDisplayUnit(() => "kg");
+    const timed = { exercise_id: "treadmill-run", sets: [set(5000, 1500)], run: null };
+    expect(runLine(timed, false)).toEqual({ pace: "5:00 /km", avg_bpm: null, max_bpm: null });
+    const untimed = { exercise_id: "treadmill-run", sets: [set(5000, null)], run: null };
+    expect(runLine(untimed, false)?.pace).toBeNull();
+  });
+});

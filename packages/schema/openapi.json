@@ -7266,6 +7266,79 @@
             "items": {
               "$ref": "#/components/schemas/LoggedSet"
             }
+          },
+          "run": {
+            "default": null,
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "avg_bpm": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 30,
+                "maximum": 250
+              },
+              "max_bpm": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 30,
+                "maximum": 250
+              },
+              "elevation_gain_m": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "splits": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "meters": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 50000
+                    },
+                    "seconds": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 86400
+                    },
+                    "avg_bpm": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 30,
+                      "maximum": 250
+                    }
+                  },
+                  "required": [
+                    "meters",
+                    "seconds",
+                    "avg_bpm"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "avg_bpm",
+              "max_bpm",
+              "elevation_gain_m",
+              "splits"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -7281,7 +7354,8 @@
           "position",
           "superset",
           "note",
-          "sets"
+          "sets",
+          "run"
         ],
         "additionalProperties": false
       },

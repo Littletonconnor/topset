@@ -22,6 +22,16 @@
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {
+      "id": "log_run",
+      "path": "Log a run: saved as a finished workout, bests and outbox included",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "after one untimed save, the fastest of five runs saved with 150 runs already on the phone; an Apple Health import saves runs one at a time with this cost each and yields between them",
+      "reason": "Same as logging a set: below Apple's noticeable-hang range, so Save closes the sheet in the same frame and an import never holds the screen.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/WorkoutLog+RunTests.swift"
+    },
+    {
       "id": "exercise_search",
       "path": "Search exercises: results for each keystroke over the whole catalog",
       "limit": 8,

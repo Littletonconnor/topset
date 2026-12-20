@@ -21,11 +21,12 @@ struct WorkoutExport {
 
     /// A cardio exercise as its own Health workout; one it already has is
     /// found, not written again.
-    func write(_ cardio: CardioSession) async {
+    @discardableResult
+    func write(_ cardio: CardioSession) async -> UUID? {
         let distance = cardio.metres.flatMap { metres in
             Self.distanceType(cardio.kind).map { (type: $0, metres: metres) }
         }
-        _ = await write(
+        return await write(
             tag: (cardio.name, cardio.externalID), type: Self.activityType(cardio.kind),
             span: (cardio.start, cardio.end), distance: distance)
     }

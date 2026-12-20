@@ -54,6 +54,7 @@ extension AppSheet {
         case .changeLog: "changeLog"
         case .report: "report"
         case .body: "body"
+        case .logRun: "logRun"
         case .checkIn: "checkIn"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"

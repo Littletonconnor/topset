@@ -42,6 +42,7 @@ function exercisesOf(input: Input, meta: ReturnType<typeof draftMeta>, completed
     superset: null,
     prescribed: null,
     note: null,
+    run: null,
     sets: entry.sets.map((set, j): LoggedSet => ({
       id: newId("set", SetID),
       ...meta,

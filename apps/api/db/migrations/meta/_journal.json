@@ -138,8 +138,15 @@
     {
       "idx": 19,
       "version": "7",
-      "when": 1797720373737,
-      "tag": "0019_challenges",
+      "when": 1797726846610,
+      "tag": "0019_run_detail",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797731527040,
+      "tag": "0020_challenges",
       "breakpoints": true
     }
   ]

@@ -55,6 +55,17 @@ export const GetSessionsOutput = z.object({
           display: z.string(),
           prs: z.array(PrKind),
           note: z.string().nullable(),
+          /** A run's pace and heart rate; null for every other exercise. */
+          run: z
+            .object({
+              /** "8:43 /mi", in the lifter's unit; null without both distance and time. */
+              pace: z.string().nullable(),
+              avg_bpm: z.number().int().nullable(),
+              max_bpm: z.number().int().nullable(),
+              /** detail "sets" only: each split, "Mile 1 · 8:58 · 141 bpm". */
+              splits: z.array(z.string()).optional(),
+            })
+            .nullable(),
         }),
       ),
       more_exercises: z.number().int().min(0),
