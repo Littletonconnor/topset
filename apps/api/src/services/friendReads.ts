@@ -17,6 +17,7 @@ import { isRpe } from "@topset/training/rpe.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendChallengeResults.ts";
 import { cheerKey, cheersOn } from "./friendCheers.ts";
 import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
@@ -190,5 +191,6 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
       .map((id) => ({ exercise_id: id, mine: levelOf(me.lifter, id), theirs: levelOf(friend.lifter, id) })),
     workouts: await workoutsOf(deps, caller, { people: [me, friend], limit: PAGE_WORKOUTS, friendIds }),
     ...(await rivalryWith(deps, caller, friendId)),
+    runs_together: await togetherThisMonth(deps, caller, { friendId, month: me.lifter.today.slice(0, 7) }),
   };
 }

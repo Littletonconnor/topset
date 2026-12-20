@@ -3074,6 +3074,324 @@
         ]
       }
     },
+    "/v1/friends/runs": {
+      "get": {
+        "operationId": "getRunsTogether",
+        "summary": "Ran with asks waiting on the lifter, and who they ran with on their own runs.",
+        "responses": {
+          "200": {
+            "description": "Runs together.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsTogether"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/runs/{sessionId}/nearby": {
+      "get": {
+        "operationId": "getRunNearby",
+        "summary": "Friends whose own run started within 30 minutes of this run, to list first.",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SessionID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Those friends.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunNearby"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such run of the lifter's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/runs/{sessionId}/with": {
+      "put": {
+        "operationId": "askRanWith",
+        "summary": "Asks friends whether they ran this run with the lifter. One ask each; asking again changes nothing.",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SessionID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RanWithSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Runs together, with the new asks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsTogether"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a RanWithSpec.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such run, or someone named is not a friend.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/runs/asks/{askId}/answer": {
+      "post": {
+        "operationId": "answerRanWith",
+        "summary": "Says yes or no to a friend's ask. Yes links the lifter's own run, or adds one.",
+        "parameters": [
+          {
+            "name": "askId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RanWithID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RanWithAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Runs together.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsTogether"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a RanWithAnswer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such ask for this lifter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/runs/asks/{askId}": {
+      "delete": {
+        "operationId": "removeRanWith",
+        "summary": "Removes a Ran with link from both runs. Either runner can. Idempotent.",
+        "parameters": [
+          {
+            "name": "askId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RanWithID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/link": {
       "get": {
         "operationId": "getFriendLink",
@@ -3841,6 +4159,10 @@
       "ProposalID": {
         "type": "string",
         "pattern": "^prp_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "RanWithID": {
+        "type": "string",
+        "pattern": "^rnw_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "ReportID": {
         "type": "string",
@@ -10337,6 +10659,28 @@
             "items": {
               "$ref": "#/components/schemas/FriendWorkout"
             }
+          },
+          "runs_together": {
+            "default": null,
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "runs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "metres": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "runs",
+              "metres"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -10345,7 +10689,8 @@
           "trophies",
           "last_month_days",
           "lifts",
-          "workouts"
+          "workouts",
+          "runs_together"
         ],
         "additionalProperties": false
       },
@@ -10997,6 +11342,143 @@
         },
         "required": [
           "clubs"
+        ],
+        "additionalProperties": false
+      },
+      "RanWithSpec": {
+        "type": "object",
+        "properties": {
+          "friend_ids": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        },
+        "required": [
+          "friend_ids"
+        ],
+        "additionalProperties": false
+      },
+      "RanWithAnswer": {
+        "type": "object",
+        "properties": {
+          "yes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "yes"
+        ],
+        "additionalProperties": false
+      },
+      "RanWithAsk": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RanWithID"
+          },
+          "from_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "from_name": {
+            "type": "string"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "metres": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "match": {
+            "$ref": "#/components/schemas/SessionID"
+          }
+        },
+        "required": [
+          "id",
+          "from_id",
+          "from_name",
+          "local_date",
+          "metres",
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "RanWithLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RanWithID"
+          },
+          "session_id": {
+            "$ref": "#/components/schemas/SessionID"
+          },
+          "friend_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "together"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "friend_id",
+          "display_name",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "RunsTogether": {
+        "type": "object",
+        "properties": {
+          "asks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RanWithAsk"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RanWithLink"
+            }
+          }
+        },
+        "required": [
+          "asks",
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "RunNearby": {
+        "type": "object",
+        "properties": {
+          "friend_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        },
+        "required": [
+          "friend_ids"
         ],
         "additionalProperties": false
       },

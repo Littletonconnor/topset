@@ -73,6 +73,7 @@ public struct FriendsScreen: View {
                 CardButton("Add friends", systemImage: "person.badge.plus") { adding = true }
             }
         } else {
+            RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], sync: sync)
             challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
             FriendsMoreCard(

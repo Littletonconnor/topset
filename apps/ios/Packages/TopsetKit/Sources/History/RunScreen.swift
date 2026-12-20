@@ -5,8 +5,8 @@ import SwiftUI
 import Training
 
 /// One run: the distance as the big number, then time, mile (or km) time and
-/// heart rate, and each split when the run brought them. A run from Apple
-/// Health names the app that recorded it.
+/// heart rate, and each split when the run brought them, then who the lifter
+/// ran it with. A run from Apple Health names the app that recorded it.
 struct RunScreen: View {
     let run: RunSummary
     private let unit = RunUnit(.current)
@@ -24,6 +24,7 @@ struct RunScreen: View {
                 if !run.splits.isEmpty {
                     splitList(run.splits)
                 }
+                RanWithCard(run: run)
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)

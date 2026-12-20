@@ -45,6 +45,7 @@ extension SyncEngine {
         if !waiting(.putFriendSharing) { state.apply(try await api.friendSharing()) }
         try await pullChallenges(into: state, using: api)
         state.apply(try await api.clubs())
+        state.apply(try await api.runsTogether())
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
         for page in (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? [] {
             guard friendIDs.contains(page.id) else {

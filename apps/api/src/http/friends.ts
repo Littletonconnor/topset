@@ -22,6 +22,7 @@ import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { challengeRoutes } from "./friendChallenges.ts";
 import { clubRoutes } from "./clubs.ts";
+import { ranWithRoutes } from "./ranWith.ts";
 import { lifterOnly } from "./lifterOnly.ts";
 
 const refuse = (c: Context<HttpEnv>, refused: Failure) =>
@@ -137,6 +138,7 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .get("/", async (c) => c.json(await friendsTab(deps, c.get("caller"))))
     .route("/", challengeRoutes(options))
     .route("/", clubRoutes(options))
+    .route("/", ranWithRoutes(options))
     .route("/", linkRoutes(options))
     .route("/", cheerRoutes(options))
     .route("/", friendRoutes(options));

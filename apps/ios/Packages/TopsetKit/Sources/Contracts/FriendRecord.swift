@@ -215,11 +215,20 @@ public struct FriendPageRecord: Codable, Hashable, Sendable {
     public var record: HeadToHeadRecord?
     /// This friend's trophy case.
     public var trophies: [TrophyCountRecord]?
+    /// Runs together this month and the reader's distance on them; nil before any.
+    public var runsTogether: RunsTogetherCount?
 
     enum CodingKeys: String, CodingKey {
         case friend, lifts, workouts, record, trophies
         case lastMonthDays = "last_month_days"
+        case runsTogether = "runs_together"
     }
+}
+
+/// Runs two friends ran together in a month.
+public struct RunsTogetherCount: Codable, Hashable, Sendable {
+    public var runs: Int
+    public var metres: Double
 }
 
 /// PUT /v1/friends/{id}/report's body.

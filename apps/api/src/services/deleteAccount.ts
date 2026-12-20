@@ -19,6 +19,7 @@ import { dataSources, metrics } from "../db/metrics.ts";
 import { notes } from "../db/notes.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { proposals } from "../db/proposals.ts";
+import { ranWith } from "../db/ranWith.ts";
 import { sessionOverrides } from "../db/sessionOverrides.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import { gyms, settings } from "../db/settings.ts";
@@ -70,6 +71,7 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   clubMonths,
   clubMembers,
   clubs,
+  ranWith,
   cheers,
   friendships,
   friendBlocks,

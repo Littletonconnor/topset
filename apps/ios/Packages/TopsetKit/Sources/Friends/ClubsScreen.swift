@@ -151,7 +151,7 @@ struct ClubRoute: Hashable {
 
 /// What a club step's answer says to the lifter, or nil when it went through.
 enum ClubSteps {
-    static func problem(_ answer: SyncService.ClubAnswer) -> String? {
+    static func problem(_ answer: SyncService.StepAnswer) -> String? {
         switch answer {
         case .done: nil
         case .refused(let why): why
