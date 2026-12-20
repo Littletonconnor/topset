@@ -42,7 +42,7 @@ interface Act {
   readonly path: string;
   readonly as: "maker" | "alone" | "invited";
   readonly status: number;
-  readonly method?: "POST" | "PUT";
+  readonly method?: "POST" | "PUT" | "DELETE";
   readonly body?: (ctx: SweepContext) => Promise<unknown>;
 }
 
@@ -53,7 +53,7 @@ const act = ({ path, as, status, method = "POST", body }: Act): RouteCase => ({
   signedIn: true,
   make: async (ctx) => {
     const id = await clubFor(ctx, as);
-    return new Request(`${ctx.url}/v1/friends/clubs/${id}/${path}`, {
+    return new Request(`${ctx.url}/v1/friends/clubs/${id}${path === "" ? "" : `/${path}`}`, {
       method,
       headers: { ...ctx.headers, "content-type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(await body(ctx)) }),
@@ -93,6 +93,14 @@ export const CLUB_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   "POST /v1/friends/clubs/:clubId/join": act({ path: "join", as: "invited", status: 200 }),
   "POST /v1/friends/clubs/:clubId/decline": act({ path: "decline", as: "invited", status: 204 }),
   "POST /v1/friends/clubs/:clubId/leave": act({ path: "leave", as: "maker", status: 204 }),
+  "PUT /v1/friends/clubs/:clubId/name": act({
+    path: "name",
+    as: "maker",
+    status: 200,
+    method: "PUT",
+    body: () => Promise.resolve({ name: "Track Tuesdays" }),
+  }),
+  "DELETE /v1/friends/clubs/:clubId": act({ path: "", as: "maker", status: 204, method: "DELETE" }),
   "PUT /v1/friends/clubs/:clubId/goal": act({
     path: "goal",
     as: "maker",

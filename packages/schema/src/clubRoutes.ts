@@ -77,9 +77,36 @@ export const CLUB_ROUTES: readonly Route[] = [
     operationId: "leaveClub",
     method: "post",
     path: "/v1/friends/clubs/{clubId}/leave",
-    summary: "Leaves a club; what the lifter ran this month still counts. Idempotent.",
+    summary:
+      "Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.",
     pathParams: { clubId: "ClubID" },
     responses: { 204: { description: "Left." }, ...notMember },
+  },
+  {
+    operationId: "renameClub",
+    method: "put",
+    path: "/v1/friends/clubs/{clubId}/name",
+    summary: "Renames a club. Only its maker, or its earliest member once the maker left.",
+    pathParams: { clubId: "ClubID" },
+    body: "ClubRename",
+    responses: {
+      ...club,
+      400: { description: "Not a ClubRename.", body: "HttpError" },
+      409: { description: "Someone else names this club.", body: "HttpError" },
+      ...notMember,
+    },
+  },
+  {
+    operationId: "deleteClub",
+    method: "delete",
+    path: "/v1/friends/clubs/{clubId}",
+    summary: "Ends a club for everyone and removes its months. Only its maker, while a member.",
+    pathParams: { clubId: "ClubID" },
+    responses: {
+      204: { description: "Deleted." },
+      409: { description: "Only the club's maker can delete it.", body: "HttpError" },
+      ...notMember,
+    },
   },
   {
     operationId: "setClubGoal",

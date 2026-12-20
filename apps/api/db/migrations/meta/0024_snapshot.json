@@ -1,5 +1,5 @@
 {
-  "id": "c09e491e-ceb5-429e-bb3a-1c025d99ac04",
+  "id": "8f725056-c83c-4b5b-8d29-16ff11671de9",
   "prevId": "c75112a4-22c7-49b3-96a1-ea59edb399d8",
   "version": "7",
   "dialect": "postgresql",
@@ -140,10 +140,10 @@
       "uniqueConstraints": {
         "athletes_auth_user_id_unique": {
           "name": "athletes_auth_user_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "auth_user_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -266,25 +266,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "challenge_members_athlete_id_athletes_id_fk": {
           "name": "challenge_members_athlete_id_athletes_id_fk",
           "tableFrom": "challenge_members",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -374,16 +374,16 @@
         "challenge_plans_athlete_id_athletes_id_fk": {
           "name": "challenge_plans_athlete_id_athletes_id_fk",
           "tableFrom": "challenge_plans",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -523,25 +523,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "challenge_results_athlete_id_athletes_id_fk": {
           "name": "challenge_results_athlete_id_athletes_id_fk",
           "tableFrom": "challenge_results",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -689,25 +689,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "challenges_athlete_id_athletes_id_fk": {
           "name": "challenges_athlete_id_athletes_id_fk",
           "tableFrom": "challenges",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -876,9 +876,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "change_events_athlete_id_entity_type_entity_id_index": {
           "name": "change_events_athlete_id_entity_type_entity_id_index",
@@ -903,25 +903,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "change_events_athlete_id_athletes_id_fk": {
           "name": "change_events_athlete_id_athletes_id_fk",
           "tableFrom": "change_events",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1005,6 +1005,19 @@
           "primaryKey": false,
           "notNull": true
         },
+        "invited_on": {
+          "name": "invited_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invite_count": {
+          "name": "invite_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
         "joined_on": {
           "name": "joined_on",
           "type": "date",
@@ -1030,25 +1043,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "club_members_athlete_id_athletes_id_fk": {
           "name": "club_members_athlete_id_athletes_id_fk",
           "tableFrom": "club_members",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1151,25 +1164,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "club_months_athlete_id_athletes_id_fk": {
           "name": "club_months_athlete_id_athletes_id_fk",
           "tableFrom": "club_months",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1261,25 +1274,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "clubs_athlete_id_athletes_id_fk": {
           "name": "clubs_athlete_id_athletes_id_fk",
           "tableFrom": "clubs",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1440,16 +1453,16 @@
         "ai_connections_athlete_id_athletes_id_fk": {
           "name": "ai_connections_athlete_id_athletes_id_fk",
           "tableFrom": "ai_connections",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1464,11 +1477,11 @@
       "uniqueConstraints": {
         "ai_connections_athlete_id_oauth_client_id_unique": {
           "name": "ai_connections_athlete_id_oauth_client_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "athlete_id",
             "oauth_client_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1608,16 +1621,16 @@
         "custom_exercises_athlete_id_athletes_id_fk": {
           "name": "custom_exercises_athlete_id_athletes_id_fk",
           "tableFrom": "custom_exercises",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1738,25 +1751,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "feedback_athlete_id_athletes_id_fk": {
           "name": "feedback_athlete_id_athletes_id_fk",
           "tableFrom": "feedback",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1859,25 +1872,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "cheers_athlete_id_athletes_id_fk": {
           "name": "cheers_athlete_id_athletes_id_fk",
           "tableFrom": "cheers",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1963,25 +1976,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "friend_blocks_athlete_id_athletes_id_fk": {
           "name": "friend_blocks_athlete_id_athletes_id_fk",
           "tableFrom": "friend_blocks",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2066,25 +2079,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "friend_links_athlete_id_athletes_id_fk": {
           "name": "friend_links_athlete_id_athletes_id_fk",
           "tableFrom": "friend_links",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2186,25 +2199,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "friend_reports_athlete_id_athletes_id_fk": {
           "name": "friend_reports_athlete_id_athletes_id_fk",
           "tableFrom": "friend_reports",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2300,16 +2313,16 @@
         "friend_sharing_athlete_id_athletes_id_fk": {
           "name": "friend_sharing_athlete_id_athletes_id_fk",
           "tableFrom": "friend_sharing",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2386,30 +2399,30 @@
         "friendships_athlete_id_athletes_id_fk": {
           "name": "friendships_athlete_id_athletes_id_fk",
           "tableFrom": "friendships",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "friendships_friend_id_athletes_id_fk": {
           "name": "friendships_friend_id_athletes_id_fk",
           "tableFrom": "friendships",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "friend_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2511,16 +2524,16 @@
         "goals_athlete_id_athletes_id_fk": {
           "name": "goals_athlete_id_athletes_id_fk",
           "tableFrom": "goals",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2610,16 +2623,16 @@
         "home_layouts_athlete_id_athletes_id_fk": {
           "name": "home_layouts_athlete_id_athletes_id_fk",
           "tableFrom": "home_layouts",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2745,27 +2758,27 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "insight_events_athlete_id_insight_id_insights_athlete_id_id_fk": {
           "name": "insight_events_athlete_id_insight_id_insights_athlete_id_id_fk",
           "tableFrom": "insight_events",
+          "tableTo": "insights",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id",
             "insight_id"
           ],
-          "tableTo": "insights",
-          "schemaTo": "topset",
           "columnsTo": [
             "athlete_id",
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2947,25 +2960,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "insights_athlete_id_athletes_id_fk": {
           "name": "insights_athlete_id_athletes_id_fk",
           "tableFrom": "insights",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3079,16 +3092,16 @@
         "suppressions_athlete_id_athletes_id_fk": {
           "name": "suppressions_athlete_id_athletes_id_fk",
           "tableFrom": "suppressions",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3177,25 +3190,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "idempotency_keys_athlete_id_athletes_id_fk": {
           "name": "idempotency_keys_athlete_id_athletes_id_fk",
           "tableFrom": "idempotency_keys",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3292,16 +3305,16 @@
         "data_sources_athlete_id_athletes_id_fk": {
           "name": "data_sources_athlete_id_athletes_id_fk",
           "tableFrom": "data_sources",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3316,11 +3329,11 @@
       "uniqueConstraints": {
         "data_sources_athlete_id_provider_unique": {
           "name": "data_sources_athlete_id_provider_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "athlete_id",
             "provider"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -3443,25 +3456,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "metrics_athlete_id_athletes_id_fk": {
           "name": "metrics_athlete_id_athletes_id_fk",
           "tableFrom": "metrics",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3476,12 +3489,12 @@
       "uniqueConstraints": {
         "metrics_athlete_id_source_id_external_id_unique": {
           "name": "metrics_athlete_id_source_id_external_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "athlete_id",
             "source_id",
             "external_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -3605,25 +3618,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "notes_athlete_id_athletes_id_fk": {
           "name": "notes_athlete_id_athletes_id_fk",
           "tableFrom": "notes",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3782,18 +3795,18 @@
         "program_versions_athlete_id_program_id_programs_athlete_id_id_fk": {
           "name": "program_versions_athlete_id_program_id_programs_athlete_id_id_fk",
           "tableFrom": "program_versions",
+          "tableTo": "programs",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id",
             "program_id"
           ],
-          "tableTo": "programs",
-          "schemaTo": "topset",
           "columnsTo": [
             "athlete_id",
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3808,12 +3821,12 @@
       "uniqueConstraints": {
         "program_versions_athlete_id_program_id_number_unique": {
           "name": "program_versions_athlete_id_program_id_number_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "athlete_id",
             "program_id",
             "number"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -3930,16 +3943,16 @@
         "programs_athlete_id_athletes_id_fk": {
           "name": "programs_athlete_id_athletes_id_fk",
           "tableFrom": "programs",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4158,10 +4171,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "status = 'pending'",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "proposals_athlete_id_status_created_at_index": {
           "name": "proposals_athlete_id_status_created_at_index",
@@ -4186,9 +4199,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "proposals_athlete_id_connection_id_created_at_index": {
           "name": "proposals_athlete_id_connection_id_created_at_index",
@@ -4213,25 +4226,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "proposals_athlete_id_athletes_id_fk": {
           "name": "proposals_athlete_id_athletes_id_fk",
           "tableFrom": "proposals",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4340,9 +4353,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "ran_with_athlete_id_session_id_friend_id_index": {
           "name": "ran_with_athlete_id_session_id_friend_id_index",
@@ -4367,9 +4380,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "ran_with_friend_id_index": {
           "name": "ran_with_friend_id_index",
@@ -4382,25 +4395,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "ran_with_athlete_id_athletes_id_fk": {
           "name": "ran_with_athlete_id_athletes_id_fk",
           "tableFrom": "ran_with",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4521,41 +4534,41 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "session_overrides_athlete_id_athletes_id_fk": {
           "name": "session_overrides_athlete_id_athletes_id_fk",
           "tableFrom": "session_overrides",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "session_overrides_athlete_id_program_id_programs_athlete_id_id_fk": {
           "name": "session_overrides_athlete_id_program_id_programs_athlete_id_id_fk",
           "tableFrom": "session_overrides",
+          "tableTo": "programs",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id",
             "program_id"
           ],
-          "tableTo": "programs",
-          "schemaTo": "topset",
           "columnsTo": [
             "athlete_id",
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4694,9 +4707,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "session_exercises_athlete_id_session_id_index": {
           "name": "session_exercises_athlete_id_session_id_index",
@@ -4715,27 +4728,27 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "session_exercises_athlete_id_session_id_sessions_athlete_id_id_fk": {
           "name": "session_exercises_athlete_id_session_id_sessions_athlete_id_id_fk",
           "tableFrom": "session_exercises",
+          "tableTo": "sessions",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id",
             "session_id"
           ],
-          "tableTo": "sessions",
-          "schemaTo": "topset",
           "columnsTo": [
             "athlete_id",
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4929,25 +4942,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "sessions_athlete_id_athletes_id_fk": {
           "name": "sessions_athlete_id_athletes_id_fk",
           "tableFrom": "sessions",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -5124,27 +5137,27 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "sets_athlete_id_session_exercise_id_session_exercises_athlete_id_id_fk": {
           "name": "sets_athlete_id_session_exercise_id_session_exercises_athlete_id_id_fk",
           "tableFrom": "sets",
+          "tableTo": "session_exercises",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id",
             "session_exercise_id"
           ],
-          "tableTo": "session_exercises",
-          "schemaTo": "topset",
           "columnsTo": [
             "athlete_id",
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -5271,26 +5284,26 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"topset\".\"gyms\".\"is_default\" and \"topset\".\"gyms\".\"deleted_at\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "gyms_athlete_id_athletes_id_fk": {
           "name": "gyms_athlete_id_athletes_id_fk",
           "tableFrom": "gyms",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -5467,26 +5480,26 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"topset\".\"settings\".\"deleted_at\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "settings_athlete_id_athletes_id_fk": {
           "name": "settings_athlete_id_athletes_id_fk",
           "tableFrom": "settings",
+          "tableTo": "athletes",
+          "schemaTo": "topset",
           "columnsFrom": [
             "athlete_id"
           ],
-          "tableTo": "athletes",
-          "schemaTo": "topset",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -5508,10 +5521,10 @@
   "schemas": {
     "topset": "topset"
   },
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import type { ClubSpec } from "@topset/schema/clubs.ts";
 import type { AthleteID, ClubID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
-import { clubMembers, clubs } from "../db/clubs.ts";
+import { clubMembers, clubMonths, clubs } from "../db/clubs.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -50,15 +50,20 @@ async function membership(deps: Deps, caller: Caller, id: ClubID) {
 }
 
 /** The row inviting `id` to the club, owned by the one invited. */
-function invitation(meta: ReturnType<typeof writeMeta>, club: { id: ClubID; by: AthleteID }) {
+function invitation(meta: ReturnType<typeof writeMeta>, club: { id: ClubID; by: AthleteID; on: string }) {
   return (id: AthleteID) => ({
     ...meta,
     athleteId: id,
     clubId: club.id,
     state: "invited" as const,
     invitedBy: club.by,
+    invitedOn: club.on,
   });
 }
+
+/** Someone who said Not now may be asked once more; someone who left may be asked again. */
+const askable = (row: { state: string; inviteCount: number }) =>
+  row.state === "left" || (row.state === "declined" && row.inviteCount < 2);
 
 const mineOnly = (caller: Caller, id: ClubID) =>
   and(eq(clubMembers.athleteId, caller.athleteId), eq(clubMembers.clubId, id));
@@ -83,7 +88,7 @@ export async function makeClub(deps: Deps, caller: Caller, spec: ClubSpec): Prom
       .insert(clubMembers)
       .values([
         { ...meta, clubId: spec.id, state: "joined", invitedBy: caller.athleteId, joinedOn: today },
-        ...friendIds.map(invitation(meta, { id: spec.id, by: caller.athleteId })),
+        ...friendIds.map(invitation(meta, { id: spec.id, by: caller.athleteId, on: today })),
       ]);
   });
   return null;
@@ -104,22 +109,44 @@ export async function inviteToClub(
     return problem;
   }
   const rows = await deps.db.select().from(clubMembers).where(eq(clubMembers.clubId, invite.id));
-  const inNow = new Set(rows.filter((m) => m.state === "invited" || m.state === "joined").map((m) => m.athleteId));
-  const fresh = [...new Set(invite.friendIds)].filter((id) => !inNow.has(id));
-  if (fresh.length === 0) {
+  const byId = new Map(rows.map((m) => [m.athleteId, m]));
+  const inNow = rows.filter((m) => m.state === "invited" || m.state === "joined").length;
+  const asked = [...new Set(invite.friendIds)].filter((id) => {
+    const row = byId.get(id);
+    return row === undefined || askable(row);
+  });
+  if (asked.length === 0) {
     return null;
   }
-  if (inNow.size + fresh.length > CLUB_PEOPLE_MAX) {
+  if (inNow + asked.length > CLUB_PEOPLE_MAX) {
     return failure("not_allowed", { message: "A club holds 30 people.", fix: "Invite fewer friends." });
   }
   const meta = writeMeta(caller, deps.now());
-  await deps.db
-    .insert(clubMembers)
-    .values(fresh.map(invitation(meta, { id: invite.id, by: caller.athleteId })))
-    .onConflictDoUpdate({
-      target: [clubMembers.athleteId, clubMembers.clubId],
-      set: { state: "invited", invitedBy: caller.athleteId, updatedAt: meta.updatedAt, leftOn: null },
-    });
+  const today = await todayOf(deps, caller);
+  const fresh = asked.filter((id) => !byId.has(id));
+  const again = asked.filter((id) => byId.has(id));
+  await deps.db.transaction(async (tx) => {
+    if (fresh.length > 0) {
+      await tx
+        .insert(clubMembers)
+        .values(fresh.map(invitation(meta, { id: invite.id, by: caller.athleteId, on: today })));
+    }
+    for (const id of again) {
+      const row = byId.get(id);
+      await tx
+        .update(clubMembers)
+        .set({
+          state: "invited",
+          invitedBy: caller.athleteId,
+          invitedOn: today,
+          inviteCount: row?.state === "declined" ? row.inviteCount + 1 : 1,
+          joinedOn: null,
+          leftOn: null,
+          updatedAt: meta.updatedAt,
+        })
+        .where(and(eq(clubMembers.athleteId, id), eq(clubMembers.clubId, invite.id)));
+    }
+  });
   return null;
 }
 
@@ -155,7 +182,30 @@ export async function declineClub(deps: Deps, caller: Caller, id: ClubID): Promi
   return null;
 }
 
-/** Leaves; what the caller ran this month still counts. Leaving twice changes nothing. */
+/** Removes a club, its members and its months: nobody can open it again. */
+export async function endClub(deps: Deps, id: ClubID): Promise<void> {
+  await deps.db.transaction(async (tx) => {
+    await tx.delete(clubMonths).where(eq(clubMonths.clubId, id));
+    await tx.delete(clubMembers).where(eq(clubMembers.clubId, id));
+    await tx.delete(clubs).where(eq(clubs.id, id));
+  });
+}
+
+/** Ends the club for everyone. Only its maker, while still in it. */
+export async function deleteClub(deps: Deps, caller: Caller, id: ClubID): Promise<Failure | null> {
+  const mine = await membership(deps, caller, id);
+  if (mine?.state !== "joined") {
+    return noClub();
+  }
+  const [club] = await deps.db.select({ maker: clubs.athleteId }).from(clubs).where(eq(clubs.id, id));
+  if (club?.maker !== caller.athleteId) {
+    return failure("not_allowed", { message: "Only the club's maker can delete it.", fix: "Leave the club instead." });
+  }
+  await endClub(deps, id);
+  return null;
+}
+
+/** Leaves; what the caller ran this month still counts. The last member leaving ends the club. Leaving twice changes nothing. */
 export async function leaveClub(deps: Deps, caller: Caller, id: ClubID): Promise<Failure | null> {
   const mine = await membership(deps, caller, id);
   if (mine === null || mine.state === "declined") {
@@ -167,6 +217,14 @@ export async function leaveClub(deps: Deps, caller: Caller, id: ClubID): Promise
       .update(clubMembers)
       .set({ state: "left", leftOn: today, updatedAt: deps.now() })
       .where(mineOnly(caller, id));
+    const [left] = await deps.db
+      .select({ id: clubMembers.athleteId })
+      .from(clubMembers)
+      .where(and(eq(clubMembers.clubId, id), eq(clubMembers.state, "joined")))
+      .limit(1);
+    if (left === undefined) {
+      await endClub(deps, id);
+    }
   }
   return null;
 }

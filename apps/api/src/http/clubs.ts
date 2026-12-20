@@ -1,14 +1,15 @@
 // /v1/friends/clubs (RFC 0030, part 10): the lifter's running clubs, and
-// making, inviting to, joining, declining, leaving one and setting its goal.
+// making, renaming, deleting, inviting to, joining, declining, leaving one and
+// setting its goal.
 // Thin: parse, call a service. Mounted under /v1/friends, whose middleware
 // refuses an AI's token.
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { ClubGoal, ClubInvite, ClubSpec } from "@topset/schema/clubs.ts";
+import { ClubGoal, ClubInvite, ClubRename, ClubSpec } from "@topset/schema/clubs.ts";
 import { ClubID } from "@topset/schema/ids.ts";
 import type { Caller, Deps } from "../services/caller.ts";
-import { declineClub, inviteToClub, joinClub, leaveClub, makeClub } from "../services/clubActions.ts";
-import { setClubGoal } from "../services/clubGoal.ts";
+import { declineClub, deleteClub, inviteToClub, joinClub, leaveClub, makeClub } from "../services/clubActions.ts";
+import { renameClub, setClubGoal } from "../services/clubGoal.ts";
 import { getClub, getClubs } from "../services/clubReads.ts";
 import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -51,6 +52,14 @@ export function clubRoutes(options: Pick<HttpOptions, "deps">) {
       }
       return respond(c, (d, caller) => makeClub(d, caller, spec.data));
     })
+    .put("/clubs/:clubId/name", async (c) => {
+      const rename = ClubRename.safeParse(await c.req.json().catch(() => null));
+      if (!rename.success) {
+        return invalid(c, "Send a ClubRename: a name of 1 to 40 characters.");
+      }
+      return respond(c, (d, caller, id) => renameClub(d, caller, { id, rename: rename.data }));
+    })
+    .delete("/clubs/:clubId", async (c) => respond(c, deleteClub, true))
     .post("/clubs/:clubId/invite", async (c) => {
       const invite = ClubInvite.safeParse(await c.req.json().catch(() => null));
       if (!invite.success) {
