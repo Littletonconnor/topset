@@ -37,3 +37,12 @@ extension MonthRecap {
             workouts: workouts.count, sets: inMonth.count, newBests: progress.newBests, lifts: progress.lifts)
     }
 }
+
+/// Builds a month's recap off the main actor: six months of sets, grouped
+/// and turned into est. maxes, is too much for a push's first frame.
+@ModelActor
+public actor MonthRecapReader {
+    public func build(month: Date) -> MonthRecap {
+        MonthRecap.build(modelContext, month: month)
+    }
+}

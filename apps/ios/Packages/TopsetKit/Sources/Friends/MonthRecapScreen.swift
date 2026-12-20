@@ -59,7 +59,7 @@ public struct MonthRecapScreen: View {
             }
         }
         .sheet(item: $sharing) { moment in ShareSheet(moment: moment) }
-        .task(id: month) { recap = MonthRecap.build(context, month: month) }
+        .task(id: month) { recap = await MonthRecapReader(modelContainer: context.container).build(month: month) }
     }
 
     private func summary(_ recap: MonthRecap) -> some View {

@@ -46,11 +46,7 @@ extension SyncEngine {
         try await pullChallenges(into: state, using: api)
         state.apply(try await api.clubs())
         state.apply(try await api.runsTogether())
-        if state.hasFriends {
-            state.apply(try await api.friendsMonth())
-        } else {
-            state.apply(nil as FriendsMonthRecord?)
-        }
+        await pullMonth(into: state, using: api)
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
         for page in (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? [] {
             guard friendIDs.contains(page.id) else {
@@ -67,6 +63,21 @@ extension SyncEngine {
                 Self.log.error("Friend page read failed: \(String(describing: error), privacy: .public)")
                 Diagnostics.report(error, area: "friends.page")
             }
+        }
+    }
+
+    /// Last month's awards, best effort: a failed read keeps the last copy
+    /// and never stops the friend pages from refreshing.
+    private func pullMonth(into state: FriendsState, using api: TopsetAPI) async {
+        guard state.hasFriends else {
+            state.apply(nil as FriendsMonthRecord?)
+            return
+        }
+        do {
+            state.apply(try await api.friendsMonth())
+        } catch {
+            Self.log.error("Friends month read failed: \(String(describing: error), privacy: .public)")
+            Diagnostics.report(error, area: "friends.month")
         }
     }
 
