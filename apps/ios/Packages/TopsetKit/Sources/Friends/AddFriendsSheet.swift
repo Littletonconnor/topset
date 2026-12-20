@@ -9,6 +9,7 @@ import UIKit
 /// Messages, and Copy. Messages shows the link's preview, and tapping it
 /// opens Topset at "Add Sam as a friend?". Opens from the Friends tab and
 /// from You › Friends, so a lifter with no friends never sees a Friends tab.
+/// Once there are friends, they're listed here too, each opening their page.
 public struct AddFriendsSheet: View {
     private let sync: SyncService
     private let onSignIn: () -> Void
@@ -27,6 +28,10 @@ public struct AddFriendsSheet: View {
     }
 
     private var link: FriendLinkRecord? { states.first?.link }
+    private var friends: [FriendRecord] {
+        (states.first?.tab.people ?? []).filter { !$0.me }
+            .sorted { $0.displayName.localizedCompare($1.displayName) == .orderedAscending }
+    }
 
     public var body: some View {
         NavigationStack {
@@ -38,6 +43,7 @@ public struct AddFriendsSheet: View {
                 } else {
                     waitingSection
                 }
+                if !friends.isEmpty { friendsSection }
                 Section {
                     NavigationLink {
                         FriendSharingScreen(sync: sync)
@@ -48,7 +54,7 @@ public struct AddFriendsSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .navigationTitle("Add friends")
+            .navigationTitle(friends.isEmpty ? "Add friends" : "Friends")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .confirmationDialog("Make a new link?", isPresented: $asking, titleVisibility: .visible) {
@@ -72,6 +78,18 @@ public struct AddFriendsSheet: View {
             ToolbarItem(placement: .primaryAction) {
                 MoreMenu {
                     Button("Make a new link", systemImage: "arrow.triangle.2.circlepath") { asking = true }
+                }
+            }
+        }
+    }
+
+    private var friendsSection: some View {
+        Section("Your friends") {
+            ForEach(friends) { person in
+                NavigationLink {
+                    FriendPageScreen(friendID: person.athleteID, sync: sync)
+                } label: {
+                    FriendListRow(person: person)
                 }
             }
         }

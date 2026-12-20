@@ -102,6 +102,3 @@ struct FriendsChallengesSection: View {
 struct ChallengeRoute: Hashable {
     let challengeID: String
 }
-
-/// Past challenges and the reader's trophy case, pushed from the Friends tab.
-struct PastChallengesRoute: Hashable {}

@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: how often they trained, the lifts you both log with each
+/// A friend's page: how long you've been friends, the lifts you both log with each
 /// level side by side, and their recent workouts with Cheer. Opens from the
 /// last copy on the phone and reads a fresh one behind it. The ⋯ menu holds
 /// Remove friend, Block and Report. Challenge starts a game with them, and
@@ -93,7 +93,7 @@ struct FriendPageScreen: View {
                 .font(.topsetTitle1)
                 .foregroundStyle(Palette.ink)
             let lines = [
-                FriendsText.since(friend.friendsSince), FriendsText.lastMonth(page?.lastMonthDays),
+                FriendsText.since(friend.friendsSince),
                 ChallengeText.record(page?.record, name: FriendsText.firstName(friend.displayName)),
             ].compactMap { $0 }
             if !lines.isEmpty {

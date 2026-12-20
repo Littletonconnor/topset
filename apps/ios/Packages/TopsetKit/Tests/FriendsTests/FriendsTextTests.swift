@@ -80,12 +80,10 @@ struct FriendsTextTests {
         #expect(FriendsText.topSet(plain, unit: .pounds) == "245 lb × 6")
     }
 
-    @Test("a month of days reads in words, singular and plural")
-    func lastMonth() {
-        #expect(FriendsText.lastMonth(12) == "Trained 12 days in the last month")
-        #expect(FriendsText.lastMonth(1) == "Trained 1 day in the last month")
-        #expect(FriendsText.lastMonth(nil) == nil)
-        #expect(FriendsText.initial("alex") == "A")
-        #expect(FriendsText.initial("") == "?")
+    @Test("the tab's links read a lift count and the newest workout")
+    func moreCard() {
+        #expect(FriendsText.liftCount(1) == "1 lift to compare")
+        #expect(FriendsText.liftCount(6) == "6 lifts to compare")
+        #expect(FriendsText.latestDetail(nil) == nil)
     }
 }

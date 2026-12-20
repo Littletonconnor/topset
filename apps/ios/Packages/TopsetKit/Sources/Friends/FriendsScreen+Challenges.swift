@@ -29,25 +29,6 @@ extension FriendsScreen {
             challenges: challenges, today: today, onAccept: accept, onDecline: decline, accepting: accepting)
     }
 
-    @ViewBuilder
-    func pastLink(_ challenges: ChallengesRecord) -> some View {
-        if !challenges.past.isEmpty || !challenges.trophies.isEmpty {
-            NavigationLink(value: PastChallengesRoute()) {
-                HStack {
-                    Label("Past challenges", systemImage: "trophy")
-                        .font(.topsetBody)
-                        .foregroundStyle(Palette.ink)
-                    Spacer()
-                    Chevron()
-                }
-                .padding(.horizontal, Space.s4)
-                .frame(minHeight: 52)
-                .cardSurface()
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     /// The newest result not yet seen, from the last two weeks.
     func unseen(_ challenges: ChallengesRecord, seen: Set<String>, today: String) -> ChallengeResultRecord? {
         guard let today = LocalDate.date(from: today),
