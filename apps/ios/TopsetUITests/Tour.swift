@@ -55,13 +55,14 @@ enum Tour {
         ].map { Start(name: "settings-\($0)", screen: "settings-\($0)") }
 
     /// The same screens for other lifters: a first day, no program and no
-    /// AI, back after a layoff, kilograms, and a year in. The no-AI states
+    /// AI, a workout under way, back after a layoff, kilograms, and a year in. The no-AI states
     /// come first and get their taps too.
     static let states = [
         Start(name: "home-no-program", screen: "home", seed: "no-program"),
         Start(name: "home-first-day", screen: "home", seed: "first-day"),
         Start(name: "programs-no-program", screen: "programs", seed: "no-program"),
         Start(name: "history-no-program", screen: "history", seed: "no-program", taps: false),
+        Start(name: "home-mid-workout", screen: "home", seed: "mid-workout"),
         Start(name: "home-layoff", screen: "home", seed: "layoff", taps: false),
         Start(name: "home-kilograms", screen: "home", seed: "kilograms", taps: false),
         Start(name: "home-year", screen: "home", seed: "year", taps: false),
