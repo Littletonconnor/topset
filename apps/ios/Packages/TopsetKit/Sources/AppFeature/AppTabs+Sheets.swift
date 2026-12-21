@@ -109,12 +109,27 @@ extension AppTabs {
             startAgain(past)
         } else if let start = runAfterSheet {
             runAfterSheet = nil
-            run = LiveRun(start)
-            runShown = true
+            let gate = runHealth
+            runHealth = nil
+            if let gate, gate.needsAsking {
+                Task {
+                    await gate.ask()
+                    openRun(start)
+                }
+            } else {
+                openRun(start)
+            }
         } else if pastRunNext {
             pastRunNext = false
             sheet = .logRun
         }
+    }
+
+    /// The run's live screen; one at a time.
+    private func openRun(_ start: RunStart) {
+        guard run == nil else { return }
+        run = LiveRun(start)
+        runShown = true
     }
 
     private func closable(_ screen: some View) -> some View {
