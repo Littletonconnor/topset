@@ -17,6 +17,7 @@ struct ChallengesListScreen: View {
     @State private var accepting: String?
     @State private var refusal: String?
     @State private var starting: ChallengeStart?
+    @State private var revealing: ChallengeResultRoute?
 
     private var groups: [(ChallengeRowText.Group, [ChallengeItem])] {
         ChallengeItem.groups(states.first?.challenges ?? .empty, states.first?.clubs ?? .empty)
@@ -27,6 +28,11 @@ struct ChallengesListScreen: View {
         let atGroupLimit = ClubText.atLimit(states.first?.clubs ?? .empty)
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
+                if let result = FriendsScreen.unseen(
+                    states.first?.challenges ?? .empty, seen: states.first?.seenResults ?? [], today: today)
+                {
+                    ChallengeResultCard(result: result) { revealing = ChallengeResultRoute(id: result.id) }
+                }
                 if groups.isEmpty { ChallengesIntroCard { starting = ChallengeStart() } }
                 ForEach(groups, id: \.0) { entry in
                     let (group, rows) = entry
@@ -61,6 +67,7 @@ struct ChallengesListScreen: View {
         .sheet(item: $starting) { start in
             ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
         }
+        .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
         .alert(
             "This challenge can't start",
             isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })

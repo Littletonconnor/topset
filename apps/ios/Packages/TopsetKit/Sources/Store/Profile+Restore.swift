@@ -103,6 +103,7 @@ extension Preferences {
         notifyStillRunning = record.notify.stillRunning
         notifyNewBests = record.notify.newBests
         notifyWeeklySummary = record.notify.weeklySummary
+        notifyChallengeResults = record.notify.challengeResults
         liveActivity = record.liveActivity
         unitsRaw = record.units
         // The system prompts belong to this phone: ask again here.

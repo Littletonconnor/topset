@@ -180,11 +180,16 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     /// Metres run, for a miles duel or a miles goal.
     public var metres: Double?
     public var outcome: ChallengeOutcome
+    /// Days trained and planned, and which days ("2026-12-16"), for a week, a
+    /// league week or a goal; nil otherwise, and on results stored before they were kept.
+    public var trained: Int?
+    public var planned: Int?
+    public var days: [String]?
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, score, outcome, metres
+        case me, score, outcome, metres, trained, planned, days
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"

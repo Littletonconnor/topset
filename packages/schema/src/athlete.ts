@@ -65,6 +65,8 @@ export const Notify = z.object({
   still_running: z.boolean(),
   new_bests: z.boolean(),
   weekly_summary: z.boolean(),
+  /** "Your week with Alex is in", once when a challenge ends. */
+  challenge_results: z.boolean().default(true),
 });
 
 /** One per athlete. Auto-accept is not here: it lives on each AiConnection. */

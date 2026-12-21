@@ -109,6 +109,10 @@ export const challengeResults = topset
       gainPct: doublePrecision("gain_pct"),
       /** Metres run, for a miles duel or a miles goal. */
       metres: doublePrecision("metres"),
+      /** Days trained and planned in the period, and which days, for the result's replay; null for a season or the miles kinds. */
+      trained: integer("trained"),
+      planned: integer("planned"),
+      days: date("days", { mode: "string" }).array(),
       outcome: text("outcome", { enum: ["won", "lost", "tied"] }).notNull(),
       /** A rematch against the member who won the first one. */
       rematch: boolean("rematch").notNull(),

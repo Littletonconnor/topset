@@ -75,6 +75,9 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
           score: r.score,
           gain_pct: r.gainPct,
           metres: r.metres,
+          trained: r.trained,
+          planned: r.planned,
+          days: r.days,
           outcome: r.outcome,
         })),
     }));

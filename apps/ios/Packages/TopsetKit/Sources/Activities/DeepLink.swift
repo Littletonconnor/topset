@@ -15,6 +15,8 @@ public nonisolated enum DeepLink: Hashable, Sendable {
     case reports
     /// "Add Sam as a friend?", by the code in a friend link.
     case friend(String)
+    /// A challenge's result page, by the result's id.
+    case challengeResult(String)
 
     public static let scheme = "topset"
     /// The host whose /open/ and /f/ links the app claims.
@@ -36,6 +38,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case .friend(let code):
             components.host = "friends"
             components.path = "/\(code)"
+        case .challengeResult(let id):
+            components.host = "results"
+            components.path = "/\(id)"
         }
         return components.url
     }
@@ -69,6 +74,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case "friends":
             guard let id, !id.isEmpty else { return nil }
             self = .friend(id)
+        case "results":
+            guard let id, !id.isEmpty else { return nil }
+            self = .challengeResult(id)
         default: return nil
         }
     }

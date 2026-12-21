@@ -15,7 +15,18 @@ extension SyncEngine {
         let waiting = Set(entries.filter { rawKinds.contains($0.kindRaw) }.map(\.recordID))
         challenges.invites.removeAll { waiting.contains($0.id) }
         challenges.running.removeAll { waiting.contains($0.id) }
+        let old = state.challengesData == nil ? nil : state.challenges
         state.apply(challenges)
+        announce(challenges, old: old, seen: state.seenResults)
+    }
+
+    /// A result that just came in gets one notification, under its switch.
+    private func announce(_ challenges: ChallengesRecord, old: ChallengesRecord?, seen: Set<String>) {
+        let today = LocalDate.string(for: .now)
+        guard let news = ChallengeArrival.news(challenges, old: old, seen: seen, today: today) else { return }
+        let notify = (try? modelContext.fetch(FetchDescriptor<Preferences>()))?.first?.notifyChallengeResults ?? true
+        AppNotifications.challengeEnded(AppNotifications.challengeResult(news), id: news.id, enabled: notify)
+        Diagnostics.note("challenge result arrived", area: "friends", ["kind": .name(news.kind.rawValue)])
     }
 
     /// Invites friends, then reads challenges so the invite shows at once.

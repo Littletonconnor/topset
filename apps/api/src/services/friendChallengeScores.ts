@@ -25,6 +25,8 @@ export interface MemberScore {
   readonly planned: number;
   /** Metres run in the span, for a miles duel or miles goal; null otherwise. */
   readonly metres: number | null;
+  /** The days trained in the span, "2026-12-16", for a result's replay. */
+  readonly days?: readonly string[];
 }
 
 /** The plan for one week of a challenge, cut to the days it covers. */
@@ -89,7 +91,8 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
     from: period.from,
     to: [period.to, lifter.today, member.leftOn ?? period.to].toSorted()[0] ?? period.to,
   };
-  const trained = lifter.days.filter((day) => inSpan(day, span)).length;
+  const days = lifter.days.filter((day) => inSpan(day, span));
+  const trained = days.length;
   if (period.kind === "duel") {
     const duel = duelOf(context, member, { lifter, span });
     return { score: duel.pace, gainPct: duel.gainPct, trained, planned: 0, metres: null };
@@ -100,10 +103,17 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
   const planned = plannedOver(context, lifter);
   if (period.kind === "goal") {
     const counted = member.state === "left" ? Math.min(planned, trained) : planned;
-    return { score: trained, gainPct: null, trained, planned: counted, metres: null };
+    return { score: trained, gainPct: null, trained, planned: counted, metres: null, days };
   }
   const bests = span.to < span.from ? [] : spanBests(lifter.history, span);
-  return { score: planPoints(trained, planned) + bestPoints(bests), gainPct: null, trained, planned, metres: null };
+  return {
+    score: planPoints(trained, planned) + bestPoints(bests),
+    gainPct: null,
+    trained,
+    planned,
+    metres: null,
+    days,
+  };
 }
 
 /** The weeks of a challenge each joined member has reached, by their own today, that have no frozen plan yet. */

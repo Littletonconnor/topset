@@ -84,6 +84,7 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       "notify.reminder_time": { name: "reminderMinutes", type: "Int?", default: "nil" },
       "notify.still_running": { default: "true" },
       "notify.new_bests": { default: "true" },
+      "notify.challenge_results": { default: "true" },
       live_activity: { default: "true" },
       // A new lifter gets their region's unit at setup; phones from before units read pounds.
       units: { name: "unitsRaw", default: '"lb"' },

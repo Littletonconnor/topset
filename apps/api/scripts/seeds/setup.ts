@@ -45,6 +45,7 @@ async function insertSettings(deps: Deps, athlete: AthleteID, id: IdMaker): Prom
       still_running: true,
       new_bests: true,
       weekly_summary: false,
+      challenge_results: true,
     },
     liveActivity: true,
   });

@@ -103,6 +103,10 @@ export const ResultMember = z.object({
   gain_pct: z.number().nullable(),
   /** Metres run, for a miles duel, a miles goal or a miles race. */
   metres: z.number().nullable().default(null),
+  /** Days trained and planned, and which days, for a week, a league week or a goal; null otherwise. */
+  trained: z.number().int().nullable().default(null),
+  planned: z.number().int().nullable().default(null),
+  days: z.array(LocalDate).nullable().default(null),
   outcome: Outcome,
 });
 

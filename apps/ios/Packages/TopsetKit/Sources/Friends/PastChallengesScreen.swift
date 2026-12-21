@@ -5,9 +5,13 @@ import SwiftData
 import SwiftUI
 
 /// Past challenges: the reader's trophy case, then every result of the last
-/// year by month, newest first, with who won and everyone's score.
+/// year by month, newest first, with who won and everyone's score. A row
+/// opens that result's page.
 struct PastChallengesScreen: View {
+    let sync: SyncService
+
     @Query private var states: [FriendsState]
+    @State private var revealing: ChallengeResultRoute?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
 
@@ -35,6 +39,7 @@ struct PastChallengesScreen: View {
         }
         .background(Palette.bg)
         .onChange(of: challenges.past, initial: true) { _, past in months = Self.months(past) }
+        .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
         .navigationTitle("Past challenges")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -59,6 +64,27 @@ struct PastChallengesScreen: View {
     }
 
     private func row(_ result: ChallengeResultRecord) -> some View {
+        Button {
+            revealing = ChallengeResultRoute(id: result.id)
+        } label: {
+            rowLabel(result)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func rowLabel(_ result: ChallengeResultRecord) -> some View {
+        HStack(spacing: Space.s3) {
+            rowText(result)
+            Image(systemName: "chevron.right")
+                .font(.topsetFootnote.weight(.semibold))
+                .foregroundStyle(Palette.ink3)
+        }
+        .padding(Space.s4)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rowText(_ result: ChallengeResultRecord) -> some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: ChallengeText.outcome(result))
                 .font(.topsetHeadline)
@@ -73,8 +99,6 @@ struct PastChallengesScreen: View {
             .foregroundStyle(Palette.ink2)
             .lineLimit(3)
         }
-        .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }

@@ -5367,6 +5367,10 @@
           },
           "weekly_summary": {
             "type": "boolean"
+          },
+          "challenge_results": {
+            "default": true,
+            "type": "boolean"
           }
         },
         "required": [
@@ -5376,7 +5380,8 @@
           "reminder_time",
           "still_running",
           "new_bests",
-          "weekly_summary"
+          "weekly_summary",
+          "challenge_results"
         ],
         "additionalProperties": false
       },
@@ -11460,6 +11465,35 @@
               "null"
             ]
           },
+          "trained": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "planned": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "days": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
           "outcome": {
             "$ref": "#/components/schemas/ChallengeOutcome"
           }
@@ -11471,6 +11505,9 @@
           "score",
           "gain_pct",
           "metres",
+          "trained",
+          "planned",
+          "days",
           "outcome"
         ],
         "additionalProperties": false

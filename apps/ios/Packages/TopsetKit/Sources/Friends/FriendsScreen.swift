@@ -18,6 +18,8 @@ public struct FriendsScreen: View {
     @State private var adding = false
     @State var accepting: String?
     @State var starting: ChallengeStart?
+    /// The result whose page is open.
+    @State var revealing: ChallengeResultRoute?
     @AppStorage("friends.firstFriendCard.done") var firstFriendDone = false
     @State var refusal: String?
 
@@ -46,6 +48,7 @@ public struct FriendsScreen: View {
         }
         .refreshable { await sync.syncNow() }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
+        .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
         .sheet(item: $starting) { start in
             ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
         }
@@ -107,7 +110,7 @@ struct FriendsDestinations: ViewModifier {
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
                 case .latest: LatestScreen(sync: sync)
-                case .past: PastChallengesScreen()
+                case .past: PastChallengesScreen(sync: sync)
                 case .recap(let month): MonthRecapScreen(month: month)
                 }
             }

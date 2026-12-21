@@ -106,9 +106,9 @@ describe("a week between two friends", () => {
     const done = await getChallenges(at("2026-12-22T12:00:00Z"), ana);
     expect(done.running).toEqual([]);
     expect(done.past.map((r) => [r.kind, r.outcome, r.trophies])).toEqual([["week", "won", ["week_won"]]]);
-    expect(done.past[0]?.members.map((m) => [m.display_name, m.outcome])).toEqual([
-      ["Ana", "won"],
-      ["Ben", "lost"],
+    expect(done.past[0]?.members.map((m) => [m.display_name, m.outcome, m.trained, m.days])).toEqual([
+      ["Ana", "won", 1, ["2026-12-16"]],
+      ["Ben", "lost", 0, []],
     ]);
     expect(done.trophies).toEqual([{ kind: "week_won", count: 1 }]);
 
