@@ -40,7 +40,7 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   lint-override ratchet and these instruction files. `pnpm check:agents` runs only the last.
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
   print a skip line. `pnpm ios:run --seed week3` opens the app in the
-  Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.
+  Simulator with a lifter three weeks in (other seeds in `DemoSeed.swift`); `pnpm ios:logs` streams its log.
   `pnpm ios:journey` taps a new lifter's first day through with no AI.
   `pnpm ios:sweep` opens every screen with Apple's accessibility audit and
   `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`).

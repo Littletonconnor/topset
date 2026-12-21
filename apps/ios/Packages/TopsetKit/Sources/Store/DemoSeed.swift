@@ -3,34 +3,102 @@ import Foundation
 import SwiftData
 import Training
 
-/// A lifter three weeks into training, for `pnpm ios:run --seed week3` and
-/// screenshots: set up, with an upper/lower split twice a week, every lift
-/// up 5 lb a week, a 4-day program Claude built in its fourth week, and
-/// Claude's draft of the next block waiting for review.
-/// The history is loaded through Import, so it is ordinary history. Debug
-/// builds read the `-TopsetSeed week3` launch argument; nothing else calls it.
+/// Lifters in the states Topset has to get right, for checking a build in the
+/// Simulator without an account or a network: `pnpm ios:run --seed <name>`
+/// launches a debug build with `-TopsetSeed <name>`, and screenshots use
+/// week3. The history is loaded through Import, so it is ordinary history.
+/// Release builds never call it.
 @MainActor
 public enum DemoSeed {
     /// The launch argument's key, as `UserDefaults` reads it.
     public static let key = "TopsetSeed"
 
-    /// Seeds an empty phone. A phone with a lifter on it is left alone.
+    /// Every lifter a launch can name. Each one is set up, with setup done.
+    public enum Scenario: String, CaseIterable, Sendable {
+        /// Three weeks in: an upper/lower split twice a week, every lift up
+        /// 5 lb a week, a 4-day program Claude built this week, and Claude's
+        /// draft of the next block waiting for review.
+        case week3
+        /// Setup just finished: a program that starts today, nothing logged.
+        case firstDay = "first-day"
+        /// week3 read in kilograms.
+        case kilograms
+        /// week3 with the workout in progress: two bench sets logged, the
+        /// rest planned. The app reopens it on launch.
+        case midWorkout = "mid-workout"
+        /// week3's history, but the last workout was five weeks ago and the
+        /// program kept running: the comeback after a layoff.
+        case layoff
+        /// Three weeks logged freestyle, no program and no AI.
+        case noProgram = "no-program"
+        /// A year of training, twice a week with a lighter week every fourth,
+        /// no program: long History, full charts, records.
+        case year
+    }
+
+    /// Seeds an empty phone. A phone with a lifter on it is left alone, and
+    /// a name that isn't a scenario does nothing.
     public static func apply(_ name: String, to context: ModelContext, now: Date = .now) {
-        guard name == "week3", Profile(context: context).current() == nil,
-            let file = try? HistoryFile.read(csv(now: now))
-        else { return }
-        let athlete = Profile(context: context).create(
+        guard let scenario = Scenario(rawValue: name), Profile(context: context).current() == nil else { return }
+        let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let profile = Profile(context: context)
+        let athlete = profile.create(
             name: "Sam", account: .init(email: nil, appleUserID: nil), goal: .strength, experience: .intermediate)
         athlete.setupStep = nil
-        HistoryImporter(context: context).apply(file, fileName: "week3 seed", at: now)
-        let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
-        let start = Calendar.iso.date(byAdding: .day, value: -21, to: monday) ?? monday
-        let book = ProgramBook(context: context)
-        book.start(
-            claudeProgram, startOn: start, by: Authorship(name: "Claude", reason: claudeReason, accepted: true), at: now
-        )
-        context.insert(Proposal(nextBlock(at: now)))
+        switch scenario {
+        case .week3, .kilograms, .midWorkout:
+            importHistory(csv(now: now), into: context, at: now)
+            runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
+        case .firstDay:
+            runClaudeProgram(startOn: Calendar.iso.startOfDay(for: now), in: context, at: now)
+        case .layoff:
+            importHistory(csv(now: now, weeksAgo: 5), into: context, at: now)
+            runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
+        case .noProgram:
+            importHistory(csv(now: now), into: context, at: now)
+        case .year:
+            importHistory(csv(now: now, weeks: 52, lighterEvery: 4), into: context, at: now)
+        }
+        if scenario == .kilograms {
+            profile.setUnits(.kilograms, for: athlete)
+        }
+        if scenario == .midWorkout {
+            startUpperDay(for: athlete, in: context, at: now)
+        }
         try? context.save()
+    }
+
+    private static func importHistory(_ csv: String, into context: ModelContext, at now: Date) {
+        guard let file = try? HistoryFile.read(csv) else { return }
+        HistoryImporter(context: context).apply(file, fileName: "demo seed", at: now)
+    }
+
+    /// Claude's 8-week program, started on `startOn`, with its draft of the
+    /// next block waiting for review.
+    private static func runClaudeProgram(startOn: Date, in context: ModelContext, at now: Date) {
+        ProgramBook(context: context).start(
+            claudeProgram, startOn: startOn, by: Authorship(name: "Claude", reason: claudeReason, accepted: true),
+            at: now)
+        context.insert(Proposal(nextBlock(at: now)))
+    }
+
+    /// Today's upper day, started 20 minutes ago, with two bench sets logged.
+    private static func startUpperDay(for athlete: Athlete, in context: ModelContext, at now: Date) {
+        let log = WorkoutLog(context: context)
+        let started = now.addingTimeInterval(-20 * 60)
+        let workout = log.start(name: "Upper", at: started)
+        guard let bench = Catalog.exercise("barbell-bench-press"), let row = Catalog.exercise("barbell-row") else {
+            return
+        }
+        let entry = log.add(bench, to: workout, for: athlete)
+        log.add(row, to: workout, for: athlete)
+        for (index, set) in entry.orderedSets.filter({ $0.type == .working }).prefix(2).enumerated() {
+            log.log(set, via: .row, restSeconds: 0, at: started.addingTimeInterval(Double(index + 1) * 4 * 60))
+        }
+    }
+
+    private static func weeks(_ count: Int, from monday: Date) -> Date {
+        Calendar.iso.date(byAdding: .day, value: count * 7, to: monday) ?? monday
     }
 
     private static let days: [(name: String, weekday: Int, lifts: [(String, Double, Int)])] = [
@@ -38,23 +106,36 @@ public enum DemoSeed {
         ("Lower", 3, [("Back Squat", 245, 6), ("Romanian Deadlift", 205, 8), ("Leg Press", 360, 12)]),
     ]
 
-    /// Three finished weeks before this one, as CSV in Topset's export shape.
-    static func csv(now: Date, calendar: Calendar = .iso) -> String {
+    /// Pounds gained after `climbs` weeks of progress: 5 lb a week for the
+    /// first 12, then 5 lb a month, as an intermediate's progress slows.
+    private static func gain(afterClimbing climbs: Int) -> Double {
+        Double(climbs <= 12 ? climbs * 5 : 60 + (climbs - 12) / 4 * 5)
+    }
+
+    /// `weeks` finished weeks of the upper/lower split, the last one ending
+    /// `weeksAgo` weeks before this one, as CSV in Topset's export shape.
+    /// Loads climb 5 lb a week, slowing after 12 weeks; with `lighterEvery`, every that-many-th week
+    /// is a lighter week at 90% that the next week picks up from.
+    static func csv(now: Date, weeks: Int = 3, weeksAgo: Int = 0, lighterEvery: Int? = nil) -> String {
+        let calendar = Calendar.iso
         let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         var lines = ["started_at,ended_at,workout,exercise,type,load_lb,reps,rpe"]
-        for week in 0..<3 {
+        for week in 0..<weeks {
+            let lighter = lighterEvery.map { (week + 1).isMultiple(of: $0) } ?? false
+            let climbed = lighterEvery.map { week - week / $0 } ?? week
             for day in days {
-                let offset = (week - 3) * 7 + day.weekday
+                let offset = (week - weeks - weeksAgo) * 7 + day.weekday
                 guard let date = calendar.date(byAdding: DateComponents(day: offset, hour: 7), to: monday) else {
                     continue
                 }
                 let started = date.formatted(.iso8601)
                 let ended = date.addingTimeInterval(58 * 60).formatted(.iso8601)
                 for (exercise, load, reps) in day.lifts {
-                    let weekLoad = HistoryExport.number(load + Double(week * 5))
+                    let full = load + gain(afterClimbing: climbed)
+                    let weekLoad = HistoryExport.number(lighter ? (full * 0.9 / 5).rounded() * 5 : full)
                     lines.append(
                         "\(started),\(ended),\(day.name),\(exercise),warmup,\(HistoryExport.number(load / 2)),5,")
-                    for rpe in ["7", "8", "9"] {
+                    for rpe in lighter ? ["6", "6", "7"] : ["7", "8", "9"] {
                         lines.append("\(started),\(ended),\(day.name),\(exercise),working,\(weekLoad),\(reps),\(rpe)")
                     }
                 }

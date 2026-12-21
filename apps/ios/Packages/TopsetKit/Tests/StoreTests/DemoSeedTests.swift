@@ -1,0 +1,122 @@
+import Foundation
+import SwiftData
+import Testing
+import Training
+
+@testable import Store
+
+@MainActor
+@Suite("Demo seed")
+struct DemoSeedTests {
+    let container: ModelContainer
+
+    init() throws {
+        container = try TopsetStore.makeContainer(inMemory: true)
+    }
+
+    private var context: ModelContext { container.mainContext }
+
+    private func seed(_ scenario: DemoSeed.Scenario) {
+        DemoSeed.apply(scenario.rawValue, to: context)
+    }
+
+    private func workouts() throws -> [Workout] {
+        try context.fetch(FetchDescriptor<Workout>())
+    }
+
+    @Test("every scenario leaves a lifter with setup done", arguments: DemoSeed.Scenario.allCases)
+    func everyScenarioSetsUpALifter(_ scenario: DemoSeed.Scenario) throws {
+        seed(scenario)
+        let athlete = try #require(Profile(context: context).current())
+        #expect(athlete.setupStep == nil)
+    }
+
+    @Test("a name that isn't a scenario leaves the phone empty")
+    func unknownNameDoesNothing() {
+        DemoSeed.apply("nobody", to: context)
+        #expect(Profile(context: context).current() == nil)
+    }
+
+    @Test("a phone with a lifter on it is left alone")
+    func seededPhoneIsLeftAlone() throws {
+        seed(.noProgram)
+        let before = try workouts().count
+        seed(.year)
+        #expect(try workouts().count == before)
+    }
+
+    @Test("week3 runs Claude's program with a draft waiting")
+    func week3RunsAProgram() throws {
+        seed(.week3)
+        #expect(ProgramBook(context: context).activeProgram() != nil)
+        #expect(try context.fetch(ProgramQuery.pendingProposals()).count == 1)
+        #expect(try workouts().count == 6)
+    }
+
+    @Test("first-day has a program and nothing logged")
+    func firstDayHasNothingLogged() throws {
+        seed(.firstDay)
+        #expect(ProgramBook(context: context).activeProgram() != nil)
+        #expect(try workouts().isEmpty)
+    }
+
+    @Test("kilograms reads loads in kilograms")
+    func kilogramsSwitchesUnits() throws {
+        seed(.kilograms)
+        let profile = Profile(context: context)
+        let athlete = try #require(profile.current())
+        #expect(profile.preferences(of: athlete).units == .kilograms)
+    }
+
+    @Test("mid-workout has a workout running with two sets logged")
+    func midWorkoutIsRunning() throws {
+        seed(.midWorkout)
+        let workout = try #require(WorkoutLog(context: context).activeWorkout())
+        let logged = workout.exercises.flatMap(\.sets).filter(\.isLogged)
+        #expect(workout.exercises.count == 2)
+        #expect(logged.count == 2)
+    }
+
+    @Test("layoff's last workout is five weeks back")
+    func layoffIsFiveWeeksBack() throws {
+        seed(.layoff)
+        let last = try #require(try workouts().map(\.startedAt).max())
+        let days = try #require(Calendar.iso.dateComponents([.day], from: last, to: .now).day)
+        #expect(days >= 5 * 7)
+        #expect(ProgramBook(context: context).activeProgram() != nil)
+    }
+
+    @Test("no-program logs history with no program or draft")
+    func noProgramHasHistoryOnly() throws {
+        seed(.noProgram)
+        #expect(ProgramBook(context: context).activeProgram() == nil)
+        #expect(try context.fetch(ProgramQuery.pendingProposals()).isEmpty)
+        #expect(try workouts().count == 6)
+    }
+
+    @Test("year logs two workouts a week for 52 weeks")
+    func yearIsAYear() throws {
+        seed(.year)
+        #expect(try workouts().count == 104)
+    }
+
+    @Test("a year's lighter weeks sit under the week before and the next week climbs past it")
+    func lighterWeeksDip() throws {
+        let rows = DemoSeed.csv(now: .now, weeks: 5, lighterEvery: 4)
+            .split(separator: "\n")
+            .filter { $0.contains("Barbell Bench Press,working") }
+            .compactMap { Double($0.split(separator: ",")[5]) }
+        // Three working sets a week, one bench day a week.
+        let weekly = stride(from: 0, to: rows.count, by: 3).map { rows[$0] }
+        #expect(weekly == [185, 190, 195, 180, 200])
+    }
+
+    @Test("a year's progress slows after 12 weeks, ending at a load an intermediate reaches")
+    func yearProgressSlows() {
+        let bench = DemoSeed.csv(now: .now, weeks: 52, lighterEvery: 4)
+            .split(separator: "\n")
+            .filter { $0.contains("Barbell Bench Press,working") }
+            .compactMap { Double($0.split(separator: ",")[5]) }
+        #expect(bench.max() == 275)
+    }
+}
