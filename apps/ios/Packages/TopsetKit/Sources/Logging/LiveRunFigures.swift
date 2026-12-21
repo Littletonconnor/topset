@@ -3,8 +3,9 @@ import SwiftUI
 import Training
 
 /// The first page: the lines a glance needs mid-stride, each one VoiceOver
-/// element, the same for runs and walks. A line with nothing to show (no heart
-/// rate, no pace yet) is left out. On a treadmill the distance is from steps.
+/// element, the same for runs and walks. A line with nothing to show yet (no
+/// pace) is left out; heart rate says what to wear until one arrives. On a
+/// treadmill the distance is from steps.
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
     let treadmill: Bool
@@ -55,26 +56,49 @@ struct LiveRunFigures<Header: View>: View {
         }
     }
 
-    /// Always on screen: the beat now with its zone, and under it the trace
-    /// beating at that rate; or what to wear for one.
-    private var heartLine: some View {
-        VStack(spacing: 0) {
-            RunFigureLine(
-                reading.heart.map { "\($0.bpm)" } ?? "--", unit: "bpm", label: heartLabel, color: Palette.dataHRV,
-                paused: reading.heart == nil, rule: false
-            ) {
-                if let zone = reading.zone { HeartZoneBar(zone: zone) }
+    /// The beat now with its zone, and under it the trace beating at that
+    /// rate. With nothing sending a heart rate yet, one quiet row says what to
+    /// wear instead: no empty number, no flat trace.
+    @ViewBuilder private var heartLine: some View {
+        if let heart = reading.heart {
+            VStack(spacing: 0) {
+                RunFigureLine(
+                    "\(heart.bpm)", unit: "bpm", label: heartLabel(age: heart.age), color: Palette.dataHRV,
+                    paused: false, rule: false
+                ) {
+                    if let zone = reading.zone { HeartZoneBar(zone: zone) }
+                }
+                HeartMonitor(bpm: heart.bpm, live: heart.age <= 15)
+                    .padding(.bottom, Space.s2)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
             }
-            HeartMonitor(bpm: reading.heart.map(\.bpm), live: (reading.heart?.age ?? 0) <= 15)
-                .padding(.bottom, Space.s2)
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
+        } else {
+            HeartWaitingLine()
         }
     }
 
-    private var heartLabel: Text {
-        guard let heart = reading.heart else { return Text("Heart rate · wear AirPods Pro 3, a strap or a watch") }
-        guard heart.age > 15 else { return Text("Heart rate") }
-        return Text("Heart rate · \(max(1, Int(heart.age / 60))) min ago")
+    private func heartLabel(age: Double) -> Text {
+        guard age > 15 else { return Text("Heart rate") }
+        return Text("Heart rate · \(max(1, Int(age / 60))) min ago")
+    }
+}
+
+/// Heart rate before anything sends one: the red heart, and what to wear for it.
+struct HeartWaitingLine: View {
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Heart rate").font(.topsetBody).foregroundStyle(Palette.ink)
+                Text("Wear AirPods Pro 3, a strap or a watch to see it here")
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        } icon: {
+            Image(systemName: "heart.fill").foregroundStyle(Palette.dataHRV)
+        }
+        .frame(maxWidth: .infinity, minHeight: HitTarget.min, alignment: .leading)
+        .padding(.vertical, Space.s3)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
+        .accessibilityElement(children: .combine)
     }
 }
 
