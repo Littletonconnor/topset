@@ -2,9 +2,8 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// A run or walk in progress, in pages you swipe between like Apple's Workout
-/// app: the figures (distance, mile time and speed now, heart rate with its
-/// zone, time), the splits, and outdoors a map of the route. Runs and walks
+/// A run or walk in progress: the figures, and outdoors a map of the route a
+/// swipe away, like Apple's Workout app. Runs and walks
 /// look the same; on a treadmill the distance comes from steps. Pause stops
 /// the clock; End shows only while paused, so a pocket can't end the run with
 /// one touch. The chevron puts it away to use the rest of the app.
@@ -48,14 +47,13 @@ public struct LiveRunScreen: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
             TabView(selection: $page) {
-                LiveRunFigures(reading: reading, header: header(reading))
+                LiveRunFigures(reading: reading, showsSteps: walking || treadmill, header: header(reading))
                     .tag(LiveRunPage.figures)
-                LiveRunSplits(track: track, reading: reading, header: header(reading)).tag(LiveRunPage.splits)
                 if !treadmill {
                     LiveRunMap(track: track, reading: reading).tag(LiveRunPage.map)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
+            .tabViewStyle(.page(indexDisplayMode: treadmill ? .never : .always))
             .indexViewStyle(.page(backgroundDisplayMode: .interactive))
         }
         .background(Palette.bg)
@@ -132,5 +130,5 @@ public struct LiveRunScreen: View {
 }
 
 enum LiveRunPage: Hashable {
-    case figures, splits, map
+    case figures, map
 }

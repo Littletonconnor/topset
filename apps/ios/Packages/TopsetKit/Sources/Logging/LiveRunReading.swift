@@ -20,10 +20,8 @@ struct LiveRunReading {
     /// The latest heart rate from the last ten minutes, and its age in seconds.
     let heart: (bpm: Int, age: Double)?
     let zone: Int?
-
-    let wholeSplits: Int
-    /// Seconds into the mile (or km) you're on.
-    let splitSeconds: Double
+    /// Steps the phone counted since the start.
+    let steps: Int
 
     init(track: RunTrack, at date: Date, unit: RunUnit, zones: HeartZones) {
         seconds = track.seconds(at: date)
@@ -40,8 +38,7 @@ struct LiveRunReading {
         avgSpeed = moved.seconds >= 1 ? moved.metres / unit.metres / moved.seconds * 3600 : 0
         heart = track.isPaused ? nil : track.latestBpm(at: date)
         zone = heart.flatMap { $0.age <= 15 ? zones.zone(of: Double($0.bpm)) : nil }
-        wholeSplits = track.wholeSplits
-        splitSeconds = track.splitSeconds(at: date)
+        steps = track.steps
     }
 
     /// Seconds between changes of mile time and speed: often enough to follow

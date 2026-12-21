@@ -4,12 +4,14 @@ import Training
 
 /// The first page, read at a glance mid-stride, most important first: time
 /// largest, then distance, then mile time and speed side by side, then heart
-/// rate. Each figure is a number with its unit and at most two words under
+/// rate, then steps on walks and treadmills. Each figure is a number with its unit and at most two words under
 /// it, one VoiceOver element each, the same for runs and walks. Mile time is
 /// the one now (the average waits for the summary); speed is the average. A
 /// figure with nothing to show yet (no pace, no heart rate) is left out.
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
+    /// Walks and treadmills count steps; outdoor runs leave them out.
+    let showsSteps: Bool
     let header: Header
 
     var body: some View {
@@ -25,6 +27,10 @@ struct LiveRunFigures<Header: View>: View {
                         paused: reading.paused)
                 }
                 heartLine
+                if showsSteps {
+                    RunFigureLine(
+                        reading.steps.formatted(), label: Text("Steps"), paused: reading.paused)
+                }
             }
             .padding(.horizontal, Space.s5)
             .padding(.top, Space.s4)
