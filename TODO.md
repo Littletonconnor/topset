@@ -99,31 +99,13 @@ On the next TestFlight build.
 
 ### Other decisions
 
-- [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
-      for a world-class app"). See Outcomes below. Recommended **1 · The
-      live workout is App Store feature-ready**, then 2 and 3.
-- [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
-      minute; the free runner took 9 to 20 minutes on 16 Dec). See Fast builds.
-- [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
-      app and MCP already use "Adjust today", "Change this exercise" and
-      "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
-
-- [ ] 🙋 **What Topset Pro adds** (since 18 Dec; thread "Plan subscriptions,
-      referrals and friends"). See Topset Pro. Recommended **connecting your
-      AI is Pro**: the app stays complete without it, and the AI connection
-      is what costs Topset to run. Other options: everything in the app is
-      free and Pro adds AI writes (programs, changes) only; or all free and
-      Pro is a supporter plan.
-- [ ] 🙋 **Pro prices.** Recommended **$4.99 a month or $29.99 a year**
-      (half off yearly) with a one-week free trial, beside Strong; Hevy is
-      $2.99 or $23.99, Fitbod $15.99 or $95.99.
-- [ ] 🙋 **Referral reward.** Recommended **a free month for both**: the
-      friend's first month, and the inviter's once the friend pays, at most
-      12 a year.
-- [ ] 🙋 **Friends free or Pro.** Recommended **free**, since friends are
-      how new lifters arrive.
+- [ ] 🙋 **What stays open once a plan lapses** (since 21 Dec; thread
+      "Record Connor's pricing and roadmap picks"). See Topset Pro. Sign in,
+      Subscribe, Restore and Delete account must stay open (Apple 5.1.1(v)).
+      Recommended **also Export**, so a lifter can always take their own
+      data; otherwise nothing else works without the plan.
 
 ### List Topset in Claude and ChatGPT
 
@@ -177,7 +159,8 @@ EU non-trader, and not a medical device.
 ## Outcomes
 
 Big goals Claude plans and runs end to end, ranked. Connor picks one; a
-thread then owns it until every line of its bar is proven. Each outcome turns
+thread then owns it until every line of its bar is proven. **Connor picked
+1 · The live workout first (21 Dec).** Each outcome turns
 into its own checklist sections lower in this file once picked, and the
 sections named on its Covers line fold into it.
 
@@ -398,29 +381,43 @@ Connor's steps, in order, whenever he's ready (he'll pick this up later,
       as `OPENAI_APPS_CHALLENGE`, connect as review@, fill Review details,
       submit, and Publish once approved.
 
-## Topset Pro: monthly and yearly plans
+## Topset Pro: one plan, everything included
 
-Researched 18 Dec (thread "Plan subscriptions, referrals and friends").
-Topset launches free; Pro comes later as an auto-renewing subscription, one
-subscription group with a monthly and a yearly plan. Nothing here is built
-until Connor answers the Pro picks under Waiting on Connor.
+Connor's picks (21 Dec): one plan with everything in it, **$4.99 a month or
+$29.99 a year**, with a **one-week free trial** for new subscribers. There is
+no free tier and nothing is sold on its own: logging, progression, History,
+export, Friends and the AI connection are all in the plan, for lifters with
+an AI and without one. After the trial, a lifter without the plan can't use
+the app; the only ways in for free are Connor's invites (next section) and
+referral months. Researched 18 Dec (thread "Plan subscriptions, referrals
+and friends").
 
-What the research says:
+What the rules say:
 
-- **Apple's in-app purchase is required** for anything that unlocks a
-  feature, the AI connection included (3.1.1). Because the AI connection is
-  used outside the app, Pro may also be sold on the web, as long as it is
-  sold in the app too (3.1.3(b)). In the US the app may link to a web
-  checkout (since May 2025); the appeals court said in December 2025 that
-  Apple may charge some fee on those sales, and no rate is set yet. Web
-  checkout waits until that is settled.
-- **Inside ChatGPT, Topset can't sell or promote Pro** (plugin guidelines
-  5.3): if the AI connection is Pro, a tool may say Pro is needed and link
-  an information page, never a checkout or upgrade pitch. Claude's directory
+- **Apple's in-app purchase is required** for the plan, the AI connection
+  included (3.1.1). Because the AI connection is used outside the app, the
+  plan may also be sold on the web, as long as it is sold in the app too
+  (3.1.3(b)). In the US the app may link to a web checkout (since May 2025);
+  the appeals court said in December 2025 that Apple may charge some fee on
+  those sales, and no rate is set yet. Web checkout waits until that is
+  settled.
+- **A paid-only app is allowed.** Apple accepts an app that asks for a
+  subscription before use, as long as the paywall meets 3.1.2: the price
+  and renewal period stand out more than the trial, the trial says what it
+  turns into, and Restore Purchases, Terms and Privacy are on it.
+- **Some things stay open without the plan.** Sign in, Subscribe, Restore
+  Purchases and Delete account must work for anyone (5.1.1(v) requires
+  account deletion in the app). Exporting the lifter's own data is
+  recommended too (Waiting on Connor), so nothing is held back once a plan
+  lapses.
+- **App Review needs a way in.** The review account gets a free grant, so
+  reviewers see the full app; the notes say so.
+- **Inside ChatGPT, Topset can't sell or promote the plan** (plugin
+  guidelines 5.3): a tool may say a Topset plan is needed and link an
+  information page, never a checkout or upgrade pitch. Claude's directory
   policy applies the same care.
-- **The free app stays complete** (works without AI, Apple's 4.2). Logging,
-  progression, History, export and the lifter's data are never behind Pro.
-  If Pro lapses nothing is lost; only what Pro adds pauses.
+- **Working without AI is unchanged.** The plan is the whole app; a lifter
+  who never connects an AI gets every screen and feature.
 - **Rivals' prices** (checked Sep 2026): Hevy Pro $2.99 a month or $23.99 a
   year; Strong Pro $4.99 or $29.99; Fitbod $15.99 or $95.99.
 - **Apple's cut**: 15% from day one in the Small Business Program (under $1M
@@ -431,61 +428,64 @@ What the research says:
   Topset is a non-trader today, and a trader's address and phone show on the
   App Store page in the EU.
 
-Plan, once the picks are in:
-
-- [ ] 🤖 **RFC: Topset Pro.** What Pro adds, prices, how the phone and server
-      agree on who has Pro, what pauses on lapse, and Apple's official
-      `@apple/app-store-server-library` (a new dependency) against
-      RevenueCat. Recommended: StoreKit 2 on the phone and Apple's library
-      on the server, because Topset already has a server that must know who
-      has Pro (the AI connection runs there), and a third party would add a
-      revenue cut and another copy of every purchase.
+- [ ] 🤖 **RFC: Topset Pro.** One plan for the whole app, prices, how the
+      phone and server agree on who has the plan, what stays open without
+      it, and Apple's official `@apple/app-store-server-library` (a new
+      dependency) against RevenueCat. Recommended: StoreKit 2 on the phone
+      and Apple's library on the server, because Topset already has a
+      server that must know who has the plan (the AI connection runs
+      there), and a third party would add a revenue cut and another copy of
+      every purchase.
 - [ ] 🙋 **App Store Connect**: Paid Apps agreement, bank and tax forms,
       enrol in the Small Business Program, switch to EU trader, then create
-      the subscription group, the two plans and a one-week free trial for new
-      subscribers. Turn on Family Sharing for both plans.
-- [ ] 🤖 **Server entitlement.** One answer to "does this lifter have Pro,
-      and until when": an active Apple subscription or a free grant (next
-      section). The purchase carries the athlete id as its
+      the subscription group, the two plans ($4.99 monthly, $29.99 yearly)
+      and a one-week free trial for new subscribers. Turn on Family Sharing
+      for both plans.
+- [ ] 🤖 **Server entitlement.** One answer to "does this lifter have the
+      plan, and until when": an active Apple subscription, a trial, or a
+      free grant (next section). The purchase carries the athlete id as its
       `appAccountToken`; App Store Server Notifications V2 land on a new API
       route that checks Apple's signature, and a daily job asks the App
       Store Server API about any subscription whose renewal passed. Logs
       say status and counts only, never transaction ids.
 - [ ] 🤖 **On the phone.** StoreKit 2's `Transaction.currentEntitlements`
       decides on the phone, offline and instantly, and syncs up like any
-      other write. Works without a Topset account: a lifter can buy Pro
-      before signing in, and it links to their account once they do.
+      other write. Works without a Topset account: a lifter can start the
+      trial before signing in, and it links to their account once they do.
 - [ ] 🤖 **Paywall that meets 3.1.2**, designed on the canvas first: what
-      Pro adds in one line each, both prices with their renewal period
+      Topset does in a few lines, both prices with their renewal period
       before Subscribe, the trial terms, Restore Purchases, Terms and Privacy
-      links. Apple's `SubscriptionStoreView` covers most of it natively. A
-      Terms of Use link on the App Store page.
+      links, and a way to sign in for invited lifters. Apple's
+      `SubscriptionStoreView` covers most of it natively. A Terms of Use
+      link on the App Store page.
 - [ ] 🤖 **You › Topset Pro**: the plan, renewal date, Manage (Apple's own
       sheet), Restore, and Redeem a code (Apple's own offer code sheet).
-- [ ] 🤖 **The AI connection checks Pro** (if AI is the Pro feature): a
-      lifter without Pro can still sign in from their AI, and every tool
-      answers with one plain line on what Pro adds and where to start it,
-      never an error code.
+- [ ] 🤖 **The AI connection checks the plan**: a lifter without it can
+      still sign in from their AI, and every tool answers with one plain
+      line that a Topset plan is needed and where to start it, never an
+      error code.
 - [ ] 🤖 **Privacy**: App Privacy gains Purchases (linked to the lifter),
       and the privacy policy says what Apple shares about a purchase.
-- [ ] 🤖 **Tests**: StoreKit testing in Xcode for buy, renew, lapse,
+- [ ] 🤖 **Tests**: StoreKit testing in Xcode for buy, trial, renew, lapse,
       refund and restore; API tests for every notification type Apple sends.
 
-## Free Pro for people Connor picks
+## Free access for people Connor invites
 
-Connor wants to give Pro to people he chooses, for free. Two ways, used for
-different people:
+Connor gives the plan free to people he chooses (21 Dec: "I need a way to
+invite people who don't have to pay"). Two ways, used for different people:
 
-- **A free grant, for friends, family and testers (recommended default).**
-  Connor tells his own AI "give Sam free Pro until June" (or "for good"),
-  and a developer-only MCP tool, gated like `list_feedback` by
+- **A free grant, for friends, family, testers and App Review.** Connor
+  tells his own AI "give Sam free Pro until June" (or "for good"), and a
+  developer-only MCP tool, gated like `list_feedback` by
   `DEVELOPER_ATHLETE_IDS`, writes a grant: the athlete (found by their
   sign-in email), an end date or none, and a reason from a fixed list.
-  The lifter sees "Pro, on the house" in You › Topset Pro with no
-  Subscribe button. Nothing is typed into the app to unlock it, which is
-  what 3.1.1 forbids ("its own mechanisms ... license keys, QR codes"), so
-  App Review sees a lifter whose account already has Pro. No Apple ID, card
-  or renewal involved, and Connor can end it any time.
+  Someone not yet on Topset is invited by email: the grant waits for that
+  email to sign in. The lifter signs in, skips the paywall and sees "Pro,
+  on the house" in You › Topset Pro with no Subscribe button. Nothing is
+  typed into the app to unlock it, which is what 3.1.1 forbids ("its own
+  mechanisms ... license keys, QR codes"), so App Review sees a lifter whose
+  account already has the plan. No Apple ID, card or renewal involved, and
+  Connor can end it any time.
 - **Apple offer codes, for strangers and promotions.** Up to 1 million
   redemptions an app a quarter. One-time-use codes expire within six
   months; custom codes (like LIFTFREE) can run with no end date and a
@@ -493,33 +493,34 @@ different people:
   sheet. They are a real subscription at a free price, so they renew into
   paid unless the lifter cancels, which is wrong for "free for good".
 
-- [ ] 🤖 Grants table and migration, read by the server entitlement above.
+- [ ] 🤖 Grants table and migration (grants by athlete or by an invited
+      email), read by the server entitlement above.
 - [ ] 🤖 Developer-only MCP tools `grant_pro`, `end_pro_grant` and
       `list_pro_grants`, with a reason the lifter never sees.
 - [ ] 🤖 You › Topset Pro shows the grant and its end date; a week before it
-      ends, one line says how to keep Pro.
+      ends, one line says how to keep the plan.
 - [ ] 🙋 A custom offer code for each campaign, in App Store Connect.
 
 ## Referral codes
 
 Every lifter gets a link to share; when a friend joins through it, both get
-something. App Review rejects referral codes that unlock features by
-themselves (3.1.1; Apple's developer forums show an app rejected for
-exactly this), so the reward always goes through Apple: the referral only
-records who invited whom, and the free time is an Apple offer code.
+a free month (Connor, 21 Dec). App Review rejects referral codes that unlock
+features by themselves (3.1.1; Apple's developer forums show an app rejected
+for exactly this), so the reward always goes through Apple: the referral
+only records who invited whom, and the free time is an Apple offer code.
 
 - **The link**: `gettopset.app/r/<code>`, sent from the share sheet. It opens
   Topset if it is installed and the App Store if not. Apple passes nothing
   through an install, so a new lifter confirms "Invited by Sam?" in setup,
   or types Sam's code; either way it only records the invite.
-- **The reward (recommended)**: the friend gets their first month of Pro free
-  (an offer code for new subscribers, shown right after the invite is
-  recorded); once the friend's first paid month renews, the inviter gets a
-  month free (a one-time-use code for existing subscribers, applied at
-  their next renewal, or a grant if they have no plan). At most 12 free
-  months a year per lifter. One-time-use codes are made in batches through
-  the App Store Connect API key Topset already has for TestFlight.
-- Before Pro exists, the same link adds the inviter as a friend (next
+- **The reward**: the friend gets their first month free (an offer code for
+  new subscribers, shown right after the invite is recorded, in place of
+  the one-week trial); once the friend's first paid month renews, the
+  inviter gets a month free (a one-time-use code for existing subscribers,
+  applied at their next renewal, or a grant if they have no plan). At most
+  12 free months a year per lifter. One-time-use codes are made in batches
+  through the App Store Connect API key Topset already has for TestFlight.
+- Before the plan exists, the same link adds the inviter as a friend (next
   section), which is reason enough to share it.
 
 - [ ] 🤖 Referral codes and invites tables; `gettopset.app/r/` added to the
@@ -564,10 +565,12 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 
 ## Friends
 
-A Friends tab: who did their plan this week, named levels on squat, bench
-and deadlift, friends' workouts to cheer, four challenges and a share card
-that adds the sender as a friend. Design: the canvas Friends page. Decision:
-[RFC 0030](rfc/0030-friends.md) (Connor said build, 19 Dec).
+Friends on Today (the Friends tab left in PR 470, 21 Dec): who did their
+plan this week, named levels on squat, bench and deadlift, friends' workouts
+to cheer, challenges and a share card that adds the sender as a friend.
+Design: the canvas Friends page. Decision: [RFC 0030](rfc/0030-friends.md)
+(Connor said build, 19 Dec). Friends are part of the one Topset Pro plan like
+everything else (Connor, 21 Dec).
 
 - [x] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
       and "next level at" in `packages/training` with `lift-levels.json`,
@@ -826,6 +829,8 @@ with the rest of the program unchanged.**
   - Keep the encoded prompt under about 2,000 characters.
 - [ ] 🙋 Test each link on your iPhone with the app installed and signed in:
       does it open the app, and is the prompt there?
+- [x] 🙋 Keep the scope names "Adjust today", "Change this exercise" and
+      "Change my program" (Connor, 21 Dec).
 - [x] 🤖 One MCP prompt per scope ("Adjust today", "Change this exercise",
       "Change my program") taking the same arguments, so the link and the
       chat's own prompt menu say the same thing. They are `adjust_today`,
@@ -939,7 +944,7 @@ when only a feature target changed, and Linux CI in under 2.**
       The last 10 green runs on main (16 Dec) took 8m45s to 20m07s for
       `build-and-test`, about 14.5 minutes in the middle: the busy night of
       merges queued them beside each other, so the next step is still the
-      type-checking hot spots or the faster runner.
+      type-checking hot spots.
 - [x] 🤖 Dropped the compilation cache. Over 38 runs on 12 Dec, unpacking
       its 300 to 400 MB took 4 seconds to 3 minutes, runs that restored it
       compiled the tests no faster (3.5 to 6 minutes either way), and each
@@ -968,10 +973,8 @@ when only a feature target changed, and Linux CI in under 2.**
       but `build-for-testing` still compiles every target (a run testing only
       DesignSystemTests compiled for 7 minutes), so the pick saves only the
       run. Most changes reach AppFeatureTests, which sees every target.
-- [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
-      cores, $0.102 a minute; standard macOS runners are free on a public
-      repository). An agent measures one run on a branch first, so the
-      choice is minutes saved against dollars a month.
+- [x] 🙋 Stay on the free `macos-26` runner (Connor, 21 Dec): no paid
+      `macos-26-xlarge`. Faster checks come from the work above.
 
 ## Home as a training journal
 
@@ -1265,7 +1268,8 @@ from before then require it when they read settings.
 - [x] 🤖 Privacy policy: written 17 Dec; Connor's OK is under Waiting on
       Connor › App Review.
 - [ ] 🤖 Public sign-up.
-- [ ] 🙋 Decide on billing: see Topset Pro, under Waiting on Connor.
+- [x] 🙋 Decide on billing: one Topset Pro plan, $4.99 a month or $29.99 a
+      year (Connor, 21 Dec). See Topset Pro.
 
 ### Feedback replies
 
