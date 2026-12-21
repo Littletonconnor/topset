@@ -29,17 +29,13 @@ struct LiveRunFigures<Header: View>: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    /// Miles (or km) an hour, now and on average.
-    @ViewBuilder private var speedLine: some View {
-        if let now = reading.recentSpeed {
-            let avg = reading.avgSpeed.map { reading.speedText($0) } ?? ""
-            RunFigureLine(
-                reading.speedText(now), unit: reading.speedUnitText,
-                label: avg.isEmpty ? Text("Speed now") : Text("Speed now · avg \(avg)"), paused: reading.paused)
-        } else if let avg = reading.avgSpeed {
-            RunFigureLine(
-                reading.speedText(avg), unit: reading.speedUnitText, label: Text("Avg speed"), paused: reading.paused)
-        }
+    /// Miles (or km) an hour on average, from the first second, with the speed now beside it.
+    private var speedLine: some View {
+        let avg = reading.speedText(reading.avgSpeed)
+        return RunFigureLine(
+            avg, unit: reading.speedUnitText,
+            label: reading.recentSpeed.map { Text("Avg speed · now \(reading.speedText($0))") } ?? Text("Avg speed"),
+            paused: reading.paused)
     }
 
     @ViewBuilder private var paceLine: some View {
@@ -59,12 +55,26 @@ struct LiveRunFigures<Header: View>: View {
         }
     }
 
-    @ViewBuilder private var heartLine: some View {
-        if let bpm = reading.bpm {
-            RunFigureLine("\(bpm)", unit: "bpm", label: Text("Heart rate"), color: Palette.dataHRV, paused: false) {
+    /// Always on screen: the beat now with its zone, and under it the trace
+    /// beating at that rate; or what to wear for one.
+    private var heartLine: some View {
+        VStack(spacing: 0) {
+            RunFigureLine(
+                reading.heart.map { "\($0.bpm)" } ?? "--", unit: "bpm", label: heartLabel, color: Palette.dataHRV,
+                paused: reading.heart == nil, rule: false
+            ) {
                 if let zone = reading.zone { HeartZoneBar(zone: zone) }
             }
+            HeartMonitor(bpm: reading.heart.map(\.bpm))
+                .padding(.bottom, Space.s2)
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
         }
+    }
+
+    private var heartLabel: Text {
+        guard let heart = reading.heart else { return Text("Heart rate · wear AirPods Pro 3, a strap or a watch") }
+        guard heart.age > 15 else { return Text("Heart rate") }
+        return Text("Heart rate · \(max(1, Int(heart.age / 60))) min ago")
     }
 }
 
@@ -76,11 +86,13 @@ struct RunFigureLine<Trailing: View>: View {
     let color: Color
     let lead: Bool
     let paused: Bool
+    /// The hairline under it; off where something sits below in the same line.
+    let rule: Bool
     let trailing: Trailing
 
     init(
         _ value: String, unit: String? = nil, label: Text, color: Color = Palette.ink, lead: Bool = false,
-        paused: Bool, @ViewBuilder trailing: () -> Trailing = { EmptyView() }
+        paused: Bool, rule: Bool = true, @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
         self.value = value
         self.unit = unit
@@ -88,6 +100,7 @@ struct RunFigureLine<Trailing: View>: View {
         self.color = color
         self.lead = lead
         self.paused = paused
+        self.rule = rule
         self.trailing = trailing()
     }
 
@@ -108,7 +121,9 @@ struct RunFigureLine<Trailing: View>: View {
             trailing.padding(.bottom, Space.s1)
         }
         .padding(.vertical, Space.s2)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
+        .overlay(alignment: .bottom) {
+            if rule { Rectangle().fill(Palette.separator).frame(height: 0.5) }
+        }
         .accessibilityElement(children: .combine)
     }
 }

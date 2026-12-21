@@ -83,3 +83,18 @@ struct RunTrackStepsTests {
         #expect(track.splitSeconds(at: at(70)) == 20)
     }
 }
+
+@Suite("Steps before the first pedometer reading")
+struct RunTrackFirstStepsTests {
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test("the first reading's steps count: totals run from the start")
+    func firstReading() {
+        var stride = StepStride(walking: true)
+        stride.learn(Array(repeating: .init(stepsPerMinute: 110, metresPerStep: 0.8), count: 10))
+        var track = RunTrack(startedAt: start, unitMetres: 1609.344, stride: stride)
+        track.add(steps: 20, phoneMetres: nil, at: start.addingTimeInterval(12))
+        #expect(track.steps == 20)
+        #expect(abs(track.metres - 16) < 0.001)
+    }
+}
