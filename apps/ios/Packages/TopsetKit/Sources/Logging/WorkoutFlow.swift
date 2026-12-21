@@ -13,7 +13,8 @@ public struct WorkoutFlow: View {
     private let permissions: SystemPermissions
     private let onClose: () -> Void
     @State private var result: WorkoutResult?
-    /// The week the finished workout filled, read once as the summary opens.
+    /// The week the finished workout filled, read once the summary is on screen, so the Finish tap only
+    /// swaps screens.
     @State private var week: FinishWeek?
     @Environment(\.modelContext) private var context
 
@@ -41,14 +42,15 @@ public struct WorkoutFlow: View {
             if let result {
                 WorkoutSummaryScreen(
                     result: result, workout: workout, week: week, permissions: permissions, links: links,
-                    onDone: onClose)
+                    onDone: onClose
+                )
+                .task { week = FinishWeek.read(context) }
             } else {
                 LiveWorkoutScreen(
                     workout: workout,
                     athlete: athlete,
                     onMinimize: onClose,
                     onFinished: { finished in
-                        week = FinishWeek.read(context)
                         Motion.animate(.layout) { result = finished }
                     },
                     onDiscarded: onClose,
