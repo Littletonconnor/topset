@@ -65,7 +65,7 @@ struct LiveRunFigures<Header: View>: View {
 
     private func heartLabel(age: Double) -> Text {
         guard age > 15 else { return Text("Heart rate") }
-        return Text("\(max(1, Int(age / 60))) min ago")
+        return Text("Heart rate · \(max(1, Int(age / 60))) min ago")
     }
 }
 
