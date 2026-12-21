@@ -350,18 +350,43 @@ promote a subscription (see Topset Pro).
       signs in with a password.
 - [x] 🤖 ChatGPT's domain check served at
       `/.well-known/openai-apps-challenge` from `OPENAI_APPS_CHALLENGE`.
-- [ ] 🙋 **Reviewer password**: add a GitHub secret `REVIEW_PASSWORD`
-      (12 characters or more, kept in your password manager), then run
-      Actions › Seed demo lifters.
-- [ ] 🙋 **Claude**: add mcp.gettopset.app/v1 as a custom connector, sign in
-      as review@, ask the five test asks, then submit at
-      claude.ai/directory/manage with `ai-directories/claude.md`.
-- [ ] 🙋 **ChatGPT**: verify yourself as an individual on the OpenAI
-      Platform (Settings › Organization), upload
-      `ai-directories/chatgpt/topset-plugin.zip` on the Plugins page, put the
-      domain token it shows in Railway as `OPENAI_APPS_CHALLENGE`, connect,
-      record the five test cases, then submit with `ai-directories/chatgpt.md`
-      and publish once approved.
+
+Connor's steps, in order, whenever he's ready (he'll pick this up later,
+20 Dec):
+
+- [ ] 🙋 **Pick a password** of 12 or more characters for review@ and save
+      it in your password manager as "Topset review@gettopset.app".
+- [ ] 🙋 **Add it to GitHub**: topset › Settings › Secrets and variables ›
+      Actions › New repository secret, name `REVIEW_PASSWORD`, the password
+      on one line, Add secret.
+- [ ] 🙋 **Seed the account**: Actions › Seed demo lifters › Run workflow ›
+      Run workflow, and wait for the green tick (about 2 minutes).
+- [ ] 🙋 **Connect it in Claude**: claude.ai › Customize › Connectors › Add
+      custom connector, name Topset, address `https://mcp.gettopset.app/v1`,
+      Connect. On the Topset page type `review@gettopset.app`, enter the
+      password in the box that appears, tick every box (Apple Health too)
+      and Connect.
+- [ ] 🙋 **Try five asks in Claude**, one at a time, approving each tool:
+      "How did my training go last week?", "Why has my bench press
+      stalled?", "I slept badly. Make today's workout lighter.", "Build me a
+      4-day upper/lower program for 8 weeks starting Monday.", "Log a hotel
+      workout: 3×15 push-ups and 3×10 goblet squats with a 20 kg dumbbell."
+- [ ] 🙋 **Submit to Claude**: claude.ai/directory/manage › Submit new › MCP
+      connector. Copy each step's fields from `ai-directories/claude.md` in
+      the project files (same order as the form), upload
+      `ai-directories/icon-512.png` as the icon, and put the password where
+      Test & launch asks. The status shows on that page.
+- [ ] 🙋 **Verify yourself for ChatGPT**: platform.openai.com › Settings ›
+      Organization › Verification, as an individual (can take a day).
+- [ ] 🙋 **Record ChatGPT doing the five asks** as review@, upload it
+      unlisted (YouTube or Loom), and give a thread the link.
+- [ ] 🤖 Put the video link in
+      `ai-directories/chatgpt/topset-plugin/plugin.json` and rebuild
+      `topset-plugin.zip`.
+- [ ] 🙋 **Submit to ChatGPT** following `ai-directories/chatgpt.md`: upload
+      the zip on the Plugins page, put the domain token it shows in Railway
+      as `OPENAI_APPS_CHALLENGE`, connect as review@, fill Review details,
+      submit, and Publish once approved.
 
 ## Topset Pro: monthly and yearly plans
 
