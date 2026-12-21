@@ -156,8 +156,18 @@ public enum Diagnostics {
             return Issue(area: area, kind: "DecodingError", code: nil, detail: path(of: error))
         default:
             let error = error as NSError
+            if isPermissionState(error) { return nil }
             return Issue(area: area, kind: error.domain, code: error.code)
         }
+    }
+
+    /// Health's own error domain, named here so Store need not import HealthKit.
+    static let healthKitDomain = "com.apple.healthkit"
+
+    /// Health access the lifter turned down (4) or has not been asked for yet
+    /// (5): the lifter's choice, which Settings > Health offers again, not a failure.
+    private static func isPermissionState(_ error: NSError) -> Bool {
+        error.domain == healthKitDomain && (error.code == 4 || error.code == 5)
     }
 
     /// The coding keys to the value that failed, which name fields, never their contents.

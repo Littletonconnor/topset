@@ -19,6 +19,16 @@ struct DiagnosticsTests {
         }
     }
 
+    @Test("Health access turned down or not yet asked for is the lifter's choice, not an issue")
+    func healthPermission() {
+        for code in [4, 5] {
+            let error = NSError(domain: Diagnostics.healthKitDomain, code: code)
+            #expect(Diagnostics.issue(for: error, area: "health.run_delivery") == nil)
+        }
+        let locked = NSError(domain: Diagnostics.healthKitDomain, code: 6)
+        #expect(Diagnostics.issue(for: locked, area: "health.run_delivery")?.code == 6)
+    }
+
     @Test("a refused change keeps its status and drops the server's message")
     func rejected() {
         let error = APIError.rejected(status: 422, message: "bench 225")
