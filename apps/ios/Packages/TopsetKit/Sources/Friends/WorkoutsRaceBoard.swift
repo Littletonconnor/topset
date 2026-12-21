@@ -7,11 +7,16 @@ import SwiftUI
 /// reader with the people either side, then everyone behind All N people.
 struct WorkoutsRaceBoard: View {
     let challenge: ChallengeRecord
-    let today: String
+    /// This week's places, sorted once, never in `body`.
+    private let table: [ChallengeMemberRecord]
     @State private var all = false
 
+    init(challenge: ChallengeRecord, today: String) {
+        self.challenge = challenge
+        table = ChallengeBoardText.standings(challenge)
+    }
+
     var body: some View {
-        let table = ChallengeBoardText.standings(challenge)
         let mine = table.firstIndex(where: \.me)
         let shown: [Int?] =
             all ? Array(table.indices) : ChallengeBoardText.shownPlaces(count: table.count, mine: mine)
@@ -110,15 +115,21 @@ struct LastWeekPodium: View {
     }
 }
 
-/// The league so far: weeks won, then season points; the top 3 and the
+/// The league so far: season points, then weeks won; the top 3 and the
 /// reader, the rest behind See all.
 struct SeasonTable: View {
-    let challenge: ChallengeRecord
+    /// Sorted once, never in `body`.
+    private let table: [ChallengeMemberRecord]
+    private let top: [ChallengeMemberRecord]
     @State private var all = false
 
+    init(challenge: ChallengeRecord) {
+        table = ChallengeBoardText.season(challenge)
+        top = ChallengeBoardText.seasonShown(table)
+    }
+
     var body: some View {
-        let table = ChallengeBoardText.season(challenge)
-        let shown = all ? table : ChallengeBoardText.seasonShown(table)
+        let shown = all ? table : top
         VStack(alignment: .leading, spacing: Space.s2) {
             Text("Season").font(.topsetHeadline).foregroundStyle(Palette.ink).padding(.horizontal, Space.s1)
             VStack(spacing: 0) {

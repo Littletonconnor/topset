@@ -7,14 +7,24 @@ import SwiftUI
 /// grey, and a dashed line for the usual pace at the reader's level. Percent
 /// only, never weights.
 struct DuelClimbChart: View {
-    let challenge: ChallengeRecord
+    /// Worked out once when the challenge arrives, never in `body`.
+    private let me: ChallengeMemberRecord?
+    private let friend: ChallengeMemberRecord?
+    private let weeks: Double
+    private let mine: [ChallengeBoardText.ClimbPoint]
+    private let theirs: [ChallengeBoardText.ClimbPoint]
+
+    init(challenge: ChallengeRecord) {
+        me = ChallengeBoardText.me(challenge)
+        friend = ChallengeBoardText.others(challenge).first
+        weeks = Double(ChallengeBoardText.weeks(challenge))
+        mine = me.map(ChallengeBoardText.climb) ?? []
+        theirs = friend.map(ChallengeBoardText.climb) ?? []
+    }
 
     var body: some View {
-        let me = ChallengeBoardText.me(challenge)
-        let friend = ChallengeBoardText.others(challenge).first
-        let weeks = Double(ChallengeBoardText.weeks(challenge))
         VStack(alignment: .leading, spacing: Space.s3) {
-            chart(me: me, friend: friend, weeks: weeks)
+            chart
                 .frame(height: 140)
                 .accessibilityHidden(true)
             HStack(spacing: Space.s3) {
@@ -30,7 +40,7 @@ struct DuelClimbChart: View {
         .cardSurface()
     }
 
-    private func chart(me: ChallengeMemberRecord?, friend: ChallengeMemberRecord?, weeks: Double) -> some View {
+    private var chart: some View {
         Chart {
             if let usual = me?.usualPct {
                 ForEach([0.0, weeks], id: \.self) { week in
@@ -42,8 +52,8 @@ struct DuelClimbChart: View {
                     .foregroundStyle(Palette.ink3)
                 }
             }
-            if let friend {
-                ForEach(ChallengeBoardText.climb(friend), id: \.self) { point in
+            if friend != nil {
+                ForEach(theirs, id: \.self) { point in
                     LineMark(
                         x: .value("Week", point.week), y: .value("Gain", point.gain),
                         series: .value("Who", "friend")
@@ -52,8 +62,8 @@ struct DuelClimbChart: View {
                     .foregroundStyle(Palette.ink2)
                 }
             }
-            if let me {
-                ForEach(ChallengeBoardText.climb(me), id: \.self) { point in
+            if me != nil {
+                ForEach(mine, id: \.self) { point in
                     LineMark(
                         x: .value("Week", point.week), y: .value("Gain", point.gain), series: .value("Who", "me")
                     )

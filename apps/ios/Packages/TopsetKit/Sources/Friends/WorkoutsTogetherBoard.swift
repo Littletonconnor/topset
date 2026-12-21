@@ -8,11 +8,25 @@ import SwiftUI
 /// no ranking.
 struct WorkoutsTogetherBoard: View {
     let challenge: ChallengeRecord
-    let today: String
+    /// Worked out once when the challenge arrives, never in `body`.
+    private let sums: (all: Int, mine: Int, target: Int)
+    private let pace: Double
+    private let trained: [ChallengeMemberRecord]
+    /// You first, then by name.
+    private let joined: [ChallengeMemberRecord]
     @State private var all = false
 
+    init(challenge: ChallengeRecord, today: String) {
+        self.challenge = challenge
+        sums = ChallengeBoardText.together(challenge)
+        pace = ChallengeBoardText.elapsed(challenge, today: today)
+        trained = ChallengeBoardText.trainedToday(challenge, today: today)
+        joined =
+            challenge.members.filter { $0.me && $0.state != .invited }
+            + challenge.members.filter { !$0.me && $0.state != .invited }.sorted { $0.displayName < $1.displayName }
+    }
+
     var body: some View {
-        let sums = ChallengeBoardText.together(challenge)
         VStack(alignment: .leading, spacing: Space.s4) {
             VStack(alignment: .leading, spacing: Space.s3) {
                 BoardHero(
@@ -21,7 +35,7 @@ struct WorkoutsTogetherBoard: View {
                 TogetherBar(
                     mine: sums.target > 0 ? Double(sums.mine) / Double(sums.target) : 0,
                     all: sums.target > 0 ? Double(sums.all) / Double(sums.target) : 0,
-                    pace: ChallengeBoardText.elapsed(challenge, today: today))
+                    pace: pace)
                 Text("You \(sums.mine) · everyone else \(sums.all - sums.mine)")
                     .font(.topsetFootnote)
                     .monospacedDigit()
@@ -29,7 +43,6 @@ struct WorkoutsTogetherBoard: View {
             }
             .padding(Space.s4)
             .cardSurface()
-            let trained = ChallengeBoardText.trainedToday(challenge, today: today)
             if !trained.isEmpty { TrainedTodayRow(people: trained) }
             VStack(spacing: 0) {
                 let people = members
@@ -55,12 +68,6 @@ struct WorkoutsTogetherBoard: View {
             }
             .cardSurface()
         }
-    }
-
-    private var joined: [ChallengeMemberRecord] {
-        let me = challenge.members.filter { $0.me && $0.state != .invited }
-        return me
-            + challenge.members.filter { !$0.me && $0.state != .invited }.sorted { $0.displayName < $1.displayName }
     }
 
     /// You first, then by name; the reader alone until All N people.

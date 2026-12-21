@@ -73,22 +73,27 @@ struct BoardRow<Trailing: View>: View {
 /// week Monday to Sunday, the days they trained filled.
 struct WorkoutsDuelBoard: View {
     let challenge: ChallengeRecord
-    let today: String
+    /// You first, then the friend, each with their week: worked out once, never in `body`.
+    private let rows: [(member: ChallengeMemberRecord, week: [ChallengeBoardText.WeekDay])]
+
+    init(challenge: ChallengeRecord, today: String) {
+        self.challenge = challenge
+        rows = ([ChallengeBoardText.me(challenge)].compactMap { $0 } + ChallengeBoardText.others(challenge)).map {
+            (member: $0, week: ChallengeBoardText.weekDays($0, today: today))
+        }
+    }
 
     var body: some View {
-        let me = ChallengeBoardText.me(challenge)
+        let me = rows.first?.member.me == true ? rows.first?.member : nil
         VStack(alignment: .leading, spacing: Space.s4) {
             BoardHero(
                 number: ChallengeBoardText.percent(me.flatMap(ChallengeBoardText.share) ?? 0), unit: "of your plan",
                 line: ChallengeBoardText.weekLine(challenge))
             VStack(spacing: 0) {
-                ForEach(
-                    Array(([me].compactMap { $0 } + ChallengeBoardText.others(challenge)).enumerated()), id: \.offset
-                ) {
-                    index, member in
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 { Divider().padding(.leading, 68) }
-                    BoardRow(member: member, line: ChallengeBoardText.days(member)) {
-                        WeekStrip(days: ChallengeBoardText.weekDays(member, today: today))
+                    BoardRow(member: row.member, line: ChallengeBoardText.days(row.member)) {
+                        WeekStrip(days: row.week)
                     }
                 }
             }
