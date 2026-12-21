@@ -74,7 +74,7 @@ struct ClubScreen: View {
             titleVisibility: .visible
         ) {
             if confirm == .delete {
-                Button("Delete club", role: .destructive) { act(delete: true) }
+                Button("Delete group", role: .destructive) { act(delete: true) }
             } else {
                 Button("Leave", role: .destructive) { act(delete: false) }
             }
@@ -127,7 +127,7 @@ struct ClubScreen: View {
                 confirm = .leave
             }
             if club.canDelete {
-                Button("Delete club", systemImage: "trash", role: .destructive) { confirm = .delete }
+                Button("Delete group", systemImage: "trash", role: .destructive) { confirm = .delete }
             }
         }
     }
@@ -158,7 +158,7 @@ struct ClubHeader: View {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: club.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: ClubText.madeBy(club)).font(.topsetCallout).foregroundStyle(Palette.ink2)
+                Text(verbatim: ClubText.subtitle(club)).font(.topsetCallout).foregroundStyle(Palette.ink2)
             }
             if let last = ClubText.lastMonth(club, today: today) {
                 Card {

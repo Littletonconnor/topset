@@ -30,6 +30,9 @@ public final class FriendsState {
     var runsData: Data?
     /// `FriendsMonthRecord` as JSON; nil before the first read, or without friends.
     var monthData: Data?
+    /// Goes up by one whenever the tab, the challenges or the monthly groups
+    /// are written, so a screen can keep what it worked out from them until then.
+    public private(set) var version: Int = 0
 
     public static let rowID = "friends"
 
@@ -57,6 +60,7 @@ public final class FriendsState {
         tabData = (try? WireFormat.encoder().encode(tab)) ?? tabData
         hasFriends = tab.people.contains { !$0.me }
         updatedAt = date
+        version &+= 1
     }
 
     public var challenges: ChallengesRecord {
@@ -69,6 +73,7 @@ public final class FriendsState {
 
     func apply(_ clubs: ClubsRecord) {
         clubsData = (try? WireFormat.encoder().encode(clubs)) ?? clubsData
+        version &+= 1
     }
 
     /// Ran with asks waiting on the lifter, and who they ran with.
@@ -101,6 +106,7 @@ public final class FriendsState {
         sorted.invites.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
         sorted.running.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
         challengesData = (try? WireFormat.encoder().encode(sorted)) ?? challengesData
+        version &+= 1
     }
 
     func markSeen(_ ids: Set<String>) {

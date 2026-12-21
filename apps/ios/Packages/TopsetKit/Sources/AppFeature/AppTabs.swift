@@ -35,8 +35,6 @@ struct AppTabs: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(NotificationRouter.self) private var notifications: NotificationRouter?
     @State var selection: AppTab = .home
-    /// Whether the Friends tab shows: cached on the phone, so it never flickers at launch.
-    @Query var friends: [FriendsState]
     @State var workout: Workout?
     /// The running workout while it's closed; it rides above the tab bar.
     @State var minimized: Workout?
@@ -63,7 +61,10 @@ struct AppTabs: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab(value: AppTab.home) {
-                HomeScreen(restoredSoFar: sync.restoredSoFar, onRoute: { openFromHome($0) })
+                HomeScreen(
+                    restoredSoFar: sync.restoredSoFar,
+                    friends: { AnyView(FriendsHomeSection(sync: sync) { sheet = .signIn }) },
+                    onRoute: { openFromHome($0) })
             } label: {
                 AppTab.home.label
             }
@@ -76,13 +77,6 @@ struct AppTabs: View {
                 HistoryScreen(onAgain: startAgain) { AnyView(MonthRecapScreen(month: $0)) }
             } label: {
                 AppTab.history.label
-            }
-            if hasFriends {
-                Tab(value: AppTab.friends) {
-                    FriendsScreen(sync: sync) { sheet = .signIn }
-                } label: {
-                    AppTab.friends.label
-                }
             }
             Tab(value: AppTab.you) {
                 SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
@@ -146,7 +140,6 @@ struct AppTabs: View {
         }
         .onChange(of: sheet) { openPendingImport() }
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
-        .onChange(of: hasFriends) { if !hasFriends, selection == .friends { selection = .you } }
         .onDisappear { liveSession.end() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }

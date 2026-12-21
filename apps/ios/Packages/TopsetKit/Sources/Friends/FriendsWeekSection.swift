@@ -2,7 +2,7 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// This week on the Friends tab: the reader, then each friend, with days
+/// This week on Friends: the reader, then each friend, with days
 /// trained against their own plan. No ranks: a 3-day plan done reads as
 /// well as a 5-day one. Each friend's row opens their page. Past the first
 /// five friends, "All friends" opens the whole list.

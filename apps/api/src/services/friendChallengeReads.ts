@@ -34,18 +34,22 @@ function scoreToday(view: View, challenge: ChallengeRow, member: MemberRow): Mem
   return memberScore({ world: view.world, challenge, period }, member, lifter);
 }
 
-/** A goal reads in days trained of planned; every other kind in its score, and runs in metres. */
+/**
+ * A goal reads in days trained of planned; a week or a league in its points
+ * and its days of plan; a duel in its pace; runs in metres.
+ */
 function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
   if (score === null) {
     return { score: null, metres: null, gain_pct: null, trained: null, planned: null };
   }
   const goal = kind === "goal";
+  const days = goal || kind === "week" || kind === "league";
   return {
     score: goal ? null : score.score,
     metres: score.metres,
     gain_pct: score.gainPct,
-    trained: goal ? score.trained : null,
-    planned: goal ? score.planned : null,
+    trained: days ? score.trained : null,
+    planned: days ? score.planned : null,
   };
 }
 

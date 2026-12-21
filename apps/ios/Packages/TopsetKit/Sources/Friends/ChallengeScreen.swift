@@ -39,7 +39,11 @@ struct ChallengeScreen: View {
                             tipClosed = true
                         }
                     }
-                    members(challenge)
+                    if ChallengeGuide.running.contains(challenge.kind) || challenge.state == .invited {
+                        members(challenge)
+                    } else {
+                        ChallengeBoard(challenge: challenge, today: LocalDate.string(for: .now))
+                    }
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)

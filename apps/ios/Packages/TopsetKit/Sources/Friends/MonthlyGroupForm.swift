@@ -3,43 +3,42 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A new running club: its name and the friends to invite. The lifter joins
-/// at once; friends get an invite. Up to 30 people.
-struct NewClubSheet: View {
+/// Miles together, every month: a name and the friends to invite, pushed
+/// from the start sheet's group side. The lifter joins at once; friends get
+/// an invite. Up to 30 people, and a goal each month from what they ran.
+struct MonthlyGroupForm: View {
     let friends: [FriendRecord]
     let sync: SyncService
+    /// Closes the start sheet once the group is made.
+    let onDone: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var invited: Set<String> = []
     @State private var sending = false
     @State private var refusal: String?
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("Name", text: $name, prompt: Text("Dawn milers"))
-                        .textInputAutocapitalization(.words)
-                } footer: {
-                    Text("The first goal comes from what you all ran last month. You can change it any time.")
-                }
-                FriendPicks(friends: friends, picked: $invited, title: "Invite friends")
-                if let refusal {
-                    Section { Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
-                }
+        Form {
+            Section {
+                TextField("Name", text: $name, prompt: Text("Dawn milers"))
+                    .textInputAutocapitalization(.words)
+            } footer: {
+                Text(
+                    "Starts again on the 1st of each month. The first goal comes from what you all ran last month; you can change it any time."
+                )
             }
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .navigationTitle("New club")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(sending ? "Making" : "Make", action: make).disabled(!ready || sending)
-                }
+            FriendPicks(friends: friends, picked: $invited, title: "Invite friends")
+            if let refusal {
+                Section { Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle(ChallengeText.kindName(.milesGoal))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(sending ? "Sending" : "Send", action: make).disabled(!ready || sending)
             }
         }
     }
@@ -57,12 +56,12 @@ struct NewClubSheet: View {
             let answer = await sync.makeClub(spec)
             sending = false
             refusal = ClubSteps.problem(answer)
-            if refusal == nil { dismiss() }
+            if refusal == nil { onDone() }
         }
     }
 }
 
-/// One row per friend with a tick circle, for inviting to a club, like Invite friends.
+/// One row per friend with a tick circle, for inviting to a monthly group, like Invite friends.
 struct FriendPicks: View {
     let friends: [FriendRecord]
     @Binding var picked: Set<String>

@@ -11,9 +11,55 @@ enum ChallengeGuide {
         let detail: String
     }
 
+    /// Who a challenge is with: the start sheet's switch.
+    enum Who: Hashable, CaseIterable {
+        case friend, group
+
+        var title: String {
+            switch self {
+            case .friend: String(localized: "One friend")
+            case .group: String(localized: "A group")
+            }
+        }
+    }
+
     /// The kinds for lifting, then for running, in the start sheet's order.
     static let lifting: [ChallengeKind] = [.week, .duel, .league, .goal]
     static let running: [ChallengeKind] = [.miles, .milesGoal]
+
+    /// What one side of the start sheet offers, lifting then running.
+    static func kinds(_ who: Who) -> (lifting: [ChallengeKind], running: [ChallengeKind]) {
+        switch who {
+        case .friend: ([.week, .duel], [.miles])
+        case .group: ([.league, .goal], [])
+        }
+    }
+
+    /// Whether a kind is played against one friend or with a group.
+    static func who(_ kind: ChallengeKind) -> Who { kind.isPair ? .friend : .group }
+
+    /// A kind's name under its side of the switch, where "with one friend" or
+    /// "with a group" is already said: "Workouts", "A lift", "Workouts race".
+    static func shortName(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week: "Workouts"
+        case .duel: "A lift"
+        case .miles: "Miles"
+        case .league, .goal, .milesGoal: ChallengeText.kindName(kind)
+        }
+    }
+
+    /// How you win in a few words, for the start sheet's rows.
+    static func short(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week: "More of your own plan wins."
+        case .duel: "Bigger gain, paced by level."
+        case .league: "Points for plan days and bests."
+        case .goal: "One target from everyone’s plans."
+        case .miles: "More miles by Sunday."
+        case .milesGoal: "One miles goal for the month."
+        }
+    }
 
     static func symbol(_ kind: ChallengeKind) -> String {
         switch kind {

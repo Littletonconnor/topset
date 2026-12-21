@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Challenges on the Friends tab, always there once you have a friend.
+/// Challenges on Friends, always there once you have a friend.
 /// Running ones show the score and a small graphic, invites wait for an
 /// answer, and Start opens the start sheet. With nothing running, a lifter
 /// who has never played reads what a challenge is; one who has sees a
@@ -13,7 +13,10 @@ struct FriendsChallengesSection: View {
     static let shown = 3
 
     let challenges: ChallengesRecord
+    /// Monthly groups, listed with the challenges.
+    let groups: ClubsRecord
     let today: String
+    let sync: SyncService
     let onStart: () -> Void
     let onAccept: (ChallengeRecord) -> Void
     let onDecline: (ChallengeRecord) -> Void
@@ -23,7 +26,7 @@ struct FriendsChallengesSection: View {
     private var hasPlayed: Bool { !challenges.past.isEmpty || !challenges.trophies.isEmpty }
 
     var body: some View {
-        let all = ChallengeRowText.ordered(challenges)
+        let all = ChallengeItem.ordered(challenges, groups)
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
                 SectionLabel("Challenges")
@@ -36,9 +39,11 @@ struct FriendsChallengesSection: View {
                 if hasPlayed { startRow } else { ChallengesIntroCard(onStart: onStart) }
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(all.prefix(Self.shown).enumerated()), id: \.element.id) { index, challenge in
+                    ForEach(Array(all.prefix(Self.shown).enumerated()), id: \.element.id) { index, item in
                         if index > 0 { Divider().padding(.leading, 68) }
-                        row(challenge)
+                        ChallengeItemRow(
+                            item: item, today: today, accepting: accepting, onAccept: onAccept,
+                            onDecline: onDecline, atGroupLimit: ClubText.atLimit(groups), sync: sync)
                     }
                     if all.count > Self.shown {
                         Divider().padding(.leading, Space.s4)
@@ -47,21 +52,6 @@ struct FriendsChallengesSection: View {
                 }
                 .cardSurface()
             }
-        }
-    }
-
-    @ViewBuilder
-    private func row(_ challenge: ChallengeRecord) -> some View {
-        if ChallengeRowText.group(challenge) == .needsYou {
-            ChallengeInviteRow(challenge: challenge, accepting: accepting, onAccept: onAccept, onDecline: onDecline)
-        } else {
-            NavigationLink(value: ChallengeRoute(challengeID: challenge.id)) {
-                HStack {
-                    ChallengeRow(challenge: challenge, today: today)
-                    Chevron().padding(.trailing, Space.s4)
-                }
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -76,7 +66,7 @@ struct FriendsChallengesSection: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Start a challenge").font(.topsetBody).foregroundStyle(Palette.ink)
-                    Text("Week, lift duel, league or goal").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text("A duel with one friend, or a group").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: Space.s2)
                 Chevron()
@@ -123,7 +113,7 @@ struct ChallengesIntroCard: View {
     }
 }
 
-/// A running challenge's page, pushed from the Friends tab.
+/// A running challenge's page, pushed from Friends.
 struct ChallengeRoute: Hashable {
     let challengeID: String
 }

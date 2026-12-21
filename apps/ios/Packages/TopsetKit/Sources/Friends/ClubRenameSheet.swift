@@ -28,7 +28,7 @@ struct ClubRenameSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .navigationTitle("Rename club")
+            .navigationTitle("Rename group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

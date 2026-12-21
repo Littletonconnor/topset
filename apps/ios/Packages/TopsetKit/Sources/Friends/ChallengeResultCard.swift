@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A challenge that just ended, shown once at the top of the Friends tab:
+/// A challenge that just ended, shown once at the top of Friends:
 /// who won, everyone's score, the trophy it earned, and Rematch for a week or
 /// a duel. Done puts it away; it stays in Past challenges.
 struct ChallengeResultCard: View {

@@ -41,7 +41,10 @@ export async function deleteClub(deps: Deps, caller: Caller, id: ClubID): Promis
   }
   const [club] = await deps.db.select({ maker: clubs.athleteId }).from(clubs).where(eq(clubs.id, id));
   if (club?.maker !== caller.athleteId) {
-    return failure("not_allowed", { message: "Only the club's maker can delete it.", fix: "Leave the club instead." });
+    return failure("not_allowed", {
+      message: "Only the group's maker can delete it.",
+      fix: "Leave the group instead.",
+    });
   }
   await endClubs(deps, caller, [id]);
   return null;

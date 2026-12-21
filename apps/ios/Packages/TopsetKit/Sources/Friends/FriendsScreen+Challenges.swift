@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The Friends tab's challenge parts: a result that just ended, invites and
+/// Friends's challenge parts: a result that just ended, invites and
 /// running challenges, and the link to Past challenges.
 extension FriendsScreen {
     /// Results this recent show once at the top of the tab; older ones only in Past challenges.
@@ -20,7 +20,8 @@ extension FriendsScreen {
                 result: result, onRematch: rematch(for: result, tab: tab),
                 onDone: { ChallengesBook(context: context).markSeen([result.id]) })
         }
-        if !ChallengeRowText.isEmpty(challenges) { section(challenges, today: today) }
+        let groups = state?.clubs ?? .empty
+        if !ChallengeItem.isEmpty(challenges, groups) { section(challenges, groups, today: today) }
     }
 
     /// With nothing running, the explainer or the Start row sits below This
@@ -28,14 +29,16 @@ extension FriendsScreen {
     @ViewBuilder
     func challengesBelow(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
         let challenges = state?.challenges ?? .empty
-        if ChallengeRowText.isEmpty(challenges) && !showsFirstFriend(state, tab: tab) {
-            section(challenges, today: LocalDate.string(for: .now))
+        let groups = state?.clubs ?? .empty
+        if ChallengeItem.isEmpty(challenges, groups) && !showsFirstFriend(state, tab: tab) {
+            section(challenges, groups, today: LocalDate.string(for: .now))
         }
     }
 
-    private func section(_ challenges: ChallengesRecord, today: String) -> some View {
+    private func section(_ challenges: ChallengesRecord, _ groups: ClubsRecord, today: String) -> some View {
         FriendsChallengesSection(
-            challenges: challenges, today: today, onStart: { starting = ChallengeStart() }, onAccept: accept,
+            challenges: challenges, groups: groups, today: today, sync: sync, onStart: { starting = ChallengeStart() },
+            onAccept: accept,
             onDecline: decline, accepting: accepting)
     }
 

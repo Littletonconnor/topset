@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Strength, a tap from the Friends tab: one card per lift that two or more people
+/// Strength, a tap from Friends: one card per lift that two or more people
 /// log, each person's level on it and what it gained in 12 weeks. Levels
 /// are fair across sex, age and body weight, so there are no ranks and no
 /// weights here. While none of the lifter's own lifts has a level yet, a

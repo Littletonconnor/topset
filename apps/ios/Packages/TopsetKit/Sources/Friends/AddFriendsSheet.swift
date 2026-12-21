@@ -7,8 +7,8 @@ import UIKit
 
 /// Add friends: your link as a QR code to scan in person, Share for
 /// Messages, and Copy. Messages shows the link's preview, and tapping it
-/// opens Topset at "Add Sam as a friend?". Opens from the Friends tab and
-/// from You › Friends, so a lifter with no friends never sees a Friends tab.
+/// opens Topset at "Add Sam as a friend?". Opens from Home, Friends and
+/// You › Friends.
 /// Once there are friends, they're listed here too, each opening their page.
 public struct AddFriendsSheet: View {
     private let sync: SyncService

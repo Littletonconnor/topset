@@ -5,15 +5,16 @@ import Store
 /// Every line the challenge screens write, kept apart from the views so each
 /// wording is tested. Scores read as points, pace, days or distance, never loads.
 enum ChallengeText {
-    /// "Week", "Lift duel", "Weekly league", "Goal together".
+    /// Every kind's full name, one friend or a group, workouts or miles:
+    /// "Workouts duel", "Lift duel", "Workouts race", "Miles together".
     static func kindName(_ kind: ChallengeKind) -> String {
         switch kind {
-        case .week: "Week"
+        case .week: "Workouts duel"
         case .duel: "Lift duel"
-        case .league: "Weekly league"
-        case .goal: "Goal together"
+        case .league: "Workouts race"
+        case .goal: "Workouts together"
         case .miles: "Miles duel"
-        case .milesGoal: "Miles goal"
+        case .milesGoal: "Miles together"
         }
     }
 
@@ -29,7 +30,7 @@ enum ChallengeText {
         }
     }
 
-    /// "Bench press duel", "Week", for a challenge's title.
+    /// "Bench press duel", "Workouts duel", for a challenge's title.
     static func title(_ kind: ChallengeKind, exerciseID: String?) -> String {
         guard kind == .duel, let exerciseID else { return kindName(kind) }
         return "\(Catalog.name(exerciseID)) duel"

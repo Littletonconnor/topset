@@ -53,9 +53,11 @@ Pinned holds the charts and findings the lifter pinned, full width, in their ord
 
 Every pinned card is built the same way, so a lifter learns one and reads them all. Its name is the same on the card, in Edit Pinned and in menus, in plain words: Sets per muscle, Records, Program, Days trained, Sleep, Body weight, Goal, Wilks. Under the name comes one number, at most one picture and one verdict line at the foot that says what the number means for the lifter in words, such as "3 more sets for chest" or "Down 2.1 lb since Nov 28". A neutral verdict is plain words with no symbol, because a dash before words reads as a minus sign. A card that opens something ends its name line with a chevron, and a verdict never repeats what the number already says, so Program shows "Week 3 of 8" with no weeks-left line. Sets per muscle shows each muscle against the low end of its weekly range, never one total across muscles, counts only hard sets as the training summary does, keeps a muscle trained in the last four weeks at 0 rather than dropping it, and opens the sets per muscle info sheet when tapped.
 
+Between Highlights and Pinned sits Friends (RFC 0030): an invite card before the first friend, then a section that can't be hidden, with up to two challenges and a row into Friends. `Home` doesn't import `Friends`; `AppFeature` hands Home the section as a view, the way History takes the month recap.
+
 ### 5. Where the code lives
 
-All of it is in the `Home` target. No new target, dependency or server change.
+All of it is in the `Home` target, apart from the Friends section, which `Friends` owns. No new target, dependency or server change.
 
 ## Research
 

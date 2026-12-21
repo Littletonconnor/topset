@@ -1,14 +1,13 @@
 import DesignSystem
 import SwiftUI
 
-/// The tabs, in order. Friends shows only once the lifter has a friend.
+/// The tabs, in order. Friends lives on Today, not in a tab of its own.
 /// Settings sits behind You instead of a tab of its own, and actions such as
 /// Start workout are buttons on screens, never tabs.
 public enum AppTab: String, CaseIterable, Hashable, Sendable {
     case home
     case programs
     case history
-    case friends
     case you
 
     /// The one-word label under the icon.
@@ -17,7 +16,6 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
         case .home: "Today"
         case .programs: "Programs"
         case .history: "History"
-        case .friends: "Friends"
         case .you: "You"
         }
     }
@@ -29,7 +27,6 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
         case .home: "house"
         case .programs: "list.bullet.rectangle"
         case .history: "calendar"
-        case .friends: "person.2"
         case .you: "person"
         }
     }

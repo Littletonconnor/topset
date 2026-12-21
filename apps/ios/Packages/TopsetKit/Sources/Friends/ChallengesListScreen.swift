@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 
 /// Every challenge, from "All N challenges": invites that need the reader,
-/// then running ones (soonest ending first), then those waiting on a friend,
-/// each in the same row shape as the tab.
+/// then running ones (soonest ending first, monthly groups by the end of
+/// their month), then those waiting on a friend, each in one row shape.
 struct ChallengesListScreen: View {
     let sync: SyncService
 
@@ -15,12 +15,13 @@ struct ChallengesListScreen: View {
     @State private var accepting: String?
     @State private var refusal: String?
 
-    private var groups: [(ChallengeRowText.Group, [ChallengeRecord])] {
-        ChallengeRowText.groups(states.first?.challenges ?? .empty)
+    private var groups: [(ChallengeRowText.Group, [ChallengeItem])] {
+        ChallengeItem.groups(states.first?.challenges ?? .empty, states.first?.clubs ?? .empty)
     }
 
     var body: some View {
         let today = LocalDate.string(for: .now)
+        let atGroupLimit = ClubText.atLimit(states.first?.clubs ?? .empty)
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 ForEach(groups, id: \.0) { entry in
@@ -28,9 +29,11 @@ struct ChallengesListScreen: View {
                     VStack(alignment: .leading, spacing: Space.s3) {
                         SectionLabel(title(group))
                         VStack(spacing: 0) {
-                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, challenge in
+                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
                                 if index > 0 { Divider().padding(.leading, 68) }
-                                row(challenge, group: group, today: today)
+                                ChallengeItemRow(
+                                    item: item, today: today, accepting: accepting, onAccept: accept,
+                                    onDecline: decline, atGroupLimit: atGroupLimit, sync: sync)
                             }
                         }
                         .cardSurface()
@@ -57,21 +60,6 @@ struct ChallengesListScreen: View {
         case .needsYou: "Needs you"
         case .running: "Running"
         case .waiting: "Waiting"
-        }
-    }
-
-    @ViewBuilder
-    private func row(_ challenge: ChallengeRecord, group: ChallengeRowText.Group, today: String) -> some View {
-        if group == .needsYou {
-            ChallengeInviteRow(challenge: challenge, accepting: accepting, onAccept: accept, onDecline: decline)
-        } else {
-            NavigationLink(value: ChallengeRoute(challengeID: challenge.id)) {
-                HStack {
-                    ChallengeRow(challenge: challenge, today: today)
-                    Chevron().padding(.trailing, Space.s4)
-                }
-            }
-            .buttonStyle(.plain)
         }
     }
 

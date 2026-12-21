@@ -18,9 +18,9 @@ export const CLUB_PEOPLE_MAX = 30;
 export const CLUBS_MAX = 3;
 
 export const noClub = (): Failure =>
-  failure("not_found", { message: "You're not in this club.", fix: "Pull to refresh your clubs." });
+  failure("not_found", { message: "You're not in this group.", fix: "Pull to refresh your challenges." });
 const tooMany = (): Failure =>
-  failure("not_allowed", { message: "You're in 3 clubs already.", fix: "Leave one to join another." });
+  failure("not_allowed", { message: "You're in 3 monthly groups already.", fix: "Leave one to join another." });
 
 export async function todayOf(deps: Deps, caller: Caller): Promise<string> {
   const [row] = await deps.db.select({ tz: athletes.tz }).from(athletes).where(eq(athletes.id, caller.athleteId));
@@ -124,7 +124,7 @@ export async function inviteToClub(
     return null;
   }
   if (inNow + asked.length > CLUB_PEOPLE_MAX) {
-    return failure("not_allowed", { message: "A club holds 30 people.", fix: "Invite fewer friends." });
+    return failure("not_allowed", { message: "A group holds 30 people.", fix: "Invite fewer friends." });
   }
   const meta = writeMeta(caller, deps.now());
   const fresh = asked.filter((id) => !byId.has(id));

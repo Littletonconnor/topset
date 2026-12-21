@@ -86,4 +86,16 @@ struct FriendsTextTests {
         #expect(FriendsText.liftCount(6) == "6 lifts to compare")
         #expect(FriendsText.latestDetail(nil) == nil)
     }
+
+    @Test("Home's Friends row reads the newest workout, else how many friends")
+    func homeNews() throws {
+        let people = """
+            [{"athlete_id": "me", "display_name": "Sam", "me": true},
+             {"athlete_id": "r", "display_name": "Riley Park", "me": false}]
+            """
+        let tab = try JSONDecoder().decode(
+            FriendsTabRecord.self, from: Data(#"{"people": \#(people), "latest": [], "strength": []}"#.utf8))
+        #expect(FriendsText.homeNews(tab) == "1 friend")
+        #expect(FriendsText.homeNews(.empty) == "0 friends")
+    }
 }
