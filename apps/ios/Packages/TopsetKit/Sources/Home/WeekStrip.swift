@@ -4,7 +4,7 @@ import SwiftUI
 
 /// This week at the top of Home, on the page itself rather than in a card, so
 /// it reads as part of the screen the way Fitness and Calendar draw a week.
-/// Seven discs from DesignSystem's `WeekDiscs`, the same row Workout complete
+/// Seven discs from DesignSystem's `WeekRow`, the same row Workout complete
 /// draws. Nothing else: no title, count, verdict, date range or key. The discs
 /// say it at a glance, VoiceOver says the week, count and verdict in words,
 /// and a tap opens History.
@@ -15,7 +15,7 @@ struct WeekStrip: View {
 
     var body: some View {
         Button(action: onOpen) {
-            WeekDiscs(days: week.days.map(\.disc))
+            WeekRow(days: week.days.map(\.disc))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -38,8 +38,8 @@ struct WeekPlan: Equatable {
         let lifted: Bool
         let planned: Bool
         var id: Date { date }
-        var disc: WeekDisc {
-            WeekDisc(date: date, letter: letter, isToday: isToday, past: past, lifted: lifted, planned: planned)
+        var disc: WeekRowDay {
+            WeekRowDay(date: date, letter: letter, isToday: isToday, past: past, lifted: lifted, planned: planned)
         }
     }
 

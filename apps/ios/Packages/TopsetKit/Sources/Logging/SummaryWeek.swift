@@ -21,7 +21,7 @@ struct SummaryWeek: View {
                     .foregroundStyle(Palette.ink2)
             }
             .padding(.horizontal, Space.s1)
-            WeekDiscs(days: week.days, landed: landed)
+            WeekRow(days: week.days, landed: landed)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))

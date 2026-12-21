@@ -9,7 +9,7 @@ extension WorkoutSummaryText {
     /// The week this workout fed, drawn as Home draws it: the seven discs,
     /// with the count beside its label.
     struct Week: Equatable {
-        var days: [WeekDisc]
+        var days: [WeekRowDay]
         /// "3 of 4 days", "4 of 4 · done", "2 days this week".
         var short: String
         /// What closes the week, or the deload's reason, said to VoiceOver after
@@ -43,10 +43,10 @@ extension WorkoutSummaryText {
     }
 
     /// The week's days as Home's discs: a day before today is past.
-    private static func discs(_ week: FinishWeek) -> [WeekDisc] {
+    private static func discs(_ week: FinishWeek) -> [WeekRowDay] {
         let today = week.days.firstIndex(where: \.isToday)
         return week.days.enumerated().map { index, day in
-            WeekDisc(
+            WeekRowDay(
                 date: day.date, letter: day.letter, isToday: day.isToday, past: today.map { index < $0 } ?? false,
                 lifted: day.lifted, planned: day.planned)
         }

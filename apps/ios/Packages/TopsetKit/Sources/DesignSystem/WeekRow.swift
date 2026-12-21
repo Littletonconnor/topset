@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One day of a week drawn as a disc: its letter and what happened on it.
-public struct WeekDisc: Identifiable, Equatable, Sendable {
+public struct WeekRowDay: Identifiable, Equatable, Sendable {
     public let date: Date
     /// "M", "T", "W".
     public let letter: String
@@ -30,11 +30,11 @@ public struct WeekDisc: Identifiable, Equatable, Sendable {
 /// failure. Home's week and Workout complete draw the same row. With
 /// `landed` false, today's disc waits unfilled, so a screen can fill it as
 /// its moment lands. The row is drawn only; the screen says it to VoiceOver.
-public struct WeekDiscs: View {
-    private let days: [WeekDisc]
+public struct WeekRow: View {
+    private let days: [WeekRowDay]
     private let landed: Bool
 
-    public init(days: [WeekDisc], landed: Bool = true) {
+    public init(days: [WeekRowDay], landed: Bool = true) {
         self.days = days
         self.landed = landed
     }
@@ -42,7 +42,7 @@ public struct WeekDiscs: View {
     public var body: some View {
         HStack(spacing: 0) {
             ForEach(days) { day in
-                DayDisc(day: day, filled: day.lifted && (landed || !day.isToday))
+                WeekRowDisc(day: day, filled: day.lifted && (landed || !day.isToday))
                     .scaleEffect(day.isToday && !landed ? 0.6 : 1)
                     .motion(.enter, value: landed)
                     .frame(maxWidth: .infinity)
@@ -54,8 +54,8 @@ public struct WeekDiscs: View {
 
 /// One day's disc with its letter. The disc never outgrows its seventh of the
 /// row, so seven fit at every text size.
-private struct DayDisc: View {
-    let day: WeekDisc
+private struct WeekRowDisc: View {
+    let day: WeekRowDay
     let filled: Bool
     @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 44
 
@@ -97,9 +97,9 @@ private struct DayDisc: View {
     let monday = Calendar(identifier: .iso8601).startOfDay(for: .now)
     let letters = ["M", "T", "W", "T", "F", "S", "S"]
     let days = letters.enumerated().map { index, letter in
-        WeekDisc(
+        WeekRowDay(
             date: monday.addingTimeInterval(Double(index) * 86_400), letter: letter, isToday: index == 2,
             past: index < 2, lifted: index == 0 || index == 2, planned: [0, 2, 4, 5].contains(index))
     }
-    WeekDiscs(days: days).padding().background(Palette.bg)
+    WeekRow(days: days).padding().background(Palette.bg)
 }
