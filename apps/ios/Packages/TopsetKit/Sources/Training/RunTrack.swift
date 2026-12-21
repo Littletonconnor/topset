@@ -44,6 +44,8 @@ public struct RunTrack: Sendable {
     public private(set) var metres = 0.0
     public private(set) var climb = 0.0
     public private(set) var samples: [RunSplitter.Distance] = []
+    /// The metres covered up to and including each sample, so averages read in log time.
+    private var covered: [Double] = []
     public internal(set) var beats: [RunSplitter.Beat] = []
     public private(set) var pausedAt: Date?
     private var pausedSeconds = 0.0
@@ -155,6 +157,7 @@ public struct RunTrack: Sendable {
         noteSplits(sample)
         metres += sample.metres
         samples.append(sample)
+        covered.append(metres)
     }
 
     /// Moves the last whole split on when a sample crosses a mile (or km),
@@ -222,19 +225,41 @@ extension RunTrack {
     }
 
     /// Seconds per mile (or km) over the last `recentWindow` seconds of moving,
-    /// or nil when too little ground was covered to say (standing still).
+    /// or nil when too little ground was covered to say (standing still). The
+    /// window ends at the last distance that arrived by `date`, not at `date`:
+    /// steps and fixes come in bursts, and a window sliding on between them
+    /// would make the figure swing with every burst.
     public func recentPace(at date: Date) -> Double? {
         guard unitMetres > 0 else { return nil }
-        let from = seconds(at: date) - Self.recentWindow
+        let now = seconds(at: date)
+        guard let end = samples.last(where: { $0.end <= now })?.end, now - end <= Self.recentWindow else {
+            return nil
+        }
+        let from = end - Self.recentWindow
         guard from >= 0 else { return nil }
         var covered = 0.0
-        for sample in samples.reversed() {
+        for sample in samples.reversed() where sample.end <= end {
             if sample.end <= from { break }
             let share = sample.start >= from ? 1 : (sample.end - from) / max(sample.end - sample.start, 0.001)
             covered += sample.metres * share
         }
         guard covered >= 20 else { return nil }
         return Self.recentWindow / covered * unitMetres
+    }
+
+    /// The ground covered by `date` and the seconds it took, up to the last
+    /// distance that arrived: what averages read, so they hold still between
+    /// bursts. Samples arrive in time order, so this is a binary search.
+    public func moved(by date: Date) -> (metres: Double, seconds: Double) {
+        let now = seconds(at: date)
+        var low = 0
+        var high = samples.count
+        while low < high {
+            let middle = (low + high) / 2
+            if samples[middle].end <= now { low = middle + 1 } else { high = middle }
+        }
+        guard low > 0 else { return (0, 0) }
+        return (covered[low - 1], samples[low - 1].end)
     }
 
     /// Seconds into the mile (or km) you're on.

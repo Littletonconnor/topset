@@ -9,8 +9,9 @@ import os
 
 /// Tracks a run or walk live. Outside, GPS gives the distance, climb and route
 /// with the screen locked. Heart rate comes through a Health workout session
-/// from what the lifter wears (AirPods Pro 3, Powerbeats Pro 2, a Bluetooth
-/// strap) when Health lets Topset save workouts. On a treadmill the distance
+/// from what the lifter wears (AirPods Pro 3, Powerbeats Pro 2) when Health
+/// lets Topset save workouts, and straight over Bluetooth from a strap or a
+/// Whoop broadcasting. On a treadmill the distance
 /// is the steps the phone counts times the lifter's stride, learned from the
 /// steps and GPS of their outdoor runs and walks. The session saves nothing
 /// to Health: the finished run is written once, as every run is.
@@ -37,6 +38,9 @@ public final class RunTracker {
     @ObservationIgnored private var relay: HeartRelay?
     @ObservationIgnored private let stepCounter = StepCounter()
     @ObservationIgnored private let savedHeart = SavedHeartRate()
+    @ObservationIgnored private lazy var heartStrap = HeartStrap { [weak self] bpm, date in
+        self?.track.add(bpm: bpm, at: date)
+    }
 
     public init(walking: Bool, treadmill: Bool, startedAt: Date = .now) {
         self.walking = walking
@@ -58,6 +62,8 @@ public final class RunTracker {
         started = true
         if !treadmill { followLocation() }
         followHeartRate()
+        // A strap or a broadcasting Whoop that Health doesn't read.
+        heartStrap.start()
         // A watch's readings in Health fill in when nothing paired streams one.
         savedHeart.start(from: track.startedAt) { [weak self] bpm, date in
             self?.track.add(bpm: bpm, at: date)
@@ -120,6 +126,7 @@ public final class RunTracker {
     private func stop(at date: Date) {
         stepCounter.stop()
         savedHeart.stop()
+        heartStrap.stop()
         updates?.cancel()
         updates = nil
         background?.invalidate()

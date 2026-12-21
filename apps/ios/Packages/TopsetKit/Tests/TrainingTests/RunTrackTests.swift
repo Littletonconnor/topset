@@ -117,6 +117,23 @@ struct RunTrackTests {
         #expect(track.recentPace(at: start.addingTimeInterval(10)) == nil)
     }
 
+    @Test("mile time now and the averages hold still between bursts of distance")
+    func steadyBetweenBursts() {
+        var track = RunTrack(startedAt: start, unitMetres: 1000)
+        for index in 0...4 { track.add(fix(Double(index) * 30, index)) }
+        let first = track.recentPace(at: start.addingTimeInterval(121))
+        #expect(first != nil)
+        #expect(track.recentPace(at: start.addingTimeInterval(140)) == first)
+        let moved = track.moved(by: start.addingTimeInterval(140))
+        #expect(moved.seconds == 120)
+        #expect(moved.metres == track.metres)
+        // A distance that arrives later doesn't count at an earlier moment.
+        track.add(fix(150, 6))
+        #expect(track.recentPace(at: start.addingTimeInterval(140)) == first)
+        #expect(track.moved(by: start.addingTimeInterval(140)).seconds == 120)
+        #expect(track.moved(by: start.addingTimeInterval(150)).seconds == 150)
+    }
+
     @Test("standing still has no mile time now")
     func standingStill() {
         var track = RunTrack(startedAt: start, unitMetres: 1000)

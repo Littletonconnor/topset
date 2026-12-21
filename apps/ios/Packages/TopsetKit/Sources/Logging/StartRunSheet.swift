@@ -80,7 +80,7 @@ public struct StartRunSheet: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Heart rate").font(.topsetBody).foregroundStyle(Palette.ink)
-                Text("From AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth chest strap you wear")
+                Text("From AirPods Pro 3, a chest strap, or a Whoop with Broadcast Heart Rate on")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         } icon: {

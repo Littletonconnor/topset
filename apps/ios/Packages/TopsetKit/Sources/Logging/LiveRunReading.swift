@@ -11,9 +11,12 @@ struct LiveRunReading {
     /// A treadmill with no steps for a while: the phone isn't on the lifter.
     let stepsQuiet: Bool
     /// Seconds per mile (or km) over the last half minute, nil standing still.
+    /// It and the averages move on every `steadyEvery` seconds, so they read calmly.
     let recentPace: Double?
     /// Seconds per mile (or km) over the whole run, nil before 50 m.
     let avgPace: Double?
+    /// Miles (or km) an hour over the whole run, 0 until it has moved.
+    let avgSpeed: Double
     /// The latest heart rate from the last ten minutes, and its age in seconds.
     let heart: (bpm: Int, age: Double)?
     let zone: Int?
@@ -29,8 +32,12 @@ struct LiveRunReading {
         paused = track.isPaused
         weakSignal = track.weakSignal(at: date)
         stepsQuiet = track.stepsQuiet(at: date)
-        recentPace = track.isPaused ? nil : track.recentPace(at: date)
-        avgPace = track.metres >= 50 ? RunRecords.pace(metres: track.metres, seconds: seconds, unit: unit) : nil
+        let steady = track.startedAt.addingTimeInterval(
+            (date.timeIntervalSince(track.startedAt) / Self.steadyEvery).rounded(.down) * Self.steadyEvery)
+        let moved = track.moved(by: steady)
+        recentPace = track.isPaused ? nil : track.recentPace(at: steady)
+        avgPace = moved.metres >= 50 ? RunRecords.pace(metres: moved.metres, seconds: moved.seconds, unit: unit) : nil
+        avgSpeed = moved.seconds >= 1 ? moved.metres / unit.metres / moved.seconds * 3600 : 0
         heart = track.isPaused ? nil : track.latestBpm(at: date)
         zone = heart.flatMap { $0.age <= 15 ? zones.zone(of: Double($0.bpm)) : nil }
         wholeSplits = track.wholeSplits
@@ -39,8 +46,9 @@ struct LiveRunReading {
 
     /// Miles (or km) an hour over the last half minute, nil standing still.
     var recentSpeed: Double? { recentPace.flatMap { $0 > 0 ? 3600 / $0 : nil } }
-    /// Miles (or km) an hour over the whole run, 0 until it has moved.
-    var avgSpeed: Double { seconds >= 1 ? metres / unit.metres / seconds * 3600 : 0 }
+    /// Seconds between changes of mile time and speed: often enough to follow
+    /// a change of pace, calm enough to read mid-stride.
+    static let steadyEvery = 5.0
     func speedText(_ speed: Double) -> String { String(format: "%.1f", speed) }
     var speedUnitText: String { unit == .mi ? "mph" : "km/h" }
 
