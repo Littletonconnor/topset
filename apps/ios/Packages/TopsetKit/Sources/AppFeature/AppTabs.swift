@@ -53,6 +53,8 @@ struct AppTabs: View {
     @State var run: LiveRun?
     @State var runShown = false
     @State var runAfterSheet: RunStart?
+    /// Whether Health's sheet comes before that run, read while the start sheet is open.
+    @State var runHealth: RunHealthGate?
     /// Add a past run was tapped: Log a run opens once the start sheet closes.
     @State var pastRunNext = false
     /// Do this again on a day's lifts, started once that sheet has gone.

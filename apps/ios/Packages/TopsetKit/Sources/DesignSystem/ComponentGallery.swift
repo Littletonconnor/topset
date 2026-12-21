@@ -28,6 +28,7 @@ public enum ComponentGallery {
             Entry(id: "badges", view: AnyView(badges)),
             Entry(id: "new-best", view: AnyView(newBest)),
             Entry(id: "section-labels", view: AnyView(sectionLabels)),
+            Entry(id: "week-row", view: AnyView(weekRow)),
             Entry(id: "choice-rows", view: AnyView(choiceRows)),
             Entry(id: "change-rows", view: AnyView(changeRows)),
             Entry(id: "pill-buttons", view: AnyView(pillButtons)),
@@ -127,6 +128,17 @@ public enum ComponentGallery {
             ExerciseIcon("overhead-press", size: 44)
             ExerciseIcon("barbell-row", size: 44)
         }
+    }
+
+    /// Monday and today (Wednesday) lifted, Friday and Saturday planned ahead, Tuesday a missed planned day.
+    @MainActor private static var weekRow: some View {
+        let monday = Date(timeIntervalSince1970: 1_797_206_400)
+        return WeekRow(
+            days: ["M", "T", "W", "T", "F", "S", "S"].enumerated().map { index, letter in
+                WeekRowDay(
+                    date: monday.addingTimeInterval(Double(index) * 86_400), letter: letter, isToday: index == 2,
+                    past: index < 2, lifted: [0, 2].contains(index), planned: [0, 1, 2, 4, 5].contains(index))
+            })
     }
 
     @MainActor private static var pillButtons: some View {
