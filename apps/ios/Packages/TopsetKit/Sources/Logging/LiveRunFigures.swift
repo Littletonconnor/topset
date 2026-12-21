@@ -18,8 +18,11 @@ struct LiveRunFigures<Header: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.bottom, Space.s2)
-                RunFigureLine(timeText(reading.seconds), label: nil, lead: true, paused: reading.paused)
-                RunFigureLine(reading.distanceText, unit: reading.unitText, label: nil, paused: reading.paused)
+                RunFigureLine(
+                    timeText(reading.seconds), label: nil, spoken: Text("Time"), lead: true, paused: reading.paused)
+                RunFigureLine(
+                    reading.distanceText, unit: reading.unitText, label: nil, spoken: Text("Distance"),
+                    paused: reading.paused)
                 HStack(alignment: .bottom, spacing: Space.s4) {
                     paceFigure
                     RunFigureLine(
@@ -74,6 +77,8 @@ struct RunFigureLine<Trailing: View>: View {
     let value: String
     let unit: String?
     let label: Text?
+    /// What VoiceOver names a figure that shows no label.
+    let spoken: Text?
     let color: Color
     let lead: Bool
     let paused: Bool
@@ -82,12 +87,13 @@ struct RunFigureLine<Trailing: View>: View {
     let trailing: Trailing
 
     init(
-        _ value: String, unit: String? = nil, label: Text?, color: Color = Palette.ink, lead: Bool = false,
-        paused: Bool, rule: Bool = true, @ViewBuilder trailing: () -> Trailing = { EmptyView() }
+        _ value: String, unit: String? = nil, label: Text?, spoken: Text? = nil, color: Color = Palette.ink,
+        lead: Bool = false, paused: Bool, rule: Bool = true, @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
         self.value = value
         self.unit = unit
         self.label = label
+        self.spoken = spoken
         self.color = color
         self.lead = lead
         self.paused = paused
@@ -116,6 +122,8 @@ struct RunFigureLine<Trailing: View>: View {
             if rule { Rectangle().fill(Palette.separator).frame(height: 0.5) }
         }
         .accessibilityElement(children: .combine)
+        .modifier(
+            SpokenName(name: label == nil ? spoken : nil, value: [value, unit].compactMap(\.self).joined(separator: " ")))
     }
 }
 
@@ -132,6 +140,20 @@ struct HeartZoneBar: View {
             }
             .accessibilityHidden(true)
             Text("Zone \(zone)").font(.topsetCallout).foregroundStyle(Palette.dataHRV)
+        }
+    }
+}
+
+/// Names a figure for VoiceOver when it shows no label of its own.
+private struct SpokenName: ViewModifier {
+    let name: Text?
+    let value: String
+
+    func body(content: Content) -> some View {
+        if let name {
+            content.accessibilityLabel(name).accessibilityValue(Text(verbatim: value))
+        } else {
+            content
         }
     }
 }
