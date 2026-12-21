@@ -86,7 +86,8 @@ function run(tool: "xcode" | "docker", argv: readonly string[], mounts: readonly
     ...[root, ...mounts].flatMap((dir) => ["-v", `${dir}:${dir}`]),
     ...proxyCertificates().flatMap((dir) => ["-v", `${dir}:${dir}:ro`]),
   ];
-  const image = `swift:${pin(SWIFT_VERSION_FILE)}`;
+  // The Ubuntu 24.04 build: SwiftLint's Linux binary links libxml2.so.2, which 26.04 images lack.
+  const image = `swift:${pin(SWIFT_VERSION_FILE)}-noble`;
   const docker = [
     "run",
     "--rm",

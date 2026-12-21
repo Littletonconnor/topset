@@ -130,31 +130,37 @@ public struct HomeScreen: View {
         _health = Query(HomeData.healthDays(endingOn: now))
     }
 
+    /// Today's cards, top to bottom, exactly the phone's width.
+    private var page: some View {
+        VStack(alignment: .leading, spacing: Space.s5) {
+            if built {
+                WeekStrip(week: week) { onRoute(.history) }
+            }
+            if connectivity.isOffline { offlineLine }
+            if let restoredSoFar { restoringLine(restoredSoFar) }
+            offers
+            ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
+                DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
+            }
+            // While a workout runs, the bar above the tabs is the way back to it,
+            // so Home leaves out Today's card rather than say the same thing twice.
+            if built, running.isEmpty { todayCard }
+            if built { sections }
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.top, Space.s2)
+        .padding(.bottom, Space.s6)
+        // Exactly the phone's width, so no part can make the page slide sideways.
+        .containerRelativeFrame(.horizontal, alignment: .leading)
+    }
+
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.s5) {
-                    if built {
-                        WeekStrip(week: week) { onRoute(.history) }
-                    }
-                    if connectivity.isOffline { offlineLine }
-                    if let restoredSoFar { restoringLine(restoredSoFar) }
-                    offers
-                    ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
-                        DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-                    }
-                    // While a workout runs, the bar above the tabs is the way back to it,
-                    // so Home leaves out Today's card rather than say the same thing twice.
-                    if built, running.isEmpty { todayCard }
-                    if built { sections }
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.top, Space.s2)
-                .padding(.bottom, Space.s6)
-                // Exactly the phone's width, so no part can make the page slide sideways.
-                .containerRelativeFrame(.horizontal, alignment: .leading)
+                page
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .swipeContainer()
             .background(Palette.bg)
             // Solid under the bar once scrolled, so cards never show through the title.
             .scrollEdgeEffectStyle(.hard, for: .top)

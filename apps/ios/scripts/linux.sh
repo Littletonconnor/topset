@@ -85,7 +85,7 @@ elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     fi
   done
   [[ ${#proxy[@]} -gt 0 ]] && proxy+=(--network host)
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp "${proxy[@]}" -v "$repo:$repo" -w "$repo" "swift:$version" "${run[@]}"
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp "${proxy[@]}" -v "$repo:$repo" -w "$repo" "swift:$version-noble" "${run[@]}"
 elif [[ -n "${CI:-}" ]]; then
   echo "swift:test: needs swift $version or Docker, and CI must run it." >&2
   exit 1

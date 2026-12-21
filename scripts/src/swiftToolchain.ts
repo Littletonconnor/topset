@@ -23,6 +23,7 @@ export function swiftLintBundleUrl(version: string): string {
  */
 export const XCODE_SWIFT: Readonly<Record<string, string>> = {
   "26.6": "6.3.3",
+  "27.2": "6.4.2",
 };
 
 /** .xcode-version and .swift-version must name the same Swift release, or the two formatters disagree. */
