@@ -107,7 +107,7 @@ jobs:
       # From Google's Docker Hub mirror (Docker Hub refuses shared runners at busy times), tagged
       # with the plain name scripts/swift.ts runs.
       - run: |
-          tag="swift:$(tr -d '[:space:]' < .swift-version)"
+          tag="swift:$(tr -d '[:space:]' < .swift-version)-noble"
           docker pull "mirror.gcr.io/library/$tag"
           docker tag "mirror.gcr.io/library/$tag" "$tag"
 

@@ -22,6 +22,7 @@ struct PinnedSection: View {
                         .contextMenu {
                             if !item.isInsight { PinnedMenu(item: item, items: shown, actions: actions) }
                         }
+                        .modifier(SwipeToRemove(item: item, actions: actions))
                 }
                 everyChart
             }
@@ -153,5 +154,22 @@ extension HomeItemRecord {
         var next = items
         next.swapAt(from, to)
         return next
+    }
+}
+
+/// A pinned chart swipes left to Remove on iOS 27, as in Mail; a finding
+/// keeps its own swipe, and on iOS 26 the long press removes either.
+private struct SwipeToRemove: ViewModifier {
+    let item: HomeItemRecord
+    let actions: PinnedActions
+
+    func body(content: Content) -> some View {
+        if #available(iOS 27, *), !item.isInsight {
+            content.swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                Button("Remove", systemImage: "pin.slash", role: .destructive) { actions.remove(item.id) }
+            }
+        } else {
+            content
+        }
     }
 }
