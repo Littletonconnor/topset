@@ -150,17 +150,17 @@ jobs:
 
   # The design canvas's photographs of the app: every screen the tour opens,
   # scrolled through, every screen one tap from it and a workout tapped
-  # through (FlowTourTests), printed into each of seven shards' logs. It runs on a run
+  # through (FlowTourTests), printed into each of four shards' logs. It runs on a run
   # started by hand, or on a pull request labelled `flows`, and never holds
   # up a merge.
   flows:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
 

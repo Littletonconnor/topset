@@ -28,11 +28,11 @@
 #                                  About you to History, with no AI
 #                                  (FirstWeekJourneyTests), and open every ⋯
 #                                  menu (MenuPlacementTests), into build/journey
-#   scripts/xcode.sh flows [1-7]   photograph every screen the tour opens,
+#   scripts/xcode.sh flows [1-4]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
 #                                  design canvas (FlowTourTests), into
-#                                  build/flows; a shard runs a seventh of it
+#                                  build/flows; a shard runs a quarter of it
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
@@ -527,16 +527,13 @@ PY
     exit $status
     ;;
   flows)
-    # Seven shards, so CI can run them side by side: FlowTourTests' tests
+    # Four shards, so CI can run them side by side: FlowTourTests' tests
     # split by how many screens each opens.
     case "${2:-all}" in
-      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup" ;;
-      2) tests="FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkout" ;;
-      3) tests="FlowTourTests/testHistory" ;;
-      4) tests="FlowTourTests/testPrograms" ;;
-      5) tests="FlowTourTests/testYou" ;;
-      6) tests="FlowTourTests/testStates" ;;
-      7) tests="FlowTourTests/testDeep" ;;
+      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkout" ;;
+      2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
+      3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
+      4) tests="FlowTourTests/testDeep" ;;
       *) tests="FlowTourTests" ;;
     esac
     status=0
