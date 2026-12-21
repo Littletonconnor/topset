@@ -524,7 +524,7 @@ PY
     # split by how many screens each opens.
     case "${2:-all}" in
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testYou" ;;
-      2) tests="FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkout FlowTourTests/testHistory FlowTourTests/testWorkoutFlow" ;;
+      2) tests="FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkout FlowTourTests/testHistory FlowTourTests/testWorkoutFlow FlowTourTests/testStates" ;;
       3) tests="FlowTourTests/testPrograms" ;;
       *) tests="FlowTourTests" ;;
     esac

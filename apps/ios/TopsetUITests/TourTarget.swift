@@ -67,6 +67,7 @@ struct TourTarget {
     }
 
     /// Every element under `root`, depth first, in the order they read.
+    @MainActor
     private static func flatten(_ root: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
         var stack: [any XCUIElementSnapshot] = [root]
         var nodes: [any XCUIElementSnapshot] = []

@@ -22,6 +22,7 @@ final class FlowTourTests: XCTestCase {
     @MainActor func testPrograms() { Tour.programs.forEach(crawl) }
     @MainActor func testHistory() { Tour.history.forEach(crawl) }
     @MainActor func testYou() { Tour.you.forEach(crawl) }
+    @MainActor func testStates() { Tour.states.forEach(crawl) }
 
     /// Keeps `start` page by page, then relaunches onto it once per thing
     /// that can be tapped there and keeps what that tap opens.
@@ -30,7 +31,8 @@ final class FlowTourTests: XCTestCase {
         let pages = scrollThrough(start, camera: camera)
         var tapped: Set<String> = []
         for (index, targets) in pages.enumerated() {
-            for target in targets where tapped.count < maxTaps && tapped.insert(target.kind + target.label).inserted {
+            for target in targets
+            where start.taps && tapped.count < maxTaps && tapped.insert(target.kind + target.label).inserted {
                 let app = open(start)
                 for _ in 0..<index { scroll(app) }
                 app.coordinate(withNormalizedOffset: .zero)
@@ -59,7 +61,7 @@ final class FlowTourTests: XCTestCase {
 
     /// A fresh launch of the seeded lifter onto `start`.
     @MainActor private func open(_ start: Tour.Start) -> XCUIApplication {
-        let app = Launch.app(Launch.Options(screen: start.screen, seeded: start.seeded))
+        let app = Launch.app(Launch.Options(screen: start.screen, seeded: start.seeded, seed: start.seed))
         Launch.settle(1.5)
         TourCamera(test: self).dismissSystemAlert()
         return app

@@ -8,6 +8,10 @@ enum Tour {
         let name: String
         let screen: String?
         var seeded = true
+        /// The DemoSeed lifter, such as week3 or year.
+        var seed = "week3"
+        /// Whether the tour also opens each screen one tap away.
+        var taps = true
     }
 
     /// Before anyone signs in, from an empty phone.
@@ -46,4 +50,19 @@ enum Tour {
             "profile", "units", "training", "connections", "health", "notifications", "appearance", "data", "account",
             "feedback", "about",
         ].map { Start(name: "settings-\($0)", screen: "settings-\($0)") }
+
+    /// The same screens for other lifters: a first day, no program and no
+    /// AI, back after a layoff, kilograms, and a year in. The no-AI states
+    /// come first and get their taps too.
+    static let states = [
+        Start(name: "home-no-program", screen: "home", seed: "no-program"),
+        Start(name: "home-first-day", screen: "home", seed: "first-day"),
+        Start(name: "programs-no-program", screen: "programs", seed: "no-program"),
+        Start(name: "history-no-program", screen: "history", seed: "no-program", taps: false),
+        Start(name: "home-layoff", screen: "home", seed: "layoff", taps: false),
+        Start(name: "home-kilograms", screen: "home", seed: "kilograms", taps: false),
+        Start(name: "home-year", screen: "home", seed: "year", taps: false),
+        Start(name: "history-year", screen: "history", seed: "year", taps: false),
+        Start(name: "exercise-year", screen: "exercise", seed: "year", taps: false),
+    ]
 }
