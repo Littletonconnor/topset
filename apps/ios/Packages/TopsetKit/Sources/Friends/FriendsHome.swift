@@ -11,6 +11,8 @@ struct FriendsHome: Equatable {
     static let workoutsBeforeInvite = 2
 
     let key: Int
+    /// The day the rows were worked out for, which their lines read.
+    let today: String
     let tab: FriendsTabRecord
     let rows: [ChallengeItem]
     /// The lifter is in as many monthly groups as allowed.
@@ -18,10 +20,11 @@ struct FriendsHome: Equatable {
     let news: String
     let faces: [String]
 
-    static let empty = FriendsHome(key: 0, tab: .empty, challenges: .empty, groups: .empty)
+    static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, groups: .empty, today: "")
 
-    init(key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, groups: ClubsRecord) {
+    init(key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, groups: ClubsRecord, today: String) {
         self.key = key
+        self.today = today
         self.tab = tab
         rows = Array(ChallengeItem.ordered(challenges, groups).prefix(Self.shown))
         atGroupLimit = ClubText.atLimit(groups)

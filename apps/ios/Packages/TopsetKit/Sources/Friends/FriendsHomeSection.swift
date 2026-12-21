@@ -23,6 +23,8 @@ public struct FriendsHomeSection: View {
     @State private var accepting: String?
     @State private var refusal: String?
     @State private var kept = FriendsHome.empty
+    /// Today's date, read once and again when the day changes, never per row.
+    @State private var today = LocalDate.string(for: .now)
 
     /// - Parameters:
     ///   - sync: sends invites and answers, and reads Friends when it opens.
@@ -37,12 +39,13 @@ public struct FriendsHomeSection: View {
 
     private var state: FriendsState? { states.first }
 
-    /// The section's rows, kept until the stored tab or challenges change.
+    /// The section's rows, kept until the stored friends data or the day change.
     private var home: FriendsHome {
         guard let state else { return .empty }
-        let key = state.changeKey
-        return kept.key == key
-            ? kept : FriendsHome(key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs)
+        let key = state.version
+        return kept.key == key && kept.today == today
+            ? kept
+            : FriendsHome(key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs, today: today)
     }
 
     public var body: some View {
@@ -56,6 +59,11 @@ public struct FriendsHomeSection: View {
                 ChallengeStartSheet(start: start, tab: home.tab, sync: sync)
             }
             .onChange(of: home, initial: true) { _, now in kept = now }
+            .task {
+                for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+                    today = LocalDate.string(for: .now)
+                }
+            }
             .alert(
                 "This challenge can't start",
                 isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
@@ -92,7 +100,7 @@ public struct FriendsHomeSection: View {
             VStack(spacing: 0) {
                 ForEach(rows) { item in
                     ChallengeItemRow(
-                        item: item, today: LocalDate.string(for: .now), accepting: accepting, onAccept: accept,
+                        item: item, today: home.today, accepting: accepting, onAccept: accept,
                         onDecline: decline, atGroupLimit: home.atGroupLimit, sync: sync)
                     Divider().padding(.leading, 68)
                 }

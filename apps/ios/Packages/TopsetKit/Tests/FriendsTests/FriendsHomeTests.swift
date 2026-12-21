@@ -57,7 +57,8 @@ struct FriendsHomeTests {
                 challenge("mine", state: .invited, invitedMe: true),
             ],
             running: [challenge("run", state: .running, invitedMe: false)], past: [], trophies: [])
-        let home = FriendsHome(key: 1, tab: tab, challenges: challenges, groups: ClubsRecord(clubs: [group(.joined)]))
+        let home = FriendsHome(
+            key: 1, tab: tab, challenges: challenges, groups: ClubsRecord(clubs: [group(.joined)]), today: "2026-12-17")
         #expect(home.rows.map(\.id) == ["mine", "run"])
         #expect(!home.atGroupLimit)
         #expect(home.faces == ["Riley Park"])
