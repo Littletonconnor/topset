@@ -1,6 +1,8 @@
+import Contracts
 import Foundation
 import HealthKit
 import Store
+import SwiftData
 import Training
 import os
 
