@@ -77,9 +77,10 @@ fi
 # that run something look it up: while a simulator boots, CoreSimulator
 # answers slowly, and compiling must not wait for it. An optional pattern
 # picks the device by name instead, such as "iphone.*pro max" for the 6.9-inch
-# iPhone the App Store screenshots need, or "ipad" for an iPad.
+# iPhone the App Store screenshots need, or "ipad" for an iPad. Without one,
+# $SIMULATOR names the pattern, so a whole CI job can pick its device.
 find_simulator() {
-  local pattern=${1:-iphone}
+  local pattern=${1:-${SIMULATOR:-iphone}}
   simulator_id=$(xcrun simctl list devices available --json |
     python3 -c '
 import json, re, sys

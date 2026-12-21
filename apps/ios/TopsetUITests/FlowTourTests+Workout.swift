@@ -19,8 +19,9 @@ extension FlowTourTests {
         // The lift strip's first drawing opens the first lift.
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 42, dy: 151)).tap()
         keep("first-lift")
-        let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
+        let checks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'"))
         for set in 1...3 {
+            let check = onScreen(checks, in: app)
             guard tap(check) else { return keep("missing-check") }
             if app.buttons["Delete"].waitForExistence(timeout: 2) {
                 keep("keypad")
@@ -47,8 +48,16 @@ extension FlowTourTests {
     }
 
     /// Waits for `element` and taps it; false when it never showed.
+    /// The first match inside the screen: the pager keeps its neighbours' pages, and their buttons, just off it.
+    @MainActor private func onScreen(_ query: XCUIElementQuery, in app: XCUIApplication) -> XCUIElement {
+        _ = query.firstMatch.waitForExistence(timeout: 6)
+        let screen = app.windows.firstMatch.frame
+        let shown = query.allElementsBoundByIndex.first { screen.contains($0.frame) }
+        return shown ?? query.firstMatch
+    }
+
     @MainActor private func tap(_ element: XCUIElement) -> Bool {
-        guard element.waitForExistence(timeout: 6) else { return false }
+        guard element.waitForExistence(timeout: 6), element.isHittable else { return false }
         element.tap()
         return true
     }

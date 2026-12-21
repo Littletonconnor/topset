@@ -157,6 +157,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')
     runs-on: xcode-27
     timeout-minutes: 120
+    # A plain 6.3-inch iPhone. The first iPhone Xcode 27 lists is a wide
+    # model whose tab bar is a side rail, which no lifter's phone shows.
+    env:
+      SIMULATOR: 'iphone \d+ pro$'
     strategy:
       fail-fast: false
       matrix:
