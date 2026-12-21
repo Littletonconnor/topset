@@ -80,35 +80,38 @@ struct FriendsChallengesSection: View {
     }
 }
 
-/// For a lifter who has never played: the four lifting kinds, one sentence
-/// on why anyone can win, and Start a challenge.
+/// For a lifter who has never played: the four lifting kinds stacked, each
+/// with how you win, one sentence on why anyone can win, and Start a challenge.
 struct ChallengesIntroCard: View {
     let onStart: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .top) {
-                ForEach(ChallengeGuide.lifting, id: \.self) { kind in
-                    VStack(spacing: Space.s1) {
-                        ChallengeGlyph(kind: kind)
-                        Text(verbatim: ChallengeText.kindName(kind))
-                            .font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(ChallengeGuide.lifting.enumerated()), id: \.element) { index, kind in
+                if index > 0 { Divider().padding(.leading, 68) }
+                HStack(spacing: Space.s3) {
+                    ChallengeGlyph(kind: kind)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: ChallengeText.kindName(kind)).font(.topsetBody).foregroundStyle(Palette.ink)
+                        Text(verbatim: ChallengeGuide.short(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
-                    .frame(maxWidth: .infinity)
+                    Spacer(minLength: 0)
                 }
+                .padding(.horizontal, Space.s4)
+                .frame(minHeight: 60)
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityHidden(true)
-            Text(
-                "A friendly game on your own plans. Everyone is measured against themselves, so a beginner can beat an elite lifter."
-            )
-            .font(.topsetCallout.weight(.regular))
-            .foregroundStyle(Palette.ink2)
-            CardButton("Start a challenge", action: onStart)
+            Divider().padding(.leading, Space.s4)
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text(
+                    "A friendly game on your own plans. Everyone is measured against themselves, so a beginner can beat an elite lifter."
+                )
+                .font(.topsetCallout.weight(.regular))
+                .foregroundStyle(Palette.ink2)
+                CardButton("Start a challenge", action: onStart)
+            }
+            .padding(Space.s4)
         }
-        .padding(Space.s4)
         .cardSurface()
     }
 }
