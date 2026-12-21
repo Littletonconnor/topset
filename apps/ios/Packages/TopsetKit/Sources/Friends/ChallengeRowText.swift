@@ -42,7 +42,8 @@ enum ChallengeRowText {
         challenge.members.filter { !$0.me && $0.state != .left }
     }
 
-    /// "Week with Riley", "Back Squat duel with Riley", "League with Maya and 4 more", "December goal".
+    /// "Workouts duel with Riley", "Back Squat duel with Riley", "Workouts race with Maya and 4 more",
+    /// "Workouts together in December": the kind's plain name, then who or when.
     static func title(_ challenge: ChallengeRecord) -> String {
         let names = others(challenge).map { FriendsText.firstName($0.displayName) }
         let with: String =
@@ -52,12 +53,12 @@ enum ChallengeRowText {
             default: " with \(names[0]) and \(names.count - 1) more"
             }
         switch challenge.kind {
-        case .week: return "Week\(with)"
+        case .week: return "Workouts duel\(with)"
         case .duel: return "\(ChallengeText.title(.duel, exerciseID: challenge.exerciseID))\(with)"
         case .miles: return "Miles duel\(with)"
-        case .league: return "League\(with)"
-        case .goal: return "\(month(challenge.startsOn)) goal"
-        case .milesGoal: return "\(month(challenge.startsOn)) miles goal"
+        case .league: return "Workouts race\(with)"
+        case .goal: return "Workouts together in \(month(challenge.startsOn))"
+        case .milesGoal: return "Miles together in \(month(challenge.startsOn))"
         }
     }
 

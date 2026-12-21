@@ -37,20 +37,16 @@ struct ClubTextTests {
         let invited = club(metres: 0, goal: 1, state: .invited)
         #expect(ClubText.invite(invited) == "Ana invited you")
         #expect(ClubText.people(invited) == "1 person")
-        #expect(ClubText.row(ClubsRecord(clubs: [invited])) == "1 invite")
     }
 
-    @Test("the Friends row fits one club, several clubs, and none")
-    func row() {
+    @Test("a monthly group's row says the month so far, or who invited you, and that it repeats")
+    func rowLine() {
         let mile = 1609.344
         let dawn = club(metres: 12.4 * mile, goal: 40 * mile)
-        var other = dawn
-        other.id = "clb_2"
-        #expect(ClubText.row(ClubsRecord.empty) == "Run a monthly miles goal together")
-        #expect(ClubText.row(ClubsRecord(clubs: [dawn]), unit: .pounds) == "Dawn milers · 12.4 of 40 mi")
-        #expect(ClubText.row(ClubsRecord(clubs: [dawn, other])) == "2 clubs")
+        #expect(ClubText.rowLine(dawn, unit: .pounds) == "12.4 of 40 mi · every month")
         let invited = club(metres: 0, goal: 1, state: .invited)
-        #expect(ClubText.row(ClubsRecord(clubs: [dawn, other, invited])) == "2 clubs · 1 invite")
+        #expect(ClubText.rowLine(invited) == "Ana invited you · 1 in · every month")
+        #expect(ClubText.subtitle(dawn) == "Miles together · every month · 1 in")
     }
 
     @Test("Invite friends shows who is in, waiting, or said not now, and who can be asked again")

@@ -4,13 +4,12 @@ import Store
 import SwiftUI
 
 /// Below This week, one card of links instead of long lists: lifts compared
-/// with friends, their latest workouts, running clubs and past challenges.
+/// with friends, their latest workouts, the month recap and past challenges.
 /// Each opens its own screen, so the tab stays one screen tall with any
 /// number of friends.
 struct FriendsMoreCard: View {
     let tab: FriendsTabRecord
     let challenges: ChallengesRecord
-    let clubs: ClubsRecord
     /// Friends in last month, for the recap row.
     var month: FriendsMonthRecord?
 
@@ -32,12 +31,6 @@ struct FriendsMoreCard: View {
             let symbol = "figure.strengthtraining.traditional"
             rows.append(Row(title: "Latest workouts", detail: detail, symbol: symbol, route: .latest))
         }
-        let symbol = "figure.run"
-        rows.append(
-            Row(
-                title: "Running clubs",
-                detail: ClubText.row(clubs), symbol: symbol,
-                route: .clubs))
         if let month, let start = LocalDate.date(from: "\(month.month)-01", calendar: .iso) {
             let name = MonthRecapText.monthName(start)
             let detail = String(localized: "Your month and friends’ awards")
@@ -88,7 +81,7 @@ struct FriendsMoreCard: View {
 
 /// Where a row of the card goes.
 enum FriendsMoreRoute: Hashable {
-    case strength, latest, clubs, past
+    case strength, latest, past
     /// The month recap for the month that starts on this day.
     case recap(Date)
 }

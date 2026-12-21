@@ -41,7 +41,7 @@ struct ChallengeRowTextTests {
     func week() {
         let week = challenge(
             "c", .week, members: [member("Ana", me: true) { $0.score = 120 }, member("Ben Cole") { $0.score = 240 }])
-        #expect(ChallengeRowText.title(week) == "Week with Ben")
+        #expect(ChallengeRowText.title(week) == "Workouts duel with Ben")
         #expect(ChallengeRowText.detail(week, today: "2026-12-17").hasPrefix("You 120 · Ben 240 · "))
         let bars = ChallengeRowText.bars(week)
         #expect(bars?.mine == 0.5)
@@ -58,7 +58,7 @@ struct ChallengeRowTextTests {
             ])
         #expect(ChallengeRowText.place(league) == 2)
         #expect(ChallengeRowText.detail(league, today: "2026-12-17").hasPrefix("You’re 2nd this week · "))
-        #expect(ChallengeRowText.title(league) == "League with Ben and 1 more")
+        #expect(ChallengeRowText.title(league) == "Workouts race with Ben and 1 more")
         #expect(ChallengeRowText.bars(league) == nil)
         #expect(ChallengeRowText.fill(league) == nil)
     }
@@ -78,7 +78,7 @@ struct ChallengeRowTextTests {
                 },
             ])
         #expect(ChallengeRowText.fill(goal) == 0.5)
-        #expect(ChallengeRowText.title(goal) == "December goal")
+        #expect(ChallengeRowText.title(goal) == "Workouts together in December")
         #expect(ChallengeRowText.detail(goal, today: "2026-12-17").hasPrefix("4 of 8 days · "))
     }
 
@@ -101,13 +101,15 @@ struct ChallengeGuideTests {
         #expect(Set(ChallengeGuide.lifting + ChallengeGuide.running) == Set(ChallengeKind.allCases))
     }
 
-    @Test("the start sheet splits every kind into one friend or a group, each with a short line")
+    @Test(
+        "the start sheet splits the kinds into one friend or a group; a month's miles together is a monthly group now")
     func sides() {
         let friend = ChallengeGuide.kinds(.friend)
         let group = ChallengeGuide.kinds(.group)
         let all = friend.lifting + friend.running + group.lifting + group.running
-        #expect(Set(all) == Set(ChallengeKind.allCases))
-        #expect(all.count == ChallengeKind.allCases.count)
+        #expect(Set(all) == Set(ChallengeKind.allCases).subtracting([.milesGoal]))
+        #expect(all.count == ChallengeKind.allCases.count - 1)
+        #expect(group.running.isEmpty)
         for kind in friend.lifting + friend.running { #expect(ChallengeGuide.who(kind) == .friend) }
         for kind in group.lifting + group.running { #expect(ChallengeGuide.who(kind) == .group) }
         #expect(ChallengeGuide.shortName(.duel) == "A lift")

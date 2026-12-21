@@ -11,7 +11,7 @@ struct ClubMembersCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel("In the club")
+            SectionLabel("In the group")
             VStack(spacing: 0) {
                 ForEach(Array(members.enumerated()), id: \.element.id) { index, member in
                     if index > 0 { Divider().padding(.leading, 68) }

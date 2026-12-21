@@ -59,12 +59,13 @@ public final class FriendsState {
         updatedAt = date
     }
 
-    /// Changes whenever the tab or the challenges change, so a screen can
-    /// keep what it worked out from them until then.
+    /// Changes whenever the tab, the challenges or the monthly groups change,
+    /// so a screen can keep what it worked out from them until then.
     public var changeKey: Int {
         var hasher = Hasher()
         hasher.combine(tabData)
         hasher.combine(challengesData)
+        hasher.combine(clubsData)
         return hasher.finalize()
     }
 

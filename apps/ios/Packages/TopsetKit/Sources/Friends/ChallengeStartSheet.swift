@@ -1,6 +1,7 @@
 import Contracts
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// What the start sheet opens with: a friend already picked (from their page
@@ -24,6 +25,7 @@ struct ChallengeStartSheet: View {
     let sync: SyncService
 
     @Environment(\.dismiss) private var dismiss
+    @Query private var states: [FriendsState]
     @State private var who: ChallengeGuide.Who = .friend
 
     var body: some View {
@@ -33,6 +35,9 @@ struct ChallengeStartSheet: View {
             } else {
                 kinds
                     .navigationDestination(for: ChallengeKind.self) { details($0, isRoot: false) }
+                    .navigationDestination(for: MonthlyGroupPick.self) { _ in
+                        MonthlyGroupForm(friends: tab.people.filter { !$0.me }, sync: sync) { dismiss() }
+                    }
             }
         }
     }
@@ -55,7 +60,10 @@ struct ChallengeStartSheet: View {
                 .listRowInsets(EdgeInsets())
             }
             Section("Lifting") { ForEach(offer.lifting, id: \.self, content: kindRow) }
-            Section("Running") { ForEach(offer.running, id: \.self, content: kindRow) }
+            Section("Running") {
+                ForEach(offer.running, id: \.self, content: kindRow)
+                if who == .group { monthlyRow }
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -72,23 +80,59 @@ struct ChallengeStartSheet: View {
 
     private func kindRow(_ kind: ChallengeKind) -> some View {
         NavigationLink(value: kind) {
-            HStack(alignment: .top, spacing: Space.s3) {
-                ChallengeGlyph(kind: kind)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: Space.s2) {
-                        Text(verbatim: ChallengeGuide.shortName(kind)).font(.topsetBody).foregroundStyle(Palette.ink)
-                        Text(verbatim: ChallengeGuide.length(kind))
-                            .font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2)
-                            .padding(.horizontal, Space.s2)
-                            .padding(.vertical, 2)
-                            .background(Palette.fillControl, in: .capsule)
-                    }
-                    Text(verbatim: ChallengeGuide.short(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-            .padding(.vertical, Space.s1)
-            .accessibilityElement(children: .combine)
+            StartRow(
+                name: ChallengeGuide.shortName(kind), length: ChallengeGuide.length(kind),
+                line: ChallengeGuide.short(kind)
+            ) { ChallengeGlyph(kind: kind) }
         }
+    }
+
+    /// Miles together, every month: what a running club was. At the limit it
+    /// says why it can't start another.
+    @ViewBuilder
+    private var monthlyRow: some View {
+        let full = ClubText.atLimit(states.first?.clubs ?? .empty)
+        let row = StartRow(
+            name: ChallengeText.kindName(.milesGoal), length: String(localized: "Every month"),
+            line: full
+                ? String(localized: "You're in 3 monthly groups. Leave one to start another.")
+                : String(localized: "One miles goal, every month.")
+        ) { MonthlyGroupGlyph() }
+        if full {
+            row
+        } else {
+            NavigationLink(value: MonthlyGroupPick()) { row }
+        }
+    }
+}
+
+/// The monthly group row was picked on the start sheet.
+private struct MonthlyGroupPick: Hashable {}
+
+/// One row of the start sheet: a glyph, the name with its length, and how you win.
+private struct StartRow<Lead: View>: View {
+    let name: String
+    let length: String
+    let line: String
+    @ViewBuilder let lead: Lead
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.s3) {
+            lead
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: Space.s2) {
+                    Text(verbatim: name).font(.topsetBody).foregroundStyle(Palette.ink)
+                    Text(verbatim: length)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .padding(.horizontal, Space.s2)
+                        .padding(.vertical, 2)
+                        .background(Palette.fillControl, in: .capsule)
+                }
+                Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        }
+        .padding(.vertical, Space.s1)
+        .accessibilityElement(children: .combine)
     }
 }

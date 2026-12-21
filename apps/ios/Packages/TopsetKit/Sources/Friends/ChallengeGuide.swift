@@ -31,7 +31,7 @@ enum ChallengeGuide {
     static func kinds(_ who: Who) -> (lifting: [ChallengeKind], running: [ChallengeKind]) {
         switch who {
         case .friend: ([.week, .duel], [.miles])
-        case .group: ([.league, .goal], [.milesGoal])
+        case .group: ([.league, .goal], [])
         }
     }
 

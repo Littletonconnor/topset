@@ -23,7 +23,7 @@ export async function setClubGoal(
     return noClub();
   }
   if (goalSetter({ members }, club) !== caller.athleteId) {
-    return failure("not_allowed", { message: "The club's maker sets its goal.", fix: "Ask them to change it." });
+    return failure("not_allowed", { message: "The group's maker sets its goal.", fix: "Ask them to change it." });
   }
   const month = (await todayOf(deps, caller)).slice(0, 7);
   const meta = writeMeta(caller, deps.now());
@@ -49,7 +49,7 @@ export async function renameClub(
     return noClub();
   }
   if (goalSetter({ members }, club) !== caller.athleteId) {
-    return failure("not_allowed", { message: "The club's maker names it.", fix: "Ask them to rename it." });
+    return failure("not_allowed", { message: "The group's maker names it.", fix: "Ask them to rename it." });
   }
   await deps.db.update(clubs).set({ name: set.rename.name, updatedAt: deps.now() }).where(eq(clubs.id, set.id));
   return null;

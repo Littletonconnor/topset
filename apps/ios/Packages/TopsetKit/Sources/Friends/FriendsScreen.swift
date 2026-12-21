@@ -75,8 +75,7 @@ public struct FriendsScreen: View {
             FriendsWeekSection(people: tab.people)
             challengesBelow(states.first, tab: tab)
             FriendsMoreCard(
-                tab: tab, challenges: states.first?.challenges ?? .empty, clubs: states.first?.clubs ?? .empty,
-                month: states.first?.month)
+                tab: tab, challenges: states.first?.challenges ?? .empty, month: states.first?.month)
         }
     }
 }
@@ -108,7 +107,6 @@ struct FriendsDestinations: ViewModifier {
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
                 case .latest: LatestScreen(sync: sync)
-                case .clubs: ClubsScreen(sync: sync)
                 case .past: PastChallengesScreen()
                 case .recap(let month): MonthRecapScreen(month: month)
                 }

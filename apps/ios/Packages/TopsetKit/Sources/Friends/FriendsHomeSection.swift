@@ -41,7 +41,8 @@ public struct FriendsHomeSection: View {
     private var home: FriendsHome {
         guard let state else { return .empty }
         let key = state.changeKey
-        return kept.key == key ? kept : FriendsHome(key: key, tab: state.tab, challenges: state.challenges)
+        return kept.key == key
+            ? kept : FriendsHome(key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs)
     }
 
     public var body: some View {
@@ -89,8 +90,10 @@ public struct FriendsHomeSection: View {
                     .accessibilityLabel("Start a challenge")
             }
             VStack(spacing: 0) {
-                ForEach(rows, id: \.id) { challenge in
-                    challengeRow(challenge)
+                ForEach(rows) { item in
+                    ChallengeItemRow(
+                        item: item, today: LocalDate.string(for: .now), accepting: accepting, onAccept: accept,
+                        onDecline: decline, atGroupLimit: home.atGroupLimit, sync: sync)
                     Divider().padding(.leading, 68)
                 }
                 if rows.isEmpty {
@@ -103,27 +106,12 @@ public struct FriendsHomeSection: View {
         }
     }
 
-    @ViewBuilder
-    private func challengeRow(_ challenge: ChallengeRecord) -> some View {
-        if ChallengeRowText.group(challenge) == .needsYou {
-            ChallengeInviteRow(challenge: challenge, accepting: accepting, onAccept: accept, onDecline: decline)
-        } else {
-            NavigationLink(value: ChallengeRoute(challengeID: challenge.id)) {
-                HStack {
-                    ChallengeRow(challenge: challenge, today: LocalDate.string(for: .now))
-                    Chevron().padding(.trailing, Space.s4)
-                }
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     private var startRow: some View {
         Button {
             starting = ChallengeStart()
         } label: {
             HomeFriendsRow(
-                title: "Start a challenge", detail: String(localized: "A week, a lift duel, a league or a goal")
+                title: "Start a challenge", detail: String(localized: "A duel with one friend, or a group")
             ) {
                 Image(systemName: "plus")
                     .font(.topsetBody)

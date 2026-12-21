@@ -27,6 +27,22 @@ struct FriendsHomeTests {
             invitedBy: invitedMe ? "r" : "me", canPause: false, members: [me, friend])
     }
 
+    private func group(_ state: ClubRecord.State, id: String = "clb_1") -> ClubRecord {
+        ClubRecord(
+            id: id, name: "Dawn milers", state: state, invitedBy: state == .invited ? "Ana Ruiz" : nil,
+            canEditGoal: false, month: "2026-12", goalM: 40_000, metres: 12_000, members: [], months: [])
+    }
+
+    @Test("a monthly group sits with the challenges: an invite needs you, a joined one runs to its month's end")
+    func groups() {
+        let running = challenge("run", state: .running, invitedMe: false)
+        let challenges = ChallengesRecord(invites: [], running: [running], past: [], trophies: [])
+        let groups = ClubsRecord(clubs: [group(.joined), group(.invited, id: "clb_2")])
+        #expect(ChallengeItem.ordered(challenges, groups).map(\.id) == ["clb_2", "run", "clb_1"])
+        #expect(!ChallengeItem.isEmpty(.empty, groups))
+        #expect(ChallengeItem.isEmpty(.empty, .empty))
+    }
+
     @Test("Home keeps two challenge rows, the one that needs you first, and faces of friends only")
     func rows() throws {
         let people = """
@@ -41,8 +57,9 @@ struct FriendsHomeTests {
                 challenge("mine", state: .invited, invitedMe: true),
             ],
             running: [challenge("run", state: .running, invitedMe: false)], past: [], trophies: [])
-        let home = FriendsHome(key: 1, tab: tab, challenges: challenges)
+        let home = FriendsHome(key: 1, tab: tab, challenges: challenges, groups: ClubsRecord(clubs: [group(.joined)]))
         #expect(home.rows.map(\.id) == ["mine", "run"])
+        #expect(!home.atGroupLimit)
         #expect(home.faces == ["Riley Park"])
         #expect(home.news == "1 friend")
         #expect(FriendsHome.empty.rows.isEmpty)
