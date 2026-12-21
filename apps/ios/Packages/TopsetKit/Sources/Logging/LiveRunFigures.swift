@@ -89,7 +89,7 @@ struct HeartWaitingLine: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Heart rate").font(.topsetBody).foregroundStyle(Palette.ink)
-                Text("Wear AirPods Pro 3, a strap or a watch to see it here")
+                Text("Wear AirPods Pro 3, a strap or a watch. On a Whoop, turn on Broadcast Heart Rate.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         } icon: {
