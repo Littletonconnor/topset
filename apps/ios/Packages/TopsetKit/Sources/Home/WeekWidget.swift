@@ -33,7 +33,7 @@ struct WeekWidget: View {
             WidgetNumber(value: "\(data.sessionsThisWeek)", unit: "of \(planned)")
         } else {
             WidgetNumber(
-                value: "\(data.sessionsThisWeek)", unit: data.sessionsThisWeek == 1 ? "session" : "sessions")
+                value: "\(data.sessionsThisWeek)", unit: data.sessionsThisWeek == 1 ? "workout" : "workouts")
         }
     }
 

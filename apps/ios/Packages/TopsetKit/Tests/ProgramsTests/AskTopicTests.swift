@@ -99,7 +99,7 @@ struct AskTopicTests {
         #expect(prompt.contains("don't propose anything"))
         #expect(!prompt.contains("propose_session_adjustment"))
         #expect(prompt.hasSuffix("Time I have, and how I feel: "))
-        #expect(topic.title == "Plan today's session")
+        #expect(topic.title == "Plan today's workout")
         #expect(topic.arrives.title == "Add the lifts it suggests")
     }
 }

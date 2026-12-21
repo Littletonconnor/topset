@@ -141,8 +141,8 @@ struct GalleryRow: View {
                     .contentTransition(.symbolEffect(.replace))
             }
         }
-        .accessibilityValue(added ? Text("On Home") : Text(""))
-        .accessibilityHint(added ? Text("Removes it from Home") : Text("Adds it to Home"))
+        .accessibilityValue(added ? Text("On Today") : Text(""))
+        .accessibilityHint(added ? Text("Removes it from Today") : Text("Adds it to Today"))
         .cue(.selection, trigger: added)
     }
 }

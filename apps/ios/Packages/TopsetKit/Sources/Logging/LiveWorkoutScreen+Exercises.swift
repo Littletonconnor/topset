@@ -74,7 +74,7 @@ extension LiveWorkoutScreen {
                 // Welcoming, and silent on the gap: the weeks and the new load are in Why this weight.
                 Notice(
                     .info, systemImage: "hand.wave", title: Text("First day back"),
-                    detail: Text("Weights start a little lighter."))
+                    detail: Text("Loads start lighter by about 1% for each week off."))
             }
             LiftPage(
                 entry: entry,

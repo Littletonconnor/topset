@@ -28,7 +28,7 @@ struct LiftsList: View {
             ContentUnavailableView {
                 Label("Your lifts show here", systemImage: "dumbbell")
             } description: {
-                Text("Each lift you log gets its own page: its est. 1RM, your records and every session.")
+                Text("Each lift you log gets its own page: its est. max, your records and every workout.")
             }
         } else {
             VStack(alignment: .leading, spacing: Space.s2) {

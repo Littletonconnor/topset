@@ -57,14 +57,14 @@ extension InfoCopy {
                     String(localized: "An example"),
                     String(
                         localized:
-                            "The plan says 3 × 8–10 and you hit 10, 9 and 8. Same load next session, chasing 10 on every set."
+                            "The plan says 3 × 8–10 and you hit 10, 9 and 8. Same load next workout, chasing 10 on every set."
                     )
                 ),
                 InfoSection(
                     String(localized: "When it stalls"),
                     String(
                         localized:
-                            "A stall is three sessions without a new estimated max (e1RM); the first builds reps at the same load, or drops 5 to 10% if that load got harder. Otherwise the second drops it; the third holds and offers a swap."
+                            "A stall is three workouts without a new est. max. The first builds reps at the same load, unless it got harder: then the load drops. The second drops it 5%, or 10% when you're 2 or more reps short. From the third, the load holds and a swap is offered."
                     )
                 ),
                 InfoSection(

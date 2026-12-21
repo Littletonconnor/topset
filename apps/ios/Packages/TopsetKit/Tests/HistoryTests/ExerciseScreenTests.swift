@@ -27,9 +27,9 @@ struct ExerciseScreenTests {
         let since = String(ExerciseScreen.since(day(0)).dropFirst("since ".count))
         #expect(ExerciseScreen.change(20, since: day(0)) == .change("20 lb", up: true, since: "since \(since)"))
         #expect(ExerciseScreen.change(-5, since: day(0)) == .change("5 lb lower", up: false, since: "since \(since)"))
-        #expect(ExerciseScreen.change(0.2, since: day(0)) == .note("Level since \(since)"))
+        #expect(ExerciseScreen.change(0.2, since: day(0)) == .note("Flat since \(since)"))
         // 10 lb on a 300 lb estimate is a normal day's swing.
-        #expect(ExerciseScreen.change(10, since: day(0), of: 300) == .note("Level since \(since)"))
+        #expect(ExerciseScreen.change(10, since: day(0), of: 300) == .note("Flat since \(since)"))
         #expect(
             ExerciseScreen.change(15, since: day(0), of: 300) == .change("15 lb", up: true, since: "since \(since)"))
     }
@@ -60,7 +60,7 @@ struct ExerciseScreenTests {
         let steps = history.steps(since: day(0))
         #expect(ExerciseScreen.pointNote(steps[0], set: "280 × 1") == "From your best set that day, 280 × 1.")
         let date = day(0).formatted(.dateTime.month(.abbreviated).day())
-        let why = "The line keeps your best of 3 sessions, so one off day won't drop it."
+        let why = "The line keeps your best of 3 workouts, so one off day won't drop it."
         #expect(ExerciseScreen.pointNote(steps[1], set: "280 × 1") == "From your \(date) set, 280 × 1. \(why)")
     }
 }

@@ -111,7 +111,7 @@ enum WhyThisWeight {
                 title: String(localized: "Lighter today"), reason: reason,
                 detail: String(
                     localized:
-                        "A lighter session lets fatigue clear. Progression skips it, and next time goes back to the load lifted before it."
+                        "A lighter workout lets fatigue clear. Progression skips it, and next time goes back to the load lifted before it."
                 ))
         }
         guard let decision = facts.decision else {
@@ -154,7 +154,7 @@ enum WhyThisWeight {
                 title: String(localized: "Going lighter"), reason: reason,
                 detail: String(
                     localized:
-                        "Recent sessions landed under the range or harder than planned. A lighter load puts every set back in range, then the weight climbs again."
+                        "Recent workouts landed under the range or harder than planned. A lighter load puts every set back in range, then the weight climbs again."
                 ))
         case .deload:
             return nil
@@ -163,7 +163,7 @@ enum WhyThisWeight {
             if facts.learning == .finding, !facts.hasLoad { return nil }
             return Part(
                 title: String(localized: "First time"), reason: reason,
-                detail: String(localized: "Next session's target comes from what you log and rate today."))
+                detail: String(localized: "Next workout's target comes from what you log and rate today."))
         }
     }
 }

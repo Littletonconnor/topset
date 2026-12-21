@@ -12,7 +12,7 @@ struct RejectSheet: View {
     @State private var chosen: String?
     @State private var note = ""
 
-    static let reasons = ["Too much volume", "Too heavy", "Too light", "Keep my exercises", "Not this block"]
+    static let reasons = ["Too many sets", "Too heavy", "Too light", "Keep my exercises", "Not this block"]
 
     var body: some View {
         NavigationStack {
@@ -67,7 +67,7 @@ struct RejectSheet: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// The reason and the note together: "Too much volume. Keep the rows."
+    /// The reason and the note together: "Too many sets. Keep the rows."
     private var reason: String? {
         let typed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = [chosen, typed.isEmpty ? nil : typed].compactMap { $0 }

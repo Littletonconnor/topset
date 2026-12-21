@@ -86,7 +86,7 @@ extension WorkoutSummaryText {
     static func calibrationLine(_ state: CalibrationState) -> String? {
         switch state {
         case .finding: "Finding its weight. It moves in bigger steps for now; rating each set settles it sooner."
-        case .settling: "Settling in. A session or two more of rated sets and it moves in smaller steps."
+        case .settling: "Settling in. A workout or two more of rated sets and it moves in smaller steps."
         case .calibrated: nil
         }
     }

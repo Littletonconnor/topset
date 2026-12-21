@@ -54,7 +54,7 @@ struct WilksCompare: View {
     /// "Stronger than 21% of men aged 24 to 39 who compete."
     static func headline(_ reading: WilksStanding.Reading, scale: Wilks.Scale) -> String {
         let who = field(reading.group, scale: scale)
-        if reading.percent < 1 { return String(localized: "Just below the range of \(who).") }
+        if reading.percent < 1 { return String(localized: "Not yet in the range of \(who).") }
         return String(localized: "Stronger than \(reading.percent)% of \(who).")
     }
 

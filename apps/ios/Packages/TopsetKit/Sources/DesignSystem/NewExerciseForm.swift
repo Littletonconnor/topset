@@ -118,9 +118,9 @@ public struct NewExerciseForm: View {
             Toggle("One side at a time", isOn: choice(\.oneSide))
         } footer: {
             if chosen {
-                Text("Sets count toward the main muscle's weekly volume. You can't change these later.")
+                Text("Each set counts toward the main muscle's sets per week. You can't change these later.")
             } else {
-                Text("Filled in from similar exercises. Sets count toward the main muscle's weekly volume.")
+                Text("Filled in from similar exercises. Each set counts toward the main muscle's sets per week.")
             }
         }
     }

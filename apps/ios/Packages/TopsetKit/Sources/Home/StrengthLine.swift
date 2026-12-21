@@ -10,7 +10,7 @@ struct StrengthLine: View {
 
     var body: some View {
         Chart(Array(points.enumerated()), id: \.offset) { point in
-            LineMark(x: .value("Session", point.offset), y: .value("Est. max", point.element))
+            LineMark(x: .value("Workout", point.offset), y: .value("Est. max", point.element))
                 .interpolationMethod(.monotone)
                 .lineStyle(StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .foregroundStyle(Palette.accentText)

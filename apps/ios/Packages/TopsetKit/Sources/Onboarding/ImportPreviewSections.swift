@@ -51,7 +51,7 @@ struct ImportPreviewSections: View {
         } header: {
             SectionLabel("Your starting numbers")
         } footer: {
-            Text("Estimated one-rep max from your best recent set. \(preview.summary.sets) sets in all.")
+            Text("Each number comes from your best recent set, out of \(preview.summary.sets) sets in all.")
         }
     }
 

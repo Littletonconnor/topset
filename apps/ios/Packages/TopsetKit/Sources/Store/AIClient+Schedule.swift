@@ -88,7 +88,7 @@ extension AIClient {
                 ),
                 (
                     String(localized: "It posts what's due"),
-                    String(localized: "Gemini asks Topset what's due and posts it on Home.")
+                    String(localized: "Gemini asks Topset what's due and posts it on Today.")
                 ),
             ]
         case .pasteIntoTask:

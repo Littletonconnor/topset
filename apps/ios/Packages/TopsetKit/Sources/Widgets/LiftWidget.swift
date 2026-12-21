@@ -15,7 +15,7 @@ public struct LiftWidget: Widget {
             LiftView(lift: entry.lift)
         }
         .configurationDisplayName("One lift")
-        .description("A lift's estimated one-rep max and how it has moved.")
+        .description("A lift's est. max and how it has moved.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -114,7 +114,7 @@ struct LiftView: View {
                 Text(verbatim: "\(lift?.shortName ?? "Lift") · Est. max").font(.caption2.weight(.bold))
                     .widgetAccentable()
                 Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .bold))
-                Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few sessions").font(.caption)
+                Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few workouts").font(.caption)
             }
             if hasTrend, let lift {
                 Sparkline(values: lift.history)

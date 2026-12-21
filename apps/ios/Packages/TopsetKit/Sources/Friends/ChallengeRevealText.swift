@@ -141,13 +141,13 @@ struct ChallengeRevealText: Equatable {
         case .week: return "Workouts duel\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.title(.duel, exerciseID: result.exerciseID))\(with)"
-        case .miles: return "Miles duel\(with)"
+        case .miles: return "\(ChallengeArrival.distanceTitle) duel\(with)"
         case .leagueWeek: return "Workouts race week"
         case .season: return "Workouts race season"
         case .goal: return "Workouts together"
-        case .milesGoal: return "Miles together"
-        case .milesWeek: return "Miles race week"
-        case .milesRace: return "Miles race"
+        case .milesGoal: return "\(ChallengeArrival.distanceTitle) together"
+        case .milesWeek: return "\(ChallengeArrival.distanceTitle) race week"
+        case .milesRace: return "\(ChallengeArrival.distanceTitle) race"
         }
     }
 
@@ -195,13 +195,13 @@ extension ChallengeRevealText {
         case .week: return "Workouts duel\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.title(.duel, exerciseID: result.exerciseID))\(with)"
-        case .miles: return "Miles duel\(with)"
+        case .miles: return "\(ChallengeArrival.distanceTitle) duel\(with)"
         case .leagueWeek: return "Workouts race week\(with)"
         case .season: return "Workouts race season\(with)"
         case .goal: return "Workouts together\(with)"
-        case .milesGoal: return "Miles together\(with)"
-        case .milesWeek: return "Miles race week\(with)"
-        case .milesRace: return "Miles race\(with)"
+        case .milesGoal: return "\(ChallengeArrival.distanceTitle) together\(with)"
+        case .milesWeek: return "\(ChallengeArrival.distanceTitle) race week\(with)"
+        case .milesRace: return "\(ChallengeArrival.distanceTitle) race\(with)"
         }
     }
 }

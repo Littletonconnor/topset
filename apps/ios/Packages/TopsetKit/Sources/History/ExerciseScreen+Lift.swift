@@ -29,7 +29,7 @@ extension ExerciseScreen {
             showsSessions = true
         } label: {
             HStack {
-                Text(verbatim: "All \(rows.count) \(rows.count == 1 ? "session" : "sessions")").foregroundStyle(.tint)
+                Text(verbatim: "All \(rows.count) \(rows.count == 1 ? "workout" : "workouts")").foregroundStyle(.tint)
                 Spacer(minLength: Space.s2)
                 Chevron()
             }
@@ -47,13 +47,13 @@ extension ExerciseScreen {
     private func strength(_ history: ExerciseHistory) -> some View {
         switch lift.strength {
         case .line:
-            sectionTitle("Your max")
+            sectionTitle("Est. max")
             strengthChart(history)
         case .range(let about, let low, let high):
-            sectionTitle("Your max")
+            sectionTitle("Est. max")
             StrengthCard(aboutLb: about, detail: LiftPageFigures.rangeText(lowLb: low, highLb: high))
         case .about(let about):
-            sectionTitle("Your max")
+            sectionTitle("Est. max")
             StrengthCard(aboutLb: about, detail: fromText(history))
         case .noEstimate:
             EmptyView()
@@ -82,7 +82,7 @@ extension ExerciseScreen {
                     },
                     gaps: figures.gaps, axis: { decimalText($0.rounded()) },
                     audio: .init(
-                        title: String(localized: "Estimated max"), measure: String(localized: "Weight"),
+                        title: String(localized: "Est. max"), measure: String(localized: "Weight"),
                         unit: WeightUnit.current.symbol),
                     selected: $selected)
             }
@@ -125,18 +125,18 @@ extension ExerciseScreen {
             return "From your best set that day, \(set)."
         }
         let date = step.trendDate.formatted(.dateTime.month(.abbreviated).day())
-        let from = set.map { "From your \(date) set, \($0)." } ?? "From your \(date) session."
+        let from = set.map { "From your \(date) set, \($0)." } ?? "From your \(date) workout."
         return
-            "\(from) The line keeps your best of \(ExerciseHistory.trendWindow) sessions, so one off day won't drop it."
+            "\(from) The line keeps your best of \(ExerciseHistory.trendWindow) workouts, so one off day won't drop it."
     }
 
     /// "↑ 19 lb since Sep 4" in green, "3 lb lower since Sep 4" in grey, or
-    /// "Level since Sep 4". Under 4% of the weight is a normal day's swing,
-    /// so it reads Level.
+    /// "Flat since Sep 4". Under 4% of the weight is a normal day's swing,
+    /// so it reads Flat.
     static func change(_ pounds: Double, since date: Date, of base: Double? = nil) -> ChartDetail {
         let shown = WeightUnit.current.fromPounds(pounds).rounded()
         let swing = base.map { abs(pounds) < $0 * levelShare } ?? false
-        if shown == 0 || swing { return .note("Level \(since(date))") }
+        if shown == 0 || swing { return .note("Flat \(since(date))") }
         let size = "\(decimalText(abs(shown))) \(WeightUnit.current.symbol)"
         return shown > 0
             ? .change(size, up: true, since: since(date)) : .change("\(size) lower", up: false, since: since(date))

@@ -28,7 +28,7 @@ struct InsightSessions: View {
     var body: some View {
         Group {
             if let exerciseID = Self.exerciseID(record), !rows.isEmpty {
-                Section("The sessions behind this") {
+                Section("The workouts behind this") {
                     ForEach(rows) { row in
                         Button {
                             onOpen(exerciseID, row.day)

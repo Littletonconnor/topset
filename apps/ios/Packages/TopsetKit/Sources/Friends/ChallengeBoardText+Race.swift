@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Store
 import Training
 
 /// A miles race's board: everyone by distance over the race so far, which
@@ -17,7 +18,7 @@ extension ChallengeBoardText {
     /// "Ahead by 2.1 mi", "1.4 mi behind Maya", "Level with Maya".
     static func raceGap(_ challenge: ChallengeRecord, unit: WeightUnit = .current) -> String {
         let table = raceTable(challenge)
-        let rule = String(localized: "Most miles in 4 weeks wins")
+        let rule = String(localized: "Most \(ChallengeArrival.distanceWord) in 4 weeks wins")
         guard let mine = table.firstIndex(where: \.me) else { return rule }
         let total = table[mine].totalM ?? 0
         let other = mine == 0 ? (table.count > 1 ? table[1] : nil) : table[mine - 1]

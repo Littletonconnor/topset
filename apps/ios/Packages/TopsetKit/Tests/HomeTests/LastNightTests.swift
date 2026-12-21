@@ -26,7 +26,7 @@ struct LastNightTests {
         let days = history(14) + [(.sleepMin, 460, "2026-12-16"), (.hrvMs, 61, "2026-12-16")]
         let night = try #require(LastNight(days, today: "2026-12-16"))
         #expect(night.sleep?.note == "40 min over your usual")
-        #expect(night.hrv?.note == "Within your normal")
+        #expect(night.hrv?.note == "Within your usual")
         #expect(night.learningNights == nil)
     }
 
@@ -48,14 +48,14 @@ struct LastNightTests {
 
     @Test("sleep notes round to the minute and name hours past an hour")
     func sleepNotes() {
-        #expect(LastNight.sleepNote(430, usual: 420) == "About your usual")
+        #expect(LastNight.sleepNote(430, usual: 420) == "Within your usual")
         #expect(LastNight.sleepNote(330, usual: 420) == "1 h 30 m under your usual")
         #expect(LastNight.sleepText(460) == "7 h 40 m")
     }
 
     @Test("HRV more than 10% off the usual is named")
     func hrvNotes() {
-        #expect(LastNight.hrvNote(50, usual: 60) == "Below your normal")
-        #expect(LastNight.hrvNote(70, usual: 60) == "Above your normal")
+        #expect(LastNight.hrvNote(50, usual: 60) == "Below your usual")
+        #expect(LastNight.hrvNote(70, usual: 60) == "Above your usual")
     }
 }

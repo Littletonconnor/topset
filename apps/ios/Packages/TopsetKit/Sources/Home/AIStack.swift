@@ -170,7 +170,7 @@ struct InsightMenu: View {
 
     var body: some View {
         Button("Not now", systemImage: "clock") { handlers.notNow(insight) }
-        Button(insight.pinned ? "Unpin" : "Pin to Home", systemImage: insight.pinned ? "pin.slash" : "pin") {
+        Button(insight.pinned ? "Unpin" : "Pin to Today", systemImage: insight.pinned ? "pin.slash" : "pin") {
             handlers.pin(insight, !insight.pinned)
         }
         Button("Show less like this", systemImage: "hand.thumbsdown") { handlers.showLess(insight) }

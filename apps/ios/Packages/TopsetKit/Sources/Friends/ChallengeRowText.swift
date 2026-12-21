@@ -56,11 +56,11 @@ enum ChallengeRowText {
         case .week: return "Workouts duel\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.title(.duel, exerciseID: challenge.exerciseID))\(with)"
-        case .miles: return "Miles duel\(with)"
+        case .miles: return "\(ChallengeArrival.distanceTitle) duel\(with)"
         case .league: return "Workouts race\(with)"
-        case .milesRace: return "Miles race\(with)"
+        case .milesRace: return "\(ChallengeArrival.distanceTitle) race\(with)"
         case .goal: return "Workouts together in \(month(challenge.startsOn))"
-        case .milesGoal: return "Miles together in \(month(challenge.startsOn))"
+        case .milesGoal: return "\(ChallengeArrival.distanceTitle) together in \(month(challenge.startsOn))"
         }
     }
 

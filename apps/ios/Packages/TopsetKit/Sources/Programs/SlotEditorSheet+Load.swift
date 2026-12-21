@@ -30,13 +30,13 @@ extension SlotEditorSheet {
     /// The footer line under the prescription, for the range it plans.
     var rangeNote: String? {
         switch draft.target {
-        case .time: String(localized: "Add time each session until every set reaches the top of the range.")
-        case .distance: String(localized: "Each session aims to beat the last.")
+        case .time: String(localized: "Add time each workout until every set reaches the top of the range.")
+        case .distance: String(localized: "Each workout aims to beat the last.")
         default:
             draft.reps == nil
                 ? nil
                 : String(
-                    localized: "Double progression: add reps each session, then load once every set reaches the top.")
+                    localized: "Double progression: add reps each workout, then load once every set reaches the top.")
         }
     }
 

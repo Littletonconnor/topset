@@ -112,7 +112,7 @@ struct EmptyProgramCard: View {
         EmptyCard(
             systemImage: "list.bullet.rectangle", title: "Plan your training",
             message:
-                "A program plans every session’s lifts, sets and reps, then adds load as soon as your reps show you’ve earned it."
+                "A program plans every workout’s lifts, sets and reps, then adds load as soon as your reps show you’ve earned it."
         ) {
             CardButton("Build it for me", systemImage: "wand.and.stars") { onStart(.forMe) }
             if fromHistory {

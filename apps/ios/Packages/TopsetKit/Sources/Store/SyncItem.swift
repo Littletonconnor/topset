@@ -76,7 +76,7 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         case .putConnection: return (String(localized: "AI connection"), nil)
         case .deleteConnection: return (String(localized: "Disconnected AI"), nil)
         case .putFeedback: return (String(localized: "Feedback"), nil)
-        case .putHomeLayout: return (String(localized: "Home layout"), nil)
+        case .putHomeLayout: return (String(localized: "Today layout"), nil)
         case .putGoal: return (String(localized: "Goal"), nil)
         case .putFriendSharing: return (String(localized: "What friends see"), nil)
         case .cheerWorkout: return (String(localized: "Cheer"), nil)
@@ -86,7 +86,7 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         case .declineChallenge: return (String(localized: "Challenge declined"), nil)
         case .pauseChallenge: return (String(localized: "Challenge paused"), nil)
         case .leaveChallenge: return (String(localized: "Left challenge"), nil)
-        case .postInsightEvent, .deleteSuppression: return (String(localized: "Home"), nil)
+        case .postInsightEvent, .deleteSuppression: return (String(localized: "Today"), nil)
         }
     }
 

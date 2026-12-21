@@ -29,7 +29,7 @@ struct GoalsScreen: View {
                     .accessibilityHint(Text("Changes the goal"))
                 }
             } footer: {
-                Text("Each goal is a set by the block's last day. Sets at other reps count toward it.")
+                Text("Hit each goal by the block's last day. Sets at other reps count when they're as strong.")
             }
         }
         .listStyle(.insetGrouped)

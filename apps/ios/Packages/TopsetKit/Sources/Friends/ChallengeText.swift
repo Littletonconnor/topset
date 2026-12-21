@@ -14,9 +14,9 @@ enum ChallengeText {
         case .duel: "Lift duel"
         case .league: "Workouts race"
         case .goal: "Workouts together"
-        case .miles: "Miles duel"
-        case .milesGoal: "Miles together"
-        case .milesRace: "Miles race"
+        case .miles: "\(ChallengeArrival.distanceTitle) duel"
+        case .milesGoal: "\(ChallengeArrival.distanceTitle) together"
+        case .milesRace: "\(ChallengeArrival.distanceTitle) race"
         }
     }
 
@@ -70,9 +70,9 @@ enum ChallengeText {
         case .duel: "a lift duel"
         case .league: "a weekly league"
         case .goal: "a goal together"
-        case .miles: "a miles duel"
-        case .milesGoal: "a miles goal"
-        case .milesRace: "a miles race"
+        case .miles: "a \(ChallengeArrival.distanceWord) duel"
+        case .milesGoal: "a \(ChallengeArrival.distanceWord) goal"
+        case .milesRace: "a \(ChallengeArrival.distanceWord) race"
         }
     }
 
@@ -133,10 +133,12 @@ enum ChallengeText {
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
         case .both: return result.outcome == .won ? "You both kept the week" : "Missed the week together"
-        case .miles: what = "the miles duel"
-        case .milesGoal: return result.outcome == .won ? "Miles goal reached" : "Miles goal missed"
-        case .milesWeek: what = "the miles week"
-        case .milesRace: what = "the miles race"
+        case .miles: what = "the \(ChallengeArrival.distanceWord) duel"
+        case .milesGoal:
+            let name = ChallengeArrival.distanceTitle
+            return result.outcome == .won ? "\(name) goal reached" : "\(name) goal missed"
+        case .milesWeek: what = "the \(ChallengeArrival.distanceWord) week"
+        case .milesRace: what = "the \(ChallengeArrival.distanceWord) race"
         }
         switch result.outcome {
         case .won: return "You won \(what)"
