@@ -14,7 +14,7 @@ struct RunHealthGateTests {
         var opened = false
         gate.start { opened = true }
         #expect(opened)
-        #expect(asked.count == 0)
+        #expect(asked.taps == 0)
     }
 
     @Test("a lifter Health still has to ask sees its sheet first, then the run")
@@ -23,7 +23,7 @@ struct RunHealthGateTests {
         let gate = RunHealthGate(permissions: permissions(needsAsking: true, asked: asked))
         await gate.check()
         let opened = await withCheckedContinuation { continuation in
-            gate.start { continuation.resume(returning: asked.count) }
+            gate.start { continuation.resume(returning: asked.taps) }
         }
         #expect(opened == 1)
         #expect(!gate.needsAsking)
@@ -31,12 +31,12 @@ struct RunHealthGateTests {
 
     private func permissions(needsAsking: Bool, asked: Counter) -> SystemPermissions {
         SystemPermissions(
-            requestHealth: { asked.count += 1 }, requestNotifications: { false }, notificationsAllowed: { false },
+            requestHealth: { asked.taps += 1 }, requestNotifications: { false }, notificationsAllowed: { false },
             healthNeedsAsking: { needsAsking })
     }
 }
 
 @MainActor
 private final class Counter {
-    var count = 0
+    var taps = 0
 }
