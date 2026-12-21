@@ -85,11 +85,22 @@ struct WorkoutSummaryTextWinsTests {
     func nextTime() {
         let workout = result([
             lift("Bench", .addLoad, sets: full), lift("Row", .hold, sets: full),
-            lift("Press", .hold, sets: [set(110, 5)]),
+            lift("Press", .hold, sets: [set(110, 5)]), lift("Leg Press", .drop, load: 255, sets: full),
         ])
         #expect(WorkoutSummaryText.goingUp(workout).map(\.exerciseID) == ["Bench"])
-        #expect(WorkoutSummaryText.holding(workout).map(\.exerciseID) == ["Row"])
+        #expect(WorkoutSummaryText.holding(workout).map(\.exerciseID) == ["Row", "Press"])
         #expect(WorkoutSummaryText.sameLabel(1) == "1 lift stays the same")
+    }
+
+    @Test("a day short on every lift still says what each lift loads next time")
+    func nextTimeWhenEveryLiftIsShort() {
+        let workout = result([
+            lift("Press", .hold, sets: [set(110, 7), set(110, 7)]),
+            lift("Row", .hold, sets: [set(195, 8), set(195, 8)]),
+        ])
+        #expect(WorkoutSummaryText.workOn(workout).count == 2)
+        #expect(WorkoutSummaryText.goingUp(workout).isEmpty)
+        #expect(WorkoutSummaryText.holding(workout).map(\.exerciseID) == ["Press", "Row"])
     }
 
     @Test("time, sets and lifts read as one line")

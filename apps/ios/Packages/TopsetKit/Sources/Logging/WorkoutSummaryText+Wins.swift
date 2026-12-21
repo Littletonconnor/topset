@@ -155,10 +155,11 @@ extension WorkoutSummaryText {
         result.nextTimes.filter { $0.decision == .addLoad }
     }
 
-    /// Every lift neither going up nor under Work on: they repeat next time.
+    /// Every lift repeating its weight next time, a lift short of its plan
+    /// included: Work on says why, this says what to load. Drops name their
+    /// weight under Work on already.
     static func holding(_ result: WorkoutResult) -> [WorkoutResult.NextTime] {
-        let listed = Set(workOn(result).compactMap(\.exerciseID) + goingUp(result).map(\.exerciseID))
-        return result.nextTimes.filter { !listed.contains($0.exerciseID) }
+        result.nextTimes.filter { ![.addLoad, .drop, .deload].contains($0.decision) }
     }
 
     /// "1 lift stays the same", "3 lifts stay the same".
