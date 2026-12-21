@@ -1,0 +1,85 @@
+import Foundation
+import Store
+import SwiftData
+import Testing
+
+@MainActor
+@Suite("The week a finished workout fills")
+struct FinishWeekTests {
+    let container: ModelContainer
+    let log: WorkoutLog
+
+    init() throws {
+        container = try TopsetStore.makeContainer(inMemory: true)
+        log = WorkoutLog(context: container.mainContext)
+    }
+
+    /// A finished workout with one logged bench set, at noon on a local date.
+    private func finished(on localDate: String) throws {
+        let day = try #require(ProgramBook.date(from: localDate, calendar: .iso))
+        let start = day.addingTimeInterval(12 * 3600)
+        let bench = try #require(Catalog.exercise("barbell-bench-press"))
+        let workout = log.start(name: "Bench", at: start)
+        let entry = log.add(bench, to: workout, for: nil)
+        let set = try #require(entry.orderedSets.first)
+        log.update(set, loadLb: 135, reps: 8)
+        log.log(set, via: .row, restSeconds: 0, at: start)
+        _ = log.finish(workout, at: start.addingTimeInterval(60))
+    }
+
+    @Test("days lifted count once each, and the planned days ahead skip today and days already lifted")
+    func counts() {
+        let start = Date(timeIntervalSince1970: 1_797_206_400)
+        let days = (0..<7).map { index in
+            FinishWeek.Day(
+                date: start.addingTimeInterval(Double(index) * 86_400), letter: "M", isToday: index == 3,
+                lifted: [0, 1, 3].contains(index), planned: [0, 1, 3, 4, 6].contains(index))
+        }
+        let week = FinishWeek(days: days, planned: 5, deload: false, lifetime: 12)
+        #expect(week.lifted == 3)
+        #expect(week.plannedAhead.map(\.date) == [days[4].date, days[6].date])
+    }
+
+    @Test("reads this week's days lifted and every workout ever finished")
+    func reads() throws {
+        for date in ["2026-12-07", "2026-12-14", "2026-12-16", "2026-12-16"] {
+            try finished(on: date)
+        }
+        let now = try #require(ProgramBook.date(from: "2026-12-16", calendar: .iso)).addingTimeInterval(13 * 3600)
+        let week = FinishWeek.read(container.mainContext, now: now)
+        #expect(week.lifted == 2)
+        #expect(week.lifetime == 4)
+        #expect(week.planned == nil)
+    }
+
+    @Test("reading the week stays inside its budget with years of history")
+    func budget() throws {
+        let calendar = Calendar.iso
+        let first = try #require(ProgramBook.date(from: "2024-01-01", calendar: calendar))
+        for day in stride(from: 0, to: 3 * 365, by: 3) {
+            let date = try #require(calendar.date(byAdding: .day, value: day, to: first))
+            try finished(on: LocalDate.string(for: date, calendar: calendar))
+        }
+        let now = try #require(ProgramBook.date(from: "2026-12-20", calendar: calendar))
+        let limit = try Self.budget("finish_week")
+        // One untimed read first: the process's first SwiftData fetch is a launch cost.
+        _ = FinishWeek.read(container.mainContext, now: now)
+        let clock = ContinuousClock()
+        let times = (0..<20).map { _ in clock.measure { _ = FinishWeek.read(container.mainContext, now: now) } }
+        // The fastest: the shared runner pausing the test only adds to a run; a slower read slows them all.
+        let fastest = try #require(times.min())
+        #expect(fastest < .milliseconds(limit), "finish_week took \(fastest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/FinishWeekTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
+    }
+}

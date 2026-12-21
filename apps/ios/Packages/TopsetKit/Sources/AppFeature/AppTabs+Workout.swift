@@ -35,6 +35,8 @@ extension AppTabs {
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
             case .share(let moment):
                 AnyView(ShareSheet(moment: moment))
+            case .countsFor(let localDate):
+                AnyView(CountsForCard(localDate: localDate))
             }
         }
     }

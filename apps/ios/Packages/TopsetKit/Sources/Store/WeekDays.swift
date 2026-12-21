@@ -1,23 +1,22 @@
 import Foundation
-import Store
 
 /// The seven days of the current week for Home's strip, Monday first like
 /// program weeks, each marked trained or not.
-nonisolated struct WeekDays {
-    struct Day: Identifiable, Hashable {
-        let date: Date
+public nonisolated struct WeekDays {
+    public struct Day: Identifiable, Hashable, Sendable {
+        public let date: Date
         /// "M", "T", "W": the very short weekday symbol.
-        let letter: String
-        let number: Int
-        let isToday: Bool
-        let trained: Bool
-        var id: Date { date }
+        public let letter: String
+        public let number: Int
+        public let isToday: Bool
+        public let trained: Bool
+        public var id: Date { date }
     }
 
-    let interval: DateInterval
-    let days: [Day]
+    public let interval: DateInterval
+    public let days: [Day]
 
-    init(containing now: Date, trainedOn: Set<String> = [], calendar: Calendar = .iso) {
+    public init(containing now: Date, trainedOn: Set<String> = [], calendar: Calendar = .iso) {
         let start = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
         let end = calendar.date(byAdding: .day, value: 7, to: start) ?? now
         interval = DateInterval(start: start, end: end)
@@ -36,7 +35,7 @@ nonisolated struct WeekDays {
     }
 
     /// "2026-12-11": matches `Workout.localDate`.
-    static func key(_ date: Date, calendar: Calendar) -> String {
+    public static func key(_ date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }

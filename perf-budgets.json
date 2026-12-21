@@ -152,6 +152,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ReportQueryTests.swift"
     },
     {
+      "id": "finish_week",
+      "path": "Workout complete: the week it filled and the workout count",
+      "limit": 16,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty reads with three years of workouts in the store, after one untimed warm-up read",
+      "reason": "It runs once, after Workout complete's first frame is on screen, never in the Finish tap. Two frames, like opening a report: the week's discs fill in before a lifter reads them.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/FinishWeekTests.swift"
+    },
+    {
       "id": "resume_workout",
       "path": "Resume a workout, back to the current set",
       "limit": 150,
