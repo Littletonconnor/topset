@@ -2,9 +2,9 @@ import DesignSystem
 import Foundation
 import Store
 
-/// The week a workout fills and the lifetime count it reaches, for the
-/// moment on Workout complete. Every workout gets a moment: a best or a
-/// gain leads, else a workout milestone, else the week itself.
+/// The week a workout fills and the lifetime count it reaches, for Workout
+/// complete. A best, a milestone or a gain gets the moment's card; the week
+/// always follows in its own section, and leads when there is no moment.
 extension WorkoutSummaryText {
     /// The week this workout fed, drawn as Home draws it: the seven discs,
     /// with the count beside its label.
