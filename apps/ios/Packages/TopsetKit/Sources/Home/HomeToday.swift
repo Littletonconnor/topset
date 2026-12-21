@@ -127,9 +127,11 @@ enum HomeToday: Equatable {
 }
 
 extension HomeToday {
-    /// The day Today's card lists the lifts of: one still to start.
+    /// The day Today's card lists the lifts of: one still to start, or the
+    /// next one once today's, or the week's last, is done.
     var lineupDay: ProgramDay? {
         switch self {
+        case .done(_, _, let next), .weekDone(_, let next): next?.day
         case .today(let day, _), .upNext(let day, _, _), .startsLater(let day, _): day
         default: nil
         }

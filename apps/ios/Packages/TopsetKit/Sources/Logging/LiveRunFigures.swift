@@ -2,13 +2,16 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// The first page: the lines a glance needs mid-stride, each one VoiceOver
-/// element, the same for runs and walks. A line with nothing to show yet (no
-/// pace, no heart rate) is left out; what to wear for heart rate is on the
-/// start sheet. On a treadmill the distance is from steps.
+/// The first page, read at a glance mid-stride, most important first: time
+/// largest, then distance, then mile time and speed side by side, then heart
+/// rate, then steps on walks and treadmills. Each figure is a number with its unit and at most two words under
+/// it, one VoiceOver element each, the same for runs and walks. Mile time is
+/// the one now (the average waits for the summary); speed is the average. A
+/// figure with nothing to show yet (no pace, no heart rate) is left out.
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
-    let treadmill: Bool
+    /// Walks and treadmills count steps; outdoor runs leave them out.
+    let showsSteps: Bool
     let header: Header
 
     var body: some View {
@@ -16,13 +19,21 @@ struct LiveRunFigures<Header: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.bottom, Space.s2)
                 RunFigureLine(
-                    reading.distanceText, unit: reading.unitText,
-                    label: treadmill ? Text("Distance from your steps") : Text("Distance"), lead: true,
+                    timeText(reading.seconds), label: nil, spoken: Text("Time"), lead: true, paused: reading.paused)
+                RunFigureLine(
+                    reading.distanceText, unit: reading.unitText, label: nil, spoken: Text("Distance"),
                     paused: reading.paused)
-                paceLine
-                speedLine
+                HStack(alignment: .bottom, spacing: Space.s4) {
+                    paceFigure
+                    RunFigureLine(
+                        reading.speedText(reading.avgSpeed), unit: reading.speedUnitText, label: Text("Avg speed"),
+                        paused: reading.paused)
+                }
                 heartLine
-                RunFigureLine(timeText(reading.seconds), label: Text("Time"), paused: reading.paused)
+                if showsSteps {
+                    RunFigureLine(
+                        reading.steps.formatted(), label: Text("Steps"), paused: reading.paused)
+                }
             }
             .padding(.horizontal, Space.s5)
             .padding(.top, Space.s4)
@@ -30,30 +41,11 @@ struct LiveRunFigures<Header: View>: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    /// Miles (or km) an hour on average, from the first second, with the speed now beside it.
-    private var speedLine: some View {
-        let avg = reading.speedText(reading.avgSpeed)
-        return RunFigureLine(
-            avg, unit: reading.speedUnitText,
-            label: reading.recentSpeed.map { Text("Avg speed · now \(reading.speedText($0))") } ?? Text("Avg speed"),
-            paused: reading.paused)
-    }
-
-    @ViewBuilder private var paceLine: some View {
-        let mile = reading.unit == .mi
-        if let now = reading.recentPace {
-            let avg = reading.avgPace.map(timeText) ?? ""
-            RunFigureLine(
-                timeText(now), unit: reading.paceUnitText,
-                label: avg.isEmpty
-                    ? Text(mile ? "Mile time now" : "Km time now")
-                    : Text(mile ? "Mile time now · avg \(avg)" : "Km time now · avg \(avg)"),
-                paused: reading.paused)
-        } else if let avg = reading.avgPace {
-            RunFigureLine(
-                timeText(avg), unit: reading.paceUnitText, label: Text(mile ? "Avg mile time" : "Avg km time"),
-                paused: reading.paused)
-        }
+    /// Mile time now, or "–:––" until there is ground enough to say, so speed keeps its place.
+    private var paceFigure: some View {
+        RunFigureLine(
+            (reading.recentPace ?? reading.avgPace).map(timeText) ?? "–:––", unit: reading.paceUnitText,
+            label: reading.unit == .mi ? Text("Mile time") : Text("Km time"), paused: reading.paused)
     }
 
     /// The beat now with its zone, and under it the trace beating at that
@@ -80,11 +72,13 @@ struct LiveRunFigures<Header: View>: View {
     }
 }
 
-/// One live figure: the number, its unit lighter beside it, the label under it.
+/// One live figure: the number, its unit lighter beside it, a short label under it.
 struct RunFigureLine<Trailing: View>: View {
     let value: String
     let unit: String?
-    let label: Text
+    let label: Text?
+    /// What VoiceOver names a figure that shows no label.
+    let spoken: Text?
     let color: Color
     let lead: Bool
     let paused: Bool
@@ -93,12 +87,13 @@ struct RunFigureLine<Trailing: View>: View {
     let trailing: Trailing
 
     init(
-        _ value: String, unit: String? = nil, label: Text, color: Color = Palette.ink, lead: Bool = false,
-        paused: Bool, rule: Bool = true, @ViewBuilder trailing: () -> Trailing = { EmptyView() }
+        _ value: String, unit: String? = nil, label: Text?, spoken: Text? = nil, color: Color = Palette.ink,
+        lead: Bool = false, paused: Bool, rule: Bool = true, @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
         self.value = value
         self.unit = unit
         self.label = label
+        self.spoken = spoken
         self.color = color
         self.lead = lead
         self.paused = paused
@@ -117,7 +112,7 @@ struct RunFigureLine<Trailing: View>: View {
                         Text(verbatim: unit).font(.topsetTitle3).foregroundStyle(Palette.ink2)
                     }
                 }
-                label.font(.topsetBody).foregroundStyle(Palette.ink2)
+                if let label { label.font(.topsetFootnote).foregroundStyle(Palette.ink2) }
             }
             Spacer(minLength: Space.s2)
             trailing.padding(.bottom, Space.s1)
@@ -127,6 +122,11 @@ struct RunFigureLine<Trailing: View>: View {
             if rule { Rectangle().fill(Palette.separator).frame(height: 0.5) }
         }
         .accessibilityElement(children: .combine)
+        .modifier(SpokenName(name: label == nil ? spoken : nil, value: spokenValue))
+    }
+
+    private var spokenValue: String {
+        [value, unit].compactMap(\.self).joined(separator: " ")
     }
 }
 
@@ -143,6 +143,20 @@ struct HeartZoneBar: View {
             }
             .accessibilityHidden(true)
             Text("Zone \(zone)").font(.topsetCallout).foregroundStyle(Palette.dataHRV)
+        }
+    }
+}
+
+/// Names a figure for VoiceOver when it shows no label of its own.
+private struct SpokenName: ViewModifier {
+    let name: Text?
+    let value: String
+
+    func body(content: Content) -> some View {
+        if let name {
+            content.accessibilityLabel(name).accessibilityValue(Text(verbatim: value))
+        } else {
+            content
         }
     }
 }

@@ -46,7 +46,6 @@ extension AppTabs {
             FriendInviteSheet(
                 code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .home })
         case .challengeResult(let id): ChallengeResultLookup(resultID: id, sync: sync)
-        case .day(let key, let date): DaySheet(key: key, date: date) { againAfterSheet = $0 }
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
         }
@@ -104,10 +103,7 @@ extension AppTabs {
     /// either opens once the start sheet has gone.
     func afterSheet() {
         zoomSource = nil
-        if let past = againAfterSheet {
-            againAfterSheet = nil
-            startAgain(past)
-        } else if let start = runAfterSheet {
+        if let start = runAfterSheet {
             runAfterSheet = nil
             let gate = runHealth
             runHealth = nil
@@ -150,8 +146,6 @@ enum AppSheet: Identifiable, Hashable {
     case exercise(String)
     /// An exercise's history opened on one day, that day's sets first.
     case exerciseDay(String, day: String)
-    /// One day's lifts, from Today's card once the day is done.
-    case day(String, date: Date)
     case connectAI
     /// Sign in, for a lifter who started without an account.
     case signIn
