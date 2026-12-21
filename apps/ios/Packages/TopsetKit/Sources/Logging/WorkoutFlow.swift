@@ -1,5 +1,6 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// A workout from start to summary: the live screen, then the summary once it
