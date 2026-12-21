@@ -100,9 +100,8 @@ extension ExerciseScreen {
     }
 
     private func strengthDetail(_ history: ExerciseHistory, steps: [ExerciseHistory.Step]) -> ChartDetail {
-        if let selected {
-            let set = figures.bestSets[selected.id].map { " That day: \($0)." } ?? ""
-            return .note("Best of your last \(ExerciseHistory.trendWindow) sessions.\(set)")
+        if let selected, let step = steps.first(where: { $0.id == selected.id }) {
+            return .note(Self.pointNote(step, set: figures.bestSets[step.trendID]))
         }
         if let back = Self.backAfterBreak(history) { return .note(back) }
         guard let first = steps.first, let last = steps.last, steps.count > 1 else {
@@ -114,6 +113,21 @@ extension ExerciseScreen {
             return .note(LiftPageFigures.rangeText(lowLb: low, highLb: high))
         }
         return Self.change(last.trendLb - first.trendLb, since: first.date, of: first.trendLb)
+    }
+
+    /// What a touched point's number comes from: "From your best set that
+    /// day, 210 × 6 @ 7." or, when an earlier session holds the line up,
+    /// "From your Dec 13 set, 225 × 5 @ 8. The line keeps your best of 3
+    /// sessions, so one off day won't drop it."
+    static func pointNote(_ step: ExerciseHistory.Step, set: String?) -> String {
+        guard step.trendID != step.id else {
+            guard let set else { return String(localized: "From your best set that day.") }
+            return "From your best set that day, \(set)."
+        }
+        let date = step.trendDate.formatted(.dateTime.month(.abbreviated).day())
+        let from = set.map { "From your \(date) set, \($0)." } ?? "From your \(date) session."
+        return
+            "\(from) The line keeps your best of \(ExerciseHistory.trendWindow) sessions, so one off day won't drop it."
     }
 
     /// "↑ 19 lb since Sep 4" in green, "3 lb lower since Sep 4" in grey, or

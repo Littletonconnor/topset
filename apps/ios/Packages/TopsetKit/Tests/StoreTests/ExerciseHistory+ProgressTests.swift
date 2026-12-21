@@ -39,6 +39,9 @@ struct ExerciseHistoryProgressTests {
         #expect(steps.map { $0.trendLb.rounded() } == [240, 240, 252, 252])
         // d (245) still reads 252: c is one of its last three.
         #expect(steps.last.map { $0.e1rmLb.rounded() } == 245)
+        // The line names the session it comes from: each one's own until c, then c.
+        #expect(steps.map(\.trendID) == ["a", "a", "c", "c"])
+        #expect(steps.last?.trendDate == day(14))
     }
 
     @Test("a session of warm-ups alone stays a session but leaves the line")
@@ -98,6 +101,8 @@ struct ExerciseHistoryProgressTests {
         let lowest = figures.steps.map(\.e1rmLb).min()
         #expect(figures.lowLb == lowest)
         #expect(figures.bestSets.count == 2)
+        // A window that opens after the session holding its line up still has that set.
+        #expect(ExerciseHistory.Figures(history, since: day(40)).bestSets.keys.sorted() == ["c", "d"])
         #expect(!figures.isLong)
 
         // Ten years of twice-weekly sessions, four sets each.
