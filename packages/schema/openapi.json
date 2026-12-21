@@ -11167,6 +11167,50 @@
             ],
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "days": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "gain_weeks": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            }
+          },
+          "usual_pct": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weeks_won": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "season_points": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11178,7 +11222,12 @@
           "metres",
           "gain_pct",
           "trained",
-          "planned"
+          "planned",
+          "days",
+          "gain_weeks",
+          "usual_pct",
+          "weeks_won",
+          "season_points"
         ],
         "additionalProperties": false
       },
@@ -11234,6 +11283,62 @@
             "items": {
               "$ref": "#/components/schemas/ChallengeMember"
             }
+          },
+          "last_week": {
+            "default": null,
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              },
+              "places": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "athlete_id": {
+                      "$ref": "#/components/schemas/AthleteID"
+                    },
+                    "display_name": {
+                      "type": "string"
+                    },
+                    "me": {
+                      "type": "boolean"
+                    },
+                    "score": {
+                      "type": "number"
+                    },
+                    "place": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "athlete_id",
+                    "display_name",
+                    "me",
+                    "score",
+                    "place"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "places"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -11247,7 +11352,8 @@
           "can_pause",
           "goal_m",
           "even",
-          "members"
+          "members",
+          "last_week"
         ],
         "additionalProperties": false
       },

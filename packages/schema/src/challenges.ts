@@ -46,7 +46,29 @@ export const ChallengeMember = z.object({
   /** Days of plan trained and planned so far, for a week, a league or a goal; null for a duel or runs. */
   trained: z.number().int().nullable(),
   planned: z.number().int().nullable(),
+  /** The days trained so far in the running week (week, league) or month (goal); null for other kinds. */
+  days: z.array(LocalDate).nullable().default(null),
+  /** A duel's gain at the end of each week so far, the running week last, in percent; null for other kinds. */
+  gain_weeks: z.array(z.number()).nullable().default(null),
+  /** A duel's usual gain over its whole length at this member's level, in percent: a pace of 1×. */
+  usual_pct: z.number().nullable().default(null),
+  /** A league's weeks won so far and season points (the best 10 weeks); null for other kinds. */
+  weeks_won: z.number().int().nullable().default(null),
+  season_points: z.number().nullable().default(null),
 });
+
+/** One of the top three in a league's last finished week. */
+export const WeekPlace = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  me: z.boolean(),
+  score: z.number(),
+  /** 1 to 3; people who tie share a place. */
+  place: z.number().int().min(1),
+});
+
+/** A league's last finished week: when it ran and its top three. */
+export const LastWeek = z.object({ from: LocalDate, to: LocalDate, places: z.array(WeekPlace) });
 
 export const Challenge = z.object({
   id: ChallengeID,
@@ -64,6 +86,8 @@ export const Challenge = z.object({
   /** A miles duel scored as a percent of each runner's usual week. */
   even: z.boolean().default(false),
   members: z.array(ChallengeMember),
+  /** A league's last finished week, once one has finished; null otherwise. */
+  last_week: LastWeek.nullable().default(null),
 });
 
 export const ResultMember = z.object({
@@ -104,6 +128,8 @@ export const Challenges = z.object({
 export type ChallengeKind = z.infer<typeof ChallengeKind>;
 export type ChallengeSpec = z.infer<typeof ChallengeSpec>;
 export type ChallengeMember = z.infer<typeof ChallengeMember>;
+export type WeekPlace = z.infer<typeof WeekPlace>;
+export type LastWeek = z.infer<typeof LastWeek>;
 export type Challenge = z.infer<typeof Challenge>;
 export type ResultMember = z.infer<typeof ResultMember>;
 export type ChallengeResult = z.infer<typeof ChallengeResult>;

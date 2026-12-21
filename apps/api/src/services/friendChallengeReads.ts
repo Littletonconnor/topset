@@ -13,6 +13,7 @@ import { nameOf, pairKind, pastOf } from "./friendChallengePast.ts";
 import type { View } from "./friendChallengePast.ts";
 import { finishDue, trophyCase } from "./friendChallengeResults.ts";
 import { countsIn, memberScore, plansToFreeze } from "./friendChallengeScores.ts";
+import { daysOf, duelTrail, lastWeekOf, seasonOf } from "./friendChallengeTrail.ts";
 import type { MemberScore } from "./friendChallengeScores.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { localDate } from "./periods.ts";
@@ -53,7 +54,14 @@ function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
   };
 }
 
-function liveMember(view: View, challenge: ChallengeRow, member: MemberRow): ChallengeMember {
+function liveMember(
+  view: View,
+  challenge: ChallengeRow,
+  scope: { member: MemberRow; results: readonly ResultRow[] },
+): ChallengeMember {
+  const { member, results } = scope;
+  const trail = duelTrail(view, challenge, member);
+  const season = seasonOf(results, challenge, member);
   return {
     athlete_id: member.athleteId,
     display_name: nameOf(view, { pair: pairKind(challenge) }, member.athleteId),
@@ -61,10 +69,20 @@ function liveMember(view: View, challenge: ChallengeRow, member: MemberRow): Cha
     state: member.state === "declined" ? "invited" : member.state,
     level: member.level,
     ...figuresOf(challenge.kind, scoreToday(view, challenge, member)),
+    days: daysOf(view, challenge, member),
+    gain_weeks: trail.gainWeeks,
+    usual_pct: trail.usualPct,
+    weeks_won: season.weeksWon,
+    season_points: season.seasonPoints,
   };
 }
 
-function challengeOf(view: View, challenge: ChallengeRow, state: Challenge["state"]): Challenge {
+function challengeOf(
+  view: View,
+  challenge: ChallengeRow,
+  placed: { state: Challenge["state"]; results: readonly ResultRow[] },
+): Challenge {
+  const { state, results } = placed;
   const members = membersOf(view.world, challenge).filter((m) => m.state !== "declined");
   const mine = members.find((m) => m.athleteId === view.caller.athleteId);
   return {
@@ -78,7 +96,8 @@ function challengeOf(view: View, challenge: ChallengeRow, state: Challenge["stat
     can_pause: state === "running" && mine?.state === "joined",
     goal_m: challenge.goalM,
     even: challenge.even,
-    members: members.map((m) => liveMember(view, challenge, m)),
+    members: members.map((member) => liveMember(view, challenge, { member, results })),
+    last_week: lastWeekOf(view, challenge, results),
   };
 }
 
@@ -153,7 +172,7 @@ export async function getChallenges(deps: Deps, caller: Caller): Promise<Challen
   const view: View = { caller, world, friends, lifters, today, now: deps.now() };
   const placed = world.challenges.flatMap((challenge) => {
     const state = standing(view, challenge, results);
-    return state === null ? [] : [challengeOf(view, challenge, state)];
+    return state === null ? [] : [challengeOf(view, challenge, { state, results })];
   });
   return {
     invites: placed.filter((c) => c.state === "invited").toSorted(byStart),

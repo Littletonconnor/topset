@@ -34060,6 +34060,16 @@ extension Components {
             package var trained: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/planned`.
             package var planned: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/days`.
+            package var days: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/gain_weeks`.
+            package var gainWeeks: [Swift.Double]?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/usual_pct`.
+            package var usualPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/weeks_won`.
+            package var weeksWon: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/season_points`.
+            package var seasonPoints: Swift.Double?
             /// Creates a new `ChallengeMember`.
             ///
             /// - Parameters:
@@ -34073,6 +34083,11 @@ extension Components {
             ///   - level:
             ///   - trained:
             ///   - planned:
+            ///   - days:
+            ///   - gainWeeks:
+            ///   - usualPct:
+            ///   - weeksWon:
+            ///   - seasonPoints:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
@@ -34083,7 +34098,12 @@ extension Components {
                 gainPct: Swift.Double? = nil,
                 level: Components.Schemas.LiftLevelName? = nil,
                 trained: Swift.Int? = nil,
-                planned: Swift.Int? = nil
+                planned: Swift.Int? = nil,
+                days: [Swift.String]? = nil,
+                gainWeeks: [Swift.Double]? = nil,
+                usualPct: Swift.Double? = nil,
+                weeksWon: Swift.Int? = nil,
+                seasonPoints: Swift.Double? = nil
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
@@ -34095,6 +34115,11 @@ extension Components {
                 self.level = level
                 self.trained = trained
                 self.planned = planned
+                self.days = days
+                self.gainWeeks = gainWeeks
+                self.usualPct = usualPct
+                self.weeksWon = weeksWon
+                self.seasonPoints = seasonPoints
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -34107,6 +34132,11 @@ extension Components {
                 case level
                 case trained
                 case planned
+                case days
+                case gainWeeks = "gain_weeks"
+                case usualPct = "usual_pct"
+                case weeksWon = "weeks_won"
+                case seasonPoints = "season_points"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -34150,6 +34180,26 @@ extension Components {
                     Swift.Int.self,
                     forKey: .planned
                 )
+                self.days = try container.decodeIfPresent(
+                    [Swift.String].self,
+                    forKey: .days
+                )
+                self.gainWeeks = try container.decodeIfPresent(
+                    [Swift.Double].self,
+                    forKey: .gainWeeks
+                )
+                self.usualPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .usualPct
+                )
+                self.weeksWon = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .weeksWon
+                )
+                self.seasonPoints = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .seasonPoints
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
@@ -34160,7 +34210,12 @@ extension Components {
                     "gain_pct",
                     "level",
                     "trained",
-                    "planned"
+                    "planned",
+                    "days",
+                    "gain_weeks",
+                    "usual_pct",
+                    "weeks_won",
+                    "season_points"
                 ])
             }
         }
@@ -34193,6 +34248,130 @@ extension Components {
             package var even: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Challenge/members`.
             package var members: [Components.Schemas.ChallengeMember]
+            /// - Remark: Generated from `#/components/schemas/Challenge/last_week`.
+            package struct LastWeekPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Challenge/last_week/from`.
+                package var from: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Challenge/last_week/to`.
+                package var to: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Challenge/last_week/PlacesPayload`.
+                package struct PlacesPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/Challenge/last_week/PlacesPayload/athlete_id`.
+                    package var athleteId: Components.Schemas.AthleteID
+                    /// - Remark: Generated from `#/components/schemas/Challenge/last_week/PlacesPayload/display_name`.
+                    package var displayName: Swift.String
+                    /// - Remark: Generated from `#/components/schemas/Challenge/last_week/PlacesPayload/me`.
+                    package var me: Swift.Bool
+                    /// - Remark: Generated from `#/components/schemas/Challenge/last_week/PlacesPayload/score`.
+                    package var score: Swift.Double
+                    /// - Remark: Generated from `#/components/schemas/Challenge/last_week/PlacesPayload/place`.
+                    package var place: Swift.Int
+                    /// Creates a new `PlacesPayloadPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - athleteId:
+                    ///   - displayName:
+                    ///   - me:
+                    ///   - score:
+                    ///   - place:
+                    package init(
+                        athleteId: Components.Schemas.AthleteID,
+                        displayName: Swift.String,
+                        me: Swift.Bool,
+                        score: Swift.Double,
+                        place: Swift.Int
+                    ) {
+                        self.athleteId = athleteId
+                        self.displayName = displayName
+                        self.me = me
+                        self.score = score
+                        self.place = place
+                    }
+                    package enum CodingKeys: String, CodingKey {
+                        case athleteId = "athlete_id"
+                        case displayName = "display_name"
+                        case me
+                        case score
+                        case place
+                    }
+                    package init(from decoder: any Swift.Decoder) throws {
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+                        self.athleteId = try container.decode(
+                            Components.Schemas.AthleteID.self,
+                            forKey: .athleteId
+                        )
+                        self.displayName = try container.decode(
+                            Swift.String.self,
+                            forKey: .displayName
+                        )
+                        self.me = try container.decode(
+                            Swift.Bool.self,
+                            forKey: .me
+                        )
+                        self.score = try container.decode(
+                            Swift.Double.self,
+                            forKey: .score
+                        )
+                        self.place = try container.decode(
+                            Swift.Int.self,
+                            forKey: .place
+                        )
+                        try decoder.ensureNoAdditionalProperties(knownKeys: [
+                            "athlete_id",
+                            "display_name",
+                            "me",
+                            "score",
+                            "place"
+                        ])
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/Challenge/last_week/places`.
+                package typealias PlacesPayload = [Components.Schemas.Challenge.LastWeekPayload.PlacesPayloadPayload]
+                /// - Remark: Generated from `#/components/schemas/Challenge/last_week/places`.
+                package var places: Components.Schemas.Challenge.LastWeekPayload.PlacesPayload
+                /// Creates a new `LastWeekPayload`.
+                ///
+                /// - Parameters:
+                ///   - from:
+                ///   - to:
+                ///   - places:
+                package init(
+                    from: Swift.String,
+                    to: Swift.String,
+                    places: Components.Schemas.Challenge.LastWeekPayload.PlacesPayload
+                ) {
+                    self.from = from
+                    self.to = to
+                    self.places = places
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case from
+                    case to
+                    case places
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.from = try container.decode(
+                        Swift.String.self,
+                        forKey: .from
+                    )
+                    self.to = try container.decode(
+                        Swift.String.self,
+                        forKey: .to
+                    )
+                    self.places = try container.decode(
+                        Components.Schemas.Challenge.LastWeekPayload.PlacesPayload.self,
+                        forKey: .places
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "from",
+                        "to",
+                        "places"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Challenge/last_week`.
+            package var lastWeek: Components.Schemas.Challenge.LastWeekPayload?
             /// Creates a new `Challenge`.
             ///
             /// - Parameters:
@@ -34207,6 +34386,7 @@ extension Components {
             ///   - goalM:
             ///   - even:
             ///   - members:
+            ///   - lastWeek:
             package init(
                 id: Components.Schemas.ChallengeID,
                 kind: Components.Schemas.ChallengeKind,
@@ -34218,7 +34398,8 @@ extension Components {
                 canPause: Swift.Bool,
                 goalM: Swift.Double? = nil,
                 even: Swift.Bool,
-                members: [Components.Schemas.ChallengeMember]
+                members: [Components.Schemas.ChallengeMember],
+                lastWeek: Components.Schemas.Challenge.LastWeekPayload? = nil
             ) {
                 self.id = id
                 self.kind = kind
@@ -34231,6 +34412,7 @@ extension Components {
                 self.goalM = goalM
                 self.even = even
                 self.members = members
+                self.lastWeek = lastWeek
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -34244,6 +34426,7 @@ extension Components {
                 case goalM = "goal_m"
                 case even
                 case members
+                case lastWeek = "last_week"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -34291,6 +34474,10 @@ extension Components {
                     [Components.Schemas.ChallengeMember].self,
                     forKey: .members
                 )
+                self.lastWeek = try container.decodeIfPresent(
+                    Components.Schemas.Challenge.LastWeekPayload.self,
+                    forKey: .lastWeek
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "kind",
@@ -34302,7 +34489,8 @@ extension Components {
                     "can_pause",
                     "goal_m",
                     "even",
-                    "members"
+                    "members",
+                    "last_week"
                 ])
             }
         }
