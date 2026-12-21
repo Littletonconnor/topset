@@ -35,11 +35,6 @@ named, or tell any thread.
       extension, face down. Redo batch 2 drawing 1 from
       `exercise-art/round2/chatgpt-prompts.md`: sitting on the GHD, feet
       hooked, leaning back past level. Until then GHD Sit-Up shows the crunch.
-- [ ] 🙋 **Pick the empty Challenges screen** (since 21 Dec; thread
-      "Simplify the empty Challenges screen";
-      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends),
-      EC.0 to EC.C). EC.A, one quiet empty state, is built; EC.B gives two
-      ways in (one friend, a group) and EC.C leaves only + in the bar.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per

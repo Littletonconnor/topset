@@ -118,6 +118,19 @@ struct ChallengeGuideTests {
         for kind in ChallengeKind.allCases { #expect(!ChallengeGuide.short(kind).isEmpty) }
     }
 
+    @Test("the empty screen's swipe set holds every kind once, lifting first, each with who, length and a start")
+    func gallery() {
+        #expect(ChallengeGuide.gallery.count == ChallengeKind.allCases.count)
+        #expect(Set(ChallengeGuide.gallery) == Set(ChallengeKind.allCases))
+        #expect(Array(ChallengeGuide.gallery.prefix(5)).allSatisfy { ChallengeGuide.lifting.contains($0) })
+        #expect(ChallengeGuide.galleryDetail(.week) == "One friend · 7 days")
+        #expect(ChallengeGuide.galleryDetail(.league) == "Up to 12 people · 12 weeks")
+        #expect(ChallengeGuide.galleryDetail(.milesGoal) == "A group · every month")
+        #expect(ChallengeGuide.galleryLine(.milesGoal) == "One miles goal, every month.")
+        #expect(ChallengeGuide.startTitle(.goal) == "Start workouts together")
+        for kind in ChallengeGuide.gallery { #expect(ChallengeGuide.startTitle(kind).hasPrefix("Start ")) }
+    }
+
     @Test("how it works shows once per kind")
     func once() throws {
         let defaults = try #require(UserDefaults(suiteName: "ChallengeGuideTests"))

@@ -55,12 +55,47 @@ enum ChallengeGuide {
         switch kind {
         case .week: "More of your own plan wins."
         case .both: "Both do your plans. No winner."
-        case .duel: "Bigger gain, paced by level."
+        case .duel: "Bigger est. max gain, paced by level."
         case .league: "Points for planned days done."
         case .goal: "One target from everyone’s plans."
         case .miles: "More miles by Sunday."
         case .milesGoal: "One miles goal for the month."
         case .milesRace: "Most miles in 4 weeks."
+        }
+    }
+
+    /// The swipe set on an empty Challenges screen: lifting, then running.
+    static let gallery: [ChallengeKind] = [.week, .both, .duel, .league, .goal, .miles, .milesRace, .milesGoal]
+
+    /// A gallery card's how-you-win line. Miles together starts as a monthly group.
+    static func galleryLine(_ kind: ChallengeKind) -> String {
+        kind == .milesGoal ? "One miles goal, every month." : short(kind)
+    }
+
+    /// Who plays and for how long, under a gallery card: "One friend · 7 days".
+    static func galleryDetail(_ kind: ChallengeKind) -> String {
+        let players =
+            switch kind {
+            case .week, .both, .duel, .miles: "One friend"
+            case .league: "Up to 12 people"
+            case .milesRace: "Up to 30 people"
+            case .goal, .milesGoal: "A group"
+            }
+        let runs = kind == .milesGoal ? "every month" : length(kind)
+        return "\(players) · \(runs)"
+    }
+
+    /// The dock button under a gallery card: "Start a workouts duel".
+    static func startTitle(_ kind: ChallengeKind) -> String {
+        switch kind {
+        case .week: "Start a workouts duel"
+        case .both: "Start a week together"
+        case .duel: "Start a lift duel"
+        case .league: "Start a workouts race"
+        case .goal: "Start workouts together"
+        case .miles: "Start a miles duel"
+        case .milesRace: "Start a miles race"
+        case .milesGoal: "Start miles together"
         }
     }
 

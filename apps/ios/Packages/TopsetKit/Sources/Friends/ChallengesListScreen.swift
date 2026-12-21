@@ -8,8 +8,8 @@ import SwiftUI
 /// Friends: invites that need the reader, then running ones (soonest ending
 /// first, monthly groups by the end of their month), then those waiting on a
 /// friend, each in one row shape, and Past challenges last. + starts one;
-/// with nothing yet, the system empty state says why anyone can win and
-/// offers one Start a challenge (the start sheet names each kind).
+/// with nothing yet, the games to swipe through, a card each, and Start for
+/// the one on screen.
 struct ChallengesListScreen: View {
     let sync: SyncService
 
@@ -19,6 +19,8 @@ struct ChallengesListScreen: View {
     @State private var refusal: String?
     @State private var starting: ChallengeStart?
     @State private var revealing: ChallengeResultRoute?
+    /// The gallery card on screen while nothing is running.
+    @State private var shown: ChallengeKind? = .week
 
     private var groups: [(ChallengeRowText.Group, [ChallengeItem])] {
         ChallengeItem.groups(states.first?.challenges ?? .empty, states.first?.clubs ?? .empty)
@@ -62,19 +64,33 @@ struct ChallengesListScreen: View {
         return !challenges.past.isEmpty || !challenges.trophies.isEmpty
     }
 
-    /// Nothing running, waiting or new: one symbol, one line, one button.
+    /// Nothing running, waiting or new: the games to swipe through, one line
+    /// on how invites and scoring work, and Start for the game on screen.
     private var empty: some View {
-        ContentUnavailableView {
-            Label("Challenge a friend", systemImage: "trophy")
-        } description: {
-            Text("Everyone plays against their own plan, so a beginner can beat an elite lifter.")
-        } actions: {
-            Button("Start a challenge") { starting = ChallengeStart() }
-                .buttonStyle(.borderedProminent)
-            if hasPast {
-                NavigationLink("Past challenges", value: FriendsMoreRoute.past)
+        ScrollView {
+            VStack(spacing: Space.s5) {
+                ChallengeGallery(current: $shown)
+                if hasPast {
+                    SeeAllRow(title: String(localized: "Past challenges"), route: FriendsMoreRoute.past)
+                        .cardSurface()
+                        .padding(.horizontal, Space.s4)
+                }
             }
+            .padding(.bottom, Space.s6)
         }
+        .safeAreaBar(edge: .bottom) {
+            let kind = shown ?? .week
+            PrimaryButton(ChallengeGuide.startTitle(kind), detail: nil) { starting = start(kind) }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+        }
+    }
+
+    /// The start sheet open on a gallery game. Miles together is a monthly
+    /// group; at the group limit the sheet's top says why it can't start one.
+    private func start(_ kind: ChallengeKind) -> ChallengeStart {
+        guard kind == .milesGoal else { return ChallengeStart(kind: kind) }
+        return ClubText.atLimit(states.first?.clubs ?? .empty) ? ChallengeStart() : ChallengeStart(monthly: true)
     }
 
     private func list(today: String, unseen: ChallengeResultRecord?, atGroupLimit: Bool) -> some View {
