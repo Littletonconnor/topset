@@ -90,7 +90,7 @@ function headlineFor(exercise: CatalogRow, all: readonly Exposure[], trend: Tren
   if (latest === undefined) {
     return `No ${exercise.name} logged yet.`;
   }
-  const e1rm = latest.e1rm_lb === null ? "has no est. max" : `Est. max ${formatLb(latest.e1rm_lb, true)}`;
+  const e1rm = latest.e1rm_lb === null ? "has no est. max" : `est. max ${formatLb(latest.e1rm_lb, true)}`;
   const pr = latest.prs.some((hit) => hit.kind === "e1rm") ? ", a new best" : "";
   const tail = trend === null ? `${plural(all.length, "workout")} so far.` : `${trend.display}.`;
   return `${exercise.name} ${e1rm}${pr} on ${formatDay(latest.local_date)}. ${tail}`;

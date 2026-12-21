@@ -175,7 +175,7 @@ describe("the other reads", () => {
       estimate_lb: 286,
       display: "265 × 8, 8 Dec; est. 286 now",
     });
-    expect(out.headline).toBe("Back Squat Est. max 362, a new best on 8 Dec. 2 workouts so far.");
+    expect(out.headline).toBe("Back Squat est. max 362, a new best on 8 Dec. 2 workouts so far.");
     expect(out.calibration).toMatchObject({ state: "settling", source: "history", e1rm_lb: 352 });
     expect(out.calibration?.display).toBe(
       "Settling: est. max about 352 (330–374), from 2 workouts. Loads still move with each rated set.",

@@ -40,7 +40,7 @@ function bestsTile(summary: TrainingSummary): Tile {
   return { label: "Bests", value: String(summary.prs.length), suffix: null, detail };
 }
 
-/** The first picked lift with a block change, as a tile: "Back Squat Est. max 402 lb +26". */
+/** The first picked lift with a block change, as a tile: "Back Squat est. max 402 lb +26". */
 function strengthTile(lifts: readonly Lift[]): Tile | null {
   for (const lift of lifts) {
     if (lift.block !== null) {
