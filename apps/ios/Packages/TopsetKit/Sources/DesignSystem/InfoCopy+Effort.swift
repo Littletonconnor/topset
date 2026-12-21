@@ -64,7 +64,7 @@ extension InfoCopy {
                     String(localized: "When it stalls"),
                     String(
                         localized:
-                            "A stall is three workouts without a new est. max. The first builds reps at the same load, unless it got harder: then the load drops. The second drops it 5%, or 10% when you're 2 or more reps short. From the third, the load holds and a swap is offered."
+                            "Three workouts without a new estimated max is a stall. The first adds reps at the same load, or drops it if it felt harder; the second drops 5%, or 10% when 2+ reps short; the third holds and offers a swap."
                     )
                 ),
                 InfoSection(
