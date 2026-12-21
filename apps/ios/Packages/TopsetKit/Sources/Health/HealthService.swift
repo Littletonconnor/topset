@@ -27,11 +27,17 @@ public final class HealthService {
     public private(set) var lastRead: Date?
     /// True once the lifter has seen Health's own permission sheet.
     public private(set) var hasAsked: Bool
-    private let store = HKHealthStore()
-    private let container: ModelContainer
+    let store = HKHealthStore()
+    let container: ModelContainer
     private let metrics: MetricLog
     private let defaults: UserDefaults
     private var reading = false
+    /// Wakes Topset when another app saves a run to Health, even when it's closed.
+    @ObservationIgnored var runObserver: HKObserverQuery?
+    /// Called after runs arrive that way, so they reach clubs and friends at once.
+    @ObservationIgnored var onNewRuns: (@MainActor () async -> Void)?
+    /// The import under way, so a Health wake and a refresh never read and save at once.
+    @ObservationIgnored var runImport: Task<Int, Never>?
 
     public init(container: ModelContainer, defaults: UserDefaults = .standard) {
         self.container = container
@@ -76,6 +82,7 @@ public final class HealthService {
             try await store.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes)
             defaults.set(true, forKey: Self.askedKey)
             hasAsked = true
+            watchRuns()
         } catch {
             Self.log.error("Health access failed: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "health.authorize")
@@ -98,31 +105,6 @@ public final class HealthService {
         await exportBody()
         lastRead = now
         return changed + runs
-    }
-
-    /// The most runs one refresh saves.
-    static let runBatch = 20
-
-    /// Saves each run, walk and hike another app recorded that the phone doesn't have yet,
-    /// as a finished workout. Returns how many came in.
-    func importRuns(since: Date, now: Date) async -> Int {
-        let log = WorkoutLog(context: container.mainContext)
-        let known = log.healthRunIDs(since: since)
-        let entries = await RunImport(store: store).runs(
-            since: since, now: now, skipping: known, unit: RunUnit(.current))
-        // Checked again: a run saved while Health was being read is not saved twice.
-        let saved = log.healthRunIDs(since: since)
-        // Newest first and at most a batch a pass, each save its own short turn on
-        // the main actor, so a first import never holds the screen; the rest come next refresh.
-        let fresh = entries.filter { !saved.contains($0.health?.id ?? "") }
-            .sorted { $0.startedAt > $1.startedAt }
-            .prefix(Self.runBatch)
-        for entry in fresh {
-            log.logRun(entry)
-            await Task.yield()
-        }
-        if !fresh.isEmpty { Diagnostics.note("runs imported", area: "health", ["count": .int(fresh.count)]) }
-        return fresh.count
     }
 
     /// Writes each finished workout of the last week that Health does not have yet.
