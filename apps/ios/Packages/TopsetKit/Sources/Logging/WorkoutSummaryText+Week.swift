@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Store
 
@@ -5,17 +6,15 @@ import Store
 /// moment on Workout complete. Every workout gets a moment: a best or a
 /// gain leads, else a workout milestone, else the week itself.
 extension WorkoutSummaryText {
-    /// The week in the moment: the one big number, its unit and the line under it.
+    /// The week this workout fed, drawn as Home draws it: the seven discs,
+    /// with the count beside its label.
     struct Week: Equatable {
-        var days: [FinishWeek.Day]
-        /// "3", the days lifted.
-        var number: String
-        /// "of 4 days", "days this week".
-        var unit: String
-        /// What closes the week, or the deload's reason. Nil once there is nothing to add.
-        var line: String?
-        /// "4 of 4 · done", for the compact strip under a best or a milestone.
+        var days: [WeekDisc]
+        /// "3 of 4 days", "4 of 4 · done", "2 days this week".
         var short: String
+        /// What closes the week, or the deload's reason, said to VoiceOver after
+        /// the count. Nil once there is nothing to add.
+        var line: String?
     }
 
     /// The workout counts that get their own moment.
@@ -33,17 +32,24 @@ extension WorkoutSummaryText {
     /// The days lifted against the days planned, in the coach's words for where the week stands.
     static func week(_ week: FinishWeek) -> Week {
         let lifted = week.lifted
+        let days = discs(week)
         guard let planned = week.planned else {
-            return Week(
-                days: week.days, number: "\(lifted)", unit: lifted == 1 ? "day this week" : "days this week",
-                line: nil, short: lifted == 1 ? "1 day this week" : "\(lifted) days this week")
+            return Week(days: days, short: lifted == 1 ? "1 day this week" : "\(lifted) days this week", line: nil)
         }
         // Days past the plan don't pad the week: it is the plan kept, not a streak.
         let shown = min(lifted, planned)
         let short = lifted >= planned ? "\(shown) of \(planned) · done" : "\(shown) of \(planned) days"
-        return Week(
-            days: week.days, number: "\(shown)", unit: "of \(planned) days", line: line(week, planned: planned),
-            short: short)
+        return Week(days: days, short: short, line: line(week, planned: planned))
+    }
+
+    /// The week's days as Home's discs: a day before today is past.
+    private static func discs(_ week: FinishWeek) -> [WeekDisc] {
+        let today = week.days.firstIndex(where: \.isToday)
+        return week.days.enumerated().map { index, day in
+            WeekDisc(
+                date: day.date, letter: day.letter, isToday: day.isToday, past: today.map { index < $0 } ?? false,
+                lifted: day.lifted, planned: day.planned)
+        }
     }
 
     /// "Week done.", "Deload day 2 of 3. Lighter on purpose.", "One more on Saturday closes the week."

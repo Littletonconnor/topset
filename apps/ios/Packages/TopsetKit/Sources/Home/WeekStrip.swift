@@ -4,12 +4,10 @@ import SwiftUI
 
 /// This week at the top of Home, on the page itself rather than in a card, so
 /// it reads as part of the screen the way Fitness and Calendar draw a week.
-/// Seven discs, each with its day's letter: filled for a day lifted, a blue
-/// ring for today, a grey ring for a day the program plans. A planned day that
-/// passed without a workout keeps its ring and dims, with nothing red, so a
-/// missed day reads as what happened rather than a failure. Nothing else: no
-/// title, count, verdict, date range or key. The discs say it at a glance,
-/// VoiceOver says the week, count and verdict in words, and a tap opens History.
+/// Seven discs from DesignSystem's `WeekDiscs`, the same row Workout complete
+/// draws. Nothing else: no title, count, verdict, date range or key. The discs
+/// say it at a glance, VoiceOver says the week, count and verdict in words,
+/// and a tap opens History.
 struct WeekStrip: View {
     /// Worked out when Home's data is built, never in `body`.
     let week: WeekPlan
@@ -17,58 +15,14 @@ struct WeekStrip: View {
 
     var body: some View {
         Button(action: onOpen) {
-            HStack(spacing: 0) {
-                ForEach(week.days) { day in
-                    DayDisc(day: day).frame(maxWidth: .infinity)
-                }
-            }
-            .contentShape(.rect)
+            WeekDiscs(days: week.days.map(\.disc))
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(week.spoken))
         .accessibilityHint(Text("Opens History"))
         .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// One day's disc with its letter. The disc never outgrows its seventh of the
-/// row, so seven fit at every text size.
-private struct DayDisc: View {
-    let day: WeekPlan.Day
-    @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 44
-
-    var body: some View {
-        let size = min(diameter, 48)
-        Text(verbatim: day.letter)
-            .font(.topsetBody.weight(.semibold))
-            .minimumScaleFactor(0.7)
-            .lineLimit(1)
-            .foregroundStyle(colour)
-            .frame(width: size, height: size)
-            .background { Circle().fill(fill) }
-            .overlay {
-                if !day.lifted, day.isToday {
-                    Circle().strokeBorder(Palette.accentText, lineWidth: 2.5)
-                } else if !day.lifted, day.planned {
-                    Circle().strokeBorder(Palette.track, lineWidth: 2)
-                }
-            }
-            .overlay {
-                if day.isToday, day.lifted { Circle().strokeBorder(Palette.accentText, lineWidth: 2.5).padding(-5) }
-            }
-    }
-
-    private var ahead: Bool { day.planned && !day.past }
-
-    private var fill: Color {
-        if day.lifted { return Palette.accent }
-        return ahead && !day.isToday ? Palette.surface1 : Color.clear
-    }
-
-    private var colour: Color {
-        if day.lifted { return Palette.onAccent }
-        return day.isToday || ahead ? Palette.ink : Palette.ink3
     }
 }
 
@@ -84,6 +38,9 @@ struct WeekPlan: Equatable {
         let lifted: Bool
         let planned: Bool
         var id: Date { date }
+        var disc: WeekDisc {
+            WeekDisc(date: date, letter: letter, isToday: isToday, past: past, lifted: lifted, planned: planned)
+        }
     }
 
     let days: [Day]

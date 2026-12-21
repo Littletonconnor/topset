@@ -25,17 +25,18 @@ struct WorkoutSummaryTextWeekTests {
             figures: WorkoutFigures(durationSeconds: 3130, tonnageLb: 0, workingSets: 14), bests: [], nextTimes: [])
     }
 
-    @Test("an ordinary day's moment is the week: days lifted of days planned, and what closes it")
+    @Test("an ordinary day leads with the week: days lifted of days planned, and what closes it")
     func ordinary() {
         let text = WorkoutSummaryText.week(week(today: 3, lifted: [0, 1, 3], planned: [0, 1, 3, 5]))
-        #expect(text.number == "3")
-        #expect(text.unit == "of 4 days")
+        #expect(text.short == "3 of 4 days")
+        #expect(text.days.filter(\.past).count == 3)
+        #expect(text.days.filter(\.lifted).count == 3)
         #expect(text.line?.hasPrefix("One more on ") == true)
         #expect(text.line?.hasSuffix(" closes the week.") == true)
         let summary = WorkoutSummaryText.Summary(
             result(), week: week(today: 3, lifted: [0, 1, 3], planned: [0, 1, 3, 5]))
         #expect(summary.moment == nil)
-        #expect(summary.week?.number == "3")
+        #expect(summary.week?.short == "3 of 4 days")
     }
 
     @Test("a full plan says the week is done; a deload says it is lighter on purpose")
@@ -50,8 +51,6 @@ struct WorkoutSummaryTextWeekTests {
     @Test("a day past the plan never pads the count past it")
     func pastThePlan() {
         let extra = WorkoutSummaryText.week(week(today: 6, lifted: [0, 1, 3, 5, 6], planned: [0, 1, 3, 5]))
-        #expect(extra.number == "4")
-        #expect(extra.unit == "of 4 days")
         #expect(extra.short == "4 of 4 · done")
         #expect(extra.line == "Week done.")
     }
@@ -59,7 +58,7 @@ struct WorkoutSummaryTextWeekTests {
     @Test("without a program the week counts days, with no target and no line")
     func noProgram() {
         let text = WorkoutSummaryText.week(week(today: 2, lifted: [0, 2], planned: nil))
-        #expect(text.unit == "days this week")
+        #expect(text.short == "2 days this week")
         #expect(text.line == nil)
     }
 
