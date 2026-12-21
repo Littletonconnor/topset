@@ -61,7 +61,9 @@ struct ChallengeRevealText: Equatable {
         kicker =
             "\(what) · \(FriendsText.day(result.from, calendar: calendar)) to \(FriendsText.day(result.to, calendar: calendar))"
         headline = Self.headline(result)
-        ending = Self.ending(result.kind)
+        // A local copy: the closures below may not read `self` before every stored property is set.
+        let ending = Self.ending(result.kind)
+        self.ending = ending
         // A race lists everyone by place; every other ending puts the reader first.
         let ordered =
             ending == .race
