@@ -11029,7 +11029,8 @@
           "league",
           "goal",
           "miles",
-          "miles_goal"
+          "miles_goal",
+          "miles_race"
         ]
       },
       "ChallengeSpec": {
@@ -11211,6 +11212,13 @@
               "number",
               "null"
             ]
+          },
+          "total_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11227,7 +11235,8 @@
           "gain_weeks",
           "usual_pct",
           "weeks_won",
-          "season_points"
+          "season_points",
+          "total_m"
         ],
         "additionalProperties": false
       },
@@ -11375,7 +11384,8 @@
           "goal_reached",
           "rematch_won",
           "miles_won",
-          "miles_goal_reached"
+          "miles_goal_reached",
+          "miles_race_won"
         ]
       },
       "TrophyCount": {
@@ -11480,7 +11490,9 @@
               "season",
               "goal",
               "miles",
-              "miles_goal"
+              "miles_goal",
+              "miles_week",
+              "miles_race"
             ]
           },
           "exercise_id": {

@@ -4,10 +4,11 @@ import Foundation
 // challengeParts.ts. Ids stay strings. Codable both ways, so the phone keeps
 // the last answer and the Friends tab opens with it.
 
-/// A week, a lift duel, a weekly league, a goal together, a miles duel or a miles goal.
+/// A week, a lift duel, a weekly league, a goal together, a miles duel, a miles goal or a miles race.
 public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
     case week, duel, league, goal, miles
     case milesGoal = "miles_goal"
+    case milesRace = "miles_race"
 
     /// A week, a duel and a miles duel are between two people; the rest take more.
     public var isPair: Bool { self == .week || self == .duel || self == .miles }
@@ -17,7 +18,7 @@ public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
         switch self {
         case .week, .duel, .miles: 1...1
         case .league, .goal: 2...11
-        case .milesGoal: 1...29
+        case .milesGoal, .milesRace: 1...29
         }
     }
 }
@@ -105,6 +106,8 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     /// A league's weeks won so far and season points.
     public var weeksWon: Int?
     public var seasonPoints: Double?
+    /// Metres run over a miles race so far, which decides it.
+    public var totalM: Double?
 
     public var id: String { athleteID }
 
@@ -117,6 +120,7 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
         case usualPct = "usual_pct"
         case weeksWon = "weeks_won"
         case seasonPoints = "season_points"
+        case totalM = "total_m"
     }
 }
 
@@ -162,6 +166,7 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case rematchWon = "rematch_won"
     case milesWon = "miles_won"
     case milesGoalReached = "miles_goal_reached"
+    case milesRaceWon = "miles_race_won"
 }
 
 /// One member's line in a finished challenge.
@@ -192,6 +197,8 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
         case week, duel, season, goal, miles
         case leagueWeek = "league_week"
         case milesGoal = "miles_goal"
+        case milesWeek = "miles_week"
+        case milesRace = "miles_race"
     }
 
     public var challengeID: String

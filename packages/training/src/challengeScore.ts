@@ -140,16 +140,10 @@ export function seasonPoints(weekly: readonly number[]): number {
 /** A goal is met when the group trained every planned day it counted. */
 export const goalReached = (trained: number, planned: number): boolean => planned > 0 && trained >= planned;
 
-export type ResultKind = "week" | "duel" | "league_week" | "season" | "goal" | "miles" | "miles_goal";
-export type TrophyKind =
-  | "week_won"
-  | "duel_won"
-  | "league_week"
-  | "season_champion"
-  | "goal_reached"
-  | "rematch_won"
-  | "miles_won"
-  | "miles_goal_reached";
+type LiftResult = "week" | "duel" | "league_week" | "season" | "goal";
+export type ResultKind = LiftResult | "miles" | "miles_goal" | "miles_week" | "miles_race";
+type LiftTrophy = "week_won" | "duel_won" | "league_week" | "season_champion" | "goal_reached" | "rematch_won";
+export type TrophyKind = LiftTrophy | "miles_won" | "miles_goal_reached" | "miles_race_won";
 
 export interface MemberResult {
   readonly kind: ResultKind;
@@ -159,7 +153,8 @@ export interface MemberResult {
   readonly rematch: boolean;
 }
 
-const TROPHY: Readonly<Record<ResultKind, TrophyKind>> = {
+/** What each result kind earns; a miles race's weeks earn nothing, only the race does. */
+const TROPHY: Readonly<Record<ResultKind, TrophyKind | null>> = {
   week: "week_won",
   duel: "duel_won",
   league_week: "league_week",
@@ -167,15 +162,18 @@ const TROPHY: Readonly<Record<ResultKind, TrophyKind>> = {
   goal: "goal_reached",
   miles: "miles_won",
   miles_goal: "miles_goal_reached",
+  miles_week: null,
+  miles_race: "miles_race_won",
 };
 
 /** The trophies one member's result earns. A tie earns none, except equal points at a league's top. */
 export function trophiesOf(result: MemberResult): TrophyKind[] {
   const earned = result.outcome === "won" || (result.kind === "league_week" && result.outcome === "tied");
-  if (!earned) {
+  const trophy = TROPHY[result.kind];
+  if (!earned || trophy === null) {
     return [];
   }
-  return result.rematch ? [TROPHY[result.kind], "rematch_won"] : [TROPHY[result.kind]];
+  return result.rematch ? [trophy, "rematch_won"] : [trophy];
 }
 
 export interface HeadToHead {

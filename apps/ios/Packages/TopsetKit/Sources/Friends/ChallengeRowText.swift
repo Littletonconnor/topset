@@ -57,6 +57,7 @@ enum ChallengeRowText {
         case .duel: return "\(ChallengeText.title(.duel, exerciseID: challenge.exerciseID))\(with)"
         case .miles: return "Miles duel\(with)"
         case .league: return "Workouts race\(with)"
+        case .milesRace: return "Miles race\(with)"
         case .goal: return "Workouts together in \(month(challenge.startsOn))"
         case .milesGoal: return "Miles together in \(month(challenge.startsOn))"
         }
@@ -101,7 +102,7 @@ enum ChallengeRowText {
             guard let mine = me?.metres, let theirs = other?.metres, let other else { return nil }
             let name = FriendsText.firstName(other.displayName)
             return "You \(ChallengeText.distance(mine)) · \(name) \(ChallengeText.distance(theirs))"
-        case .league:
+        case .league, .milesRace:
             guard let place = place(challenge) else { return nil }
             return "You’re \(place)\(suffix(place)) this week"
         case .goal:
@@ -113,7 +114,7 @@ enum ChallengeRowText {
         }
     }
 
-    /// The reader's place in a league this week, by score.
+    /// The reader's place in a league or miles race this week, by score.
     static func place(_ challenge: ChallengeRecord) -> Int? {
         guard let mine = challenge.members.first(where: \.me)?.score else { return nil }
         return challenge.members.filter { $0.state == .joined && ($0.score ?? 0) > mine }.count + 1

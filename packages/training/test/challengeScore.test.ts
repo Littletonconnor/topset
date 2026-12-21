@@ -119,6 +119,8 @@ describe("trophies and the record", () => {
     expect(trophiesOf({ kind: "goal", outcome: "won", rematch: false })).toEqual(["goal_reached"]);
     expect(trophiesOf({ kind: "miles", outcome: "won", rematch: false })).toEqual(["miles_won"]);
     expect(trophiesOf({ kind: "miles_goal", outcome: "won", rematch: false })).toEqual(["miles_goal_reached"]);
+    expect(trophiesOf({ kind: "miles_race", outcome: "won", rematch: false })).toEqual(["miles_race_won"]);
+    expect(trophiesOf({ kind: "miles_week", outcome: "won", rematch: false })).toEqual([]);
   });
   test("a tie earns nothing, except a shared top in a league week", () => {
     expect(trophiesOf({ kind: "week", outcome: "tied", rematch: false })).toEqual([]);
