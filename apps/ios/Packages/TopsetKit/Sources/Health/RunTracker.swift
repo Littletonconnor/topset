@@ -36,6 +36,7 @@ public final class RunTracker {
     @ObservationIgnored private var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored private var relay: HeartRelay?
     @ObservationIgnored private let stepCounter = StepCounter()
+    @ObservationIgnored private let savedHeart = SavedHeartRate()
 
     public init(walking: Bool, treadmill: Bool, startedAt: Date = .now) {
         self.walking = walking
@@ -57,6 +58,10 @@ public final class RunTracker {
         started = true
         if !treadmill { followLocation() }
         followHeartRate()
+        // A watch's readings in Health fill in when nothing paired streams one.
+        savedHeart.start(from: track.startedAt) { [weak self] bpm, date in
+            self?.track.add(bpm: bpm, at: date)
+        }
         stepCounter.start(from: track.startedAt) { [weak self] steps, metres, date in
             self?.track.add(steps: steps, phoneMetres: metres, at: date)
         }
@@ -69,12 +74,12 @@ public final class RunTracker {
     public func resume() { track.resume(at: .now) }
 
     /// Stops tracking and returns the run to save, or nil when it's too short
-    /// to keep. `typedMetres` is a distance typed when nothing measured one.
-    public func finish(typedMetres: Double? = nil) -> RunEntry? {
+    /// to keep.
+    public func finish() -> RunEntry? {
         let now = Date.now
         let seconds = track.seconds(at: now)
         stop(at: now)
-        let metres = typedMetres ?? track.metres
+        let metres = track.metres
         if !treadmill { StepCounter.learn(walking: walking, track.stretches) }
         guard metres > 0, seconds >= 1 else {
             Diagnostics.note("run tracking ended empty", area: "health")
@@ -114,6 +119,7 @@ public final class RunTracker {
 
     private func stop(at date: Date) {
         stepCounter.stop()
+        savedHeart.stop()
         updates?.cancel()
         updates = nil
         background?.invalidate()
@@ -135,7 +141,10 @@ public final class RunTracker {
             builder.discardWorkout()
         }
     }
+}
 
+// Where the run's distance and heart rate come from.
+extension RunTracker {
     /// GPS fixes for fitness, kept coming with the screen locked.
     private func followLocation() {
         service = CLServiceSession(authorization: .whenInUse)
