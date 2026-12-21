@@ -191,7 +191,7 @@ struct Standing: Equatable {
 }
 
 /// Diagonal stripes, for the sets still to go below a band.
-private struct Hatch: Shape {
+nonisolated private struct Hatch: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         let step: CGFloat = 4

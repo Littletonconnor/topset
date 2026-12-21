@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Where every connected AI's findings land, stacked like notifications on
 /// the Lock Screen: the newest on top, the edges of up to two more under it.
-/// Swipe the top one left for Options and Clear, as on any iPhone
-/// notification; clear it and the next one rises, and after the last the
+/// Swipe the top one left for Clear and Pin, as in Mail (Options and Clear
+/// on iOS 26, as on a notification); clear it and the next one rises, and after the last the
 /// stack is gone and Home looks as it does without AI. With nothing to say it
 /// stays quiet (Home leaves it out until there is a finding, and shows it
 /// only while editing), and with no AI connected it offers to connect one.
@@ -22,10 +22,7 @@ struct AIStack: View {
                 ForEach(1..<min(insights.count, 3), id: \.self) { depth in
                     StackEdge(depth: depth)
                 }
-                SwipeToClear(
-                    clear: { handlers.dismiss(top) },
-                    options: { InsightMenu(insight: top, handlers: handlers) }
-                ) {
+                swipeable(top) {
                     InsightCard(
                         insight: top, record: record, size: size,
                         onOpen: { handlers.open(top) },
@@ -53,6 +50,29 @@ struct AIStack: View {
     }
 }
 
+extension AIStack {
+    /// The top finding swipes left for Clear and Pin: the system's swipe on
+    /// iOS 27, where Home holds its swipes; on iOS 26, the card slides over
+    /// Options and Clear.
+    @ViewBuilder
+    fileprivate func swipeable(_ top: HomeInsight, @ViewBuilder card: @escaping () -> some View) -> some View {
+        if #available(iOS 27, *) {
+            card()
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button("Clear", systemImage: "xmark", role: .destructive) { handlers.dismiss(top) }
+                    Button(top.pinned ? "Unpin" : "Pin", systemImage: top.pinned ? "pin.slash" : "pin") {
+                        handlers.pin(top, !top.pinned)
+                    }
+                }
+        } else {
+            SwipeToClear(
+                clear: { handlers.dismiss(top) },
+                options: { InsightMenu(insight: top, handlers: handlers) },
+                card: card)
+        }
+    }
+}
+
 /// The edge of a finding waiting under the top one.
 private struct StackEdge: View {
     let depth: Int
@@ -72,7 +92,7 @@ private struct StackEdge: View {
     }
 }
 
-/// A card that slides left to show Options and Clear behind it, like an
+/// On iOS 26, a card that slides left to show Options and Clear behind it, like an
 /// iPhone notification. It scrolls sideways rather than reading a drag, so the
 /// page above it still scrolls up and down as usual.
 private struct SwipeToClear<Card: View, Options: View>: View {

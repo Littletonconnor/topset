@@ -57,7 +57,7 @@ jobs:
   # one build compiles both (scripts/xcode.sh test). A run started by hand
   # also takes the screenshots.
   build-and-test:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' }}
