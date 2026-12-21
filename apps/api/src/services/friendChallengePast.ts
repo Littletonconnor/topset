@@ -14,7 +14,7 @@ const PAST_DAYS = 365;
 const FORMER_FRIEND = "A former friend";
 
 export const pairKind = (challenge: ChallengeRow) =>
-  challenge.kind === "week" || challenge.kind === "duel" || challenge.kind === "miles";
+  challenge.kind === "week" || challenge.kind === "duel" || challenge.kind === "miles" || challenge.kind === "both";
 
 /** "Sam Kim" reads "Sam K." to league and goal members who are not friends. */
 const shortName = (name: string) => {

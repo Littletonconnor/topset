@@ -47,6 +47,8 @@ Today's card stays Topset's and stays out of the layout. For a day still to star
 
 Highlights are sentences: "Back squat est. max is up 10 lb", "New record on Bench press". Topset writes them from the data Home already builds: the main lift's estimated max when it moved 2.5 lb or more over the 12-week window, and the newest record when it is less than a week old. A connected AI's findings appear above them in the AI stack, with RFC 0016's swipe, pin and dismiss rules. With nothing to say, the section takes no space.
 
+One highlight is the month's challenge, set by Topset with no AI and no friends: "Train 14 days in December", then "9 so far · 5 to go". It appears once a full month is logged. The target comes from the days trained in up to three months before: Easy is that average, Challenging one day more (the default), Stretch three more, never under 4 days or past the month's length. A long press changes the size, kept on the phone.
+
 ### 4. Pinned, edited from a list
 
 Pinned holds the charts and findings the lifter pinned, full width, in their order, each card as tall as what it shows, its title in ink with only its symbol in the data colour, with Edit beside the title and a row to every lift and chart in History under them. Edit Pinned is a sheet with the pinned items in a list to drag or delete and every other chart under them to add with one tap, the ready ones first. A long press on a chart offers Move up, Move down, Edit Pinned and Remove. Every change writes the existing layout record at once; the record's sizes stay, and a small chart draws at full width. Until the lifter's first edit, Topset adds charts as they become ready, as RFC 0016 decided.

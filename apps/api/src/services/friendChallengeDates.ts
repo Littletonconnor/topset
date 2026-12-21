@@ -35,6 +35,7 @@ export function firstDay(kind: ChallengeKind, starts: "now" | "monday", today: s
 export function lastDay(kind: ChallengeKind, from: string, weeks: number | null): string {
   switch (kind) {
     case "week":
+    case "both":
     case "miles": {
       return addDays(weekStart(from), 6);
     }

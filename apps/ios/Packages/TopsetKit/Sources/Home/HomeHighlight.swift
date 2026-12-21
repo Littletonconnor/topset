@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// One thing Topset noticed in the log, written as a sentence: a lift's
-/// estimated max moving, or a record this week. Topset works these out
+/// estimated max moving, a record this week, or your month's challenge. Topset works these out
 /// itself, so Highlights fill in with no AI.
 struct HomeHighlight: Identifiable, Equatable {
     let id: String
@@ -19,7 +19,9 @@ struct HomeHighlight: Identifiable, Equatable {
     /// The highlights for this week, a lift first. A change under 2.5 lb is
     /// noise, and a record older than a week is old news. The lift is the
     /// most-trained one that moved and is not already on a pinned card.
-    static func from(_ data: HomeData, skipping pinned: Set<String> = []) -> [HomeHighlight] {
+    static func from(
+        _ data: HomeData, skipping pinned: Set<String> = [], size: MonthChallenge.Size = .challenging
+    ) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
         let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
             .first { abs($0.changeLb ?? 0) >= 2.5 }
@@ -41,7 +43,29 @@ struct HomeHighlight: Identifiable, Equatable {
                     sentence: "New best on \(record.name)", detail: "\(record.setText) · \(record.dayText)",
                     points: [], route: .exercise(id: record.exerciseID)))
         }
+        if let month = monthChallenge(data, size: size) { found.append(month) }
         return found
+    }
+
+    static let monthChallengeID = "month-challenge"
+
+    /// "Train 14 days in December" / "9 so far · 5 to go", from the months
+    /// before; nil before a full month of training.
+    static func monthChallenge(_ data: HomeData, size: MonthChallenge.Size) -> HomeHighlight? {
+        guard let this = data.months.last,
+            let challenge = MonthChallenge(
+                before: data.monthsBefore, done: this.trained, daysInMonth: this.days.count, size: size)
+        else { return nil }
+        let month = data.now.formatted(.dateTime.month(.wide))
+        let left = challenge.target - challenge.done
+        return HomeHighlight(
+            id: monthChallengeID, systemImage: challenge.reached ? "checkmark.seal" : "calendar",
+            sentence: challenge.reached
+                ? "\(month)’s challenge done" : "Train \(challenge.target) days in \(month)",
+            detail: challenge.reached
+                ? "\(challenge.done) days so far, \(challenge.target) asked"
+                : "\(challenge.done) so far · \(left) to go",
+            points: [], route: .history)
     }
 }
 
@@ -53,6 +77,8 @@ struct HighlightsSection: View {
     let hasAI: Bool
     let handlers: InsightHandlers
     let onRoute: (HomeRoute) -> Void
+    /// Resizes your month's challenge, from its row's long-press menu.
+    var onSize: (MonthChallenge.Size) -> Void = { _ in }
 
     var body: some View {
         if !highlights.isEmpty || (hasAI && !findings.isEmpty) {
@@ -78,9 +104,21 @@ struct HighlightsSection: View {
                 }
                 .buttonStyle(.plain)
                 .zoomSource(highlight.route.zoomID)
+                .contextMenu {
+                    if highlight.id == HomeHighlight.monthChallengeID { sizeMenu }
+                }
             }
         }
         .cardSurface()
+    }
+}
+
+extension HighlightsSection {
+    @ViewBuilder
+    fileprivate var sizeMenu: some View {
+        Button("Easy: your usual month") { onSize(.easy) }
+        Button("Challenging: one day more") { onSize(.challenging) }
+        Button("Stretch: three days more") { onSize(.stretch) }
     }
 }
 
@@ -99,7 +137,8 @@ private struct HighlightRow: View {
             if highlight.points.count > 1 {
                 StrengthLine(points: highlight.points).frame(width: 72, height: 32)
             } else {
-                Image(systemName: highlight.systemImage).font(.topsetSymbolRow).foregroundStyle(Palette.record)
+                Image(systemName: highlight.systemImage).font(.topsetSymbolRow)
+                    .foregroundStyle(highlight.systemImage == "star.fill" ? Palette.record : Palette.ink)
                     .accessibilityHidden(true)
             }
             Chevron()

@@ -60,6 +60,11 @@ function outcomesOf(challenge: ChallengeRow, period: Period, scores: readonly Me
     );
     return scores.map(() => (reached ? "won" : "lost"));
   }
+  if (period.kind === "both") {
+    // No winner: both made their own plan, or neither gets the week.
+    const both = scores.every((s) => goalReached(s.trained, s.planned));
+    return scores.map(() => (both ? "won" : "lost"));
+  }
   if (period.kind === "goal") {
     const sum = (pick: (s: MemberScore) => number) => scores.reduce((total, s) => total + pick(s), 0);
     const reached = goalReached(

@@ -32,7 +32,8 @@ const mineOnly = (caller: Caller, id: ChallengeID) =>
 
 type Found = NonNullable<Awaited<ReturnType<typeof membership>>>;
 
-const isPair = (kind: Found["challenge"]["kind"]) => kind === "week" || kind === "duel" || kind === "miles";
+const isPair = (kind: Found["challenge"]["kind"]) =>
+  kind === "week" || kind === "duel" || kind === "miles" || kind === "both";
 
 /** Why the invite can't be accepted now, or null. */
 async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today: string }): Promise<Failure | null> {

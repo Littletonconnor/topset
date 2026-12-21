@@ -111,7 +111,7 @@ export function seasonPoints(weekly: readonly number[]): number {
 /** A goal is met when the group trained every planned day it counted. */
 export const goalReached = (trained: number, planned: number): boolean => planned > 0 && trained >= planned;
 
-type LiftResult = "week" | "duel" | "league_week" | "season" | "goal";
+type LiftResult = "week" | "duel" | "league_week" | "season" | "goal" | "both";
 export type ResultKind = LiftResult | "miles" | "miles_goal" | "miles_week" | "miles_race";
 type LiftTrophy =
   | "week_won"
@@ -120,7 +120,8 @@ type LiftTrophy =
   | "season_champion"
   | "goal_reached"
   | "rematch_won"
-  | "plan_kept";
+  | "plan_kept"
+  | "week_together";
 export type TrophyKind = LiftTrophy | "miles_won" | "miles_goal_reached" | "miles_race_won";
 
 export interface MemberResult {
@@ -141,6 +142,7 @@ const TROPHY: Readonly<Record<ResultKind, TrophyKind | null>> = {
   league_week: "league_week",
   season: "season_champion",
   goal: "goal_reached",
+  both: "week_together",
   miles: "miles_won",
   miles_goal: "miles_goal_reached",
   miles_week: null,
@@ -150,7 +152,7 @@ const TROPHY: Readonly<Record<ResultKind, TrophyKind | null>> = {
 /** Every planned day of a week or a league week trained, win or lose; days past the plan add nothing. */
 export function planKept(result: MemberResult): boolean {
   const { trained, planned } = result;
-  const weekly = result.kind === "week" || result.kind === "league_week";
+  const weekly = result.kind === "week" || result.kind === "league_week" || result.kind === "both";
   return weekly && typeof trained === "number" && typeof planned === "number" && planned > 0 && trained >= planned;
 }
 
@@ -165,7 +167,7 @@ export function trophiesOf(result: MemberResult): TrophyKind[] {
   if (!earned || trophy === null) {
     return kept;
   }
-  return result.rematch ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
+  return result.rematch && result.kind !== "both" ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
 }
 
 export interface HeadToHead {

@@ -82,6 +82,8 @@ The estimated max that earns a level is the best from working sets of 10 reps or
 
 Cheer is one tap on a friend's workout, or a double tap on the card. A cheer records who cheered which workout, and each workout card shows the faces of the friends who cheered it. Cheers have no text. After a cheer, a Messages button opens a conversation with that friend for anything more, so Topset hosts no comments.
 
+Cheers on the reader's own workout from the last two days come back to them: Home's Friends row reads "Alex and Sam cheered Push day" with their faces, and the top of the Friends screen lists who cheered, each with Cheer back on that friend's newest workout.
+
 ### 6. Challenges
 
 One Challenge button on a friend's page opens four kinds. Two people can run at most one of each kind at a time. Each challenge can start now, with each plan cut to the days that remain, or on Monday.
@@ -91,6 +93,7 @@ One Challenge button on a friend's page opens four kinds. Two people can run at 
 **No best points.** New bests score nothing in a week or a league. A best only comes from a hard set, so scoring it rewarded logging a lower RPE than was true, and a deload week taken on schedule cost points. New bests stay in the workout's gold moment, the share card and the month recap.
 
 - **A week** (two people, to Sunday): plan points. A tie reads "Tied", and both get the card.
+- **Week together** (two people, to Sunday): each keeps their own plan, and nobody wins alone. The week is kept only when both trained every planned day; then both earn Kept together beside Plan kept, and otherwise neither does. It never moves the head-to-head record, and a rematch earns nothing extra. The board shows the days left between the two and whose week it is waiting on.
 - **A lift duel** (two people, 4 or 8 weeks): one lift both have logged at least 3 times in the last 8 weeks, on which both have finished calibrating. Assisted and bodyweight lifts are not offered. Each start is that person's best estimated max in the last 12 weeks. Gain counts only above it, and only from sets at RPE 8 or harder, where an RPE that is one off moves the estimate about 3%. Gains are judged against the usual monthly gain for each person's level at the start, so "3.1%, twice your usual pace" can beat a beginner's raw 6%. Pace is `gain ÷ (usual monthly gain × weeks ÷ 4.35)`, to a tenth, and the higher pace wins; equal paces tie. Friends see percent and pace, never loads.
 
   | Level at the start                             | Usual gain a month |

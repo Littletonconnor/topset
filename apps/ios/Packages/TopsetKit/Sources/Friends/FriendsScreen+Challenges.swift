@@ -94,6 +94,7 @@ extension FriendsScreen {
         case .week: .week
         case .duel: .duel
         case .miles: .miles
+        case .both: .both
         case .leagueWeek, .season, .goal, .milesGoal, .milesWeek, .milesRace: nil
         }
     }

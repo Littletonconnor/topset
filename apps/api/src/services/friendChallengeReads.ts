@@ -44,7 +44,7 @@ function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
     return { score: null, metres: null, gain_pct: null, trained: null, planned: null };
   }
   const goal = kind === "goal";
-  const days = goal || kind === "week" || kind === "league";
+  const days = goal || kind === "week" || kind === "league" || kind === "both";
   return {
     score: goal ? null : score.score,
     metres: score.metres,

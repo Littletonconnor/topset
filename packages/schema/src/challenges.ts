@@ -8,7 +8,7 @@ import { LocalDate } from "./primitives.ts";
 import { Outcome, TrophyCount, TrophyKind } from "./challengeParts.ts";
 import { LiftLevelName } from "./friends.ts";
 
-export const ChallengeKind = z.enum(["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race"]);
+export const ChallengeKind = z.enum(["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race", "both"]);
 
 /** A new challenge. The phone makes the id, so sending it again changes nothing. */
 export const ChallengeSpec = z.object({
@@ -113,7 +113,18 @@ export const ResultMember = z.object({
 /** One finished week, duel, league week, season or goal, stored once and never changed. */
 export const ChallengeResult = z.object({
   challenge_id: ChallengeID,
-  kind: z.enum(["week", "duel", "league_week", "season", "goal", "miles", "miles_goal", "miles_week", "miles_race"]),
+  kind: z.enum([
+    "week",
+    "duel",
+    "league_week",
+    "season",
+    "goal",
+    "miles",
+    "miles_goal",
+    "miles_week",
+    "miles_race",
+    "both",
+  ]),
   exercise_id: z.string().nullable(),
   from: LocalDate,
   to: LocalDate,

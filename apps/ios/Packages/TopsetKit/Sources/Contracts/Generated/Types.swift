@@ -33934,6 +33934,7 @@ extension Components {
             case miles = "miles"
             case milesGoal = "miles_goal"
             case milesRace = "miles_race"
+            case both = "both"
         }
         /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
         package struct ChallengeSpec: Codable, Hashable, Sendable {
@@ -34535,6 +34536,7 @@ extension Components {
             case milesGoalReached = "miles_goal_reached"
             case milesRaceWon = "miles_race_won"
             case planKept = "plan_kept"
+            case weekTogether = "week_together"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -34764,6 +34766,7 @@ extension Components {
                 case milesGoal = "miles_goal"
                 case milesWeek = "miles_week"
                 case milesRace = "miles_race"
+                case both = "both"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
             package var kind: Components.Schemas.ChallengeResult.KindPayload

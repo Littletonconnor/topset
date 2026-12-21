@@ -17,7 +17,7 @@ nonisolated extension HomeData {
         var program: Store.Program?
         var health: [BodyMetric]
         var goals: [LifterGoal]
-        /// "2026-12-14" for each day lifted since the first of the month two
+        /// "2026-12-14" for each day lifted since the first of the month three
         /// months back, which can reach past the 12 weeks above.
         var monthsLiftedOn: Set<String> = []
     }
@@ -28,6 +28,7 @@ nonisolated extension HomeData {
         firstWorkoutAt = inputs.firstWorkoutAt
         liftedOn = Set(inputs.workouts.map(\.localDate))
         months = (0..<3).reversed().map { MonthDays(back: $0, now: now, trainedOn: inputs.monthsLiftedOn) }
+        monthsBefore = Self.monthsBefore(now: now, first: inputs.firstWorkoutAt, liftedOn: inputs.monthsLiftedOn)
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count
@@ -85,6 +86,19 @@ nonisolated extension HomeData {
     }
 
     /// Each lift's estimated max per session, oldest first.
+    /// Days trained in each month before this one, newest first, from the
+    /// month of the first workout on; a month before it would read as zero.
+    static func monthsBefore(now: Date, first: Date?, liftedOn: Set<String>, calendar: Calendar = .iso) -> [Int] {
+        guard let first, let firstMonth = calendar.dateInterval(of: .month, for: first)?.start else { return [] }
+        return (1...MonthChallenge.monthsCounted).compactMap { back in
+            let month = MonthDays(back: back, now: now, trainedOn: liftedOn, calendar: calendar)
+            guard let anchor = calendar.date(byAdding: .month, value: -back, to: now),
+                let start = calendar.dateInterval(of: .month, for: anchor)?.start, start >= firstMonth
+            else { return nil }
+            return month.trained
+        }
+    }
+
     static func lifts(_ workouts: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [String: Lift] {
         var sessions: [String: [(id: String, date: Date, sets: [SetInput])]] = [:]
         var names: [String: String] = [:]

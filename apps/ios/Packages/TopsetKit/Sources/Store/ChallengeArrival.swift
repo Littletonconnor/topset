@@ -18,6 +18,7 @@ public enum ChallengeArrival {
             ? others.first.map { " with \($0.displayName.split(separator: " ").first ?? "")" } ?? "" : ""
         switch result.kind {
         case .week: return String(localized: "Your workouts duel\(with) is in")
+        case .both: return String(localized: "Your week together\(with) is in")
         case .duel:
             let lift = result.exerciseID.map { "\(Catalog.name($0)) duel" } ?? "lift duel"
             return String(localized: "Your \(lift)\(with) is in")

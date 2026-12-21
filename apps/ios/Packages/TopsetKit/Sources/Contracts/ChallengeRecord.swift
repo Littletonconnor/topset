@@ -4,19 +4,21 @@ import Foundation
 // challengeParts.ts. Ids stay strings. Codable both ways, so the phone keeps
 // the last answer and the Friends tab opens with it.
 
-/// A week, a lift duel, a weekly league, a goal together, a miles duel, a miles goal or a miles race.
+/// A week, a lift duel, a weekly league, a goal together, a miles duel, a miles goal, a miles race or
+/// Week together, a week two people play on the same side.
 public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
     case week, duel, league, goal, miles
     case milesGoal = "miles_goal"
     case milesRace = "miles_race"
+    case both
 
-    /// A week, a duel and a miles duel are between two people; the rest take more.
-    public var isPair: Bool { self == .week || self == .duel || self == .miles }
+    /// A week, a duel, a miles duel and Week together are between two people; the rest take more.
+    public var isPair: Bool { self == .week || self == .duel || self == .miles || self == .both }
 
     /// The friends besides you each kind takes.
     public var friends: ClosedRange<Int> {
         switch self {
-        case .week, .duel, .miles: 1...1
+        case .week, .duel, .miles, .both: 1...1
         case .league, .goal: 2...11
         case .milesGoal, .milesRace: 1...29
         }
@@ -169,6 +171,8 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case milesRaceWon = "miles_race_won"
     /// Every planned day of a challenge week trained, win or lose.
     case planKept = "plan_kept"
+    /// Both of you trained your whole plan in a week together.
+    case weekTogether = "week_together"
 }
 
 /// One member's line in a finished challenge.
@@ -206,6 +210,7 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
         case milesGoal = "miles_goal"
         case milesWeek = "miles_week"
         case milesRace = "miles_race"
+        case both
     }
 
     public var challengeID: String
@@ -233,38 +238,4 @@ public struct TrophyCountRecord: Codable, Hashable, Sendable, Identifiable {
     public var count: Int
 
     public var id: TrophyKind { kind }
-}
-
-/// Wins, losses and ties in weeks, duels and miles duels between two lifters.
-public struct HeadToHeadRecord: Codable, Hashable, Sendable {
-    public var won: Int
-    public var lost: Int
-    public var tied: Int
-
-    public init(won: Int, lost: Int, tied: Int) {
-        self.won = won
-        self.lost = lost
-        self.tied = tied
-    }
-}
-
-/// GET /v1/friends/challenges.
-public struct ChallengesRecord: Codable, Hashable, Sendable {
-    public var invites: [ChallengeRecord]
-    public var running: [ChallengeRecord]
-    /// Finished, newest first, the last 12 months.
-    public var past: [ChallengeResultRecord]
-    public var trophies: [TrophyCountRecord]
-
-    public static let empty = ChallengesRecord(invites: [], running: [], past: [], trophies: [])
-
-    public init(
-        invites: [ChallengeRecord], running: [ChallengeRecord], past: [ChallengeResultRecord],
-        trophies: [TrophyCountRecord]
-    ) {
-        self.invites = invites
-        self.running = running
-        self.past = past
-        self.trophies = trophies
-    }
 }

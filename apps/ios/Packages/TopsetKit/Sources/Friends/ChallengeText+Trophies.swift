@@ -5,7 +5,8 @@ extension ChallengeText {
     /// The case's order: trophies for showing up first, which anyone can earn,
     /// then wins, so it reads the same for everyone.
     static let trophyOrder: [TrophyKind] = [
-        .planKept, .goalReached, .milesGoalReached, .weekWon, .duelWon, .leagueWeek, .seasonChampion, .milesWon,
+        .planKept, .weekTogether, .goalReached, .milesGoalReached, .weekWon, .duelWon, .leagueWeek, .seasonChampion,
+        .milesWon,
         .milesRaceWon, .rematchWon,
     ]
 
@@ -21,6 +22,7 @@ extension ChallengeText {
         case .milesGoalReached: "Miles goal reached"
         case .milesRaceWon: "Miles race won"
         case .planKept: "Plan kept"
+        case .weekTogether: "Kept together"
         }
     }
 
@@ -36,6 +38,7 @@ extension ChallengeText {
         case .milesGoalReached: "point.topleft.down.to.point.bottomright.curvepath"
         case .milesRaceWon: "flag.pattern.checkered"
         case .planKept: "checkmark.seal"
+        case .weekTogether: "person.2"
         }
     }
 }

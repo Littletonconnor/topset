@@ -1,4 +1,5 @@
 import Foundation
+import Store
 import Testing
 
 @testable import Home
@@ -69,5 +70,20 @@ struct HomeHighlightTests {
         let found = HomeHighlight.from(data(changeLb: nil, recordAgo: 2))
         #expect(found.map(\.sentence) == ["New best on Bench press"])
         #expect(found.first?.route == .exercise(id: "bench-press"))
+    }
+}
+
+extension HomeHighlightTests {
+    @Test("your month's challenge asks one day more than the months before, and says when it is done")
+    func monthChallenge() throws {
+        var month = data(changeLb: nil, recordAgo: nil)
+        month.months = [MonthDays(back: 0, now: now, trainedOn: [])]
+        month.monthsBefore = [12, 13, 14]
+        let asked = try #require(HomeHighlight.monthChallenge(month, size: .challenging))
+        #expect(asked.sentence.hasPrefix("Train 14 days in "))
+        #expect(asked.detail == "0 so far · 14 to go")
+        #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.sentence.hasPrefix("Train 16 days") == true)
+        month.monthsBefore = []
+        #expect(HomeHighlight.monthChallenge(month, size: .challenging) == nil)
     }
 }

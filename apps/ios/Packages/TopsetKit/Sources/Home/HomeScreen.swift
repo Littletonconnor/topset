@@ -80,6 +80,8 @@ public struct HomeScreen: View {
     @Query var athletes: [Athlete]
     /// The day Topset last added a widget on its own: at most one a day.
     @AppStorage("home.autoAddedOn") var autoAddedOn = ""
+    /// Your month's challenge size, picked from its row's menu.
+    @AppStorage("home.monthChallenge.size") var monthSize = MonthChallenge.Size.challenging.rawValue
     @State var data = HomeData()
     @State var built = false
     @State var sheet: HomeSheet?
@@ -180,7 +182,7 @@ public struct HomeScreen: View {
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
                 items = HomeStarter.withoutRetired(layouts.first?.items ?? [])
-                highlights = HomeHighlight.from(data)
+                highlights = HomeHighlight.from(data, size: monthChallengeSize)
             }
             .sheet(item: $sheet) { content(for: $0) }
         }

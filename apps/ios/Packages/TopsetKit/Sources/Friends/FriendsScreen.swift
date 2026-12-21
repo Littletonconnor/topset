@@ -73,6 +73,9 @@ public struct FriendsScreen: View {
             }
         } else {
             RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], sync: sync)
+            if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
+                CheersCard(cheers: cheers) { workout in cheerBack(workout, tab: tab) }
+            }
             firstFriend(states.first, tab: tab)
             challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
@@ -80,6 +83,16 @@ public struct FriendsScreen: View {
             FriendsMoreCard(
                 tab: tab, challenges: states.first?.challenges ?? .empty, month: states.first?.month)
         }
+    }
+}
+
+extension FriendsScreen {
+    /// Cheers a friend's newest workout back.
+    func cheerBack(_ workout: FriendWorkoutRecord, tab: FriendsTabRecord) {
+        guard let me = tab.people.first(where: \.me) else { return }
+        FriendsBook(context: context).toggleCheer(
+            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
+        sync.schedule()
     }
 }
 

@@ -36,8 +36,10 @@ struct FriendsHome: Equatable {
             FriendsScreen.unseen(challenges, seen: seen, today: today).map(ChallengeArrival.title)
             ?? Self.line(items, today: today)
         needsYou = items.first { $0.0 == .needsYou }?.1.count ?? 0
-        news = FriendsText.homeNews(tab)
-        faces = tab.people.filter { !$0.me }.map(\.displayName)
+        // Fresh cheers on your own workout lead the Friends row until they age out.
+        let cheers = CheersText(tab, today: today)
+        news = cheers?.line ?? FriendsText.homeNews(tab)
+        faces = cheers?.faces ?? tab.people.filter { !$0.me }.map(\.displayName)
     }
 
     /// The invite card shows before the first friend, from the second

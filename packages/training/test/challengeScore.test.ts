@@ -96,6 +96,11 @@ describe("trophies and the record", () => {
     expect(trophiesOf({ kind: "miles_race", outcome: "won", rematch: false })).toEqual(["miles_race_won"]);
     expect(trophiesOf({ kind: "miles_week", outcome: "won", rematch: false })).toEqual([]);
   });
+  test("a week together kept by both earns Plan kept and Week together, never a rematch win", () => {
+    const both = { kind: "both", outcome: "won", rematch: true, trained: 3, planned: 3 } as const;
+    expect(trophiesOf(both)).toEqual(["plan_kept", "week_together"]);
+    expect(headToHead([both])).toEqual({ won: 0, lost: 0, tied: 0 });
+  });
   test("every planned day of a week trained keeps the plan, win or lose, listed first", () => {
     const kept = { trained: 4, planned: 4 };
     expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, ...kept })).toEqual(["plan_kept"]);
