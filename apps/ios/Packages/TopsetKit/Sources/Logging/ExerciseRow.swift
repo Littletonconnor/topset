@@ -37,6 +37,14 @@ struct ExerciseRow: Identifiable {
         neighbour(of: other, in: rows, step: 1)?.id == id || neighbour(of: other, in: rows, step: -1)?.id == id
     }
 
+    /// The row on screen: the one holding the open lift. Before one is
+    /// opened, as a workout starts, the one with the next set, so the strip's
+    /// ring and the page agree from the first frame; once every set is done, the last.
+    static func shown(open: WorkoutExercise.ID?, opening: WorkoutExercise.ID?, in rows: [ExerciseRow]) -> ExerciseRow? {
+        let id = open ?? opening
+        return rows.first { row in row.id == id || row.entries.contains { $0.exercise.id == id } } ?? rows.last
+    }
+
     /// True when the same rows now stand in another order: a lift dragged
     /// in the strip, never one added or taken away. The pager has to find
     /// its page again then, as the page at its offset is another lift's.
