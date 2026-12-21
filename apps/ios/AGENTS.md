@@ -14,7 +14,7 @@ iPhone simulator, with warnings as errors. Without Xcode that step prints a
 skip line, so a change to a UI target is proven only by the iOS workflow in
 macOS CI, which takes no screenshots. Run by hand (Actions › iOS › Run workflow),
 it uploads light and dark shots of every screen; `Packages/TopsetKit/Sources/Store/ScreenTour.swift`
-names them and `scripts/xcode.sh screenshots` takes them. The `testflight` label on a pull request uploads
+names them and `scripts/xcode.sh screenshots` takes them. The `flows` label on a pull request (or the same hand run) photographs every screen, scrolled through, and every screen one tap from it (`TopsetUITests/FlowTourTests.swift`, `scripts/xcode.sh flows`), printed into the `flows` jobs' logs for the design canvas. The `testflight` label on a pull request uploads
 its build to TestFlight (`.github/workflows/testflight.yml`); add it only when Connor asks for a build.
 
 - `pnpm --filter @topset/ios test`: one build of the app and every test, then

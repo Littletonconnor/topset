@@ -13,6 +13,7 @@
     "screenshots": "scripts/xcode.sh screenshots",
     "sweep": "scripts/xcode.sh sweep",
     "journey": "scripts/xcode.sh journey",
+    "flows": "scripts/xcode.sh flows",
     "perf": "scripts/xcode.sh perf",
     "sim": "scripts/xcode.sh run",
     "logs": "scripts/xcode.sh logs",
