@@ -6,12 +6,13 @@ import SwiftUI
 
 /// Past challenges: the reader's trophy case, then every result of the last
 /// year by month, newest first, with who won and everyone's score. A row
-/// opens that result's page.
+/// opens that result's page, and a trophy its story.
 struct PastChallengesScreen: View {
     let sync: SyncService
 
     @Query private var states: [FriendsState]
     @State private var revealing: ChallengeResultRoute?
+    @State private var story: TrophyCountRecord?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
 
@@ -20,7 +21,7 @@ struct PastChallengesScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
-                TrophyCase(trophies: challenges.trophies, title: "Your trophies")
+                TrophyCase(trophies: challenges.trophies, title: "Your trophies") { story = $0 }
                 ForEach(months, id: \.month) { group in
                     VStack(alignment: .leading, spacing: Space.s3) {
                         SectionLabel(verbatim: group.month)
@@ -40,6 +41,9 @@ struct PastChallengesScreen: View {
         .background(Palette.bg)
         .onChange(of: challenges.past, initial: true) { _, past in months = Self.months(past) }
         .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
+        .sheet(item: $story) { trophy in
+            TrophyStorySheet(kind: trophy.kind, count: trophy.count, past: challenges.past, sync: sync)
+        }
         .navigationTitle("Past challenges")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -88,9 +88,9 @@ One Challenge button on a friend's page opens four kinds. Two people can run at 
 
 **Plan points.** The week and the league share one point table. Plan points are `300 × days trained ÷ days planned`, rounded, so 3 of 3 scores 300 and 4 of 5 scores 240. Days past the plan add nothing. Each person's planned days are frozen at the start of their own Monday, or at the challenge's start, so cutting a program midweek or skipping a day changes nothing. A deload day counts as a planned day. A lifter with no program answers "How many days this week?" once, from 1 to 7, and an Any days program uses its N a week.
 
-**Best points.** Each new best in estimated max scores 25, at most one per lift per week and at most three a week (75). A best counts only from a working set of 10 reps or fewer at RPE 7 or harder, logged in the app rather than imported. A lift's first best has nothing to beat, so it scores nothing, and a best more than 15% above the last one scores nothing either, since it is most often a typo; it still shows in History. Load, rep and volume bests never score.
+**No best points.** New bests score nothing in a week or a league. A best only comes from a hard set, so scoring it rewarded logging a lower RPE than was true, and a deload week taken on schedule cost points. New bests stay in the workout's gold moment, the share card and the month recap.
 
-- **A week** (two people, to Sunday): plan points plus best points. A tie reads "Tied", and both get the card.
+- **A week** (two people, to Sunday): plan points. A tie reads "Tied", and both get the card.
 - **A lift duel** (two people, 4 or 8 weeks): one lift both have logged at least 3 times in the last 8 weeks, on which both have finished calibrating. Assisted and bodyweight lifts are not offered. Each start is that person's best estimated max in the last 12 weeks. Gain counts only above it, and only from sets at RPE 8 or harder, where an RPE that is one off moves the estimate about 3%. Gains are judged against the usual monthly gain for each person's level at the start, so "3.1%, twice your usual pace" can beat a beginner's raw 6%. Pace is `gain ÷ (usual monthly gain × weeks ÷ 4.35)`, to a tenth, and the higher pace wins; equal paces tie. Friends see percent and pace, never loads.
 
   | Level at the start                             | Usual gain a month |
@@ -105,7 +105,7 @@ One Challenge button on a friend's page opens four kinds. Two people can run at 
 
   Intermediate is anchored on competitive powerlifters, whose totals rose about 10.7% a year for men and faster for women [[8]](#sources). The other rows keep the ratios between training levels in the strength gains reported for untrained, moderately trained, trained, advanced and elite lifters (40%, 20%, 16%, 10% and 2%) [[9]](#sources), scaled so trained reads 1.0%. Elite's ratio gives 0.125%, which would count one percent eight times over, so Elite is held at 0.25%.
 
-- **A weekly league** (3 to 12 people, weekly for a 12-week season): plan points plus best points each week. A lifter is in at most 3 leagues. Members who are not friends with each other see first name, initial and points only, with an Add friend button. Someone who leaves keeps their points, marked "Left", until Sunday. The season card shows each member's best weeks, so a lifter who trains every week can win the season without winning a week.
+- **A weekly league** (3 to 12 people, weekly for a 12-week season): plan points each week. A lifter is in at most 3 leagues. Members who are not friends with each other see first name, initial and points only, with an Add friend button. Someone who leaves keeps their points, marked "Left", until Sunday. The season card shows each member's best weeks, so a lifter who trains every week can win the season without winning a week.
 - **A goal together** (2 to 12 people, one month): the sum of everyone's planned days trained against the sum of their planned days, fixed on the 1st. There is no winner. Someone who leaves takes their untrained planned days off the goal.
 
 Each person's week runs Monday to Sunday in their own time zone. A result becomes final 12 hours after the last member's Sunday ends. A workout counts on the day it started, and a workout synced late counts if it arrives before the result is final. Edits after that change History but not the result. Any member can pause a challenge once, for illness or injury, which ends it with no result and offers a rematch. Scores are computed by the server on read, from synced workouts and each member's frozen plan. Only members, dates and frozen plans are stored.
@@ -124,8 +124,11 @@ Each person's week runs Monday to Sunday in their own time zone. A result become
 - **Season champion**: the most points over a 12-week season, counting each member's best 10 weeks, so one missed week does not decide it.
 - **Goal reached**: every member of a goal the group met.
 - **Rematch won**: winning a rematch against the person who won the first one.
+- **Plan kept**: training every planned day of a week or a league week, win or lose, from the frozen plan. Days past the plan add nothing. It is listed first in the case, with Goal reached, because anyone can earn it.
 
-A tie earns no Week won or Duel won. Trophies are drawn in ink, the same as every other mark, never gold, and a friend sees only the trophy and its count, never who it was won against.
+In the lifter's own case a trophy opens its story: how many times, the date of the first, and each time it was won with who it was against and the score, each opening that result's page. A friend's case shows the trophy and its count only.
+
+A tie earns no Week won or Duel won. Trophies are drawn in ink, the same as every other mark, never gold (a trophy for a week won, a medal for a league week, a crown for a season, a rosette for a rematch, a checked seal for Plan kept), and a friend sees only the trophy and its count, never who it was won against.
 
 **Starting one.** A challenge to one friend waits until they accept, at the top of Friends on their Today, for 3 days. A league or goal starts with whoever accepted by its first day, provided at least 2 have. Declining is silent. Sending and accepting are the two taps that wait on the server, because the limits (one of each kind per pair, 3 leagues, a duel lift each side has trained) are checked against everyone's data there. They answer within 10 seconds or say the phone is offline, never waiting for a network the way sync does, and show no spinner: the button reads Sending, or Joining, until the answer. Declining, pausing and leaving write on the phone and sync like any other change.
 

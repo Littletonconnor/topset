@@ -167,6 +167,8 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case milesWon = "miles_won"
     case milesGoalReached = "miles_goal_reached"
     case milesRaceWon = "miles_race_won"
+    /// Every planned day of a challenge week trained, win or lose.
+    case planKept = "plan_kept"
 }
 
 /// One member's line in a finished challenge.

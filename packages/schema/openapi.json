@@ -11390,7 +11390,8 @@
           "rematch_won",
           "miles_won",
           "miles_goal_reached",
-          "miles_race_won"
+          "miles_race_won",
+          "plan_kept"
         ]
       },
       "TrophyCount": {

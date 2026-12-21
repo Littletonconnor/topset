@@ -22,7 +22,7 @@ enum ChallengeText {
     /// What each kind is, for the Challenge sheet.
     static func kindDetail(_ kind: ChallengeKind) -> String {
         switch kind {
-        case .week: "Who trains more of their own plan this week, plus new bests."
+        case .week: "Who trains more of their own plan this week."
         case .duel: "Who gains more on one lift, judged against the usual pace for each level."
         case .league: "Points every week for 12 weeks, with a season champion."
         case .goal: "Everyone's planned days for a month, as one team. No winner."

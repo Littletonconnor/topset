@@ -34534,6 +34534,7 @@ extension Components {
             case milesWon = "miles_won"
             case milesGoalReached = "miles_goal_reached"
             case milesRaceWon = "miles_race_won"
+            case planKept = "plan_kept"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {

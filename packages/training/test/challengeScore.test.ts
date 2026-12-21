@@ -1,13 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
-  bestPoints,
   duelScore,
   goalReached,
   headToHead,
   outcomes,
   planPoints,
   seasonPoints,
-  spanBests,
   trophiesOf,
   usualGainPct,
   usualMonthlyGain,
@@ -28,9 +26,6 @@ const exposure = (local_date: string, sets: WorkSet[]): Exposure => ({
   prs: [],
 });
 const set = (load_lb: number, reps: number, rpe: number | null): WorkSet => ({ load_lb, reps, rpe });
-const week = { from: "2026-12-14", to: "2026-12-20" };
-const history = (during: WorkSet[]) =>
-  new Map([["back-squat", [exposure("2026-12-01", [set(200, 5, 8)]), exposure("2026-12-15", during)]]]);
 
 describe("planPoints", () => {
   test.each([
@@ -42,27 +37,6 @@ describe("planPoints", () => {
     [1, 0, 0],
   ])("%i of %i scores %i", (trained, planned, expected) => {
     expect(planPoints(trained, planned)).toBe(expected);
-  });
-});
-
-describe("spanBests and bestPoints", () => {
-  test("a heavier qualifying set is a best", () => {
-    expect(spanBests(history([set(210, 5, 8)]), week)).toEqual(["back-squat"]);
-  });
-  test("an easy set, a long set or an unrated set is not", () => {
-    expect(spanBests(history([set(210, 5, 6), set(150, 12, 9), set(220, 5, null)]), week)).toEqual([]);
-  });
-  test("a jump of more than 15% is taken as a typo", () => {
-    expect(spanBests(history([set(260, 5, 8)]), week)).toEqual([]);
-  });
-  test("a lift's first best has nothing to beat", () => {
-    const first = new Map([["deadlift", [exposure("2026-12-15", [set(300, 5, 8)])]]]);
-    expect(spanBests(first, week)).toEqual([]);
-  });
-  test("25 each, at most three a week, one per lift", () => {
-    expect(bestPoints(["a", "a"])).toBe(25);
-    expect(bestPoints(["a", "b", "c", "d"])).toBe(75);
-    expect(bestPoints([])).toBe(0);
   });
 });
 
@@ -121,6 +95,21 @@ describe("trophies and the record", () => {
     expect(trophiesOf({ kind: "miles_goal", outcome: "won", rematch: false })).toEqual(["miles_goal_reached"]);
     expect(trophiesOf({ kind: "miles_race", outcome: "won", rematch: false })).toEqual(["miles_race_won"]);
     expect(trophiesOf({ kind: "miles_week", outcome: "won", rematch: false })).toEqual([]);
+  });
+  test("every planned day of a week trained keeps the plan, win or lose, listed first", () => {
+    const kept = { trained: 4, planned: 4 };
+    expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, ...kept })).toEqual(["plan_kept"]);
+    expect(trophiesOf({ kind: "league_week", outcome: "won", rematch: false, ...kept })).toEqual([
+      "plan_kept",
+      "league_week",
+    ]);
+    expect(trophiesOf({ kind: "week", outcome: "won", rematch: false, trained: 5, planned: 4 })).toEqual([
+      "plan_kept",
+      "week_won",
+    ]);
+    expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, trained: 3, planned: 4 })).toEqual([]);
+    expect(trophiesOf({ kind: "goal", outcome: "won", rematch: false, ...kept })).toEqual(["goal_reached"]);
+    expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, trained: null, planned: null })).toEqual([]);
   });
   test("a tie earns nothing, except a shared top in a league week", () => {
     expect(trophiesOf({ kind: "week", outcome: "tied", rematch: false })).toEqual([]);

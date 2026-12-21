@@ -1,8 +1,8 @@
 // One member's score in one period of a challenge (RFC 0030, part 6): plan
-// points plus best points for a week or a league week, pace for a duel, and
+// points for a week or a league week, pace for a duel, and
 // days trained against days planned for a goal. Planned days come from the
 // week's frozen plan, or from the plan as it stands for a week not yet frozen.
-import { bestPoints, duelScore, planPoints, spanBests } from "@topset/training/challengeScore.ts";
+import { duelScore, planPoints } from "@topset/training/challengeScore.ts";
 import { metresIn, milesScore } from "@topset/training/milesScore.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
 import type { Period } from "./friendChallengeDates.ts";
@@ -105,9 +105,8 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
     const counted = member.state === "left" ? Math.min(planned, trained) : planned;
     return { score: trained, gainPct: null, trained, planned: counted, metres: null, days };
   }
-  const bests = span.to < span.from ? [] : spanBests(lifter.history, span);
   return {
-    score: planPoints(trained, planned) + bestPoints(bests),
+    score: planPoints(trained, planned),
     gainPct: null,
     trained,
     planned,

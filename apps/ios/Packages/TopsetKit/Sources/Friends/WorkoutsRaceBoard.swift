@@ -55,7 +55,7 @@ struct WorkoutsRaceBoard: View {
                 LastWeekPodium(week: week)
             }
             SeasonTable(challenge: challenge)
-            Text("300 points for doing your whole plan, shared out by day, and more for new bests.")
+            Text("300 points for doing your whole plan, shared out by day.")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
                 .padding(.horizontal, Space.s1)

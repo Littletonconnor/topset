@@ -90,10 +90,10 @@ enum ChallengeBoardText {
     /// A race's line under the place: "40 points behind Maya", "Ahead by 20 points".
     static func raceLine(_ challenge: ChallengeRecord) -> String {
         let table = standings(challenge)
-        guard let mine = table.firstIndex(where: \.me) else { return "Points for plan days and new bests" }
+        guard let mine = table.firstIndex(where: \.me) else { return "Points for planned days done" }
         let score = table[mine].score ?? 0
         if mine == 0 {
-            guard table.count > 1 else { return "Points for plan days and new bests" }
+            guard table.count > 1 else { return "Points for planned days done" }
             let gap = score - (table[1].score ?? 0)
             return gap > 0
                 ? "Ahead by \(ChallengeText.points(gap))" : "Level with \(FriendsText.firstName(table[1].displayName))"

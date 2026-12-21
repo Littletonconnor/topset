@@ -54,7 +54,7 @@ enum ChallengeGuide {
         switch kind {
         case .week: "More of your own plan wins."
         case .duel: "Bigger gain, paced by level."
-        case .league: "Points for plan days and bests."
+        case .league: "Points for planned days done."
         case .goal: "One target from everyone’s plans."
         case .miles: "More miles by Sunday."
         case .milesGoal: "One miles goal for the month."
@@ -90,7 +90,7 @@ enum ChallengeGuide {
         switch kind {
         case .week: "Who gets through more of their own plan, Monday to Sunday."
         case .duel: "Who gains more est. max on one lift, paced by level so any two lifters play fair."
-        case .league: "Up to 12 people. Points each week for plan days and new bests; a champion after 12 weeks."
+        case .league: "Up to 12 people. Points each week for planned days done; a champion after 12 weeks."
         case .goal: "One target for the month: everyone’s planned days added up. No winner."
         case .miles: "Who runs farther by Sunday, or more of their own usual week."
         case .milesGoal: "One distance for the month, run together. No ranking."
@@ -117,7 +117,9 @@ enum ChallengeGuide {
         case .week:
             [
                 Step(title: "Each of you trains your own plan", detail: "A 3-day plan counts the same as a 5-day one"),
-                Step(title: "A planned day done earns points", detail: "New bests add a few more; extra days don’t"),
+                Step(
+                    title: "A planned day done earns points",
+                    detail: "Do them all for Plan kept; extra days don’t count"),
                 Step(title: "More points by Sunday wins", detail: "A tie is a tie"),
             ]
         case .duel:
@@ -128,7 +130,8 @@ enum ChallengeGuide {
             ]
         case .league:
             [
-                Step(title: "Score points each week", detail: "Plan days done and new bests"),
+                Step(
+                    title: "Score points each week", detail: "For each planned day done; a deload week scores the same"),
                 Step(title: "The week’s top scorer takes it", detail: "Places show only inside the league"),
                 Step(title: "After 12 weeks, a champion", detail: "Most points over your best 10 weeks"),
             ]
