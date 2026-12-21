@@ -55,6 +55,7 @@ public struct AppScene: Scene {
         WorkoutActivity.install(container: container)
         let activityMs = watch.lap()
         Catalog.warm()
+        let catalogMs = watch.lap()
         // The three sounds render off the main thread, and rest notifications
         // play the app's own chime from Library/Sounds; both off the launch path.
         CuePlayer.shared.onFailure = { error, area in Diagnostics.report(error, area: area) }
@@ -80,8 +81,8 @@ public struct AppScene: Scene {
             "launch steps timed", area: "launch",
             [
                 "database_ms": .double(databaseMs), "sync_ms": .double(syncMs), "health_ms": .double(healthMs),
-                "activity_ms": .double(activityMs), "sounds_ms": .double(soundsMs), "catalog_ms": .double(watch.lap()),
-                "total_ms": .double(watch.total),
+                "activity_ms": .double(activityMs), "catalog_ms": .double(catalogMs), "sounds_ms": .double(soundsMs),
+                "custom_exercises_ms": .double(watch.lap()), "total_ms": .double(watch.total),
             ])
     }
 
