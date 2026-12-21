@@ -22,6 +22,8 @@ public struct AppScene: Scene {
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
         CrashReporting.start()
+        // Each step's time goes to Sentry with the launch, so a hang report names the slow one.
+        var watch = Stopwatch()
         // UI tests launch with -TopsetFresh to start from an empty phone.
         ScreenTour.eraseIfAsked()
         PerfProbe.start()
@@ -32,22 +34,26 @@ public struct AppScene: Scene {
             // report with the cause beats a blank screen.
             fatalError("Could not open the Topset database: \(error)")
         }
+        let databaseMs = watch.lap()
         version = bundle.versionDescription
         // Sync has no configuration until the lifter signs in; until then the
         // outbox keeps every change for later.
         let sync = SyncService(container: container)
         _sync = State(initialValue: sync)
         signIn = Self.makeSignIn(sync: sync)
+        let syncMs = watch.lap()
         let health = HealthService(container: container)
         _health = State(initialValue: health)
         // A run another app saves to Health arrives with Topset closed, and goes out to clubs at once.
         health.watchRuns { await BackgroundSync.send(sync) }
+        let healthMs = watch.lap()
         // The notification center holds its delegate weakly; this scene keeps it alive.
         let router = NotificationRouter()
         UNUserNotificationCenter.current().delegate = router
         _notifications = State(initialValue: router)
         // The Live Activity's buttons run in this process, even in the background.
         WorkoutActivity.install(container: container)
+        let activityMs = watch.lap()
         Catalog.warm()
         // The three sounds render off the main thread, and rest notifications
         // play the app's own chime from Library/Sounds; both off the launch path.
@@ -60,6 +66,7 @@ public struct AppScene: Scene {
                 Diagnostics.report(error, area: "cue.notification-sound")
             }
         }
+        let soundsMs = watch.lap()
         #if DEBUG
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
             if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
@@ -69,6 +76,13 @@ public struct AppScene: Scene {
             ScreenTour.prepare(container.mainContext)
         #endif
         Self.registerCustomExercises(in: container)
+        Diagnostics.note(
+            "launch steps timed", area: "launch",
+            [
+                "database_ms": .double(databaseMs), "sync_ms": .double(syncMs), "health_ms": .double(healthMs),
+                "activity_ms": .double(activityMs), "sounds_ms": .double(soundsMs), "catalog_ms": .double(watch.lap()),
+                "total_ms": .double(watch.total),
+            ])
     }
 
     /// Supabase Auth, picking up the session kept from the last launch. Only
