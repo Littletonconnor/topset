@@ -4,8 +4,8 @@ import Training
 
 /// The first page: the lines a glance needs mid-stride, each one VoiceOver
 /// element, the same for runs and walks. A line with nothing to show yet (no
-/// pace) is left out; heart rate says what to wear until one arrives. On a
-/// treadmill the distance is from steps.
+/// pace, no heart rate) is left out; what to wear for heart rate is on the
+/// start sheet. On a treadmill the distance is from steps.
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
     let treadmill: Bool
@@ -57,8 +57,7 @@ struct LiveRunFigures<Header: View>: View {
     }
 
     /// The beat now with its zone, and under it the trace beating at that
-    /// rate. With nothing sending a heart rate yet, one quiet row says what to
-    /// wear instead: no empty number, no flat trace.
+    /// rate. Left out until something sends a heart rate.
     @ViewBuilder private var heartLine: some View {
         if let heart = reading.heart {
             VStack(spacing: 0) {
@@ -72,33 +71,12 @@ struct LiveRunFigures<Header: View>: View {
                     .padding(.bottom, Space.s2)
                     .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
             }
-        } else {
-            HeartWaitingLine()
         }
     }
 
     private func heartLabel(age: Double) -> Text {
         guard age > 15 else { return Text("Heart rate") }
         return Text("Heart rate · \(max(1, Int(age / 60))) min ago")
-    }
-}
-
-/// Heart rate before anything sends one: the red heart, and what to wear for it.
-struct HeartWaitingLine: View {
-    var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Heart rate").font(.topsetBody).foregroundStyle(Palette.ink)
-                Text("Wear AirPods Pro 3, a strap or a watch. On a Whoop, turn on Broadcast Heart Rate.")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-        } icon: {
-            Image(systemName: "heart.fill").foregroundStyle(Palette.dataHRV)
-        }
-        .frame(maxWidth: .infinity, minHeight: HitTarget.min, alignment: .leading)
-        .padding(.vertical, Space.s3)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
-        .accessibilityElement(children: .combine)
     }
 }
 

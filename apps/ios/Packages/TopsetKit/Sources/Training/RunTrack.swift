@@ -44,6 +44,8 @@ public struct RunTrack: Sendable {
     public private(set) var metres = 0.0
     public private(set) var climb = 0.0
     public private(set) var samples: [RunSplitter.Distance] = []
+    /// The metres covered up to and including each sample, so averages read in log time.
+    private var covered: [Double] = []
     public internal(set) var beats: [RunSplitter.Beat] = []
     public private(set) var pausedAt: Date?
     private var pausedSeconds = 0.0
@@ -155,6 +157,7 @@ public struct RunTrack: Sendable {
         noteSplits(sample)
         metres += sample.metres
         samples.append(sample)
+        covered.append(metres)
     }
 
     /// Moves the last whole split on when a sample crosses a mile (or km),
@@ -245,16 +248,18 @@ extension RunTrack {
     }
 
     /// The ground covered by `date` and the seconds it took, up to the last
-    /// distance that arrived: what averages read, so they hold still between bursts.
+    /// distance that arrived: what averages read, so they hold still between
+    /// bursts. Samples arrive in time order, so this is a binary search.
     public func moved(by date: Date) -> (metres: Double, seconds: Double) {
         let now = seconds(at: date)
-        var metres = 0.0
-        var seconds = 0.0
-        for sample in samples where sample.end <= now {
-            metres += sample.metres
-            seconds = sample.end
+        var low = 0
+        var high = samples.count
+        while low < high {
+            let middle = (low + high) / 2
+            if samples[middle].end <= now { low = middle + 1 } else { high = middle }
         }
-        return (metres, seconds)
+        guard low > 0 else { return (0, 0) }
+        return (covered[low - 1], samples[low - 1].end)
     }
 
     /// Seconds into the mile (or km) you're on.

@@ -10,7 +10,10 @@ import os
 /// paired in Settings, and a Whoop never is, so Topset listens itself. One
 /// already connected to the phone (the Whoop app keeps its band connected)
 /// wins; otherwise the strongest heard in the first seconds, so a stranger's
-/// strap across the gym isn't picked. Lets go when the run ends.
+/// strap across the gym isn't picked; with none heard by then, the first one
+/// heard after (a Whoop whose broadcast is turned on mid-walk). Lets go when
+/// the run ends.
+@MainActor
 final class HeartStrap: NSObject {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "health")
     private static let service = CBUUID(string: "180D")
@@ -23,6 +26,8 @@ final class HeartStrap: NSObject {
     private var strap: CBPeripheral?
     private var heard: [(strap: CBPeripheral, rssi: Int)] = []
     private var picking: Task<Void, Never>?
+    /// The listening window passed with nothing heard: take the next one heard.
+    private var takeFirst = false
 
     init(onBeat: @escaping (Double, Date) -> Void) {
         self.onBeat = onBeat
@@ -45,6 +50,7 @@ final class HeartStrap: NSObject {
         strap?.delegate = nil
         strap = nil
         heard = []
+        takeFirst = false
         central = nil
     }
 
@@ -61,11 +67,16 @@ final class HeartStrap: NSObject {
     /// Listens a few seconds, then takes the strongest strap heard.
     private func listen(_ central: CBCentralManager) {
         heard = []
+        takeFirst = false
         central.scanForPeripherals(withServices: [Self.service])
         picking = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.listenFor))
-            guard !Task.isCancelled, let self, let best = self.heard.max(by: { $0.rssi < $1.rssi }) else { return }
-            self.connect(best.strap)
+            guard !Task.isCancelled, let self else { return }
+            if let best = self.heard.max(by: { $0.rssi < $1.rssi }) {
+                self.connect(best.strap)
+            } else {
+                self.takeFirst = true
+            }
         }
     }
 }
@@ -90,8 +101,12 @@ extension HeartStrap: @MainActor CBCentralManagerDelegate {
         _ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any],
         rssi: NSNumber
     ) {
-        guard strap == nil, !heard.contains(where: { $0.strap.identifier == peripheral.identifier }) else { return }
-        heard.append((peripheral, rssi.intValue))
+        guard strap == nil else { return }
+        if takeFirst {
+            connect(peripheral)
+        } else if !heard.contains(where: { $0.strap.identifier == peripheral.identifier }) {
+            heard.append((peripheral, rssi.intValue))
+        }
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
