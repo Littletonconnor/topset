@@ -32,6 +32,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/WorkoutLog+RunTests.swift"
     },
     {
+      "id": "heart_trace",
+      "path": "Live run: one frame of the heart trace built",
+      "limit": 2,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of 30 traces 393 pt wide at 150 bpm, one per 30 fps frame",
+      "reason": "It is rebuilt up to 30 times a second while a run is live; 2 ms leaves the rest of the 8 ms frame for the screen, so the trace never hitches.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/LoggingTests/HeartMonitorTests.swift"
+    },
+    {
       "id": "exercise_search",
       "path": "Search exercises: results for each keystroke over the whole catalog",
       "limit": 8,

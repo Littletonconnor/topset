@@ -11,12 +11,6 @@ extension RunTrack {
         beats.append(RunSplitter.Beat(at: at, bpm: bpm))
     }
 
-    /// The latest heart rate, while it is fresh (from the last 15 seconds).
-    public func currentBpm(at date: Date) -> Int? {
-        guard let beat = beats.last, seconds(at: date) - beat.at <= 15 else { return nil }
-        return Int(beat.bpm.rounded())
-    }
-
     /// The latest heart rate and how many seconds ago it was, from the last
     /// ten minutes: a watch saves one every few minutes.
     public func latestBpm(at date: Date) -> (bpm: Int, age: Double)? {

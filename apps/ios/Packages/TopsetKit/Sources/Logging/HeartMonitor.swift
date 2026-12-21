@@ -14,7 +14,7 @@ struct HeartMonitor: View {
     private static let height = 72.0
 
     var body: some View {
-        TimelineView(.animation(paused: bpm == nil || reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: bpm == nil || reduceMotion)) { context in
             Canvas { canvas, size in
                 drawGrid(in: &canvas, size: size)
                 let trace = Self.trace(size: size, bpm: bpm, now: context.date.timeIntervalSinceReferenceDate)
@@ -46,25 +46,29 @@ struct HeartMonitor: View {
         canvas.stroke(grid, with: .color(Palette.dataHRV.opacity(0.08)), lineWidth: 0.5)
     }
 
-    /// The trace from left to right, the right edge being now.
-    private static func trace(size: CGSize, bpm: Int?, now: Double) -> Path {
+    /// The trace from left to right, the right edge being now: one point
+    /// every 1.5 pt, each read from the beat's shape worked out once.
+    static func trace(size: CGSize, bpm: Int?, now: Double) -> Path {
         let middle = size.height * 0.62
         let period = 60 / Double(max(bpm ?? 60, 30))
+        let samples = Double(shape.count)
         var path = Path()
         for x in stride(from: 0.0, through: size.width, by: 1.5) {
             let time = now - (size.width - x) / speed
-            let phase = (time / period).truncatingRemainder(dividingBy: 1)
-            let height = bpm == nil ? 0 : wave(phase < 0 ? phase + 1 : phase)
+            var phase = (time / period).truncatingRemainder(dividingBy: 1)
+            if phase < 0 { phase += 1 }
+            let height = bpm == nil ? 0 : shape[min(shape.count - 1, Int(phase * samples))]
             let point = CGPoint(x: x, y: middle - height * size.height * 0.5)
             if x == 0 { path.move(to: point) } else { path.addLine(to: point) }
         }
         return path
     }
 
-    /// One beat's shape over its phase, 0 to 1: a small rise, the tall spike
-    /// with a dip either side, then a slow hump.
-    private static func wave(_ phase: Double) -> Double {
-        0.12 * bump(phase, at: 0.14, width: 0.025) - 0.12 * bump(phase, at: 0.235, width: 0.01)
+    /// One beat's shape over its phase in 400 steps: a small rise, the tall
+    /// spike with a dip either side, then a slow hump.
+    private static let shape: [Double] = (0..<400).map { step in
+        let phase = Double(step) / 400
+        return 0.12 * bump(phase, at: 0.14, width: 0.025) - 0.12 * bump(phase, at: 0.235, width: 0.01)
             + bump(phase, at: 0.27, width: 0.012) - 0.3 * bump(phase, at: 0.3, width: 0.012)
             + 0.22 * bump(phase, at: 0.52, width: 0.045)
     }
