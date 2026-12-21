@@ -8,11 +8,25 @@ import SwiftUI
 /// no ranking.
 struct WorkoutsTogetherBoard: View {
     let challenge: ChallengeRecord
-    let today: String
+    /// Worked out once when the challenge arrives, never in `body`.
+    private let sums: (all: Int, mine: Int, target: Int)
+    private let pace: Double
+    private let trained: [ChallengeMemberRecord]
+    /// You first, then by name.
+    private let joined: [ChallengeMemberRecord]
     @State private var all = false
 
+    init(challenge: ChallengeRecord, today: String) {
+        self.challenge = challenge
+        sums = ChallengeBoardText.together(challenge)
+        pace = ChallengeBoardText.elapsed(challenge, today: today)
+        trained = ChallengeBoardText.trainedToday(challenge, today: today)
+        joined =
+            challenge.members.filter { $0.me && $0.state != .invited }
+            + challenge.members.filter { !$0.me && $0.state != .invited }.sorted { $0.displayName < $1.displayName }
+    }
+
     var body: some View {
-        let sums = ChallengeBoardText.together(challenge)
         VStack(alignment: .leading, spacing: Space.s4) {
             VStack(alignment: .leading, spacing: Space.s3) {
                 BoardHero(
@@ -21,7 +35,7 @@ struct WorkoutsTogetherBoard: View {
                 TogetherBar(
                     mine: sums.target > 0 ? Double(sums.mine) / Double(sums.target) : 0,
                     all: sums.target > 0 ? Double(sums.all) / Double(sums.target) : 0,
-                    pace: ChallengeBoardText.elapsed(challenge, today: today))
+                    pace: pace)
                 Text("You \(sums.mine) · everyone else \(sums.all - sums.mine)")
                     .font(.topsetFootnote)
                     .monospacedDigit()
@@ -29,6 +43,7 @@ struct WorkoutsTogetherBoard: View {
             }
             .padding(Space.s4)
             .cardSurface()
+            if !trained.isEmpty { TrainedTodayRow(people: trained) }
             VStack(spacing: 0) {
                 let people = members
                 ForEach(Array(people.enumerated()), id: \.offset) { index, member in
@@ -55,12 +70,6 @@ struct WorkoutsTogetherBoard: View {
         }
     }
 
-    private var joined: [ChallengeMemberRecord] {
-        let me = challenge.members.filter { $0.me && $0.state != .invited }
-        return me
-            + challenge.members.filter { !$0.me && $0.state != .invited }.sorted { $0.displayName < $1.displayName }
-    }
-
     /// You first, then by name; the reader alone until All N people.
     private var members: [ChallengeMemberRecord] { all ? joined : Array(joined.prefix(1)) }
 }
@@ -84,5 +93,34 @@ struct TogetherBar: View {
         }
         .frame(height: 10)
         .accessibilityHidden(true)
+    }
+}
+
+/// Who in the group trained today, opening their workouts to cheer.
+struct TrainedTodayRow: View {
+    let people: [ChallengeMemberRecord]
+
+    var body: some View {
+        NavigationLink(value: FriendsMoreRoute.latest) {
+            HStack(spacing: Space.s3) {
+                FaceStack(names: people.map { (name: $0.displayName, me: false) })
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Trained today").font(.topsetBody).foregroundStyle(Palette.ink)
+                    Text(verbatim: ChallengeBoardText.names(people))
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Text("Cheer").font(.topsetBody).foregroundStyle(.tint)
+                Image(systemName: "chevron.right").font(.topsetFootnote.weight(.semibold))
+                    .foregroundStyle(Palette.ink3)
+            }
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: HitTarget.min + Space.s2)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .cardSurface()
     }
 }

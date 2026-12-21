@@ -9,6 +9,7 @@ import {
   seasonPoints,
   spanBests,
   trophiesOf,
+  usualGainPct,
   usualMonthlyGain,
 } from "../src/challengeScore.ts";
 import type { Exposure, WorkSet } from "../src/exposures.ts";
@@ -71,6 +72,8 @@ describe("duels", () => {
     expect(usualMonthlyGain("elite", 40)).toBe(0.25);
     expect(usualMonthlyGain(null, 3)).toBe(1.25);
     expect(usualMonthlyGain(null, 9)).toBe(1);
+    expect(usualGainPct("intermediate", 20, 8.7)).toBeCloseTo(2, 5);
+    expect(usualGainPct("beginner", 0, 0)).toBeCloseTo(2.5 / 4.35, 5);
   });
   test("an advanced lifter's smaller gain can beat a beginner's bigger one", () => {
     const advanced = duelScore(

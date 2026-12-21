@@ -96,14 +96,27 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var planned: Int?
     /// Metres run so far in a miles duel or a miles goal.
     public var metres: Double?
+    /// Days trained so far in the running week (week, league) or month (goal), "2026-12-16".
+    public var days: [String]?
+    /// A duel's gain at the end of each week so far, the running week last, in percent.
+    public var gainWeeks: [Double]?
+    /// A duel's usual gain over its whole length at this member's level, in percent: a pace of 1×.
+    public var usualPct: Double?
+    /// A league's weeks won so far and season points.
+    public var weeksWon: Int?
+    public var seasonPoints: Double?
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, state, score, level, trained, planned, metres
+        case me, state, score, level, trained, planned, metres, days
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"
+        case gainWeeks = "gain_weeks"
+        case usualPct = "usual_pct"
+        case weeksWon = "weeks_won"
+        case seasonPoints = "season_points"
     }
 }
 
@@ -123,10 +136,13 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
     public var members: [ChallengeMemberRecord]
     /// A miles goal's distance in metres.
     public var goalM: Double?
+    /// A league's last finished week and its top three.
+    public var lastWeek: LastWeekRecord?
 
     enum CodingKeys: String, CodingKey {
         case id, kind, state, members
         case goalM = "goal_m"
+        case lastWeek = "last_week"
         case exerciseID = "exercise_id"
         case startsOn = "starts_on"
         case endsOn = "ends_on"
