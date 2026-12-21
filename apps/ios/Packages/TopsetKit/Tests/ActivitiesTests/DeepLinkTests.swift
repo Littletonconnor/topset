@@ -7,7 +7,7 @@ struct DeepLinkTests {
     @Test func roundTripsThroughItsURL() throws {
         for link in [
             DeepLink.workout, .exercise("barbell-bench-press"), .proposal("pro_01JBX0A7Q4M2W7D1B5R6K3N0PZ"), .reports,
-            .friend("7K3M9Q2X5V"),
+            .friend("7K3M9Q2X5V"), .challengeResult("chl_01JBX0A7Q4M2W7D1B5R6K3N0PZ:week:2026-12-14"),
         ] {
             let url = try #require(link.url)
             #expect(DeepLink(url: url) == link)

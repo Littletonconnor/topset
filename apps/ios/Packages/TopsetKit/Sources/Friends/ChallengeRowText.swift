@@ -54,6 +54,7 @@ enum ChallengeRowText {
             }
         switch challenge.kind {
         case .week: return "Workouts duel\(with)"
+        case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.title(.duel, exerciseID: challenge.exerciseID))\(with)"
         case .miles: return "Miles duel\(with)"
         case .league: return "Workouts race\(with)"
@@ -102,6 +103,10 @@ enum ChallengeRowText {
             guard let mine = me?.metres, let theirs = other?.metres, let other else { return nil }
             let name = FriendsText.firstName(other.displayName)
             return "You \(ChallengeText.distance(mine)) · \(name) \(ChallengeText.distance(theirs))"
+        case .both:
+            guard let mine = me?.trained, let theirs = other?.trained, let other else { return nil }
+            let name = FriendsText.firstName(other.displayName)
+            return "You \(mine) of \(me?.planned ?? 0) · \(name) \(theirs) of \(other.planned ?? 0)"
         case .league, .milesRace:
             guard let place = place(challenge) else { return nil }
             return "You’re \(place)\(suffix(place)) this week"

@@ -14,7 +14,7 @@ const PAST_DAYS = 365;
 const FORMER_FRIEND = "A former friend";
 
 export const pairKind = (challenge: ChallengeRow) =>
-  challenge.kind === "week" || challenge.kind === "duel" || challenge.kind === "miles";
+  challenge.kind === "week" || challenge.kind === "duel" || challenge.kind === "miles" || challenge.kind === "both";
 
 /** "Sam Kim" reads "Sam K." to league and goal members who are not friends. */
 const shortName = (name: string) => {
@@ -75,6 +75,9 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
           score: r.score,
           gain_pct: r.gainPct,
           metres: r.metres,
+          trained: r.trained,
+          planned: r.planned,
+          days: r.days,
           outcome: r.outcome,
         })),
     }));

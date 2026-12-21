@@ -22281,6 +22281,8 @@ extension Components {
             package var newBests: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Notify/weekly_summary`.
             package var weeklySummary: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Notify/challenge_results`.
+            package var challengeResults: Swift.Bool
             /// Creates a new `Notify`.
             ///
             /// - Parameters:
@@ -22291,6 +22293,7 @@ extension Components {
             ///   - stillRunning:
             ///   - newBests:
             ///   - weeklySummary:
+            ///   - challengeResults:
             package init(
                 restDone: Swift.Bool,
                 aiDrafts: Swift.Bool,
@@ -22298,7 +22301,8 @@ extension Components {
                 reminderTime: Swift.String? = nil,
                 stillRunning: Swift.Bool,
                 newBests: Swift.Bool,
-                weeklySummary: Swift.Bool
+                weeklySummary: Swift.Bool,
+                challengeResults: Swift.Bool
             ) {
                 self.restDone = restDone
                 self.aiDrafts = aiDrafts
@@ -22307,6 +22311,7 @@ extension Components {
                 self.stillRunning = stillRunning
                 self.newBests = newBests
                 self.weeklySummary = weeklySummary
+                self.challengeResults = challengeResults
             }
             package enum CodingKeys: String, CodingKey {
                 case restDone = "rest_done"
@@ -22316,6 +22321,7 @@ extension Components {
                 case stillRunning = "still_running"
                 case newBests = "new_bests"
                 case weeklySummary = "weekly_summary"
+                case challengeResults = "challenge_results"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -22347,6 +22353,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .weeklySummary
                 )
+                self.challengeResults = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .challengeResults
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "rest_done",
                     "ai_drafts",
@@ -22354,7 +22364,8 @@ extension Components {
                     "reminder_time",
                     "still_running",
                     "new_bests",
-                    "weekly_summary"
+                    "weekly_summary",
+                    "challenge_results"
                 ])
             }
         }
@@ -33923,6 +33934,7 @@ extension Components {
             case miles = "miles"
             case milesGoal = "miles_goal"
             case milesRace = "miles_race"
+            case both = "both"
         }
         /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
         package struct ChallengeSpec: Codable, Hashable, Sendable {
@@ -34523,6 +34535,8 @@ extension Components {
             case milesWon = "miles_won"
             case milesGoalReached = "miles_goal_reached"
             case milesRaceWon = "miles_race_won"
+            case planKept = "plan_kept"
+            case weekTogether = "week_together"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -34625,6 +34639,12 @@ extension Components {
             package var gainPct: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/ResultMember/metres`.
             package var metres: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/trained`.
+            package var trained: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/planned`.
+            package var planned: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/days`.
+            package var days: [Swift.String]?
             /// - Remark: Generated from `#/components/schemas/ResultMember/outcome`.
             package var outcome: Components.Schemas.ChallengeOutcome
             /// Creates a new `ResultMember`.
@@ -34636,6 +34656,9 @@ extension Components {
             ///   - score:
             ///   - gainPct:
             ///   - metres:
+            ///   - trained:
+            ///   - planned:
+            ///   - days:
             ///   - outcome:
             package init(
                 athleteId: Components.Schemas.AthleteID,
@@ -34644,6 +34667,9 @@ extension Components {
                 score: Swift.Double,
                 gainPct: Swift.Double? = nil,
                 metres: Swift.Double? = nil,
+                trained: Swift.Int? = nil,
+                planned: Swift.Int? = nil,
+                days: [Swift.String]? = nil,
                 outcome: Components.Schemas.ChallengeOutcome
             ) {
                 self.athleteId = athleteId
@@ -34652,6 +34678,9 @@ extension Components {
                 self.score = score
                 self.gainPct = gainPct
                 self.metres = metres
+                self.trained = trained
+                self.planned = planned
+                self.days = days
                 self.outcome = outcome
             }
             package enum CodingKeys: String, CodingKey {
@@ -34661,6 +34690,9 @@ extension Components {
                 case score
                 case gainPct = "gain_pct"
                 case metres
+                case trained
+                case planned
+                case days
                 case outcome
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -34689,6 +34721,18 @@ extension Components {
                     Swift.Double.self,
                     forKey: .metres
                 )
+                self.trained = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .trained
+                )
+                self.planned = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .planned
+                )
+                self.days = try container.decodeIfPresent(
+                    [Swift.String].self,
+                    forKey: .days
+                )
                 self.outcome = try container.decode(
                     Components.Schemas.ChallengeOutcome.self,
                     forKey: .outcome
@@ -34700,6 +34744,9 @@ extension Components {
                     "score",
                     "gain_pct",
                     "metres",
+                    "trained",
+                    "planned",
+                    "days",
                     "outcome"
                 ])
             }
@@ -34719,6 +34766,7 @@ extension Components {
                 case milesGoal = "miles_goal"
                 case milesWeek = "miles_week"
                 case milesRace = "miles_race"
+                case both = "both"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
             package var kind: Components.Schemas.ChallengeResult.KindPayload

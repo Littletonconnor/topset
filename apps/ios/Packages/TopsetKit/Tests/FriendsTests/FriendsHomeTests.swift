@@ -81,3 +81,22 @@ struct FriendsHomeTests {
 
     private func running() -> ChallengeRecord { challenge("run", state: .running, invitedMe: false) }
 }
+
+extension FriendsHomeTests {
+    @Test("a result that just came in leads the Challenges row until it is opened")
+    func resultIn() {
+        let result = ChallengeResultRecord(
+            challengeID: "chl_1", kind: .week, exerciseID: nil, from: "2026-12-14", to: "2026-12-20", outcome: .won,
+            trophies: [],
+            members: [
+                ResultMemberRecord(athleteID: "ath_me", displayName: "Sam", me: true, score: 300, outcome: .won),
+                ResultMemberRecord(athleteID: "ath_r", displayName: "Riley Park", me: false, score: 0, outcome: .lost),
+            ])
+        let challenges = ChallengesRecord(invites: [], running: [], past: [result], trophies: [])
+        let fresh = FriendsHome(key: 5, tab: .empty, challenges: challenges, groups: .empty, today: "2026-12-21")
+        #expect(fresh.challenges == "Your workouts duel with Riley is in")
+        let opened = FriendsHome(
+            key: 6, tab: .empty, challenges: challenges, groups: .empty, today: "2026-12-21", seen: [result.id])
+        #expect(opened.challenges == "A duel with one friend, or a group")
+    }
+}

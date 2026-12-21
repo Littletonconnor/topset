@@ -4,10 +4,12 @@ import SwiftUI
 
 /// A trophy case: each kind won, with how many times. Drawn in ink like every
 /// other mark, never gold. Friends see only the trophy and its count, never
-/// who it was won against.
+/// who it was won against; in your own case a trophy opens its story.
 struct TrophyCase: View {
     let trophies: [TrophyCountRecord]
     var title: LocalizedStringKey = "Trophies"
+    /// Opens a trophy's story; nil for a friend's case.
+    var onOpen: ((TrophyCountRecord) -> Void)?
 
     private let columns = [GridItem(.adaptive(minimum: 96), spacing: Space.s3)]
 
@@ -16,7 +18,18 @@ struct TrophyCase: View {
             VStack(alignment: .leading, spacing: Space.s3) {
                 SectionLabel(title)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s3) {
-                    ForEach(ordered) { trophy in tile(trophy) }
+                    ForEach(ordered) { trophy in
+                        if let onOpen {
+                            Button {
+                                onOpen(trophy)
+                            } label: {
+                                tile(trophy)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            tile(trophy)
+                        }
+                    }
                 }
                 .padding(Space.s4)
                 .cardSurface()
@@ -24,9 +37,9 @@ struct TrophyCase: View {
         }
     }
 
-    /// In the order the kinds are listed, so the case reads the same for everyone.
+    /// Showing up first, then wins, so the case reads the same for everyone.
     private var ordered: [TrophyCountRecord] {
-        TrophyKind.allCases.compactMap { kind in trophies.first { $0.kind == kind } }
+        ChallengeText.trophyOrder.compactMap { kind in trophies.first { $0.kind == kind } }
     }
 
     private func tile(_ trophy: TrophyCountRecord) -> some View {

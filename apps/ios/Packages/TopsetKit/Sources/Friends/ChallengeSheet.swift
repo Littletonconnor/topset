@@ -132,7 +132,7 @@ struct ChallengeSheet: View {
     /// A pair has its one friend; a league or a goal 2 to 11, a miles goal or race 1 to 29; a duel a lift.
     private var ready: Bool {
         switch kind {
-        case .week, .miles: pair != nil
+        case .week, .miles, .both: pair != nil
         case .duel: pair != nil && lift != nil
         case .league, .goal, .milesGoal, .milesRace: kind.friends.contains(others.count)
         }

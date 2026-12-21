@@ -1,7 +1,8 @@
 // Challenge scoring (RFC 0030, part 6). Plan points for showing up as
-// planned, best points for new estimated-max bests, a lift duel's gain paced
-// by level, who won, a season's points, the trophies a result earns and the
-// record between two lifters. The server runs it; the phone shows the result.
+// planned, a lift duel's gain paced by level, who won, a season's points, the
+// trophies a result earns and the record between two lifters. The server runs
+// it; the phone shows the result. New bests score nothing: an honest RPE and a
+// deload taken on schedule never cost points.
 import { epleyRir } from "./e1rm.ts";
 import type { Exposure } from "./exposures.ts";
 import type { Level } from "./liftLevel.ts";
@@ -9,17 +10,11 @@ import { isRpe, rirFromRpe } from "./rpe.ts";
 
 /** Points for training every planned day of a week. */
 export const PLAN_POINTS = 300;
-/** Points for each new best, and how many score in one week. */
-export const BEST_POINTS = 25;
-export const BESTS_A_WEEK = 3;
 /** Weeks of a 12-week season that count toward the champion. */
 export const SEASON_WEEKS_COUNTED = 10;
 
 const BEST_MAX_REPS = 10;
-const BEST_MIN_RPE = 7;
 const DUEL_MIN_RPE = 8;
-/** A best this far above the last one is most often a typo, so it never scores. */
-const BEST_MAX_JUMP = 0.15;
 const WEEKS_A_MONTH = 4.35;
 /** Months of logging a lift after which a lifter with no level paces as Intermediate. */
 const SETTLED_MONTHS = 6;
@@ -58,30 +53,6 @@ export interface Span {
   /** First and last local dates, inclusive. */
   readonly from: string;
   readonly to: string;
-}
-
-/** The lifts that set a new best in the span against everything before it, in id order. */
-export function spanBests(history: ReadonlyMap<string, readonly Exposure[]>, span: Span): string[] {
-  const lifts: string[] = [];
-  for (const [liftId, exposures] of history) {
-    const before = qualifyingBest(
-      exposures.filter((e) => e.local_date < span.from),
-      BEST_MIN_RPE,
-    );
-    const during = qualifyingBest(
-      exposures.filter((e) => e.local_date >= span.from && e.local_date <= span.to),
-      BEST_MIN_RPE,
-    );
-    if (before !== null && during !== null && during > before && during <= before * (1 + BEST_MAX_JUMP)) {
-      lifts.push(liftId);
-    }
-  }
-  return lifts.toSorted();
-}
-
-/** 25 for each lift with a new best, at most three a week. */
-export function bestPoints(liftsWithBests: readonly string[]): number {
-  return Math.min(BESTS_A_WEEK, new Set(liftsWithBests).size) * BEST_POINTS;
 }
 
 /** The usual monthly gain for a lifter, from their level or, without one, how long they have logged the lift. */
@@ -140,9 +111,17 @@ export function seasonPoints(weekly: readonly number[]): number {
 /** A goal is met when the group trained every planned day it counted. */
 export const goalReached = (trained: number, planned: number): boolean => planned > 0 && trained >= planned;
 
-type LiftResult = "week" | "duel" | "league_week" | "season" | "goal";
+type LiftResult = "week" | "duel" | "league_week" | "season" | "goal" | "both";
 export type ResultKind = LiftResult | "miles" | "miles_goal" | "miles_week" | "miles_race";
-type LiftTrophy = "week_won" | "duel_won" | "league_week" | "season_champion" | "goal_reached" | "rematch_won";
+type LiftTrophy =
+  | "week_won"
+  | "duel_won"
+  | "league_week"
+  | "season_champion"
+  | "goal_reached"
+  | "rematch_won"
+  | "plan_kept"
+  | "week_together";
 export type TrophyKind = LiftTrophy | "miles_won" | "miles_goal_reached" | "miles_race_won";
 
 export interface MemberResult {
@@ -151,6 +130,9 @@ export interface MemberResult {
   readonly outcome: Outcome;
   /** A rematch against the person who won the first one. */
   readonly rematch: boolean;
+  /** Days trained and planned in a week or a league week; null where the result kept none. */
+  readonly trained?: number | null;
+  readonly planned?: number | null;
 }
 
 /** What each result kind earns; a miles race's weeks earn nothing, only the race does. */
@@ -160,20 +142,32 @@ const TROPHY: Readonly<Record<ResultKind, TrophyKind | null>> = {
   league_week: "league_week",
   season: "season_champion",
   goal: "goal_reached",
+  both: "week_together",
   miles: "miles_won",
   miles_goal: "miles_goal_reached",
   miles_week: null,
   miles_race: "miles_race_won",
 };
 
-/** The trophies one member's result earns. A tie earns none, except equal points at a league's top. */
+/** Every planned day of a week or a league week trained, win or lose; days past the plan add nothing. */
+export function planKept(result: MemberResult): boolean {
+  const { trained, planned } = result;
+  const weekly = result.kind === "week" || result.kind === "league_week" || result.kind === "both";
+  return weekly && typeof trained === "number" && typeof planned === "number" && planned > 0 && trained >= planned;
+}
+
+/**
+ * The trophies one member's result earns, Plan kept first. A tie earns no win,
+ * except equal points at a league's top.
+ */
 export function trophiesOf(result: MemberResult): TrophyKind[] {
+  const kept: TrophyKind[] = planKept(result) ? ["plan_kept"] : [];
   const earned = result.outcome === "won" || (result.kind === "league_week" && result.outcome === "tied");
   const trophy = TROPHY[result.kind];
   if (!earned || trophy === null) {
-    return [];
+    return kept;
   }
-  return result.rematch ? [trophy, "rematch_won"] : [trophy];
+  return result.rematch && result.kind !== "both" ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
 }
 
 export interface HeadToHead {

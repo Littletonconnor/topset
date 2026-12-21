@@ -22,7 +22,8 @@ const lastCounted = (to: string, lifter: Lifter, member: MemberRow) =>
 
 /** Days trained in the period running today, for a week, a league or a goal. */
 export function daysOf(view: View, challenge: ChallengeRow, member: MemberRow): string[] | null {
-  if (challenge.kind !== "week" && challenge.kind !== "league" && challenge.kind !== "goal") {
+  const kept = new Set(["week", "league", "goal", "both"]);
+  if (!kept.has(challenge.kind)) {
     return null;
   }
   const lifter = view.lifters.get(member.athleteId);

@@ -49,7 +49,7 @@ nonisolated extension HomeData {
     /// The first of the month two months before now: where Consistency's
     /// three months begin.
     static func monthsStart(now: Date, calendar: Calendar = .iso) -> Date {
-        let anchor = calendar.date(byAdding: .month, value: -2, to: now) ?? now
+        let anchor = calendar.date(byAdding: .month, value: -MonthChallenge.monthsCounted, to: now) ?? now
         return calendar.dateInterval(of: .month, for: anchor)?.start ?? anchor
     }
 

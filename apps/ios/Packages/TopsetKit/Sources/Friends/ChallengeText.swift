@@ -10,6 +10,7 @@ enum ChallengeText {
     static func kindName(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "Workouts duel"
+        case .both: "Week together"
         case .duel: "Lift duel"
         case .league: "Workouts race"
         case .goal: "Workouts together"
@@ -22,7 +23,8 @@ enum ChallengeText {
     /// What each kind is, for the Challenge sheet.
     static func kindDetail(_ kind: ChallengeKind) -> String {
         switch kind {
-        case .week: "Who trains more of their own plan this week, plus new bests."
+        case .week: "Who trains more of their own plan this week."
+        case .both: "You each keep your own plan this week. No winner: you make it together or not at all."
         case .duel: "Who gains more on one lift, judged against the usual pace for each level."
         case .league: "Points every week for 12 weeks, with a season champion."
         case .goal: "Everyone's planned days for a month, as one team. No winner."
@@ -64,6 +66,7 @@ enum ChallengeText {
     private static func article(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "a week"
+        case .both: "a week together"
         case .duel: "a lift duel"
         case .league: "a weekly league"
         case .goal: "a goal together"
@@ -100,7 +103,7 @@ enum ChallengeText {
         case .duel:
             guard let pace = member.score, let gain = member.gainPct else { return nil }
             return "↑\(tenth(gain))% · \(tenth(pace))× usual pace"
-        case .goal:
+        case .goal, .both:
             guard let trained = member.trained, let planned = member.planned else { return nil }
             return "\(trained) of \(planned) days"
         case .miles, .milesGoal, .milesRace:
@@ -129,6 +132,7 @@ enum ChallengeText {
         case .leagueWeek: what = "the league week"
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
+        case .both: return result.outcome == .won ? "You both kept the week" : "Missed the week together"
         case .miles: what = "the miles duel"
         case .milesGoal: return result.outcome == .won ? "Miles goal reached" : "Miles goal missed"
         case .milesWeek: what = "the miles week"
@@ -148,6 +152,7 @@ enum ChallengeText {
         switch kind {
         case .duel: "↑\(tenth(member.gainPct ?? 0))% · \(tenth(member.score))× usual pace"
         case .goal: member.score == 1 ? "1 day" : "\(Int(member.score.rounded())) days"
+        case .both: "\(member.trained ?? 0) of \(member.planned ?? 0) days"
         case .miles, .milesGoal, .milesWeek, .milesRace: ran(metres: member.metres ?? 0, ofUsual: member.gainPct)
         case .week, .leagueWeek, .season: points(member.score)
         }

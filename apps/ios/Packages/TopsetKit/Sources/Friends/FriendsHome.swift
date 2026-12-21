@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Store
 
 /// What the Friends section on Home shows, worked out once from the stored
 /// tab and challenges rather than on every redraw of Home (RFC 0008): the
@@ -12,7 +13,9 @@ struct FriendsHome: Equatable {
     /// The day the rows were worked out for, which their lines read.
     let today: String
     let tab: FriendsTabRecord
-    /// The Challenges row's line: how many are running and the soonest to end.
+    /// The Challenges row's line: a result that just came in ("Your workouts
+    /// duel with Alex is in") until it is opened, else how many are running
+    /// and the soonest to end.
     let challenges: String
     /// Invites waiting on the lifter, shown as "1 new" on the Challenges row.
     let needsYou: Int
@@ -21,15 +24,22 @@ struct FriendsHome: Equatable {
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, groups: .empty, today: "")
 
-    init(key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, groups: ClubsRecord, today: String) {
+    init(
+        key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, groups: ClubsRecord, today: String,
+        seen: Set<String> = []
+    ) {
         self.key = key
         self.today = today
         self.tab = tab
         let items = ChallengeItem.groups(challenges, groups)
-        self.challenges = Self.line(items, today: today)
+        self.challenges =
+            FriendsScreen.unseen(challenges, seen: seen, today: today).map(ChallengeArrival.title)
+            ?? Self.line(items, today: today)
         needsYou = items.first { $0.0 == .needsYou }?.1.count ?? 0
-        news = FriendsText.homeNews(tab)
-        faces = tab.people.filter { !$0.me }.map(\.displayName)
+        // Fresh cheers on your own workout lead the Friends row until they age out.
+        let cheers = CheersText(tab, today: today)
+        news = cheers?.line ?? FriendsText.homeNews(tab)
+        faces = cheers?.faces ?? tab.people.filter { !$0.me }.map(\.displayName)
     }
 
     /// The invite card shows before the first friend, from the second

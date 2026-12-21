@@ -41,7 +41,9 @@ public struct FriendsHomeSection: View {
         let key = state.version
         return kept.key == key && kept.today == today
             ? kept
-            : FriendsHome(key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs, today: today)
+            : FriendsHome(
+                key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs, today: today,
+                seen: state.seenResults)
     }
 
     public var body: some View {

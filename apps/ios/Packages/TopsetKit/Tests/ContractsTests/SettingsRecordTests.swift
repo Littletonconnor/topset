@@ -35,3 +35,13 @@ extension SettingsRecordTests {
         #expect(written.contains(#""sounds":false"#))
     }
 }
+
+extension SettingsRecordTests {
+    @Test("a server from before challenge results sends none: they stay on, and the phone sends them back")
+    func challengeResultsDefaultOn() throws {
+        let record = try WireFormat.decoder().decode(SettingsRecord.self, from: Data(Self.json.utf8))
+        #expect(record.notify.challengeResults)
+        let written = String(decoding: try WireFormat.encoder().encode(record), as: UTF8.self)
+        #expect(written.contains(#""challenge_results":true"#))
+    }
+}

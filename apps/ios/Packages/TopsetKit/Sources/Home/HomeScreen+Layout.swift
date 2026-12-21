@@ -11,11 +11,17 @@ import Training
 extension HomeScreen {
     var board: HomeBoard { HomeBoard(context: context) }
 
+    var monthChallengeSize: MonthChallenge.Size { MonthChallenge.Size(rawValue: monthSize) ?? .challenging }
+
     @ViewBuilder
     var sections: some View {
         HighlightsSection(
             highlights: highlights, findings: stacked, hasAI: !connections.isEmpty, handlers: handlers,
-            onRoute: onRoute)
+            onRoute: onRoute
+        ) { size in
+            monthSize = size.rawValue
+            highlights = HomeHighlight.from(data, size: size)
+        }
         friends()
         PinnedSection(
             items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
@@ -37,14 +43,14 @@ extension HomeScreen {
     func edit(_ next: [HomeItemRecord]) {
         board.save(items: next, byLifter: true)
         items = next
-        highlights = HomeHighlight.from(data)
+        highlights = HomeHighlight.from(data, size: monthChallengeSize)
     }
 
     /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
     func rebuild() async {
         data = await HomeData.load(from: context.container, now: now)
         week = WeekPlan(data: data)
-        highlights = HomeHighlight.from(data)
+        highlights = HomeHighlight.from(data, size: monthChallengeSize)
         let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
             let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now

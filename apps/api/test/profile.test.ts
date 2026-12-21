@@ -90,6 +90,7 @@ const settingsSpec: SettingsSpec = {
     still_running: true,
     new_bests: true,
     weekly_summary: false,
+    challenge_results: true,
   },
   live_activity: true,
 };

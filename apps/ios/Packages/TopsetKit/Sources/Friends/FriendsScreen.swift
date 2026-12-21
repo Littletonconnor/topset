@@ -18,6 +18,8 @@ public struct FriendsScreen: View {
     @State private var adding = false
     @State var accepting: String?
     @State var starting: ChallengeStart?
+    /// The result whose page is open.
+    @State var revealing: ChallengeResultRoute?
     @AppStorage("friends.firstFriendCard.done") var firstFriendDone = false
     @State var refusal: String?
 
@@ -46,6 +48,7 @@ public struct FriendsScreen: View {
         }
         .refreshable { await sync.syncNow() }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
+        .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
         .sheet(item: $starting) { start in
             ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
         }
@@ -70,6 +73,9 @@ public struct FriendsScreen: View {
             }
         } else {
             RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], sync: sync)
+            if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
+                CheersCard(cheers: cheers) { workout in cheerBack(workout, tab: tab) }
+            }
             firstFriend(states.first, tab: tab)
             challengesTop(states.first, tab: tab)
             FriendsWeekSection(people: tab.people)
@@ -77,6 +83,16 @@ public struct FriendsScreen: View {
             FriendsMoreCard(
                 tab: tab, challenges: states.first?.challenges ?? .empty, month: states.first?.month)
         }
+    }
+}
+
+extension FriendsScreen {
+    /// Cheers a friend's newest workout back.
+    func cheerBack(_ workout: FriendWorkoutRecord, tab: FriendsTabRecord) {
+        guard let me = tab.people.first(where: \.me) else { return }
+        FriendsBook(context: context).toggleCheer(
+            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
+        sync.schedule()
     }
 }
 
@@ -107,7 +123,7 @@ struct FriendsDestinations: ViewModifier {
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
                 case .latest: LatestScreen(sync: sync)
-                case .past: PastChallengesScreen()
+                case .past: PastChallengesScreen(sync: sync)
                 case .recap(let month): MonthRecapScreen(month: month)
                 }
             }

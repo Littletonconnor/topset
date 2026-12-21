@@ -26,7 +26,9 @@ export const challenges = topset
     {
       id: text("id").$type<ChallengeID>().notNull(),
       ...rowColumns(),
-      kind: text("kind", { enum: ["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race"] }).notNull(),
+      kind: text("kind", {
+        enum: ["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race", "both"],
+      }).notNull(),
       exerciseId: text("exercise_id"),
       startsOn: date("starts_on", { mode: "string" }).notNull(),
       endsOn: date("ends_on", { mode: "string" }).notNull(),
@@ -100,7 +102,18 @@ export const challengeResults = topset
       ...rowColumns(),
       challengeId: text("challenge_id").$type<ChallengeID>().notNull(),
       kind: text("kind", {
-        enum: ["week", "duel", "league_week", "season", "goal", "miles", "miles_goal", "miles_week", "miles_race"],
+        enum: [
+          "week",
+          "duel",
+          "league_week",
+          "season",
+          "goal",
+          "miles",
+          "miles_goal",
+          "miles_week",
+          "miles_race",
+          "both",
+        ],
       }).notNull(),
       exerciseId: text("exercise_id"),
       fromDate: date("from_date", { mode: "string" }).notNull(),
@@ -109,6 +122,10 @@ export const challengeResults = topset
       gainPct: doublePrecision("gain_pct"),
       /** Metres run, for a miles duel or a miles goal. */
       metres: doublePrecision("metres"),
+      /** Days trained and planned in the period, and which days, for the result's replay; null for a season or the miles kinds. */
+      trained: integer("trained"),
+      planned: integer("planned"),
+      days: date("days", { mode: "string" }).array(),
       outcome: text("outcome", { enum: ["won", "lost", "tied"] }).notNull(),
       /** A rematch against the member who won the first one. */
       rematch: boolean("rematch").notNull(),

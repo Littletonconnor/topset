@@ -46,6 +46,9 @@ struct NotificationsScreen: View {
                 Toggle(isOn: $preferences.notifyWeeklySummary) {
                     labelled("Weekly summary", detail: "Sunday evening, with your AI's headline")
                 }
+                Toggle(isOn: $preferences.notifyChallengeResults) {
+                    labelled("Challenge results", detail: "Once, when a challenge ends")
+                }
             } header: {
                 SectionLabel("Send me")
             } footer: {
@@ -60,6 +63,7 @@ struct NotificationsScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: scenePhase) { allowed = await permissions.notificationsAllowed() }
         .onChange(of: preferences.notifyAIDrafts) { save() }
+        .onChange(of: preferences.notifyChallengeResults) { save() }
         .onChange(of: preferences.notifyWeeklySummary) { _, on in
             if on, !allowed { turnOn() }
             save()

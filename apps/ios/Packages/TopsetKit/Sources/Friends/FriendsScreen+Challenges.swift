@@ -15,10 +15,8 @@ extension FriendsScreen {
     func challengesTop(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
         let challenges = state?.challenges ?? .empty
         let today = LocalDate.string(for: .now)
-        if let result = unseen(challenges, seen: state?.seenResults ?? [], today: today) {
-            ChallengeResultCard(
-                result: result, onRematch: rematch(for: result, tab: tab),
-                onDone: { ChallengesBook(context: context).markSeen([result.id]) })
+        if let result = Self.unseen(challenges, seen: state?.seenResults ?? [], today: today) {
+            ChallengeResultCard(result: result) { revealing = ChallengeResultRoute(id: result.id) }
         }
         let groups = state?.clubs ?? .empty
         if !ChallengeItem.isEmpty(challenges, groups) { section(challenges, groups, today: today) }
@@ -59,7 +57,7 @@ extension FriendsScreen {
     }
 
     /// The newest result not yet seen, from the last two weeks.
-    func unseen(_ challenges: ChallengesRecord, seen: Set<String>, today: String) -> ChallengeResultRecord? {
+    static func unseen(_ challenges: ChallengesRecord, seen: Set<String>, today: String) -> ChallengeResultRecord? {
         guard let today = LocalDate.date(from: today),
             let cutoff = Calendar.current.date(byAdding: .day, value: -Self.freshResultDays, to: today)
         else { return nil }
@@ -69,7 +67,17 @@ extension FriendsScreen {
 
     /// Rematch for a week, a duel or a miles duel against one friend still on the tab.
     func rematch(for result: ChallengeResultRecord, tab: FriendsTabRecord) -> (() -> Void)? {
-        guard let kind = Self.pairKind(result.kind),
+        guard let start = Self.rematchStart(for: result, tab: tab) else { return nil }
+        return {
+            ChallengesBook(context: context).markSeen([result.id])
+            starting = start
+        }
+    }
+
+    /// The start sheet's rematch of a week, a duel or a miles duel, against
+    /// one friend still on the tab, from the Monday; nil for any other result.
+    static func rematchStart(for result: ChallengeResultRecord, tab: FriendsTabRecord) -> ChallengeStart? {
+        guard let kind = pairKind(result.kind),
             let other = result.members.first(where: { !$0.me }),
             let friend = tab.people.first(where: { $0.athleteID == other.athleteID })
         else { return nil }
@@ -77,11 +85,7 @@ extension FriendsScreen {
             id: result.challengeID, kind: kind, friendIDs: [friend.athleteID],
             exerciseID: result.exerciseID, weeks: nil, starts: .monday,
             even: kind == .miles && result.members.contains { $0.gainPct != nil })
-        return {
-            ChallengesBook(context: context).markSeen([result.id])
-            starting = ChallengeStart(
-                friend: friend, kind: kind, lifts: result.exerciseID.map { [$0] } ?? [], rematch: spec)
-        }
+        return ChallengeStart(friend: friend, kind: kind, lifts: result.exerciseID.map { [$0] } ?? [], rematch: spec)
     }
 
     /// The challenge a pair's result came from; nil for a league, a season or a goal.
@@ -90,6 +94,7 @@ extension FriendsScreen {
         case .week: .week
         case .duel: .duel
         case .miles: .miles
+        case .both: .both
         case .leagueWeek, .season, .goal, .milesGoal, .milesWeek, .milesRace: nil
         }
     }

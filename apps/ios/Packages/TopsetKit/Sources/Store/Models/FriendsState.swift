@@ -111,6 +111,7 @@ public final class FriendsState {
 
     func markSeen(_ ids: Set<String>) {
         seenResultsData = try? WireFormat.encoder().encode(seenResults.union(ids))
+        version &+= 1
     }
 
     func apply(_ sharing: FriendSharingRecord) {

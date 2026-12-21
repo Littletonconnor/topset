@@ -39,12 +39,13 @@ export async function todayOf(deps: Deps, caller: Caller): Promise<string> {
 const PAIR = { min: 1, max: 1 };
 const GROUP = { min: 2, max: 11 };
 const RUN = { min: 1, max: 29 };
-const FRIENDS = { week: PAIR, duel: PAIR, miles: PAIR, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
+const PAIRS = { week: PAIR, duel: PAIR, miles: PAIR, both: PAIR };
+const FRIENDS = { ...PAIRS, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
 
 function shapeProblem(spec: ChallengeSpec): Failure | null {
   const { min, max } = FRIENDS[spec.kind];
   if (spec.friend_ids.length < min || spec.friend_ids.length > max) {
-    return invalid(max === 1 ? "A duel is with one friend." : `This kind takes ${min} to ${max} friends.`);
+    return invalid(max === 1 ? "This kind is with one friend." : `This kind takes ${min} to ${max} friends.`);
   }
   if (spec.kind === "duel" && (spec.exercise_id === null || spec.weeks === null)) {
     return invalid("A duel needs a lift and 4 or 8 weeks.");

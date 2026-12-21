@@ -26,7 +26,7 @@ enum CountsForText {
 
     /// Kinds scored on days trained; a lift duel and the miles kinds count other things.
     private static func counts(_ kind: ChallengeKind) -> Bool {
-        kind == .week || kind == .league || kind == .goal
+        kind == .week || kind == .both || kind == .league || kind == .goal
     }
 
     private static func row(_ challenge: ChallengeRecord, today: String) -> Row? {
@@ -35,7 +35,7 @@ enum CountsForText {
         let trained = min((me.trained ?? 0) + (added ? 1 : 0), planned)
         let title = ChallengeRowText.title(challenge)
         switch challenge.kind {
-        case .week:
+        case .week, .both:
             guard let them = challenge.members.first(where: { !$0.me && $0.state == .joined }),
                 let theirs = them.planned
             else { return Row(id: challenge.id, title: title, detail: "You \(trained) of \(planned) so far") }

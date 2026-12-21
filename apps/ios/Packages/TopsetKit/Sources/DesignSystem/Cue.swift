@@ -24,6 +24,9 @@ public enum Cue: Sendable, Equatable {
     case bestMoved
     /// A soft swell landing on one full tap, and the workout-done chime.
     case workoutDone
+    /// A challenge won, as its result shows: the finished-workout swell and chime, the
+    /// one other moment that earns them.
+    case challengeWon
     /// Apple's patterns, by their documented meanings.
     case selection, success, warning, error
     /// A light tap, for a change Topset made on its own.
@@ -38,7 +41,7 @@ public enum Cue: Sendable, Equatable {
         case .selection: .selection
         case .warning: .warning
         case .error: .error
-        case .restOver, .newBest, .workoutDone: nil
+        case .restOver, .newBest, .workoutDone, .challengeWon: nil
         }
     }
 
@@ -47,7 +50,7 @@ public enum Cue: Sendable, Equatable {
         switch self {
         case .restOver: .restOver
         case .newBest: .newBest
-        case .workoutDone: .workoutDone
+        case .workoutDone, .challengeWon: .workoutDone
         default: nil
         }
     }
@@ -57,7 +60,7 @@ public enum Cue: Sendable, Equatable {
         switch self {
         case .restOver: .restOver
         case .newBest: .newBest
-        case .workoutDone: .workoutDone
+        case .workoutDone, .challengeWon: .workoutDone
         default: nil
         }
     }
@@ -65,7 +68,7 @@ public enum Cue: Sendable, Equatable {
     /// Kept with haptics on Minimal: the moments a lifter waits for, and failures.
     var isKey: Bool {
         switch self {
-        case .restOver, .newBest, .workoutDone, .error: true
+        case .restOver, .newBest, .workoutDone, .challengeWon, .error: true
         default: false
         }
     }

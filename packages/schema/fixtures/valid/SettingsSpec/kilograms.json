@@ -28,7 +28,8 @@
     "reminder_time": null,
     "still_running": true,
     "new_bests": true,
-    "weekly_summary": false
+    "weekly_summary": false,
+    "challenge_results": true
   },
   "live_activity": true,
   "units": "kg"

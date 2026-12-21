@@ -49,6 +49,8 @@ public final class Preferences {
     public var notifyNewBests: Bool = true
     /// `notify.weekly_summary`
     public var notifyWeeklySummary: Bool = false
+    /// `notify.challenge_results`
+    public var notifyChallengeResults: Bool = true
     /// `live_activity`
     public var liveActivity: Bool = true
     /// `units`

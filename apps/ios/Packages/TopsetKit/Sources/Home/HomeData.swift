@@ -68,6 +68,9 @@ nonisolated struct HomeData: Equatable, Sendable {
     var weekRanges: [String] = []
     /// This month and the two before it, oldest first, for Consistency.
     var months: [MonthDays] = []
+    /// Days trained in each of the three months before this one, newest first,
+    /// counting only months since the first workout, for your month's challenge.
+    var monthsBefore: [Int] = []
     var sessionsThisWeek = 0
     var plannedThisWeek: Int?
     /// A program on any days: this program week's days done, in order, and the days left in it.

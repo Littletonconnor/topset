@@ -24,13 +24,13 @@ enum ChallengeGuide {
     }
 
     /// The kinds for lifting, then for running, in the start sheet's order.
-    static let lifting: [ChallengeKind] = [.week, .duel, .league, .goal]
+    static let lifting: [ChallengeKind] = [.both, .week, .duel, .league, .goal]
     static let running: [ChallengeKind] = [.miles, .milesRace, .milesGoal]
 
     /// What one side of the start sheet offers, lifting then running.
     static func kinds(_ who: Who) -> (lifting: [ChallengeKind], running: [ChallengeKind]) {
         switch who {
-        case .friend: ([.week, .duel], [.miles])
+        case .friend: ([.both, .week, .duel], [.miles])
         case .group: ([.league, .goal], [.milesRace])
         }
     }
@@ -43,6 +43,7 @@ enum ChallengeGuide {
     static func shortName(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "Workouts"
+        case .both: "Week together"
         case .duel: "A lift"
         case .miles: "Miles"
         case .league, .goal, .milesGoal, .milesRace: ChallengeText.kindName(kind)
@@ -53,8 +54,9 @@ enum ChallengeGuide {
     static func short(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "More of your own plan wins."
+        case .both: "Both do your plans. No winner."
         case .duel: "Bigger gain, paced by level."
-        case .league: "Points for plan days and bests."
+        case .league: "Points for planned days done."
         case .goal: "One target from everyone’s plans."
         case .miles: "More miles by Sunday."
         case .milesGoal: "One miles goal for the month."
@@ -65,6 +67,7 @@ enum ChallengeGuide {
     static func symbol(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "calendar"
+        case .both: "person.2.circle"
         case .duel: "dumbbell"
         case .league: "trophy"
         case .goal: "person.2"
@@ -77,7 +80,7 @@ enum ChallengeGuide {
     /// "7 days", "4 or 8 weeks".
     static func length(_ kind: ChallengeKind) -> String {
         switch kind {
-        case .week, .miles: "7 days"
+        case .week, .miles, .both: "7 days"
         case .duel: "4 or 8 weeks"
         case .league: "12 weeks"
         case .milesRace: "4 weeks"
@@ -89,8 +92,9 @@ enum ChallengeGuide {
     static func line(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "Who gets through more of their own plan, Monday to Sunday."
+        case .both: "Each of you trains your own plan this week; the week counts once you both have."
         case .duel: "Who gains more est. max on one lift, paced by level so any two lifters play fair."
-        case .league: "Up to 12 people. Points each week for plan days and new bests; a champion after 12 weeks."
+        case .league: "Up to 12 people. Points each week for planned days done; a champion after 12 weeks."
         case .goal: "One target for the month: everyone’s planned days added up. No winner."
         case .miles: "Who runs farther by Sunday, or more of their own usual week."
         case .milesGoal: "One distance for the month, run together. No ranking."
@@ -102,6 +106,7 @@ enum ChallengeGuide {
     static func heading(_ kind: ChallengeKind) -> String {
         switch kind {
         case .week: "How a week works"
+        case .both: "How Week together works"
         case .duel: "How a duel works"
         case .league: "How a league works"
         case .goal: "How a goal together works"
@@ -111,14 +116,36 @@ enum ChallengeGuide {
         }
     }
 
+    private static func seenKey(_ kind: ChallengeKind) -> String { "challenge.howItWorks.\(kind.rawValue)" }
+
+    /// True until the lifter has seen how this kind works once.
+    static func isNew(_ kind: ChallengeKind, defaults: UserDefaults = .standard) -> Bool {
+        !defaults.bool(forKey: seenKey(kind))
+    }
+
+    static func markSeen(_ kind: ChallengeKind, defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: seenKey(kind))
+    }
+}
+
+extension ChallengeGuide {
     /// Three steps, each a verb first.
     static func steps(_ kind: ChallengeKind) -> [Step] {
         switch kind {
         case .week:
             [
                 Step(title: "Each of you trains your own plan", detail: "A 3-day plan counts the same as a 5-day one"),
-                Step(title: "A planned day done earns points", detail: "New bests add a few more; extra days don’t"),
+                Step(
+                    title: "A planned day done earns points",
+                    detail: "Do them all for Plan kept; extra days don’t count"),
                 Step(title: "More points by Sunday wins", detail: "A tie is a tie"),
+            ]
+        case .both:
+            [
+                Step(title: "Each of you trains your own plan", detail: "A 3-day plan counts the same as a 5-day one"),
+                Step(
+                    title: "One check for the two of you", detail: "It lights once you’ve both done every planned day"),
+                Step(title: "No winner", detail: "Each week you make it adds to your weeks together"),
             ]
         case .duel:
             [
@@ -128,7 +155,8 @@ enum ChallengeGuide {
             ]
         case .league:
             [
-                Step(title: "Score points each week", detail: "Plan days done and new bests"),
+                Step(
+                    title: "Score points each week", detail: "For each planned day done; a deload week scores the same"),
                 Step(title: "The week’s top scorer takes it", detail: "Places show only inside the league"),
                 Step(title: "After 12 weeks, a champion", detail: "Most points over your best 10 weeks"),
             ]
@@ -158,16 +186,5 @@ enum ChallengeGuide {
                 Step(title: "Most miles in 4 weeks wins", detail: "Distance only, at any pace"),
             ]
         }
-    }
-
-    private static func seenKey(_ kind: ChallengeKind) -> String { "challenge.howItWorks.\(kind.rawValue)" }
-
-    /// True until the lifter has seen how this kind works once.
-    static func isNew(_ kind: ChallengeKind, defaults: UserDefaults = .standard) -> Bool {
-        !defaults.bool(forKey: seenKey(kind))
-    }
-
-    static func markSeen(_ kind: ChallengeKind, defaults: UserDefaults = .standard) {
-        defaults.set(true, forKey: seenKey(kind))
     }
 }

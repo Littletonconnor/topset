@@ -59,6 +59,7 @@ extension AppSheet {
         case .checkIn: "checkIn"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
+        case .challengeResult: "challengeResult"
         case .day: "day"
         }
     }

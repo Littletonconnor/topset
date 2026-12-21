@@ -28,7 +28,8 @@ extension SettingsRecord {
                 reminderTime: preferences.reminderMinutes.map(Self.localTime(minutes:)),
                 stillRunning: preferences.notifyStillRunning,
                 newBests: preferences.notifyNewBests,
-                weeklySummary: preferences.notifyWeeklySummary
+                weeklySummary: preferences.notifyWeeklySummary,
+                challengeResults: preferences.notifyChallengeResults
             ),
             liveActivity: preferences.liveActivity,
             units: preferences.units.rawValue

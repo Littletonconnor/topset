@@ -60,6 +60,11 @@ function outcomesOf(challenge: ChallengeRow, period: Period, scores: readonly Me
     );
     return scores.map(() => (reached ? "won" : "lost"));
   }
+  if (period.kind === "both") {
+    // No winner: both made their own plan, or neither gets the week.
+    const both = scores.every((s) => goalReached(s.trained, s.planned));
+    return scores.map(() => (both ? "won" : "lost"));
+  }
   if (period.kind === "goal") {
     const sum = (pick: (s: MemberScore) => number) => scores.reduce((total, s) => total + pick(s), 0);
     const reached = goalReached(
@@ -81,6 +86,14 @@ function countedIn(context: PeriodContext, lifters: ReadonlyMap<AthleteID, Lifte
     });
 }
 
+/** A week's, league week's or goal's days trained and planned, kept for the result's replay. */
+function dayCounts(score: MemberScore | undefined): Pick<NewResult, "trained" | "planned" | "days"> {
+  if (score?.days === undefined) {
+    return { trained: null, planned: null, days: null };
+  }
+  return { trained: score.trained, planned: score.planned, days: [...score.days] };
+}
+
 /** One period's rows, or none while it is not due or fewer than two people count. */
 function periodResults(
   deps: Deps,
@@ -96,23 +109,29 @@ function periodResults(
   const scores = scored(context, counted);
   const results = outcomesOf(challenge, period, scores);
   const { createdAt, createdBy, updatedAt, updatedBy } = context.meta;
-  return counted.map(({ member }, i) => ({
-    createdAt,
-    createdBy,
-    updatedAt,
-    updatedBy,
-    challengeId: challenge.id,
-    kind: period.kind,
-    fromDate: period.from,
-    athleteId: member.athleteId,
-    exerciseId: challenge.exerciseId,
-    toDate: period.to,
-    score: scores[i]?.score ?? 0,
-    gainPct: scores[i]?.gainPct ?? null,
-    metres: scores[i]?.metres ?? null,
-    outcome: results[i] ?? "lost",
-    rematch: challenge.rematchOf !== null && lostTheFirst(world, challenge, member.athleteId),
-  }));
+  return counted.map(({ member }, i) => {
+    const kept = dayCounts(scores[i]);
+    return {
+      createdAt,
+      createdBy,
+      updatedAt,
+      updatedBy,
+      challengeId: challenge.id,
+      kind: period.kind,
+      fromDate: period.from,
+      athleteId: member.athleteId,
+      exerciseId: challenge.exerciseId,
+      toDate: period.to,
+      score: scores[i]?.score ?? 0,
+      gainPct: scores[i]?.gainPct ?? null,
+      metres: scores[i]?.metres ?? null,
+      outcome: results[i] ?? "lost",
+      rematch: challenge.rematchOf !== null && lostTheFirst(world, challenge, member.athleteId),
+      trained: kept.trained,
+      planned: kept.planned,
+      days: kept.days,
+    };
+  });
 }
 
 /**
