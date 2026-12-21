@@ -29,7 +29,9 @@ extension RunTrack {
     public mutating func add(steps total: Int, phoneMetres: Double?, at date: Date) {
         guard date >= startedAt else { return }
         let now = StepMark(steps: total, at: offset(date), phoneMetres: phoneMetres, trackMetres: metres)
-        guard !isPaused, let last = lastStep else {
+        // Totals count from the start, so the first reading's steps count too.
+        let last = lastStep ?? StepMark(steps: 0, at: 0, phoneMetres: 0, trackMetres: 0)
+        guard !isPaused else {
             lastStep = now
             return
         }

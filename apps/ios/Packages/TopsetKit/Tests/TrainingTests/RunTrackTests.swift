@@ -70,8 +70,7 @@ struct RunTrackTests {
         track.add(bpm: 400, at: start.addingTimeInterval(25))
         #expect(track.avgBpm == 150)
         #expect(track.maxBpm == 160)
-        #expect(track.currentBpm(at: start.addingTimeInterval(30)) == 160)
-        #expect(track.currentBpm(at: start.addingTimeInterval(60)) == nil)
+        #expect(track.latestBpm(at: start.addingTimeInterval(30))?.bpm == 160)
     }
 
     @Test("climb counts rises past the noise, not wobble")

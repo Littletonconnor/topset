@@ -87,7 +87,7 @@ private struct LiveRunFlow: View {
             track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
             locationDenied: tracker.locationDenied,
             zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
-            onResume: { tracker.resume() }, onEnd: { end(tracker, typedMetres: $0) },
+            onResume: { tracker.resume() }, onEnd: { end(tracker) },
             onDiscard: {
                 tracker.discard()
                 onClose()
@@ -95,8 +95,8 @@ private struct LiveRunFlow: View {
             onPutAway: RunAccessoryBar.available ? onPutAway : nil)
     }
 
-    private func end(_ tracker: RunTracker, typedMetres: Double?) {
-        guard let entry = tracker.finish(typedMetres: typedMetres) else {
+    private func end(_ tracker: RunTracker) {
+        guard let entry = tracker.finish() else {
             onClose()
             return
         }

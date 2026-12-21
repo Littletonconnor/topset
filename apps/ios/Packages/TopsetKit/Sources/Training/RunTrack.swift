@@ -44,7 +44,7 @@ public struct RunTrack: Sendable {
     public private(set) var metres = 0.0
     public private(set) var climb = 0.0
     public private(set) var samples: [RunSplitter.Distance] = []
-    public private(set) var beats: [RunSplitter.Beat] = []
+    public internal(set) var beats: [RunSplitter.Beat] = []
     public private(set) var pausedAt: Date?
     private var pausedSeconds = 0.0
     private var last: Fix?
@@ -211,24 +211,6 @@ extension RunTrack {
             floor = altitude
         }
     }
-
-    /// Adds a heart rate reading. Ignored while paused or when it isn't a pulse.
-    public mutating func add(bpm: Double, at date: Date) {
-        guard pausedAt == nil, (30...250).contains(bpm), date >= startedAt else { return }
-        beats.append(RunSplitter.Beat(at: offset(date), bpm: bpm))
-    }
-
-    /// The latest heart rate, while it is fresh (from the last 15 seconds).
-    public func currentBpm(at date: Date) -> Int? {
-        guard let beat = beats.last, seconds(at: date) - beat.at <= 15 else { return nil }
-        return Int(beat.bpm.rounded())
-    }
-
-    public var avgBpm: Int? {
-        beats.isEmpty ? nil : Int((beats.map(\.bpm).reduce(0, +) / Double(beats.count)).rounded())
-    }
-
-    public var maxBpm: Int? { beats.map(\.bpm).max().map { Int($0.rounded()) } }
 }
 
 // What the live screen reads each second.
