@@ -12,16 +12,16 @@ extension LiveWorkoutScreen {
         let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
         return LiftStrip(
             rows: rows,
-            selected: shownRow(rows)?.id,
+            selected: shownRow(rows, progress)?.id,
             onSelect: { row in open = row.id },
             onAdd: { sheet = .picker },
             onMove: { id, before in moveRow(id, before: before) }
         )
     }
 
-    /// The row on screen: the one holding the open lift, else the last one.
-    func shownRow(_ rows: [ExerciseRow]) -> ExerciseRow? {
-        rows.first { row in row.entries.contains { $0.exercise.id == open } } ?? rows.last
+    /// The row on screen; see `ExerciseRow.shown`.
+    func shownRow(_ rows: [ExerciseRow], _ progress: WorkoutProgress) -> ExerciseRow? {
+        ExerciseRow.shown(open: open, opening: progress.opening, in: rows)
     }
 
     /// One page of the pager: your AI's waiting change, then the lift or

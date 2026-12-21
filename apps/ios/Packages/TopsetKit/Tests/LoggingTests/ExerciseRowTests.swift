@@ -105,4 +105,15 @@ struct ExerciseRowTests {
         }
         #expect(after.first?.entries.first?.exercise.exerciseID == "back-squat")
     }
+
+    @Test("a workout opens on the lift with the next set, the strip's ring and the page together")
+    func shownAtStart() {
+        let rows = ["a", "b", "c"].enumerated().map { ExerciseRow(id: $1, index: $0, entries: []) }
+        // Nothing opened yet: the lift with the next set, never the last lift.
+        #expect(ExerciseRow.shown(open: nil, opening: "a", in: rows)?.id == "a")
+        // The lifter's own pick wins over the next set.
+        #expect(ExerciseRow.shown(open: "b", opening: "a", in: rows)?.id == "b")
+        // Every set done: the last lift.
+        #expect(ExerciseRow.shown(open: nil, opening: nil, in: rows)?.id == "c")
+    }
 }

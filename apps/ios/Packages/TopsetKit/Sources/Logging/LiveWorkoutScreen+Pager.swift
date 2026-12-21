@@ -12,7 +12,7 @@ extension LiveWorkoutScreen {
     func pager(_ progress: WorkoutProgress) -> some View {
         let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
         let count: Int = rows.count
-        let shown: WorkoutExercise.ID? = shownRow(rows)?.id
+        let shown: WorkoutExercise.ID? = shownRow(rows, progress)?.id
         return ScrollViewReader { proxy in
             pages(rows, count: count, shown: shown)
                 // A lift moved in the strip, or the screen came back: the scroll
