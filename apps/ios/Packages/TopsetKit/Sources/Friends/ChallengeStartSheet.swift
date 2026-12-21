@@ -11,7 +11,11 @@ struct ChallengeStart: Identifiable {
     var kind: ChallengeKind?
     var lifts: [String] = []
     var rematch: ChallengeSpecRecord?
-    var id: String { "\(friend?.athleteID ?? "-"):\(kind?.rawValue ?? "-"):\(rematch?.id ?? "-")" }
+    /// Opens straight on the monthly group form (Miles together, every month).
+    var monthly = false
+    var id: String {
+        "\(friend?.athleteID ?? "-"):\(kind?.rawValue ?? "-"):\(rematch?.id ?? "-"):\(monthly)"
+    }
 }
 
 /// Start a challenge: one sheet with a One friend | A group switch, then
@@ -30,7 +34,14 @@ struct ChallengeStartSheet: View {
 
     var body: some View {
         NavigationStack {
-            if let kind = start.kind {
+            if start.monthly {
+                MonthlyGroupForm(friends: tab.people.filter { !$0.me }, sync: sync) { dismiss() }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { dismiss() }
+                        }
+                    }
+            } else if let kind = start.kind {
                 details(kind, isRoot: true)
             } else {
                 kinds

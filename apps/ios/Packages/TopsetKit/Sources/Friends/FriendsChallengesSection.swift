@@ -5,9 +5,8 @@ import SwiftUI
 
 /// Challenges on Friends, always there once you have a friend.
 /// Running ones show the score and a small graphic, invites wait for an
-/// answer, and Start opens the start sheet. With nothing running, a lifter
-/// who has never played reads what a challenge is; one who has sees a
-/// single Start a challenge row.
+/// answer, and Start opens the start sheet. With nothing running, one
+/// Start a challenge row; the start sheet names each kind.
 struct FriendsChallengesSection: View {
     /// Rows on the tab before "All N challenges".
     static let shown = 3
@@ -23,8 +22,6 @@ struct FriendsChallengesSection: View {
     /// The invite being accepted, whose button waits for the server.
     let accepting: String?
 
-    private var hasPlayed: Bool { !challenges.past.isEmpty || !challenges.trophies.isEmpty }
-
     var body: some View {
         let all = ChallengeItem.ordered(challenges, groups)
         VStack(alignment: .leading, spacing: Space.s3) {
@@ -36,7 +33,7 @@ struct FriendsChallengesSection: View {
                 }
             }
             if all.isEmpty {
-                if hasPlayed { startRow } else { ChallengesIntroCard(onStart: onStart) }
+                startRow
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(all.prefix(Self.shown).enumerated()), id: \.element.id) { index, item in
@@ -76,42 +73,6 @@ struct FriendsChallengesSection: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .cardSurface()
-    }
-}
-
-/// For a lifter who has never played: the four lifting kinds stacked, each
-/// with how you win, one sentence on why anyone can win, and Start a challenge.
-struct ChallengesIntroCard: View {
-    let onStart: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(ChallengeGuide.lifting.enumerated()), id: \.element) { index, kind in
-                if index > 0 { Divider().padding(.leading, 68) }
-                HStack(spacing: Space.s3) {
-                    ChallengeGlyph(kind: kind)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: ChallengeText.kindName(kind)).font(.topsetBody).foregroundStyle(Palette.ink)
-                        Text(verbatim: ChallengeGuide.short(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, Space.s4)
-                .frame(minHeight: 60)
-                .accessibilityElement(children: .combine)
-            }
-            Divider().padding(.leading, Space.s4)
-            VStack(alignment: .leading, spacing: Space.s3) {
-                Text(
-                    "A friendly game on your own plans. Everyone is measured against themselves, so a beginner can beat an elite lifter."
-                )
-                .font(.topsetCallout.weight(.regular))
-                .foregroundStyle(Palette.ink2)
-                CardButton("Start a challenge", action: onStart)
-            }
-            .padding(Space.s4)
-        }
         .cardSurface()
     }
 }
