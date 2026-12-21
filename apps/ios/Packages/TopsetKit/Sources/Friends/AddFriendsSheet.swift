@@ -72,7 +72,7 @@ public struct AddFriendsSheet: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Close", systemImage: "xmark") { dismiss() }
+            Button(role: .close) { dismiss() }
         }
         if link != nil {
             ToolbarItem(placement: .primaryAction) {

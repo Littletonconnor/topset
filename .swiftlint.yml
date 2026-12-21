@@ -107,6 +107,11 @@ custom_rules:
     regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(systemImage|systemName): \"ellipsis(\\.circle)?\""
     message: "Use MoreMenu for a screen's or row's hidden actions: one ⋯ symbol, never the word More."
     severity: error
+  sheet_buttons_by_role:
+    name: "Sheet buttons by role"
+    regex: "placement:\\s*\\.(cancellationAction|confirmationAction)\\s*\\)\\s*\\{\\s*Button\\((?!\\s*role:\\s*\\.(close|confirm)\\b)(?![^\\n]*role:\\s*\\.destructive)"
+    message: "A sheet closes with Button(role: .close) and confirms with Button(role: .confirm): the system's ✕ and ✓, never Cancel, Done, Save or Send in words. While it sends, disable the ✓; give it .accessibilityLabel when Done doesn't say what it does. Alerts keep Cancel in words."
+    severity: error
   cards_from_design_system:
     name: "Cards from DesignSystem"
     regex: "\\.background\\(\\s*Palette\\.surface[123]\\s*,\\s*in:\\s*(\\.rect|RoundedRectangle)\\(cornerRadius:\\s*Radius\\.(lg|xl)"

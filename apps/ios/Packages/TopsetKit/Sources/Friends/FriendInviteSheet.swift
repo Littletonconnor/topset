@@ -40,7 +40,7 @@ public struct FriendInviteSheet: View {
             .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             .task { await look() }

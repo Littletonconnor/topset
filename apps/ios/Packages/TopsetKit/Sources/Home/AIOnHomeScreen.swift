@@ -41,7 +41,7 @@ struct AIOnHomeScreen: View {
             .navigationTitle("Your AI on Home")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
             }
             .safeAreaBar(edge: .bottom) {
                 actionButton

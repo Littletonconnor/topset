@@ -65,7 +65,7 @@ public struct ShareSheet: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Close", systemImage: "xmark") { dismiss() }
+            Button(role: .close) { dismiss() }
         }
         ToolbarItem(placement: .primaryAction) {
             let item = ShareImage(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)

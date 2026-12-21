@@ -36,8 +36,8 @@ struct ClubMemberSheet: View {
             .navigationTitle(member.me ? String(localized: "Your \(ClubText.monthName(month))") : member.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
                 }
             }
         }

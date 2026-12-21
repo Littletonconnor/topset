@@ -44,10 +44,10 @@ struct ClubInviteSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(sending ? "Sending" : "Send", action: send).disabled(picked.isEmpty || sending)
+                    Button(role: .confirm, action: send).accessibilityLabel("Send").disabled(picked.isEmpty || sending)
                 }
             }
             .cue(.selection, trigger: picked)

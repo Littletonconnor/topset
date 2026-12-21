@@ -24,7 +24,7 @@ public struct ConnectAIFlow: View {
             ConnectAIScreen(onChoose: { path.append(.steps($0)) })
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
                 }
                 .navigationDestination(for: Route.self) { route in

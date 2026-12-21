@@ -51,6 +51,9 @@ public enum Palette {
     public static let attention = dynamic(dark: (0xFF9F0A, 1), light: (0xC45500, 1))
     /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
     public static let record = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
+    /// Pause on a live run or walk, as Apple's Workout app: the system yellow, as a tinted fill
+    /// under its own ink.
+    public static let paused = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
     /// The gold event background: one flat colour, no gradient.
     public static let recordFill = dynamic(dark: (0xFFE680, 1), light: (0xFFE680, 1))
     /// Ink on the gold event background.

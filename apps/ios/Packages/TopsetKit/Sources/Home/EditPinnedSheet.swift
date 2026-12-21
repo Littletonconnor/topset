@@ -51,7 +51,7 @@ struct EditPinnedSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", systemImage: "checkmark") { dismiss() }.buttonStyle(.glassProminent)
+                    Button(role: .confirm) { dismiss() }
                 }
             }
         }
@@ -168,9 +168,9 @@ struct GoalSheet: View {
             .navigationTitle("Set a goal")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(role: .confirm) {
                         guard let typed = typedLoad(load), typed > 0 else { return }
                         onSave(
                             .init(

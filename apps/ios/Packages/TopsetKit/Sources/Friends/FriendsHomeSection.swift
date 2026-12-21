@@ -89,13 +89,14 @@ public struct FriendsHomeSection: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Friends").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
-                Button("Start") { starting = ChallengeStart() }
-                    .font(.topsetCallout.weight(.semibold))
+                // A + rather than a second "Start" on Today, beside Start for the day's workout.
+                Button("Start a challenge", systemImage: "plus") { starting = ChallengeStart() }
+                    .labelStyle(.iconOnly)
+                    .font(.topsetBody.weight(.semibold))
                     .foregroundStyle(.tint)
                     .buttonStyle(.plain)
-                    .frame(minHeight: HitTarget.min)
+                    .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .trailing)
                     .padding(.vertical, -Space.s3)
-                    .accessibilityLabel("Start a challenge")
             }
             VStack(spacing: 0) {
                 ForEach(rows) { item in

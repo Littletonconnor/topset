@@ -55,7 +55,7 @@ struct ShareCard: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: onDone).disabled(status.outcome == nil)
+                    Button(role: .confirm, action: onDone).disabled(status.outcome == nil)
                 }
             }
         }

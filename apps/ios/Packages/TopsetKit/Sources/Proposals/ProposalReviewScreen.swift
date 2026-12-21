@@ -40,7 +40,7 @@ public struct ProposalReviewScreen: View {
             .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             .alert("Couldn't accept", isPresented: showsFailure) {

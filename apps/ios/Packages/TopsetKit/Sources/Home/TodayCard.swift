@@ -20,12 +20,26 @@ struct TodayCard: View {
     var loads: [String: Double] = [:]
     /// The set to beat, under its lift in the lineup.
     var beat: TodayLineup.Beat?
+    /// Today's finished training, which turns a day done today into its result.
+    var done: DoneToday?
     let onRoute: (HomeRoute) -> Void
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Card(.hero) { content }
+        if let result = doneToday {
+            Card(.hero) {
+                DoneTodayContent(eyebrow: eyebrowText, title: title, next: detail, done: result, onRoute: onRoute)
+            }
+        } else {
+            Card(.hero) { content }
+        }
+    }
+
+    /// Today's result, once the day's workout is finished today; nil on any other day.
+    var doneToday: DoneToday? {
+        guard case .done(_, let on, _) = today, Calendar.current.isDateInToday(on) else { return nil }
+        return done
     }
 
     private var content: some View {

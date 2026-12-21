@@ -21,8 +21,8 @@ public struct BodyFlow: View {
                     BodyPages(page: page, permissions: permissions)
                 }
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done", action: onClose)
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close, action: onClose)
                     }
                 }
         }

@@ -102,11 +102,14 @@ public struct LiveRunScreen: View {
 
     private var dock: some View {
         HStack(spacing: Space.s2) {
+            // Coloured as Apple's Workout app: Pause yellow, End red, Resume the one blue action.
             if track.isPaused {
-                SecondaryButton("End", systemImage: "stop.fill") { ending = true }
+                TintedButton("End", systemImage: "stop.fill", tint: Palette.alert, role: .destructive) {
+                    ending = true
+                }
                 PrimaryButton("Resume", systemImage: "play.fill", action: onResume)
             } else {
-                PrimaryButton("Pause", systemImage: "pause.fill", action: onPause)
+                TintedButton("Pause", systemImage: "pause.fill", tint: Palette.paused, action: onPause)
             }
         }
         .padding(.horizontal, Space.s4)

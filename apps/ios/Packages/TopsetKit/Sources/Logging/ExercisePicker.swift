@@ -49,7 +49,7 @@ struct ExercisePicker: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", systemImage: "xmark") { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
                     // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)

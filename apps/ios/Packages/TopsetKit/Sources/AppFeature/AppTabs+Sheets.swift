@@ -45,6 +45,7 @@ extension AppTabs {
         case .friendInvite(let code):
             FriendInviteSheet(
                 code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .home })
+        case .day(let key, let date): DaySheet(key: key, date: date) { againAfterSheet = $0 }
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
         }
@@ -56,7 +57,7 @@ extension AppTabs {
             ExerciseScreen(exerciseID: id, day: day)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { self.sheet = nil }
+                        Button(role: .close) { self.sheet = nil }
                     }
                 }
         }
@@ -102,7 +103,10 @@ extension AppTabs {
     /// either opens once the start sheet has gone.
     func afterSheet() {
         zoomSource = nil
-        if let start = runAfterSheet {
+        if let past = againAfterSheet {
+            againAfterSheet = nil
+            startAgain(past)
+        } else if let start = runAfterSheet {
             runAfterSheet = nil
             run = LiveRun(start)
             runShown = true
@@ -115,8 +119,8 @@ extension AppTabs {
     private func closable(_ screen: some View) -> some View {
         NavigationStack {
             screen.toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { self.sheet = nil }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { self.sheet = nil }
                 }
             }
         }
@@ -130,6 +134,8 @@ enum AppSheet: Identifiable, Hashable {
     case exercise(String)
     /// An exercise's history opened on one day, that day's sets first.
     case exerciseDay(String, day: String)
+    /// One day's lifts, from Today's card once the day is done.
+    case day(String, date: Date)
     case connectAI
     /// Sign in, for a lifter who started without an account.
     case signIn

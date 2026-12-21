@@ -17,7 +17,7 @@ struct LiftHistorySheet: View {
             links.content(.exerciseHistory(exerciseID: exercise.exerciseID)) { _ in }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
                 }
         }

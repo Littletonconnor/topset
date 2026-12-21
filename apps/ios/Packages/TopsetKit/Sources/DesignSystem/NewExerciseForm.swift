@@ -86,10 +86,10 @@ public struct NewExerciseForm: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add", action: add).disabled(trimmed.isEmpty)
+                    Button(role: .confirm, action: add).accessibilityLabel("Add").disabled(trimmed.isEmpty)
                 }
             }
             .onChange(of: name) { _, typed in

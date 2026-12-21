@@ -60,10 +60,11 @@ struct ClubGoalSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(sending ? "Saving" : "Save", action: save).disabled(sending || entry.value == 0)
+                    Button(role: .confirm, action: save).accessibilityLabel("Save")
+                        .disabled(sending || entry.value == 0)
                 }
             }
             .onAppear(perform: start)

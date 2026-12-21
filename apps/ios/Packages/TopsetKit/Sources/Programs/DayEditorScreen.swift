@@ -56,7 +56,7 @@ struct DayEditorScreen: View {
         .toolbar {
             if reordering {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { Motion.animate(.layout) { reordering = false } }
+                    Button(role: .confirm) { Motion.animate(.layout) { reordering = false } }
                 }
             }
         }

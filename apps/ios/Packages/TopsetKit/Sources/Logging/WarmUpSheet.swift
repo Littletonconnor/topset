@@ -50,7 +50,7 @@ struct WarmUpSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", role: .confirm) { dismiss() }
+                    Button(role: .confirm) { dismiss() }
                 }
             }
         }
