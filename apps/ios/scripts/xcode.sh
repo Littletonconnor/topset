@@ -123,14 +123,17 @@ build_destination="generic/platform=iOS Simulator"
 settings=(
   ARCHS=arm64
   CODE_SIGNING_ALLOWED=NO
-  SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
+  SWIFT_TREAT_WARNINGS_AS_ERRORS=NO SWIFT_SUPPRESS_WARNINGS=NO
   COMPILATION_CACHE_ENABLE_CACHING=NO
   COMPILER_INDEX_STORE_ENABLE=NO
   SWIFT_ENABLE_EXPLICIT_MODULES=NO
-  # Swift 6.4 warns about swift-openapi-runtime 1.13.4's multipart iterators
-  # (IsolatedConformances), and command-line settings reach packages too, so
-  # that one group stays a warning until the runtime ships a fix.
-  OTHER_SWIFT_FLAGS='$(inherited) -Wwarning IsolatedConformances'
+  # Warnings are errors, set here rather than by SWIFT_TREAT_WARNINGS_AS_ERRORS
+  # because the compiler takes the last of these flags and Xcode puts that
+  # setting's flag after these. Swift 6.4 warns about swift-openapi-runtime
+  # 1.13.4's multipart iterators (IsolatedConformances), and command-line
+  # settings reach packages too, so that one group stays a warning until the
+  # runtime ships a fix.
+  OTHER_SWIFT_FLAGS='$(inherited) -warnings-as-errors -Wwarning IsolatedConformances'
 )
 # CI always builds from clean, so there it compiles each module whole: a
 # third of the compiler time of file-by-file builds, which only pay off when
