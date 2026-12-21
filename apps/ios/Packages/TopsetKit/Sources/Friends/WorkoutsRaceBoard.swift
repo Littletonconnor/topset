@@ -46,6 +46,10 @@ struct WorkoutsRaceBoard: View {
                 }
             }
             .cardSurface()
+            if let week = challenge.lastWeek, !week.places.isEmpty {
+                LastWeekPodium(week: week)
+            }
+            SeasonTable(challenge: challenge)
             Text("300 points for doing your whole plan, shared out by day, and more for new bests.")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
@@ -68,6 +72,77 @@ struct WorkoutsRaceBoard: View {
                     .foregroundStyle(member.me ? Palette.ink : Palette.ink2)
             }
             .padding(.leading, -Space.s4)
+        }
+    }
+}
+
+/// Last week's top 3, the week the league just scored.
+struct LastWeekPodium: View {
+    let week: LastWeekRecord
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text(verbatim: ChallengeBoardText.weekOf(week)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+            ForEach(Array(week.places.prefix(3).enumerated()), id: \.offset) { _, place in
+                HStack(spacing: Space.s3) {
+                    Text(verbatim: "\(place.place)")
+                        .font(.topsetFootnote.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(place.place == 1 ? Palette.ink : Palette.ink2)
+                        .frame(width: 16)
+                    FriendFace(name: place.displayName, me: place.me, size: 28)
+                    Text(verbatim: place.me ? String(localized: "You") : place.displayName)
+                        .font(place.me ? .topsetHeadline : .topsetBody)
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Spacer()
+                    Text(verbatim: "\(Int(place.score.rounded()))")
+                        .font(.topsetBody)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+}
+
+/// The league so far: weeks won, then season points; the top 3 and the
+/// reader, the rest behind See all.
+struct SeasonTable: View {
+    let challenge: ChallengeRecord
+    @State private var all = false
+
+    var body: some View {
+        let table = ChallengeBoardText.season(challenge)
+        let shown = all ? table : ChallengeBoardText.seasonShown(table)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text("Season").font(.topsetHeadline).foregroundStyle(Palette.ink).padding(.horizontal, Space.s1)
+            VStack(spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, member in
+                    if index > 0 { Divider().padding(.leading, 68) }
+                    BoardRow(member: member, line: ChallengeBoardText.seasonLine(member)) { EmptyView() }
+                }
+                if shown.count < table.count {
+                    Divider().padding(.leading, Space.s4)
+                    Button {
+                        all = true
+                    } label: {
+                        HStack {
+                            Text("See all").font(.topsetBody).foregroundStyle(.tint)
+                            Spacer()
+                        }
+                        .padding(.horizontal, Space.s4)
+                        .frame(minHeight: HitTarget.min)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .cardSurface()
         }
     }
 }

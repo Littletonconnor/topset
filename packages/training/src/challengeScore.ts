@@ -92,6 +92,11 @@ export function usualMonthlyGain(level: Level | null, monthsLogged: number): num
   return monthsLogged < SETTLED_MONTHS ? USUAL_MONTHLY_GAIN.novice : USUAL_MONTHLY_GAIN.intermediate;
 }
 
+/** The usual gain over some weeks at a lifter's level, in percent: what a pace of 1× means. */
+export function usualGainPct(level: Level | null, monthsLogged: number, weeks: number): number {
+  return usualMonthlyGain(level, monthsLogged) * (Math.max(1, weeks) / WEEKS_A_MONTH);
+}
+
 export interface DuelSide {
   /** The best estimated max in the 12 weeks before the duel. */
   readonly startLb: number;
@@ -110,7 +115,7 @@ export interface DuelScore {
 export function duelScore(side: DuelSide, during: readonly Exposure[], weeks: number): DuelScore {
   const top = qualifyingBest(during, DUEL_MIN_RPE);
   const gainPct = top === null || side.startLb <= 0 ? 0 : Math.max(0, tenth((top / side.startLb - 1) * 100));
-  const usual = usualMonthlyGain(side.level, side.monthsLogged) * (Math.max(1, weeks) / WEEKS_A_MONTH);
+  const usual = usualGainPct(side.level, side.monthsLogged, weeks);
   return { gainPct, pace: tenth(gainPct / usual) };
 }
 

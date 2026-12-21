@@ -14,7 +14,7 @@ struct ChallengeBoard: View {
 
     var body: some View {
         switch challenge.kind {
-        case .week: WorkoutsDuelBoard(challenge: challenge)
+        case .week: WorkoutsDuelBoard(challenge: challenge, today: today)
         case .duel: LiftDuelBoard(challenge: challenge)
         case .league: WorkoutsRaceBoard(challenge: challenge, today: today)
         case .goal: WorkoutsTogetherBoard(challenge: challenge, today: today)
@@ -70,9 +70,10 @@ struct BoardRow<Trailing: View>: View {
 }
 
 /// One friend, one week: each person's share of their own plan, and their
-/// planned days as discs, done ones filled.
+/// week Monday to Sunday, the days they trained filled.
 struct WorkoutsDuelBoard: View {
     let challenge: ChallengeRecord
+    let today: String
 
     var body: some View {
         let me = ChallengeBoardText.me(challenge)
@@ -87,7 +88,7 @@ struct WorkoutsDuelBoard: View {
                     index, member in
                     if index > 0 { Divider().padding(.leading, 68) }
                     BoardRow(member: member, line: ChallengeBoardText.days(member)) {
-                        PlanDiscs(trained: member.trained ?? 0, planned: member.planned ?? 0)
+                        WeekStrip(days: ChallengeBoardText.weekDays(member, today: today))
                     }
                 }
             }
@@ -96,18 +97,22 @@ struct WorkoutsDuelBoard: View {
     }
 }
 
-/// A plan's days as discs: filled for each day done, a ring for each still to do.
-struct PlanDiscs: View {
-    let trained: Int
-    let planned: Int
+/// A week Monday to Sunday as lettered discs: filled for a day trained, a
+/// ring for today, faint for a day gone by without a workout or still ahead.
+struct WeekStrip: View {
+    let days: [ChallengeBoardText.WeekDay]
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<min(planned, 7), id: \.self) { day in
-                Circle()
-                    .strokeBorder(day < trained ? Color.clear : Palette.ink3, lineWidth: 1.5)
-                    .background(Circle().fill(day < trained ? Palette.accent : Color.clear))
-                    .frame(width: 10, height: 10)
+        HStack(spacing: 3) {
+            ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+                Text(verbatim: day.letter)
+                    .font(.topsetMicro.weight(.semibold))
+                    .foregroundStyle(day.trained ? Color.white : (day.ahead ? Palette.ink3 : Palette.ink2))
+                    .frame(width: 18, height: 18)
+                    .background(
+                        Circle().fill(day.trained ? Palette.accent : Palette.fillControl.opacity(day.ahead ? 0 : 1))
+                    )
+                    .overlay(Circle().strokeBorder(day.today && !day.trained ? Palette.accent : .clear, lineWidth: 1.5))
             }
         }
         .accessibilityHidden(true)
@@ -125,6 +130,7 @@ struct LiftDuelBoard: View {
             BoardHero(
                 number: "\(ChallengeText.tenth(me?.score ?? 0))×", unit: "your usual pace",
                 line: ChallengeBoardText.duelLine(challenge))
+            DuelClimbChart(challenge: challenge)
             VStack(spacing: 0) {
                 ForEach(
                     Array(([me].compactMap { $0 } + ChallengeBoardText.others(challenge)).enumerated()), id: \.offset

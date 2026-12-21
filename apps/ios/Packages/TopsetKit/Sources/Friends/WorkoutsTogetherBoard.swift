@@ -29,6 +29,8 @@ struct WorkoutsTogetherBoard: View {
             }
             .padding(Space.s4)
             .cardSurface()
+            let trained = ChallengeBoardText.trainedToday(challenge, today: today)
+            if !trained.isEmpty { TrainedTodayRow(people: trained) }
             VStack(spacing: 0) {
                 let people = members
                 ForEach(Array(people.enumerated()), id: \.offset) { index, member in
@@ -84,5 +86,34 @@ struct TogetherBar: View {
         }
         .frame(height: 10)
         .accessibilityHidden(true)
+    }
+}
+
+/// Who in the group trained today, opening their workouts to cheer.
+struct TrainedTodayRow: View {
+    let people: [ChallengeMemberRecord]
+
+    var body: some View {
+        NavigationLink(value: FriendsMoreRoute.latest) {
+            HStack(spacing: Space.s3) {
+                FaceStack(names: people.map { (name: $0.displayName, me: false) })
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Trained today").font(.topsetBody).foregroundStyle(Palette.ink)
+                    Text(verbatim: ChallengeBoardText.names(people))
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Text("Cheer").font(.topsetBody).foregroundStyle(.tint)
+                Image(systemName: "chevron.right").font(.topsetFootnote.weight(.semibold))
+                    .foregroundStyle(Palette.ink3)
+            }
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: HitTarget.min + Space.s2)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .cardSurface()
     }
 }
