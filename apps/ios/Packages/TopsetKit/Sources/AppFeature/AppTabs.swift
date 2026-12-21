@@ -103,13 +103,20 @@ struct AppTabs: View {
         .environment(\.zoomNamespace, zoom)
         .onAppear {
             PerfProbe.mark("home_ready")
+            var watch = Stopwatch()
             // A workout left running when the app was closed opens again.
             workout = WorkoutLog(context: context).activeWorkout()
             if workout == nil { WorkoutActivity.end() }
+            let resumeMs = watch.lap()
             sync.schedule()
             openHandoff()
             writeWidgets()
+            let widgetsMs = watch.lap()
             openTour()
+            // Runs with the first frame; both hangs seen on a phone came within a second or two of it.
+            Diagnostics.note(
+                "tabs opened", area: "launch",
+                ["resume_ms": .double(resumeMs), "widgets_ms": .double(widgetsMs), "total_ms": .double(watch.total)])
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
