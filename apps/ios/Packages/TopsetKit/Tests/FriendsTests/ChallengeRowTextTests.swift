@@ -107,7 +107,7 @@ struct ChallengeGuideTests {
         let friend = ChallengeGuide.kinds(.friend)
         let group = ChallengeGuide.kinds(.group)
         let all = friend.lifting + friend.running + group.lifting + group.running
-        #expect(Set(all) == Set(ChallengeKind.allCases).subtracting([.milesGoal]))
+        #expect(Set(all) == Set(ChallengeKind.allCases.filter { $0 != .milesGoal }))
         #expect(all.count == ChallengeKind.allCases.count - 1)
         #expect(group.running.isEmpty)
         for kind in friend.lifting + friend.running { #expect(ChallengeGuide.who(kind) == .friend) }

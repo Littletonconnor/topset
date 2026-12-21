@@ -36,7 +36,8 @@ struct ChallengeBoardTextTests {
                     $0.planned = 4
                 },
             ])
-        #expect(ChallengeBoardText.share(week.members[0]).map(ChallengeBoardText.percent) == "60%")
+        let share: Double? = ChallengeBoardText.share(week.members[0])
+        #expect(share.map { ChallengeBoardText.percent($0) } == "60%")
         #expect(ChallengeBoardText.weekLine(week) == "Riley 25% · more of your own plan wins")
         #expect(ChallengeBoardText.days(week.members[1]) == "1 of 4 days")
     }
@@ -59,11 +60,11 @@ struct ChallengeBoardTextTests {
 
     @Test("a race shows the top 3, then the reader and the people either side, with a gap between")
     func places() {
-        #expect(ChallengeBoardText.shownPlaces(count: 12, mine: 6) == [0, 1, 2, nil, 5, 6, 7])
-        #expect(ChallengeBoardText.shownPlaces(count: 12, mine: 3) == [0, 1, 2, 3, 4])
-        #expect(ChallengeBoardText.shownPlaces(count: 12, mine: 11) == [0, 1, 2, nil, 10, 11])
-        #expect(ChallengeBoardText.shownPlaces(count: 2, mine: 1) == [0, 1])
-        #expect(ChallengeBoardText.shownPlaces(count: 30, mine: nil) == [0, 1, 2])
+        #expect(ChallengeBoardText.shownPlaces(count: 12, mine: 6) == ([0, 1, 2, nil, 5, 6, 7] as [Int?]))
+        #expect(ChallengeBoardText.shownPlaces(count: 12, mine: 3) == ([0, 1, 2, 3, 4] as [Int?]))
+        #expect(ChallengeBoardText.shownPlaces(count: 12, mine: 11) == ([0, 1, 2, nil, 10, 11] as [Int?]))
+        #expect(ChallengeBoardText.shownPlaces(count: 2, mine: 1) == ([0, 1] as [Int?]))
+        #expect(ChallengeBoardText.shownPlaces(count: 30, mine: nil) == ([0, 1, 2] as [Int?]))
     }
 
     @Test("a race's place reads as an ordinal with the gap to the person above")
@@ -76,9 +77,9 @@ struct ChallengeBoardTextTests {
             ])
         #expect(ChallengeBoardText.standings(race).map(\.displayName) == ["Maya", "Ana", "Ben"])
         #expect(ChallengeBoardText.raceLine(race) == "40 points behind Maya")
-        #expect(
-            ["1st", "2nd", "3rd", "4th", "11th", "12th", "21st"]
-                == [1, 2, 3, 4, 11, 12, 21].map(ChallengeBoardText.ordinal))
+        let places: [Int] = [1, 2, 3, 4, 11, 12, 21]
+        let ordinals: [String] = places.map { ChallengeBoardText.ordinal($0) }
+        #expect(ordinals == ["1st", "2nd", "3rd", "4th", "11th", "12th", "21st"])
     }
 
     @Test("a goal adds everyone's days and says what is left")
@@ -96,9 +97,11 @@ struct ChallengeBoardTextTests {
                 },
             ])
         let sums = ChallengeBoardText.together(goal)
-        #expect([sums.all, sums.mine, sums.target] == [100, 14, 160])
+        #expect(sums.all == 100)
+        #expect(sums.mine == 14)
+        #expect(sums.target == 160)
         #expect(ChallengeBoardText.toGo(goal) == "60 days to go")
-        #expect(ChallengeBoardText.elapsed(goal, today: "2026-12-31") == 1)
-        #expect(ChallengeBoardText.elapsed(goal, today: "2026-11-30") == 0)
+        #expect(ChallengeBoardText.elapsed(goal, today: "2026-12-31") == 1.0)
+        #expect(ChallengeBoardText.elapsed(goal, today: "2026-11-30") == 0.0)
     }
 }
