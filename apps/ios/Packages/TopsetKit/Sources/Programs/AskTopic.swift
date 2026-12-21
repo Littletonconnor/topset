@@ -34,10 +34,10 @@ public enum AskTopic: Hashable, Identifiable {
     var title: String {
         switch self {
         case .newProgram: String(localized: "Have your AI build it")
-        case .session: String(localized: "Plan today's session")
+        case .session: String(localized: "Plan today's workout")
         case .program: String(localized: "Change your program")
         case .day(let date, _, _, _):
-            String(localized: "Change \(date.formatted(.dateTime.weekday(.wide)))'s session")
+            String(localized: "Change \(date.formatted(.dateTime.weekday(.wide)))'s workout")
         case .exercise(_, _, _, let exerciseID): String(localized: "Change \(Catalog.name(exerciseID))")
         case .checkIn(_, let week, _, _): String(localized: "Check in on week \(week)")
         }
@@ -54,7 +54,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .session:
             (
                 String(localized: "Add the lifts it suggests"),
-                String(localized: "Tap Add exercise for each. Each one pre-fills from your last session.")
+                String(localized: "Tap Add exercise for each. Each one pre-fills from your last workout.")
             )
         case .program:
             (

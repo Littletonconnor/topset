@@ -55,7 +55,7 @@ struct InsightDetailScreen: View {
             if handlers.canAsk(insight) {
                 Button("Ask \(record.author)", systemImage: "sparkles") { handlers.ask(insight) }
             }
-            Button(insight.pinned ? "Unpin from Home" : "Pin to Home") { handlers.pin(insight, !insight.pinned) }
+            Button(insight.pinned ? "Unpin from Today" : "Pin to Today") { handlers.pin(insight, !insight.pinned) }
             Button("Show less like this") {
                 handlers.showLess(insight)
                 dismiss()
@@ -66,7 +66,7 @@ struct InsightDetailScreen: View {
             }
         } footer: {
             Text(
-                "Dismiss stops findings about this topic from every AI for 28 days. You can allow them again in Your AI on Home."
+                "Dismiss stops findings about this topic from every AI for 28 days. You can allow them again in Your AI on Today."
             )
         }
     }

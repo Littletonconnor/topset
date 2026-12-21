@@ -16,7 +16,7 @@ public struct LiftFigures: Codable, Hashable, Sendable {
         public var valueLb: Double
         public var changeLb: Double?
         public var vs: CompareSpan.Versus?
-        /// "e1RM 382 (+6)", "e1RM 88 (=)", or "e1RM 382" with nothing to compare.
+        /// "Est. max 382 (+6)", "Est. max 88 (=)", or "Est. max 382" with nothing to compare.
         public var display: String
     }
 
@@ -109,12 +109,13 @@ public struct LiftFigures: Codable, Hashable, Sendable {
         guard let value else { return nil }
         guard let compare, let prior else {
             return E1RMChange(
-                valueLb: value, changeLb: nil, vs: compare?.vs, display: "e1RM \(HouseText.load(value, whole: true))")
+                valueLb: value, changeLb: nil, vs: compare?.vs,
+                display: "Est. max \(HouseText.load(value, whole: true))")
         }
         let change = value - prior
         return E1RMChange(
             valueLb: value, changeLb: change, vs: compare.vs,
-            display: "e1RM \(HouseText.load(value, whole: true)) (\(HouseText.delta(change, whole: true)))")
+            display: "Est. max \(HouseText.load(value, whole: true)) (\(HouseText.delta(change, whole: true)))")
     }
 
     /// Best e1RM per calendar week, oldest first; weeks without one are left out.
@@ -143,7 +144,7 @@ public struct LiftFigures: Codable, Hashable, Sendable {
         }
         let change = last.e1rmLb - first.e1rmLb
         let display =
-            "e1RM \(HouseText.load(first.e1rmLb, whole: true)) \u{2192} \(HouseText.load(last.e1rmLb, whole: true)) (\(HouseText.delta(change, whole: true)))"
+            "Est. max \(HouseText.load(first.e1rmLb, whole: true)) \u{2192} \(HouseText.load(last.e1rmLb, whole: true)) (\(HouseText.delta(change, whole: true)))"
         return BlockChange(
             startLb: first.e1rmLb, endLb: last.e1rmLb, changeLb: change, fromWeek: fromWeek, display: display)
     }

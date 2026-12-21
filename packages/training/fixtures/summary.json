@@ -279,7 +279,7 @@
        "value_lb": 370,
        "change_lb": null,
        "vs": null,
-       "display": "e1RM 370"
+       "display": "Est. max 370"
       },
       "flags": {
        "pr": [],
@@ -303,7 +303,7 @@
        "value_lb": 247,
        "change_lb": null,
        "vs": null,
-       "display": "e1RM 247"
+       "display": "Est. max 247"
       },
       "flags": {
        "pr": [],
@@ -426,7 +426,7 @@
        "value_lb": 382,
        "change_lb": 12,
        "vs": "prior week",
-       "display": "e1RM 382 (+12)"
+       "display": "Est. max 382 (+12)"
       },
       "flags": {
        "pr": [
@@ -440,12 +440,12 @@
        {
         "kind": "e1rm",
         "value": 382,
-        "display": "e1RM 382 (+12)"
+        "display": "Est. max 382 (+12)"
        },
        {
         "kind": "load",
         "value": 310,
-        "display": "Load PR: 310"
+        "display": "New best load: 310"
        }
       ],
       "hard_sets": 3,
@@ -477,7 +477,7 @@
        "value_lb": 234,
        "change_lb": -13,
        "vs": "prior week",
-       "display": "e1RM 234 (−13)"
+       "display": "Est. max 234 (−13)"
       },
       "flags": {
        "pr": [],
@@ -556,13 +556,13 @@
      {
       "kind": "e1rm",
       "value": 382,
-      "display": "e1RM 382 (+12)",
+      "display": "Est. max 382 (+12)",
       "exercise_id": "back-squat"
      },
      {
       "kind": "load",
       "value": 310,
-      "display": "Load PR: 310",
+      "display": "New best load: 310",
       "exercise_id": "back-squat"
      }
     ],
@@ -618,7 +618,7 @@
        "value_lb": 382,
        "change_lb": null,
        "vs": null,
-       "display": "e1RM 382"
+       "display": "Est. max 382"
       },
       "flags": {
        "pr": [
@@ -632,12 +632,12 @@
        {
         "kind": "e1rm",
         "value": 382,
-        "display": "e1RM 382 (+12)"
+        "display": "Est. max 382 (+12)"
        },
        {
         "kind": "load",
         "value": 310,
-        "display": "Load PR: 310"
+        "display": "New best load: 310"
        }
       ],
       "hard_sets": 8,
@@ -664,7 +664,7 @@
        "end_lb": 382,
        "change_lb": 12,
        "from_week": 1,
-       "display": "e1RM 370 → 382 (+12)"
+       "display": "Est. max 370 → 382 (+12)"
       }
      },
      {
@@ -681,7 +681,7 @@
        "value_lb": 247,
        "change_lb": null,
        "vs": null,
-       "display": "e1RM 247"
+       "display": "Est. max 247"
       },
       "flags": {
        "pr": [],
@@ -708,7 +708,7 @@
        "end_lb": 234,
        "change_lb": -13,
        "from_week": 1,
-       "display": "e1RM 247 → 234 (−13)"
+       "display": "Est. max 247 → 234 (−13)"
       }
      }
     ],
@@ -767,13 +767,13 @@
      {
       "kind": "e1rm",
       "value": 382,
-      "display": "e1RM 382 (+12)",
+      "display": "Est. max 382 (+12)",
       "exercise_id": "back-squat"
      },
      {
       "kind": "load",
       "value": 310,
-      "display": "Load PR: 310",
+      "display": "New best load: 310",
       "exercise_id": "back-squat"
      }
     ],

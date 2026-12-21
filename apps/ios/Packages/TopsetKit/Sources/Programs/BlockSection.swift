@@ -26,7 +26,7 @@ struct BlockSection: View {
                 letter: { String($0.short.prefix(1)) }, name: { $0.name }
             ) { block.weekdays = $0.sorted() }
             .listRowBackground(Palette.surface1)
-            Picker("Session", selection: $block.sessionMinutes) {
+            Picker("Workout length", selection: $block.sessionMinutes) {
                 Text("No limit").tag(Int?.none)
                 ForEach(BlockChoices.minuteOptions, id: \.self) { Text("\($0) min").tag(Int?.some($0)) }
             }
@@ -79,7 +79,7 @@ struct BlockSection: View {
         let focused = start + BlockChoices.focusSets
         // A target, not a promise: a muscle trained in one or two slots can land under it.
         let focus = String(
-            localized: "\(names): trained first in their sessions, aiming for \(focused) hard sets a week. ")
+            localized: "\(names): trained first in their workouts, aiming for \(focused) hard sets a week. ")
         return focus + String(localized: "The rest start at \(start). ") + deload
     }
 }

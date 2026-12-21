@@ -97,7 +97,7 @@ struct NextBlockForm: View {
             Section {
                 EmptyView()
             } footer: {
-                Text("Loads and reps still progress every session. These changes set the block's structure.")
+                Text("Loads and reps still progress every workout. These changes set the block's structure.")
             }
         }
         .scrollContentBackground(.hidden)

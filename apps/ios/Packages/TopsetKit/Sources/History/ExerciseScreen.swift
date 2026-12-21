@@ -91,8 +91,8 @@ public struct ExerciseScreen: View {
                             NextTimeCard(target: nextTime.target, because: nextTime.because)
                         }
                         ContentUnavailableView(
-                            "Your sessions show here", systemImage: "chart.xyaxis.line",
-                            description: Text("Log this lift once and its page starts with that session."))
+                            "Your workouts show here", systemImage: "chart.xyaxis.line",
+                            description: Text("Log this lift once and its page starts with that workout."))
                     } else if measureBest == nil {
                         liftPage(history)
                     } else {
@@ -173,10 +173,10 @@ public struct ExerciseScreen: View {
         }
     }
 
-    /// "Chest · Barbell · 52 sessions".
+    /// "Chest · Barbell · 52 workouts".
     var subtitle: String {
         let count = history?.sessions.count
-        let sessions = count.map { "\($0) session\($0 == 1 ? "" : "s")" }
+        let sessions = count.map { "\($0) workout\($0 == 1 ? "" : "s")" }
         return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

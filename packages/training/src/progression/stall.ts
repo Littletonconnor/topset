@@ -116,7 +116,7 @@ export function onStall(judged: Judged): NextTargetResult | null {
   // From the third stall the load holds, unless the lifter can no longer reach the range at it.
   const missed = Math.min(...judged.sets.map((s) => s.reps ?? 0)) < (input.prescription.reps?.min ?? 0);
   if (stalls >= STALL_SESSIONS && !missed) {
-    const because = clip(`No new best in ${sessions} sessions. Same ${loadText(load)}; try a swap next block.`);
+    const because = clip(`No new best in ${sessions} workouts. Same ${loadText(load)}; try a swap next block.`);
     return { ...base, load_lb: load, decision: "hold", because };
   }
   const drop = stallDropFor(judged, stalls);
@@ -133,7 +133,7 @@ function stallDropFor(judged: Judged, stalls: number): { load: number; because: 
   }
   const reps = judged.sets[0]?.reps ?? 0;
   const because = tired
-    ? `${loadText(judged.load)} × ${reps} got harder 3 sessions running. Dropping to ${loadText(dropped)} to recover.`
-    : `No new best in ${stalls * STALL_SESSIONS} sessions. Dropping to ${loadText(dropped)} to build back.`;
+    ? `${loadText(judged.load)} × ${reps} got harder 3 workouts running. Dropping to ${loadText(dropped)} to recover.`
+    : `No new best in ${stalls * STALL_SESSIONS} workouts. Dropping to ${loadText(dropped)} to build back.`;
   return { load: dropped, because: clip(because) };
 }

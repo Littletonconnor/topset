@@ -9,7 +9,7 @@ export type PrKind = (typeof PR_KINDS)[number];
 export interface PrHit {
   readonly kind: PrKind;
   readonly value: number;
-  /** "e1RM 382 (+6)", "Load PR: 315", "Rep PR: 185 × 9", "Volume PR: 12,400 lb". */
+  /** "Est. max 382 (+6)", "New best load: 315", "New best reps: 185 × 9", "New best total: 12,400 lb". */
   readonly display: string;
 }
 
@@ -64,7 +64,7 @@ function repPr(bests: RunningBests, day: Day): PrHit | null {
   if (hit === null) {
     return null;
   }
-  return { kind: "rep", value: hit.reps, display: `Rep PR: ${formatLb(hit.load_lb)} × ${hit.reps}` };
+  return { kind: "rep", value: hit.reps, display: `New best reps: ${formatLb(hit.load_lb)} × ${hit.reps}` };
 }
 
 function beats(value: number | null, best: number | null): value is number {
@@ -96,12 +96,12 @@ export function detectPrs(bests: RunningBests, day: Day): PrHit[] {
     hits.push({
       kind: "e1rm",
       value: day.e1rm_lb,
-      display: `e1RM ${formatLb(day.e1rm_lb, true)} (${formatDelta(day.e1rm_lb - (bests.e1rm ?? 0), true)})`,
+      display: `Est. max ${formatLb(day.e1rm_lb, true)} (${formatDelta(day.e1rm_lb - (bests.e1rm ?? 0), true)})`,
     });
   }
   const load = day.top_set?.load_lb ?? null;
   if (beats(load, bests.load)) {
-    hits.push({ kind: "load", value: load, display: `Load PR: ${formatLb(load)}` });
+    hits.push({ kind: "load", value: load, display: `New best load: ${formatLb(load)}` });
   }
   const rep = repPr(bests, day);
   if (rep !== null) {
@@ -111,7 +111,7 @@ export function detectPrs(bests: RunningBests, day: Day): PrHit[] {
     hits.push({
       kind: "volume",
       value: day.tonnage_lb,
-      display: `Volume PR: ${formatLb(day.tonnage_lb, true)} ${unitSymbol()}`,
+      display: `New best total: ${formatLb(day.tonnage_lb, true)} ${unitSymbol()}`,
     });
   }
   update(bests, day);

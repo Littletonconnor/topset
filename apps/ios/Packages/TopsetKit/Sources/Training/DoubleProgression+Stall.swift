@@ -87,7 +87,7 @@ extension DoubleProgression {
         // From the third stall the load holds, unless the lifter can no longer reach the range at it.
         if stalls >= stallSessions, fewest >= minimum {
             return judged.result(
-                load, .hold, "No new best in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
+                load, .hold, "No new best in \(sessions) workouts. Same \(loadText(load)); try a swap next block.")
         }
         // A run that got harder at the same weight drops on the first stall: more of the same only adds fatigue.
         let tired = stalls >= 1 && gotHarder(judged)
@@ -99,8 +99,8 @@ extension DoubleProgression {
         }
         let because =
             tired
-            ? "\(loadText(load)) × \(judged.sets.first?.reps ?? 0) got harder 3 sessions running. Dropping to \(loadText(dropped)) to recover."
-            : "No new best in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back."
+            ? "\(loadText(load)) × \(judged.sets.first?.reps ?? 0) got harder 3 workouts running. Dropping to \(loadText(dropped)) to recover."
+            : "No new best in \(sessions) workouts. Dropping to \(loadText(dropped)) to build back."
         return judged.result(dropped, .drop, because)
     }
 }

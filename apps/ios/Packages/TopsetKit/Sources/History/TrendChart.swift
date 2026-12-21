@@ -12,7 +12,7 @@ import Training
 struct TrendChart: View {
     /// The Audio Graph's words: the chart's name, the y axis's, and the unit.
     struct Audio {
-        var title = String(localized: "Each session")
+        var title = String(localized: "Each workout")
         var measure = String(localized: "Value")
         var unit = ""
     }

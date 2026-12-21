@@ -37,11 +37,11 @@ extension ExerciseScreen {
         guard selected == nil else { return .empty }
         guard points.count > 1, let first = points.first, let last = points.last else {
             return points.isEmpty
-                ? .note(String(localized: "No sessions in this range. Pick a longer one."))
-                : .note(String(localized: "Your line draws from the second session."))
+                ? .note(String(localized: "No workouts in this range. Pick a longer one."))
+                : .note(String(localized: "Your line draws from the second workout."))
         }
         guard let text = best.changeText(last.value - first.value, scale: scale) else {
-            return .note("Level \(Self.since(first.date))")
+            return .note("Flat \(Self.since(first.date))")
         }
         let up = last.value > first.value
         return .change(up ? String(text.dropFirst()) : text, up: up, since: Self.since(first.date))

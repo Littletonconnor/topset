@@ -49,7 +49,7 @@
         "value_lb": 290,
         "change_lb": 6,
         "vs": "prior week",
-        "display": "e1RM 290 (+6)"
+        "display": "Est. max 290 (+6)"
       },
       "flags": {
         "pr": ["e1rm", "load"],
@@ -74,7 +74,7 @@
         "value_lb": 236,
         "change_lb": 6,
         "vs": "prior week",
-        "display": "e1RM 236 (+6)"
+        "display": "Est. max 236 (+6)"
       },
       "flags": {
         "pr": ["e1rm", "load"],
@@ -142,7 +142,7 @@
         "name": "Barbell Bench Press"
       },
       "kind": "e1rm",
-      "display": "e1RM 290 (+6)"
+      "display": "Est. max 290 (+6)"
     },
     {
       "exercise": {
@@ -150,7 +150,7 @@
         "name": "Barbell Bench Press"
       },
       "kind": "load",
-      "display": "Load PR: 215"
+      "display": "New best load: 215"
     },
     {
       "exercise": {
@@ -158,7 +158,7 @@
         "name": "Barbell Row"
       },
       "kind": "e1rm",
-      "display": "e1RM 236 (+6)"
+      "display": "Est. max 236 (+6)"
     },
     {
       "exercise": {
@@ -166,7 +166,7 @@
         "name": "Barbell Row"
       },
       "kind": "load",
-      "display": "Load PR: 175"
+      "display": "New best load: 175"
     }
   ],
   "recovery": {

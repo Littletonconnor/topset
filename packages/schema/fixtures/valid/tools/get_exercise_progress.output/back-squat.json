@@ -1,8 +1,8 @@
 {
   "as_of": "2026-12-15T20:00:00.000Z",
   "tz": "America/Chicago",
-  "headline": "Back Squat e1RM 358, a PR on 8 Dec. 2 sessions so far.",
-  "caveats": ["2 sessions in 12 weeks; a trend needs 3."],
+  "headline": "Back Squat est. max 358, a new best on 8 Dec. 2 workouts so far.",
+  "caveats": ["2 workouts in 12 weeks; a trend needs 3."],
   "next_cursor": null,
   "exercise": {
     "id": "back-squat",
@@ -125,12 +125,12 @@
   "prs": {
     "e1rm": {
       "value_lb": 358,
-      "display": "e1RM 358",
+      "display": "Est. max 358",
       "date": "2026-12-08"
     },
     "load": {
       "value_lb": 265,
-      "display": "Load PR: 265",
+      "display": "New best load: 265",
       "date": "2026-12-08"
     }
   },
@@ -151,7 +151,7 @@
     "e1rm_lb": 352,
     "low_lb": 330,
     "high_lb": 374,
-    "display": "Settling: e1RM about 352 (330–374), from 2 sessions. Loads still move with each rated set."
+    "display": "Settling: est. max about 352 (330–374), from 2 workouts. Loads still move with each rated set."
   },
   "measure": null
 }

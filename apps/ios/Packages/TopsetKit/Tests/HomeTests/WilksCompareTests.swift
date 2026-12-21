@@ -22,7 +22,7 @@ struct WilksCompareTests {
     func belowRange() {
         let reading = WilksStanding.reading(100, scale: .women, age: 45)
         #expect(
-            WilksCompare.headline(reading, scale: .women) == "Just below the range of women aged 40 to 49 who compete.")
+            WilksCompare.headline(reading, scale: .women) == "Not yet in the range of women aged 40 to 49 who compete.")
     }
 
     @Test("birth years run from age 14 back to 90, youngest first")

@@ -14,7 +14,7 @@ public struct PRHit: Codable, Hashable, Sendable {
 
     public var kind: Kind
     public var value: Double
-    /// "e1RM 382 (+6)", "Load PR: 315", "Rep PR: 185 × 9", "Volume PR: 12,400 lb".
+    /// "Est. max 382 (+6)", "New best load: 315", "New best reps: 185 × 9", "New best total: 12,400 lb".
     public var display: String
 }
 
@@ -38,15 +38,15 @@ struct RunningBests {
     mutating func detect(_ day: Day) -> [PRHit] {
         var hits: [PRHit] = []
         if let e1rm = day.e1rmLb, let best = self.e1rm, e1rm > best {
-            let text = "e1RM \(HouseText.load(e1rm, whole: true)) (\(HouseText.delta(e1rm - best, whole: true)))"
+            let text = "Est. max \(HouseText.load(e1rm, whole: true)) (\(HouseText.delta(e1rm - best, whole: true)))"
             hits.append(PRHit(kind: .e1rm, value: e1rm, display: text))
         }
         if let load = day.topLoadLb, let best = self.load, load > best {
-            hits.append(PRHit(kind: .load, value: load, display: "Load PR: \(HouseText.load(load))"))
+            hits.append(PRHit(kind: .load, value: load, display: "New best load: \(HouseText.load(load))"))
         }
         if let rep = repPR(day) { hits.append(rep) }
         if hits.isEmpty, let best = tonnage, day.tonnageLb > best {
-            let text = "Volume PR: \(HouseText.load(day.tonnageLb, whole: true)) \(WeightUnit.current.symbol)"
+            let text = "New best total: \(HouseText.load(day.tonnageLb, whole: true)) \(WeightUnit.current.symbol)"
             hits.append(PRHit(kind: .volume, value: day.tonnageLb, display: text))
         }
         fold(day)
@@ -67,7 +67,7 @@ struct RunningBests {
         }
         guard let hit else { return nil }
         return PRHit(
-            kind: .rep, value: Double(hit.reps), display: "Rep PR: \(HouseText.load(hit.loadLb)) × \(hit.reps)")
+            kind: .rep, value: Double(hit.reps), display: "New best reps: \(HouseText.load(hit.loadLb)) × \(hit.reps)")
     }
 
     private mutating func fold(_ day: Day) {

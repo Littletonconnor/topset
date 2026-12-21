@@ -23,7 +23,7 @@ struct SessionRows: View {
     let rows: [Row]
     /// Only the top set, as the Top set tab reads.
     var topOnly = false
-    /// "All 13 sessions", pushed when there are more rows than shown.
+    /// "All 13 workouts", pushed when there are more rows than shown.
     var more: (label: String, total: Int)?
     var onMore: () -> Void = {}
 
@@ -114,7 +114,7 @@ struct SessionRows: View {
     }
 }
 
-/// Every session of a lift, from "All 13 sessions".
+/// Every session of a lift, from "All 13 workouts".
 struct SessionsScreen: View {
     let name: String
     let rows: [SessionRows.Row]

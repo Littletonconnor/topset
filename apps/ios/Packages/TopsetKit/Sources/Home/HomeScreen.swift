@@ -195,7 +195,7 @@ public struct HomeScreen: View {
     private var headerButtons: some View {
         MoreMenu {
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
-            Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
+            Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
         }
     }
 

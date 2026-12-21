@@ -33,7 +33,7 @@ public struct DeloadOfferCard: View {
                         CardButton("Not now", .gray, action: dismiss)
                         CardButton("Make it lighter", .tinted, action: take)
                     } else {
-                        CardButton("Got it", .gray, action: dismiss)
+                        CardButton("Keep this week", .gray, action: dismiss)
                     }
                 }
             }
@@ -45,11 +45,11 @@ public struct DeloadOfferCard: View {
     VStack(spacing: Space.s3) {
         DeloadOfferCard(
             headline: "Back Squat and Bench Press stalled this week.",
-            detail: "Take next week lighter: half the sets, 10% lighter.",
+            detail: "Take next week lighter: up to 3 fewer sets a lift, 10% lighter.",
             take: {}, dismiss: {})
         DeloadOfferCard(
             headline: "Back Squat and Bench Press stalled this week.",
-            detail: "Take this week lighter: half the sets, 10% lighter, RPE 6 or easier.",
+            detail: "Take this week lighter: up to 3 fewer sets a lift, 10% lighter, at RPE 6.",
             take: nil, dismiss: {})
     }
     .padding()

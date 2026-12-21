@@ -69,10 +69,10 @@ extension ExerciseScreen {
             RecordsCard(records: records)
         }
         if !rows.isEmpty {
-            sectionTitle("Sessions")
+            sectionTitle("Workouts")
             SessionRows(
                 rows: Array(rows.prefix(3)), topOnly: topOnly,
-                more: rows.count > 3 ? ("All \(rows.count) sessions", rows.count) : nil,
+                more: rows.count > 3 ? ("All \(rows.count) workouts", rows.count) : nil,
                 onMore: { showsSessions = true })
         }
     }

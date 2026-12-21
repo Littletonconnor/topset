@@ -107,7 +107,7 @@ struct ChallengeStartSheet: View {
             name: ChallengeText.kindName(.milesGoal), length: String(localized: "Every month"),
             line: full
                 ? String(localized: "You're in 3 monthly groups. Leave one to start another.")
-                : String(localized: "One miles goal, every month.")
+                : String(localized: "One \(ChallengeArrival.distanceWord) goal, every month.")
         ) { MonthlyGroupGlyph() }
         if full {
             row

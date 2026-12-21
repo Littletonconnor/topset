@@ -42,7 +42,7 @@ struct SyncScreen: View {
                 Section {
                     NavigationLink(value: SettingsPage.feedback) {
                         SettingsLabel(
-                            "Send feedback", detail: "Say what you changed so it can be fixed", symbol: "bubble.left")
+                            "Send feedback", detail: "Say what you changed and what you saw", symbol: "bubble.left")
                     }
                 }
             }

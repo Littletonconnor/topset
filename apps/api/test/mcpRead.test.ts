@@ -110,7 +110,7 @@ describe("get_training_summary", () => {
     expect(out.period).toEqual({ label: "Week 3", from: "2026-12-14", to: "2026-12-20" });
     expect(out.program).toMatchObject({ name: "Upper/Lower Strength", week: 3, of: 12 });
     expect(out.lifts.map((lift) => lift.exercise.id)).toEqual(["barbell-bench-press", "barbell-row"]);
-    expect(out.lifts[0]?.e1rm?.display).toBe("e1RM 294 (+7)");
+    expect(out.lifts[0]?.e1rm?.display).toBe("Est. max 294 (+7)");
     expect(out.caveats[0]).toBe(
       "Week 3 runs to 20 Dec; figures count only what's logged so far, so hard sets read low until it ends.",
     );
@@ -175,10 +175,10 @@ describe("the other reads", () => {
       estimate_lb: 286,
       display: "265 × 8, 8 Dec; est. 286 now",
     });
-    expect(out.headline).toBe("Back Squat e1RM 362, a PR on 8 Dec. 2 sessions so far.");
+    expect(out.headline).toBe("Back Squat est. max 362, a new best on 8 Dec. 2 workouts so far.");
     expect(out.calibration).toMatchObject({ state: "settling", source: "history", e1rm_lb: 352 });
     expect(out.calibration?.display).toBe(
-      "Settling: e1RM about 352 (330–374), from 2 sessions. Loads still move with each rated set.",
+      "Settling: est. max about 352 (330–374), from 2 workouts. Loads still move with each rated set.",
     );
   });
 

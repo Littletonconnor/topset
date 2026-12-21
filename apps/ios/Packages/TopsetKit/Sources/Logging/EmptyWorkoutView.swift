@@ -20,7 +20,7 @@ struct EmptyWorkoutView: View {
             Text("Each exercise shows last time and fills in today’s numbers.")
         } actions: {
             if let onAsk, !connections.isEmpty {
-                Button("Or ask your AI for today’s session", action: onAsk)
+                Button("Or ask your AI for today’s workout", action: onAsk)
                     .font(.topsetCallout)
                     .foregroundStyle(Palette.accentText)
             }

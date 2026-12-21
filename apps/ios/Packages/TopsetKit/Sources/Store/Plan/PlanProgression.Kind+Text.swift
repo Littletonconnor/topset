@@ -1,4 +1,5 @@
 import Contracts
+import Training
 
 /// The words onboarding, Settings and the program builder show for each way
 /// weights go up, kept in one place so every screen says the same thing.
@@ -16,7 +17,7 @@ extension PlanProgression.Kind {
         case .double: "Add reps at the same load until every set reaches the top of the range, then add load."
         case .fixed: "Loads stay where you set them until you change them."
         case .ai:
-            "Your AI proposes new loads as drafts. Between its updates, double progression keeps every lift moving."
+            "Your AI proposes new loads to review. Loads hold until it does; after \(aiFallbackDays) days without one, double progression takes over."
         }
     }
 }

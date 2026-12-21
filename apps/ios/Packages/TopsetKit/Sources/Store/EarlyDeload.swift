@@ -36,8 +36,8 @@ public struct EarlyDeload: Hashable, Sendable {
     /// What the lighter week is, and when.
     public var detail: String {
         week == nil
-            ? String(localized: "Take this week lighter: half the sets, 10% lighter, RPE 6 or easier.")
-            : String(localized: "Take next week lighter: half the sets, 10% lighter.")
+            ? String(localized: "Take this week lighter: up to 3 fewer sets a lift, 10% lighter, at RPE 6.")
+            : String(localized: "Take next week lighter: up to 3 fewer sets a lift, 10% lighter.")
     }
 
     /// Half a slot's sets, at most 3 fewer, never below one.

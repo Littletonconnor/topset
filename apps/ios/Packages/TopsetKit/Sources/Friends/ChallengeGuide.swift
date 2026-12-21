@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Store
 
 /// What each kind of challenge is, in plain words: its glyph, how long it
 /// runs, one line on how you win for the start sheet, and three steps for
@@ -45,7 +46,7 @@ enum ChallengeGuide {
         case .week: "Workouts"
         case .both: "Week together"
         case .duel: "A lift"
-        case .miles: "Miles"
+        case .miles: ChallengeArrival.distanceTitle
         case .league, .goal, .milesGoal, .milesRace: ChallengeText.kindName(kind)
         }
     }
@@ -58,9 +59,9 @@ enum ChallengeGuide {
         case .duel: "Bigger est. max gain, paced by level."
         case .league: "Points for planned days done."
         case .goal: "One target from everyone’s plans."
-        case .miles: "More miles by Sunday."
-        case .milesGoal: "One miles goal for the month."
-        case .milesRace: "Most miles in 4 weeks."
+        case .miles: "More \(ChallengeArrival.distanceWord) by Sunday."
+        case .milesGoal: "One \(ChallengeArrival.distanceWord) goal for the month."
+        case .milesRace: "Most \(ChallengeArrival.distanceWord) in 4 weeks."
         }
     }
 
@@ -131,9 +132,11 @@ enum ChallengeGuide {
         case .duel: "Who gains more est. max on one lift, paced by level so any two lifters play fair."
         case .league: "Up to 12 people. Points each week for planned days done; a champion after 12 weeks."
         case .goal: "One target for the month: everyone’s planned days added up. No winner."
-        case .miles: "Who runs farther by Sunday, or more of their own usual week."
+        case .miles:
+            "Most \(ChallengeArrival.distanceWord) by Sunday wins, or the biggest jump over your own usual week."
         case .milesGoal: "One distance for the month, run together. No ranking."
-        case .milesRace: "Up to 30 people. Each week’s farthest runner takes the week; most miles in 4 weeks wins."
+        case .milesRace:
+            "Up to 30 people. Each week’s farthest runner takes the week; most \(ChallengeArrival.distanceWord) in 4 weeks wins."
         }
     }
 
@@ -145,9 +148,9 @@ enum ChallengeGuide {
         case .duel: "How a duel works"
         case .league: "How a league works"
         case .goal: "How a goal together works"
-        case .miles: "How a miles duel works"
-        case .milesGoal: "How a miles goal works"
-        case .milesRace: "How a miles race works"
+        case .miles: "How a \(ChallengeArrival.distanceWord) duel works"
+        case .milesGoal: "How a \(ChallengeArrival.distanceWord) goal works"
+        case .milesRace: "How a \(ChallengeArrival.distanceWord) race works"
         }
     }
 
@@ -218,7 +221,9 @@ extension ChallengeGuide {
             [
                 Step(title: "Every run counts", detail: "Runs you track and runs from Apple Health"),
                 Step(title: "The week’s farthest runner takes it", detail: "Last week’s top three show on Monday"),
-                Step(title: "Most miles in 4 weeks wins", detail: "Distance only, at any pace"),
+                Step(
+                    title: "Most \(ChallengeArrival.distanceWord) in 4 weeks wins",
+                    detail: "Distance only, at any pace"),
             ]
         }
     }

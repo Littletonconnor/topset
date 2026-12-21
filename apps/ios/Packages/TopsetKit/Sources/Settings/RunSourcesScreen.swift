@@ -50,7 +50,7 @@ struct RunSourcesScreen: View {
             } header: {
                 Text(sources.isEmpty ? "Runs you record anywhere count here" : "Add another app")
             } footer: {
-                Text("They count in History, your miles challenges.")
+                Text("They count in History and in your \(ChallengeArrival.distanceWord) challenges.")
             }
             if !recent.isEmpty { lastIn }
         }

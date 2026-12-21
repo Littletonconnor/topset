@@ -1,5 +1,6 @@
 import Contracts
 import DesignSystem
+import Store
 import SwiftUI
 
 /// A group miles race over 4 weeks: the reader's place by distance so far,
@@ -56,7 +57,7 @@ struct MilesRaceBoard: View {
             if let week = challenge.lastWeek, !week.places.isEmpty {
                 LastWeekPodium(week: week) { ChallengeText.distance($0) }
             }
-            Text("Every run counts, tracked or from Apple Health. Most miles in 4 weeks wins.")
+            Text("Runs tracked or from Apple Health all count. Most \(ChallengeArrival.distanceWord) in 4 weeks wins.")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
                 .padding(.horizontal, Space.s1)

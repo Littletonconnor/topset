@@ -7,7 +7,7 @@ import Foundation
 nonisolated struct LastNight: Equatable, Sendable {
     struct Fact: Equatable, Sendable {
         let value: Double
-        /// "40 min over your usual", "Within your normal", "Learning your usual".
+        /// "40 min over your usual", "Within your usual", "Learning your usual".
         let note: String
     }
 
@@ -35,7 +35,7 @@ nonisolated struct LastNight: Equatable, Sendable {
         hrv = todays[.hrvMs].map { value in
             let enough = hrvs.count >= Self.nightsNeeded
             return Fact(
-                value: value, note: enough ? Self.hrvNote(value, usual: Self.median(hrvs)) : "Learning your normal")
+                value: value, note: enough ? Self.hrvNote(value, usual: Self.median(hrvs)) : "Learning your usual")
         }
     }
 
@@ -48,18 +48,18 @@ nonisolated struct LastNight: Equatable, Sendable {
     /// Within 20 minutes counts as usual.
     static func sleepNote(_ minutes: Double, usual: Double) -> String {
         let delta = Int((minutes - usual).rounded())
-        guard abs(delta) >= 20 else { return "About your usual" }
+        guard abs(delta) >= 20 else { return "Within your usual" }
         let size = abs(delta) >= 60 ? sleepText(Double(abs(delta))) : "\(abs(delta)) min"
         return "\(size) \(delta > 0 ? "over" : "under") your usual"
     }
 
-    /// Within 10% counts as normal.
+    /// Within 10% counts as usual.
     static func hrvNote(_ value: Double, usual: Double) -> String {
-        guard usual > 0 else { return "Within your normal" }
+        guard usual > 0 else { return "Within your usual" }
         let ratio = value / usual
-        if ratio < 0.9 { return "Below your normal" }
-        if ratio > 1.1 { return "Above your normal" }
-        return "Within your normal"
+        if ratio < 0.9 { return "Below your usual" }
+        if ratio > 1.1 { return "Above your usual" }
+        return "Within your usual"
     }
 
     static func median(_ values: [Double]) -> Double {

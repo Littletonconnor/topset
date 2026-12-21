@@ -31,12 +31,12 @@ public enum PlanText {
         return prescription.amrapLast ? text + "+" : text
     }
 
-    /// "185 lb", "BW + 25 lb", "RPE 8", "75% e1RM", or nil when there is nothing to say.
+    /// "185 lb", "BW + 25 lb", "RPE 8", "75% of est. max", or nil when there is nothing to say.
     public static func load(_ prescription: Prescription) -> String? {
         switch prescription.target {
         case .load(let lb): "\(loadLabel(lb))"
         case .bodyweight(let added): added.map { "BW + \(loadLabel($0))" } ?? "BW"
-        case .percentOfE1RM(let pct): "\(decimalText(pct))% e1RM"
+        case .percentOfE1RM(let pct): "\(decimalText(pct))% of est. max"
         case .rpe: prescription.rpe.map { "RPE \(decimalText($0.max))" }
         case .time(_, _, let load), .distance(_, _, let load, _): load.map { loadLabel($0) }
         case .assisted(let help): "−\(loadLabel(help)) help"

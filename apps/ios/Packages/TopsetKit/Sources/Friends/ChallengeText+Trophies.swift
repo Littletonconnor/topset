@@ -1,4 +1,5 @@
 import Contracts
+import Store
 
 /// What each trophy in a trophy case is called and drawn with: an SF Symbol in ink, never gold.
 extension ChallengeText {
@@ -18,9 +19,9 @@ extension ChallengeText {
         case .seasonChampion: "Season champion"
         case .goalReached: "Goal reached"
         case .rematchWon: "Rematch won"
-        case .milesWon: "Miles won"
-        case .milesGoalReached: "Miles goal reached"
-        case .milesRaceWon: "Miles race won"
+        case .milesWon: "\(ChallengeArrival.distanceTitle) won"
+        case .milesGoalReached: "\(ChallengeArrival.distanceTitle) goal reached"
+        case .milesRaceWon: "\(ChallengeArrival.distanceTitle) race won"
         case .planKept: "Plan kept"
         case .weekTogether: "Kept together"
         }

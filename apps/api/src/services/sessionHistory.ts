@@ -137,10 +137,10 @@ function headlineFor(span: Span, page: { total: number; sessions: readonly Sessi
   const { total } = page;
   const latest = page.sessions[0];
   if (latest === undefined) {
-    return `No sessions logged in ${spanLabel(span)}.`;
+    return `No workouts logged in ${spanLabel(span)}.`;
   }
   const when = daysAgo(Math.max(0, daysBetween(latest.local_date, today)));
-  return `${plural(total, "session")} in ${spanLabel(span)}; latest ${latest.name}, ${when}.`;
+  return `${plural(total, "workout")} in ${spanLabel(span)}; latest ${latest.name}, ${when}.`;
 }
 
 const BAD_CURSOR = failure("invalid_input", {

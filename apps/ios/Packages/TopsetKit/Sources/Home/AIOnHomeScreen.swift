@@ -38,7 +38,7 @@ struct AIOnHomeScreen: View {
                 cadenceSection(who: choice.selected?.name ?? String(localized: "your AI"))
                 blocksSection
             }
-            .navigationTitle("Your AI on Home")
+            .navigationTitle("Your AI on Today")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }

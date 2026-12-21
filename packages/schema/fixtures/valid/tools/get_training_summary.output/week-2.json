@@ -45,7 +45,7 @@
         "value_lb": 382,
         "change_lb": 6,
         "vs": "prior week",
-        "display": "e1RM 382 (+6)"
+        "display": "Est. max 382 (+6)"
       },
       "flags": {
         "pr": ["e1rm"],
@@ -70,7 +70,7 @@
         "value_lb": 88,
         "change_lb": 0,
         "vs": "prior week",
-        "display": "e1RM 88 (=)"
+        "display": "Est. max 88 (=)"
       },
       "flags": {
         "pr": [],
@@ -103,7 +103,7 @@
         "name": "Back Squat"
       },
       "kind": "e1rm",
-      "display": "e1RM 382 (+6)"
+      "display": "Est. max 382 (+6)"
     }
   ],
   "recovery": {

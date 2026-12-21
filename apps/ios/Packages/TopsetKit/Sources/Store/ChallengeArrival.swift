@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Training
 
 /// A challenge result that just came down: what it is called on Friends and in
 /// its notification ("Your workouts duel with Alex is in"), and which results
@@ -9,6 +10,13 @@ import Foundation
 public enum ChallengeArrival {
     /// Days after a challenge ends that its result is still news.
     static let freshDays = 2
+
+    /// "miles", or "km" for a kilogram lifter: the word in every distance
+    /// challenge's name, so each lifter reads their own unit.
+    public static var distanceWord: String { DistanceUnit.long.symbol() == .miles ? "miles" : "km" }
+
+    /// "Miles" or "Km", to start a name: "Miles duel", "Km duel".
+    public static var distanceTitle: String { DistanceUnit.long.symbol() == .miles ? "Miles" : "Km" }
 
     /// "Your workouts duel with Alex is in", "This week's workouts race is in".
     public static func title(_ result: ChallengeResultRecord) -> String {
@@ -22,13 +30,13 @@ public enum ChallengeArrival {
         case .duel:
             let lift = result.exerciseID.map { "\(Catalog.name($0)) duel" } ?? "lift duel"
             return String(localized: "Your \(lift)\(with) is in")
-        case .miles: return String(localized: "Your miles duel\(with) is in")
+        case .miles: return String(localized: "Your \(distanceWord) duel\(with) is in")
         case .leagueWeek: return String(localized: "This week's workouts race is in")
         case .season: return String(localized: "The workouts race season is in")
         case .goal: return String(localized: "Your workouts together result is in")
-        case .milesGoal: return String(localized: "Your miles together result is in")
-        case .milesWeek: return String(localized: "This week's miles race is in")
-        case .milesRace: return String(localized: "The miles race is in")
+        case .milesGoal: return String(localized: "Your \(distanceWord) together result is in")
+        case .milesWeek: return String(localized: "This week's \(distanceWord) race is in")
+        case .milesRace: return String(localized: "The \(distanceWord) race is in")
         }
     }
 

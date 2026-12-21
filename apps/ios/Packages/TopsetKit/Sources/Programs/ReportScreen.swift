@@ -32,7 +32,7 @@ public struct ReportScreen: View {
             if let figures {
                 Section {
                     HStack(alignment: .top, spacing: Space.s4) {
-                        StatFigure("Sessions", value: "\(figures.sessions)", delta: figures.sessionsDelta)
+                        StatFigure("Workouts", value: "\(figures.sessions)", delta: figures.sessionsDelta)
                         StatFigure("Sets", value: "\(figures.sets)")
                     }
                     .padding(.vertical, Space.s1)
@@ -45,7 +45,7 @@ public struct ReportScreen: View {
                     SectionLabel("Lifts")
                 }
             }
-            paragraph("Volume", report.volume)
+            paragraph("Sets per muscle", report.volume)
             paragraph("Recovery", report.recovery)
             if !report.carryForward.isEmpty {
                 Section {

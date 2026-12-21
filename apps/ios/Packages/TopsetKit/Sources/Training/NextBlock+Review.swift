@@ -97,7 +97,7 @@ extension NextBlock {
         }
         guard let range = slot.reps, signals.stalls > 0, slot.blocksAtRange >= 2 else { return nil }
         let to = neighbour(range)
-        let reason = clip("No e1RM best at \(span(range)) in 2 blocks. \(span(to)) reps for a new stimulus.")
+        let reason = clip("No new est. max at \(span(range)) in 2 blocks. \(span(to)) reps for a new stimulus.")
         return reps(slot, to: to, rpe: nil, reason: reason)
     }
 

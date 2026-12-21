@@ -36,7 +36,7 @@ function unratedCaveat(history: LiftHistory, period: Span): string | null {
   if (unrated === 0) {
     return null;
   }
-  return `${unrated} of ${plural(sets, "set has", "sets have")} no RPE; their e1RMs assume a set to failure.`;
+  return `${unrated} of ${plural(sets, "set has", "sets have")} no RPE; their est. maxes assume a set to failure.`;
 }
 
 export function summaryCaveats({ input, history, volume, recovery }: CaveatInput): string[] {

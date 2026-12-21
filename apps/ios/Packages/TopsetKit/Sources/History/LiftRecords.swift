@@ -38,7 +38,7 @@ struct LiftRecords: Hashable {
         if let top = estimates.reversed().max(by: { $0.1 < $1.1 }) {
             cells.append(
                 Cell(
-                    title: String(localized: "Best est. 1RM"), value: loadText(top.1, whole: true),
+                    title: String(localized: "Best est. max"), value: loadText(top.1, whole: true),
                     unit: WeightUnit.current.symbol, detail: day(top.0), isNew: isNew(top.0)))
         }
         let sets = history.sessions.reversed().flatMap { session in
@@ -114,7 +114,7 @@ struct LiftRecords: Hashable {
         if let first = history.sessions.last {
             cells.append(
                 Cell(
-                    title: String(localized: "Sessions"), value: "\(history.sessions.count)", unit: nil,
+                    title: String(localized: "Workouts"), value: "\(history.sessions.count)", unit: nil,
                     detail: "since \(day(first.date))", isNew: false))
         }
         return cells

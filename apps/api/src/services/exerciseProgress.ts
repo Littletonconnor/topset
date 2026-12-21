@@ -50,7 +50,7 @@ function bestOf(exposures: readonly Exposure[], pick: (e: Exposure) => number | 
 function caveatsFor(all: readonly Exposure[], recent: readonly Exposure[], weeks: number): string[] {
   const unrated = all.reduce((total, e) => total + e.unrated_sets, 0);
   return [
-    ...(recent.length < 3 ? [`${plural(recent.length, "session")} in ${weeks} weeks; a trend needs 3.`] : []),
+    ...(recent.length < 3 ? [`${plural(recent.length, "workout")} in ${weeks} weeks; a trend needs 3.`] : []),
     ...(unrated > 0 ? [`RPE missing on ${plural(unrated, "set")}; their e1RMs assume no reps were left.`] : []),
   ];
 }
@@ -81,7 +81,7 @@ function measureHeadline(exercise: CatalogRow, measure: Output["measure"]): stri
   if (measure === null || last === undefined) {
     return null;
   }
-  const count = plural(measure.by_session.length, "session");
+  const count = plural(measure.by_session.length, "workout");
   return `${exercise.name} ${measure.title.toLowerCase()} ${last.display} on ${formatDay(last.date)}. ${count} so far.`;
 }
 
@@ -90,9 +90,9 @@ function headlineFor(exercise: CatalogRow, all: readonly Exposure[], trend: Tren
   if (latest === undefined) {
     return `No ${exercise.name} logged yet.`;
   }
-  const e1rm = latest.e1rm_lb === null ? "has no e1RM" : `e1RM ${formatLb(latest.e1rm_lb, true)}`;
-  const pr = latest.prs.some((hit) => hit.kind === "e1rm") ? ", a PR" : "";
-  const tail = trend === null ? `${plural(all.length, "session")} so far.` : `${trend.display}.`;
+  const e1rm = latest.e1rm_lb === null ? "has no est. max" : `est. max ${formatLb(latest.e1rm_lb, true)}`;
+  const pr = latest.prs.some((hit) => hit.kind === "e1rm") ? ", a new best" : "";
+  const tail = trend === null ? `${plural(all.length, "workout")} so far.` : `${trend.display}.`;
   return `${exercise.name} ${e1rm}${pr} on ${formatDay(latest.local_date)}. ${tail}`;
 }
 
@@ -177,8 +177,8 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
     trend,
     records: records(all),
     prs: {
-      e1rm: e1rm === null ? null : { ...e1rm, display: `e1RM ${formatLb(e1rm.value_lb, true)}` },
-      load: load === null ? null : { ...load, display: `Load PR: ${formatLb(load.value_lb)}` },
+      e1rm: e1rm === null ? null : { ...e1rm, display: `Est. max ${formatLb(e1rm.value_lb, true)}` },
+      load: load === null ? null : { ...load, display: `New best load: ${formatLb(load.value_lb)}` },
     },
     rpe_at_load: rpeAtLoad(recent),
     flags: liftFlags(all, context.today),

@@ -21,7 +21,7 @@ struct LiftRecordsTests {
                 (id: "b", date: day(7), sets: [set(100, 6), set(100, 5, rpe: 9)]),
             ], traits: traits)
         let cells = LiftRecords(history).cells
-        #expect(cells.map(\.title) == ["Best est. 1RM", "Heaviest set", "Most reps"])
+        #expect(cells.map(\.title) == ["Best est. max", "Heaviest set", "Most reps"])
         #expect(cells.map(\.value) == ["127", "100 × 6", "85 × 10"])
         #expect(cells.map(\.isNew) == [true, true, false])
     }

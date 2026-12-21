@@ -59,7 +59,7 @@ struct ExportScreen: View {
                 if failed {
                     Text("That export couldn't be made. Try again.")
                 } else if countFailed {
-                    Text("The count couldn't be made. Export still makes the file.")
+                    Text("Couldn't count the rows. The file still exports.")
                 }
             }
         }

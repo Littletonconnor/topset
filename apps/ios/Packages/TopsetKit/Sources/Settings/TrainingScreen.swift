@@ -26,7 +26,7 @@ struct TrainingScreen: View {
             } header: {
                 SectionLabel("Rest timer")
             } footer: {
-                Text("Compound lifts are squats, presses, pulls and rows. Programs can set their own rest.")
+                Text("Compound lifts are squats, hinges, presses, pulls and rows. Programs can set their own rest.")
             }
             rpeSection
             Section(label: "Workouts") {
