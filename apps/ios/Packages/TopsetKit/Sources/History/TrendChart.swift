@@ -37,6 +37,8 @@ struct TrendChart: View {
     var dates: ClosedRange<Date>?
     /// Month labels under the chart; a stack draws them under its last chart only.
     var showsDates = true
+    /// Seconds between the y axis's labels, for an axis of times; nil lets the chart pick.
+    var yStride: Double?
     @Binding var selected: Point?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var touched: Date?
@@ -91,9 +93,10 @@ struct TrendChart: View {
         }
         .chartXSelection(value: $touched)
         .chartYScale(domain: domain)
-        .modifier(DateScale(dates: dates))
+        .modifier(DateScale(dates: xDomain))
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(position: .trailing, values: yStride.map { .stride(by: $0) } ?? .automatic(desiredCount: 4)) {
+                value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
                 AxisValueLabel(horizontalSpacing: Space.s2) {
                     if let number = value.as(Double.self) { Text(verbatim: axis(number)) }
@@ -102,7 +105,7 @@ struct TrendChart: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: ChartTicks.dates(in: xRange)) { _ in
+            AxisMarks(values: xTicks) { _ in
                 if showsDates {
                     AxisValueLabel(
                         format: isLong ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
@@ -177,19 +180,6 @@ struct TrendChart: View {
         let before = points[low - 1]
         let after = points[low]
         return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date) ? before : after
-    }
-}
-
-extension TrendChart {
-    /// The dates the x axis spans.
-    fileprivate var xRange: ClosedRange<Date> {
-        dates ?? ((points.first?.date ?? .now)...(points.last?.date ?? .now))
-    }
-
-    /// Whether the axis spans more than about two months, so it names months.
-    fileprivate var isLong: Bool {
-        if let dates { return dates.upperBound.timeIntervalSince(dates.lowerBound) > 60 * 86_400 }
-        return Self.isLong(points)
     }
 }
 
