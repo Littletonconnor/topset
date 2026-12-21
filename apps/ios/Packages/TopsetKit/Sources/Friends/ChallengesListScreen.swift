@@ -4,9 +4,11 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Every challenge, from "All N challenges": invites that need the reader,
-/// then running ones (soonest ending first, monthly groups by the end of
-/// their month), then those waiting on a friend, each in one row shape.
+/// Every challenge, from the Challenges row on Home or "All N challenges" on
+/// Friends: invites that need the reader, then running ones (soonest ending
+/// first, monthly groups by the end of their month), then those waiting on a
+/// friend, each in one row shape, and Past challenges last. + starts one;
+/// with nothing yet, the intro card says what a challenge is.
 struct ChallengesListScreen: View {
     let sync: SyncService
 
@@ -14,6 +16,7 @@ struct ChallengesListScreen: View {
     @Query private var states: [FriendsState]
     @State private var accepting: String?
     @State private var refusal: String?
+    @State private var starting: ChallengeStart?
 
     private var groups: [(ChallengeRowText.Group, [ChallengeItem])] {
         ChallengeItem.groups(states.first?.challenges ?? .empty, states.first?.clubs ?? .empty)
@@ -24,6 +27,7 @@ struct ChallengesListScreen: View {
         let atGroupLimit = ClubText.atLimit(states.first?.clubs ?? .empty)
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
+                if groups.isEmpty { ChallengesIntroCard { starting = ChallengeStart() } }
                 ForEach(groups, id: \.0) { entry in
                     let (group, rows) = entry
                     VStack(alignment: .leading, spacing: Space.s3) {
@@ -39,12 +43,24 @@ struct ChallengesListScreen: View {
                         .cardSurface()
                     }
                 }
+                if let challenges = states.first?.challenges, !challenges.past.isEmpty || !challenges.trophies.isEmpty {
+                    SeeAllRow(title: String(localized: "Past challenges"), route: FriendsMoreRoute.past)
+                        .cardSurface()
+                }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
         .navigationTitle("Challenges")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Start a challenge", systemImage: "plus") { starting = ChallengeStart() }
+            }
+        }
+        .sheet(item: $starting) { start in
+            ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
+        }
         .alert(
             "This challenge can't start",
             isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
