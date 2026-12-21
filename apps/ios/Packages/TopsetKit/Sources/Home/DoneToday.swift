@@ -1,5 +1,6 @@
 import Foundation
 import Store
+import SwiftUI
 import Training
 
 /// What today's finished training came to, for Today's card once the day is
@@ -33,7 +34,7 @@ struct DoneToday: Equatable {
     }
 
     /// "New best" over one lift's name, "New bests" over "Bench +1".
-    var bestTitle: String { bests > 1 ? String(localized: "New bests") : String(localized: "New best") }
+    var bestTitle: LocalizedStringKey { bests > 1 ? "New bests" : "New best" }
 
     var bestValue: String? {
         guard let best else { return nil }

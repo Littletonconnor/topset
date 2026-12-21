@@ -1,6 +1,7 @@
 import Foundation
 import Store
 import SwiftData
+import SwiftUI
 import Testing
 import Training
 

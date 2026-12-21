@@ -61,7 +61,7 @@ struct DoneTodayContent: View {
         if let best = done.bestValue {
             HStack(alignment: .lastTextBaseline, spacing: Space.s1) {
                 NewBestMark(.star)
-                StatFigure(done.bests > 1 ? "New bests" : "New best", value: best)
+                StatFigure(done.bestTitle, value: best)
             }
         }
     }
