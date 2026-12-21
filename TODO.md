@@ -101,11 +101,6 @@ On the next TestFlight build.
 
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
-- [ ] 🙋 **What stays open once a plan lapses** (since 21 Dec; thread
-      "Record Connor's pricing and roadmap picks"). See Topset Pro. Sign in,
-      Subscribe, Restore and Delete account must stay open (Apple 5.1.1(v)).
-      Recommended **also Export**, so a lifter can always take their own
-      data; otherwise nothing else works without the plan.
 
 ### List Topset in Claude and ChatGPT
 
@@ -407,9 +402,8 @@ What the rules say:
   turns into, and Restore Purchases, Terms and Privacy are on it.
 - **Some things stay open without the plan.** Sign in, Subscribe, Restore
   Purchases and Delete account must work for anyone (5.1.1(v) requires
-  account deletion in the app). Exporting the lifter's own data is
-  recommended too (Waiting on Connor), so nothing is held back once a plan
-  lapses.
+  account deletion in the app). Export stays open too (Connor, 21 Dec),
+  so a lifter can always take their own data once a plan lapses.
 - **App Review needs a way in.** The review account gets a free grant, so
   reviewers see the full app; the notes say so.
 - **Inside ChatGPT, Topset can't sell or promote the plan** (plugin
