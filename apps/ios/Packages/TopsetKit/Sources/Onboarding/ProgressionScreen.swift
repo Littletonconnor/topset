@@ -69,7 +69,7 @@ struct ProgressionScreen: View {
             "Incline dumbbell press, 3 × 8–12: \(start) × 12, 12, 12 today, so next time is \(next) × 8."
         case .fixed: "Incline dumbbell press, 3 × 8–12: \(start) × 12, 12, 12 today, and next time is \(start) again."
         case .ai:
-            "Loads hold until your AI sends its weekly update. After 10 days without one, double progression takes over."
+            "Loads hold until your AI sends its weekly update. After \(aiFallbackDays) days without one, double progression takes over."
         }
     }
 

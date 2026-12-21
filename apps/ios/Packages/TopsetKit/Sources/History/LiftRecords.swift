@@ -114,7 +114,7 @@ struct LiftRecords: Hashable {
         if let first = history.sessions.last {
             cells.append(
                 Cell(
-                    title: String(localized: "Workouts"), value: "\(history.workouts.count)", unit: nil,
+                    title: String(localized: "Workouts"), value: "\(history.sessions.count)", unit: nil,
                     detail: "since \(day(first.date))", isNew: false))
         }
         return cells
