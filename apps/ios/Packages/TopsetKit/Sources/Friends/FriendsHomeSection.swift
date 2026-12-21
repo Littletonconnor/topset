@@ -89,7 +89,7 @@ public struct FriendsHomeSection: View {
                     .frame(width: 40, height: 40)
                     .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
             } trailing: {
-                if home.needsYou > 0 { Badge(verbatim: "\(home.needsYou) new") }
+                if home.needsYou > 0 { Badge(verbatim: String(localized: "\(home.needsYou) new")) }
             }
         }
         .buttonStyle(.plain)

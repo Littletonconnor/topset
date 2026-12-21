@@ -44,8 +44,13 @@ struct FriendsHome: Equatable {
         let count: (ChallengeRowText.Group) -> Int = { group in items.first { $0.0 == group }?.1.count ?? 0 }
         guard let soonest = items.first(where: { $0.0 == .running })?.1.first else {
             let invites = count(.needsYou)
-            if invites > 0 { return invites == 1 ? "1 invite waiting" : "\(invites) invites waiting" }
-            return count(.waiting) > 0 ? "Waiting on a friend to accept" : "A duel with one friend, or a group"
+            if invites > 0 {
+                return invites == 1
+                    ? String(localized: "1 invite waiting") : String(localized: "\(invites) invites waiting")
+            }
+            return count(.waiting) > 0
+                ? String(localized: "Waiting on a friend to accept")
+                : String(localized: "A duel with one friend, or a group")
         }
         let running = count(.running)
         let first: String
@@ -54,8 +59,8 @@ struct FriendsHome: Equatable {
             let timing = ChallengeText.timing(startsOn: challenge.startsOn, endsOn: challenge.endsOn, today: today)
             first = "\(ChallengeRowText.title(challenge)) · \(timing)"
         case .monthly(let group):
-            first = "\(group.name) · every month"
+            first = String(localized: "\(group.name) · every month")
         }
-        return running == 1 ? first : "\(running) running · \(first)"
+        return running == 1 ? first : String(localized: "\(running) running · \(first)")
     }
 }
