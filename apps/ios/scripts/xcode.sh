@@ -32,7 +32,9 @@
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
 #                                  build, install and open the app on the
-#                                  simulator, optionally with a seeded lifter
+#                                  simulator, optionally with a seeded lifter:
+#                                  week3, first-day, kilograms, mid-workout,
+#                                  layoff, no-program or year (DemoSeed.swift)
 #   scripts/xcode.sh logs          stream the app's log (subsystem
 #                                  app.topset.Topset) from the simulator
 #   scripts/xcode.sh slowest       build TopsetKit from clean with the
