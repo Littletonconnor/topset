@@ -6,14 +6,14 @@ import type { Challenge, ChallengeMember, Challenges } from "@topset/schema/chal
 import { addDays } from "@topset/training/weeks.ts";
 import { challengePlans } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { periodsOf } from "./friendChallengeDates.ts";
+import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
 import { loadChallengeWorld, planKey } from "./friendChallengeLoad.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { nameOf, pairKind, pastOf } from "./friendChallengePast.ts";
 import type { View } from "./friendChallengePast.ts";
 import { finishDue, trophyCase } from "./friendChallengeResults.ts";
 import { countsIn, memberScore, plansToFreeze } from "./friendChallengeScores.ts";
-import { daysOf, duelTrail, lastWeekOf, seasonOf } from "./friendChallengeTrail.ts";
+import { daysOf, duelTrail, lastWeekOf, raceTotal, seasonOf } from "./friendChallengeTrail.ts";
 import type { MemberScore } from "./friendChallengeScores.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { localDate } from "./periods.ts";
@@ -28,7 +28,7 @@ const membersOf = (world: ChallengeWorld, challenge: ChallengeRow) =>
 /** The member's score in the period running today; null before they start or before it does. */
 function scoreToday(view: View, challenge: ChallengeRow, member: MemberRow): MemberScore | null {
   const lifter = view.lifters.get(member.athleteId);
-  const period = periodsOf(challenge).find((p) => p.kind !== "season" && p.from <= view.today && p.to >= view.today);
+  const period = periodsOf(challenge).find((p) => !isWholeSpan(p) && p.from <= view.today && p.to >= view.today);
   if (member.state === "invited" || lifter === undefined || period === undefined || !countsIn(member, period)) {
     return null;
   }
@@ -74,6 +74,7 @@ function liveMember(
     usual_pct: trail.usualPct,
     weeks_won: season.weeksWon,
     season_points: season.seasonPoints,
+    total_m: raceTotal(view, challenge, member),
   };
 }
 

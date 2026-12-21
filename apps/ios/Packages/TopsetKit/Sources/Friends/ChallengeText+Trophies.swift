@@ -12,6 +12,7 @@ extension ChallengeText {
         case .rematchWon: "Rematch won"
         case .milesWon: "Miles won"
         case .milesGoalReached: "Miles goal reached"
+        case .milesRaceWon: "Miles race won"
         }
     }
 
@@ -25,6 +26,7 @@ extension ChallengeText {
         case .rematchWon: "arrow.triangle.2.circlepath"
         case .milesWon: "figure.run"
         case .milesGoalReached: "map"
+        case .milesRaceWon: "flag.pattern.checkered"
         }
     }
 }

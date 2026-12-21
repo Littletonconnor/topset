@@ -1,5 +1,5 @@
 // Challenges between friends (RFC 0030, parts 6 and 10): a week, a lift duel, a
-// weekly league, a goal together, a weekly miles duel and a monthly miles goal, their results, past challenges, the
+// weekly league, a goal together, a weekly miles duel, a monthly miles goal and a 4-week miles race, their results, past challenges, the
 // trophy case and the record between two lifters. Scores are the server's;
 // the phone shows them. Nothing here reaches MCP.
 import { z } from "zod";
@@ -8,13 +8,13 @@ import { LocalDate } from "./primitives.ts";
 import { Outcome, TrophyCount, TrophyKind } from "./challengeParts.ts";
 import { LiftLevelName } from "./friends.ts";
 
-export const ChallengeKind = z.enum(["week", "duel", "league", "goal", "miles", "miles_goal"]);
+export const ChallengeKind = z.enum(["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race"]);
 
 /** A new challenge. The phone makes the id, so sending it again changes nothing. */
 export const ChallengeSpec = z.object({
   id: ChallengeID,
   kind: ChallengeKind,
-  /** One friend for a week, duel or miles duel; 2 to 11 for a league or goal; 1 to 29 for a miles goal. */
+  /** One friend for a week, duel or miles duel; 2 to 11 for a league or goal; 1 to 29 for a miles goal or miles race. */
   friend_ids: z.array(AthleteID).min(1).max(29),
   /** The duel's lift; null otherwise. */
   exercise_id: z.string().nullable(),
@@ -35,9 +35,9 @@ export const ChallengeMember = z.object({
   display_name: z.string(),
   me: z.boolean(),
   state: z.enum(["invited", "joined", "left"]),
-  /** Points so far (week, league), pace (duel), metres or percent (miles duel); null for a goal or before it starts. */
+  /** Points so far (week, league), pace (duel), metres or percent (miles duel), metres this week (miles race); null for a goal or before it starts. */
   score: z.number().nullable(),
-  /** Metres run so far in a miles duel or miles goal; null for other kinds. */
+  /** Metres run so far in a miles duel or miles goal, or this week in a miles race; null for other kinds. */
   metres: z.number().nullable().default(null),
   /** A duel's gain above the start, in percent to a tenth. */
   gain_pct: z.number().nullable(),
@@ -52,12 +52,15 @@ export const ChallengeMember = z.object({
   gain_weeks: z.array(z.number()).nullable().default(null),
   /** A duel's usual gain over its whole length at this member's level, in percent: a pace of 1×. */
   usual_pct: z.number().nullable().default(null),
-  /** A league's weeks won so far and season points (the best 10 weeks); null for other kinds. */
+  /** Weeks won so far in a league or miles race; null for other kinds. */
   weeks_won: z.number().int().nullable().default(null),
+  /** A league's season points (the best 10 weeks); null for other kinds. */
   season_points: z.number().nullable().default(null),
+  /** Metres run over a miles race so far, which decides it; null for other kinds. */
+  total_m: z.number().nullable().default(null),
 });
 
-/** One of the top three in a league's last finished week. */
+/** One of the top three in a league's or miles race's last finished week; a race scores in metres. */
 export const WeekPlace = z.object({
   athlete_id: AthleteID,
   display_name: z.string(),
@@ -86,7 +89,7 @@ export const Challenge = z.object({
   /** A miles duel scored as a percent of each runner's usual week. */
   even: z.boolean().default(false),
   members: z.array(ChallengeMember),
-  /** A league's last finished week, once one has finished; null otherwise. */
+  /** A league's or miles race's last finished week, once one has finished; null otherwise. */
   last_week: LastWeek.nullable().default(null),
 });
 
@@ -98,7 +101,7 @@ export const ResultMember = z.object({
   score: z.number(),
   /** A duel's gain, or an evened miles duel's percent of the runner's usual week. */
   gain_pct: z.number().nullable(),
-  /** Metres run, for a miles duel or a miles goal. */
+  /** Metres run, for a miles duel, a miles goal or a miles race. */
   metres: z.number().nullable().default(null),
   outcome: Outcome,
 });
@@ -106,7 +109,7 @@ export const ResultMember = z.object({
 /** One finished week, duel, league week, season or goal, stored once and never changed. */
 export const ChallengeResult = z.object({
   challenge_id: ChallengeID,
-  kind: z.enum(["week", "duel", "league_week", "season", "goal", "miles", "miles_goal"]),
+  kind: z.enum(["week", "duel", "league_week", "season", "goal", "miles", "miles_goal", "miles_week", "miles_race"]),
   exercise_id: z.string().nullable(),
   from: LocalDate,
   to: LocalDate,

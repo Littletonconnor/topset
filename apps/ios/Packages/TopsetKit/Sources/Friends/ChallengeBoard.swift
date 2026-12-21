@@ -18,6 +18,7 @@ struct ChallengeBoard: View {
         case .duel: LiftDuelBoard(challenge: challenge)
         case .league: WorkoutsRaceBoard(challenge: challenge, today: today)
         case .goal: WorkoutsTogetherBoard(challenge: challenge, today: today)
+        case .milesRace: MilesRaceBoard(challenge: challenge)
         case .miles, .milesGoal: EmptyView()
         }
     }

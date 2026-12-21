@@ -12,6 +12,9 @@ import type { ChallengeRow, ChallengeWorld, MemberRow } from "./friendChallengeL
 import type { Lifter } from "./friendFigures.ts";
 import { plannedIn } from "./friendLoad.ts";
 
+/** Kinds scored by distance run, challenges and results alike. */
+const RUN_KINDS: ReadonlySet<string> = new Set(["miles", "miles_goal", "miles_week", "miles_race"]);
+
 /** Days a week assumed for a lifter with no program and no usual days set. */
 const DEFAULT_DAYS = 3;
 
@@ -62,7 +65,7 @@ function duelOf(context: Context, member: MemberRow, scope: { lifter: Lifter; sp
   return duelScore(side, exposures, weeks);
 }
 
-/** A miles duel or miles goal: the distance, and an evened duel's percent of the runner's usual week. */
+/** A miles duel, miles goal or miles race: the distance, and an evened duel's percent of the runner's usual week. */
 function milesOf(
   context: Context,
   member: MemberRow,
@@ -70,7 +73,7 @@ function milesOf(
 ): Omit<MemberScore, "trained"> {
   const { span } = ran;
   const metres = span.to < span.from ? 0 : metresIn(ran.lifter.runs, span);
-  if (context.period.kind === "miles_goal") {
+  if (context.period.kind !== "miles") {
     return { score: metres, gainPct: null, planned: 0, metres };
   }
   const { even } = context.challenge;
@@ -91,7 +94,7 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
     const duel = duelOf(context, member, { lifter, span });
     return { score: duel.pace, gainPct: duel.gainPct, trained, planned: 0, metres: null };
   }
-  if (period.kind === "miles" || period.kind === "miles_goal") {
+  if (RUN_KINDS.has(period.kind)) {
     return { ...milesOf(context, member, { lifter, span }), trained };
   }
   const planned = plannedOver(context, lifter);
@@ -110,7 +113,7 @@ export function plansToFreeze(
   lifters: readonly { member: MemberRow; lifter: Lifter }[],
 ): { athleteId: Lifter["id"]; weekOf: string; planned: number }[] {
   // Only plan points freeze a plan; distance and a duel's gain need none.
-  if (challenge.kind === "duel" || challenge.kind === "miles" || challenge.kind === "miles_goal") {
+  if (challenge.kind === "duel" || RUN_KINDS.has(challenge.kind)) {
     return [];
   }
   return lifters.flatMap(({ member, lifter }) =>

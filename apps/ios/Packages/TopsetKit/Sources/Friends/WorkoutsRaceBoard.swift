@@ -84,6 +84,8 @@ struct WorkoutsRaceBoard: View {
 /// Last week's top 3, the week the league just scored.
 struct LastWeekPodium: View {
     let week: LastWeekRecord
+    /// Points for a league, distance for a miles race.
+    var score: (Double) -> String = { "\(Int($0.rounded()))" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
@@ -101,7 +103,7 @@ struct LastWeekPodium: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     Spacer()
-                    Text(verbatim: "\(Int(place.score.rounded()))")
+                    Text(verbatim: score(place.score))
                         .font(.topsetBody)
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink2)

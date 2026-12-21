@@ -25,13 +25,13 @@ enum ChallengeGuide {
 
     /// The kinds for lifting, then for running, in the start sheet's order.
     static let lifting: [ChallengeKind] = [.week, .duel, .league, .goal]
-    static let running: [ChallengeKind] = [.miles, .milesGoal]
+    static let running: [ChallengeKind] = [.miles, .milesRace, .milesGoal]
 
     /// What one side of the start sheet offers, lifting then running.
     static func kinds(_ who: Who) -> (lifting: [ChallengeKind], running: [ChallengeKind]) {
         switch who {
         case .friend: ([.week, .duel], [.miles])
-        case .group: ([.league, .goal], [])
+        case .group: ([.league, .goal], [.milesRace])
         }
     }
 
@@ -45,7 +45,7 @@ enum ChallengeGuide {
         case .week: "Workouts"
         case .duel: "A lift"
         case .miles: "Miles"
-        case .league, .goal, .milesGoal: ChallengeText.kindName(kind)
+        case .league, .goal, .milesGoal, .milesRace: ChallengeText.kindName(kind)
         }
     }
 
@@ -58,6 +58,7 @@ enum ChallengeGuide {
         case .goal: "One target from everyone’s plans."
         case .miles: "More miles by Sunday."
         case .milesGoal: "One miles goal for the month."
+        case .milesRace: "Most miles in 4 weeks."
         }
     }
 
@@ -69,6 +70,7 @@ enum ChallengeGuide {
         case .goal: "person.2"
         case .miles: "figure.run"
         case .milesGoal: "target"
+        case .milesRace: "flag.pattern.checkered"
         }
     }
 
@@ -78,6 +80,7 @@ enum ChallengeGuide {
         case .week, .miles: "7 days"
         case .duel: "4 or 8 weeks"
         case .league: "12 weeks"
+        case .milesRace: "4 weeks"
         case .goal, .milesGoal: "1 month"
         }
     }
@@ -91,6 +94,7 @@ enum ChallengeGuide {
         case .goal: "One target for the month: everyone’s planned days added up. No winner."
         case .miles: "Who runs farther by Sunday, or more of their own usual week."
         case .milesGoal: "One distance for the month, run together. No ranking."
+        case .milesRace: "Up to 30 people. Each week’s farthest runner takes the week; most miles in 4 weeks wins."
         }
     }
 
@@ -103,6 +107,7 @@ enum ChallengeGuide {
         case .goal: "How a goal together works"
         case .miles: "How a miles duel works"
         case .milesGoal: "How a miles goal works"
+        case .milesRace: "How a miles race works"
         }
     }
 
@@ -125,7 +130,7 @@ enum ChallengeGuide {
             [
                 Step(title: "Score points each week", detail: "Plan days done and new bests"),
                 Step(title: "The week’s top scorer takes it", detail: "Places show only inside the league"),
-                Step(title: "After 12 weeks, a champion", detail: "Most weeks won, then most points"),
+                Step(title: "After 12 weeks, a champion", detail: "Most points over your best 10 weeks"),
             ]
         case .goal:
             [
@@ -145,6 +150,12 @@ enum ChallengeGuide {
                 Step(title: "Pick a distance for the month", detail: "Everyone’s runs add up"),
                 Step(title: "Every run moves the bar", detail: "Logged or from Apple Health"),
                 Step(title: "Reach it together", detail: "Nobody is ranked"),
+            ]
+        case .milesRace:
+            [
+                Step(title: "Every run counts", detail: "Runs you track and runs from Apple Health"),
+                Step(title: "The week’s farthest runner takes it", detail: "Last week’s top three show on Monday"),
+                Step(title: "Most miles in 4 weeks wins", detail: "Distance only, at any pace"),
             ]
         }
     }

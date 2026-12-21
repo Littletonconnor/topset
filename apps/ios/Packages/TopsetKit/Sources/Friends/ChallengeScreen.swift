@@ -71,7 +71,7 @@ struct ChallengeScreen: View {
         } message: { ending in
             Text(
                 ending == .leave
-                    ? (challenge?.kind == .milesGoal
+                    ? ([.milesGoal, .milesRace].contains(challenge?.kind)
                         ? "Your distance so far still counts." : "Your points so far count to Sunday.")
                     : "For illness or injury. It ends for everyone with no result, and you can start a rematch later."
             )

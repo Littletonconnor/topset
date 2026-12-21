@@ -1,12 +1,14 @@
 // What a running challenge's board draws beyond the score (RFC 0030, part 6):
 // the days each member trained in the running week or month, a lift duel's
-// gain week by week against the usual gain for each level, and a league's
-// weeks won, season points and last week's top three. Read from the same
+// gain week by week against the usual gain for each level, a league's weeks
+// won, season points and last week's top three, and a miles race's weeks won,
+// distance so far and last week's top three. Read from the same
 // loaded world as the scores, so a board costs no extra queries.
 import type { LastWeek } from "@topset/schema/challenges.ts";
 import { duelScore, seasonPoints, usualGainPct } from "@topset/training/challengeScore.ts";
+import { metresIn } from "@topset/training/milesScore.ts";
 import { addDays, daysBetween } from "@topset/training/weeks.ts";
-import { periodsOf } from "./friendChallengeDates.ts";
+import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
 import type { ChallengeRow, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { nameOf } from "./friendChallengePast.ts";
 import type { View } from "./friendChallengePast.ts";
@@ -24,7 +26,7 @@ export function daysOf(view: View, challenge: ChallengeRow, member: MemberRow): 
     return null;
   }
   const lifter = view.lifters.get(member.athleteId);
-  const period = periodsOf(challenge).find((p) => p.kind !== "season" && p.from <= view.today && p.to >= view.today);
+  const period = periodsOf(challenge).find((p) => !isWholeSpan(p) && p.from <= view.today && p.to >= view.today);
   if (lifter === undefined || period === undefined || member.state === "invited") {
     return null;
   }
@@ -60,27 +62,39 @@ export function duelTrail(
 }
 
 const weeksOf = (results: readonly ResultRow[], challenge: ChallengeRow) =>
-  results.filter((r) => r.challengeId === challenge.id && r.kind === "league_week");
+  results.filter(
+    (r) => r.challengeId === challenge.id && r.kind === (challenge.kind === "league" ? "league_week" : "miles_week"),
+  );
 
-/** A league member's weeks won and season points so far. */
+/** A miles race member's distance over the race so far; null for other kinds and before they join. */
+export function raceTotal(view: View, challenge: ChallengeRow, member: MemberRow): number | null {
+  const lifter = view.lifters.get(member.athleteId);
+  if (challenge.kind !== "miles_race" || lifter === undefined || member.state === "invited") {
+    return null;
+  }
+  const to = lastCounted(challenge.endsOn, lifter, member);
+  return to < challenge.startsOn ? 0 : metresIn(lifter.runs, { from: challenge.startsOn, to });
+}
+
+/** A league or miles race member's weeks won, and a league's season points, so far. */
 export function seasonOf(
   results: readonly ResultRow[],
   challenge: ChallengeRow,
   member: MemberRow,
 ): { weeksWon: number | null; seasonPoints: number | null } {
-  if (challenge.kind !== "league") {
+  if (challenge.kind !== "league" && challenge.kind !== "miles_race") {
     return { weeksWon: null, seasonPoints: null };
   }
   const mine = weeksOf(results, challenge).filter((r) => r.athleteId === member.athleteId);
   return {
     weeksWon: mine.filter((r) => r.outcome === "won" || r.outcome === "tied").length,
-    seasonPoints: seasonPoints(mine.map((r) => r.score)),
+    seasonPoints: challenge.kind === "league" ? seasonPoints(mine.map((r) => r.score)) : null,
   };
 }
 
-/** A league's last finished week and its top three, people who tie sharing a place; null before one finishes. */
+/** A league's or miles race's last finished week and its top three, people who tie sharing a place; null before one finishes. */
 export function lastWeekOf(view: View, challenge: ChallengeRow, results: readonly ResultRow[]): LastWeek | null {
-  if (challenge.kind !== "league") {
+  if (challenge.kind !== "league" && challenge.kind !== "miles_race") {
     return null;
   }
   const weeks = weeksOf(results, challenge);

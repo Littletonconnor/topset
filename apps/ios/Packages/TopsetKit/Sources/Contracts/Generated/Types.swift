@@ -33922,6 +33922,7 @@ extension Components {
             case goal = "goal"
             case miles = "miles"
             case milesGoal = "miles_goal"
+            case milesRace = "miles_race"
         }
         /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
         package struct ChallengeSpec: Codable, Hashable, Sendable {
@@ -34070,6 +34071,8 @@ extension Components {
             package var weeksWon: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/season_points`.
             package var seasonPoints: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/total_m`.
+            package var totalM: Swift.Double?
             /// Creates a new `ChallengeMember`.
             ///
             /// - Parameters:
@@ -34088,6 +34091,7 @@ extension Components {
             ///   - usualPct:
             ///   - weeksWon:
             ///   - seasonPoints:
+            ///   - totalM:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
@@ -34103,7 +34107,8 @@ extension Components {
                 gainWeeks: [Swift.Double]? = nil,
                 usualPct: Swift.Double? = nil,
                 weeksWon: Swift.Int? = nil,
-                seasonPoints: Swift.Double? = nil
+                seasonPoints: Swift.Double? = nil,
+                totalM: Swift.Double? = nil
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
@@ -34120,6 +34125,7 @@ extension Components {
                 self.usualPct = usualPct
                 self.weeksWon = weeksWon
                 self.seasonPoints = seasonPoints
+                self.totalM = totalM
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -34137,6 +34143,7 @@ extension Components {
                 case usualPct = "usual_pct"
                 case weeksWon = "weeks_won"
                 case seasonPoints = "season_points"
+                case totalM = "total_m"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -34200,6 +34207,10 @@ extension Components {
                     Swift.Double.self,
                     forKey: .seasonPoints
                 )
+                self.totalM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .totalM
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
@@ -34215,7 +34226,8 @@ extension Components {
                     "gain_weeks",
                     "usual_pct",
                     "weeks_won",
-                    "season_points"
+                    "season_points",
+                    "total_m"
                 ])
             }
         }
@@ -34510,6 +34522,7 @@ extension Components {
             case rematchWon = "rematch_won"
             case milesWon = "miles_won"
             case milesGoalReached = "miles_goal_reached"
+            case milesRaceWon = "miles_race_won"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -34704,6 +34717,8 @@ extension Components {
                 case goal = "goal"
                 case miles = "miles"
                 case milesGoal = "miles_goal"
+                case milesWeek = "miles_week"
+                case milesRace = "miles_race"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
             package var kind: Components.Schemas.ChallengeResult.KindPayload

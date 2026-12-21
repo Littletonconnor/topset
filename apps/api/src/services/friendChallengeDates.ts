@@ -1,7 +1,7 @@
 // When a challenge runs and when each of its results is due (RFC 0030, part
 // 6 and 10): a week or miles duel runs to Sunday, a duel 4 or 8 weeks, a
-// league 12 weeks scored each week and then as a season, a goal or miles
-// goal to the month's end. A result is
+// league 12 weeks scored each week and then as a season, a miles race 4 weeks
+// scored each week and then as a whole, a goal or miles goal to the month's end. A result is
 // final 12 hours after the period's last day ends for every member.
 import type { ChallengeKind } from "@topset/schema/challenges.ts";
 import type { ResultKind } from "@topset/training/challengeScore.ts";
@@ -9,6 +9,7 @@ import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { localDate } from "./periods.ts";
 
 export const LEAGUE_WEEKS = 12;
+export const MILES_RACE_WEEKS = 4;
 /** An invite waits this long for an answer. */
 export const INVITE_DAYS = 3;
 /** Results wait this long after the last member's last day ends, so late syncs still count. */
@@ -43,6 +44,9 @@ export function lastDay(kind: ChallengeKind, from: string, weeks: number | null)
     case "league": {
       return addDays(weekStart(from), LEAGUE_WEEKS * 7 - 1);
     }
+    case "miles_race": {
+      return addDays(weekStart(from), MILES_RACE_WEEKS * 7 - 1);
+    }
     case "goal":
     case "miles_goal": {
       return monthEnd(from);
@@ -50,18 +54,22 @@ export function lastDay(kind: ChallengeKind, from: string, weeks: number | null)
   }
 }
 
-/** Every period that gets a result, in order; a league's season comes last. */
+/** Every period that gets a result, in order; a league's season, or a miles race as a whole, comes last. */
 export function periodsOf(challenge: { kind: ChallengeKind; startsOn: string; endsOn: string }): Period[] {
   const { kind, startsOn: from, endsOn: to } = challenge;
-  if (kind !== "league") {
+  if (kind !== "league" && kind !== "miles_race") {
     return [{ kind, from, to }];
   }
+  const week = kind === "league" ? "league_week" : "miles_week";
   const weeks: Period[] = [];
   for (let monday = weekStart(from); monday <= to; monday = addDays(monday, 7)) {
-    weeks.push({ kind: "league_week", from: monday < from ? from : monday, to: addDays(monday, 6) });
+    weeks.push({ kind: week, from: monday < from ? from : monday, to: addDays(monday, 6) });
   }
-  return [...weeks, { kind: "season", from, to }];
+  return [...weeks, { kind: kind === "league" ? "season" : "miles_race", from, to }];
 }
+
+/** Whether a period is one week of a longer challenge, so it is the one running "this week". */
+export const isWholeSpan = (period: Period): boolean => period.kind === "season" || period.kind === "miles_race";
 
 /** Whether every member's last day of the period ended at least 12 hours ago. */
 export function isDue(period: Period, timeZones: readonly string[], now: Date): boolean {

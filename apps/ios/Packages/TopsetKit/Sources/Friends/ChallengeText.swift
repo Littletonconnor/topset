@@ -15,6 +15,7 @@ enum ChallengeText {
         case .goal: "Workouts together"
         case .miles: "Miles duel"
         case .milesGoal: "Miles together"
+        case .milesRace: "Miles race"
         }
     }
 
@@ -27,6 +28,7 @@ enum ChallengeText {
         case .goal: "Everyone's planned days for a month, as one team. No winner."
         case .miles: "Who runs farther this week. Even it out to judge each against their own usual week."
         case .milesGoal: "One distance for the month, run together. No ranking."
+        case .milesRace: "Who runs farthest over 4 weeks, with a winner each week."
         }
     }
 
@@ -67,6 +69,7 @@ enum ChallengeText {
         case .goal: "a goal together"
         case .miles: "a miles duel"
         case .milesGoal: "a miles goal"
+        case .milesRace: "a miles race"
         }
     }
 
@@ -100,7 +103,7 @@ enum ChallengeText {
         case .goal:
             guard let trained = member.trained, let planned = member.planned else { return nil }
             return "\(trained) of \(planned) days"
-        case .miles, .milesGoal:
+        case .miles, .milesGoal, .milesRace:
             return member.metres.map { ran(metres: $0, ofUsual: member.gainPct) }
         }
     }
@@ -128,6 +131,8 @@ enum ChallengeText {
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
         case .miles: what = "the miles duel"
         case .milesGoal: return result.outcome == .won ? "Miles goal reached" : "Miles goal missed"
+        case .milesWeek: what = "the miles week"
+        case .milesRace: what = "the miles race"
         }
         switch result.outcome {
         case .won: return "You won \(what)"
@@ -143,7 +148,7 @@ enum ChallengeText {
         switch kind {
         case .duel: "↑\(tenth(member.gainPct ?? 0))% · \(tenth(member.score))× usual pace"
         case .goal: member.score == 1 ? "1 day" : "\(Int(member.score.rounded())) days"
-        case .miles, .milesGoal: ran(metres: member.metres ?? 0, ofUsual: member.gainPct)
+        case .miles, .milesGoal, .milesWeek, .milesRace: ran(metres: member.metres ?? 0, ofUsual: member.gainPct)
         case .week, .leagueWeek, .season: points(member.score)
         }
     }
