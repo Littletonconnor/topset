@@ -73,7 +73,7 @@ Fields call these PRs (prs, kind e1rm, load, rep, volume). To the lifter, say ne
 | --- | --- |
 | Double progression | Add reps within the range, then load once every set reaches the top. The default rule. |
 | Increment | The smallest step: 5 lb or 2.5 kg on a barbell, the next dumbbell pair, the next stack step. |
-| Stall | No new est. max in 3 workouts of the lift. Prompts a change. |
+| Stall | 3 workouts of the lift with no est. max above the 6 workouts before them. A break of over 2 weeks starts the count again. Prompts a change. |
 | Deload | A planned lighter week: fewer sets, or about −10% load. |
 | Block | Weeks with one goal: Week 3 of 6, hypertrophy block. |
 | Week | One cycle of the program's days: 7 days from the day the program started, in the lifter's time zone. A program can start on any day. |
