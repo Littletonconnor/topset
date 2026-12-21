@@ -8,7 +8,8 @@ import SwiftUI
 /// Friends: invites that need the reader, then running ones (soonest ending
 /// first, monthly groups by the end of their month), then those waiting on a
 /// friend, each in one row shape, and Past challenges last. + starts one;
-/// with nothing yet, the intro card says what a challenge is.
+/// with nothing yet, the system empty state says why anyone can win and
+/// offers one Start a challenge (the start sheet names each kind).
 struct ChallengesListScreen: View {
     let sync: SyncService
 
@@ -26,36 +27,14 @@ struct ChallengesListScreen: View {
     var body: some View {
         let today = LocalDate.string(for: .now)
         let atGroupLimit = ClubText.atLimit(states.first?.clubs ?? .empty)
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
-                if let result = FriendsScreen.unseen(
-                    states.first?.challenges ?? .empty, seen: states.first?.seenResults ?? [], today: today)
-                {
-                    ChallengeResultCard(result: result) { revealing = ChallengeResultRoute(id: result.id) }
-                }
-                if groups.isEmpty { ChallengesIntroCard { starting = ChallengeStart() } }
-                ForEach(groups, id: \.0) { entry in
-                    let (group, rows) = entry
-                    VStack(alignment: .leading, spacing: Space.s3) {
-                        SectionLabel(title(group))
-                        VStack(spacing: 0) {
-                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
-                                if index > 0 { Divider().padding(.leading, 68) }
-                                ChallengeItemRow(
-                                    item: item, today: today, accepting: accepting, onAccept: accept,
-                                    onDecline: decline, atGroupLimit: atGroupLimit, sync: sync)
-                            }
-                        }
-                        .cardSurface()
-                    }
-                }
-                if let challenges = states.first?.challenges, !challenges.past.isEmpty || !challenges.trophies.isEmpty {
-                    SeeAllRow(title: String(localized: "Past challenges"), route: FriendsMoreRoute.past)
-                        .cardSurface()
-                }
+        let unseen = FriendsScreen.unseen(
+            states.first?.challenges ?? .empty, seen: states.first?.seenResults ?? [], today: today)
+        Group {
+            if groups.isEmpty && unseen == nil {
+                empty
+            } else {
+                list(today: today, unseen: unseen, atGroupLimit: atGroupLimit)
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
         .navigationTitle("Challenges")
@@ -75,6 +54,57 @@ struct ChallengesListScreen: View {
             Button("OK") { refusal = nil }
         } message: {
             Text(verbatim: refusal ?? "")
+        }
+    }
+
+    private var hasPast: Bool {
+        guard let challenges = states.first?.challenges else { return false }
+        return !challenges.past.isEmpty || !challenges.trophies.isEmpty
+    }
+
+    /// Nothing running, waiting or new: one symbol, one line, one button.
+    private var empty: some View {
+        ContentUnavailableView {
+            Label("Challenge a friend", systemImage: "trophy")
+        } description: {
+            Text("Everyone plays against their own plan, so a beginner can beat an elite lifter.")
+        } actions: {
+            Button("Start a challenge") { starting = ChallengeStart() }
+                .buttonStyle(.borderedProminent)
+            if hasPast {
+                NavigationLink("Past challenges", value: FriendsMoreRoute.past)
+            }
+        }
+    }
+
+    private func list(today: String, unseen: ChallengeResultRecord?, atGroupLimit: Bool) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s5) {
+                if let result = unseen {
+                    ChallengeResultCard(result: result) { revealing = ChallengeResultRoute(id: result.id) }
+                }
+                ForEach(groups, id: \.0) { entry in
+                    let (group, rows) = entry
+                    VStack(alignment: .leading, spacing: Space.s3) {
+                        SectionLabel(title(group))
+                        VStack(spacing: 0) {
+                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
+                                if index > 0 { Divider().padding(.leading, 68) }
+                                ChallengeItemRow(
+                                    item: item, today: today, accepting: accepting, onAccept: accept,
+                                    onDecline: decline, atGroupLimit: atGroupLimit, sync: sync)
+                            }
+                        }
+                        .cardSurface()
+                    }
+                }
+                if hasPast {
+                    SeeAllRow(title: String(localized: "Past challenges"), route: FriendsMoreRoute.past)
+                        .cardSurface()
+                }
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s6)
         }
     }
 
