@@ -5,8 +5,6 @@ import Foundation
 /// tab and challenges rather than on every redraw of Home (RFC 0008): the
 /// challenge and monthly group rows, the Friends row's line and the faces beside it.
 struct FriendsHome: Equatable {
-    /// Challenge rows on Home before the Friends row.
-    static let shown = 2
     /// Finished workouts before the invite card first shows: never on day one.
     static let workoutsBeforeInvite = 2
 
@@ -14,9 +12,10 @@ struct FriendsHome: Equatable {
     /// The day the rows were worked out for, which their lines read.
     let today: String
     let tab: FriendsTabRecord
-    let rows: [ChallengeItem]
-    /// The lifter is in as many monthly groups as allowed.
-    let atGroupLimit: Bool
+    /// The Challenges row's line: how many are running and the soonest to end.
+    let challenges: String
+    /// Invites waiting on the lifter, shown as "1 new" on the Challenges row.
+    let needsYou: Int
     let news: String
     let faces: [String]
 
@@ -26,8 +25,9 @@ struct FriendsHome: Equatable {
         self.key = key
         self.today = today
         self.tab = tab
-        rows = Array(ChallengeItem.ordered(challenges, groups).prefix(Self.shown))
-        atGroupLimit = ClubText.atLimit(groups)
+        let items = ChallengeItem.groups(challenges, groups)
+        self.challenges = Self.line(items, today: today)
+        needsYou = items.first { $0.0 == .needsYou }?.1.count ?? 0
         news = FriendsText.homeNews(tab)
         faces = tab.people.filter { !$0.me }.map(\.displayName)
     }
@@ -36,5 +36,26 @@ struct FriendsHome: Equatable {
     /// finished workout, until the lifter closes it.
     static func showsInvite(hasFriends: Bool, closed: Bool, finished: Int) -> Bool {
         !hasFriends && !closed && finished >= workoutsBeforeInvite
+    }
+
+    /// "2 running · Workouts duel with Riley · 1 day left", "1 invite waiting",
+    /// or what a challenge is before there is one.
+    static func line(_ items: [(ChallengeRowText.Group, [ChallengeItem])], today: String) -> String {
+        let count: (ChallengeRowText.Group) -> Int = { group in items.first { $0.0 == group }?.1.count ?? 0 }
+        guard let soonest = items.first(where: { $0.0 == .running })?.1.first else {
+            let invites = count(.needsYou)
+            if invites > 0 { return invites == 1 ? "1 invite waiting" : "\(invites) invites waiting" }
+            return count(.waiting) > 0 ? "Waiting on a friend to accept" : "A duel with one friend, or a group"
+        }
+        let running = count(.running)
+        let first: String
+        switch soonest {
+        case .challenge(let challenge):
+            let timing = ChallengeText.timing(startsOn: challenge.startsOn, endsOn: challenge.endsOn, today: today)
+            first = "\(ChallengeRowText.title(challenge)) · \(timing)"
+        case .monthly(let group):
+            first = "\(group.name) · every month"
+        }
+        return running == 1 ? first : "\(running) running · \(first)"
     }
 }
