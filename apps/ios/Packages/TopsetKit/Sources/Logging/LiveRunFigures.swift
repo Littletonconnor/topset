@@ -122,8 +122,11 @@ struct RunFigureLine<Trailing: View>: View {
             if rule { Rectangle().fill(Palette.separator).frame(height: 0.5) }
         }
         .accessibilityElement(children: .combine)
-        .modifier(
-            SpokenName(name: label == nil ? spoken : nil, value: [value, unit].compactMap(\.self).joined(separator: " ")))
+        .modifier(SpokenName(name: label == nil ? spoken : nil, value: spokenValue))
+    }
+
+    private var spokenValue: String {
+        [value, unit].compactMap(\.self).joined(separator: " ")
     }
 }
 
