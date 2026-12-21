@@ -50,4 +50,17 @@ struct ExerciseScreenTests {
             traits: traits)
         #expect(ExerciseScreen.backAfterBreak(steady) == nil)
     }
+
+    @Test("a touched point names the set its number comes from, and why an older one when it is")
+    func pointNote() {
+        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let history = ExerciseHistory(
+            [(id: "a", date: day(0), sets: [single(280)]), (id: "b", date: day(7), sets: [single(250)])],
+            traits: traits)
+        let steps = history.steps(since: day(0))
+        #expect(ExerciseScreen.pointNote(steps[0], set: "280 × 1") == "From your best set that day, 280 × 1.")
+        let date = day(0).formatted(.dateTime.month(.abbreviated).day())
+        let why = "The line keeps your best of 3 sessions, so one off day won't drop it."
+        #expect(ExerciseScreen.pointNote(steps[1], set: "280 × 1") == "From your \(date) set, 280 × 1. \(why)")
+    }
 }

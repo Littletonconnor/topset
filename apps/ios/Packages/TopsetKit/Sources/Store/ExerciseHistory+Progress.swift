@@ -13,6 +13,10 @@ extension ExerciseHistory {
         /// The best estimate of this session and the two before it: what the
         /// strength line draws, since one day's estimate swings a few percent.
         public let trendLb: Double
+        /// The session whose estimate `trendLb` is: this one or one of the
+        /// two before it.
+        public let trendID: String
+        public let trendDate: Date
     }
 
     /// One session's working sets: the heaviest load and the reps of each set.
@@ -44,17 +48,19 @@ extension ExerciseHistory {
     public func steps(since start: Date) -> [Step] {
         let light = lightIDs
         var best: Double?
-        var recent: [Double] = []
+        var recent: [(id: String, date: Date, e1rm: Double)] = []
         var all: [Step] = []
         for session in sessions.reversed() where !light.contains(session.id) {
             guard let e1rm = session.e1rmLb else { continue }
             let isPR = best.map { e1rm > $0 } ?? false
             best = max(best ?? e1rm, e1rm)
-            recent = Array((recent + [e1rm]).suffix(Self.trendWindow))
+            recent = Array((recent + [(session.id, session.date, e1rm)]).suffix(Self.trendWindow))
+            // The latest of equal bests, so a tie reads as the newer session.
+            let source = recent.reversed().max { $0.e1rm < $1.e1rm } ?? (session.id, session.date, e1rm)
             all.append(
                 Step(
                     id: session.id, date: session.date, e1rmLb: e1rm, bestLb: best ?? e1rm, isPR: isPR,
-                    trendLb: recent.max() ?? e1rm))
+                    trendLb: source.e1rm, trendID: source.id, trendDate: source.date))
         }
         return all.filter { $0.date >= start }
     }
@@ -115,7 +121,8 @@ extension ExerciseHistory {
         public let bestLb: Double?
         /// Breaks of three weeks or more inside the window.
         public let gaps: [Gap]
-        /// Each step's best set, as "250 × 4 @ 9", by session id.
+        /// Each step's best set, and the set behind each step's line, as
+        /// "250 × 4 @ 9", by session id.
         public let bestSets: [String: String]
         /// The lowest session estimate and the highest best so far in the window.
         public let lowLb: Double
@@ -134,7 +141,7 @@ extension ExerciseHistory {
             sharedDayIDs = history.sharedDayIDs
             bestLb = history.bestE1RMLb
             gaps = ExerciseHistory.gaps(steps.map(\.date))
-            let ids = Set(steps.map(\.id))
+            let ids = Set(steps.map(\.id) + steps.map(\.trendID))
             let pairs = history.sessions.filter { ids.contains($0.id) }
                 .compactMap { session in session.bestSetText.map { (session.id, $0) } }
             bestSets = Dictionary(pairs, uniquingKeysWith: { first, _ in first })
