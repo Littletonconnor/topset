@@ -49,35 +49,51 @@ struct HeartMonitor: View {
         canvas.stroke(grid, with: .color(Palette.dataHRV.opacity(0.08)), lineWidth: 0.5)
     }
 
-    /// The trace from left to right, the right edge being now: one point
-    /// every 1.5 pt, each read from the beat's shape worked out once.
+    /// The trace from left to right, the right edge being now. Each beat is
+    /// drawn through its own corners (the spike's tip included), so no frame
+    /// can step over a spike, with flat line between beats.
     static func trace(size: CGSize, bpm: Int?, now: Double) -> Path {
         let middle = size.height * 0.62
-        let period = 60 / Double(max(bpm ?? 60, 30))
-        let samples = Double(shape.count)
-        var path = Path()
-        for x in stride(from: 0.0, through: size.width, by: 1.5) {
-            let time = now - (size.width - x) / speed
-            var phase = (time / period).truncatingRemainder(dividingBy: 1)
-            if phase < 0 { phase += 1 }
-            let height = bpm == nil ? 0 : shape[min(shape.count - 1, Int(phase * samples))]
-            let point = CGPoint(x: x, y: middle - height * size.height * 0.5)
-            if x == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        let first = now - size.width / speed
+        func point(_ time: Double, _ height: Double) -> CGPoint {
+            CGPoint(x: size.width - (now - time) * speed, y: middle - height * size.height * 0.5)
         }
+        var path = Path()
+        guard let bpm else {
+            path.move(to: point(first, 0))
+            path.addLine(to: point(now, 0))
+            return path
+        }
+        let period = 60 / Double(max(bpm, 30))
+        // A fast heart squeezes the beat to fit, as a real one shortens its pause.
+        let squeeze = min(1, period / 0.7)
+        path.move(to: point(first, height(at: first, period: period, squeeze: squeeze)))
+        var beat = (first / period).rounded(.down)
+        while beat * period <= now {
+            for corner in beatShape {
+                let time = beat * period + corner.time * squeeze
+                if time > first, time < now { path.addLine(to: point(time, corner.height)) }
+            }
+            beat += 1
+        }
+        path.addLine(to: point(now, height(at: now, period: period, squeeze: squeeze)))
         return path
     }
 
-    /// One beat's shape over its phase in 400 steps: a small rise, the tall
-    /// spike with a dip either side, then a slow hump.
-    private static let shape: [Double] = (0..<400).map { step in
-        let phase = Double(step) / 400
-        return 0.12 * bump(phase, at: 0.14, width: 0.025) - 0.12 * bump(phase, at: 0.235, width: 0.01)
-            + bump(phase, at: 0.27, width: 0.012) - 0.3 * bump(phase, at: 0.3, width: 0.012)
-            + 0.22 * bump(phase, at: 0.52, width: 0.045)
+    /// The trace's height at a moment, between the beat's corners.
+    private static func height(at time: Double, period: Double, squeeze: Double) -> Double {
+        let into = (time - (time / period).rounded(.down) * period) / squeeze
+        guard let next = beatShape.firstIndex(where: { $0.time >= into }), next > 0 else { return 0 }
+        let before = beatShape[next - 1]
+        let after = beatShape[next]
+        let share = (into - before.time) / max(after.time - before.time, 0.001)
+        return before.height + (after.height - before.height) * share
     }
 
-    private static func bump(_ phase: Double, at centre: Double, width: Double) -> Double {
-        let distance = (phase - centre) / width
-        return exp(-distance * distance / 2)
-    }
+    /// One beat's corners in seconds from its start: a small rise, a dip, the
+    /// tall spike, a deeper dip, then a slow hump, back to flat by 0.6 s.
+    private static let beatShape: [(time: Double, height: Double)] = [
+        (0, 0), (0.04, 0.06), (0.08, 0.12), (0.12, 0.06), (0.16, 0), (0.19, 0), (0.21, -0.12), (0.24, 1),
+        (0.27, -0.3), (0.3, 0), (0.36, 0), (0.42, 0.12), (0.48, 0.22), (0.54, 0.12), (0.6, 0),
+    ]
 }
