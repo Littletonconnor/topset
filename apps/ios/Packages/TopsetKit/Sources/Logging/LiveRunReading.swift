@@ -44,8 +44,6 @@ struct LiveRunReading {
         splitSeconds = track.splitSeconds(at: date)
     }
 
-    /// Miles (or km) an hour over the last half minute, nil standing still.
-    var recentSpeed: Double? { recentPace.flatMap { $0 > 0 ? 3600 / $0 : nil } }
     /// Seconds between changes of mile time and speed: often enough to follow
     /// a change of pace, calm enough to read mid-stride.
     static let steadyEvery = 5.0

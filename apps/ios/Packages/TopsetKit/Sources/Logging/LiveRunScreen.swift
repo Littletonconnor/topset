@@ -48,7 +48,7 @@ public struct LiveRunScreen: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
             TabView(selection: $page) {
-                LiveRunFigures(reading: reading, treadmill: treadmill, header: header(reading))
+                LiveRunFigures(reading: reading, header: header(reading))
                     .tag(LiveRunPage.figures)
                 LiveRunSplits(track: track, reading: reading, header: header(reading)).tag(LiveRunPage.splits)
                 if !treadmill {
