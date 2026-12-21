@@ -28,7 +28,7 @@ struct ClubInviteSheet: View {
         NavigationStack {
             Form {
                 if friends.isEmpty {
-                    Section { Text("Add friends on the Friends tab to invite them.").font(.topsetBody) }
+                    Section { Text("Add friends in You › Friends to invite them.").font(.topsetBody) }
                 } else {
                     Section {
                         ForEach(friends) { row($0) }

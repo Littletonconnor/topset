@@ -30,6 +30,14 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Pick how a challenge starts** (since 21 Dec; thread "Simplify
+      Friends into one Challenges idea"; [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends)).
+      CS.A (recommended): one sheet with a One friend | A group switch,
+      lifting then running kinds, one tap to pick. CS.B: three questions
+      (who, what, how long) on one page. Either way running clubs become a
+      group "Miles together" challenge that repeats every month (CM.0,
+      CG.1), and the four workout kinds get their own screens (CW.1–CW.4).
+
 - [ ] 🙋 **Redo the GHD sit-up drawing in ChatGPT** (since 17 Dec; thread
       "Fill gaps in the exercise catalog"). The round 2 drawing shows a back
       extension, face down. Redo batch 2 drawing 1 from

@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Training
 
-/// The lines Ran with writes on the Friends tab and a friend's page, kept
+/// The lines Ran with writes on Friends and a friend's page, kept
 /// apart from the views so each wording is tested.
 enum RanWithText {
     /// "Ana ran with you?"

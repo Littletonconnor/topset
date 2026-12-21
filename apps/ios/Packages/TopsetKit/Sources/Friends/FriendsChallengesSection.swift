@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Challenges on the Friends tab, always there once you have a friend.
+/// Challenges on Friends, always there once you have a friend.
 /// Running ones show the score and a small graphic, invites wait for an
 /// answer, and Start opens the start sheet. With nothing running, a lifter
 /// who has never played reads what a challenge is; one who has sees a
@@ -123,7 +123,7 @@ struct ChallengesIntroCard: View {
     }
 }
 
-/// A running challenge's page, pushed from the Friends tab.
+/// A running challenge's page, pushed from Friends.
 struct ChallengeRoute: Hashable {
     let challengeID: String
 }

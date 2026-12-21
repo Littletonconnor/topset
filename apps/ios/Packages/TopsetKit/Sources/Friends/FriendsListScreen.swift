@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// Every friend in one list, by name, each with this week's days and opening
-/// their page. The Friends tab shows the first few and links here, so the
+/// their page. Friends shows the first few and links here, so the
 /// tab stays short with many friends.
 struct FriendsListScreen: View {
     let people: [FriendRecord]

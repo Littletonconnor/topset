@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The Friends tab's challenge parts: a result that just ended, invites and
+/// Friends's challenge parts: a result that just ended, invites and
 /// running challenges, and the link to Past challenges.
 extension FriendsScreen {
     /// Results this recent show once at the top of the tab; older ones only in Past challenges.

@@ -105,4 +105,11 @@ enum FriendsText {
         guard let workout else { return nil }
         return "\(firstName(workout.displayName)) · \(workout.name)"
     }
+
+    /// The Friends row's line on Home: the newest shared workout, else how many friends.
+    static func homeNews(_ tab: FriendsTabRecord) -> String {
+        if let latest = latestDetail(tab.latest.first) { return latest }
+        let count = tab.people.filter { !$0.me }.count
+        return count == 1 ? String(localized: "1 friend") : String(localized: "\(count) friends")
+    }
 }

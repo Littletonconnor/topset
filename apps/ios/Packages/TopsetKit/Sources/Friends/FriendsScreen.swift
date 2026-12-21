@@ -4,17 +4,17 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The Friends tab, shown once the lifter has a friend: this week's days for
-/// everyone, strength levels on the lifts friends share, and the latest
-/// workouts with Cheer. It reads the phone's copy, so it opens at once;
-/// sync keeps it fresh and pulling down reads it now.
+/// Friends, pushed from the Friends row on Home once the lifter has a friend:
+/// challenges, this week's days for everyone, and links to strength, the
+/// latest workouts with Cheer and past challenges. It reads the phone's copy,
+/// so it opens at once; sync keeps it fresh and pulling down reads it now.
+/// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
     let sync: SyncService
     private let onSignIn: () -> Void
 
     @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
-    @Query private var athletes: [Athlete]
     @State private var adding = false
     @State var accepting: String?
     @State var starting: ChallengeStart?
@@ -30,35 +30,32 @@ public struct FriendsScreen: View {
     }
 
     public var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s5) {
-                    content(states.first?.tab ?? .empty)
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s6)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s5) {
+                content(states.first?.tab ?? .empty)
             }
-            .background(Palette.bg)
-            .navigationTitle("Friends")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add friends", systemImage: "person.badge.plus") { adding = true }
-                }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s6)
+        }
+        .background(Palette.bg)
+        .navigationTitle("Friends")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Add friends", systemImage: "person.badge.plus") { adding = true }
             }
-            .refreshable { await sync.syncNow() }
-            .modifier(FriendsDestinations(sync: sync, sex: athletes.first?.sex, people: states.first?.tab.people ?? []))
-            .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
-            .sheet(item: $starting) { start in
-                ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
-            }
-            .alert(
-                "This challenge can't start",
-                isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
-            ) {
-                Button("OK") { refusal = nil }
-            } message: {
-                Text(verbatim: refusal ?? "")
-            }
+        }
+        .refreshable { await sync.syncNow() }
+        .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
+        .sheet(item: $starting) { start in
+            ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
+        }
+        .alert(
+            "This challenge can't start",
+            isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
+        ) {
+            Button("OK") { refusal = nil }
+        } message: {
+            Text(verbatim: refusal ?? "")
         }
     }
 
@@ -89,15 +86,17 @@ struct FriendPageRoute: Hashable {
     let friendID: String
 }
 
-/// Every screen the Friends tab pushes: a friend's page, a challenge, the
-/// links under This week, the whole friend list and one lift's board.
-private struct FriendsDestinations: ViewModifier {
+/// Every screen Friends pushes from Home: Friends itself, a friend's page, a
+/// challenge, the links under This week, the whole friend list and one lift's board.
+struct FriendsDestinations: ViewModifier {
     let sync: SyncService
+    let onSignIn: () -> Void
     let sex: String?
     let people: [FriendRecord]
 
     func body(content: Content) -> some View {
         content
+            .navigationDestination(for: FriendsScreenRoute.self) { _ in FriendsScreen(sync: sync, onSignIn: onSignIn) }
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }

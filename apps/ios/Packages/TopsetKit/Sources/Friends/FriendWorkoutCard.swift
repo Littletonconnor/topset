@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A finished workout on the Friends tab or a friend's page: who, what, the
+/// A finished workout on Friends or a friend's page: who, what, the
 /// lifts with their top sets when shared, and Cheer. The reader's own
 /// workouts show who cheered them, with no Cheer button.
 struct FriendWorkoutCard: View {

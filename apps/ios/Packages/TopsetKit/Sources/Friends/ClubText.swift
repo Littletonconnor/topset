@@ -34,7 +34,7 @@ enum ClubText {
         return count == 1 ? "1 person" : "\(count) people"
     }
 
-    /// The Friends tab's Running clubs row: "Dawn milers · 12.4 of 40 mi" with one club, "2 clubs" with
+    /// Friends's Running clubs row: "Dawn milers · 12.4 of 40 mi" with one club, "2 clubs" with
     /// several, "· 1 invite" added while one waits, and what a club is with none.
     static func row(_ clubs: ClubsRecord, unit: WeightUnit = .current) -> String {
         let invites = clubs.clubs.filter { $0.state == .invited }.count

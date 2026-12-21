@@ -5,7 +5,7 @@ import SwiftUI
 
 /// "Add Sam as a friend?", opened by a friend link or QR code. Looking the
 /// link up and adding need the server, so this is one of the few waits that
-/// shows the loader. Once added, the Friends tab appears with Sam on it.
+/// shows the loader. Once added, Friends on Today shows Sam.
 public struct FriendInviteSheet: View {
     private let code: String
     private let sync: SyncService
@@ -19,7 +19,7 @@ public struct FriendInviteSheet: View {
 
     /// - Parameters:
     ///   - code: the code from the link, as typed in it; the server reads O as 0 and I or L as 1.
-    ///   - onAdded: shows the Friends tab once the friend is added.
+    ///   - onAdded: opens Today, where Friends now shows, once the friend is added.
     public init(code: String, sync: SyncService, onSignIn: @escaping () -> Void, onAdded: @escaping () -> Void) {
         self.code = code
         self.sync = sync
@@ -56,7 +56,7 @@ public struct FriendInviteSheet: View {
         case .found(let invite) where invite.alreadyFriends:
             message(
                 "person.2", title: "You and \(invite.displayName) are friends",
-                detail: "Their week and workouts are on your Friends tab.")
+                detail: "Their week and workouts show under Friends on Today.")
             PrimaryButton("Open Friends") { done() }
         case .found(let invite):
             FriendFace(name: invite.displayName, size: 64)

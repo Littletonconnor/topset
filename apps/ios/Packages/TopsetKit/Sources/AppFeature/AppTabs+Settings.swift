@@ -16,8 +16,3 @@ extension AppTabs {
         }
     }
 }
-
-extension AppTabs {
-    /// The Friends tab shows from the first friend, from either side, until the last one goes.
-    var hasFriends: Bool { friends.first?.hasFriends ?? false }
-}

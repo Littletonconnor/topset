@@ -48,7 +48,7 @@ public enum HomeRoute: Equatable, Sendable {
 /// Home (the Today tab), as a summary like Apple's Health: this week's
 /// days at the top, lifted against planned; Today's card with the day's
 /// lifts and its one blue button; Highlights, which Topset writes from the
-/// log and a connected AI adds findings to; then Pinned, the charts the
+/// log and a connected AI adds findings to; Friends; then Pinned, the charts the
 /// lifter chose, in a list they edit. While a workout runs, the workout bar
 /// above the tabs takes the place of Today's card. Home is complete with no
 /// AI, no Health and no history: Highlights takes no space with nothing to
@@ -58,6 +58,10 @@ public struct HomeScreen: View {
     let now: Date
     /// Workouts back so far while a signed-in account's history restores; nil otherwise.
     let restoredSoFar: Int?
+    /// Friends, between Highlights and Pinned: an invite before the first
+    /// friend, then challenges and a row into Friends. `AppFeature` builds it,
+    /// since features never import each other.
+    let friends: () -> AnyView
 
     @Environment(\.modelContext) var context
     @Environment(\.openURL) var openURL
@@ -109,10 +113,12 @@ public struct HomeScreen: View {
 
     public init(
         now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil,
+        friends: @escaping () -> AnyView = { AnyView(EmptyView()) },
         onRoute: @escaping (HomeRoute) -> Void
     ) {
         self.now = now
         self.restoredSoFar = restoredSoFar
+        self.friends = friends
         self.onRoute = onRoute
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
@@ -178,31 +184,6 @@ public struct HomeScreen: View {
         }
     }
 
-    /// While a returning lifter's workouts come back from their account.
-    private func restoringLine(_ count: Int) -> some View {
-        Group {
-            if count == 0 {
-                Label("Restoring your workouts", systemImage: "arrow.down")
-            } else {
-                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
-            }
-        }
-        .font(.topsetFootnote)
-        .foregroundStyle(Palette.ink2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Space.s1)
-    }
-
-    /// The one quiet line while offline: Home reads the phone's own data, so
-    /// nothing else changes and nothing spins.
-    private var offlineLine: some View {
-        Label("Offline · everything saves on your phone", systemImage: "wifi.slash")
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.s1)
-    }
-
     private var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
@@ -239,6 +220,34 @@ public struct HomeScreen: View {
     /// Changes whenever an insight's place on Home does.
     private var insightKey: [String] {
         insights.map { "\($0.id):\($0.status.rawValue):\($0.pinned):\($0.hiddenUntil?.timeIntervalSince1970 ?? 0)" }
+    }
+}
+
+/// Home's quiet status lines, above Today's card.
+extension HomeScreen {
+    /// While a returning lifter's workouts come back from their account.
+    func restoringLine(_ count: Int) -> some View {
+        Group {
+            if count == 0 {
+                Label("Restoring your workouts", systemImage: "arrow.down")
+            } else {
+                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
+            }
+        }
+        .font(.topsetFootnote)
+        .foregroundStyle(Palette.ink2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Space.s1)
+    }
+
+    /// The one quiet line while offline: Home reads the phone's own data, so
+    /// nothing else changes and nothing spins.
+    var offlineLine: some View {
+        Label("Offline · everything saves on your phone", systemImage: "wifi.slash")
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.ink2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.s1)
     }
 }
 

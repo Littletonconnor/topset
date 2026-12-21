@@ -16,6 +16,7 @@ extension HomeScreen {
         HighlightsSection(
             highlights: highlights, findings: stacked, hasAI: !connections.isEmpty, handlers: handlers,
             onRoute: onRoute)
+        friends()
         PinnedSection(
             items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
     }
