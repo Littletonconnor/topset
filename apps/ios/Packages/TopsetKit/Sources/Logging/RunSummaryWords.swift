@@ -47,26 +47,92 @@ struct RunSummaryWords {
         }
     }
 
-    /// "14 s faster", "0.5 mi shorter", "4 bpm lower".
-    func changeText(_ change: RunReview.Change) -> String {
-        let size = abs(change.change)
-        switch change.kind {
-        case .pace:
-            if size < 1 { return String(localized: "Even with your usual") }
-            let amount = size < 60 ? "\(Int(size)) s" : timeText(size)
-            return change.better ? String(localized: "\(amount) faster") : String(localized: "\(amount) slower")
-        case .distance:
-            let amount = scale.text(size)
-            if scale.value(ofMetres: size) < 0.05 { return String(localized: "Even with your usual") }
-            return change.better ? String(localized: "\(amount) further") : String(localized: "\(amount) shorter")
-        case .heartRate:
-            if size < 1 { return String(localized: "Even with your usual") }
-            return change.better
-                ? String(localized: "\(Int(size)) bpm lower") : String(localized: "\(Int(size)) bpm higher")
-        }
+    /// How one figure compares: the words, and an arrow the way the number
+    /// moved. Even with the usual has no arrow and is never better or worse.
+    struct Verdict: Equatable {
+        var text: String
+        var symbol: String?
+        var better: Bool
     }
 
-    /// The band's title and detail for a record.
+    /// "14 s faster", "0.5 mi shorter", "4 bpm lower", "No change".
+    func verdict(_ change: RunReview.Change) -> Verdict {
+        let size = abs(change.change)
+        let better = change.better
+        let text: String
+        switch change.kind {
+        case .pace:
+            guard size >= 1 else { return same }
+            let amount = size < 60 ? "\(Int(size)) s" : timeText(size)
+            text = better ? String(localized: "\(amount) faster") : String(localized: "\(amount) slower")
+        case .distance:
+            guard scale.value(ofMetres: size) >= 0.05 else { return same }
+            let amount = scale.text(size)
+            text = better ? String(localized: "\(amount) further") : String(localized: "\(amount) shorter")
+        case .heartRate:
+            guard size >= 1 else { return same }
+            text =
+                better ? String(localized: "\(Int(size)) bpm lower") : String(localized: "\(Int(size)) bpm higher")
+        }
+        // A lower heart rate is better, so its arrow points the other way.
+        let rose = change.kind == .heartRate ? !better : better
+        return Verdict(text: text, symbol: rose ? "arrow.up" : "arrow.down", better: better)
+    }
+
+    private var same: Verdict {
+        Verdict(text: String(localized: "No change"), symbol: nil, better: false)
+    }
+
+    /// A small figure under the time and distance.
+    struct Figure: Identifiable, Equatable {
+        var label: String
+        var value: String
+        var unit: String?
+        var isHeart = false
+        var id: String { label }
+    }
+
+    /// Mile time and speed, then heart rate, steps and climb when there are any.
+    func figures(metres: Double, seconds: Double, steps: Int?, detail: RunDetailRecord?) -> [Figure] {
+        var out: [Figure] = []
+        if let pace = RunRecords.pace(metres: metres, seconds: seconds, unit: unit), pace > 0 {
+            out.append(Figure(label: changeLabel(.pace), value: timeText(pace)))
+            out.append(
+                Figure(
+                    label: String(localized: "Avg speed"), value: String(format: "%.1f", 3600 / pace), unit: speedUnit))
+        }
+        if let bpm = detail?.avgBpm {
+            out.append(Figure(label: changeLabel(.heartRate), value: "\(bpm)", unit: "bpm", isHeart: true))
+        }
+        if let steps, steps > 0 {
+            out.append(Figure(label: String(localized: "Steps"), value: steps.formatted()))
+        }
+        if let climb = detail?.elevationGainM {
+            out.append(Figure(label: String(localized: "Climb"), value: self.climb(climb)))
+        }
+        return out
+    }
+
+    /// One thing worth naming: a record, or the longest in a while.
+    struct Highlight: Identifiable, Equatable {
+        var title: String
+        var detail: String?
+        var isRecord: Bool
+        var id: String { title }
+    }
+
+    /// Up to three records, or the longest in a while when it set none.
+    func highlights(_ review: RunReview) -> [Highlight] {
+        guard review.bests.isEmpty else {
+            return review.bests.prefix(3).map {
+                let words = best($0)
+                return Highlight(title: words.title, detail: words.detail, isRecord: true)
+            }
+        }
+        return review.longestSince.map { [Highlight(title: longestSince($0), detail: nil, isRecord: false)] } ?? []
+    }
+
+    /// A record's title and detail.
     func best(_ best: RunReview.Best) -> (title: String, detail: String) {
         switch best {
         case .fastestSplit(let seconds, let by):

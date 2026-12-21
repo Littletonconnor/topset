@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// Under a treadmill's distance from steps: the treadmill's own display can
+/// Edit, beside a treadmill's distance from steps: the treadmill's own display can
 /// replace it, and the stride learns from the difference.
 struct TreadmillFix: View {
     let metres: Double
@@ -12,11 +12,14 @@ struct TreadmillFix: View {
     private let scale = DistanceUnit.long
 
     var body: some View {
-        Button("Treadmill shows something else?") {
+        Button("Edit") {
             text = String(format: "%.2f", scale.value(ofMetres: metres))
             typing = true
         }
         .font(.topsetCallout)
+        .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .trailing)
+        .contentShape(.rect)
+        .accessibilityLabel(Text("Edit distance"))
         .alert("Treadmill distance", isPresented: $typing) {
             TextField("Distance", text: $text).keyboardType(.decimalPad)
             Button("Save") { if let typed { onFix(typed) } }.disabled(typed == nil)
