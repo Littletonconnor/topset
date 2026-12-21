@@ -41,7 +41,7 @@ The seven days of the current calendar week, Monday first, sit at the top of Hom
 
 ### 2. Today's card lists the lifts
 
-Today's card stays Topset's and stays out of the layout. For a day still to start it lists the day's lifts, each with its exercise drawing, name, prescription and starting weight, five at most with the rest counted, above the one blue button. Over the title, one line gives the week of the block and how long the day takes ("Week 3 of 8 · ~55 min"): the page is already titled Today, and the lifts listed need no count. Home leaves the card out while a workout runs, as RFC 0016 decided.
+Today's card stays Topset's and stays out of the layout. For a day still to start it lists the day's lifts, each with its exercise drawing, name, prescription and starting weight, five at most with the rest counted, above the one blue button. Over the title, one line gives the week of the block and how long the day takes ("Week 3 of 8 · ~55 min"): the page is already titled Today, and the lifts listed need no count. Once today's workout is done, or the week's last on any days, the card becomes the next workout: its weekday and length over its name ("Next: Tuesday · ~55 min"), its lifts with their starting weights, and a quiet button to start it early. What was lifted today is in History, so the card never repeats it. Home leaves the card out while a workout runs, as RFC 0016 decided.
 
 ### 3. Highlights
 

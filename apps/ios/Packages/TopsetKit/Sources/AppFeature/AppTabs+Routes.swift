@@ -19,7 +19,6 @@ extension AppTabs {
         case .connectAI: sheet = .connectAI
         case .report(let id): sheet = .report(id)
         case .history: selection = .history
-        case .day(let key, let date): sheet = .day(key, date: date)
         case .body: sheet = .body
         case .startAgain:
             let book = ProgramBook(context: context)

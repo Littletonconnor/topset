@@ -7,7 +7,8 @@ import Training
 /// Today's card, under the week on Home. Topset owns it: the lifter never
 /// moves or removes it, and its one blue button is the page's one action. A
 /// day still to do lists its lifts with each one's starting weight, so the
-/// lifter sees the workout before starting it. It
+/// lifter sees the workout before starting it; once today's is done, the next
+/// workout takes its place, and what was lifted is in History. It
 /// scrolls with the widgets, so it never covers them. Home leaves it out while
 /// a workout runs: the workout bar above the tabs resumes it.
 struct TodayCard: View {
@@ -20,26 +21,12 @@ struct TodayCard: View {
     var loads: [String: Double] = [:]
     /// The set to beat, under its lift in the lineup.
     var beat: TodayLineup.Beat?
-    /// Today's finished training, which turns a day done today into its result.
-    var done: DoneToday?
     let onRoute: (HomeRoute) -> Void
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if let result = doneToday {
-            Card(.hero) {
-                DoneTodayContent(eyebrow: eyebrowText, title: title, next: detail, done: result, onRoute: onRoute)
-            }
-        } else {
-            Card(.hero) { content }
-        }
-    }
-
-    /// Today's result, once the day's workout is finished today; nil on any other day.
-    var doneToday: DoneToday? {
-        guard case .done(_, let on, _) = today, Calendar.current.isDateInToday(on) else { return nil }
-        return done
+        Card(.hero) { content }
     }
 
     private var content: some View {
@@ -107,10 +94,6 @@ struct TodayCard: View {
         switch today {
         case .today(let day, _), .upNext(let day, _, _):
             CardButton(verbatim: "Start \(day.name)", systemImage: "play.fill") { onRoute(.startDay(day)) }
-        case .weekDone(_, let next):
-            CardButton("Train anyway", .tinted, systemImage: "play.fill") {
-                onRoute(next.map { .startDay($0.day) } ?? .startWorkout)
-            }
         case .noProgram:
             CardButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
             textButtons {
@@ -127,7 +110,11 @@ struct TodayCard: View {
             }
         case .startsLater(let day, _):
             CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") { onRoute(.startDay(day)) }
-        case .rest, .done:
+        case .done(_, _, let next?), .weekDone(_, let next?):
+            CardButton(verbatim: "Start \(next.day.name) now", .tinted, systemImage: "play.fill") {
+                onRoute(.startDay(next.day))
+            }
+        case .rest, .done, .weekDone:
             CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
         case .off(let day, let change, _):
             if case .moved = change.kind {
