@@ -32,10 +32,10 @@ struct ClubRenameSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(sending ? "Saving" : "Save", action: save)
+                    Button(role: .confirm, action: save).accessibilityLabel("Save")
                         .disabled(trimmed.isEmpty || trimmed == club.name || sending)
                 }
             }

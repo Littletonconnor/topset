@@ -55,6 +55,7 @@ extension HomeScreen {
             now: now, changes: changes ?? [])
         today = snapshot.today
         todayNote = snapshot.todayNote
+        doneToday = DoneToday.from(recent, stats: stats, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         // The check-in reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
@@ -166,5 +167,17 @@ enum HomeSheet: Identifiable {
         case .aiSettings: "ai"
         case .insight(let insight): insight.id
         }
+    }
+}
+
+extension HomeScreen {
+    /// The one quiet line while offline: Home reads the phone's own data, so
+    /// nothing else changes and nothing spins.
+    var offlineLine: some View {
+        Label("Offline · everything saves on your phone", systemImage: "wifi.slash")
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.ink2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.s1)
     }
 }

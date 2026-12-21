@@ -35,7 +35,7 @@ struct InsightDetailScreen: View {
                 }
                 .navigationTitle(record.kind.title)
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
             }
         }
     }

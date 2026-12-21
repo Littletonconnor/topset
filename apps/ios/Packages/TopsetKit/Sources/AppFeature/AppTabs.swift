@@ -55,6 +55,8 @@ struct AppTabs: View {
     @State var runAfterSheet: RunStart?
     /// Add a past run was tapped: Log a run opens once the start sheet closes.
     @State var pastRunNext = false
+    /// Do this again on a day's lifts, started once that sheet has gone.
+    @State var againAfterSheet: Workout?
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 

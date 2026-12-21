@@ -65,11 +65,11 @@ struct ChallengeSheet: View {
     private var toolbar: some ToolbarContent {
         if isRoot {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button(role: .close) { dismiss() }
             }
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button(sending ? "Sending" : "Send", action: send).disabled(!ready || sending)
+            Button(role: .confirm, action: send).accessibilityLabel("Send").disabled(!ready || sending)
         }
     }
 

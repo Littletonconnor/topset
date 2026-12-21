@@ -26,7 +26,7 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .home: "house"
         case .programs: "list.bullet.rectangle"
-        case .history: "calendar"
+        case .history: "clock.arrow.circlepath"
         case .you: "person"
         }
     }

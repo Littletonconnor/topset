@@ -71,10 +71,10 @@ struct SetsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", role: .confirm) {
+                    Button(role: .confirm) {
                         actions.done(choice, keep)
                         dismiss()
                     }

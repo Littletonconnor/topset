@@ -81,10 +81,10 @@ public struct SupersetSheet<AllExercises: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(role: .confirm) {
                         onDone(Choice(lifts: lifts, restSeconds: restSeconds, fromNowOn: fromNowOn))
                         dismiss()
                     }

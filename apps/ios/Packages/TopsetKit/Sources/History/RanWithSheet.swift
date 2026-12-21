@@ -52,10 +52,10 @@ struct RanWithSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(sending ? "Sending" : "Ask", action: send).disabled(picked.isEmpty || sending)
+                    Button(role: .confirm, action: send).accessibilityLabel("Ask").disabled(picked.isEmpty || sending)
                 }
             }
             .task { nearby = await sync.runNearby(run.workoutID) }

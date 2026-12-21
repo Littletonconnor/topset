@@ -38,7 +38,7 @@ struct MonthlyGroupForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(sending ? "Sending" : "Send", action: make).disabled(!ready || sending)
+                Button(role: .confirm, action: make).accessibilityLabel("Send").disabled(!ready || sending)
             }
         }
     }

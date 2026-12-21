@@ -9,7 +9,7 @@ import Training
 /// quiet line. Tap a lift for its page; ⋯,
 /// or a long press on an exercise, repeats, notes or deletes a workout. Do
 /// this again at the foot starts the day's workout fresh, with today's targets. Reads the phone's database only.
-struct DaySheet: View {
+public struct DaySheet: View {
     let key: String
     let date: Date
     /// Starts a workout like this one; the sheet closes first.
@@ -47,7 +47,7 @@ struct DaySheet: View {
     /// just below the middle, and the menu opens upward over the calendar.
     static var firstDetent: PresentationDetent { .fraction(0.62) }
 
-    init(key: String, date: Date, onAgain: @escaping (Workout) -> Void) {
+    public init(key: String, date: Date, onAgain: @escaping (Workout) -> Void) {
         self.key = key
         self.date = date
         self.onAgain = onAgain
@@ -60,7 +60,7 @@ struct DaySheet: View {
         _workouts = Query(WorkoutQuery.completed(onDay: key))
     }
 
-    var body: some View {
+    public var body: some View {
         dialogs(on: content)
     }
 
