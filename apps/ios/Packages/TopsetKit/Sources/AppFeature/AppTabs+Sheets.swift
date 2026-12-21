@@ -111,8 +111,14 @@ extension AppTabs {
             runAfterSheet = nil
             let gate = runHealth
             runHealth = nil
-            let open = { openRun(start) }
-            if let gate { gate.start(open) } else { open() }
+            if let gate, gate.needsAsking {
+                Task {
+                    await gate.ask()
+                    openRun(start)
+                }
+            } else {
+                openRun(start)
+            }
         } else if pastRunNext {
             pastRunNext = false
             sheet = .logRun

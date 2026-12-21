@@ -6,26 +6,29 @@ import Testing
 @MainActor
 @Suite("RunHealthGate")
 struct RunHealthGateTests {
-    @Test("a lifter Health has nothing to ask starts the run on the tap, without Health's sheet")
+    @Test("a lifter Health has nothing to ask: the gate is open, so Start opens the run on the tap")
     func answered() async {
         let asked = Counter()
         let gate = RunHealthGate(permissions: permissions(needsAsking: false, asked: asked))
         await gate.check()
-        var opened = false
-        gate.start { opened = true }
-        #expect(opened)
+        #expect(!gate.needsAsking)
         #expect(asked.taps == 0)
     }
 
-    @Test("a lifter Health still has to ask sees its sheet first, then the run")
+    @Test("a lifter Health still has to ask sees its sheet once, then the gate is open")
     func unasked() async {
         let asked = Counter()
         let gate = RunHealthGate(permissions: permissions(needsAsking: true, asked: asked))
         await gate.check()
-        let opened = await withCheckedContinuation { continuation in
-            gate.start { continuation.resume(returning: asked.taps) }
-        }
-        #expect(opened == 1)
+        #expect(gate.needsAsking)
+        await gate.ask()
+        #expect(asked.taps == 1)
+        #expect(!gate.needsAsking)
+    }
+
+    @Test("before the check comes back the gate is open, so Start never waits on Health")
+    func unchecked() {
+        let gate = RunHealthGate(permissions: permissions(needsAsking: true, asked: Counter()))
         #expect(!gate.needsAsking)
     }
 

@@ -19,16 +19,10 @@ final class RunHealthGate {
         needsAsking = await permissions.healthNeedsAsking()
     }
 
-    /// Opens the run at once, or after Health's sheet when it still has to ask.
-    func start(_ open: @escaping @MainActor () -> Void) {
-        guard needsAsking else {
-            open()
-            return
-        }
-        Task {
-            await permissions.requestHealth()
-            needsAsking = false
-            open()
-        }
+    /// Shows Health's sheet, returning once the lifter answers. The run opens
+    /// after it; with nothing to ask the run opens on the tap, without this.
+    func ask() async {
+        await permissions.requestHealth()
+        needsAsking = false
     }
 }
