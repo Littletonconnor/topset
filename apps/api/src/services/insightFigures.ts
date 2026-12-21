@@ -90,7 +90,7 @@ function countFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): Insight
     };
   }
   const { sessions_done, sessions_planned } = loaded.summary.adherence;
-  const display = sessions_planned > 0 ? `${sessions_done} of ${sessions_planned}` : plural(sessions_done, "session");
+  const display = sessions_planned > 0 ? `${sessions_done} of ${sessions_planned}` : plural(sessions_done, "workout");
   return {
     metric: "sessions",
     label: "Sessions",

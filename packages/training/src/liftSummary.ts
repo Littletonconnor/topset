@@ -23,7 +23,7 @@ export interface E1rmChange {
   readonly value_lb: number;
   readonly change_lb: number | null;
   readonly vs: CompareSpan["vs"] | null;
-  /** "e1RM 382 (+6)", "e1RM 88 (=)", or "e1RM 382" with nothing to compare. */
+  /** "Est. max 382 (+6)", "Est. max 88 (=)", or "Est. max 382" with nothing to compare. */
   readonly display: string;
 }
 
@@ -96,14 +96,14 @@ function e1rmChange(value: number | null, prior: number | null, compare: Compare
     return null;
   }
   if (compare === null || prior === null) {
-    return { value_lb: value, change_lb: null, vs: compare?.vs ?? null, display: `e1RM ${formatLb(value, true)}` };
+    return { value_lb: value, change_lb: null, vs: compare?.vs ?? null, display: `Est. max ${formatLb(value, true)}` };
   }
   const change = value - prior;
   return {
     value_lb: value,
     change_lb: change,
     vs: compare.vs,
-    display: `e1RM ${formatLb(value, true)} (${formatDelta(change, true)})`,
+    display: `Est. max ${formatLb(value, true)} (${formatDelta(change, true)})`,
   };
 }
 
@@ -145,7 +145,7 @@ export function blockChange(weeks: readonly E1rmWeek[], block: BlockInput): Bloc
     return null;
   }
   const change = last.e1rm_lb - first.e1rm_lb;
-  const display = `e1RM ${formatLb(first.e1rm_lb, true)} \u2192 ${formatLb(last.e1rm_lb, true)} (${formatDelta(change, true)})`;
+  const display = `Est. max ${formatLb(first.e1rm_lb, true)} \u2192 ${formatLb(last.e1rm_lb, true)} (${formatDelta(change, true)})`;
   return { start_lb: first.e1rm_lb, end_lb: last.e1rm_lb, change_lb: change, from_week: fromWeek, display };
 }
 

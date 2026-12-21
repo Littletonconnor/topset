@@ -103,7 +103,7 @@ export function liftCalibrations(ids: readonly string[], scope: CalibrationScope
 function sourceWords(calibration: Calibration): string {
   switch (calibration.source) {
     case "history": {
-      return `from ${plural(calibration.sessions, "session")}`;
+      return `from ${plural(calibration.sessions, "workout")}`;
     }
     case "related": {
       const from = calibration.from_exercise_id;
@@ -130,12 +130,12 @@ const STATE_NEXT = {
   calibrated: "Loads follow the progression rule.",
 } as const;
 
-/** "Settling: e1RM about 230 (215–245), from 2 sessions. Loads still move with each rated set." */
+/** "Settling: est. max about 230 (215–245), from 2 workouts. Loads still move with each rated set." */
 export function calibrationDisplay(calibration: Calibration): string {
   const { e1rm_lb: e1rm, spread } = calibration;
   const range = `${formatLb(e1rm * (1 - spread), true)}–${formatLb(e1rm * (1 + spread), true)}`;
   return (
-    `${STATE_WORDS[calibration.state]}: e1RM about ${formatLb(e1rm, true)} (${range}), ` +
+    `${STATE_WORDS[calibration.state]}: est. max about ${formatLb(e1rm, true)} (${range}), ` +
     `${sourceWords(calibration)}. ${STATE_NEXT[calibration.state]}`
   );
 }

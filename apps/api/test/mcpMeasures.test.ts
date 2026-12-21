@@ -43,7 +43,7 @@ describe("holds and cardio", () => {
       best: { value: 62, date: "2026-12-12", display: "1:02" },
       by_session: [{ value: 62, date: "2026-12-12", display: "1:02" }],
     });
-    expect(plank.headline).toBe("Plank longest hold 1:02 on 12 Dec. 1 session so far.");
+    expect(plank.headline).toBe("Plank longest hold 1:02 on 12 Dec. 1 workout so far.");
     const rower = okOf(
       await mcp.call("get_exercise_progress", { exercise_id: "rowing-machine" }),
       training.GetExerciseProgressOutput,

@@ -33,7 +33,7 @@ export function targetLine(target: Target, scale: DistanceUnit = "short"): strin
       return loadText(target.load_lb);
     }
     case "pct_e1rm": {
-      return `${num(target.pct)}% of e1RM`;
+      return `${num(target.pct)}% of est. max`;
     }
     case "rpe": {
       return "load by RPE";

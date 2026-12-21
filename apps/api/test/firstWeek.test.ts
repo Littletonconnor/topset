@@ -152,7 +152,7 @@ async function firstWorkout() {
   now = new Date("2026-12-16T15:00:00Z");
   const after = okOf(await ai().call("get_program"), GetProgramOutput);
   const dayB = after.days.find((day) => day.day_key === "day-b")?.slots[0];
-  expect(dayB?.next?.because).toMatch(/^e1RM \d+\. Start at \d+\.$/);
+  expect(dayB?.next?.because).toMatch(/^Est\. max \d+\. Start at \d+\.$/);
 }
 
 /** The next week: the first week's check-in is due. */

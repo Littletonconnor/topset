@@ -89,22 +89,22 @@ const liftName = (lift: LiftFigures) => exerciseRef(lift.exercise_id).name;
 
 /** Stalls first: they need a decision, PRs don't. */
 function liftNews(lifts: readonly LiftFigures[]): string | null {
-  const prs = lifts.filter((lift) => lift.prs.length > 0).map((lift) => `${liftName(lift)} PR`);
+  const prs = lifts.filter((lift) => lift.prs.length > 0).map((lift) => `${liftName(lift)} new best`);
   const stalled = lifts.filter((lift) => lift.flags.stall).map((lift) => `${liftName(lift)} stalled`);
   const news = [...stalled, ...prs].slice(0, 3);
   return news.length === 0 ? null : news.join(", ");
 }
 
-/** "Week 3: 2 of 4 sessions, 31 of 33 sets (94%). Incline Press stalled, Back Squat PR. A deload is due." */
+/** "Week 3: 2 of 4 workouts, 31 of 33 sets (94%). Incline Press stalled, Back Squat new best. A deload is due." */
 export function summaryHeadline(summary: TrainingSummary, deloadDue = false): string {
   const { adherence, period } = summary;
   if (summary.sessions === 0) {
-    return `${period.label}: no sessions logged.`;
+    return `${period.label}: no workouts logged.`;
   }
   const sessions =
     adherence.sessions_planned === 0
-      ? plural(summary.sessions, "session")
-      : `${adherence.sessions_done} of ${plural(adherence.sessions_planned, "session")}`;
+      ? plural(summary.sessions, "workout")
+      : `${adherence.sessions_done} of ${plural(adherence.sessions_planned, "workout")}`;
   const news = liftNews(summary.lifts);
   const deload = deloadDue ? " A deload is due." : "";
   return `${period.label}: ${sessions}, ${adherence.display}.${news === null ? "" : ` ${news}.`}${deload}`;

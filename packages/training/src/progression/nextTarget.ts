@@ -18,7 +18,7 @@ function firstTime(input: NextTargetInput, applied: Applied): NextTargetResult {
   const fromE1rm = e1rmLoad(input);
   const load = fromE1rm ?? plannedLoad(input);
   if (load !== null) {
-    const start = fromE1rm === null ? "First time." : `e1RM ${loadText(input.e1rm_lb ?? 0)}.`;
+    const start = fromE1rm === null ? "First time." : `Est. max ${loadText(input.e1rm_lb ?? 0)}.`;
     return { ...base, load_lb: load, because: clip(`${start} Start at ${loadText(load)}.`) };
   }
   const effort = input.prescription.rpe?.max ?? 8;
@@ -60,7 +60,7 @@ function autoregulated(input: NextTargetInput, { lifted, load }: Loads, applied:
     reps: input.prescription.reps,
     sets_delta: 0,
     decision,
-    because: clip(`e1RM ${loadText(input.e1rm_lb ?? 0)}. ${how}.`),
+    because: clip(`Est. max ${loadText(input.e1rm_lb ?? 0)}. ${how}.`),
     rule_applied: applied,
   };
 }

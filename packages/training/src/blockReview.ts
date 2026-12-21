@@ -156,7 +156,7 @@ function slotChange(
     repsChange(
       slot,
       { reps: to },
-      clip(`No e1RM best at ${span(slot.reps)} in 2 blocks. ${span(to)} reps for a new stimulus.`),
+      clip(`No new est. max at ${span(slot.reps)} in 2 blocks. ${span(to)} reps for a new stimulus.`),
     ),
   ];
 }

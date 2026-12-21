@@ -93,7 +93,7 @@ enum NextTarget {
         // New to this slot, but the lift has an e1RM from elsewhere: say where the load comes from.
         let fromE1rm = e1rmLoad(input)
         if let load = fromE1rm ?? plannedLoad(input) {
-            let start = fromE1rm == nil ? "First time." : "e1RM \(loadText(input.e1rmLb ?? 0))."
+            let start = fromE1rm == nil ? "First time." : "Est. max \(loadText(input.e1rmLb ?? 0))."
             return input.result(load: load, .firstTime, "\(start) Start at \(loadText(load)).", applied)
         }
         let effort = decimalText(input.prescription.rpe?.max ?? 8)
@@ -120,7 +120,7 @@ enum NextTarget {
             } else {
                 "\(loadText(load)) should land your RPE"
             }
-        return input.result(load: load, decision, "e1RM \(loadText(input.e1rmLb ?? 0)). \(how).", applied)
+        return input.result(load: load, decision, "Est. max \(loadText(input.e1rmLb ?? 0)). \(how).", applied)
     }
 
     private static func byRule(_ rule: ProgressionRule, _ input: NextTargetInput, lifted: Double) -> NextTargetResult {

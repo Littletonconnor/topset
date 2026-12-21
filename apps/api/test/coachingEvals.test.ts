@@ -47,7 +47,7 @@ describe("check-ins lead with what needs a decision", () => {
       summary.GetTrainingSummaryOutput,
     );
     expect(week.headline).toBe(
-      "Week 6: 4 of 4 sessions, 24 of 24 sets (100%). Barbell Bench Press stalled, Back Squat PR, Chest-Supported Dumbbell Row PR. A deload is due.",
+      "Week 6: 4 of 4 workouts, 24 of 24 sets (100%). Barbell Bench Press stalled, Back Squat new best, Chest-Supported Dumbbell Row new best. A deload is due.",
     );
     expect(week.deload.due).toBe(true);
   });

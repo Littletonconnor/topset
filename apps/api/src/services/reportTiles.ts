@@ -9,17 +9,17 @@ import type { TrainingSummary } from "@topset/training/summary.ts";
 import { MuscleGroup } from "@topset/schema/vocab.ts";
 import { exerciseRef } from "./summaryShape.ts";
 
-const PR_WORDS = { e1rm: "e1RM", load: "load", rep: "rep", volume: "volume" } as const;
+const PR_WORDS = { e1rm: "est. max", load: "load", rep: "reps", volume: "total" } as const;
 
 function sessionsTile(summary: TrainingSummary, kind: "weekly" | "block"): Tile {
   const { sessions_done: done, sessions_planned: planned } = summary.adherence;
   if (planned === 0) {
-    return { label: "Sessions", value: String(summary.sessions), suffix: null, detail: null };
+    return { label: "Workouts", value: String(summary.sessions), suffix: null, detail: null };
   }
   const missed = planned - done;
   const weekly = missed > 0 ? `${missed} missed` : "as planned";
   const detail = kind === "weekly" ? weekly : `${Math.round((100 * done) / planned)}%`;
-  return { label: "Sessions", value: String(done), suffix: `of ${planned}`, detail };
+  return { label: "Workouts", value: String(done), suffix: `of ${planned}`, detail };
 }
 
 function setsTile(summary: TrainingSummary): Tile {
@@ -36,17 +36,17 @@ function bestsTile(summary: TrainingSummary): Tile {
   const [first] = summary.prs;
   const e1rmPrs = summary.prs.filter((pr) => pr.kind === "e1rm").length;
   const weekly = first === undefined ? null : `${exerciseRef(first.exercise_id).name} ${PR_WORDS[first.kind]}`;
-  const detail = summary.prs.length > 1 && e1rmPrs > 0 ? `${e1rmPrs} e1RM PR${e1rmPrs === 1 ? "" : "s"}` : weekly;
+  const detail = summary.prs.length > 1 && e1rmPrs > 0 ? `${e1rmPrs} new est. max${e1rmPrs === 1 ? "" : "es"}` : weekly;
   return { label: "Bests", value: String(summary.prs.length), suffix: null, detail };
 }
 
-/** The first picked lift with a block change, as a tile: "Back Squat e1RM 402 lb +26". */
+/** The first picked lift with a block change, as a tile: "Back Squat Est. max 402 lb +26". */
 function strengthTile(lifts: readonly Lift[]): Tile | null {
   for (const lift of lifts) {
     if (lift.block !== null) {
       const { end_lb: end, change_lb: change } = lift.block;
       return {
-        label: `${lift.exercise.name} e1RM`,
+        label: `${lift.exercise.name} est. max`,
         value: formatLb(end, true),
         suffix: unitSymbol(),
         detail: formatDelta(change, true),

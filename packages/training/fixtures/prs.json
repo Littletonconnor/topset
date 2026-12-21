@@ -186,7 +186,7 @@
  "expected": [
   {
    "local_date": "2026-11-02",
-   "why": "First session: the bests start here (e1RM 247, load 185, 8 reps at 185, 4,440 lb).",
+   "why": "First session: the bests start here (Est. max 247, load 185, 8 reps at 185, 4,440 lb).",
    "prs": []
   },
   {
@@ -201,7 +201,7 @@
     {
      "kind": "volume",
      "value": 5920,
-     "display": "Volume PR: 5,920 lb"
+     "display": "New best total: 5,920 lb"
     }
    ]
   },
@@ -212,12 +212,12 @@
     {
      "kind": "e1rm",
      "value": 253,
-     "display": "e1RM 253 (+6)"
+     "display": "Est. max 253 (+6)"
     },
     {
      "kind": "load",
      "value": 190,
-     "display": "Load PR: 190"
+     "display": "New best load: 190"
     }
    ]
   },
@@ -228,18 +228,18 @@
     {
      "kind": "load",
      "value": 225,
-     "display": "Load PR: 225"
+     "display": "New best load: 225"
     }
    ]
   },
   {
    "local_date": "2026-11-19",
-   "why": "205 x 5: the most reps at 205 or heavier was 3 (225 x 3), so 5 is a rep PR. e1RM 239 and load 205 are not.",
+   "why": "205 x 5: the most reps at 205 or heavier was 3 (225 x 3), so 5 is a rep PR. Est. max 239 and load 205 are not.",
    "prs": [
     {
      "kind": "rep",
      "value": 5,
-     "display": "Rep PR: 205 × 5"
+     "display": "New best reps: 205 × 5"
     }
    ]
   }
@@ -253,7 +253,7 @@
     {
      "kind": "volume",
      "value": 5920,
-     "display": "Volume PR: 5,920 lb"
+     "display": "New best total: 5,920 lb"
     }
    ]
   },
@@ -265,12 +265,12 @@
     {
      "kind": "e1rm",
      "value": 253,
-     "display": "e1RM 253 (+6)"
+     "display": "Est. max 253 (+6)"
     },
     {
      "kind": "load",
      "value": 190,
-     "display": "Load PR: 190"
+     "display": "New best load: 190"
     }
    ]
   },
@@ -282,17 +282,17 @@
     {
      "kind": "e1rm",
      "value": 253,
-     "display": "e1RM 253 (+6)"
+     "display": "Est. max 253 (+6)"
     },
     {
      "kind": "load",
      "value": 225,
-     "display": "Load PR: 225"
+     "display": "New best load: 225"
     },
     {
      "kind": "rep",
      "value": 5,
-     "display": "Rep PR: 205 × 5"
+     "display": "New best reps: 205 × 5"
     }
    ]
   }

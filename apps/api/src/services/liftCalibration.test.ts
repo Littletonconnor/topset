@@ -46,7 +46,7 @@ describe("lift calibration", () => {
     }).get("barbell-bench-press");
     expect(found).toMatchObject({ state: "finding", source: "related", from_exercise_id: "back-squat" });
     expect(found === undefined ? "" : calibrationDisplay(found)).toMatch(
-      /^Still finding its weight: e1RM about \d+ \(\d+–\d+\), guessed from Back Squat\. Starts light/,
+      /^Still finding its weight: est. max about \d+ \(\d+–\d+\), guessed from Back Squat\. Starts light/,
     );
   });
 

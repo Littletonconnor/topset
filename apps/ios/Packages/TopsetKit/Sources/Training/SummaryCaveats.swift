@@ -37,6 +37,6 @@ public enum SummaryCaveats {
             }
         }
         guard unrated > 0 else { return nil }
-        return "\(unrated) of \(plural(sets, "set has", "sets have")) no RPE; their e1RMs assume a set to failure."
+        return "\(unrated) of \(plural(sets, "set has", "sets have")) no RPE; their est. maxes assume a set to failure."
     }
 }

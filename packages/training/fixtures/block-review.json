@@ -1146,7 +1146,7 @@
               "min": 10,
               "max": 15
             },
-            "reason": "No e1RM best at 8–12 in 2 blocks. 10–15 reps for a new stimulus.",
+            "reason": "No new est. max at 8–12 in 2 blocks. 10–15 reps for a new stimulus.",
             "edits": [
               {
                 "op": "update_prescription",

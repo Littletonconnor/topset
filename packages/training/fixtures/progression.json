@@ -3690,7 +3690,7 @@
         "load_lb": 175,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "No new best in 6 sessions. Dropping to 175 to build back.",
+        "because": "No new best in 6 workouts. Dropping to 175 to build back.",
         "rule_applied": "double"
       }
     },
@@ -3936,7 +3936,7 @@
         "load_lb": 175,
         "sets_delta": 0,
         "decision": "drop",
-        "because": "185 × 7 got harder 3 sessions running. Dropping to 175 to recover.",
+        "because": "185 × 7 got harder 3 workouts running. Dropping to 175 to recover.",
         "rule_applied": "double"
       }
     },
@@ -4382,7 +4382,7 @@
         "load_lb": 165,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "No new best in 6 sessions. Dropping to 165 to build back.",
+        "because": "No new best in 6 workouts. Dropping to 165 to build back.",
         "rule_applied": "double"
       }
     },
@@ -4651,7 +4651,7 @@
         "load_lb": 185,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "No new best in 9 sessions. Same 185; try a swap next block.",
+        "because": "No new best in 9 workouts. Same 185; try a swap next block.",
         "rule_applied": "double"
       }
     },
@@ -4920,7 +4920,7 @@
         "load_lb": 165,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "No new best in 9 sessions. Dropping to 165 to build back.",
+        "because": "No new best in 9 workouts. Dropping to 165 to build back.",
         "rule_applied": "double"
       }
     },
@@ -5970,7 +5970,7 @@
         "load_lb": 195,
         "decision": "first_time",
         "sets_delta": 0,
-        "because": "e1RM 247. Start at 195.",
+        "because": "Est. max 247. Start at 195.",
         "rule_applied": "double"
       }
     },
@@ -6067,7 +6067,7 @@
         "load_lb": 240,
         "decision": "add_load",
         "sets_delta": 0,
-        "because": "e1RM 300. 80% is 240.",
+        "because": "Est. max 300. 80% is 240.",
         "rule_applied": "double"
       }
     },
