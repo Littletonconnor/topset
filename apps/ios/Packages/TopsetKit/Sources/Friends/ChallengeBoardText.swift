@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Store
 
 /// The words and numbers on a running challenge's board, one shape per
 /// workout kind: a workouts duel by share of each plan, a lift duel by pace

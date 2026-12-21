@@ -46,7 +46,7 @@ public struct FriendsHomeSection: View {
     }
 
     public var body: some View {
-        let home = home
+        let home = self.home
         content(home)
             .modifier(
                 FriendsDestinations(sync: sync, onSignIn: onSignIn, sex: athletes.first?.sex, people: home.tab.people)
