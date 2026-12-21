@@ -38,9 +38,11 @@ extension WorkoutSummaryText {
                 days: week.days, number: "\(lifted)", unit: lifted == 1 ? "day this week" : "days this week",
                 line: nil, short: lifted == 1 ? "1 day this week" : "\(lifted) days this week")
         }
-        let short = lifted >= planned ? "\(lifted) of \(planned) · done" : "\(lifted) of \(planned) days"
+        // Days past the plan don't pad the week: it is the plan kept, not a streak.
+        let shown = min(lifted, planned)
+        let short = lifted >= planned ? "\(shown) of \(planned) · done" : "\(shown) of \(planned) days"
         return Week(
-            days: week.days, number: "\(lifted)", unit: "of \(planned) days", line: line(week, planned: planned),
+            days: week.days, number: "\(shown)", unit: "of \(planned) days", line: line(week, planned: planned),
             short: short)
     }
 

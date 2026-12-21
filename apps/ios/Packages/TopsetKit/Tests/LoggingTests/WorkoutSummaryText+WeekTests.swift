@@ -47,6 +47,15 @@ struct WorkoutSummaryTextWeekTests {
         #expect(deload.line == "Deload day 2 of 3. Lighter on purpose.")
     }
 
+    @Test("a day past the plan never pads the count past it")
+    func pastThePlan() {
+        let extra = WorkoutSummaryText.week(week(today: 6, lifted: [0, 1, 3, 5, 6], planned: [0, 1, 3, 5]))
+        #expect(extra.number == "4")
+        #expect(extra.unit == "of 4 days")
+        #expect(extra.short == "4 of 4 · done")
+        #expect(extra.line == "Week done.")
+    }
+
     @Test("without a program the week counts days, with no target and no line")
     func noProgram() {
         let text = WorkoutSummaryText.week(week(today: 2, lifted: [0, 2], planned: nil))
