@@ -93,7 +93,7 @@ function countFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): Insight
   const display = sessions_planned > 0 ? `${sessions_done} of ${sessions_planned}` : plural(sessions_done, "workout");
   return {
     metric: "sessions",
-    label: "Sessions",
+    label: "Workouts",
     period: span,
     value: sessions_done,
     display,
