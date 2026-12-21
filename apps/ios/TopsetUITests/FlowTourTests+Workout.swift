@@ -1,0 +1,55 @@
+import XCTest
+
+/// Flows tapped through step by step, for what one tap from a start can't
+/// reach: a workout from Today's card to its summary.
+extension FlowTourTests {
+    @MainActor func testWorkoutFlow() {
+        let camera = TourCamera(test: self)
+        let app = Launch.app(Launch.Options(screen: "home"))
+        var step = 0
+        func keep(_ what: String) {
+            step += 1
+            camera.keep(app, "flow-workout__\(String(format: "%02d", step))-\(what)")
+        }
+        keep("today")
+        guard tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start '")).firstMatch) else {
+            return keep("missing-start")
+        }
+        keep("open")
+        // The lift strip's first drawing opens the first lift.
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 42, dy: 151)).tap()
+        keep("first-lift")
+        let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
+        for set in 1...3 {
+            guard tap(check) else { return keep("missing-check") }
+            if app.buttons["Delete"].waitForExistence(timeout: 2) {
+                keep("keypad")
+                for digit in ["9", "5"] where app.buttons[digit].exists { app.buttons[digit].firstMatch.tap() }
+                _ = tap(check)
+            }
+            keep("set-\(set)-logged")
+        }
+        app.swipeLeft()
+        keep("next-lift")
+        if tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'More for'")).firstMatch) {
+            keep("lift-menu")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        }
+        guard tap(app.navigationBars.buttons["Finish"]) else { return keep("missing-finish") }
+        keep("finish-asks")
+        _ = tap(app.buttons["Finish and save"])
+        for page in 0..<4 {
+            keep("summary-\(page)")
+            app.swipeUp()
+        }
+        guard tap(app.buttons["Done"]) else { return keep("missing-done") }
+        keep("today-after")
+    }
+
+    /// Waits for `element` and taps it; false when it never showed.
+    @MainActor private func tap(_ element: XCUIElement) -> Bool {
+        guard element.waitForExistence(timeout: 6) else { return false }
+        element.tap()
+        return true
+    }
+}

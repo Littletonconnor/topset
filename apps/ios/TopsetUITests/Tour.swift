@@ -1,0 +1,86 @@
+/// Where the canvas tour starts: every screen the debug app opens straight
+/// onto with `-TopsetScreen` (`Store/ScreenTour.swift`), grouped the way the
+/// design canvas pages are. `FlowTourTests` photographs each one, scrolled
+/// through, and every screen one tap away from it.
+enum Tour {
+    /// One screen the tour opens. `screen` nil is what the app opens on.
+    struct Start {
+        let name: String
+        let screen: String?
+        var seeded = true
+        /// The DemoSeed lifter, such as week3 or year.
+        var seed = "week3"
+        /// Whether the tour also opens each screen one tap away.
+        var taps = true
+        /// What to tap after launch to reach the start, each the beginning
+        /// of a button's name, such as ["Squat"] for a program's Squat day.
+        var path: [String] = []
+    }
+
+    /// Before anyone signs in, from an empty phone.
+    static let signedOut = [
+        Start(name: "welcome", screen: nil, seeded: false),
+        Start(name: "signin-email", screen: "signin-email", seeded: false),
+        Start(name: "signin-code", screen: "signin-code", seeded: false),
+        Start(name: "signin-about", screen: "signin-about", seeded: false),
+    ]
+
+    /// Every setup step, reopened on a lifter who has everything else done.
+    static let setup = [
+        "week", "gym", "progression", "health", "notifications", "connect_ai", "import", "first_program",
+    ]
+    .map { Start(name: "setup-\($0)", screen: "setup-\($0)") }
+
+    /// The Today tab.
+    static let today = [Start(name: "home", screen: "home")]
+
+    /// The live workout and its keypad.
+    static let workout = ["workout", "workout-keypad"].map { Start(name: $0, screen: $0) }
+
+    /// The Programs tab, its program, drafts, building, check-ins and change log.
+    static let programs = [
+        "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-library", "checkin",
+        "changelog",
+    ].map { Start(name: $0, screen: $0) }
+
+    /// The History tab, a day and a lift.
+    static let history = ["history", "history-calendar", "history-day", "exercise"].map { Start(name: $0, screen: $0) }
+
+    /// The You tab and every settings page.
+    static let you =
+        [Start(name: "you", screen: "you")]
+        + [
+            "profile", "units", "training", "connections", "health", "notifications", "appearance", "data", "account",
+            "feedback", "about",
+        ].map { Start(name: "settings-\($0)", screen: "settings-\($0)") }
+
+    /// The same screens for other lifters: a first day, no program and no
+    /// AI, back after a layoff, kilograms, and a year in. The no-AI states
+    /// come first and get their taps too.
+    static let states = [
+        Start(name: "home-no-program", screen: "home", seed: "no-program"),
+        Start(name: "home-first-day", screen: "home", seed: "first-day"),
+        Start(name: "programs-no-program", screen: "programs", seed: "no-program"),
+        Start(name: "history-no-program", screen: "history", seed: "no-program", taps: false),
+        Start(name: "home-layoff", screen: "home", seed: "layoff", taps: false),
+        Start(name: "home-kilograms", screen: "home", seed: "kilograms", taps: false),
+        Start(name: "home-year", screen: "home", seed: "year", taps: false),
+        Start(name: "history-year", screen: "history", seed: "year", taps: false),
+        Start(name: "exercise-year", screen: "exercise", seed: "year", taps: false),
+    ]
+
+    /// Screens two or more taps in, reached by tapping `path` first.
+    static let deep = [
+        Start(name: "program-day", screen: "programs-program", path: ["Squat"]),
+        Start(name: "program-week", screen: "programs-program", path: ["Week 4"]),
+        Start(name: "program-edit", screen: "programs-program", path: ["Edit"]),
+        Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
+        Start(name: "program-checkins", screen: "programs-program", path: ["Check-ins"]),
+        Start(name: "programs-all", screen: "programs", path: ["All programs"]),
+        Start(name: "programs-run", screen: "programs", path: ["Run or walk"]),
+        Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
+        Start(name: "you-body", screen: "you", path: ["Body"]),
+        Start(name: "you-friends", screen: "you", path: ["Friends"]),
+        Start(name: "you-runs", screen: "you", path: ["Runs from your apps"]),
+    ]
+}

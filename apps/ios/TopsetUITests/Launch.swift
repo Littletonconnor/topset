@@ -10,6 +10,8 @@ enum Launch {
     struct Options {
         var screen: String?
         var seeded = true
+        /// The DemoSeed lifter a seeded launch loads, such as week3 or year.
+        var seed = "week3"
         var fresh = true
         var appearance = "light"
         var textSize: String?
@@ -22,7 +24,7 @@ enum Launch {
         let app = XCUIApplication()
         var arguments = ["-TopsetAppearance", options.appearance]
         if options.fresh { arguments += ["-TopsetFresh", "YES"] }
-        if options.seeded { arguments += ["-TopsetSeed", "week3"] }
+        if options.seeded { arguments += ["-TopsetSeed", options.seed] }
         if let screen = options.screen { arguments += ["-TopsetScreen", screen] }
         if let size = options.textSize { arguments += ["-UIPreferredContentSizeCategoryName", size] }
         app.launchArguments = arguments

@@ -28,6 +28,11 @@
 #                                  About you to History, with no AI
 #                                  (FirstWeekJourneyTests), and open every ⋯
 #                                  menu (MenuPlacementTests), into build/journey
+#   scripts/xcode.sh flows [1-4]   photograph every screen the tour opens,
+#                                  scrolled through, each screen one tap from
+#                                  it and a workout tapped through, for the
+#                                  design canvas (FlowTourTests), into
+#                                  build/flows; a shard runs a quarter of it
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
@@ -226,6 +231,33 @@ print_sweep() {
         sips -s format jpeg -s formatOptions 55 -Z 1100 "build/sweep/$file" --out "$small/$name.jpg" >/dev/null; then
         echo "ios: shot-begin $name"
         base64 -b 76 -i "$small/$name.jpg"
+        echo "ios: shot-end $name"
+      fi
+    done
+  rm -rf "$small"
+}
+
+# In CI, print every FlowTourTests stop ("tour__<start>__<step>") as a
+# shrunk JPEG in base64 between "ios: shot-begin/-end <name>" lines, and its
+# words and controls between "ios: words-begin/-end <name>" lines, so the
+# design canvas can be rebuilt from the job log.
+print_flows() {
+  [[ -n "${CI:-}" && -f build/flows/manifest.json ]] || return 0
+  local small file name
+  small=$(mktemp -d)
+  jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' build/flows/manifest.json |
+    while IFS=$'\t' read -r file name; do
+      name=$(sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//' <<<"$name")
+      [[ "$name" == tour__* ]] || continue
+      name=${name#tour__}
+      if [[ "$name" == *__words ]]; then
+        echo "ios: words-begin ${name%__words}"
+        cat "build/flows/$file"
+        echo
+        echo "ios: words-end ${name%__words}"
+      elif sips -s format jpeg -s formatOptions 50 -Z 1200 "build/flows/$file" --out "$small/shot.jpg" >/dev/null; then
+        echo "ios: shot-begin $name"
+        base64 -b 76 -i "$small/shot.jpg"
         echo "ios: shot-end $name"
       fi
     done
@@ -494,6 +526,21 @@ PY
     print_menus || echo "ios: could not print the menu screenshots into the log"
     exit $status
     ;;
+  flows)
+    # Four shards, so CI can run them side by side: FlowTourTests' tests
+    # split by how many screens each opens.
+    case "${2:-all}" in
+      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkout" ;;
+      2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
+      3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
+      4) tests="FlowTourTests/testDeep" ;;
+      *) tests="FlowTourTests" ;;
+    esac
+    status=0
+    ui_tests "$tests" flows || status=$?
+    print_flows || echo "ios: could not print the flows into the log"
+    exit $status
+    ;;
   perf)
     status=0
     ui_tests PerfTests perf || status=$?
@@ -549,7 +596,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh boot|build|test|screenshots|sweep|journey|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh boot|build|test|screenshots|sweep|journey|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac
