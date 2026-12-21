@@ -65,7 +65,7 @@ struct LiveRunFigures<Header: View>: View {
             ) {
                 if let zone = reading.zone { HeartZoneBar(zone: zone) }
             }
-            HeartMonitor(bpm: reading.heart.map(\.bpm))
+            HeartMonitor(bpm: reading.heart.map(\.bpm), live: (reading.heart?.age ?? 0) <= 15)
                 .padding(.bottom, Space.s2)
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
         }

@@ -8,6 +8,9 @@ import SwiftUI
 struct HeartMonitor: View {
     /// The beat now, nil with nothing to show.
     let bpm: Int?
+    /// The reading is from the last 15 seconds. An older one (a watch saving
+    /// every few minutes) beats dimmer with no pen, so it never looks live.
+    var live = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let speed = 60.0
@@ -18,14 +21,14 @@ struct HeartMonitor: View {
             Canvas { canvas, size in
                 drawGrid(in: &canvas, size: size)
                 let trace = Self.trace(size: size, bpm: bpm, now: context.date.timeIntervalSinceReferenceDate)
-                let colour = bpm == nil ? Palette.ink3 : Palette.dataHRV
+                let colour = bpm == nil ? Palette.ink3 : Palette.dataHRV.opacity(live ? 1 : 0.45)
                 canvas.drawLayer { layer in
                     layer.addFilter(.shadow(color: colour.opacity(0.7), radius: 4))
                     layer.stroke(
                         trace, with: .color(colour),
                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 }
-                if bpm != nil, let pen = trace.currentPoint {
+                if bpm != nil, live, let pen = trace.currentPoint {
                     canvas.fill(
                         Path(ellipseIn: CGRect(x: pen.x - 4, y: pen.y - 4, width: 8, height: 8)), with: .color(colour))
                 }
