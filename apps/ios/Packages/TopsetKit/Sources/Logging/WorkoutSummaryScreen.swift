@@ -5,9 +5,9 @@ import SwiftUI
 import Training
 
 /// What the workout showed, right after Finish, light enough to read in a
-/// glance: the one big moment (new bests, a milestone, the biggest gain on
-/// last time, or the week this workout filled), the workout count, time, sets
-/// and lifts on one line, the challenges it moved, what went well in green, what to work
+/// glance: the date with the workout count, time, sets and lifts under the
+/// title, the one big moment (new bests, a milestone or the biggest gain on
+/// last time), the week this workout fed as Home draws it, the challenges it moved, what went well in green, what to work
 /// on in orange, and the lifts whose weight goes up. Every lift's sets, why
 /// and what adds weight sit one tap away in its sheet.
 struct WorkoutSummaryScreen: View {
@@ -43,15 +43,8 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if summary.moment != nil || summary.week != nil {
-                    SummaryMoment(moment: summary.moment, week: summary.week)
-                }
-                Text(verbatim: summary.meta)
-                    .font(.topsetBody)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .padding(.horizontal, Space.s1)
-                    .padding(.top, -Space.s3)
+                if let moment = summary.moment { SummaryMoment(moment: moment) }
+                if let week = summary.week { SummaryWeek(week: week) }
                 if let deload {
                     DeloadOfferCard(
                         headline: deload.headline, detail: deload.detail,
@@ -111,6 +104,10 @@ struct WorkoutSummaryScreen: View {
                 Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
                 Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
                     .font(.topsetBody)
+                    .foregroundStyle(Palette.ink2)
+                Text(verbatim: summary.meta)
+                    .font(.topsetBody)
+                    .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: 0)
