@@ -1,4 +1,5 @@
 import Contracts
+import Foundation
 import Store
 import Testing
 import Training
@@ -46,5 +47,34 @@ struct TodayCardTests {
         let next = TodayCard(today: .upNext(day: day, place: 2, of: 4), week: (3, 8), hasAI: false) { _ in }
         #expect(next.eyebrowText == "Up next · week 3 of 8 · \(length)")
         #expect(next.detail == "Day 2 of 4")
+    }
+
+    @MainActor
+    @Test("once today's workout, or the week's last, is done the card is the next workout, with its lifts")
+    func nextWorkout() throws {
+        let day = ProgramDay(
+            dayKey: "d", name: "Workout D", weekday: .tue, prescriptions: ["barbell-bench-press", "pull-up"].map(slot))
+        // Tuesday 22 December 2026.
+        let tuesday = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22)))
+        let next = HomeToday.Next(day: day, date: tuesday)
+        let weekday = tuesday.formatted(.dateTime.weekday(.wide))
+        for today in [HomeToday.done(name: "Workout C", on: .now, next: next), .weekDone(count: 4, next: next)] {
+            let card = TodayCard(today: today, week: (2, 8), hasAI: false) { _ in }
+            #expect(card.eyebrowText == "Next: \(weekday) · ~\(PlanText.minutes(day)) min")
+            #expect(card.title == "Workout D")
+            #expect(card.detail == nil)
+            #expect(card.showsProgramLink)
+            #expect(today.lineupDay == day)
+        }
+    }
+
+    @MainActor
+    @Test("the program's last workout has nothing after it, so the card says the day is done")
+    func lastWorkout() {
+        let today = HomeToday.done(name: "Workout D", on: .now, next: nil)
+        let card = TodayCard(today: today, week: (8, 8), hasAI: false) { _ in }
+        #expect(card.eyebrowText == "Done today · week 8 of 8")
+        #expect(card.title == "Workout D")
+        #expect(today.lineupDay == nil)
     }
 }

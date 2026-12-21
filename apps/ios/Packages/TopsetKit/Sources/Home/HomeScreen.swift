@@ -27,8 +27,6 @@ public enum HomeRoute: Equatable, Sendable {
     case report(id: String)
     /// The History tab, from the Calendar and Consistency widgets.
     case history
-    /// One day's lifts ("2026-12-21"), from Today's card once the day is done.
-    case day(key: String, date: Date)
     /// Body weight, measurements and photos, from the Bodyweight widget.
     case body
     /// The finished program again, from next Monday.
@@ -90,8 +88,6 @@ public struct HomeScreen: View {
     @State var today = HomeToday.noProgram
     /// What this week changed about today's session, and why.
     @State var todayNote: String?
-    /// Today's finished training, for Today's card once the day is done.
-    @State var doneToday: DoneToday?
     @State var stacked: [HomeInsight] = []
     @State var pinned: [String: HomeInsight] = [:]
     /// The layout's items, decoded once each time the layout is saved.
@@ -202,7 +198,7 @@ public struct HomeScreen: View {
     private var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, loads: loads, beat: beat, done: doneToday, onRoute: onRoute
+            hasAI: !connections.isEmpty, loads: loads, beat: beat, onRoute: onRoute
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
