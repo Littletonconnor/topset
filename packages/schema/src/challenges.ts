@@ -43,7 +43,7 @@ export const ChallengeMember = z.object({
   gain_pct: z.number().nullable(),
   /** A duel's level at the start. */
   level: LiftLevelName.nullable(),
-  /** Days trained and planned so far, for a goal's sum. */
+  /** Days of plan trained and planned so far, for a week, a league or a goal; null for a duel or runs. */
   trained: z.number().int().nullable(),
   planned: z.number().int().nullable(),
 });

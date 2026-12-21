@@ -101,6 +101,20 @@ struct ChallengeGuideTests {
         #expect(Set(ChallengeGuide.lifting + ChallengeGuide.running) == Set(ChallengeKind.allCases))
     }
 
+    @Test("the start sheet splits every kind into one friend or a group, each with a short line")
+    func sides() {
+        let friend = ChallengeGuide.kinds(.friend)
+        let group = ChallengeGuide.kinds(.group)
+        let all = friend.lifting + friend.running + group.lifting + group.running
+        #expect(Set(all) == Set(ChallengeKind.allCases))
+        #expect(all.count == ChallengeKind.allCases.count)
+        for kind in friend.lifting + friend.running { #expect(ChallengeGuide.who(kind) == .friend) }
+        for kind in group.lifting + group.running { #expect(ChallengeGuide.who(kind) == .group) }
+        #expect(ChallengeGuide.shortName(.duel) == "A lift")
+        #expect(ChallengeText.kindName(.milesGoal) == "Miles together")
+        for kind in ChallengeKind.allCases { #expect(!ChallengeGuide.short(kind).isEmpty) }
+    }
+
     @Test("how it works shows once per kind")
     func once() throws {
         let defaults = try #require(UserDefaults(suiteName: "ChallengeGuideTests"))

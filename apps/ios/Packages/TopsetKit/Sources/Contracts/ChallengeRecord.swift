@@ -91,7 +91,7 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var gainPct: Double?
     /// A duel's level at the start.
     public var level: String?
-    /// A goal's days trained and planned so far.
+    /// Days of plan trained and planned so far, for a week, a league or a goal.
     public var trained: Int?
     public var planned: Int?
     /// Metres run so far in a miles duel or a miles goal.

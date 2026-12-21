@@ -13,16 +13,18 @@ struct ChallengeStart: Identifiable {
     var id: String { "\(friend?.athleteID ?? "-"):\(kind?.rawValue ?? "-"):\(rematch?.id ?? "-")" }
 }
 
-/// Start a challenge: every kind says how you win and how long it runs, in
-/// one line; picking one shows its details, its three steps and who joins,
-/// before anything is sent. Opens from Start on the tab and Challenge on a
-/// friend's page.
+/// Start a challenge: one sheet with a One friend | A group switch, then
+/// what that side can play, lifting first and running second. Each row says
+/// its length and how you win in a few words; picking one shows its details,
+/// its three steps and who joins, before anything is sent. Opens from Start
+/// on Today and in Friends, and from Challenge on a friend's page.
 struct ChallengeStartSheet: View {
     let start: ChallengeStart
     let tab: FriendsTabRecord
     let sync: SyncService
 
     @Environment(\.dismiss) private var dismiss
+    @State private var who: ChallengeGuide.Who = .friend
 
     var body: some View {
         NavigationStack {
@@ -42,9 +44,18 @@ struct ChallengeStartSheet: View {
     }
 
     private var kinds: some View {
-        List {
-            Section("Lifting") { ForEach(ChallengeGuide.lifting, id: \.self, content: kindRow) }
-            Section("Running") { ForEach(ChallengeGuide.running, id: \.self, content: kindRow) }
+        let offer = ChallengeGuide.kinds(who)
+        return List {
+            if start.friend == nil {
+                Picker("Who", selection: $who) {
+                    ForEach(ChallengeGuide.Who.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            Section("Lifting") { ForEach(offer.lifting, id: \.self, content: kindRow) }
+            Section("Running") { ForEach(offer.running, id: \.self, content: kindRow) }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -65,7 +76,7 @@ struct ChallengeStartSheet: View {
                 ChallengeGlyph(kind: kind)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: Space.s2) {
-                        Text(verbatim: ChallengeText.kindName(kind)).font(.topsetBody).foregroundStyle(Palette.ink)
+                        Text(verbatim: ChallengeGuide.shortName(kind)).font(.topsetBody).foregroundStyle(Palette.ink)
                         Text(verbatim: ChallengeGuide.length(kind))
                             .font(.topsetFootnote)
                             .foregroundStyle(Palette.ink2)
@@ -73,7 +84,7 @@ struct ChallengeStartSheet: View {
                             .padding(.vertical, 2)
                             .background(Palette.fillControl, in: .capsule)
                     }
-                    Text(verbatim: ChallengeGuide.line(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: ChallengeGuide.short(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
             .padding(.vertical, Space.s1)
