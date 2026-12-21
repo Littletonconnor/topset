@@ -62,3 +62,63 @@ struct ChallengeRevealTextTests {
         #expect(!lost.share.title.contains("Alex"))
     }
 }
+
+extension ChallengeRevealTextTests {
+    private struct Score {
+        let name: String
+        let points: Double
+        var trained: Int?
+        var planned: Int?
+    }
+
+    private func group(_ kind: ChallengeResultRecord.Kind, scores: [Score]) -> ChallengeResultRecord {
+        ChallengeResultRecord(
+            challengeID: "chl_2", kind: kind, exerciseID: nil, from: "2026-12-14", to: "2026-12-20", outcome: .lost,
+            trophies: [],
+            members: scores.map { score in
+                ResultMemberRecord(
+                    athleteID: "ath_\(score.name)", displayName: score.name, me: score.name == "Sam",
+                    score: score.points, outcome: .lost, trained: score.trained, planned: score.planned)
+            })
+    }
+
+    @Test("a race lists everyone by place, ties sharing one")
+    func race() {
+        let text = ChallengeRevealText(
+            group(
+                .leagueWeek,
+                scores: [
+                    Score(name: "Alex", points: 300, trained: 4, planned: 4),
+                    Score(name: "Sam", points: 240, trained: 4, planned: 5),
+                    Score(name: "Riley", points: 300, trained: 3, planned: 3),
+                    Score(name: "Jo", points: 100, trained: 1, planned: 3),
+                ]),
+            calendar: calendar)
+        #expect(text.ending == .race)
+        #expect(text.lines.map(\.place) == [1, 1, 3, 4])
+        #expect(text.lines.map(\.name).last == "Jo")
+    }
+
+    @Test("a duel's paces are shares of the faster one's")
+    func duel() {
+        let text = ChallengeRevealText(
+            group(.duel, scores: [Score(name: "Sam", points: 1.5), Score(name: "Alex", points: 3)]), calendar: calendar)
+        #expect(text.ending == .duel)
+        #expect(text.lines.map(\.share) == [0.5, 1])
+        #expect(text.lines.allSatisfy { $0.place == nil })
+    }
+
+    @Test("a goal adds everyone's days into one bar")
+    func goal() {
+        let text = ChallengeRevealText(
+            group(
+                .goal,
+                scores: [
+                    Score(name: "Sam", points: 10, trained: 10, planned: 12),
+                    Score(name: "Alex", points: 12, trained: 12, planned: 12),
+                ]), calendar: calendar)
+        #expect(text.ending == .together)
+        #expect(text.together == ChallengeRevealText.Together(trained: 22, planned: 24))
+        #expect(text.together?.reached == false)
+    }
+}

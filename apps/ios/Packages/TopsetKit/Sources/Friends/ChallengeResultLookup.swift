@@ -29,8 +29,10 @@ public struct ChallengeResultLookup: View {
 
     public var body: some View {
         if let result = states.first?.challenges.past.first(where: { $0.id == resultID }) {
-            ChallengeRevealScreen(result: result, onRematch: rematch(result), onDone: close)
-                .sheet(item: $starting, onDismiss: close, content: startSheet)
+            ChallengeRevealScreen(
+                result: result, past: states.first?.challenges.past ?? [], onRematch: rematch(result), onDone: close
+            )
+            .sheet(item: $starting, onDismiss: close, content: startSheet)
         } else {
             NavigationStack {
                 ContentUnavailableView(

@@ -19,6 +19,23 @@ struct ChallengeRevealText: Equatable {
         /// One per day of the challenge, Monday first, true for a day trained;
         /// nil past a week, or for a result from before days were kept.
         let days: [Bool]?
+        /// A race's place, 1 for first; people who tie share it. Nil outside a race.
+        var place: Int?
+        /// A duel's pace as a share of the faster one's, 0 to 1. Nil outside a duel.
+        var share: Double?
+    }
+
+    /// How the page ends, by kind: two people side by side, a race's places
+    /// landing third to first, a duel's paces growing, or a group's bar filling.
+    enum Ending: Equatable {
+        case pair, race, duel, together
+    }
+
+    /// A goal's planned days trained of planned, everyone together.
+    struct Together: Equatable {
+        let trained: Int
+        let planned: Int
+        var reached: Bool { planned > 0 && trained >= planned }
     }
 
     /// "Workouts duel with Alex · Dec 14 to Dec 20".
@@ -26,6 +43,9 @@ struct ChallengeRevealText: Equatable {
     /// "You won the week", "Alex won the duel", "Tied the week", "Goal reached".
     let headline: String
     let lines: [Line]
+    let ending: Ending
+    /// A goal's group total; nil for anything else, or a result from before days were kept.
+    let together: Together?
     let trophies: [TrophyKind]
     /// The day letters over the discs, when any line has days.
     let letters: [String]
@@ -41,14 +61,28 @@ struct ChallengeRevealText: Equatable {
         kicker =
             "\(what) · \(FriendsText.day(result.from, calendar: calendar)) to \(FriendsText.day(result.to, calendar: calendar))"
         headline = Self.headline(result)
-        let ordered = result.members.filter(\.me) + others
-        lines = ordered.map { member in
+        ending = Self.ending(result.kind)
+        // A race lists everyone by place; every other ending puts the reader first.
+        let ordered =
+            ending == .race
+            ? result.members.sorted { $0.score > $1.score } : result.members.filter(\.me) + others
+        let fastest = result.members.map(\.score).max() ?? 0
+        var lines = ordered.map { member in
             Line(
                 id: member.athleteID, name: member.me ? "You" : FriendsText.firstName(member.displayName),
                 fullName: member.displayName, me: member.me, won: member.outcome == .won,
                 score: Self.score(member, kind: result.kind),
-                days: span.flatMap { dates in member.days.map { trained in dates.map { Set(trained).contains($0) } } })
+                days: span.flatMap { dates in member.days.map { trained in dates.map { Set(trained).contains($0) } } },
+                share: ending == .duel && fastest > 0 ? max(0, member.score) / fastest : nil)
         }
+        if ending == .race {
+            for index in lines.indices {
+                let score = ordered[index].score
+                lines[index].place = 1 + ordered.filter { $0.score > score }.count
+            }
+        }
+        self.lines = lines
+        together = Self.together(result)
         trophies = result.trophies
         letters =
             span.map { dates in
@@ -68,30 +102,23 @@ struct ChallengeRevealText: Equatable {
             detail: dates, detailWithoutWeights: dates)
     }
 
-    /// "Won", "Tied", "Reached", "Played", over the card's title.
-    static func shareKicker(_ result: ChallengeResultRecord) -> String {
-        let goal = result.kind == .goal || result.kind == .milesGoal
-        switch result.outcome {
-        case .won: return goal ? "Reached" : "Won"
-        case .tied: return "Tied"
-        case .lost: return goal ? "Played to the end" : "Played"
+    static func ending(_ kind: ChallengeResultRecord.Kind) -> Ending {
+        switch kind {
+        case .week, .miles: .pair
+        case .duel: .duel
+        case .leagueWeek, .season, .milesWeek, .milesRace: .race
+        case .goal, .milesGoal: .together
         }
     }
 
-    /// "Workouts duel with a friend", "Bench press duel with a friend", "Workouts race week with 5 friends".
-    static func shareTitle(_ result: ChallengeResultRecord, others: Int) -> String {
-        let with = others == 1 ? " with a friend" : others > 1 ? " with \(others) friends" : ""
-        switch result.kind {
-        case .week: return "Workouts duel\(with)"
-        case .duel: return "\(ChallengeText.title(.duel, exerciseID: result.exerciseID))\(with)"
-        case .miles: return "Miles duel\(with)"
-        case .leagueWeek: return "Workouts race week\(with)"
-        case .season: return "Workouts race season\(with)"
-        case .goal: return "Workouts together\(with)"
-        case .milesGoal: return "Miles together\(with)"
-        case .milesWeek: return "Miles race week\(with)"
-        case .milesRace: return "Miles race\(with)"
+    /// A goal's days, summed over everyone who kept them; nil for a miles goal.
+    static func together(_ result: ChallengeResultRecord) -> Together? {
+        guard result.kind == .goal else { return nil }
+        let kept = result.members.compactMap { member in
+            member.trained.flatMap { trained in member.planned.map { (trained, $0) } }
         }
+        guard !kept.isEmpty else { return nil }
+        return Together(trained: kept.map(\.0).reduce(0, +), planned: kept.map(\.1).reduce(0, +))
     }
 
     /// "You won the week, 300 to 240": a workouts duel's two points totals,
@@ -143,5 +170,33 @@ struct ChallengeRevealText: Equatable {
             day = next
         }
         return dates
+    }
+}
+
+extension ChallengeRevealText {
+    /// "Won", "Tied", "Reached", "Played", over the card's title.
+    static func shareKicker(_ result: ChallengeResultRecord) -> String {
+        let goal = result.kind == .goal || result.kind == .milesGoal
+        switch result.outcome {
+        case .won: return goal ? "Reached" : "Won"
+        case .tied: return "Tied"
+        case .lost: return goal ? "Played to the end" : "Played"
+        }
+    }
+
+    /// "Workouts duel with a friend", "Bench press duel with a friend", "Workouts race week with 5 friends".
+    static func shareTitle(_ result: ChallengeResultRecord, others: Int) -> String {
+        let with = others == 1 ? " with a friend" : others > 1 ? " with \(others) friends" : ""
+        switch result.kind {
+        case .week: return "Workouts duel\(with)"
+        case .duel: return "\(ChallengeText.title(.duel, exerciseID: result.exerciseID))\(with)"
+        case .miles: return "Miles duel\(with)"
+        case .leagueWeek: return "Workouts race week\(with)"
+        case .season: return "Workouts race season\(with)"
+        case .goal: return "Workouts together\(with)"
+        case .milesGoal: return "Miles together\(with)"
+        case .milesWeek: return "Miles race week\(with)"
+        case .milesRace: return "Miles race\(with)"
+        }
     }
 }
