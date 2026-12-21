@@ -47,7 +47,6 @@ extension FlowTourTests {
         keep("today-after")
     }
 
-    /// Waits for `element` and taps it; false when it never showed.
     /// The first match inside the screen: the pager keeps its neighbours' pages, and their buttons, just off it.
     @MainActor private func onScreen(_ query: XCUIElementQuery, in app: XCUIApplication) -> XCUIElement {
         _ = query.firstMatch.waitForExistence(timeout: 6)
@@ -56,6 +55,9 @@ extension FlowTourTests {
         return shown ?? query.firstMatch
     }
 
+    /// Waits for `element` and taps it; false when it never showed or can't be
+    /// tapped (off the screen or covered), so the flow keeps a "missing" shot
+    /// instead of failing the test.
     @MainActor private func tap(_ element: XCUIElement) -> Bool {
         guard element.waitForExistence(timeout: 6), element.isHittable else { return false }
         element.tap()
