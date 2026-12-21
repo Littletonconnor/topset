@@ -85,7 +85,10 @@ extension HeartStrap: @MainActor CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         switch central.state {
         case .poweredOn:
-            if let connected = central.retrieveConnectedPeripherals(withServices: [Self.service]).first {
+            // Bluetooth back on mid-run: the link dropped with it, so ask for the same strap again.
+            if let strap {
+                central.connect(strap)
+            } else if let connected = central.retrieveConnectedPeripherals(withServices: [Self.service]).first {
                 connect(connected)
             } else {
                 listen(central)
