@@ -10,11 +10,6 @@ import SwiftUI
 /// are running, with their score, then one row into Friends. Home stays about
 /// the lifter's own training, so the section is at most three rows.
 public struct FriendsHomeSection: View {
-    /// Challenge rows on Home before the Friends row.
-    static let shown = 2
-    /// Finished workouts before the invite card first shows: never on day one.
-    static let workoutsBeforeInvite = 2
-
     private let sync: SyncService
     private let onSignIn: () -> Void
 
@@ -27,6 +22,7 @@ public struct FriendsHomeSection: View {
     @State private var starting: ChallengeStart?
     @State private var accepting: String?
     @State private var refusal: String?
+    @State private var kept = FriendsHome.empty
 
     /// - Parameters:
     ///   - sync: sends invites and answers, and reads Friends when it opens.
@@ -35,19 +31,30 @@ public struct FriendsHomeSection: View {
         self.sync = sync
         self.onSignIn = onSignIn
         var finished = WorkoutQuery.completed()
-        finished.fetchLimit = Self.workoutsBeforeInvite
+        finished.fetchLimit = FriendsHome.workoutsBeforeInvite
         _finished = Query(finished)
     }
 
     private var state: FriendsState? { states.first }
 
+    /// The section's rows, kept until the stored tab or challenges change.
+    private var home: FriendsHome {
+        guard let state else { return .empty }
+        let key = state.changeKey
+        return kept.key == key ? kept : FriendsHome(key: key, tab: state.tab, challenges: state.challenges)
+    }
+
     public var body: some View {
-        content
-            .modifier(FriendsDestinations(sync: sync, onSignIn: onSignIn, sex: athletes.first?.sex, people: people))
+        let home = home
+        content(home)
+            .modifier(
+                FriendsDestinations(sync: sync, onSignIn: onSignIn, sex: athletes.first?.sex, people: home.tab.people)
+            )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .sheet(item: $starting) { start in
-                ChallengeStartSheet(start: start, tab: state?.tab ?? .empty, sync: sync)
+                ChallengeStartSheet(start: start, tab: home.tab, sync: sync)
             }
+            .onChange(of: home, initial: true) { _, now in kept = now }
             .alert(
                 "This challenge can't start",
                 isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
@@ -58,19 +65,17 @@ public struct FriendsHomeSection: View {
             }
     }
 
-    private var people: [FriendRecord] { state?.tab.people ?? [] }
-
     @ViewBuilder
-    private var content: some View {
+    private func content(_ home: FriendsHome) -> some View {
         if state?.hasFriends == true {
-            section
-        } else if !inviteClosed && finished.count >= Self.workoutsBeforeInvite {
+            section(home)
+        } else if FriendsHome.showsInvite(hasFriends: false, closed: inviteClosed, finished: finished.count) {
             FriendsInviteCard(onInvite: { adding = true }, onClose: { inviteClosed = true })
         }
     }
 
-    private var section: some View {
-        let rows = Array(ChallengeRowText.ordered(state?.challenges ?? .empty).prefix(Self.shown))
+    private func section(_ home: FriendsHome) -> some View {
+        let rows = home.rows
         return VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Friends").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
@@ -92,7 +97,7 @@ public struct FriendsHomeSection: View {
                     startRow
                     Divider().padding(.leading, 68)
                 }
-                friendsRow
+                friendsRow(home)
             }
             .cardSurface()
         }
@@ -130,10 +135,10 @@ public struct FriendsHomeSection: View {
         .buttonStyle(.plain)
     }
 
-    private var friendsRow: some View {
+    private func friendsRow(_ home: FriendsHome) -> some View {
         NavigationLink(value: FriendsScreenRoute()) {
-            HomeFriendsRow(title: "Friends", detail: FriendsText.homeNews(state?.tab ?? .empty)) {
-                FaceStack(names: people.filter { !$0.me }.map { (name: $0.displayName, me: false) })
+            HomeFriendsRow(title: "Friends", detail: home.news) {
+                FaceStack(names: home.faces.map { (name: $0, me: false) })
                     .frame(width: 40, alignment: .leading)
             }
         }

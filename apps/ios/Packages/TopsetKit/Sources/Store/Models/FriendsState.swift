@@ -59,6 +59,15 @@ public final class FriendsState {
         updatedAt = date
     }
 
+    /// Changes whenever the tab or the challenges change, so a screen can
+    /// keep what it worked out from them until then.
+    public var changeKey: Int {
+        var hasher = Hasher()
+        hasher.combine(tabData)
+        hasher.combine(challengesData)
+        return hasher.finalize()
+    }
+
     public var challenges: ChallengesRecord {
         challengesData.flatMap { try? WireFormat.decoder().decode(ChallengesRecord.self, from: $0) } ?? .empty
     }
