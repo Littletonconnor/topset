@@ -10,13 +10,15 @@ struct WorkoutSummaryTextWeekTests {
     private let monday = Date(timeIntervalSince1970: 1_797_206_400)  // Mon 14 Dec 2026, 00:00 UTC
 
     /// A week whose day `today` (0 = Monday) is today, lifting `lifted` and planning `planned`.
-    private func week(today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false) -> FinishWeek {
+    private func week(
+        today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false, lifetime: Int = 40
+    ) -> FinishWeek {
         let days = (0..<7).map { index in
             FinishWeek.Day(
                 date: monday.addingTimeInterval(Double(index) * 86_400), letter: "MTWTFSS".map(String.init)[index],
                 isToday: index == today, lifted: lifted.contains(index), planned: planned?.contains(index) ?? false)
         }
-        return FinishWeek(days: days, planned: planned?.count, deload: deload, lifetime: 40)
+        return FinishWeek(days: days, planned: planned?.count, deload: deload, lifetime: lifetime)
     }
 
     private func result() -> WorkoutResult {
