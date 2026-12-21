@@ -1,4 +1,3 @@
-import Charts
 import DesignSystem
 import Foundation
 import Store
@@ -7,8 +6,8 @@ import SwiftUI
 import Training
 
 /// Running, the page every run leads to: this week's distance, the mile time
-/// run by run (faster is up), the running records and every run, newest
-/// first. Runs logged by hand and runs from Apple Health read the same. The
+/// run by run (faster is up, drawn like a lift's trend), the running records
+/// and every run, newest first. Runs logged by hand and runs from Apple Health read the same. The
 /// runs load off the main thread; the page draws at once. With `walks`, the
 /// same page is Walking, for walks and hikes.
 struct RunningScreen: View {
@@ -16,6 +15,7 @@ struct RunningScreen: View {
     @Environment(\.modelContext) private var context
     @State private var page: RunningPage?
     @State private var opened: RunSummary?
+    @State private var selectedPace: TrendChart.Point?
     private let unit = RunUnit(.current)
     private let scale = DistanceUnit.long
     private var words: RunningWords { RunningWords(walks: walks) }
@@ -71,27 +71,28 @@ struct RunningScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The mile (or km) time of each timed run, with faster at the top.
+    /// The mile (or km) time of each timed run, drawn like a lift's trend with
+    /// faster at the top: times are plotted as negative seconds so the line
+    /// climbs as they drop, and the axis reads whole minutes. The line above
+    /// names the newest run's time, or the one under a finger.
     @ViewBuilder
     private func paceChart(_ points: [RunningPage.Pace]) -> some View {
-        if points.count >= 2 {
+        if points.count >= 2, let latest = points.last {
+            let shown = selectedPace.flatMap { pick in points.first { $0.id == pick.id } } ?? latest
+            let plotted = points.map { TrendChart.Point(id: $0.id, date: $0.date, value: -$0.seconds) }
             VStack(alignment: .leading, spacing: Space.s2) {
-                Text(unit == .mi ? "Mile time" : "Km time").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Chart(points) { point in
-                    LineMark(x: .value("Day", point.date), y: .value("Pace", point.seconds))
-                        .foregroundStyle(Palette.accent)
-                    PointMark(x: .value("Day", point.date), y: .value("Pace", point.seconds))
-                        .foregroundStyle(Palette.accent).symbolSize(24)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(unit == .mi ? "Mile time" : "Km time").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: "\(timeText(shown.seconds)) /\(unit.rawValue) · \(LiftRecords.day(shown.date))")
+                        .monospacedDigit().font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .contentTransition(.numericText())
                 }
-                .chartYScale(domain: .automatic(includesZero: false, reversed: true))
-                .chartYAxis {
-                    AxisMarks { value in
-                        AxisGridLine()
-                        AxisValueLabel { if let seconds = value.as(Double.self) { Text(verbatim: timeText(seconds)) } }
-                    }
-                }
-                .frame(height: 160)
-                .accessibilityLabel(Text(verbatim: words.chartLabel(unit)))
+                .accessibilityElement(children: .combine)
+                TrendChart(
+                    points: plotted, dots: true, axis: { timeText(-$0) },
+                    audio: .init(
+                        title: words.chartLabel(unit), measure: String(localized: "Time"), unit: "/\(unit.rawValue)"),
+                    height: 160, yStride: ChartTicks.timeStep(TrendChart.domain(plotted)), selected: $selectedPace)
             }
             .padding(Space.s4)
             .cardSurface()

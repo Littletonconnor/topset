@@ -37,6 +37,8 @@ struct TrendChart: View {
     var dates: ClosedRange<Date>?
     /// Month labels under the chart; a stack draws them under its last chart only.
     var showsDates = true
+    /// Seconds between the y axis's labels, for an axis of times; nil lets the chart pick.
+    var yStride: Double?
     @Binding var selected: Point?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var touched: Date?
@@ -91,9 +93,10 @@ struct TrendChart: View {
         }
         .chartXSelection(value: $touched)
         .chartYScale(domain: domain)
-        .modifier(DateScale(dates: dates))
+        .modifier(DateScale(dates: xDomain))
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(position: .trailing, values: yStride.map { .stride(by: $0) } ?? .automatic(desiredCount: 4)) {
+                value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
                 AxisValueLabel(horizontalSpacing: Space.s2) {
                     if let number = value.as(Double.self) { Text(verbatim: axis(number)) }
@@ -102,7 +105,7 @@ struct TrendChart: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: ChartTicks.dates(in: xRange)) { _ in
+            AxisMarks(values: xTicks) { _ in
                 if showsDates {
                     AxisValueLabel(
                         format: isLong ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
@@ -181,9 +184,24 @@ struct TrendChart: View {
 }
 
 extension TrendChart {
-    /// The dates the x axis spans.
-    fileprivate var xRange: ClosedRange<Date> {
-        dates ?? ((points.first?.date ?? .now)...(points.last?.date ?? .now))
+    /// The dates the points span.
+    fileprivate var pointRange: ClosedRange<Date> {
+        (points.first?.date ?? .now)...(points.last?.date ?? .now)
+    }
+
+    /// Points within a couple of weeks of each other are drawn over whole days.
+    fileprivate var isFewDays: Bool { dates == nil && ChartTicks.isFewDays(pointRange) }
+
+    /// The x scale's dates: the shared range, whole days for a few days, else the points'.
+    fileprivate var xDomain: ClosedRange<Date>? {
+        if let dates { return dates }
+        return isFewDays ? ChartTicks.wholeDays(pointRange) : nil
+    }
+
+    /// Where the date labels go: under each day for a few days, else months or weeks.
+    fileprivate var xTicks: [Date] {
+        if isFewDays { return ChartTicks.days(in: ChartTicks.wholeDays(pointRange)) }
+        return ChartTicks.dates(in: dates ?? pointRange)
     }
 
     /// Whether the axis spans more than about two months, so it names months.
