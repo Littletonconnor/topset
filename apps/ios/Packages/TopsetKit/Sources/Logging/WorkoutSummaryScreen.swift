@@ -65,7 +65,9 @@ struct WorkoutSummaryScreen: View {
                 if !summary.workOn.isEmpty {
                     SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
                 }
-                NextTimeSection(up: summary.goingUp, same: summary.holding) { opened = $0 }
+                if !summary.goingUp.isEmpty || !summary.holding.isEmpty {
+                    NextTimeSection(up: summary.goingUp, same: summary.holding) { opened = $0 }
+                }
                 WeeklySummaryOffer(permissions: permissions)
             }
             .padding(.horizontal, Space.s4)
