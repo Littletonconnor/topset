@@ -80,7 +80,7 @@ extension HomeScreen {
         grow()
     }
 
-    /// A lighter week after two stalls, and the check-in in a block's last week.
+    /// A lighter week after two stalls, and the check-in in a block's last week, under Today's card.
     @ViewBuilder
     var offers: some View {
         if let deload {

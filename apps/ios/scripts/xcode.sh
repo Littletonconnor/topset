@@ -26,8 +26,10 @@
 #                                  job log for `pnpm ios:shots`
 #   scripts/xcode.sh journey       tap a new lifter's first day through, from
 #                                  About you to History, with no AI
-#                                  (FirstWeekJourneyTests), and open every ⋯
-#                                  menu (MenuPlacementTests), into build/journey
+#                                  (FirstWeekJourneyTests), open every ⋯
+#                                  menu (MenuPlacementTests) and check Today's
+#                                  Start is in view (TodayStartTests), into
+#                                  build/journey
 #   scripts/xcode.sh flows [1-4]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -523,7 +525,7 @@ PY
     ;;
   journey)
     status=0
-    ui_tests "FirstWeekJourneyTests MenuPlacementTests" journey || status=$?
+    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
     exit $status
     ;;
@@ -531,7 +533,7 @@ PY
     # Four shards, so CI can run them side by side: FlowTourTests' tests
     # split by how many screens each opens.
     case "${2:-all}" in
-      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkout" ;;
+      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkout TodayStartTests" ;;
       2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
       4) tests="FlowTourTests/testDeep" ;;

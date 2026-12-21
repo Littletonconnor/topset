@@ -49,7 +49,8 @@ public enum HomeRoute: Equatable, Sendable {
 
 /// Home (the Today tab), as a summary like Apple's Health: this week's
 /// days at the top, lifted against planned; Today's card with the day's
-/// lifts and its one blue button; Highlights, which Topset writes from the
+/// lifts and its one blue button, in view without scrolling; a check-in or
+/// an AI's draft waiting for the lifter; Highlights, which Topset writes from the
 /// log and a connected AI adds findings to; Friends; then Pinned, the charts the
 /// lifter chose, in a list they edit. While a workout runs, the workout bar
 /// above the tabs takes the place of Today's card. Home is complete with no
@@ -140,13 +141,15 @@ public struct HomeScreen: View {
             }
             if connectivity.isOffline { offlineLine }
             if let restoredSoFar { restoringLine(restoredSoFar) }
+            // While a workout runs, the bar above the tabs is the way back to it,
+            // so Home leaves out Today's card rather than say the same thing twice.
+            // Right under the week, so its Start sits above the tab bar on
+            // first sight whatever check-ins and drafts wait below it.
+            if built, running.isEmpty { todayCard }
             offers
             ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                 DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
             }
-            // While a workout runs, the bar above the tabs is the way back to it,
-            // so Home leaves out Today's card rather than say the same thing twice.
-            if built, running.isEmpty { todayCard }
             if built { sections }
         }
         .padding(.horizontal, Space.s4)
