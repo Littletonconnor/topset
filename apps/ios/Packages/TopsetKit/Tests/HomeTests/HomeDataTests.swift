@@ -12,7 +12,13 @@ import Training
 struct HomeDataTests {
     let container: ModelContainer
     let log: WorkoutLog
-    let now = Date.now
+    /// Last week's Wednesday at noon: workouts an hour or days before it stay
+    /// in their week whenever the tests run, Monday just after midnight included.
+    let now: Date = {
+        let calendar = Calendar.iso
+        let week = calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        return calendar.date(byAdding: .hour, value: -7 * 24 + 2 * 24 + 12, to: week) ?? .now
+    }()
 
     init() throws {
         container = try TopsetStore.makeContainer(inMemory: true)
