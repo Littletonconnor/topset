@@ -8,7 +8,7 @@ import { adapt, detrain, newBody } from "./simLifter.ts";
 import type { LifeEvent, Persona } from "./simLifter.ts";
 import { KG_GYM, LB_GYM, days, exercise, hotelGym } from "./simProgram.ts";
 import type { Slot } from "./simProgram.ts";
-import type { LiftLog } from "./simSession.ts";
+import type { LiftLog, LiftMemory } from "./simSession.ts";
 import { calibrationOf, workout } from "./simWorkout.ts";
 import type { State } from "./simWorkout.ts";
 import { childSeed, seeded } from "./simRandom.ts";
@@ -44,13 +44,27 @@ function aiLoad(state: State, slot: Slot, at: { readonly date: string; readonly 
   return calibratedLoad(calibration, target, { exercise: ex, gym: at.gym });
 }
 
-/** The AI's weekly update: each lift's next load from what Topset knows of it. */
+/** Whether the AI's load should replace the rules' next load: higher, or lower after a set under the range. */
+function disagrees(memory: LiftMemory, slot: Slot, load: number): boolean {
+  const next = memory.next?.load_lb ?? null;
+  const min = slot.prescription.reps?.min ?? 0;
+  const missed = (memory.history[0]?.sets ?? []).some((s) => s.type !== "warmup" && (s.reps ?? 0) < min);
+  return next !== null && (load > next || (load < next && missed));
+}
+
+/**
+ * The AI's weekly update, as topset://methodology asks: the app's rules set each load, and the AI moves one only
+ * when what Topset knows of the lift disagrees, up for a lift the rules hold behind its strength, or down after a
+ * session that missed the range. An AI that reset every load to its own estimate each week would fight the rules'
+ * steps and make loads bounce.
+ */
 function aiUpdate(state: State, slots: readonly Slot[], at: { readonly date: string; readonly gym: GymInput }): void {
   for (const slot of slots) {
     const memory = state.memory.get(slot.exercise_id);
+    const next = memory?.next;
     const load = aiLoad(state, slot, at);
-    if (memory?.next !== undefined && memory.next !== null && load !== null) {
-      memory.next = { ...memory.next, load_lb: load };
+    if (memory !== undefined && next !== undefined && next !== null && load !== null && disagrees(memory, slot, load)) {
+      memory.next = { ...next, load_lb: load };
     }
   }
   state.aiSentOn = at.date;
