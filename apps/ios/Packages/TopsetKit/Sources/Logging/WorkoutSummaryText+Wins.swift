@@ -10,6 +10,8 @@ extension WorkoutSummaryText {
         enum Kind: Equatable {
             case best
             case gain
+            /// A lifetime workout count: 10, 25, 50, 100 and on.
+            case milestone
         }
 
         var kind: Kind
@@ -49,10 +51,15 @@ extension WorkoutSummaryText {
         var workOn: [Line]
         var goingUp: [WorkoutResult.NextTime]
         var holding: [WorkoutResult.NextTime]
+        /// The week this workout filled; nil before it is read.
+        var week: Week?
 
-        init(_ result: WorkoutResult) {
-            moment = WorkoutSummaryText.moment(result)
-            meta = WorkoutSummaryText.meta(result)
+        init(_ result: WorkoutResult, week: FinishWeek? = nil) {
+            let lifted = WorkoutSummaryText.moment(result)
+            moment =
+                lifted?.kind == .best ? lifted : week.flatMap { WorkoutSummaryText.milestone($0.lifetime) } ?? lifted
+            meta = WorkoutSummaryText.meta(result, lifetime: week?.lifetime)
+            self.week = week.map(WorkoutSummaryText.week)
             wentWell = WorkoutSummaryText.wentWell(result)
             workOn = WorkoutSummaryText.workOn(result)
             goingUp = WorkoutSummaryText.goingUp(result)

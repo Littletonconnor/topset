@@ -1,0 +1,65 @@
+import Foundation
+import Store
+import Testing
+import Training
+
+@testable import Logging
+
+@Suite("Workout complete: the week and milestones")
+struct WorkoutSummaryTextWeekTests {
+    private let monday = Date(timeIntervalSince1970: 1_797_206_400)  // Mon 14 Dec 2026, 00:00 UTC
+
+    /// A week whose day `today` (0 = Monday) is today, lifting `lifted` and planning `planned`.
+    private func week(today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false) -> FinishWeek {
+        let days = (0..<7).map { index in
+            FinishWeek.Day(
+                date: monday.addingTimeInterval(Double(index) * 86_400), letter: "MTWTFSS".map(String.init)[index],
+                isToday: index == today, lifted: lifted.contains(index), planned: planned?.contains(index) ?? false)
+        }
+        return FinishWeek(days: days, planned: planned?.count, deload: deload, lifetime: 40)
+    }
+
+    private func result() -> WorkoutResult {
+        WorkoutResult(
+            workoutID: "w", name: "Lower B", startedAt: .now,
+            figures: WorkoutFigures(durationSeconds: 3130, tonnageLb: 0, workingSets: 14), bests: [], nextTimes: [])
+    }
+
+    @Test("an ordinary day's moment is the week: days lifted of days planned, and what closes it")
+    func ordinary() {
+        let text = WorkoutSummaryText.week(week(today: 3, lifted: [0, 1, 3], planned: [0, 1, 3, 5]))
+        #expect(text.number == "3")
+        #expect(text.unit == "of 4 days")
+        #expect(text.line?.hasPrefix("One more on ") == true)
+        #expect(text.line?.hasSuffix(" closes the week.") == true)
+        let summary = WorkoutSummaryText.Summary(
+            result(), week: week(today: 3, lifted: [0, 1, 3], planned: [0, 1, 3, 5]))
+        #expect(summary.moment == nil)
+        #expect(summary.week?.number == "3")
+    }
+
+    @Test("a full plan says the week is done; a deload says it is lighter on purpose")
+    func doneAndDeload() {
+        let done = WorkoutSummaryText.week(week(today: 5, lifted: [0, 1, 3, 5], planned: [0, 1, 3, 5]))
+        #expect(done.line == "Week done.")
+        #expect(done.short == "4 of 4 · done")
+        let deload = WorkoutSummaryText.week(week(today: 1, lifted: [0, 1], planned: [0, 1, 3], deload: true))
+        #expect(deload.line == "Deload day 2 of 3. Lighter on purpose.")
+    }
+
+    @Test("without a program the week counts days, with no target and no line")
+    func noProgram() {
+        let text = WorkoutSummaryText.week(week(today: 2, lifted: [0, 2], planned: nil))
+        #expect(text.unit == "days this week")
+        #expect(text.line == nil)
+    }
+
+    @Test("workout 100 is a milestone with the next one to aim for, and the count leads the meta line")
+    func milestone() {
+        let summary = WorkoutSummaryText.Summary(
+            result(), week: week(today: 0, lifted: [0], planned: [0], lifetime: 100))
+        #expect(summary.moment == .init(kind: .milestone, title: "100 workouts", lines: ["Next: 250."]))
+        #expect(summary.meta.hasPrefix("Workout 100 · "))
+        #expect(WorkoutSummaryText.milestone(99) == nil)
+    }
+}

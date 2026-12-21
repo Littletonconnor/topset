@@ -13,6 +13,9 @@ public struct WorkoutFlow: View {
     private let permissions: SystemPermissions
     private let onClose: () -> Void
     @State private var result: WorkoutResult?
+    /// The week the finished workout filled, read once as the summary opens.
+    @State private var week: FinishWeek?
+    @Environment(\.modelContext) private var context
 
     /// - Parameters:
     ///   - links: how Ask your AI, a lift's plan from now on and your AI's
@@ -37,13 +40,17 @@ public struct WorkoutFlow: View {
         NavigationStack {
             if let result {
                 WorkoutSummaryScreen(
-                    result: result, workout: workout, permissions: permissions, links: links, onDone: onClose)
+                    result: result, workout: workout, week: week, permissions: permissions, links: links,
+                    onDone: onClose)
             } else {
                 LiveWorkoutScreen(
                     workout: workout,
                     athlete: athlete,
                     onMinimize: onClose,
-                    onFinished: { finished in Motion.animate(.layout) { result = finished } },
+                    onFinished: { finished in
+                        week = FinishWeek.read(context)
+                        Motion.animate(.layout) { result = finished }
+                    },
                     onDiscarded: onClose,
                     links: links
                 )

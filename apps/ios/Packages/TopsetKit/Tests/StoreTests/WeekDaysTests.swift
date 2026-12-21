@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Home
+@testable import Store
 
 @MainActor
 @Suite("Week days")

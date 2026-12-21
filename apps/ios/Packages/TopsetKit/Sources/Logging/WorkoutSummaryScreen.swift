@@ -5,8 +5,9 @@ import SwiftUI
 import Training
 
 /// What the workout showed, right after Finish, light enough to read in a
-/// glance: the one big moment (new bests, or the biggest gain on last time),
-/// time, sets and lifts on one line, what went well in green, what to work
+/// glance: the one big moment (new bests, a milestone, the biggest gain on
+/// last time, or the week this workout filled), the workout count, time, sets
+/// and lifts on one line, the challenges it moved, what went well in green, what to work
 /// on in orange, and the lifts whose weight goes up. Every lift's sets, why
 /// and what adds weight sit one tap away in its sheet.
 struct WorkoutSummaryScreen: View {
@@ -19,15 +20,15 @@ struct WorkoutSummaryScreen: View {
     private let summary: WorkoutSummaryText.Summary
 
     init(
-        result: WorkoutResult, workout: Workout, permissions: SystemPermissions = .none, links: WorkoutLinks = .none,
-        onDone: @escaping () -> Void
+        result: WorkoutResult, workout: Workout, week: FinishWeek? = nil, permissions: SystemPermissions = .none,
+        links: WorkoutLinks = .none, onDone: @escaping () -> Void
     ) {
         self.result = result
         self.workout = workout
         self.permissions = permissions
         self.links = links
         self.onDone = onDone
-        summary = WorkoutSummaryText.Summary(result)
+        summary = WorkoutSummaryText.Summary(result, week: week)
     }
 
     @Environment(\.modelContext) private var context
@@ -42,7 +43,9 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if let moment = summary.moment { SummaryMoment(moment: moment) }
+                if summary.moment != nil || summary.week != nil {
+                    SummaryMoment(moment: summary.moment, week: summary.week)
+                }
                 Text(verbatim: summary.meta)
                     .font(.topsetBody)
                     .monospacedDigit()
@@ -55,6 +58,7 @@ struct WorkoutSummaryScreen: View {
                         take: deload.week == nil ? nil : { answer(deload, take: true) },
                         dismiss: { answer(deload, take: false) })
                 }
+                links.content(.countsFor(localDate: workout.localDate)) { _ in }
                 SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) {
                     opened = $0
                 }

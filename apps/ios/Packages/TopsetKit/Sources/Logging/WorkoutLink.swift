@@ -5,7 +5,8 @@ import Training
 
 /// A screen from another feature that the live workout opens over itself:
 /// Ask your AI, an exercise's plan from now on, your AI's change to today,
-/// a lift's whole history, or the share card from the summary. `AppFeature` builds them, so features never depend on each other.
+/// a lift's whole history, the share card from the summary, or the
+/// challenges a finished workout counted for. `AppFeature` builds them, so features never depend on each other.
 public enum WorkoutLink: Hashable, Identifiable {
     /// Ask your AI about today's session.
     case ask(WorkoutPlan)
@@ -19,6 +20,9 @@ public enum WorkoutLink: Hashable, Identifiable {
     case exerciseHistory(exerciseID: String)
     /// The share card for a finished workout or its new best.
     case share(ShareMoment)
+    /// The running challenges a workout finished on this day counts for, on
+    /// Workout complete; draws nothing without one.
+    case countsFor(localDate: String)
 
     public var id: Self { self }
 }
