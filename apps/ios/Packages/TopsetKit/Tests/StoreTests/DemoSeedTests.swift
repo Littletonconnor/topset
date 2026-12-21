@@ -110,4 +110,13 @@ struct DemoSeedTests {
         let weekly = stride(from: 0, to: rows.count, by: 3).map { rows[$0] }
         #expect(weekly == [185, 190, 195, 180, 200])
     }
+
+    @Test("a year's progress slows after 12 weeks, ending at a load an intermediate reaches")
+    func yearProgressSlows() {
+        let bench = DemoSeed.csv(now: .now, weeks: 52, lighterEvery: 4)
+            .split(separator: "\n")
+            .filter { $0.contains("Barbell Bench Press,working") }
+            .compactMap { Double($0.split(separator: ",")[5]) }
+        #expect(bench.max() == 275)
+    }
 }

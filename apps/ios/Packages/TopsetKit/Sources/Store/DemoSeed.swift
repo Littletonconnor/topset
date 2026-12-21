@@ -106,9 +106,15 @@ public enum DemoSeed {
         ("Lower", 3, [("Back Squat", 245, 6), ("Romanian Deadlift", 205, 8), ("Leg Press", 360, 12)]),
     ]
 
+    /// Pounds gained after `climbs` weeks of progress: 5 lb a week for the
+    /// first 12, then 5 lb a month, as an intermediate's progress slows.
+    private static func gain(afterClimbing climbs: Int) -> Double {
+        Double(climbs <= 12 ? climbs * 5 : 60 + (climbs - 12) / 4 * 5)
+    }
+
     /// `weeks` finished weeks of the upper/lower split, the last one ending
     /// `weeksAgo` weeks before this one, as CSV in Topset's export shape.
-    /// Loads climb 5 lb a week; with `lighterEvery`, every that-many-th week
+    /// Loads climb 5 lb a week, slowing after 12 weeks; with `lighterEvery`, every that-many-th week
     /// is a lighter week at 90% that the next week picks up from.
     static func csv(now: Date, weeks: Int = 3, weeksAgo: Int = 0, lighterEvery: Int? = nil) -> String {
         let calendar = Calendar.iso
@@ -125,7 +131,7 @@ public enum DemoSeed {
                 let started = date.formatted(.iso8601)
                 let ended = date.addingTimeInterval(58 * 60).formatted(.iso8601)
                 for (exercise, load, reps) in day.lifts {
-                    let full = load + Double(climbed * 5)
+                    let full = load + gain(afterClimbing: climbed)
                     let weekLoad = HistoryExport.number(lighter ? (full * 0.9 / 5).rounded() * 5 : full)
                     lines.append(
                         "\(started),\(ended),\(day.name),\(exercise),warmup,\(HistoryExport.number(load / 2)),5,")
