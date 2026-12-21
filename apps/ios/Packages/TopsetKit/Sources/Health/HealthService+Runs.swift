@@ -16,10 +16,20 @@ extension HealthService {
     static let runBatch = 20
 
     /// Starts listening for new workouts in Health, with background delivery
-    /// so iOS wakes Topset for one. Once per launch, and only after the lifter was asked.
+    /// so iOS wakes Topset for one. Once per launch, and only after the lifter
+    /// was asked for runs: a lifter who allowed Health before Topset read runs
+    /// sees Health's sheet first (Settings > Health), and `requestAccess` calls
+    /// this again once they have.
     public func watchRuns(onNewRuns: (@MainActor () async -> Void)? = nil) {
         if let onNewRuns { self.onNewRuns = onNewRuns }
         guard isAvailable, hasAsked, runObserver == nil else { return }
+        Task {
+            guard await !needsAsking(), runObserver == nil else { return }
+            startRunObserver()
+        }
+    }
+
+    private func startRunObserver() {
         let query = HKObserverQuery(
             sampleType: HKObjectType.workoutType(), predicate: nil,
             updateHandler: Self.observed { [weak self] finished in

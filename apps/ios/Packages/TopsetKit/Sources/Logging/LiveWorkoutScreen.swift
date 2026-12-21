@@ -29,6 +29,7 @@ struct LiveWorkoutScreen: View {
     var links: WorkoutLinks = .none
 
     @Environment(\.modelContext) var context
+    @Environment(\.scenePhase) private var scenePhase
     /// The program day this workout is; nil without a program. See `loadPlan`.
     @State var plan: WorkoutPlan?
     /// The way back from the last change: "Saved as version 4", loads Topset moved.
@@ -146,6 +147,12 @@ struct LiveWorkoutScreen: View {
             .task(id: workout.restEndsAt) { await waitForRestToEnd() }
             .task(id: hold) { await followHold() }
             .task(id: newBestBand) { await followNewBest() }
+            // Again on coming on screen: a launch in the background could not start it.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
+                }
+            }
             .onChange(of: activityKey, initial: true) {
                 WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
                 if !didOpen || (open != nil && progress.entry(open) == nil) {

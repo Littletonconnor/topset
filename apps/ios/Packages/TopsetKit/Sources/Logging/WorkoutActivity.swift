@@ -5,6 +5,7 @@ import Foundation
 import Store
 import SwiftData
 import Training
+import UIKit
 import os
 
 /// The running workout on the Lock Screen and in the Dynamic Island. Started
@@ -60,7 +61,9 @@ public enum WorkoutActivity {
 
     /// Starts the activity for a running workout, or brings it up to date.
     /// Ends any activity left over from another workout, and this one when
-    /// the lifter turned Live Activities off in Settings.
+    /// the lifter turned Live Activities off in Settings. iOS starts one only
+    /// while the app is on screen, so a launch in the background leaves it to
+    /// the workout screen's next sync on opening.
     public static func sync(_ workout: Workout, enabled: Bool = true) {
         guard enabled, workout.status == .inProgress else {
             end(workoutID: workout.id)
@@ -74,7 +77,9 @@ public enum WorkoutActivity {
             Task { await update(workoutID: id, to: content) }
             return
         }
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled,
+            UIApplication.shared.applicationState != .background
+        else { return }
         do {
             let attributes = WorkoutActivityAttributes(workoutID: workout.id, startedAt: workout.startedAt)
             _ = try Activity.request(attributes: attributes, content: content)
