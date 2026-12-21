@@ -16,12 +16,15 @@ extension FlowTourTests {
             return keep("missing-start")
         }
         keep("open")
+        // The lift strip's first drawing opens the first lift.
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 42, dy: 151)).tap()
+        keep("first-lift")
         let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
         for set in 1...3 {
             guard tap(check) else { return keep("missing-check") }
             if app.buttons["Delete"].waitForExistence(timeout: 2) {
                 keep("keypad")
-                for digit in ["9", "5"] { app.buttons[digit].firstMatch.tap() }
+                for digit in ["9", "5"] where app.buttons[digit].exists { app.buttons[digit].firstMatch.tap() }
                 _ = tap(check)
             }
             keep("set-\(set)-logged")

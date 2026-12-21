@@ -12,6 +12,9 @@ enum Tour {
         var seed = "week3"
         /// Whether the tour also opens each screen one tap away.
         var taps = true
+        /// What to tap after launch to reach the start, each the beginning
+        /// of a button's name, such as ["Squat"] for a program's Squat day.
+        var path: [String] = []
     }
 
     /// Before anyone signs in, from an empty phone.
@@ -64,5 +67,20 @@ enum Tour {
         Start(name: "home-year", screen: "home", seed: "year", taps: false),
         Start(name: "history-year", screen: "history", seed: "year", taps: false),
         Start(name: "exercise-year", screen: "exercise", seed: "year", taps: false),
+    ]
+
+    /// Screens two or more taps in, reached by tapping `path` first.
+    static let deep = [
+        Start(name: "program-day", screen: "programs-program", path: ["Squat"]),
+        Start(name: "program-week", screen: "programs-program", path: ["Week 4"]),
+        Start(name: "program-edit", screen: "programs-program", path: ["Edit"]),
+        Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
+        Start(name: "program-checkins", screen: "programs-program", path: ["Check-ins"]),
+        Start(name: "programs-all", screen: "programs", path: ["All programs"]),
+        Start(name: "programs-run", screen: "programs", path: ["Run or walk"]),
+        Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
+        Start(name: "you-body", screen: "you", path: ["Body"]),
+        Start(name: "you-friends", screen: "you", path: ["Friends"]),
+        Start(name: "you-runs", screen: "you", path: ["Runs from your apps"]),
     ]
 }

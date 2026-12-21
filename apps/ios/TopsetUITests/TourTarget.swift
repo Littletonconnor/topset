@@ -8,6 +8,10 @@ struct TourTarget {
     let label: String
     let point: CGPoint
 
+    /// What the tour remembers having tapped: the name, or the spot when
+    /// there is none.
+    var key: String { label.isEmpty ? "\(kind)@\(Int(point.x)),\(Int(point.y))" : kind + label }
+
     /// Kinds of element a person taps.
     private static let tappable: Set<XCUIElement.ElementType> = [.button, .cell, .link, .switch, .textField]
 
@@ -28,10 +32,15 @@ struct TourTarget {
             let point = CGPoint(x: node.frame.midX, y: node.frame.midY)
             let label = node.label.isEmpty ? node.identifier : node.label
             guard node.frame.width > 4, screen.contains(point), !bars.contains(where: { $0.contains(point) }),
-                !skipped.contains(label),
-                !found.contains(where: { hypot($0.point.x - point.x, $0.point.y - point.y) < 8 })
+                !skipped.contains(label)
             else { continue }
-            found.append(TourTarget(kind: name(of: node.elementType), label: label, point: point))
+            let target = TourTarget(kind: name(of: node.elementType), label: label, point: point)
+            // A list row and the button inside it share a spot: keep the one that has a name.
+            if let same = found.firstIndex(where: { hypot($0.point.x - point.x, $0.point.y - point.y) < 8 }) {
+                if found[same].label.isEmpty, !label.isEmpty { found[same] = target }
+                continue
+            }
+            found.append(target)
         }
         return found
     }
