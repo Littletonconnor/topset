@@ -109,7 +109,8 @@ public struct LiftFigures: Codable, Hashable, Sendable {
         guard let value else { return nil }
         guard let compare, let prior else {
             return E1RMChange(
-                valueLb: value, changeLb: nil, vs: compare?.vs, display: "Est. max \(HouseText.load(value, whole: true))")
+                valueLb: value, changeLb: nil, vs: compare?.vs,
+                display: "Est. max \(HouseText.load(value, whole: true))")
         }
         let change = value - prior
         return E1RMChange(
