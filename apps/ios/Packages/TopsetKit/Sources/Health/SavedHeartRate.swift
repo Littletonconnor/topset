@@ -37,7 +37,7 @@ final class SavedHeartRate {
     {
         { _, samples, _, _, error in
             if let error {
-                log.error("Saved heart rate failed: \(error.localizedDescription, privacy: .public)")
+                log.error("Saved heart rate failed")
                 Task { @MainActor in Diagnostics.report(error, area: "health.run_saved_heart") }
                 return
             }
