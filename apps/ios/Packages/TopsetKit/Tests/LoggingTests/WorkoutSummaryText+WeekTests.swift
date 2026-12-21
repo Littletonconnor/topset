@@ -10,15 +10,13 @@ struct WorkoutSummaryTextWeekTests {
     private let monday = Date(timeIntervalSince1970: 1_797_206_400)  // Mon 14 Dec 2026, 00:00 UTC
 
     /// A week whose day `today` (0 = Monday) is today, lifting `lifted` and planning `planned`.
-    private func week(
-        today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false, lifetime: Int = 40
-    ) -> FinishWeek {
+    private func week(today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false) -> FinishWeek {
         let days = (0..<7).map { index in
             FinishWeek.Day(
                 date: monday.addingTimeInterval(Double(index) * 86_400), letter: "MTWTFSS".map(String.init)[index],
                 isToday: index == today, lifted: lifted.contains(index), planned: planned?.contains(index) ?? false)
         }
-        return FinishWeek(days: days, planned: planned?.count, deload: deload, lifetime: lifetime)
+        return FinishWeek(days: days, planned: planned?.count, deload: deload, lifetime: 40)
     }
 
     private func result() -> WorkoutResult {
@@ -67,8 +65,9 @@ struct WorkoutSummaryTextWeekTests {
 
     @Test("workout 100 is a milestone with the next one to aim for, and the count leads the meta line")
     func milestone() {
-        let summary = WorkoutSummaryText.Summary(
-            result(), week: week(today: 0, lifted: [0], planned: [0], lifetime: 100))
+        let base = week(today: 0, lifted: [0], planned: [0])
+        let hundred = FinishWeek(days: base.days, planned: base.planned, deload: false, lifetime: 100)
+        let summary = WorkoutSummaryText.Summary(result(), week: hundred)
         #expect(summary.moment == .init(kind: .milestone, title: "100 workouts", lines: ["Next: 250."]))
         #expect(summary.meta.hasPrefix("Workout 100 · "))
         #expect(WorkoutSummaryText.milestone(99) == nil)
