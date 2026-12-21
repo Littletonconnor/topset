@@ -109,12 +109,21 @@ extension AppTabs {
             startAgain(past)
         } else if let start = runAfterSheet {
             runAfterSheet = nil
-            run = LiveRun(start)
-            runShown = true
+            Task { await startRun(start) }
         } else if pastRunNext {
             pastRunNext = false
             sheet = .logRun
         }
+    }
+
+    /// Health's sheet comes first when iOS would still show it: runs and heart
+    /// rate came after many lifters allowed Health, and without them a walk
+    /// reads no heart rate from the Watch. The run starts once they answer.
+    private func startRun(_ start: RunStart) async {
+        if await permissions.healthNeedsAsking() { await permissions.requestHealth() }
+        guard run == nil else { return }
+        run = LiveRun(start)
+        runShown = true
     }
 
     private func closable(_ screen: some View) -> some View {
