@@ -44,6 +44,10 @@ public enum Palette {
     public static let dataHRV = dynamic(dark: (0xFF375F, 1), light: (0xFF2D55, 1))
     /// Bodyweight, drawn in a widget. Data colour.
     public static let dataBody = dynamic(dark: (0xBF5AF2, 1), light: (0xAF52DE, 1))
+    /// Miles run, drawn as bars. Data colour.
+    public static let dataRun = dynamic(dark: (0x0A84FF, 1), light: (0x0071E3, 1))
+    /// Miles walked, drawn as bars beside runs. Data colour.
+    public static let dataWalk = dynamic(dark: (0x2BB59A, 1), light: (0x1FA58A, 1))
     /// A widget verdict that is good news: up, on track, met. Always with a symbol and words.
     public static let statusUp = dynamic(dark: (0x30D158, 1), light: (0x248A3D, 1))
     /// A widget verdict or AI finding that needs a look: short, behind, drifting. Always with a

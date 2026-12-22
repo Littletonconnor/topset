@@ -1,5 +1,7 @@
 import Foundation
+import Store
 import Testing
+import Training
 
 @testable import History
 
@@ -23,6 +25,19 @@ struct LiftsListTests {
         let ids = LiftsList.recentIDs([("squat", daysAgo(40)), ("bench", daysAgo(45)), ("row", daysAgo(70))])
         #expect(ids == ["squat", "bench"])
         #expect(LiftsList.recentIDs([]).isEmpty)
+    }
+
+    @Test("runs and walks leave the lift lists, and a search still finds them")
+    func runsLeaveLists() {
+        let stats = [
+            ExerciseStats(exerciseID: RunExercises.outdoor, name: "Outdoor Run", performedAt: now),
+            ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: daysAgo(20)),
+            ExerciseStats(exerciseID: RunExercises.walk, name: "Walk", performedAt: daysAgo(30)),
+        ]
+        let lists = LiftsList.lists(stats, search: "")
+        #expect(lists.recent.map(\.exerciseID) == ["back-squat"])
+        #expect(lists.all.map(\.exerciseID) == ["back-squat"])
+        #expect(LiftsList.lists(stats, search: "run").all.map(\.exerciseID) == [RunExercises.outdoor])
     }
 
     @Test("the day reads Today, Yesterday, a weekday within the week, then a date")
