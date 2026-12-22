@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Foundation
 import Store
@@ -69,34 +70,40 @@ struct HomeHighlight: Identifiable, Equatable {
     }
 }
 
-/// Highlights on Home: the connected AI's findings first, stacked like
-/// notifications, then what Topset noticed. Takes no space with nothing to say.
+/// Highlights on Home: the connected AI's findings first, then what Topset
+/// noticed, all as rows in one card. Takes no space with nothing to say.
 struct HighlightsSection: View {
     let highlights: [HomeHighlight]
     let findings: [HomeInsight]
     let hasAI: Bool
     let handlers: InsightHandlers
+    let now: Date
     let onRoute: (HomeRoute) -> Void
     /// Resizes your month's challenge, from its row's long-press menu.
     var onSize: (MonthChallenge.Size) -> Void = { _ in }
 
+    /// At most two findings show; the next waits until one is cleared.
+    static let findingRows = 2
+
+    private var shownFindings: [HomeInsight] {
+        guard hasAI else { return [] }
+        return Array(findings.filter { $0.record != nil }.prefix(Self.findingRows))
+    }
+
     var body: some View {
-        if !highlights.isEmpty || (hasAI && !findings.isEmpty) {
-            HomeSection("Highlights") {
-                VStack(spacing: Space.s3) {
-                    if hasAI, !findings.isEmpty {
-                        AIStack(insights: findings, size: .medium, hasAI: true, handlers: handlers)
-                    }
-                    if !highlights.isEmpty { rows }
-                }
-            }
+        if !highlights.isEmpty || !shownFindings.isEmpty {
+            HomeSection("Highlights") { rows }
         }
     }
 
     private var rows: some View {
         VStack(spacing: 0) {
+            ForEach(Array(shownFindings.enumerated()), id: \.element.id) { index, finding in
+                if index > 0 { divider }
+                if let record = finding.record { findingRow(finding, record) }
+            }
             ForEach(Array(highlights.enumerated()), id: \.element.id) { index, highlight in
-                if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
+                if index > 0 || !shownFindings.isEmpty { divider }
                 Button {
                     onRoute(highlight.route)
                 } label: {
@@ -110,6 +117,44 @@ struct HighlightsSection: View {
             }
         }
         .cardSurface()
+    }
+
+    private var divider: some View {
+        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+    }
+
+    /// A finding opens its own screen; long-press, or a swipe left on iOS 27,
+    /// holds Pin, Show less and Clear.
+    private func findingRow(_ finding: HomeInsight, _ record: InsightRecord) -> some View {
+        Button {
+            handlers.open(finding)
+        } label: {
+            FindingRow(record: record, now: now)
+        }
+        .buttonStyle(.plain)
+        .contextMenu { InsightMenu(insight: finding, handlers: handlers) }
+        .findingSwipe(finding, handlers: handlers)
+        .accessibilityAction(named: Text("Clear")) { handlers.dismiss(finding) }
+        .onAppear { handlers.seen(finding) }
+        .motionTransition(.fade)
+    }
+}
+
+extension View {
+    /// Clear and Pin behind a swipe left, where the system offers swipes on
+    /// cards (iOS 27); on iOS 26 the long-press menu holds them.
+    @ViewBuilder
+    fileprivate func findingSwipe(_ finding: HomeInsight, handlers: InsightHandlers) -> some View {
+        if #available(iOS 27, *) {
+            swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                Button("Clear", systemImage: "xmark", role: .destructive) { handlers.dismiss(finding) }
+                Button(finding.pinned ? "Unpin" : "Pin", systemImage: finding.pinned ? "pin.slash" : "pin") {
+                    handlers.pin(finding, !finding.pinned)
+                }
+            }
+        } else {
+            self
+        }
     }
 }
 
