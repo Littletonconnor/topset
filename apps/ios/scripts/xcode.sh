@@ -290,6 +290,27 @@ print_menus() {
   rm -rf "$small"
 }
 
+# Saves a screenshot once the app has drawn its screen. Until then the shot is
+# black under the status bar and compresses to about 75 KB; a drawn
+# screen is well over 120 KB. Fails after five minutes without one.
+photograph_when_drawn() {
+  local file=$1 waited=0
+  while true; do
+    sleep 5
+    waited=$((waited + 5))
+    xcrun simctl io "$simulator_id" screenshot --type=png "$file" >/dev/null 2>&1
+    if (($(wc -c <"$file") > 120000)); then break; fi
+    if ((waited >= 300)); then
+      echo "ios: $(basename "$file") was still blank after $waited s" >&2
+      return 1
+    fi
+  done
+  # Charts and drawings settle after the first frame.
+  sleep 5
+  xcrun simctl io "$simulator_id" screenshot --type=png "$file" >/dev/null 2>&1
+  echo "ios: $(basename "$file") drawn within $waited s"
+}
+
 # In CI, print the App Store and iPad screenshots between "ios: shot-begin/-end
 # <folder>-<name>" lines, so they can be read from the job log without
 # downloading the artifact: the App Store ones as the full PNG, ready to
@@ -513,15 +534,21 @@ PY
     xcrun simctl uninstall "$simulator_id" app.topset.Topset 2>/dev/null || true
     xcrun simctl install "$simulator_id" "$app"
     # The order they are uploaded in: logging first, the AI's draft last.
+    # Logging 13 weeks of workouts takes a debug build a while, so a lifter is
+    # seeded once and kept for every screen after the first.
     index=1
+    seeded=""
     for shot in store-workout:workout store:home store:exercise store:history store:review; do
       screen=${shot#*:}
+      seed=${shot%%:*}
+      arguments=(-TopsetScreen "$screen")
+      if [[ "$seed" != "$seeded" ]]; then
+        arguments+=(-TopsetFresh YES -TopsetSeed "$seed")
+        seeded=$seed
+      fi
       xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
-      xcrun simctl launch "$simulator_id" app.topset.Topset \
-        -TopsetFresh YES -TopsetSeed "${shot%%:*}" -TopsetScreen "$screen" >/dev/null
-      # Logging 13 weeks of workouts takes a debug build a while at launch.
-      sleep 25
-      xcrun simctl io "$simulator_id" screenshot --type=png "$out/app-store/$index-$screen.png" >/dev/null
+      xcrun simctl launch "$simulator_id" app.topset.Topset "${arguments[@]}" >/dev/null
+      photograph_when_drawn "$out/app-store/$index-$screen.png"
       index=$((index + 1))
     done
     print_screenshots || echo "ios: could not print the screenshots into the log"

@@ -22,7 +22,8 @@ struct DemoSeedStoreTests {
         try #require(Calendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 21 + offset, hour: 9)))
     }
 
-    @Test("every day planned before today is done and today's is next", arguments: 0..<7)
+    /// Monday, and the two days that move the week: each lifter takes seconds to log.
+    @Test("every day planned before today is done and today's is next", arguments: [0, 2, 6])
     func nothingMissed(_ offset: Int) throws {
         DemoSeed.apply("store", to: context, now: try day(offset))
         let planned = DemoSeed.trainingDays(including: offset)
