@@ -4,7 +4,7 @@ import SwiftData
 import SwiftUI
 
 /// The History tab: your runs and walks in one row once you have some, what
-/// you lifted lately, then every lift A to Z, each opening its page. Search sits at the bottom; the calendar button in the
+/// you lifted lately, then every lift A to Z, each opening its page. Search sits under the title; the calendar button in the
 /// bar pushes the month, with the days you trained and each day's sets.
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
@@ -49,6 +49,7 @@ public struct HistoryScreen: View {
             }
             .background(Palette.bg)
             .navigationTitle("History")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: HistoryCalendar.Route()) {
@@ -65,6 +66,9 @@ public struct HistoryScreen: View {
             }
             .navigationDestination(for: MonthRecapRoute.self) { route in recap(route.month) }
         }
+        // A search field added to a bar already on screen scrolls the large title away, so the
+        // first finished workout, which brings the field, starts the tab's bar afresh.
+        .id(latest.isEmpty)
     }
 }
 
