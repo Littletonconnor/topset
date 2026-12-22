@@ -61,6 +61,10 @@ On the next TestFlight build.
 
 - [ ] 🙋 **Kilograms**: switch to Kilograms in You › Units and equipment and
       log a set; loads, plates and widgets should read in kilograms.
+- [ ] 🙋 **Workout pace**: log a lift's last set and see whether the short
+      pause before the next lift feels right. Then lock the phone when the next
+      set still needs a number: the Lock Screen's pencil should open the
+      workout.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
 - [ ] 🙋 **Track a run**: Programs › Run or walk › Start, allow location,

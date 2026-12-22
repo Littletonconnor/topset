@@ -1,28 +1,48 @@
 import Activities
 import Foundation
 import Store
+import SwiftData
 import Training
 
 /// The lifts the One lift widget can show: each lift's estimated one-rep max
 /// at each workout over six months, ordered by how much it was trained in the
 /// last 90 days, so the widget starts on the most-trained lift.
-enum LiftTrends {
+nonisolated enum LiftTrends {
     static let historyDays = 182
     static let rankingDays = 90
     static let limit = 8
 
-    /// - Parameter workouts: finished workouts from the last six months, any order.
-    static func lifts(from workouts: [Workout], now: Date) -> [WidgetSnapshot.Lift] {
+    /// Reads the six months on a context of its own, off the main actor: with
+    /// a year of training it is the most work any launch does. The workouts and
+    /// their sets come in two reads, not one for every exercise.
+    @concurrent
+    static func load(from container: ModelContainer, now: Date) async -> [WidgetSnapshot.Lift] {
+        let context = ModelContext(container)
+        let since = now.addingTimeInterval(-Double(historyDays) * 86_400)
+        let window = DateInterval(start: min(since, now), end: now)
+        var finished = WorkoutQuery.completed(in: window)
+        finished.relationshipKeyPathsForPrefetching = [\.exercises]
+        let workouts = HomeData.read { try context.fetch(finished) } ?? []
+        let sets = HomeData.read { try context.fetch(WorkoutQuery.sets(in: window)) } ?? []
+        return lifts(from: workouts, sets: HomeData.logged(sets), now: now)
+    }
+
+    /// - Parameters:
+    ///   - workouts: finished workouts from the last six months, any order.
+    ///   - logged: their logged sets by exercise.
+    static func lifts(from workouts: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]], now: Date)
+        -> [WidgetSnapshot.Lift]
+    {
         let rankFrom = now.addingTimeInterval(-Double(rankingDays) * 86_400)
         var sets: [String: Int] = [:]
         var points: [String: [(date: Date, e1rm: Double, set: String)]] = [:]
         var names: [String: String] = [:]
         for workout in workouts {
             for exercise in workout.exercises {
-                let logged = exercise.sets.filter { $0.isLogged && $0.type.isWork }
-                guard !logged.isEmpty, let traits = Catalog.exercise(exercise.exerciseID)?.traits else { continue }
-                if workout.startedAt >= rankFrom { sets[exercise.exerciseID, default: 0] += logged.count }
-                let inputs = logged.map(\.input)
+                let work = (logged[exercise.persistentModelID] ?? []).filter(\.type.isWork)
+                guard !work.isEmpty, let traits = Catalog.exercise(exercise.exerciseID)?.traits else { continue }
+                if workout.startedAt >= rankFrom { sets[exercise.exerciseID, default: 0] += work.count }
+                let inputs = work.map(\.input)
                 guard let best = E1RM.best(inputs, tracking: traits.tracking, loadingType: traits.loadingType)
                 else { continue }
                 let set = PersonalBest.setText(inputs[best.setIndex])

@@ -27,12 +27,21 @@ struct NextTimeCard: View {
     }
 
     /// "100 × 7", "100 × 6–8", or nil before the rule has a load and reps.
-    /// - Parameter loadLb: the lighter load a deload week opens at, in place of the rule's.
-    static func target(_ stats: ExerciseStats, loadLb: Double? = nil) -> String? {
-        guard let low = stats.nextRepsMin else { return nil }
-        let high = stats.nextRepsMax ?? low
-        let reps = low == high ? decimalText(low) : "\(decimalText(low))\u{2013}\(decimalText(high))"
-        guard let load = loadLb ?? stats.nextLoadLb, load > 0 else { return "\(reps) reps" }
-        return "\(loadText(load)) × \(reps)"
+    /// - Parameter opening: the lift in the program's next workout that has it.
+    ///   Its reps win when the rule's were worked out on a day with another range or load.
+    static func target(_ stats: ExerciseStats, opening: NextOpening? = nil) -> String? {
+        guard let reps = reps(stats, opening: opening) else { return nil }
+        let text =
+            reps.min == reps.max ? decimalText(reps.min) : "\(decimalText(reps.min))\u{2013}\(decimalText(reps.max))"
+        guard let load = opening?.loadLb ?? stats.nextLoadLb, load > 0 else { return "\(text) reps" }
+        return "\(loadText(load)) × \(text)"
+    }
+
+    private static func reps(_ stats: ExerciseStats, opening: NextOpening?) -> Bounds? {
+        guard let planned = opening?.reps else { return stats.nextReps }
+        guard let rule = stats.nextReps, opening?.loadLb == stats.nextLoadLb,
+            rule.min >= planned.min, rule.max <= planned.max
+        else { return planned }
+        return rule
     }
 }

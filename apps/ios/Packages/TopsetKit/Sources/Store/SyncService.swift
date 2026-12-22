@@ -75,6 +75,7 @@ public final class SyncService {
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             self.isSyncing = true
+            let watch = Stopwatch()
             let api: TopsetAPI
             do throws(AuthError) {
                 api = try await configuration.api()
@@ -89,7 +90,7 @@ public final class SyncService {
             if !arrived.isEmpty { await self.rebuildStats(for: arrived) }
             let waiting = await engine.waiting()
             self.isSyncing = false
-            self.record(outcome, waiting: waiting, stopped: Task.isCancelled)
+            self.record(outcome, waiting: waiting, stopped: Task.isCancelled, tookMs: watch.total)
         }
     }
 
@@ -162,7 +163,7 @@ public final class SyncService {
         }
     }
 
-    private func record(_ outcome: SyncEngine.Outcome, waiting: SyncEngine.Waiting, stopped: Bool) {
+    private func record(_ outcome: SyncEngine.Outcome, waiting: SyncEngine.Waiting, stopped: Bool, tookMs: Double) {
         trouble = waiting.trouble
         chained = false
         switch outcome {
@@ -172,7 +173,9 @@ public final class SyncService {
         case .sent(let sent, let remaining):
             status = remaining == 0 ? .upToDate : .pending(remaining)
             if remaining == 0 { syncedAt = .now }
-            Diagnostics.note("sync finished", area: "sync", ["sent": .int(sent), "remaining": .int(remaining)])
+            Diagnostics.note(
+                "sync finished", area: "sync",
+                ["sent": .int(sent), "remaining": .int(remaining), "ms": .double(tookMs)])
             // A pass stopped on purpose, as for a delete, leaves the next one to whoever stopped it.
             guard !stopped else { return }
             if again {

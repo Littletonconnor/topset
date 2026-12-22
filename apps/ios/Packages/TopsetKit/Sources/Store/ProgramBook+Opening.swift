@@ -53,21 +53,3 @@ extension ProgramBook {
             uniquingKeysWith: { first, _ in first })
     }
 }
-
-extension ProgramBook {
-    /// The lighter load a lift opens at while the program is in a deload week
-    /// and still has it to do, and why; nil in any other week, when the
-    /// rule's next load is the one to show.
-    public func deloadOpening(of exerciseID: String, at now: Date = .now) -> (loadLb: Double, because: String)? {
-        guard let program = activeProgram(), let deload = program.current?.plan.deload,
-            let calendar = program.calendar, calendar.hasStarted(now: now),
-            deload.weeks.contains(calendar.week(of: now)), let running = running(program, now: now),
-            let day = running.toDo(week: calendar.week(of: now)).first(where: { day in
-                day.prescriptions.contains { $0.exerciseID == exerciseID }
-            }),
-            let load = opening(day, in: program, on: now).day.prescriptions
-                .first(where: { $0.exerciseID == exerciseID })?.target.loadLb
-        else { return nil }
-        return (load, WorkoutLog.deloadReason(deload))
-    }
-}

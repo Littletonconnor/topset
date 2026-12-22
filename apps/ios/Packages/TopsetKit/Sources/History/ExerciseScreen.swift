@@ -134,10 +134,8 @@ public struct ExerciseScreen: View {
         pinned = athlete?.pinnedNote(for: exerciseID)
         calibration = WorkoutLog(context: context).calibration(of: exerciseID)
         if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context) {
-            let lighter = ProgramBook(context: context).deloadOpening(of: exerciseID)
-            nextTime = NextTimeCard.target(stats, loadLb: lighter?.loadLb).map {
-                ($0, lighter?.because ?? stats.because)
-            }
+            let opening = ProgramBook(context: context).nextOpening(of: exerciseID)
+            nextTime = NextTimeCard.target(stats, opening: opening).map { ($0, opening?.because ?? stats.because) }
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
         let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
