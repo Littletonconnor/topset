@@ -2,13 +2,13 @@ import Foundation
 import Store
 import Training
 
-/// The share card's words for the workout summary: the biggest new best when
-/// there is one, otherwise the workout itself.
+/// The share cards the workout summary offers: the workout itself, and the
+/// biggest new best when there is one.
 extension WorkoutSummaryText {
-    /// The moment Share on the summary starts with.
-    static func shareMoment(_ result: WorkoutResult) -> ShareMoment {
-        if let best = result.bests.max(by: { gain($0) < gain($1) }) { return shareMoment(best) }
-        return workoutMoment(result)
+    /// What Share on the summary offers: the whole workout, then its biggest new best.
+    static func shareMoments(_ result: WorkoutResult, workout: ShareMoment) -> [ShareMoment] {
+        let best = result.bests.max { gain($0) < gain($1) }
+        return [workout] + (best.map { [shareMoment($0)] } ?? [])
     }
 
     /// "245 × 6 @ 8" and "Est. max 300 lb, up 15 lb"; without weights "+5%" and "Est. max, up 5%".
@@ -25,24 +25,6 @@ extension WorkoutSummaryText {
             detail: up.map { "\(max), up \(loadLabel($0, whole: true))" } ?? max,
             detailWithoutWeights: percent.map { String(localized: "Est. max, up \($0)%") }
                 ?? String(localized: "Est. max"))
-    }
-
-    /// "48 min" and "6 lifts · 18 sets · 2 new bests"; no loads in either.
-    static func workoutMoment(_ result: WorkoutResult) -> ShareMoment {
-        let minutes = max(1, Int((Double(result.figures.durationSeconds) / 60).rounded()))
-        let sets = result.figures.workingSets == 1 ? "1 set" : "\(result.figures.workingSets) sets"
-        let bests: String? =
-            switch result.bests.count {
-            case 0: nil
-            case 1: "1 new best"
-            default: "\(result.bests.count) new bests"
-            }
-        let detail = [liftCount(result), sets, bests].compactMap { $0 }.joined(separator: " · ")
-        return ShareMoment(
-            kind: .workout, kicker: result.startedAt.formatted(.dateTime.weekday(.wide)), title: result.name,
-            exerciseID: result.nextTimes.first?.exerciseID, headline: "\(minutes) min",
-            headlineWithoutWeights: "\(minutes) min",
-            detail: detail, detailWithoutWeights: detail)
     }
 
     private static func gain(_ best: WorkoutResult.Best) -> Double {

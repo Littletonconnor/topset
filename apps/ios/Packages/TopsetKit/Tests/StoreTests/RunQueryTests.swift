@@ -31,4 +31,13 @@ struct RunQueryTests {
         #expect(runs.first?.pace(.mi) == 510)
         #expect(RunQuery.run(latest.id, in: container.mainContext)?.seconds == 1020)
     }
+
+    @Test("a run is known by the moment it started, whichever kind it was")
+    func hasRun() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000.25)
+        #expect(!RunQuery.hasRun(startedAt: start, in: container.mainContext))
+        log.logRun(RunEntry(exerciseID: RunExercises.walk, startedAt: start, metres: 900, seconds: 600))
+        #expect(RunQuery.hasRun(startedAt: start, in: container.mainContext))
+        #expect(!RunQuery.hasRun(startedAt: start.addingTimeInterval(5), in: container.mainContext))
+    }
 }

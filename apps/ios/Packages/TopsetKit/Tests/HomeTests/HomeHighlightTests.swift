@@ -90,4 +90,20 @@ extension HomeHighlightTests {
         month.monthsBefore = []
         #expect(HomeHighlight.monthChallenge(month, size: .challenging) == nil)
     }
+
+    @Test("a recap waits until it is opened, then the next one takes its place")
+    func recap() {
+        let start = DateComponents(calendar: .iso, year: 2026, month: 12, day: 1).date ?? .now
+        let offers = RecapOffer.offers(
+            now: DateComponents(calendar: .iso, year: 2027, month: 1, day: 2).date ?? .now,
+            trainedOn: ["2026-11-03", "2026-12-04"])
+        let year = HomeHighlight.recap(offers, opened: "")
+        #expect(year?.sentence == "Your 2026 recap")
+        #expect(year?.detail == "2 days trained")
+        let month = HomeHighlight.recap(offers, opened: "2026")
+        #expect(month?.sentence == "Your December recap")
+        #expect(month?.detail == "1 day trained")
+        #expect(month?.route == .recap(.month(start)))
+        #expect(HomeHighlight.recap(offers, opened: "2026,2026-12") == nil)
+    }
 }

@@ -34,6 +34,7 @@ extension AppTabs {
         case .importFile(let url): ImportHistoryFlow(file: url)
         case .report(let id): closable(ReportLookupScreen(id: id))
         case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
+        case .recap(let period): closable(RecapScreen(period: period))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .logRun: LogRunSheet()
         case .startRun:
@@ -118,14 +119,9 @@ extension AppTabs {
         } else if pastRunNext {
             pastRunNext = false
             sheet = .logRun
+        } else {
+            openWaitingRun()
         }
-    }
-
-    /// The run's live screen; one at a time.
-    private func openRun(_ start: RunStart) {
-        guard run == nil else { return }
-        run = LiveRun(start)
-        runShown = true
     }
 
     private func closable(_ screen: some View) -> some View {
@@ -164,6 +160,8 @@ enum AppSheet: Identifiable, Hashable {
     case startRun
     /// A week's check-in, from Today or a link.
     case checkIn(WeeklyCheckIn)
+    /// A finished month's or year's recap, from Today.
+    case recap(RecapPeriod)
     /// Your friend link, QR code and what friends see.
     case addFriends
     /// "Add Sam as a friend?", from a friend link's code.

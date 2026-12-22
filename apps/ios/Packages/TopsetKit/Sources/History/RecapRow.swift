@@ -1,25 +1,33 @@
 import DesignSystem
+import Store
 import SwiftUI
 
-/// Where History pushes a finished month's recap; `AppFeature` draws it.
-public struct MonthRecapRoute: Hashable {
-    /// The month's first day.
-    public let month: Date
+/// Where History pushes a finished month's or year's recap; `AppFeature` draws it.
+struct RecapRoute: Hashable {
+    let period: RecapPeriod
 }
 
-/// Under a finished month with workouts: one row that opens its recap.
-struct MonthRecapRow: View {
-    let month: Date
+/// Under a finished month with workouts: one row that opens its recap, and
+/// under December a second for the year's.
+struct RecapRow: View {
+    let period: RecapPeriod
+
+    private var name: String {
+        switch period {
+        case .month(let start): start.formatted(.dateTime.month(.wide))
+        case .year(let start): start.formatted(.dateTime.year())
+        }
+    }
 
     var body: some View {
-        NavigationLink(value: MonthRecapRoute(month: month)) {
+        NavigationLink(value: RecapRoute(period: period)) {
             HStack(spacing: Space.s3) {
                 Image(systemName: "calendar")
                     .inFixedShape()
                     .foregroundStyle(Palette.accent)
                     .frame(width: 24)
                     .accessibilityHidden(true)
-                Text("\(month.formatted(.dateTime.month(.wide))) recap")
+                Text("\(name) recap")
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.s2)

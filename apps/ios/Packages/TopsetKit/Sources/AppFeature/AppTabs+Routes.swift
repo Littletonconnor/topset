@@ -24,6 +24,7 @@ extension AppTabs {
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
         case .checkIn(let checkIn): sheet = .checkIn(checkIn)
+        case .recap(let period): sheet = .recap(period)
         case .newProgram(let start):
             selection = .programs
             switch start {
@@ -43,7 +44,7 @@ extension AppTabs {
         case .connectAI: sheet = .connectAI
         case .trackRun:
             // One run at a time: a run under way opens again.
-            if run != nil {
+            if runs.current != nil {
                 runShown = true
             } else {
                 let gate = RunHealthGate(permissions: permissions)

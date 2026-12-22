@@ -10,12 +10,12 @@ struct MonthFriendsSection: View {
     let month: Date
 
     private var awards: [FriendsMonthRecord.AwardKind] {
-        FriendsMonthRecord.AwardKind.allCases.filter { MonthRecapText.winners($0, in: record) != nil }
+        FriendsMonthRecord.AwardKind.allCases.filter { RecapText.winners($0, in: record) != nil }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel("Friends in \(MonthRecapText.monthName(month))")
+            SectionLabel("Friends in \(RecapText.monthName(month))")
             if !awards.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(awards.enumerated()), id: \.element) { index, kind in
@@ -35,7 +35,7 @@ struct MonthFriendsSection: View {
                                 .font(person.me ? .topsetHeadline : .topsetBody)
                                 .foregroundStyle(Palette.ink)
                                 .maxLines(1)
-                            Text(verbatim: MonthRecapText.row(person))
+                            Text(verbatim: RecapText.row(person))
                                 .font(.topsetFootnote)
                                 .monospacedDigit()
                                 .foregroundStyle(Palette.ink2)
@@ -54,20 +54,20 @@ struct MonthFriendsSection: View {
 
     private func award(_ kind: FriendsMonthRecord.AwardKind) -> some View {
         HStack(spacing: Space.s3) {
-            Image(systemName: MonthRecapText.symbol(kind))
+            Image(systemName: RecapText.symbol(kind))
                 .inFixedShape()
                 .foregroundStyle(Palette.ink2)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: MonthRecapText.award(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    Text(verbatim: MonthRecapText.winners(kind, in: record) ?? "")
+                    Text(verbatim: RecapText.award(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: RecapText.winners(kind, in: record) ?? "")
                         .font(.topsetHeadline)
                         .foregroundStyle(Palette.ink)
                 }
             } trailing: {
-                if let figure = MonthRecapText.winningFigure(kind, in: record) {
+                if let figure = RecapText.winningFigure(kind, in: record) {
                     Text(verbatim: figure).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 }
             }

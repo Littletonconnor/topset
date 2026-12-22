@@ -11,13 +11,17 @@ public struct HistoryScreen: View {
     @State private var search = ""
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
-    /// A finished month's recap, drawn by `AppFeature`.
-    private let recap: (Date) -> AnyView
+    /// The share card for a past workout, drawn by `AppFeature`.
+    private let share: (ShareMoment) -> AnyView
+    /// A finished month's or year's recap, drawn by `AppFeature`.
+    private let recap: (RecapPeriod) -> AnyView
 
     public init(
         onAgain: @escaping (Workout) -> Void = { _ in },
-        recap: @escaping (Date) -> AnyView = { _ in AnyView(EmptyView()) }
+        share: @escaping (ShareMoment) -> AnyView = { _ in AnyView(EmptyView()) },
+        recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
+        self.share = share
         self.recap = recap
         self.onAgain = onAgain
         // Debug builds launched with `-TopsetScreen history-calendar` or
@@ -58,12 +62,14 @@ public struct HistoryScreen: View {
             .searchable(
                 text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your lifts"
             )
-            .navigationDestination(for: HistoryCalendar.Route.self) { _ in HistoryCalendar(onAgain: onAgain) }
+            .navigationDestination(for: HistoryCalendar.Route.self) { _ in
+                HistoryCalendar(onAgain: onAgain, share: share)
+            }
             .navigationDestination(for: RunsAndWalksScreen.Route.self) { _ in RunsAndWalksScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
-            .navigationDestination(for: MonthRecapRoute.self) { route in recap(route.month) }
+            .navigationDestination(for: RecapRoute.self) { route in recap(route.period) }
         }
     }
 }

@@ -16,45 +16,39 @@ struct RunStart: Identifiable, Hashable {
     let treadmill: Bool
 }
 
-/// The run or walk under way, kept above the cover so putting it away to use
-/// the rest of the app keeps it tracking: the bar above the tab bar reads it.
+/// The run or walk under way. `RunKeeper` holds it above the cover, so putting
+/// it away to use the rest of the app keeps it tracking: the bar above the tab
+/// bar reads it.
 @MainActor
 @Observable
 final class LiveRun {
     let walking: Bool
     let treadmill: Bool
     /// Nil while the 3-2-1 counts down.
-    private(set) var tracker: RunTracker?
+    var tracker: RunTracker?
     var saved: RunEntry?
     var review: RunReview?
     var workout: Workout?
 
-    init(_ start: RunStart) {
-        walking = start.walking
-        treadmill = start.treadmill
-    }
-
-    func begin() {
-        guard tracker == nil else { return }
-        let tracker = RunTracker(walking: walking, treadmill: treadmill)
-        self.tracker = tracker
-        tracker.start()
+    init(walking: Bool, treadmill: Bool) {
+        self.walking = walking
+        self.treadmill = treadmill
     }
 }
 
 /// The live run or walk over everything: a 3-2-1, the live screen while it
 /// runs, then the summary of the saved run. Ending one that went nowhere keeps nothing.
 struct LiveRunCover: ViewModifier {
-    @Binding var run: LiveRun?
+    let runs: RunKeeper
     /// On screen, rather than riding in the bar above the tab bar.
     @Binding var shown: Bool
 
     func body(content: Content) -> some View {
         content.fullScreenCover(isPresented: $shown) {
-            if let live = run {
-                LiveRunFlow(run: live, onPutAway: { shown = false }) {
+            if let live = runs.current {
+                LiveRunFlow(runs: runs, run: live, onPutAway: { shown = false }) {
                     shown = false
-                    run = nil
+                    runs.close()
                 }
             }
         }
@@ -64,6 +58,7 @@ struct LiveRunCover: ViewModifier {
 private struct LiveRunFlow: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
+    let runs: RunKeeper
     let run: LiveRun
     let onPutAway: () -> Void
     let onClose: () -> Void
@@ -76,7 +71,7 @@ private struct LiveRunFlow: View {
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {
-                RunCountdown { run.begin() }
+                RunCountdown { runs.begin() }
             }
         }
         .interactiveDismissDisabled()
@@ -87,22 +82,16 @@ private struct LiveRunFlow: View {
             track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
             locationDenied: tracker.locationDenied,
             zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
-            onResume: { tracker.resume() }, onEnd: { end(tracker) },
+            onResume: { tracker.resume() }, onEnd: { end() },
             onDiscard: {
-                tracker.discard()
+                runs.discard()
                 onClose()
             },
             onPutAway: RunAccessoryBar.available ? onPutAway : nil)
     }
 
-    private func end(_ tracker: RunTracker) {
-        guard let entry = tracker.finish() else {
-            onClose()
-            return
-        }
-        guard let workout = WorkoutLog(context: context).logRun(entry) else {
-            // Only a run exercise missing from the catalog gets here: finish checked the distance and time.
-            Diagnostics.report(RunNotSaved(), area: "health.run_save")
+    private func end() {
+        guard let (entry, workout) = runs.finish() else {
             onClose()
             return
         }

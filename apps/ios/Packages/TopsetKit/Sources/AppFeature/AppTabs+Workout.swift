@@ -33,8 +33,8 @@ extension AppTabs {
                 AnyView(ProposalReviewScreen(proposalID: proposalID) { _ in })
             case .exerciseHistory(let exerciseID):
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
-            case .share(let moment):
-                AnyView(ShareSheet(moment: moment))
+            case .share(let moments):
+                AnyView(ShareSheet(moments: moments))
             case .countsFor(let localDate):
                 AnyView(CountsForCard(localDate: localDate))
             }
@@ -79,12 +79,13 @@ extension AppTabs {
 
     func afterWorkoutCover() {
         zoomSource = nil
+        openWaitingRun()
         openConnectAfterWorkout()
     }
 
     /// Connect your AI, once the workout has closed after Ask your AI found none.
     func openConnectAfterWorkout() {
-        guard connectAfterWorkout else { return }
+        guard connectAfterWorkout, !runShown else { return }
         connectAfterWorkout = false
         sheet = .connectAI
     }
