@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @testable import Settings
 

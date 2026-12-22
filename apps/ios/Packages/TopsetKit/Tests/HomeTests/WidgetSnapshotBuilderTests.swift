@@ -1,3 +1,4 @@
+import Activities
 import Contracts
 import Foundation
 import Store
