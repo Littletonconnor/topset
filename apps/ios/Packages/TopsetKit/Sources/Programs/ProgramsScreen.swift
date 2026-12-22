@@ -136,7 +136,6 @@ public struct ProgramsScreen: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
-            runOrWalk
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
                     ForEach(waiting) { proposal in
@@ -146,6 +145,7 @@ public struct ProgramsScreen: View {
                     }
                 }
             }
+            runOrWalk
             records
         }
     }

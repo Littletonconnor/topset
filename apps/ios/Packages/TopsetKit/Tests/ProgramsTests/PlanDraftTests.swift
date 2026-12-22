@@ -27,6 +27,18 @@ struct PlanDraftTests {
         #expect(blank().plan.deload?.weeks == [6])
     }
 
+    @Test("a program left without a name is called by its length and goal")
+    func names() {
+        let draft = blank()
+        draft.goal = .strength
+        draft.plan.name = "  "
+        draft.nameIfBlank()
+        #expect(draft.plan.name == "8-week strength")
+        draft.plan.name = "Winter"
+        draft.nameIfBlank()
+        #expect(draft.plan.name == "Winter")
+    }
+
     @Test("fewer weekdays drop empty days first and keep exercises")
     func weekdays() throws {
         let draft = blank()

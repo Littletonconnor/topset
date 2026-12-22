@@ -25,6 +25,8 @@ struct BasicsForm: View {
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+            } header: {
+                SectionLabel("Goal")
             } footer: {
                 Text(verbatim: "Sets the starting rep ranges: \(goalNote)")
             }
@@ -48,10 +50,13 @@ struct BasicsForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .cue(.selection, trigger: draft.goal)
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton("Next: days", action: onNext)
-                .disabled(draft.plan.name.trimmingCharacters(in: .whitespaces).isEmpty || draft.plan.days.isEmpty)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
+            PrimaryButton("Next: days") {
+                draft.nameIfBlank()
+                onNext()
+            }
+            .disabled(draft.plan.days.isEmpty)
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
         }
     }
 
@@ -97,7 +102,7 @@ struct BasicsForm: View {
                 .listRowBackground(Color.clear)
         }
         Section {
-            TextField("Name", text: $draft.plan.name, prompt: Text("Upper/Lower"))
+            TextField("Name", text: $draft.plan.name, prompt: Text(verbatim: draft.suggestedName))
                 .textInputAutocapitalization(.words)
         } header: {
             StepHeader(step: 1, title: "The basics")
@@ -147,6 +152,28 @@ struct DeloadPicker: View {
                 plan.deload = week.map { PlanDeload(weeks: [$0], setsDelta: plan.deload?.setsDelta ?? -1) }
             }
         )
+    }
+}
+
+/// The same choice as one row, for the editor: the rule in use and what it
+/// means, with the others in its menu.
+struct ProgressionMenu: View {
+    @Binding var progression: PlanProgression
+
+    var body: some View {
+        Picker(selection: kind) {
+            ForEach(PlanProgression.Kind.allCases, id: \.self) { kind in
+                Text(verbatim: kind.title).tag(kind)
+            }
+        } label: {
+            Text("Rule")
+            Text(verbatim: progression.kind.detail)
+        }
+        .pickerStyle(.menu)
+    }
+
+    private var kind: Binding<PlanProgression.Kind> {
+        Binding(get: { progression.kind }, set: { progression = PlanProgression(kind: $0) })
     }
 }
 

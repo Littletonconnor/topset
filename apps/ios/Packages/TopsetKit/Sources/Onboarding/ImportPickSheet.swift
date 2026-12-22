@@ -25,7 +25,7 @@ struct ImportPickSheet: View {
                         row(exercise, best: query.isEmpty && exercise.id == candidates.first?.id)
                     }
                 } header: {
-                    Text(verbatim: "“\(name)” from \(source.title)")
+                    SectionLabel(verbatim: "“\(name)” from \(source.title)")
                 }
                 Section {
                     Button {

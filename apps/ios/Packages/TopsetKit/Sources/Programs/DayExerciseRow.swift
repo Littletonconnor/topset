@@ -4,14 +4,17 @@ import Foundation
 import Store
 import SwiftUI
 
-/// One exercise of a program day as this week runs it: art, name, then sets ×
-/// reps, the weight or RPE and the rest as chips, your AI's note, and what
-/// this week changed in blue. A skipped exercise, or every one on a rest day,
-/// is struck through. The Day screen adds tap (history) and press and hold.
+/// One exercise of a program day as this week runs it: art, name, then one
+/// quiet line of sets, reps, effort and rest, with the weight on the right as
+/// Today's card has it; your AI's note, and what this week changed in blue. A
+/// skipped exercise, or every one on a rest day, is struck through. The Day
+/// screen adds tap (history) and press and hold.
 struct DayExerciseRow: View {
     let row: DayWeek.Row
     /// The whole day is a rest day this week.
     let rest: Bool
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.s3) {
@@ -23,13 +26,10 @@ struct DayExerciseRow: View {
                     .foregroundStyle(struck ? Palette.ink2 : Palette.ink)
                     .strikethrough(struck, color: Palette.ink3)
                 if !struck {
-                    HStack(spacing: Space.s1) {
-                        chip(setsText)
-                        if let load = PlanText.load(row.shown) { chip(load) }
-                        chip(
-                            PlanText.rest(row.shown.restSeconds ?? Catalog.defaultRest(row.shown.exerciseID)),
-                            symbol: "timer")
-                    }
+                    Text(verbatim: Self.line(row.shown)).font(.topsetFootnote).monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                    // Beside the name there is no room for it at the largest sizes.
+                    if typeSize.isAccessibilitySize { weight }
                 }
                 if let change {
                     Label(change, systemImage: "calendar.badge.clock")
@@ -42,9 +42,11 @@ struct DayExerciseRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: Space.s2)
+            if !struck, !typeSize.isAccessibilitySize { weight.fixedSize() }
         }
         .padding(Space.s4)
+        .accessibilityElement(children: .combine)
     }
 
     private var struck: Bool { row.skipped || rest }
@@ -55,21 +57,29 @@ struct DayExerciseRow: View {
         return row.change
     }
 
-    /// "3 × 6–8 @ 8" beside a weight; the effort stands alone when it is the target.
-    private var setsText: String {
-        guard case .load = row.shown.target else { return PlanText.setsAndReps(row.shown) }
-        return [PlanText.setsAndReps(row.shown), PlanText.rpe(row.shown.rpe)].compactMap { $0 }.joined(separator: " ")
+    @ViewBuilder private var weight: some View {
+        if let weight = Self.weight(row.shown) {
+            Text(verbatim: weight).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
+        }
     }
 
-    private func chip(_ text: String, symbol: String? = nil) -> some View {
-        HStack(spacing: 3) {
-            if let symbol { Image(systemName: symbol).imageScale(.small) }
-            Text(verbatim: text).monospacedDigit()
+    /// "185 lb", "BW + 25 lb"; nil when the lifter picks the weight, by effort
+    /// or from their est. max, because the line under the name says how.
+    static func weight(_ prescription: Prescription) -> String? {
+        switch prescription.target {
+        case .rpe, .percentOfE1RM: nil
+        case .load, .bodyweight, .time, .distance, .assisted: PlanText.load(prescription)
         }
-        .font(.topsetFootnote.weight(.medium))
-        .foregroundStyle(Palette.ink)
-        .padding(.horizontal, Space.s2)
-        .padding(.vertical, 3)
-        .background(Palette.surface3, in: .capsule)
+    }
+
+    /// "3 × 6–8 @ 8 · 2:30 rest", with "75% of est. max" between when that sets the weight.
+    static func line(_ prescription: Prescription) -> String {
+        let sets = [PlanText.setsAndReps(prescription), PlanText.rpe(prescription.rpe)].compactMap { $0 }
+            .joined(separator: " ")
+        let rest = PlanText.rest(prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID))
+        var parts = [sets]
+        if case .percentOfE1RM = prescription.target, let load = PlanText.load(prescription) { parts.append(load) }
+        parts.append(String(localized: "\(rest) rest"))
+        return parts.joined(separator: " · ")
     }
 }

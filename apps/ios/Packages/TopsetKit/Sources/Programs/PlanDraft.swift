@@ -113,6 +113,19 @@ final class PlanDraft {
             && plan.days.allSatisfy { !$0.prescriptions.isEmpty }
     }
 
+    /// "8-week strength": what a program left without a name is called.
+    var suggestedName: String {
+        switch goal {
+        case .strength: String(localized: "\(plan.weeks)-week strength")
+        case .muscle: String(localized: "\(plan.weeks)-week muscle")
+        case .general: String(localized: "\(plan.weeks)-week program")
+        }
+    }
+
+    func nameIfBlank() {
+        if plan.name.trimmingCharacters(in: .whitespaces).isEmpty { plan.name = suggestedName }
+    }
+
     var weekdays: [Weekday] { plan.days.compactMap(\.weekday).sorted() }
 
     func day(_ key: String) -> ProgramDay? {

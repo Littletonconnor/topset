@@ -48,7 +48,7 @@ struct RunSourcesScreen: View {
                     SettingsLabel(app.name, detail: app.setting, symbol: app.symbol)
                 }
             } header: {
-                Text(sources.isEmpty ? "Runs you record anywhere count here" : "Add another app")
+                SectionLabel(sources.isEmpty ? "Runs you record anywhere count here" : "Add another app")
             } footer: {
                 Text("They count in History and in your \(ChallengeArrival.distanceWord) challenges.")
             }

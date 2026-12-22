@@ -4,8 +4,8 @@ import Foundation
 import Store
 import SwiftUI
 
-/// A program in All programs: its name and what its run came to. The one
-/// running shows a small week bar.
+/// A program in All programs: its name and what its run came to, or the
+/// week it is in.
 struct LibraryRow: View {
     let program: Program
     /// Counted once when the list opens; nil until then.
@@ -15,16 +15,11 @@ struct LibraryRow: View {
         HStack(spacing: Space.s3) {
             RowIcon("list.bullet.rectangle", prominent: program.status == .active)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
                 Text(verbatim: Self.detail(program, run: run)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .lineLimit(1)
             }
-            Spacer(minLength: Space.s2)
-            if program.status == .active, let plan = program.current?.plan, let calendar = program.calendar,
-                calendar.hasStarted()
-            {
-                WeekBar(plan: plan, current: calendar.currentWeek()).frame(width: 72)
-            }
+            Spacer(minLength: 0)
         }
     }
 

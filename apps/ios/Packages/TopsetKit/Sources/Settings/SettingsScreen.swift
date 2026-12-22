@@ -93,16 +93,16 @@ public struct SettingsScreen: View {
                 SettingsLabel(
                     "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass")
             }
+            FriendsRow { onRoute(.friends) }
         }
         Section(label: "Training") {
-            row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "scalemass")
+            row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "ruler")
             row(.training, "Training", detail: Self.trainingSummary(athlete.preferences), symbol: "dumbbell")
         }
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
             row(.health, "Apple Health", detail: "Workouts, bodyweight and recovery", symbol: "heart")
             row(.runSources, "Runs from your apps", detail: "Strava, Garmin, Apple Watch", symbol: "figure.run")
-            FriendsRow { onRoute(.friends) }
         }
         Section(label: "App") {
             row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")

@@ -52,6 +52,33 @@ extension ProgramBookTests {
         #expect(book.blockCheckIn(at: Self.day(2), defaults: defaults) == nil)
     }
 
+    @Test("days trained count each week's lifting workouts, never past the days planned")
+    func daysTrained() throws {
+        let program = book.start(Self.sixWeeks, startOn: Self.day(-14))
+        let plan = try #require(program.current?.plan)
+        let schedule = try #require(program.calendar)
+        let squat = try #require(Catalog.exercise("back-squat"))
+        for day in -14 ... -8 { logLift(squat, at: Self.day(day)) }
+        logLift(squat, at: Self.day(-6))
+        // No lift in it, so it doesn't count.
+        logWorkout(on: program, at: Self.day(1))
+        let builder = CheckInBuilder(context: container.mainContext)
+        let trained = builder.daysTrained(plan: plan, schedule: schedule, through: 6)
+        #expect(trained == [1: plan.days.count, 2: 1])
+    }
+
+    /// A finished workout with one lift in it, on no program.
+    private func logLift(_ lift: CatalogExercise, at date: Date) {
+        let workout = Workout(name: "Quick", startedAt: date)
+        workout.status = .completed
+        container.mainContext.insert(workout)
+        let entry = WorkoutExercise(
+            exercise: lift, position: 1, plan: PrescriptionInput(sets: 3, reps: nil, rpe: nil, target: .rpe),
+            targetLoadLb: nil, lastTime: nil)
+        entry.workout = workout
+        container.mainContext.insert(entry)
+    }
+
     @Test("answering the check-in puts its card away")
     func answerHides() throws {
         let defaults = try freshDefaults()

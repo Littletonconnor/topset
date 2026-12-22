@@ -92,10 +92,10 @@ extension SettingsScreen {
         return "\(haptics) · \(preferences?.sounds ?? true ? "Sounds on" : "Sounds off")"
     }
 
-    /// "Claude connected", "Claude and ChatGPT connected", or "None yet".
+    /// "Claude connected", "Claude and ChatGPT connected", or the ones that can be.
     static func connectionsSummary(_ connections: [AIConnection]) -> String {
         connections.isEmpty
-            ? String(localized: "None yet")
+            ? String(localized: "Claude, ChatGPT and others")
             : String(localized: "\(connections.map(\.displayName).formatted(.list(type: .and))) connected")
     }
 

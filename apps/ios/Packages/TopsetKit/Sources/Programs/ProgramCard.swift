@@ -25,7 +25,10 @@ struct ProgramCard: View {
                 }
                 if let plan, let calendar = program.calendar {
                     WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
-                    if let next { nextRow(next, plan: plan) }
+                    if let next {
+                        Divider().overlay(Palette.separator)
+                        nextRow(next, plan: plan)
+                    }
                 }
             }
         }
@@ -57,8 +60,6 @@ struct ProgramCard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(Space.s3)
-        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
     }
 
     struct Next: Equatable {
