@@ -2,14 +2,15 @@ import Activities
 import Foundation
 
 /// What Next workout shows, picked from the snapshot in one order: a workout
-/// running, one finished today, today's plan, the next planned day, a
-/// finished program, and nothing planned. Each state has one eyebrow, one
+/// running, today's plan, the next planned day, a workout finished today with
+/// nothing after it, a finished program, and nothing planned. As on Today, a
+/// workout just done makes way for the one after it. Each state has one eyebrow, one
 /// title and one line, so every size reads the same way.
 nonisolated enum TodayState: Equatable {
     case running(WidgetSnapshot.Running)
     case done(WidgetSnapshot.Done)
     case today(WidgetSnapshot.Session)
-    case rest(WidgetSnapshot.Session)
+    case later(WidgetSnapshot.Session)
     case finished(String)
     case noProgram
 
@@ -17,10 +18,10 @@ nonisolated enum TodayState: Equatable {
         let today = LocalDateText.string(for: now, calendar: calendar)
         if let running = snapshot.running {
             self = .running(running)
+        } else if let next = snapshot.next {
+            self = next.localDate == today || next.localDate.isEmpty ? .today(next) : .later(next)
         } else if let done = snapshot.doneToday {
             self = .done(done)
-        } else if let next = snapshot.next {
-            self = next.localDate == today || next.localDate.isEmpty ? .today(next) : .rest(next)
         } else if let program = snapshot.finishedProgram {
             self = .finished(program)
         } else {
@@ -31,18 +32,18 @@ nonisolated enum TodayState: Equatable {
     /// The session this state is about, when it has one.
     var session: WidgetSnapshot.Session? {
         switch self {
-        case .today(let session), .rest(let session): session
+        case .today(let session), .later(let session): session
         default: nil
         }
     }
 
-    /// "Today", "In progress", "Rest day": one word or two over the title.
-    var eyebrow: String {
+    /// "Today", "In progress", "Next · Friday": a word or two over the title.
+    func eyebrow(now: Date, calendar: Calendar = .current) -> String {
         switch self {
         case .running: "In progress"
         case .done: "Done today"
         case .today: "Today"
-        case .rest: "Rest day"
+        case .later(let session): "Next · \(WidgetText.when(session, now: now, calendar: calendar))"
         case .finished: "Program done"
         case .noProgram: "Today"
         }
@@ -53,32 +54,31 @@ nonisolated enum TodayState: Equatable {
         switch self {
         case .running(let running): running.name
         case .done(let done): done.name
-        case .today(let session), .rest(let session): session.name
+        case .today(let session), .later(let session): session.name
         case .finished(let name): name
         case .noProgram: "Workout"
         }
     }
 
     /// The line under the title.
-    func detail(now: Date, calendar: Calendar = .current) -> String {
+    var detail: String {
         switch self {
         case .running(let running): "\(running.setsDone) of \(running.setsTotal) sets"
         case .done(let done): done.detail
-        case .today(let session): Self.size(session)
-        case .rest(let session): "\(WidgetText.when(session, now: now, calendar: calendar)) · \(Self.size(session))"
+        case .today(let session), .later(let session): Self.size(session)
         case .finished: "Plan the next block"
         case .noProgram: "Log lifts as you go"
         }
     }
 
-    /// Lock Screen inline, beside the date: "Upper B today", "Done today",
-    /// "Rest day". The workout itself is in the Live Activity.
-    var inline: String {
+    /// Lock Screen inline, beside the date: "Upper B today",
+    /// "Upper B on Friday". The workout itself is in the Live Activity.
+    func inline(now: Date, calendar: Calendar = .current) -> String {
         switch self {
         case .running(let running): "\(running.name) today"
         case .done: "Done today"
         case .today(let session): "\(session.name) today"
-        case .rest: "Rest day"
+        case .later(let session): "\(session.name) on \(WidgetText.when(session, now: now, calendar: calendar))"
         case .finished: "Program done"
         case .noProgram: "Start a workout"
         }

@@ -2,8 +2,8 @@ import Activities
 import DesignSystem
 import SwiftUI
 
-/// Next workout, medium: the day and its Start or Resume on the left, its
-/// first three exercises on the right. Without a workout it is the small
+/// Next workout, medium: the day on the left, with Start or Resume when it is
+/// today's, and its first three exercises on the right. Without a workout it is the small
 /// layout, wider.
 struct TodayMedium: View {
     let state: TodayState
@@ -28,30 +28,31 @@ struct TodayMedium: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: state.eyebrow, accent: true)
+            WidgetLabel(text: state.eyebrow(now: now), accent: true)
             Text(verbatim: state.title)
                 .font(.topsetTitle2)
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(verbatim: state.detail(now: now))
+            Text(verbatim: state.detail)
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
                 .lineLimit(2)
             Spacer(minLength: Space.s1)
-            if case .running = state {
-                WidgetCapsule(title: "Resume", systemImage: "play.fill")
-            } else {
-                WidgetCapsule(title: "Start", systemImage: "play.fill")
+            // A later day has nothing to start yet, so it only says what's coming.
+            switch state {
+            case .running: WidgetCapsule(title: "Resume", systemImage: "play.fill")
+            case .today: WidgetCapsule(title: "Start", systemImage: "play.fill")
+            default: EmptyView()
             }
         }
         .frame(maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// Three exercise lines for a workout today or running, else nil.
+    /// Three exercise lines for a planned workout, the next set for one running, else nil.
     private var rows: [ExerciseLine]? {
         switch state {
-        case .today(let session):
+        case .today(let session), .later(let session):
             return session.exercises.prefix(3).map {
                 ExerciseLine(id: $0.id, name: $0.name, detail: TodayState.line($0))
             }

@@ -37,7 +37,7 @@ struct TodayView: View {
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryInline:
-            Text(verbatim: state.inline)
+            Text(verbatim: state.inline(now: entry.date))
         case .accessoryRectangular:
             TodayRectangle(state: state, now: entry.date)
         case .systemMedium:
@@ -61,7 +61,7 @@ struct TodayRectangle: View {
                 ExerciseIcon(exerciseID, size: 34)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: state.eyebrow).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(verbatim: state.eyebrow(now: now)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(verbatim: state.title).font(.headline).widgetAccentable()
                 Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
             }
@@ -73,7 +73,7 @@ struct TodayRectangle: View {
     /// The lift to draw: the first of the day, or the one the next set is on.
     private var exerciseID: String? {
         switch state {
-        case .today(let session), .rest(let session): session.exercises.first?.id
+        case .today(let session), .later(let session): session.exercises.first?.id
         case .running(let running): running.exerciseID
         default: nil
         }
@@ -81,9 +81,8 @@ struct TodayRectangle: View {
 
     private var detail: String {
         switch state {
-        case .today(let session): TodayState.first(session) ?? TodayState.size(session)
-        case .rest(let session): WidgetText.when(session, now: now)
-        default: state.detail(now: now)
+        case .today(let session), .later(let session): TodayState.first(session) ?? state.detail
+        default: state.detail
         }
     }
 }

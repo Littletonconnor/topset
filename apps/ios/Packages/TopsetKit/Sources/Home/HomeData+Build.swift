@@ -32,6 +32,8 @@ nonisolated extension HomeData {
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count
+        let lastWeek = Self.lastWeek(inputs.workouts, now: now)
+        volumeIsLastWeek = thisWeek.isEmpty && !lastWeek.isEmpty
         weekRanges = (0..<12).map { back in
             DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
         }
@@ -54,14 +56,15 @@ nonisolated extension HomeData {
                 plannedWeekdays = Set(days)
                 plannedThisWeek = days.count
             }
-            isDeload = started && plan.deload?.weeks.contains(calendar.currentWeek(now: now)) == true
+            let counted = calendar.currentWeek(now: now) - (volumeIsLastWeek ? 1 : 0)
+            isDeload = started && plan.deload?.weeks.contains(counted) == true
             program = Program(
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
                 startsOn: started ? nil : calendar.firstDay)
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
-        (volume, volumeBehindFirst) = Self.volumes(inputs, thisWeek: thisWeek, now: now)
+        (volume, volumeBehindFirst) = Self.volumes(inputs, week: volumeIsLastWeek ? lastWeek : thisWeek, now: now)
         latestRecord = Self.latestRecord(inputs.stats)
         recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
         let days = inputs.health.compactMap { day in
@@ -76,9 +79,13 @@ nonisolated extension HomeData {
             BodyEntry(localDate: $0.localDate, value: $0.value)
         }
         workOutWilks()
-        goals = inputs.goals.filter { $0.status != .removed && !$0.isBlockGoal }.map { goal in
-            let current =
-                goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weighIns.last : nil)
+        goals = Self.goals(inputs.goals, lifts: lifts, weightLb: weighIns.last)
+    }
+
+    /// The lifter's own goals, each against the lift's est. max or the last weigh-in.
+    private static func goals(_ goals: [LifterGoal], lifts: [String: Lift], weightLb: Double?) -> [GoalProgress] {
+        goals.filter { $0.status != .removed && !$0.isBlockGoal }.map { goal in
+            let current = goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weightLb : nil)
             let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Bodyweight")
             return GoalProgress(
                 id: goal.id, name: name, isBodyweight: goal.exerciseID == nil, currentLb: current,
@@ -86,7 +93,6 @@ nonisolated extension HomeData {
         }
     }
 
-    /// Each lift's estimated max per session, oldest first.
     /// Days trained in each month before this one, newest first, from the
     /// month of the first workout on; a month before it would read as zero.
     static func monthsBefore(now: Date, first: Date?, liftedOn: Set<String>, calendar: Calendar = .iso) -> [Int] {
@@ -100,6 +106,7 @@ nonisolated extension HomeData {
         }
     }
 
+    /// Each lift's estimated max per session, oldest first.
     static func lifts(_ workouts: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [String: Lift] {
         var sessions: [String: [(id: String, date: Date, sets: [SetInput])]] = [:]
         var names: [String: String] = [:]
@@ -162,11 +169,18 @@ nonisolated extension HomeData {
         }
     }
 
-    /// This week's sets per muscle, with the last four weeks' muscles, in both orders Home reads.
-    static func volumes(_ inputs: Inputs, thisWeek: [Workout], now: Date) -> ([Volume], [Volume]) {
+    /// The workouts of the calendar week before this one.
+    private static func lastWeek(_ workouts: [Workout], now: Date) -> [Workout] {
+        guard let then = Calendar.iso.date(byAdding: .weekOfYear, value: -1, to: now) else { return [] }
+        let interval = WeekDays(containing: then).interval
+        return workouts.filter { interval.contains($0.startedAt) }
+    }
+
+    /// The counted week's sets per muscle, with the last four weeks' muscles, in both orders Home reads.
+    static func volumes(_ inputs: Inputs, week: [Workout], now: Date) -> ([Volume], [Volume]) {
         let fourWeeksAgo = Calendar.iso.date(byAdding: .day, value: -28, to: now) ?? now
         let volume = Self.volume(
-            thisWeek, recent: inputs.workouts.filter { $0.startedAt >= fourWeeksAgo }, sets: inputs.loggedSets)
+            week, recent: inputs.workouts.filter { $0.startedAt >= fourWeeksAgo }, sets: inputs.loggedSets)
         return (volume, behindFirst(volume))
     }
 

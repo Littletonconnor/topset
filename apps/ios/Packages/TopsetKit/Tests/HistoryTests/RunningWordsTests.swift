@@ -34,12 +34,4 @@ struct RunningWordsTests {
                 == "Outdoor run · 49:47 · 9:13 /mi")
         #expect(words.detail(exerciseID: "incline-treadmill-walk", seconds: nil, pace: nil) == "Treadmill walk")
     }
-
-    @Test("climb reads in feet beside miles and metres beside kilometres")
-    func climb() {
-        let feet = words.climb(30)
-        #expect([feet.value, feet.unit] == ["98", "ft"])
-        let metres = RunningWords(unit: .km).climb(30)
-        #expect([metres.value, metres.unit] == ["30", "m"])
-    }
 }

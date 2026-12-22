@@ -89,7 +89,7 @@ extension HomeScreen {
         grow()
     }
 
-    /// A lighter week after two stalls, and the check-in in a block's last week, under Today's card.
+    /// A lighter week to take after two stalls, under Today's card.
     @ViewBuilder
     var offers: some View {
         if let deload {
@@ -98,8 +98,16 @@ extension HomeScreen {
                 take: deload.week == nil ? nil : { answer(deload, take: true) },
                 dismiss: { answer(deload, take: false) })
         }
-        if let checkIn {
-            CheckInCard(checkIn: checkIn) { onRoute(.checkIn(checkIn)) }
+    }
+
+    /// The check-in and any AI's drafts, as rows of one card.
+    @ViewBuilder
+    var waiting: some View {
+        let drafts = proposals.filter { $0.isPending(now: now) }
+        if checkIn != nil || !drafts.isEmpty {
+            WaitingCard(
+                checkIn: checkIn, drafts: drafts, onCheckIn: { onRoute(.checkIn($0)) },
+                onReview: { onRoute(.review(proposalID: $0.id)) })
         }
     }
 
@@ -146,6 +154,8 @@ extension HomeScreen {
         guard next != items else { return }
         board.save(items: next, byLifter: false)
         items = next
+        // A chart just added may show what a highlight says, such as the newest record.
+        highlights = found()
     }
 
     /// Enough pinned for a full page: four small charts, or two medium ones.

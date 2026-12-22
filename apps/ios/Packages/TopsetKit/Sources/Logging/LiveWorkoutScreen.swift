@@ -32,6 +32,8 @@ struct LiveWorkoutScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The program day this workout is; nil without a program. See `loadPlan`.
     @State var plan: WorkoutPlan?
+    /// An AI is connected, so the toolbar offers Ask your AI. Read with `plan`, never while logging.
+    @State var hasAI = false
     /// The way back from the last change: "Saved as version 4", loads Topset moved.
     @State var toast: ToastMessage?
     /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.

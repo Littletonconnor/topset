@@ -56,7 +56,8 @@ extension HealthService {
     /// Saves each run, walk and hike another app recorded that the phone
     /// doesn't have yet, as a finished workout. Leaves out apps the lifter
     /// turned off; of two recordings of one outing keeps the richer, even when
-    /// it arrives later. Returns how many came in. One import at a time: a
+    /// it arrives later. Runs tracked here get the heart rate Health has gained
+    /// since. Returns how many came in or changed. One import at a time: a
     /// second waits for the first, so one outing is never saved twice.
     func importRuns(since: Date, now: Date) async -> Int {
         let previous = runImport
@@ -76,8 +77,10 @@ extension HealthService {
         // Checked again: a run saved while Health was being read is not saved twice.
         let saved = log.healthRunIDs(since: since)
         let skipped = RunSources.skipped()
-        let here = (RunQuery.runs(in: container.mainContext) + RunQuery.runs(in: container.mainContext, walks: true))
-            .filter { $0.startedAt >= since.addingTimeInterval(-RunMatch.startWindow) }
+        let from = since.addingTimeInterval(-RunMatch.startWindow)
+        let here =
+            RunQuery.runs(in: container.mainContext, since: from)
+            + RunQuery.runs(in: container.mainContext, walks: true, since: from)
         let fresh = entries.filter { entry in
             !saved.contains(entry.health?.id ?? "") && !skipped.contains(entry.health?.source ?? "")
         }
@@ -102,11 +105,12 @@ extension HealthService {
             await Task.yield()
         }
         let kept = plan.save.count
+        let filled = await LateHeartRate(store: store, log: log).fill(now: now)
         if kept > 0 {
             Diagnostics.note(
                 "runs imported", area: "health", ["count": .int(kept), "replaced": .int(plan.replace.count)])
         }
-        return kept
+        return kept + filled
     }
 
     /// Splits plus one for heart rate: of two recordings of one outing, the higher comes in.

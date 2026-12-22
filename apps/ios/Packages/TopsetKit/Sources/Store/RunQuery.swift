@@ -48,9 +48,15 @@ public enum RunQuery {
         runs(in: ModelContext(container), walks: walks)
     }
 
-    public static func runs(in context: ModelContext, walks: Bool = false) -> [RunSummary] {
+    /// `since` leaves out the ones that started before it.
+    public static func runs(
+        in context: ModelContext, walks: Bool = false, since: Date = .distantPast
+    ) -> [RunSummary] {
         let ids = RunExercises.ids(walks: walks)
-        let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { ids.contains($0.exerciseID) })
+        let descriptor = FetchDescriptor<WorkoutExercise>(
+            predicate: #Predicate { row in
+                ids.contains(row.exerciseID) && row.workout.flatMap { $0.startedAt >= since } == true
+            })
         let rows = (try? context.fetch(descriptor)) ?? []
         return rows.compactMap(summary).sorted { $0.startedAt > $1.startedAt }
     }
