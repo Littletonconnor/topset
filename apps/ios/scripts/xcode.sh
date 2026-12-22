@@ -13,10 +13,12 @@
 #                                  app alone)
 #   scripts/xcode.sh screenshots   launch the built app onto each screen and
 #                                  save light and dark screenshots of every
-#                                  one to build/screenshots, then the six App
-#                                  Store screenshots on the 6.9-inch iPhone
-#                                  (app-store/) and the main screens on an
-#                                  iPad (ipad/)
+#                                  one to build/screenshots, then the main
+#                                  screens on an iPad (ipad/)
+#   scripts/xcode.sh store         save the five App Store screenshots, dark,
+#                                  on a 6.3-inch iPhone with a lifter whose
+#                                  weeks are all done (DemoSeed+Store.swift),
+#                                  to build/screenshots/app-store
 #   scripts/xcode.sh sweep         open every screen in light, dark and the
 #                                  largest text with Apple's accessibility
 #                                  audit (TopsetUITests), keep the screenshots
@@ -435,12 +437,9 @@ case "${1:-}" in
         shoot "$name" "$appearance" -TopsetSeed week3 -TopsetScreen "$name"
       done
     done
-    # The App Store set: six screens of the week3 lifter on the 6.9-inch
-    # iPhone (1320 x 2868), dark, ready to upload in this order; and the
-    # main screens on an iPad, where an iPhone-only app still installs and
-    # App Review often tests it. Each is skipped with a note when this Xcode
-    # has no such simulator.
-    store=(workout home exercise history review connect)
+    # The main screens on an iPad, where an iPhone-only app still installs and
+    # App Review often tests it. Skipped with a note when this Xcode has no
+    # such simulator.
     ipad=(
       welcome setup-week setup-health setup-connect_ai home programs programs-program review
       history history-day exercise you settings-connections workout workout-keypad
@@ -473,7 +472,6 @@ case "${1:-}" in
         index=$((index + 1))
       done
     }
-    extra_pass app-store "iphone.*pro max" dark "${store[@]}"
     extra_pass ipad "ipad" light "${ipad[@]}"
     # A screen that crashed shows the Home Screen instead; print why.
     for report in "$HOME"/Library/Logs/DiagnosticReports/Topset*.ips; do
@@ -496,6 +494,36 @@ PY
     # The order the screens were taken in, for the pull request comment.
     printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"
     echo "ios: $(find "$out" -name '*.png' | wc -l | tr -d ' ') screenshots in $out"
+    print_screenshots || echo "ios: could not print the screenshots into the log"
+    ;;
+  store)
+    app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"
+    if [[ ! -d "$app" ]]; then
+      echo "ios: no app at $app; run scripts/xcode.sh build first." >&2
+      exit 1
+    fi
+    out="$PWD/build/screenshots"
+    rm -rf "$out/app-store"
+    mkdir -p "$out/app-store"
+    find_simulator 'iphone \d+ pro$'
+    boot
+    xcrun simctl status_bar "$simulator_id" override --time 9:41 \
+      --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+    xcrun simctl ui "$simulator_id" appearance dark
+    xcrun simctl uninstall "$simulator_id" app.topset.Topset 2>/dev/null || true
+    xcrun simctl install "$simulator_id" "$app"
+    # The order they are uploaded in: logging first, the AI's draft last.
+    index=1
+    for shot in store-workout:workout store:home store:exercise store:history store:review; do
+      screen=${shot#*:}
+      xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+      xcrun simctl launch "$simulator_id" app.topset.Topset \
+        -TopsetFresh YES -TopsetSeed "${shot%%:*}" -TopsetScreen "$screen" >/dev/null
+      # Logging 13 weeks of workouts takes a debug build a while at launch.
+      sleep 25
+      xcrun simctl io "$simulator_id" screenshot --type=png "$out/app-store/$index-$screen.png" >/dev/null
+      index=$((index + 1))
+    done
     print_screenshots || echo "ios: could not print the screenshots into the log"
     ;;
   sweep)
@@ -601,7 +629,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh boot|build|test|screenshots|sweep|journey|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh boot|build|test|screenshots|store|sweep|journey|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

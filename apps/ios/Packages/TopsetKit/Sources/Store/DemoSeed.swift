@@ -41,6 +41,11 @@ public enum DemoSeed {
         case friends
         /// no-program with one friend who just joined and nothing running.
         case firstFriend = "first-friend"
+        /// 13 weeks of a four-day program with nothing missed: the lifter in
+        /// the App Store screenshots.
+        case store
+        /// store with today's workout under way.
+        case storeWorkout = "store-workout"
     }
 
     /// Seeds an empty phone. A phone with a lifter on it is left alone, and
@@ -65,6 +70,8 @@ public enum DemoSeed {
             importHistory(csv(now: now), into: context, at: now)
         case .year:
             importHistory(csv(now: now, weeks: 52, lighterEvery: 4), into: context, at: now)
+        case .store, .storeWorkout:
+            logStoreBlocks(for: athlete, in: context, at: now)
         }
         if scenario == .runner {
             logRuns(in: context, at: now)
@@ -75,6 +82,9 @@ public enum DemoSeed {
         }
         if scenario == .midWorkout {
             startUpperDay(for: athlete, in: context, at: now)
+        }
+        if scenario == .storeWorkout {
+            startStoreDay(for: athlete, in: context, at: now)
         }
         try? context.save()
     }
@@ -91,21 +101,6 @@ public enum DemoSeed {
             claudeProgram, startOn: startOn, by: Authorship(name: "Claude", reason: claudeReason, accepted: true),
             at: now)
         context.insert(Proposal(nextBlock(at: now)))
-    }
-
-    /// Today's upper day, started 20 minutes ago, with two bench sets logged.
-    private static func startUpperDay(for athlete: Athlete, in context: ModelContext, at now: Date) {
-        let log = WorkoutLog(context: context)
-        let started = now.addingTimeInterval(-20 * 60)
-        let workout = log.start(name: "Upper", at: started)
-        guard let bench = Catalog.exercise("barbell-bench-press"), let row = Catalog.exercise("barbell-row") else {
-            return
-        }
-        let entry = log.add(bench, to: workout, for: athlete)
-        log.add(row, to: workout, for: athlete)
-        for (index, set) in entry.orderedSets.filter({ $0.type == .working }).prefix(2).enumerated() {
-            log.log(set, via: .row, restSeconds: 0, at: started.addingTimeInterval(Double(index + 1) * 4 * 60))
-        }
     }
 
     /// 12 weeks of runs and walks up to today: an outdoor run that grows on
