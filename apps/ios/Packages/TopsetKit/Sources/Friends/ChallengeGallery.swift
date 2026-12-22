@@ -14,13 +14,15 @@ struct ChallengeGallery: View {
     var body: some View {
         VStack(spacing: Space.s4) {
             ScrollView(.horizontal) {
-                LazyHStack(spacing: Space.s3) {
+                HStack(spacing: Space.s3) {
                     ForEach(kinds, id: \.self) { kind in
                         ChallengeGalleryCard(kind: kind)
                             .containerRelativeFrame(.horizontal) { width, _ in width - Space.s8 - Space.s4 }
                     }
                 }
                 .scrollTargetLayout()
+                // Every card as tall as the tallest, whatever the text size.
+                .fixedSize(horizontal: false, vertical: true)
             }
             .contentMargins(.horizontal, Space.s4, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
@@ -58,7 +60,7 @@ struct ChallengeGalleryCard: View {
                 .padding(.top, Space.s1)
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(Space.s5)
         .cardSurface()
         .accessibilityElement(children: .combine)

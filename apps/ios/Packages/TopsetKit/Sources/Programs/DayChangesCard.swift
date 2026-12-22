@@ -40,26 +40,29 @@ struct DayChangesCard: View {
             } else {
                 Image(systemName: "calendar.badge.clock")
                     .font(.footnote.weight(.semibold))
+                    .inFixedShape()
                     .foregroundStyle(Palette.accentText)
                     .frame(width: 32, height: 32)
                     .background(Palette.surface3, in: .circle)
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: line.author.map { "\($0): \(line.summary)" } ?? line.summary)
-                    .font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let reason = line.reason, !reason.isEmpty {
-                    Text(verbatim: "“\(reason)”").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            SideBySide(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: line.author.map { "\($0): \(line.summary)" } ?? line.summary)
+                        .font(.topsetHeadline).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if line.author == nil {
-                    Text("Your change").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    if let reason = line.reason, !reason.isEmpty {
+                        Text(verbatim: "“\(reason)”").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if line.author == nil {
+                        Text("Your change").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
                 }
+            } trailing: {
+                Button("Undo") { onUndo(line) }
+                    .buttonStyle(.pill)
+                    .accessibilityLabel(Text(verbatim: "Undo \(line.summary)"))
             }
-            Spacer(minLength: Space.s2)
-            Button("Undo") { onUndo(line) }
-                .buttonStyle(.pill)
-                .accessibilityLabel(Text(verbatim: "Undo \(line.summary)"))
         }
         .padding(Space.s4)
     }

@@ -13,9 +13,9 @@ struct GoalProgressRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(alignment: .firstTextBaseline) {
+            SideBySide(alignment: .firstTextBaseline) {
                 Text(verbatim: line.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s3)
+            } trailing: {
                 if let status = line.progress?.status {
                     Text(verbatim: CheckInText.status(status)).font(.topsetFootnote.weight(.semibold))
                         .foregroundStyle(Self.colour(status))
@@ -71,6 +71,7 @@ struct HighlightRow: View {
         let text = CheckInText.highlight(item)
         HStack(alignment: .top, spacing: Space.s3) {
             Image(systemName: Self.symbol(item.kind)).font(.body.weight(.semibold))
+                .inFixedShape()
                 .foregroundStyle(item.asksForDecision ? Palette.attention : Palette.ink2)
                 .frame(width: 24)
                 .accessibilityHidden(true)

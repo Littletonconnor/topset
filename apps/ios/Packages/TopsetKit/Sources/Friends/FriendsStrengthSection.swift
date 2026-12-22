@@ -65,24 +65,28 @@ struct FriendsStrengthSection: View {
 struct StrengthRow: View {
     let row: StrengthRowRecord
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(spacing: Space.s3) {
             FriendFace(name: row.displayName, me: row.me, size: 32)
-            Text(verbatim: row.me ? "You" : FriendsText.firstName(row.displayName))
-                .font(row.me ? .topsetHeadline : .topsetBody)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-            Spacer(minLength: Space.s2)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(verbatim: FriendsText.level(row.level))
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(row.level == nil ? Palette.ink2 : Palette.ink)
-                if let gain = FriendsText.gain(row.gainPct) {
-                    Label(gain, systemImage: "arrow.up")
-                        .labelStyle(.titleAndIcon)
-                        .font(.topsetFootnote)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.statusUp)
+            SideBySide {
+                Text(verbatim: row.me ? "You" : FriendsText.firstName(row.displayName))
+                    .font(row.me ? .topsetHeadline : .topsetBody)
+                    .foregroundStyle(Palette.ink)
+                    .maxLines(1)
+            } trailing: {
+                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    Text(verbatim: FriendsText.level(row.level))
+                        .font(.topsetCallout.weight(.semibold))
+                        .foregroundStyle(row.level == nil ? Palette.ink2 : Palette.ink)
+                    if let gain = FriendsText.gain(row.gainPct) {
+                        Label(gain, systemImage: "arrow.up")
+                            .labelStyle(.titleAndIcon)
+                            .font(.topsetFootnote)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.statusUp)
+                    }
                 }
             }
         }

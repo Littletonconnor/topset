@@ -17,10 +17,10 @@ struct ClubMemberSheet: View {
                 Section {
                     if let runs = member.runs, !runs.isEmpty {
                         ForEach(runs.reversed()) { run in
-                            HStack {
+                            SideBySide {
                                 Text(verbatim: ClubText.day(run.localDate, today: today).capitalizedFirst)
                                     .font(.topsetBody).foregroundStyle(Palette.ink)
-                                Spacer()
+                            } trailing: {
                                 Text(verbatim: ClubText.run(run)).font(.topsetBody).monospacedDigit()
                                     .foregroundStyle(Palette.ink2)
                             }

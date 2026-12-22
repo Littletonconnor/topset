@@ -117,17 +117,20 @@ struct ChallengeScreen: View {
                 if index > 0 { Divider().padding(.leading, 68) }
                 HStack(spacing: Space.s3) {
                     FriendFace(name: member.displayName, me: member.me)
-                    Text(verbatim: member.me ? "You" : member.displayName)
-                        .font(member.me ? .topsetHeadline : .topsetBody)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                    Spacer(minLength: Space.s2)
-                    Text(verbatim: line(member, kind: challenge.kind))
-                        .font(.topsetFootnote)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink2)
+                    SideBySide {
+                        Text(verbatim: member.me ? "You" : member.displayName)
+                            .font(member.me ? .topsetHeadline : .topsetBody)
+                            .foregroundStyle(Palette.ink)
+                            .maxLines(1)
+                    } trailing: {
+                        Text(verbatim: line(member, kind: challenge.kind))
+                            .font(.topsetFootnote)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                    }
                 }
                 .padding(.horizontal, Space.s4)
+                .padding(.vertical, Space.s2)
                 .frame(minHeight: 56)
                 .accessibilityElement(children: .combine)
             }

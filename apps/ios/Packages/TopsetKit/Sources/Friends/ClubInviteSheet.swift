@@ -60,9 +60,11 @@ struct ClubInviteSheet: View {
         if let state = ClubText.inviteState(member) {
             HStack(spacing: Space.s3) {
                 FriendFace(name: person.displayName, size: 32)
-                Text(verbatim: person.displayName).font(.topsetBody).lineLimit(1)
-                Spacer(minLength: Space.s2)
-                Text(verbatim: state).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                SideBySide {
+                    Text(verbatim: person.displayName).font(.topsetBody).maxLines(1)
+                } trailing: {
+                    Text(verbatim: state).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
             }
             .opacity(member?.state == .declined ? 0.6 : 1)
             .accessibilityElement(children: .combine)
@@ -74,7 +76,7 @@ struct ClubInviteSheet: View {
                 HStack(spacing: Space.s3) {
                     FriendFace(name: person.displayName, size: 32)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: person.displayName).font(.topsetBody).lineLimit(1)
+                        Text(verbatim: person.displayName).font(.topsetBody).maxLines(1)
                         if let again = ClubText.askAgain(member) {
                             Text(verbatim: again).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         }

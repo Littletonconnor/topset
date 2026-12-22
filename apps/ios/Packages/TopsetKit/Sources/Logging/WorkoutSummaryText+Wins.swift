@@ -176,12 +176,18 @@ extension WorkoutSummaryText {
     /// "58:12 · 15 sets · 5 lifts".
     static func meta(_ result: WorkoutResult) -> String {
         let sets = result.figures.workingSets
-        let lifts = result.nextTimes.count
         return [
             FigureText.duration(result.figures.durationSeconds),
             sets == 1 ? "1 set" : "\(sets) sets",
-            lifts == 1 ? "1 lift" : "\(lifts) lifts",
+            liftCount(result),
         ].joined(separator: " · ")
+    }
+
+    /// "1 lift", "5 lifts": those with a working set. One only warmed up
+    /// for adds no sets to the line, so it adds no lift either.
+    static func liftCount(_ result: WorkoutResult) -> String {
+        let lifts = result.nextTimes.count { next in next.sets.contains { $0.type.isWork } }
+        return lifts == 1 ? "1 lift" : "\(lifts) lifts"
     }
 
     /// Fewer sets than planned, or a set under the low end of its reps.

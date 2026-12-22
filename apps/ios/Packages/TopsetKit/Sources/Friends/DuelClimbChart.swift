@@ -27,10 +27,9 @@ struct DuelClimbChart: View {
             chart
                 .frame(height: 140)
                 .accessibilityHidden(true)
-            HStack(spacing: Space.s3) {
-                key(color: Palette.accent, text: String(localized: "You"))
-                if let friend { key(color: Palette.ink2, text: FriendsText.firstName(friend.displayName)) }
-                key(color: Palette.ink3, text: ChallengeBoardText.usualLabel(me), dashed: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s3) { keys }
+                VStack(alignment: .leading, spacing: Space.s1) { keys }
             }
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
@@ -38,6 +37,12 @@ struct DuelClimbChart: View {
         }
         .padding(Space.s4)
         .cardSurface()
+    }
+
+    @ViewBuilder private var keys: some View {
+        key(color: Palette.accent, text: String(localized: "You"))
+        if let friend { key(color: Palette.ink2, text: FriendsText.firstName(friend.displayName)) }
+        key(color: Palette.ink3, text: ChallengeBoardText.usualLabel(me), dashed: true)
     }
 
     private var chart: some View {
@@ -94,7 +99,7 @@ struct DuelClimbChart: View {
             }
             .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: dashed ? [3, 3] : []))
             .frame(width: 14, height: 2)
-            Text(verbatim: text).lineLimit(1)
+            Text(verbatim: text).maxLines(1)
         }
     }
 }
