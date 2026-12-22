@@ -3,6 +3,7 @@
 import type { Actor } from "@topset/schema/attribution.ts";
 import { Scope } from "@topset/schema/audit.ts";
 import type { AthleteID, ConnectionID } from "@topset/schema/ids.ts";
+import type { WeightUnit } from "@topset/schema/primitives.ts";
 import type { Database } from "../db/client.ts";
 
 export interface Deps {
@@ -34,6 +35,8 @@ export interface Caller {
    * across lifters; nothing else does.
    */
   readonly developer?: true;
+  /** The lifter's weight unit, when sign-in read it along with the connection; lifterUnits reads it otherwise. */
+  readonly units?: WeightUnit;
 }
 
 export const ALL_SCOPES: readonly Scope[] = Scope.options;

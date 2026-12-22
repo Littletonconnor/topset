@@ -181,20 +181,16 @@ export async function rivalryWith(
   caller: Caller,
   friendId: AthleteID,
 ): Promise<{ record: HeadToHead; trophies: TrophyCount[] }> {
-  const [theirs, shared] = await Promise.all([
+  const shared = deps.db
+    .select({ id: challengeMembers.challengeId })
+    .from(challengeMembers)
+    .where(eq(challengeMembers.athleteId, friendId));
+  const [theirs, mine] = await Promise.all([
     deps.db.select().from(challengeResults).where(eq(challengeResults.athleteId, friendId)),
     deps.db
-      .select({ id: challengeMembers.challengeId })
-      .from(challengeMembers)
-      .where(eq(challengeMembers.athleteId, friendId)),
+      .select()
+      .from(challengeResults)
+      .where(and(eq(challengeResults.athleteId, caller.athleteId), inArray(challengeResults.challengeId, shared))),
   ]);
-  const ids = shared.map((row) => row.id);
-  const mine =
-    ids.length === 0
-      ? []
-      : await deps.db
-          .select()
-          .from(challengeResults)
-          .where(and(eq(challengeResults.athleteId, caller.athleteId), inArray(challengeResults.challengeId, ids)));
   return { record: headToHead(mine), trophies: trophyCase(theirs) };
 }

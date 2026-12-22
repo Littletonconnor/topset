@@ -160,8 +160,7 @@ async function freezePlans(deps: Deps, caller: Caller, view: Omit<View, "today" 
 
 /** Invites, running challenges, past results and the reader's trophies. */
 export async function getChallenges(deps: Deps, caller: Caller): Promise<Challenges> {
-  const loaded = await loadChallengeWorld(deps, caller);
-  const friendIds = await friendIdsOf(deps, caller);
+  const [loaded, friendIds] = await Promise.all([loadChallengeWorld(deps, caller), friendIdsOf(deps, caller)]);
   const others = [...new Set(loaded.members.map((m) => m.athleteId))].filter((id) => id !== caller.athleteId);
   const lifters = new Map(
     (await loadLifters(deps, caller, { friendIds: others, appOnly: true })).map((lifter) => [lifter.id, lifter]),
