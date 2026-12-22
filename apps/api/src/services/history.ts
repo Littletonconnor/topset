@@ -48,52 +48,49 @@ async function rowsFor(
   caller: Caller,
   query: SessionQuery & { readonly friendIds?: readonly AthleteID[] },
 ) {
-  return deps.db
-    .select({
-      athleteId: sets.athleteId,
-      sessionId: sessions.id,
-      localDate: sessions.localDate,
-      bodyweightLb: sessions.bodyweightLb,
-      dayKey: sessions.dayKey,
-      entryId: sessionExercises.id,
-      exerciseId: sessionExercises.exerciseId,
-      slotKey: sessionExercises.slotKey,
-      type: sets.type,
-      amrap: sets.amrap,
-      load_lb: sets.loadLb,
-      reps: sets.reps,
-      rpe: sets.rpe,
-      side: sets.side,
-      duration_s: sets.durationS,
-      distance_m: sets.distanceM,
-    })
-    .from(sets)
-    .innerJoin(
-      sessionExercises,
-      and(eq(sessionExercises.athleteId, sets.athleteId), eq(sessionExercises.id, sets.sessionExerciseId)),
-    )
-    .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
-    .where(
-      and(
-        // On sessions, so Postgres starts from its (athlete, date) index rather than testing each set's lifter.
-        inArray(sessions.athleteId, [caller.athleteId, ...(query.friendIds ?? [])]),
-        eq(sessions.status, "completed"),
-        isNull(sessions.deletedAt),
-        isNull(sessionExercises.deletedAt),
-        isNull(sets.deletedAt),
-        lte(sessions.localDate, query.to),
-        query.from === undefined ? undefined : gte(sessions.localDate, query.from),
-        query.appOnly === true ? ne(sessions.source, "import") : undefined,
-        query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
-      ),
-    )
-    .orderBy(
-      asc(sets.athleteId),
-      asc(sessions.localDate),
-      asc(sessions.startedAt),
-      asc(sessionExercises.position),
-      asc(sets.position),
-    );
+  return (
+    deps.db
+      .select({
+        athleteId: sets.athleteId,
+        sessionId: sessions.id,
+        localDate: sessions.localDate,
+        bodyweightLb: sessions.bodyweightLb,
+        dayKey: sessions.dayKey,
+        entryId: sessionExercises.id,
+        exerciseId: sessionExercises.exerciseId,
+        slotKey: sessionExercises.slotKey,
+        type: sets.type,
+        amrap: sets.amrap,
+        load_lb: sets.loadLb,
+        reps: sets.reps,
+        rpe: sets.rpe,
+        side: sets.side,
+        duration_s: sets.durationS,
+        distance_m: sets.distanceM,
+      })
+      .from(sets)
+      .innerJoin(
+        sessionExercises,
+        and(eq(sessionExercises.athleteId, sets.athleteId), eq(sessionExercises.id, sets.sessionExerciseId)),
+      )
+      .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
+      .where(
+        and(
+          // On sessions, so Postgres starts from its (athlete, date) index rather than testing each set's lifter.
+          inArray(sessions.athleteId, [caller.athleteId, ...(query.friendIds ?? [])]),
+          eq(sessions.status, "completed"),
+          isNull(sessions.deletedAt),
+          isNull(sessionExercises.deletedAt),
+          isNull(sets.deletedAt),
+          lte(sessions.localDate, query.to),
+          query.from === undefined ? undefined : gte(sessions.localDate, query.from),
+          query.appOnly === true ? ne(sessions.source, "import") : undefined,
+          query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
+        ),
+      )
+      // Not by lifter: grouped() splits lifters itself, and sorting thousands of rows by an id doubles the read.
+      .orderBy(asc(sessions.localDate), asc(sessions.startedAt), asc(sessionExercises.position), asc(sets.position))
+  );
 }
 
 /** Groups one query's rows into each lifter's sessions, oldest first. */
@@ -114,7 +111,12 @@ function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, Logg
         exercises: [],
       };
       bySession.set(key, session);
-      byLifter.set(athleteId, [...(byLifter.get(athleteId) ?? []), session]);
+      const own = byLifter.get(athleteId);
+      if (own === undefined) {
+        byLifter.set(athleteId, [session]);
+      } else {
+        own.push(session);
+      }
     }
     let entry = entries.get(`${athleteId}:${entryId}`);
     if (entry === undefined) {

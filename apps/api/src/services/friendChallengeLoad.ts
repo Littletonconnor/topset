@@ -34,17 +34,20 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
   if (ids.length === 0) {
     return { challenges: [], members: [], people: new Map(), plans: new Map(), results: [] };
   }
-  const [rows, members, plans, results] = await Promise.all([
+  const everyMember = deps.db
+    .select({ id: challengeMembers.athleteId })
+    .from(challengeMembers)
+    .where(inArray(challengeMembers.challengeId, ids));
+  const [rows, members, plans, results, named] = await Promise.all([
     deps.db.select().from(challenges).where(inArray(challenges.id, ids)),
     deps.db.select().from(challengeMembers).where(inArray(challengeMembers.challengeId, ids)),
     deps.db.select().from(challengePlans).where(inArray(challengePlans.challengeId, ids)),
     deps.db.select().from(challengeResults).where(inArray(challengeResults.challengeId, ids)),
+    deps.db
+      .select({ id: athletes.id, name: athletes.displayName, tz: athletes.tz })
+      .from(athletes)
+      .where(inArray(athletes.id, everyMember)),
   ]);
-  const personIds = [...new Set(members.map((m) => m.athleteId))];
-  const named = await deps.db
-    .select({ id: athletes.id, name: athletes.displayName, tz: athletes.tz })
-    .from(athletes)
-    .where(inArray(athletes.id, personIds));
   return {
     challenges: rows,
     members,

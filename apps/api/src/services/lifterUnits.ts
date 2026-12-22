@@ -14,6 +14,9 @@ useDisplayUnit(() => current.getStore() ?? "lb");
 
 /** The unit the lifter reads loads in: their setting, pounds before the phone has sent one. */
 export async function lifterUnits(deps: Deps, caller: Caller): Promise<WeightUnit> {
+  if (caller.units !== undefined) {
+    return caller.units;
+  }
   const [row] = await deps.db
     .select({ units: settings.units })
     .from(settings)

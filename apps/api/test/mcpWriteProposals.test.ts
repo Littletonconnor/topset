@@ -9,7 +9,7 @@ import { listChanges } from "../src/services/changeLog.ts";
 import { acceptProposal, rejectProposal } from "../src/services/decideProposal.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { getActiveProgram } from "../src/services/programs.ts";
-import { listProposals } from "../src/services/proposals.ts";
+import { listProposals } from "../src/services/proposalList.ts";
 import { undoChange } from "../src/services/revertChange.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";

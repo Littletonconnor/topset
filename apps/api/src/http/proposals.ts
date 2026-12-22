@@ -5,7 +5,7 @@ import { ProposalAcceptance, ProposalListQuery, ProposalRejection, UndoRequest }
 import { ChangeID, ProposalID } from "@topset/schema/ids.ts";
 import { acceptProposal, rejectProposal } from "../services/decideProposal.ts";
 import { isFailure } from "../services/failures.ts";
-import { listProposals } from "../services/proposals.ts";
+import { listProposals } from "../services/proposalList.ts";
 import { undoChange } from "../services/revertChange.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";

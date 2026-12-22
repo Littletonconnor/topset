@@ -2,7 +2,7 @@
 // Topset. Each batch belongs to one source per athlete, made on its first
 // upload; each metric is matched by its external id, so a resent day replaces
 // its value instead of adding another, and a deleted one is marked deleted.
-import { and, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { MetricBatch, MetricUpload } from "@topset/schema/body.ts";
 import { DataSourceID, MetricID } from "@topset/schema/ids.ts";
 import { dataSources, metrics } from "../db/metrics.ts";
@@ -15,20 +15,14 @@ type Meta = ReturnType<typeof writeMeta>;
 
 /** The caller's source for a provider, made the first time it sends anything. */
 async function sourceFor(tx: Transaction, meta: Meta, provider: MetricBatch["provider"]): Promise<DataSourceID> {
-  await tx
-    .insert(dataSources)
-    .values({ id: newId("src", DataSourceID), ...meta, provider, status: "connected" })
-    .onConflictDoNothing({ target: [dataSources.athleteId, dataSources.provider] });
+  const seen = { lastSyncAt: meta.updatedAt, status: "connected" as const };
   const [row] = await tx
-    .update(dataSources)
-    .set({
-      lastSyncAt: meta.updatedAt,
-      status: "connected",
-      updatedAt: meta.updatedAt,
-      updatedBy: meta.updatedBy,
-      deletedAt: null,
+    .insert(dataSources)
+    .values({ id: newId("src", DataSourceID), ...meta, provider, ...seen })
+    .onConflictDoUpdate({
+      target: [dataSources.athleteId, dataSources.provider],
+      set: { ...seen, updatedAt: meta.updatedAt, updatedBy: meta.updatedBy, deletedAt: null },
     })
-    .where(and(eq(dataSources.athleteId, meta.athleteId), eq(dataSources.provider, provider)))
     .returning({ id: dataSources.id });
   if (row === undefined) {
     throw new Error("the data source was just written");
