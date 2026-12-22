@@ -19,7 +19,8 @@ struct RunJournalFileTests {
     }
 
     private func replayed(_ file: RunJournalFile) throws -> RunTrack {
-        try #require(RunJournal(try #require(file.text()), stride: StepStride(walking: true))).track
+        let text = try #require(file.text())
+        return try #require(RunJournal(text, stride: StepStride(walking: true))).track
     }
 
     @Test("what one launch wrote, the next reads and goes on with")
