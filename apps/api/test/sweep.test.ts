@@ -1,13 +1,11 @@
-// The route and tool sweep: every endpoint and MCP tool over real HTTP against seeded Postgres. Each answers in
-// its contract's shape, logs no errors, refuses a caller without a token or scope, and meets its budget in
-// perf-budgets.json.
+// Every endpoint and MCP tool over real HTTP against seeded Postgres: each answers in its contract's shape, logs no
+// errors, refuses a caller without a token or scope, and meets its budget in perf-budgets.json.
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import { routeKey } from "@topset/schema/route.ts";
 import { ROUTES } from "@topset/schema/routes.ts";
-import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { ConnectionID } from "@topset/schema/ids.ts";
@@ -49,8 +47,7 @@ let shiftMs = 0;
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
-  // As a live database's autovacuum does after bulk writes: without it the planner guesses at every table's size.
-  await database.deps.db.execute(sql`analyze`);
+  await database.deps.db.execute("analyze"); // autovacuum does this live; without it the planner guesses table sizes
   const deps = { ...database.deps, now: () => new Date(SEED_NOW.getTime() + shiftMs) };
   served = await serveApp(
     deps,
