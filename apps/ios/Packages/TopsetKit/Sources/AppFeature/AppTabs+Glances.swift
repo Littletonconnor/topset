@@ -2,6 +2,7 @@ import Activities
 import Foundation
 import Health
 import Home
+import Settings
 import Store
 import SwiftData
 
@@ -30,8 +31,10 @@ extension AppTabs {
         }
     }
 
-    /// Writes what the widgets show; skipped when nothing changed.
+    /// Writes what the widgets show and sets the workout reminders; each is
+    /// skipped when nothing changed.
     func writeWidgets() {
+        WorkoutReminders.update(in: context)
         WidgetSnapshotStore.write(WidgetSnapshotBuilder.snapshot(in: context))
     }
 

@@ -89,11 +89,11 @@ enum CheckInText {
             return item.action == .addWeek
                 ? (
                     String(localized: "Second short week"),
-                    String(localized: "Another week gives the block its full work."), String(localized: "Add a week")
+                    String(localized: "One more week finishes the block as planned."), String(localized: "Add a week")
                 )
                 : (
                     String(localized: "\(count) days this week"),
-                    String(localized: "The plan picks up where you left off."), nil
+                    String(localized: "Next week runs as planned."), nil
                 )
         case .record:
             return (String(localized: "\(lift) \(shown)"), String(localized: "Your best yet."), nil)

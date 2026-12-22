@@ -81,7 +81,7 @@ struct NextBlockForm: View {
                 Section {
                     ForEach(sets) { row($0) }
                 } header: {
-                    SectionLabel("Hard sets a week")
+                    SectionLabel("Sets per muscle")
                 } footer: {
                     if let kept = checkIn.keptLine { Text(verbatim: kept) }
                 }

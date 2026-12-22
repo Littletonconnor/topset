@@ -24,7 +24,7 @@ struct DayExerciseRow: View {
                     .strikethrough(struck, color: Palette.ink3)
                 if !struck {
                     HStack(spacing: Space.s1) {
-                        chip(PlanText.setsAndReps(row.shown))
+                        chip(setsText)
                         if let load = PlanText.load(row.shown) { chip(load) }
                         chip(
                             PlanText.rest(row.shown.restSeconds ?? Catalog.defaultRest(row.shown.exerciseID)),
@@ -53,6 +53,12 @@ struct DayExerciseRow: View {
     private var change: String? {
         if row.skipped { return String(localized: "Skipped this week") }
         return row.change
+    }
+
+    /// "3 × 6–8 @ 8" beside a weight; the effort stands alone when it is the target.
+    private var setsText: String {
+        guard case .load = row.shown.target else { return PlanText.setsAndReps(row.shown) }
+        return [PlanText.setsAndReps(row.shown), PlanText.rpe(row.shown.rpe)].compactMap { $0 }.joined(separator: " ")
     }
 
     private func chip(_ text: String, symbol: String? = nil) -> some View {

@@ -94,13 +94,13 @@ nonisolated struct LiftPageFigures: Hashable, Sendable {
         "Likely \(loadText(lowLb, whole: true)) to \(loadLabel(highLb, whole: true)). It narrows as you log."
     }
 
-    /// "8 reps at 265 would be a record. Your best for 8 is 225." when a
+    /// "8 reps at 265 would be a new best. Your best for 8 is 225." when a
     /// planned set beats the heaviest weight done for that many reps; nil
     /// when it doesn't, or the count has never been done.
     static func recordLine(loadLb: Double, reps: Int, records: [RepRecord]) -> String? {
         guard let best = records.first(where: { $0.reps == reps }), loadLb > best.loadLb else { return nil }
         return
-            "\(reps) reps at \(loadText(loadLb)) would be a record. Your best for \(reps) is \(loadText(best.loadLb))."
+            "\(reps) reps at \(loadText(loadLb)) would be a new best. Your best for \(reps) is \(loadText(best.loadLb))."
     }
 }
 

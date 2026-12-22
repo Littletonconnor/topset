@@ -47,7 +47,7 @@ enum ChallengeText {
         return "with \(FriendsText.firstName(other.displayName))"
     }
 
-    /// "Alex challenged you to a week", or "You challenged Alex" while waiting on them.
+    /// "Alex challenged you to a workouts duel", or "You challenged Alex" while waiting on them.
     static func invite(_ challenge: ChallengeRecord) -> String {
         let starter = challenge.members.first { $0.athleteID == challenge.invitedBy }
         let what =
@@ -65,13 +65,13 @@ enum ChallengeText {
 
     private static func article(_ kind: ChallengeKind) -> String {
         switch kind {
-        case .week: "a week"
+        case .week: "a workouts duel"
         case .both: "a week together"
         case .duel: "a lift duel"
-        case .league: "a weekly league"
-        case .goal: "a goal together"
+        case .league: "a workouts race"
+        case .goal: "workouts together"
         case .miles: "a \(ChallengeArrival.distanceWord) duel"
-        case .milesGoal: "a \(ChallengeArrival.distanceWord) goal"
+        case .milesGoal: "\(ChallengeArrival.distanceWord) together"
         case .milesRace: "a \(ChallengeArrival.distanceWord) race"
         }
     }
@@ -123,13 +123,13 @@ enum ChallengeText {
         return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
     }
 
-    /// "You won the week", "Alex won the duel", "Tied", "Goal reached".
+    /// "You won the workouts duel", "Alex won the lift duel", "Tied", "Goal reached".
     static func outcome(_ result: ChallengeResultRecord) -> String {
         let what: String
         switch result.kind {
-        case .week: what = "the week"
-        case .duel: what = "the duel"
-        case .leagueWeek: what = "the league week"
+        case .week: what = "the workouts duel"
+        case .duel: what = "the lift duel"
+        case .leagueWeek: what = "the race week"
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
         case .both: return result.outcome == .won ? "You both kept the week" : "Missed the week together"

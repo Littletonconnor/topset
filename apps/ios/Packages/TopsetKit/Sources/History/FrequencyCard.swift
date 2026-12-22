@@ -43,7 +43,7 @@ struct FrequencyCard: View {
         Grid(alignment: .leading, horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
             ForEach(Array(weeks.rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
-                    Text(verbatim: row.month).font(.caption).foregroundStyle(Palette.ink3).fixedSize()
+                    Text(verbatim: row.month).font(.caption).foregroundStyle(Palette.ink2).fixedSize()
                     HStack(spacing: 4) {
                         ForEach(0..<LiftWeeks.perRow, id: \.self) { index in
                             Group {

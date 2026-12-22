@@ -69,7 +69,7 @@ struct ChallengeRevealRow: View {
                 let filled = trained && index < step
                 Text(verbatim: index < letters.count ? letters[index] : "")
                     .font(.topsetFootnote.weight(.semibold))
-                    .foregroundStyle(filled ? Palette.onAccent : Palette.ink3)
+                    .foregroundStyle(filled ? Palette.onAccent : Palette.ink2)
                     .frame(width: 28, height: 28)
                     .background { Circle().fill(filled ? Palette.accent : Palette.track) }
                     .scaleEffect(filled || index >= step ? 1 : 0.9)

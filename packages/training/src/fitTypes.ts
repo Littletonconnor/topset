@@ -50,7 +50,7 @@ export type FitCheck = "days" | "time" | "kit" | "limit" | "volume" | "focus" | 
 /** One row of the fit check: fix rows count toward "N things to fix". */
 export interface FitRow {
   readonly check: FitCheck;
-  /** "Days", "Time", "Equipment", "Left shoulder", "Sets a week", "Side delts", "New lifts". */
+  /** "Days", "Time", "Equipment", "Left shoulder", "Sets per muscle", "Side delts", "New lifts". */
   readonly title: string;
   /** "About 72 min on Pull. Yours are 60." */
   readonly detail: string;

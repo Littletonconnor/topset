@@ -17,8 +17,8 @@ struct TodayCard: View {
     var note: String?
     let week: (now: Int, of: Int)?
     let hasAI: Bool
-    /// Each lift's next load from the lifter's own sets, for the lineup.
-    var loads: [String: Double] = [:]
+    /// The workout to come as it would open: this week's sets, each lift's load, and whether it is a deload.
+    var opening: OpeningDay?
     /// The set to beat, under its lift in the lineup.
     var beat: TodayLineup.Beat?
     let onRoute: (HomeRoute) -> Void
@@ -67,7 +67,7 @@ struct TodayCard: View {
                     .padding(.top, Space.s1)
             }
             if let lineupDay = today.lineupDay {
-                TodayLineup(day: lineupDay, loads: loads, beat: beat).padding(.top, Space.s4)
+                TodayLineup(day: opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s4)
             }
             buttons.padding(.top, Space.s4)
         }
@@ -151,8 +151,8 @@ struct TodayLineup: View {
         let text: String
     }
 
+    /// The day as its workout would open.
     let day: ProgramDay
-    let loads: [String: Double]
     var beat: Beat?
     @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
 
@@ -173,7 +173,7 @@ struct TodayLineup: View {
                         }
                     }
                     Spacer(minLength: Space.s2)
-                    if let start = PlanText.start(prescription, lastLb: loads[prescription.exerciseID]),
+                    if let start = PlanText.start(prescription, lastLb: nil),
                         !start.hasPrefix("@")
                     {
                         Text(verbatim: start).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)

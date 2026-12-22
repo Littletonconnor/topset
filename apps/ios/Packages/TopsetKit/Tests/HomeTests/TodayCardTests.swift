@@ -77,4 +77,23 @@ struct TodayCardTests {
         #expect(card.title == "Workout D")
         #expect(today.lineupDay == nil)
     }
+
+    @MainActor
+    @Test("in a deload week the card says so and takes its length from the shorter workout")
+    func deload() {
+        let day = ProgramDay(
+            dayKey: "a", name: "Lower", weekday: nil, prescriptions: ["back-squat", "leg-press"].map(slot))
+        var shorter = day
+        shorter.prescriptions = day.prescriptions.map { slot in
+            var slot = slot
+            slot.sets = 1
+            return slot
+        }
+        let opening = OpeningDay(day: shorter, isDeload: true, planned: PlanDeload(weeks: [4]))
+        let card = TodayCard(
+            today: .today(day: day, week: 4), note: "Moved from Thursday", week: (4, 8), hasAI: false, opening: opening
+        ) { _ in }
+        #expect(card.shownNote == "Deload week: 10% lighter, 1 set fewer · Moved from Thursday")
+        #expect(card.eyebrowText == "Week 4 of 8 · ~\(PlanText.minutes(shorter)) min")
+    }
 }

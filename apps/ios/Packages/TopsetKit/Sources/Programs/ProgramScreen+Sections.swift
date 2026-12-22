@@ -49,11 +49,30 @@ extension ProgramScreen {
                     done: done[day.dayKey] != nil,
                     thisWeek: DayWeek(
                         day: day, deload: deload,
-                        changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
+                        changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
+                        opening: openings[day.dayKey]?.day)
                 ) { openDay = day }
             }
         }
         .cardSurface()
+    }
+
+    /// Changes whenever the selected week's sets or loads could: another week,
+    /// a new version, a change for one week, or a finished workout.
+    var openingsKey: [String] {
+        ["\(week)", "\(isActive)", "\(program.current?.number ?? 0)", "\(program.startedOn)"]
+            + program.overrides.filter(\.isActive).map(\.id).sorted()
+            + workouts.map { "\($0.id):\($0.rev)" }
+    }
+
+    /// This week's days and the ones ahead at the loads their workouts open
+    /// with; a week gone by keeps the plan as written.
+    func loadOpenings() {
+        guard isActive, week >= (currentWeek ?? 1), let days = program.current?.plan.days else {
+            openings = [:]
+            return
+        }
+        openings = ProgramBook(context: context).opening(days, in: program, week: week)
     }
 
     func dayScreen(_ day: ProgramDay) -> some View {

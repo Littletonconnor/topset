@@ -114,7 +114,7 @@ struct WeekStrip: View {
             ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                 Text(verbatim: day.letter)
                     .font(.topsetMicro.weight(.semibold))
-                    .foregroundStyle(day.trained ? Color.white : (day.ahead ? Palette.ink3 : Palette.ink2))
+                    .foregroundStyle(day.trained ? Color.white : Palette.ink2)
                     .frame(width: 18, height: 18)
                     .background(
                         Circle().fill(day.trained ? Palette.accent : Palette.fillControl.opacity(day.ahead ? 0 : 1))

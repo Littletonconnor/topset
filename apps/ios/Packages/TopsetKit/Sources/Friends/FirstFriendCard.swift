@@ -31,7 +31,7 @@ struct FirstFriendCard: View {
                     .padding(.top, -Space.s3)
                     .padding(.trailing, -Space.s3)
             }
-            CardButton("Challenge \(name) to a week", systemImage: "calendar", action: onChallenge)
+            CardButton("Challenge \(name) to a duel", systemImage: "calendar", action: onChallenge)
         }
         .padding(Space.s4)
         .cardSurface()

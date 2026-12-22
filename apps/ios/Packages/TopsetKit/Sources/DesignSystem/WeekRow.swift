@@ -89,7 +89,7 @@ private struct WeekRowDisc: View {
 
     private var colour: Color {
         if filled { return Palette.onAccent }
-        return day.isToday || ahead ? Palette.ink : Palette.ink3
+        return day.isToday || ahead ? Palette.ink : Palette.ink2
     }
 }
 

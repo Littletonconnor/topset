@@ -40,7 +40,7 @@ struct ChartCard<ChartView: View>: View {
                     if let unit {
                         Text(verbatim: unit)
                             .font(.system(.title3, design: .rounded, weight: .semibold))
-                            .foregroundStyle(Palette.ink3)
+                            .foregroundStyle(Palette.ink2)
                     }
                 }
                 ChartDetailView(detail: detail)

@@ -44,7 +44,8 @@ struct LiftsList: View {
                         rows(lists.recent, showsDay: true)
                         header("All lifts").padding(.top, Space.s4)
                     }
-                    rows(lists.all, showsDay: false)
+                    // Alone, the full list carries the days Recent would.
+                    rows(lists.all, showsDay: lists.recent.isEmpty)
                 }
             }
             .task(id: stats.map(\.lastPerformedAt)) {
@@ -84,7 +85,8 @@ struct LiftsList: View {
 
     /// Recent and All lifts.
     struct Lists: Equatable {
-        /// Lifts done in the two weeks up to the latest, newest first; none while searching.
+        /// Lifts done in the two weeks up to the latest, newest first; none
+        /// while searching, or when that is every lift.
         let recent: [ExerciseStats]
         /// Every lift A to Z, or the ones a search matches.
         let all: [ExerciseStats]
@@ -104,7 +106,9 @@ struct LiftsList: View {
             return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
         }
         let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
-        return Lists(recent: stats.filter { ids.contains($0.exerciseID) }, all: stats.sorted(by: byName))
+        // Every lift is recent: one list says it once.
+        let recent = ids.count == stats.count ? [] : stats.filter { ids.contains($0.exerciseID) }
+        return Lists(recent: recent, all: stats.sorted(by: byName))
     }
 
     /// The lifts done within `recentDays` of the latest one, so a lifter back
@@ -164,7 +168,7 @@ struct LiftListRow: View {
             return "Est. max \(loadLabel(latest, whole: true))"
         }
         if let best = stat.bestE1RMLb { return "Est. max \(loadLabel(best, whole: true))" }
-        return stat.bestSetText.map { "Best set \($0)" } ?? ""
+        return stat.bestSet.map { "Best set \($0)" } ?? ""
     }
 
     /// "Today", "Yesterday", the weekday within the last week ("Fri"), else

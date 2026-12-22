@@ -56,33 +56,27 @@ extension WorkoutLog {
 
     /// "Deload week: 10% lighter, 1 set fewer. Back to your loads next week."
     public static func deloadReason(_ deload: PlanDeload) -> String {
+        String(localized: "\(deloadChange(deload)). Back to your loads next week.")
+    }
+
+    /// "Deload week: 10% lighter, 1 set fewer", for Today and the workout alike.
+    public static func deloadChange(_ deload: PlanDeload) -> String {
         var parts: [String] = []
         if deload.loadPct < 0 { parts.append(String(localized: "\(abs(deload.loadPct))% lighter")) }
         if deload.setsDelta < 0 {
             let fewer = abs(deload.setsDelta)
             parts.append(fewer == 1 ? String(localized: "1 set fewer") : String(localized: "\(fewer) sets fewer"))
         }
-        let what = parts.isEmpty ? "" : " " + parts.joined(separator: ", ") + "."
-        return String(localized: "Deload week:\(what) Back to your loads next week.")
+        let week = String(localized: "Deload week")
+        return parts.isEmpty ? week : "\(week): \(parts.joined(separator: ", "))"
     }
 
     private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int) {
         let prescription = slot.prescription
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
-        let planned = slot.load(from: stats?.nextLoadLb ?? prescription.target.loadLb)
-        var load = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
-        var reason = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil ? stats?.because : nil
-        // Weeks away: the first load back is lighter, and says why.
-        if let base = load, let last = stats?.lastPerformedAt {
-            let back = SessionStart.afterLayoff(
-                base, dates: (LocalDate.string(for: last), LocalDate.string(for: workout.startedAt)),
-                kit: InSession.Kit(exercise.loadingType, gym, assisted: exercise.tracking == .assistedReps))
-            if back.because != nil {
-                load = back.loadLb
-                reason = back.because
-            }
-        }
+        let opening = OpeningLoad(slot, exercise: exercise, stats: stats, gym: gym, on: workout.startedAt)
+        let load = opening.loadLb
         // A hold, carry or piece of cardio aims for the progression's next
         // time or distance, else the program's own, else a starting plan.
         let programmed = MeasureRange(plan: prescription.target)
@@ -108,7 +102,7 @@ extension WorkoutLog {
         entry.measure = measure
         entry.workout = workout
         entry.note = prescription.note
-        entry.targetReason = reason?.isEmpty == false ? reason : nil
+        entry.targetReason = opening.because?.isEmpty == false ? opening.because : nil
         entry.slotKey = prescription.slotKey
         entry.superset = prescription.superset
         entry.supersetRestSeconds = prescription.superset == nil ? nil : prescription.restSeconds

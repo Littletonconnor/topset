@@ -164,7 +164,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Every muscle in its range",
       "status": "ok",
       "fix": null
@@ -267,7 +267,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Every muscle in its range",
       "status": "ok",
       "fix": null
@@ -374,7 +374,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Chest 3, under 10–20. 6 more outside theirs.",
       "status": "fix",
       "fix": "Add 7 sets of chest"
@@ -456,7 +456,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Every muscle in its range",
       "status": "ok",
       "fix": null
@@ -549,7 +549,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Chest 25, over 10–20.",
       "status": "fix",
       "fix": "Drop 5 sets of chest"
@@ -644,7 +644,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Chest 3, under 10–20. 5 more outside theirs.",
       "status": "fix",
       "fix": "Add 1 set of chest"
@@ -729,7 +729,7 @@
      },
      {
       "check": "volume",
-      "title": "Sets a week",
+      "title": "Sets per muscle",
       "detail": "Back 4, under 10–20. 3 more outside theirs.",
       "status": "fix",
       "fix": "Add 4 sets of back"

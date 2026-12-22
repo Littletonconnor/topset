@@ -62,8 +62,8 @@ struct ProgressionScreen: View {
     /// The worked example under the rules, for the one picked.
     private var example: LocalizedStringKey {
         let kilograms = WeightUnit.current == .kilograms
-        let start = kilograms ? "60" : "135"
-        let next = kilograms ? "62.5" : "140"
+        let start = kilograms ? "26" : "60"
+        let next = kilograms ? "28" : "65"
         return switch progression {
         case .double:
             "Incline dumbbell press, 3 × 8–12: \(start) × 12, 12, 12 today, so next time is \(next) × 8."

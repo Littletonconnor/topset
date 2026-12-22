@@ -29,13 +29,13 @@ extension TodayCard {
         case .noProgram: return String(localized: "Get started")
         case .ended: return String(localized: "Block done")
         case .startsLater(let day, let date):
-            return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(Self.length(day))"
+            return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(length(day))"
         case .today(let day, _):
             // The page is already titled Today, so the card leads with the week and how long it takes.
-            return (week.map { "Week \($0.now) of \($0.of) · " } ?? "") + Self.length(day)
+            return (week.map { "Week \($0.now) of \($0.of) · " } ?? "") + length(day)
         case .done(_, _, let next?), .weekDone(_, let next?):
             // What was lifted today is in History: the card is about the workout to come.
-            return "Next: \(next.date.formatted(.dateTime.weekday(.wide))) · \(Self.length(next.day))"
+            return "Next: \(next.date.formatted(.dateTime.weekday(.wide))) · \(length(next.day))"
         case .done(_, let on, _):
             let when = Calendar.current.isDateInToday(on) ? "today" : on.formatted(.dateTime.weekday(.wide))
             return "Done \(when)\(ofWeeks)"
@@ -43,7 +43,7 @@ extension TodayCard {
         case .off(_, let change, _):
             if case .moved = change.kind { return "Moved\(ofWeeks)" }
             return "Rest day\(ofWeeks)"
-        case .upNext(let day, _, _): return "Up next\(ofWeeks) · \(Self.length(day))"
+        case .upNext(let day, _, _): return "Up next\(ofWeeks) · \(length(day))"
         case .weekDone(let count, _):
             return week.map { "Week \($0.now) done · \(count) of \(count)" } ?? "Week done · \(count) of \(count)"
         }
@@ -71,7 +71,14 @@ extension TodayCard {
     /// The change line under the title: today's own, or why the day is off.
     var shownNote: String? {
         if case .off(_, let change, _) = today { return change.reasonLine }
-        return note
+        let lines = [deloadNote, note].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: " · ")
+    }
+
+    /// "Deload week: 10% lighter, 1 set fewer" when the listed workout is in one.
+    private var deloadNote: String? {
+        guard today.lineupDay != nil, let planned = opening?.planned else { return nil }
+        return WorkoutLog.deloadChange(planned)
     }
 
     var detail: String? {
@@ -85,7 +92,7 @@ extension TodayCard {
                 localized: "Same days from Monday, with weights from what you logged.")
         // A day with its lifts listed under it needs no count of them.
         case .startsLater, .today, .done, .weekDone: return nil
-        case .rest(let next): return next.map { PlanText.summary($0.day) }
+        case .rest(let next): return next.map { PlanText.summary(opening?.day ?? $0.day) }
         case .upNext(_, let place, let of): return "Day \(place) of \(of)"
         case .off(_, _, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
@@ -93,5 +100,5 @@ extension TodayCard {
     }
 
     /// "~55 min": how long a day with its lifts listed takes.
-    static func length(_ day: ProgramDay) -> String { "~\(PlanText.minutes(day)) min" }
+    private func length(_ day: ProgramDay) -> String { "~\(PlanText.minutes(opening?.day ?? day)) min" }
 }

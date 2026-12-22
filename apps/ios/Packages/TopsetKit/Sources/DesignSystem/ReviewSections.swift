@@ -137,13 +137,13 @@ public struct ReviewSections: View {
     /// What changes on top, the old value struck through and the new one
     /// under it, so a long value wraps instead of squeezing the label.
     private func lineRow(_ line: Line) -> some View {
-        let before = Text(verbatim: line.before).strikethrough().foregroundStyle(Palette.ink3)
+        let before = Text(verbatim: line.before).strikethrough().foregroundStyle(Palette.ink2)
         let after = Text(verbatim: line.after).fontWeight(.bold).foregroundStyle(Palette.ink)
         return VStack(alignment: .leading, spacing: 3) {
             Text(verbatim: line.label).font(.topsetHeadline).foregroundStyle(Palette.ink)
             Text("\(before) → \(after)")
                 .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .foregroundStyle(Palette.ink3)
+                .foregroundStyle(Palette.ink2)
                 .monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
         }

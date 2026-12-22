@@ -47,6 +47,18 @@ struct HomeStarterTests {
         #expect(HomeStarter.tidy([calendar]) == [calendar])
     }
 
+    @Test("the Program card is the lifter's to add: Topset never adds it, and an untouched Home drops it")
+    func programCard() {
+        var facts = HomeStarter.Facts()
+        facts.workouts = 60
+        facts.hasProgram = true
+        let week = HomeItemRecord.widget(id: "w", size: .small, widget: .init(type: .week))
+        let program = HomeItemRecord.widget(id: "p", size: .small, widget: .init(type: .program))
+        #expect(HomeStarter.next(after: [week], stage: .advanced, facts: facts) == nil)
+        #expect(HomeStarter.isEligible(.program, facts))
+        #expect(HomeStarter.tidy([week, program]) == [week])
+    }
+
     @Test("an AI's first finding puts the AI stack on top before any widget")
     func aiStackFirst() throws {
         var facts = HomeStarter.Facts()

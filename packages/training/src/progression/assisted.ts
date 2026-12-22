@@ -5,9 +5,9 @@ import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
 
-/** "Assist down to 45.", or "No help next time." once the help is all gone. */
+/** "Assist down to 45.", or "No assist next time." once the assist is all gone. */
 export function assistDown(up: number): string {
-  return up <= 0 ? "No help next time." : `Assist down to ${loadText(up)}.`;
+  return up <= 0 ? "No assist next time." : `Assist down to ${loadText(up)}.`;
 }
 
 /**

@@ -56,7 +56,7 @@ struct InsightCard: View {
                 .background(record.kind.tint, in: .rect(cornerRadius: 5, style: .continuous))
                 .accessibilityHidden(true)
             Text(record.kind.title).foregroundStyle(record.kind.tint)
-            Text(verbatim: "· \(record.author)").foregroundStyle(Palette.ink3).lineLimit(1)
+            Text(verbatim: "· \(record.author)").foregroundStyle(Palette.ink2).lineLimit(1)
             Spacer(minLength: 0)
         }
         .font(.topsetFootnote.weight(.semibold))
@@ -82,7 +82,7 @@ struct InsightCard: View {
                         Text(action.label).font(.topsetCallout.weight(.semibold)).foregroundStyle(.tint)
                         Spacer(minLength: Space.s2)
                         if let aside = action.aside {
-                            Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink3).lineLimit(1)
+                            Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
                         }
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink3)
                     }

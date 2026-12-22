@@ -34,7 +34,7 @@ struct ChallengeRevealTextTests {
     @Test("the reader's line comes first, with days trained of planned and each day of the week")
     func ownLineFirst() {
         let text = ChallengeRevealText(result(.week, outcome: .won), calendar: calendar)
-        #expect(text.headline == "You won the week, 300 to 225")
+        #expect(text.headline == "You won the workouts duel, 300 to 225")
         #expect(text.lines.map(\.name) == ["You", "Alex"])
         #expect(text.lines.first?.score == "4 of 4 days · 300 points")
         #expect(text.lines.first?.days == [true, true, false, true, false, true, false])

@@ -37,14 +37,14 @@ extension ProgramFit {
             return sets > range.max ? OffBand(group: group, sets: sets, gap: sets - range.max, under: false) : nil
         }
         guard let first = off.first, let range = PeriodVolume.groupTargets[first.group] else {
-            return ok(.volume, "Sets a week", "Every muscle in its range")
+            return ok(.volume, "Sets per muscle", "Every muscle in its range")
         }
         let more = off.count > 1 ? " \(off.count - 1) more outside theirs." : ""
         let name = capitalized(first.group.rawValue)
         let word = first.under ? "under" : "over"
         let detail = "\(name) \(HouseText.sets(first.sets)), \(word) \(PeriodVolume.text(range)).\(more)"
         let change = "\(first.under ? "Add" : "Drop") \(setsWord(first.gap.rounded(.up))) of \(first.group.rawValue)"
-        return fix(.volume, "Sets a week", detail, fix: change)
+        return fix(.volume, "Sets per muscle", detail, fix: change)
     }
 
     static func focusRows(_ input: Input) -> [Row] {

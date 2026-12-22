@@ -173,7 +173,7 @@ extension WorkoutLog {
         guard let top = E1RM.best(sets, tracking: traits.tracking, loadingType: traits.loadingType) else { return }
         guard top.e1rmLb > (stats.bestE1RMLb ?? 0) else { return }
         stats.bestE1RMLb = top.e1rmLb
-        stats.bestSetText = PersonalBest.setText(sets[top.setIndex])
+        stats.setBest(sets[top.setIndex])
         stats.bestAt = date
     }
 }

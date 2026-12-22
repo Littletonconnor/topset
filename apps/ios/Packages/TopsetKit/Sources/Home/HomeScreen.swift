@@ -96,8 +96,8 @@ public struct HomeScreen: View {
     @State var week = WeekPlan(data: HomeData())
     /// What Topset noticed in the log, for Highlights.
     @State var highlights: [HomeHighlight] = []
-    /// Each of today's lifts' next load from the lifter's own sets, for Today's lineup.
-    @State var loads: [String: Double] = [:]
+    /// The workout to come as it would open: this week's sets and each lift's starting load.
+    @State var opening: OpeningDay?
     /// The set to beat today, under its lift in Today's lineup.
     @State var beat: TodayLineup.Beat?
     /// A lighter week to offer after two lifts stalled this week.
@@ -198,7 +198,7 @@ public struct HomeScreen: View {
     private var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, loads: loads, beat: beat, onRoute: onRoute
+            hasAI: !connections.isEmpty, opening: opening, beat: beat, onRoute: onRoute
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
@@ -225,7 +225,7 @@ public struct HomeScreen: View {
         let best = stats.bestAt?.timeIntervalSince1970 ?? 0
         let stalled = stats.stalledAt?.timeIntervalSince1970 ?? 0
         let answered = stats.stallAnsweredAt?.timeIntervalSince1970 ?? 0
-        return "\(stats.exerciseID):\(best):\(stalled):\(answered)"
+        return "\(stats.exerciseID):\(best):\(stalled):\(answered):\(stats.nextLoadLb ?? 0)"
     }
 
     /// Changes whenever an insight's place on Home does.

@@ -37,7 +37,7 @@ extension AskAIScreen {
         Section {
             step(
                 1, String(localized: "Connect your AI"),
-                String(localized: "Claude, ChatGPT, Gemini or any app that supports MCP."))
+                String(localized: "Claude, ChatGPT, Gemini and other AI apps."))
             step(
                 2, topic.askStep,
                 String(localized: "It reads your past workouts, bests and RPE through Topset."))

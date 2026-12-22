@@ -55,7 +55,7 @@ struct SetLineView: View {
         var text = Text(verbatim: load)
         if group.hasUnit {
             let unit = Text(verbatim: " \(WeightUnit.current.symbol)").font(.topsetFootnote)
-            text = join(text, unit.foregroundStyle(Palette.ink3))
+            text = join(text, unit.foregroundStyle(Palette.ink2))
         }
         return join(text, Text(verbatim: " × \(group.figures)"))
     }

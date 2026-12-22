@@ -25,7 +25,12 @@ public final class ExerciseStats {
     var decisionRaw: String
     /// The best estimated 1RM ever logged, and the set it came from.
     public var bestE1RMLb: Double?
-    public var bestSetText: String?
+    /// The best set in words, as earlier builds saved it in the unit of that day. Read `bestSet`.
+    var bestSetText: String?
+    /// The best set itself, in pounds, so it reads in the lifter's unit today.
+    var bestSetLoadLb: Double?
+    var bestSetReps: Int?
+    var bestSetRpe: Double?
     public var bestAt: Date?
     public var lastPerformedAt: Date
     /// Last time's working sets, as the training math reads them.
@@ -65,6 +70,23 @@ public final class ExerciseStats {
         return seconds == nil && metres == nil ? nil : MeasureRange(seconds: seconds, distanceM: metres)
     }
 
+    /// "185 × 8 @ 8", the best set in the lifter's unit.
+    public var bestSet: String? {
+        guard let bestSetReps else {
+            return bestSetText.map { SavedSetText.current($0, e1rmLb: bestE1RMLb) }
+        }
+        return PersonalBest.setText(
+            SetInput(type: .working, loadLb: bestSetLoadLb, reps: bestSetReps, rpe: bestSetRpe))
+    }
+
+    /// Keeps the set the best came from, or forgets it.
+    func setBest(_ set: SetInput?) {
+        bestSetText = nil
+        bestSetLoadLb = set?.loadLb
+        bestSetReps = set?.reps
+        bestSetRpe = set?.rpe
+    }
+
     /// Forgets everything worked out so far, before the history is read again
     /// (after an import, or after undoing one).
     func reset() {
@@ -79,7 +101,7 @@ public final class ExerciseStats {
         because = ""
         decision = .firstTime
         bestE1RMLb = nil
-        bestSetText = nil
+        setBest(nil)
         bestAt = nil
         lastSets = []
         stalledAt = nil

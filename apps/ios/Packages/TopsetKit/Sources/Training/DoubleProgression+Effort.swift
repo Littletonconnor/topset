@@ -73,9 +73,9 @@ extension DoubleProgression {
         return judged.result(up, .addLoad, "Hit \(judged.hit)\(felt). \(change)")
     }
 
-    /// "Assist down to 45.", or "No help next time." once the help is all gone.
+    /// "Assist down to 45.", or "No assist next time." once the assist is all gone.
     private static func assistDown(_ up: Double) -> String {
-        up <= 0 ? "No help next time." : "Assist down to \(loadText(up))."
+        up <= 0 ? "No assist next time." : "Assist down to \(loadText(up))."
     }
 
     /// Whether an earlier try at `up`, among the sessions Topset reads, missed the bottom of the range.

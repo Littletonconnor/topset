@@ -36,6 +36,8 @@ struct ProgramScreen: View {
     @State var followedWeek: Int?
     @Environment(\.scenePhase) private var scenePhase
     @State var openDay: ProgramDay?
+    /// The selected week's days as their workouts would open, by day key: worked out when what they read changes.
+    @State var openings: [String: OpeningDay] = [:]
     @State private var editing = false
     @State private var confirmingDelete = false
     @State private var asking: AskTopic?
@@ -160,6 +162,7 @@ struct ProgramScreen: View {
             ProgramHistoryScreen(program: program, entries: changes)
         }
         .task(id: recapKey) { await loadRecap() }
+        .task(id: openingsKey) { loadOpenings() }
         .onAppear {
             showThisWeek()
             countRun()

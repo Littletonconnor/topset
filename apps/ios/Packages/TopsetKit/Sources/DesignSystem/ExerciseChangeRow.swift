@@ -41,7 +41,7 @@ public struct ExerciseChangeRow: View {
                 HStack(spacing: Space.s2) {
                     Text(verbatim: name)
                         .font(.topsetCallout.weight(.semibold))
-                        .strikethrough(kind == .removed, color: Palette.ink3)
+                        .strikethrough(kind == .removed, color: Palette.ink2)
                         .foregroundStyle(kind == .removed ? Palette.ink2 : Palette.ink)
                         .lineLimit(1)
                     if let tag {

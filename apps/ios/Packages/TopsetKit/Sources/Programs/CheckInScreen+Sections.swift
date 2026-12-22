@@ -49,7 +49,7 @@ extension CheckInScreen {
                 .accessibilityHint(Text("Changes its sets from next week"))
             }
         } header: {
-            SectionLabel("Sets a week")
+            SectionLabel("Sets per muscle")
         } footer: {
             Text("Tap a muscle to raise or lower its sets.")
         }

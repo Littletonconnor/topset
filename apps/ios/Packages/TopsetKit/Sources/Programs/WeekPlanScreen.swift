@@ -41,7 +41,7 @@ struct WeekPlanScreen: View {
                     )
                     .listRowBackground(Palette.surface1)
                 } header: {
-                    InfoHeader("Sets per muscle, per week", topic: .weeklySets)
+                    InfoHeader("Sets per muscle", topic: .weeklySets)
                 }
             }
         }

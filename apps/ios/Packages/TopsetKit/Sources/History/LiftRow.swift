@@ -28,7 +28,7 @@ struct LiftRow: View {
                         if let start = line.startedAt {
                             Text("Started \(start.formatted(date: .omitted, time: .shortened))")
                                 .font(.topsetMicro)
-                                .foregroundStyle(Palette.ink3)
+                                .foregroundStyle(Palette.ink2)
                                 .padding(.top, Space.s1)
                         }
                         SetLineView(line: line.line, style: .callout)

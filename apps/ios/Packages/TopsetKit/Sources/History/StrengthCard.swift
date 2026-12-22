@@ -14,7 +14,7 @@ struct StrengthCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                     Text("About").font(.topsetTitle3).foregroundStyle(Palette.ink)
                     Text(verbatim: loadText(aboutLb, whole: true)).numberStyle(.md).foregroundStyle(Palette.ink)
-                    Text(verbatim: WeightUnit.current.symbol).font(.topsetHeadline).foregroundStyle(Palette.ink3)
+                    Text(verbatim: WeightUnit.current.symbol).font(.topsetHeadline).foregroundStyle(Palette.ink2)
                 }
                 if let detail {
                     Text(verbatim: detail)

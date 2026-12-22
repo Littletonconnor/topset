@@ -147,7 +147,7 @@ public struct SettingsScreen: View {
         case .health: HealthScreen(permissions: permissions)
         case .runSources: RunSourcesScreen(permissions: permissions)
         case .notifications:
-            NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
+            NotificationsScreen(preferences: preferences(of: athlete), permissions: permissions)
         case .sounds: SoundsScreen(preferences: preferences(of: athlete))
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:

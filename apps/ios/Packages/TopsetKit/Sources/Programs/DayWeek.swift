@@ -34,13 +34,13 @@ struct DayWeek: Equatable {
 
     /// - Parameters:
     ///   - changes: that week's overrides for the day, oldest first.
-    ///   - startingLoad: the load an exercise swapped in would start at, from
-    ///     the lifter's history; nil leaves its weight to the day.
+    ///   - opening: the day as its workout would open, which gives each lift's
+    ///     sets and load; nil shows the plan as written, for a week gone by.
     init(
         day: ProgramDay,
         deload: PlanDeload?,
         changes: [AdjustOp],
-        startingLoad: (String) -> Double? = { _ in nil }
+        opening: ProgramDay? = nil
     ) {
         var rows = day.prescriptions.map { prescription in
             let planned = PlanWeek.prescription(prescription, deload: deload)
@@ -55,9 +55,13 @@ struct DayWeek: Equatable {
                 whole = ProgramBook.date(from: to).map(Whole.moved)
             default:
                 for index in rows.indices where change.slotKey.map({ $0 == rows[index].id }) ?? true {
-                    Self.apply(change, to: &rows[index], startingLoad: startingLoad)
+                    Self.apply(change, to: &rows[index])
                 }
             }
+        }
+        for prescription in opening?.prescriptions ?? [] {
+            guard let index = rows.firstIndex(where: { $0.id == prescription.slotKey }) else { continue }
+            rows[index].shown = prescription
         }
         self.rows = rows
         self.whole = whole
@@ -69,7 +73,7 @@ struct DayWeek: Equatable {
     /// The exercises the session will run, skipped ones left out.
     var running: [Row] { whole == .rest ? [] : rows.filter { !$0.skipped } }
 
-    private static func apply(_ change: AdjustOp, to row: inout Row, startingLoad: (String) -> Double?) {
+    private static func apply(_ change: AdjustOp, to row: inout Row) {
         var notes: [String] = []
         switch change {
         case .skipExercise:
@@ -77,10 +81,8 @@ struct DayWeek: Equatable {
         case .swapExercise(_, let exerciseID):
             row.shown.exerciseID = exerciseID
             // The planned weight belongs to the planned lift: the new one starts
-            // from its own history, else from the target effort.
-            if case .load = row.shown.target {
-                row.shown.target = startingLoad(exerciseID).map { .load(lb: $0) } ?? .rpe
-            }
+            // from its own history (`opening`), else from the target effort.
+            if case .load = row.shown.target { row.shown.target = .rpe }
             notes.append("Instead of \(Catalog.name(row.planned.exerciseID))")
         case .changeSets(_, let delta):
             row.shown.sets = max(1, row.shown.sets + delta)

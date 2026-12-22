@@ -74,12 +74,18 @@ struct GoalsScreen: View {
                     .foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: Space.s3)
-            Text(verbatim: CheckInText.set(suggestion.current ?? suggestion.suggested))
+            Text(verbatim: Self.value(suggestion))
                 .font(.topsetBody).monospacedDigit()
                 .foregroundStyle(suggestion.current == nil ? Palette.ink2 : Palette.ink)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The goal, else Topset's suggestion; "Set" for a lift with no sets to suggest from.
+    static func value(_ suggestion: GoalSuggestion) -> String {
+        guard suggestion.current != nil || suggestion.start != nil else { return String(localized: "Set") }
+        return CheckInText.set(suggestion.current ?? suggestion.suggested)
     }
 
     private func detail(_ suggestion: GoalSuggestion) -> String {

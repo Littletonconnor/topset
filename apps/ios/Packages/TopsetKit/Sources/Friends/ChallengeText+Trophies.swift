@@ -13,13 +13,13 @@ extension ChallengeText {
 
     static func trophyName(_ kind: TrophyKind) -> String {
         switch kind {
-        case .weekWon: "Week won"
-        case .duelWon: "Duel won"
-        case .leagueWeek: "League week"
+        case .weekWon: "Workouts duel won"
+        case .duelWon: "Lift duel won"
+        case .leagueWeek: "Race week won"
         case .seasonChampion: "Season champion"
         case .goalReached: "Goal reached"
         case .rematchWon: "Rematch won"
-        case .milesWon: "\(ChallengeArrival.distanceTitle) won"
+        case .milesWon: "\(ChallengeArrival.distanceTitle) duel won"
         case .milesGoalReached: "\(ChallengeArrival.distanceTitle) goal reached"
         case .milesRaceWon: "\(ChallengeArrival.distanceTitle) race won"
         case .planKept: "Plan kept"

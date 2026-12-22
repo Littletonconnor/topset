@@ -44,7 +44,7 @@ struct MonthCalendar: View {
             LazyVGrid(columns: columns, spacing: Space.s1) {
                 ForEach(Array(grid.weekdayLetters.enumerated()), id: \.offset) { index, letter in
                     Text(verbatim: letter).font(.topsetLabel)
-                        .foregroundStyle(index == todayColumn ? Palette.ink : Palette.ink3)
+                        .foregroundStyle(index == todayColumn ? Palette.ink : Palette.ink2)
                         .padding(.bottom, Space.s1)
                         .accessibilityHidden(true)
                 }

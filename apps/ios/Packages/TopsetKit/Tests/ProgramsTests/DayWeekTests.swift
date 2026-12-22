@@ -27,13 +27,29 @@ struct DayWeekTests {
     func swap() throws {
         let week = DayWeek(
             day: day, deload: nil, changes: [.swapExercise(slotKey: "lower.1", exerciseID: "front-squat")],
-            startingLoad: { $0 == "front-squat" ? 185 : nil })
+            opening: ProgramDay(
+                dayKey: "lower", name: "Lower", weekday: .wed,
+                prescriptions: [
+                    Prescription(
+                        slotKey: "lower.1", exerciseID: "front-squat", sets: 4, reps: WireRange(min: 4, max: 6),
+                        target: .load(lb: 185))
+                ]))
         let row = try #require(week.rows.first)
         #expect(row.shown.exerciseID == "front-squat")
         #expect(row.shown.target == .load(lb: 185))
         #expect(row.planned.exerciseID == "back-squat")
         #expect(row.change?.hasPrefix("Instead of ") == true)
         #expect(!week.isAsPlanned)
+    }
+
+    @Test("a week ahead shows the load its workout opens with, not the one first written")
+    func opening() throws {
+        var next = day
+        next.prescriptions[0].target = .load(lb: 235)
+        let week = DayWeek(day: day, deload: nil, changes: [], opening: next)
+        #expect(try #require(week.rows.first).shown.target == .load(lb: 235))
+        #expect(try #require(week.rows.first).planned.target == .load(lb: 250))
+        #expect(week.isAsPlanned)
     }
 
     @Test("a swap with no history leaves the weight to the target effort")

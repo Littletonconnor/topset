@@ -102,7 +102,7 @@ struct ProfileScreen: View {
                 ) { days in
                     athlete.trainingDays = days
                     save()
-                    WorkoutReminders.update(for: athlete)
+                    WorkoutReminders.update(in: context)
                 }
             }
             .padding(.vertical, Space.s1)

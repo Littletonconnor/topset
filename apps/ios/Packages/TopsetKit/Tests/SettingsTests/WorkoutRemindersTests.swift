@@ -1,5 +1,5 @@
-import Contracts
 import Foundation
+import Store
 import Testing
 
 @testable import Settings
@@ -7,11 +7,10 @@ import Testing
 @MainActor
 @Suite("Workout reminders")
 struct WorkoutRemindersTests {
-    @Test("Monday is Calendar's 2 and Sunday its 1", arguments: [(Weekday.mon, 2), (.sat, 7), (.sun, 1)])
-    func weekday(day: Weekday, expected: Int) {
-        let components = WorkoutReminders.components(day, minutes: 18 * 60 + 30)
-        #expect(components.weekday == expected)
-        #expect(components.hour == 18 && components.minute == 30)
+    @Test("a reminder names the program's day, or just the workout with no program")
+    func title() {
+        #expect(WorkoutReminders.title(.init(at: .now, day: "Push A")) == "Push A today")
+        #expect(WorkoutReminders.title(.init(at: .now, day: nil)) == "Workout today")
     }
 
     @Test("a picked time round-trips through minutes after midnight")

@@ -10,6 +10,14 @@ public enum ExerciseStatsQuery {
         return try? context.fetch(descriptor).first
     }
 
+    /// Each exercise's stats by id, in one fetch; exercises never logged are left out.
+    static func stats(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: ExerciseStats] {
+        let ids = Array(exerciseIDs)
+        let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
+        let stats = (try? context.fetch(descriptor)) ?? []
+        return Dictionary(stats.map { ($0.exerciseID, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// The next load each exercise's own history gives, in one fetch: what
     /// a workout pre-fills before a plan's load. Exercises never logged, or
     /// with no load yet, are left out.

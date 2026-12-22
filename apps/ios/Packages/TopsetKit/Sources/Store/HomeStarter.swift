@@ -42,7 +42,7 @@ public enum HomeStarter {
         switch stage {
         case .beginner: [.week, .calendar]
         case .building: [.week, .calendar, .records]
-        case .advanced: [.week, .calendar, .volume, .program]
+        case .advanced: [.week, .calendar, .volume]
         }
     }
 
@@ -82,19 +82,20 @@ public enum HomeStarter {
         }
     }
 
-    /// An untouched Home without the Calendar Topset added beside This week
-    /// before it knew better: the two drew the same week.
+    /// An untouched Home without what Topset once added and no longer does: the
+    /// Program card, and the Calendar beside This week, which draws the same week.
     public static func tidy(_ items: [HomeItemRecord]) -> [HomeItemRecord] {
         let types = items.flatMap(widgetTypes)
-        guard types.contains(.week), types.contains(.calendar) else { return items }
+        let twins = types.contains(.week) && types.contains(.calendar)
         return items.filter { item in
-            if case .widget(_, _, let widget) = item { return widget.type != .calendar }
-            return true
+            guard case .widget(_, _, let widget) = item else { return true }
+            return widget.type != .program && !(twins && widget.type == .calendar)
         }
     }
 
-    /// The order Topset adds widgets in as they become eligible.
-    static let growth: [WidgetType] = [.week, .calendar, .records, .program, .volume, .recovery]
+    /// The order Topset adds widgets in as they become eligible. Program is
+    /// the lifter's to add: Today's card and the week already say where they are in it.
+    static let growth: [WidgetType] = [.week, .calendar, .records, .volume, .recovery]
 
     /// Whether a widget has enough to show.
     public static func isEligible(_ type: WidgetType, _ facts: Facts) -> Bool {

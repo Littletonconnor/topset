@@ -79,6 +79,12 @@ public struct SessionPlan: Hashable, Sendable {
             slot.loadPct = 0
         case .swapExercise(_, let exerciseID):
             slot.prescription.exerciseID = exerciseID
+            // The planned weight belongs to the planned lift: the new one opens
+            // at its own next load, else at the weight that lands the effort.
+            switch slot.prescription.target {
+            case .load, .percentOfE1RM: slot.prescription.target = .rpe
+            case .rpe, .bodyweight, .time, .distance, .assisted: break
+            }
         case .skipExercise, .skipDay, .moveDay:
             break
         }
