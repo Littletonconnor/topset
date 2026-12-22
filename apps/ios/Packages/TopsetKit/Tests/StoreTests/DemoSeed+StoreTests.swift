@@ -43,7 +43,8 @@ struct DemoSeedStoreTests {
             .sorted { ($0.workout?.startedAt ?? .distantPast) < ($1.workout?.startedAt ?? .distantPast) }
         let loads = bench.compactMap { $0.orderedSets.last?.loadLb }
         #expect(loads.first == 190)
-        #expect(try #require(loads.last) >= 210)
+        let latest = try #require(loads.last)
+        #expect(latest >= 210)
         #expect(loads == loads.sorted())
     }
 
@@ -68,6 +69,7 @@ struct DemoSeedStoreTests {
         let working = sets.filter { $0.type == .working }
         #expect(working.filter(\.isLogged).count == 2)
         #expect(working.first { !$0.isLogged }?.loadLb != nil)
-        #expect(try #require(workout.restEndsAt) > now)
+        let restEnds = try #require(workout.restEndsAt)
+        #expect(restEnds > now)
     }
 }
