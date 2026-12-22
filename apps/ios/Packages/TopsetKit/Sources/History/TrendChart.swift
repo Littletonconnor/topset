@@ -114,6 +114,7 @@ struct TrendChart: View {
                 }
             }
         }
+        .inFixedShape()
         .frame(height: height)
         .onChange(of: touched) { _, date in
             selected = date.flatMap { Self.nearest($0, in: points) }
@@ -213,6 +214,7 @@ struct WeekBars: View {
                 AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink2)
             }
         }
+        .inFixedShape()
         .frame(height: 170)
         .accessibilityElement()
         .accessibilityLabel(Text("Hard sets each week"))

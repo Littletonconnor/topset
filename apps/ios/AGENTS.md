@@ -48,7 +48,7 @@ Targets, bottom up. Imports only point down.
   format from `packages/schema`; `APIClient` makes the HTTP calls.
 - `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number
   styles), shared components (`Card`, `CardButton`, `PrimaryButton`) and the
-  exercise drawings. Imports nothing in the package. For the largest text use `SideBySide` (stacks), `maxLines` (drops the limit) and `inFixedShape` (caps growth).
+  exercise drawings. Imports nothing in the package. For the largest text use `SideBySide` (stacks), `FigureRow`, `maxLines` (drops the limit) and `inFixedShape` (caps growth).
 - `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a
   screen makes), the outbox and sync. The only target that may import
   `APIClient`. It is nonisolated by default so the sync actor can use the

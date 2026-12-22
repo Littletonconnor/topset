@@ -29,7 +29,7 @@ struct ExportSummaryView: View {
             .padding(.vertical, Space.s2)
             .opacity(isStale ? 0.5 : 1)
         } else {
-            HStack(alignment: .top, spacing: Space.s4) {
+            FigureRow {
                 StatFigure("Workouts", value: summary?.workouts.formatted() ?? "–")
                 StatFigure("Sets", value: summary?.sets.formatted() ?? "–")
                 StatFigure("Dates", value: summary.map(Self.span) ?? "–")

@@ -67,6 +67,7 @@ struct ConnectionsScreen: View {
                 Text("Connect an AI to review your training")
                     .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
                 Text("The AI you already use reads your workouts and drafts programs for you to accept.")
                     .font(.topsetCallout)
                     .foregroundStyle(Palette.ink2)
@@ -94,12 +95,12 @@ struct ConnectionsScreen: View {
 
     private var addressSection: some View {
         Section {
-            HStack {
+            SideBySide {
                 Text(verbatim: AIClient.serverAddress)
                     .font(.system(.callout, design: .monospaced, weight: .medium))
                     .foregroundStyle(Palette.ink)
                     .textSelection(.enabled)
-                Spacer()
+            } trailing: {
                 Button(copied > 0 ? "Copied" : "Copy", systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = AIClient.serverURL
                     copied += 1

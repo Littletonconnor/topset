@@ -65,6 +65,7 @@ struct BodyChart: View {
         let picked = selected.flatMap { Self.nearest($0, in: points) }
         VStack(spacing: Space.s4) {
             chart(points, span: shown, picked: picked, now: now)
+                .inFixedShape()
                 .frame(height: 170)
                 .cue(.selection, trigger: picked?.id)
                 .accessibilityElement()

@@ -59,6 +59,7 @@ struct MilesChart: View {
                 onTap(LocalDay.weekStart(LocalDate.string(for: date)))
             }
         }
+        .inFixedShape()
         .frame(height: 170)
         .accessibilityElement()
         .accessibilityLabel(Text("Distance each week"))

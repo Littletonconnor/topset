@@ -8,9 +8,9 @@ extension View {
         modifier(MaxLines(count: count))
     }
 
-    /// For a symbol or an initial drawn in a tile or a circle of a fixed
-    /// size: it stops growing at the largest standard text size, so it never
-    /// spills out of its shape or over the words beside it.
+    /// For words held in a fixed size: a symbol in a tile, a chart's axis, a
+    /// dock over the page. They stop growing at the largest standard text
+    /// size, so they never spill out, run into each other or hide the page.
     public func inFixedShape() -> some View {
         dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
