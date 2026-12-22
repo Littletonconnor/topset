@@ -17,6 +17,7 @@ public final class CuePlayer {
     private var players: [Chime: AVAudioPlayer] = [:]
     private var rendering: Task<Void, Never>?
     private var audioUse: AudioUse?
+    private lazy var voice = SpokenLine { [weak self] in self?.releaseAudio() }
 
     /// Why a sound plays, which picks the audio category.
     private enum AudioUse {
@@ -24,6 +25,8 @@ public final class CuePlayer {
         case cue
         /// A tap on a Hear them row: playback mixed with others, so it is heard on silent.
         case preview
+        /// A mile time said out loud: the lifter's music dips under it and a podcast waits, on silent too.
+        case voice
     }
 
     /// Where a failure goes: the app points it at crash reporting. The
@@ -53,6 +56,27 @@ public final class CuePlayer {
         let cue = chime.cue
         if settings.feels(cue), let pattern = cue.pattern { play(pattern) }
         play(chime, as: .preview)
+    }
+
+    /// Says a short line out loud, such as a mile's time, with the phone
+    /// locked too. The lifter's music comes back up once it's said.
+    public func say(_ line: String) {
+        setAudio(for: .voice)
+        voice.say(line)
+    }
+
+    /// Gives the audio back. iOS refuses that in the same moment the voice ends, so it waits for half a second.
+    private func releaseAudio() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard audioUse == .voice, !voice.isSpeaking else { return }
+            audioUse = nil
+            do {
+                try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            } catch {
+                onFailure(error, "cue.audio-release")
+            }
+        }
     }
 
     /// Plays a sound once. Sounds are rendered off the main thread when the
@@ -116,6 +140,9 @@ public final class CuePlayer {
             switch use {
             case .cue: try session.setCategory(.ambient)
             case .preview: try session.setCategory(.playback, options: .mixWithOthers)
+            case .voice:
+                try session.setCategory(
+                    .playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
             }
             try session.setActive(true)
             audioUse = use

@@ -7,6 +7,8 @@ import Foundation
 public nonisolated enum DeepLink: Hashable, Sendable {
     /// The running workout, or Home when none runs.
     case workout
+    /// The run or walk being tracked.
+    case run
     /// An exercise's history and chart, by catalog id.
     case exercise(String)
     /// An AI's draft, on its review screen.
@@ -28,6 +30,7 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         components.scheme = Self.scheme
         switch self {
         case .workout: components.host = "workout"
+        case .run: components.host = "run"
         case .exercise(let id):
             components.host = "exercise"
             components.path = "/\(id)"
@@ -64,6 +67,7 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         }
         switch host {
         case "workout": self = .workout
+        case "run": self = .run
         case "exercise":
             guard let id, !id.isEmpty else { return nil }
             self = .exercise(id)

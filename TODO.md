@@ -72,6 +72,13 @@ On the next TestFlight build.
       rate strap on, if you have one), swipe to Splits and the Map, Pause,
       End. Check the distance, mile time, splits and heart rate on the summary
       and in Health.
+- [ ] 🙋 **A run that survives** (since 22 Dec; thread "Never lose a run in
+      progress"): start an outdoor walk with music playing and lock the phone.
+      The Lock Screen should show time, distance and mile time moving, and
+      Pause should work there. Swipe Topset away in the app switcher, walk two
+      minutes, open it: the walk should be back with those two minutes and
+      their distance. At a mile the music dips and a voice says your time; try
+      a treadmill too, where it may stay quiet with the phone locked.
 - [ ] 🙋 **Runs**: with Apple
       Health allowed again (it now asks for workouts, distance and heart
       rate), check that a run your watch or running app saved shows on
@@ -105,21 +112,6 @@ On the next TestFlight build.
 
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
-
-### First users
-
-Both shape the first videos (since 22 Dec; thread "Plan how to get first
-users"). The steps are under "First users" below.
-
-- [ ] 🙋 **Who is on camera.** Recommended: your hands, the bar and the phone,
-      with captions, and you by name in the replies. Or your face and voice,
-      which people tend to trust more and which takes longer to film. Or app
-      screens only.
-- [ ] 🙋 **What early lifters are told about price.** Topset is free today and
-      becomes $4.99 a month with Topset Pro, so a post that says "free" needs
-      an end. Recommended: "Free while it's new", and everyone who joins
-      before Pro gets a year of it free. Or free for good for the first 100,
-      or no promise.
 
 ### List Topset in Claude and ChatGPT
 
@@ -367,6 +359,11 @@ What shapes the order, checked 22 Dec:
 
 ### 1. Decide what to say
 
+Connor's picks (22 Dec): the camera shows **hands, the bar and the phone**, with
+captions and no face. On price, posts say **"Free while it's new"**, and
+everyone who joins before Topset Pro launches gets three months of Pro free. Never
+"free forever".
+
 - [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence that
       says why to switch, three proofs a video can show, and what never to
       claim. Start from the [marketing
@@ -374,8 +371,7 @@ What shapes the order, checked 22 Dec:
       already log in Notes, a spreadsheet or another app come first, the line
       is "Log the set. Know what's next.", and AI is a reason to share it,
       never a requirement.
-- [ ] 🙋 OK that page, and answer the two questions under Waiting on Connor ›
-      First users.
+- [ ] 🙋 OK that page.
 
 ### 2. Somewhere to send people
 
@@ -421,6 +417,9 @@ TikTok gets the attention; Instagram and YouTube reuse its clips. X, Threads
 and a Discord wait.
 
 ### 5. The first ten videos
+
+Ideas and formats come from "Coming up with content" in the
+[marketing reviewer](https://claude.ai/artifact/WQ3aePJJmxBfbciGz3SdGN).
 
 Vertical, 15 to 30 seconds, captions on, the app on screen in the first two
 seconds. Each is made for TikTok, then the cover, caption and safe areas are
@@ -693,6 +692,9 @@ invite people who don't have to pay"). Two ways, used for different people:
 
 - [ ] 🤖 Grants table and migration (grants by athlete or by an invited
       email), read by the server entitlement above.
+- [ ] 🤖 On the day Pro launches, a three-month grant for every lifter who joined
+      before it (Connor, 22 Dec; the promise the launch posts make), including
+      a way in for lifters who never made an account.
 - [ ] 🤖 Developer-only MCP tools `grant_pro`, `end_pro_grant` and
       `list_pro_grants`, with a reason the lifter never sees.
 - [ ] 🤖 You › Topset Pro shows the grant and its end date; a week before it
@@ -740,9 +742,11 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 
 - [x] Track a run or walk live from Programs: GPS distance, mile time now,
       heart rate with zones, Splits and Map pages (LT.0, LT.0b).
-- [ ] The run on the Lock Screen and Dynamic Island while it runs.
-- [ ] Keep a run in progress across the app being closed or crashing.
-- [ ] A spoken split each mile.
+- [x] The run on the Lock Screen and Dynamic Island while it runs, with Pause
+      and Resume.
+- [x] Keep a run in progress across the app being closed or crashing.
+- [x] A spoken split each mile, over your music, with a switch in You › Sounds
+      and haptics.
 - [x] Every running club state: invites you can read at a glance, each
       member's miles and last run, delete, rename, clubs that close when
       nobody runs (CB.1 to CB.8), and the goal sheet (GO.A).

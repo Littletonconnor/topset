@@ -31,6 +31,35 @@ final class StepCounter {
         pedometer.stopUpdates()
     }
 
+    /// Steps the phone counted in a past stretch, with its own distance for
+    /// them: it keeps counting with Topset closed. Nil when it can't say.
+    func taken(from start: Date, to end: Date) async -> (steps: Int, metres: Double?)? {
+        guard CMPedometer.isStepCountingAvailable(), CMPedometer.authorizationStatus() == .authorized else {
+            return nil
+        }
+        return await withCheckedContinuation { continuation in
+            pedometer.queryPedometerData(
+                from: start, to: end,
+                withHandler: Self.pastHandler { steps, metres in
+                    continuation.resume(returning: steps.map { ($0, metres) })
+                })
+        }
+    }
+
+    /// Hands back a past stretch's steps, nil when Core Motion has none. Built
+    /// outside the main actor like `handler`.
+    private nonisolated static func pastHandler(_ onSteps: @escaping @Sendable (Int?, Double?) -> Void)
+        -> CMPedometerHandler
+    {
+        { data, error in
+            if let error {
+                StepCounter.log.error("Past steps failed: \(error.localizedDescription, privacy: .public)")
+                Task { @MainActor in Diagnostics.report(error, area: "health.run_past_steps") }
+            }
+            onSteps(data?.numberOfSteps.intValue, data?.distance?.doubleValue)
+        }
+    }
+
     /// Core Motion calls this off the main thread, so it is built outside the
     /// main actor and reads the data there.
     private nonisolated static func handler(_ onSteps: @escaping @Sendable (Int, Double?, Date) -> Void)

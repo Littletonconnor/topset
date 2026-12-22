@@ -48,6 +48,10 @@ extension RunTrack {
             let ground = stepMetres(taken, cadence, stride, phone: phoneGain(last, now))
             add(RunSplitter.Distance(start: last.at, end: now.at, metres: ground))
             lastStep = StepMark(steps: total, at: now.at, phoneMetres: phoneMetres, trackMetres: metres)
+        } else if skipsStretch {
+            skipsStretch = false
+            window = StepWindow()
+            lastStep = now
         } else {
             learnStretch(taken: taken, span: span, metres: metres - last.trackMetres, at: date)
             lastStep = now

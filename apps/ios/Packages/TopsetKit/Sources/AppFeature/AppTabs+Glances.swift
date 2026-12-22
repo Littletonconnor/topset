@@ -45,6 +45,7 @@ extension AppTabs {
     func open(_ link: DeepLink) {
         switch link {
         case .workout: workout = WorkoutLog(context: context).activeWorkout()
+        case .run: showRun()
         case .exercise(let id): sheet = .exercise(id)
         case .proposal(let id): sheet = .review(id)
         case .reports: Task { await openLatestCheckIn() }
