@@ -51,3 +51,19 @@ test("a query is prepared once and reused on the pool, in a transaction and in a
   });
   await close();
 });
+
+test("a migration that changes a column under a kept statement doesn't fail the next request", async () => {
+  const { db, close } = openDatabase({ url: database.url, poolMax: 1 });
+  await db.execute(sql`create table deployed (id int, note varchar(10))`);
+  await db.execute(sql`insert into deployed values (1, 'before')`);
+  const read = async () => db.execute<{ note: string }>(sql`select note from deployed where id = ${1}`);
+  expect(await read()).toMatchObject([{ note: "before" }]);
+
+  // Another connection migrates while this one still holds the statement.
+  const migration = openDatabase({ url: database.url, poolMax: 1 });
+  await migration.db.execute(sql`alter table deployed alter column note type text`);
+  await migration.close();
+
+  expect(await read()).toMatchObject([{ note: "before" }]);
+  await close();
+});
