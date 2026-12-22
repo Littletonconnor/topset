@@ -149,7 +149,9 @@ public enum DemoSeed {
         if rest > 0.05 {
             splits.append(.init(meters: rest * RunUnit.mi.metres, seconds: Int(rest * mile), avgBpm: bpm + 6))
         }
-        return RunDetailRecord(avgBpm: bpm + 3, maxBpm: bpm + 21, elevationGainM: nil, splits: splits)
+        let steps = mile > 900 ? Int(miles * 2100) : nil
+        return RunDetailRecord(
+            avgBpm: bpm + 3, maxBpm: bpm + 21, elevationGainM: nil, steps: steps, splits: splits)
     }
 
     private static func weeks(_ count: Int, from monday: Date) -> Date {

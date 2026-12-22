@@ -43,7 +43,7 @@ struct RunLogTests {
     func healthRun() throws {
         let start = Date.now.addingTimeInterval(-7200)
         let detail = RunDetailRecord(
-            avgBpm: 150, maxBpm: 171, elevationGainM: nil,
+            avgBpm: 150, maxBpm: 171, elevationGainM: nil, steps: 1980,
             splits: [.init(meters: 1609.344, seconds: 520, avgBpm: 148)])
         let entry = RunEntry(
             exerciseID: RunExercises.outdoor, startedAt: start, metres: 1609.344, seconds: 520, detail: detail,
@@ -51,6 +51,7 @@ struct RunLogTests {
         let workout = try #require(log.logRun(entry))
         #expect(workout.healthSource == "Strava")
         #expect(workout.orderedExercises.first?.run?.avgBpm == 150)
+        #expect(workout.orderedExercises.first?.run?.steps == 1980)
         #expect(log.healthRunIDs(since: start.addingTimeInterval(-60)) == ["health-1"])
     }
 }

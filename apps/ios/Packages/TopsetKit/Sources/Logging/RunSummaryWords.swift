@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Foundation
 import Training
 
@@ -12,8 +13,6 @@ struct RunSummaryWords {
     var walking: Bool { RunExercises.isWalk(exerciseID) }
     var mile: Bool { unit == .mi }
     var unitText: String { mile ? "mi" : "km" }
-    var paceUnit: String { mile ? "/mi" : "/km" }
-    var speedUnit: String { mile ? "mph" : "km/h" }
 
     var title: String {
         let treadmill = exerciseID != RunExercises.outdoor && exerciseID != RunExercises.walk
@@ -83,53 +82,16 @@ struct RunSummaryWords {
         Verdict(text: String(localized: "No change"), symbol: nil, better: false)
     }
 
-    /// A small figure under the time and distance.
-    struct Figure: Identifiable, Equatable {
-        var label: String
-        var value: String
-        var unit: String?
-        var isHeart = false
-        var id: String { label }
-    }
-
-    /// Mile time and speed, then heart rate, steps and climb when there are any.
-    func figures(metres: Double, seconds: Double, steps: Int?, detail: RunDetailRecord?) -> [Figure] {
-        var out: [Figure] = []
-        if let pace = RunRecords.pace(metres: metres, seconds: seconds, unit: unit), pace > 0 {
-            out.append(Figure(label: changeLabel(.pace), value: timeText(pace)))
-            out.append(
-                Figure(
-                    label: String(localized: "Avg speed"), value: String(format: "%.1f", 3600 / pace), unit: speedUnit))
-        }
-        if let bpm = detail?.avgBpm {
-            out.append(Figure(label: changeLabel(.heartRate), value: "\(bpm)", unit: "bpm", isHeart: true))
-        }
-        if let steps, steps > 0 {
-            out.append(Figure(label: String(localized: "Steps"), value: steps.formatted()))
-        }
-        if let climb = detail?.elevationGainM {
-            out.append(Figure(label: String(localized: "Climb"), value: self.climb(climb)))
-        }
-        return out
-    }
-
-    /// One thing worth naming: a record, or the longest in a while.
-    struct Highlight: Identifiable, Equatable {
-        var title: String
-        var detail: String?
-        var isRecord: Bool
-        var id: String { title }
-    }
-
     /// Up to three records, or the longest in a while when it set none.
-    func highlights(_ review: RunReview) -> [Highlight] {
+    func highlights(_ review: RunReview) -> [HighlightRows.Row] {
         guard review.bests.isEmpty else {
             return review.bests.prefix(3).map {
                 let words = best($0)
-                return Highlight(title: words.title, detail: words.detail, isRecord: true)
+                return HighlightRows.Row(title: words.title, detail: words.detail, isRecord: true)
             }
         }
-        return review.longestSince.map { [Highlight(title: longestSince($0), detail: nil, isRecord: false)] } ?? []
+        return review.longestSince.map { [HighlightRows.Row(title: longestSince($0), detail: nil, isRecord: false)] }
+            ?? []
     }
 
     /// A record's title and detail.
@@ -159,10 +121,6 @@ struct RunSummaryWords {
         guard let by, by >= 1 else { return timeText(seconds) }
         let amount = by < 60 ? "\(Int(by)) s" : timeText(by)
         return String(localized: "\(timeText(seconds)), \(amount) under your best")
-    }
-
-    func climb(_ metres: Double) -> String {
-        mile ? "\(Int((metres / 0.3048).rounded())) ft" : "\(Int(metres.rounded())) m"
     }
 
     /// "1", or "0.42 mi" for a shorter last split.

@@ -99,7 +99,9 @@ public final class RunTracker {
                 RunDetailRecord.Split(meters: $0.metres, seconds: Int($0.seconds), avgBpm: $0.avgBpm)
             }
         let climb = treadmill || track.climb < 1 ? nil : track.climb.rounded()
-        let detail = RunDetailRecord(avgBpm: track.avgBpm, maxBpm: track.maxBpm, elevationGainM: climb, splits: splits)
+        let steps = (walking || treadmill) && track.steps > 0 ? track.steps : nil
+        let detail = RunDetailRecord(
+            avgBpm: track.avgBpm, maxBpm: track.maxBpm, elevationGainM: climb, steps: steps, splits: splits)
         Diagnostics.note(
             "run tracking finished", area: "health",
             ["seconds": .int(Int(seconds)), "splits": .int(splits.count), "with_bpm": .bool(track.avgBpm != nil)])
