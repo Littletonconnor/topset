@@ -182,11 +182,13 @@ failed = False
 for bundle, intents in wanted.items():
     with open(f"{bundle}/Metadata.appintents/extract.actionsdata") as file:
         metadata = json.load(file)
-    missing = sorted(intents - set(metadata["actions"]))
+    actions = metadata.get("actions", {})
+    missing = sorted(intents - set(actions))
     phrases = len(metadata.get("autoShortcuts", []))
-    print(f"ios: {bundle.rsplit('/', 1)[1]} lists {len(metadata['actions'])} intents and {phrases} Siri shortcuts")
+    print(f"ios: {bundle.rsplit('/', 1)[1]} lists {len(actions)} intents and {phrases} Siri shortcuts")
     if missing or (bundle == app and phrases != 4):
         print(f"ios: missing intents: {missing or 'none'}; the app needs 4 Siri shortcuts")
+        print(f"ios: its metadata holds {sorted(metadata)} and the intents {sorted(actions)}")
         failed = True
 sys.exit(1 if failed else 0)
 PY
@@ -394,7 +396,9 @@ case "${1:-}" in
       -IDEBuildingContinueBuildingAfterErrors=YES \
       "${settings[@]}"
     echo "ios: app and tests compiled, ${SECONDS}s in"
-    check_intents
+    # Judged at the end, so a missing intent doesn't hide what the tests say.
+    intents=0
+    check_intents || intents=65
     find_simulator
     results="$derived_data/../TestResults.xcresult"
     rm -rf "$results"
@@ -410,6 +414,7 @@ case "${1:-}" in
       exit 65
     fi
     echo "ios: tests passed, ${SECONDS}s in"
+    exit $intents
     ;;
   screenshots)
     app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"

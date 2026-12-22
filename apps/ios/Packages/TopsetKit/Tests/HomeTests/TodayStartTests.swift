@@ -51,7 +51,7 @@ struct TodayStartTests {
         let workout = log.start(day, for: nil, at: now)
         let set = try #require(workout.orderedExercises.first?.orderedSets.first)
         log.log(set, via: .row, restSeconds: 0, at: now)
-        log.finish(workout, at: now.addingTimeInterval(60))
+        _ = log.finish(workout, at: now.addingTimeInterval(60))
         #expect(TodayStart.resolve(in: context, now: now.addingTimeInterval(120)) == .choose)
     }
 
