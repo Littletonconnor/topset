@@ -12,7 +12,8 @@ import SwiftUI
 /// - `.gray`: the alternative.
 ///
 /// Two short labels may sit side by side in an `HStack`. Leave out an icon
-/// that repeats the label; an AI app's mark is the one exception.
+/// that repeats the label; an AI app's mark is the one exception. At the
+/// accessibility text sizes the icon goes, so the label has the whole width.
 public struct CardButton: View {
     public enum Weight: Sendable {
         case filled
@@ -28,6 +29,7 @@ public struct CardButton: View {
     private let systemImage: String?
     private let action: () -> Void
     private var leading: AnyView?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         _ title: LocalizedStringKey, _ weight: Weight = .filled, systemImage: String? = nil,
@@ -54,7 +56,7 @@ public struct CardButton: View {
             HStack(spacing: Space.s2) {
                 if let leading {
                     leading
-                } else if let systemImage {
+                } else if let systemImage, !typeSize.isAccessibilitySize {
                     Image(systemName: systemImage).fontWeight(.semibold).accessibilityHidden(true)
                 }
                 title

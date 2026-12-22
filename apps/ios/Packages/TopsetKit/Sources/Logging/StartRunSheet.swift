@@ -26,7 +26,6 @@ public struct StartRunSheet: View {
                     ) {
                         ForEach(RunKindTile.all) { tile($0) }
                     }
-                    heartRate
                     Button("Add a past run") {
                         dismiss()
                         onPastRun()
@@ -74,21 +73,6 @@ public struct StartRunSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Starts after three seconds")
-    }
-
-    private var heartRate: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Heart rate").font(.topsetBody).foregroundStyle(Palette.ink)
-                Text("From AirPods Pro 3, a chest strap, or a Whoop with Broadcast Heart Rate on")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-        } icon: {
-            Image(systemName: "heart.fill").foregroundStyle(Palette.dataHRV)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.s3)
-        .cardSurface()
     }
 }
 
