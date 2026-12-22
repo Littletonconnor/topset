@@ -7,7 +7,7 @@ import Training
 public struct NextOpening: Equatable, Sendable {
     public var loadLb: Double?
     public var reps: Bounds?
-    /// Empty when the program sets the load and there is nothing to explain.
+    /// Empty when this week's change sets the load, which the rule's reason doesn't explain.
     public var because: String
 
     public init(loadLb: Double?, reps: Bounds?, because: String) {
@@ -26,14 +26,17 @@ extension ProgramBook {
             let slot = sessionPlan(day, in: program, week: week).slots
                 .first(where: { $0.prescription.exerciseID == exerciseID })
         else { return nil }
+        let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context)
         let load = OpeningLoad(
-            slot, exercise: exercise, stats: ExerciseStatsQuery.stats(for: exerciseID, in: context),
+            slot, exercise: exercise, stats: stats,
             gym: Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym,
             on: now, log: WorkoutLog(context: context))
         let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
+        // A lift with no load still says why its reps are next; the week's own load change isn't the rule's.
+        let rule = slot.loadLb == nil && slot.loadPct == 0 ? stats?.because : nil
         return NextOpening(
             loadLb: load.loadLb, reps: slot.prescription.reps.map { Bounds(min: $0.min, max: $0.max) },
-            because: load.because ?? deload.map(WorkoutLog.deloadReason) ?? "")
+            because: load.because ?? deload.map(WorkoutLog.deloadReason) ?? rule ?? "")
     }
 
     /// The next day still to do that has the lift, and its week. A day missed
