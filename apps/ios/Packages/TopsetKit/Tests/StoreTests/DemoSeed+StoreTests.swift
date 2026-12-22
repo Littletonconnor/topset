@@ -64,6 +64,7 @@ struct DemoSeedStoreTests {
         let now = try day(1)
         DemoSeed.apply("store-workout", to: context, now: now)
         let workout = try #require(WorkoutLog(context: context).activeWorkout())
+        #expect(Profile(context: context).current()?.preferences?.notifyRestDone == false)
         let sets = try #require(workout.orderedExercises.first).orderedSets
         let warmupsLogged = sets.filter { $0.type == .warmup }.allSatisfy(\.isLogged)
         #expect(warmupsLogged)

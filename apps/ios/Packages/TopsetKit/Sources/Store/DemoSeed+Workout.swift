@@ -26,6 +26,8 @@ extension DemoSeed {
         let weekday = Calendar.iso.component(.weekday, from: now)
         let days = ProgramBook(context: context).activeProgram()?.current?.plan.days ?? []
         guard let day = days.first(where: { $0.weekday.map(gregorian) == weekday }) else { return }
+        // A rest that ends with a sound asks to send notifications, over the screen being photographed.
+        athlete.preferences?.notifyRestDone = false
         let log = WorkoutLog(context: context)
         let started = now.addingTimeInterval(-14 * 60)
         let lift = log.start(day, for: athlete, at: started).orderedExercises.first

@@ -52,6 +52,7 @@ public enum DemoSeed {
     /// a name that isn't a scenario does nothing.
     public static func apply(_ name: String, to context: ModelContext, now: Date = .now) {
         guard let scenario = Scenario(rawValue: name), Profile(context: context).current() == nil else { return }
+        let began = Date.now
         let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let profile = Profile(context: context)
         let athlete = profile.create(
@@ -84,7 +85,8 @@ public enum DemoSeed {
             startUpperDay(for: athlete, in: context, at: now)
         }
         if scenario == .storeWorkout {
-            startStoreDay(for: athlete, in: context, at: now)
+            // Logging 13 weeks takes minutes on a slow Mac: today starts from when that is done.
+            startStoreDay(for: athlete, in: context, at: now.addingTimeInterval(Date.now.timeIntervalSince(began)))
         }
         try? context.save()
     }

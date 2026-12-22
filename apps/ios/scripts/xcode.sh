@@ -318,7 +318,7 @@ print_menus() {
 
 # Saves a screenshot once the app has drawn its screen. Until then the shot is
 # black under the status bar and compresses to about 75 KB; a drawn
-# screen is well over 120 KB. Fails after five minutes without one.
+# screen is well over 120 KB. Fails after ten minutes without one.
 photograph_when_drawn() {
   local file=$1 waited=0
   while true; do
@@ -329,7 +329,7 @@ photograph_when_drawn() {
       (($(wc -c <"$file") > 120000)); then
       break
     fi
-    if ((waited >= 300)); then
+    if ((waited >= 600)); then
       echo "ios: $(basename "$file") was still blank after $waited s" >&2
       return 1
     fi
