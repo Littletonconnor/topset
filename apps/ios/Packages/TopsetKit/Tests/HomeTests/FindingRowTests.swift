@@ -13,9 +13,10 @@ struct FindingRowTests {
         return parts.date ?? .now
     }
 
-    private func record(kind: String = "your_numbers", metric: String = "hard_sets", series: [Double]) throws
-        -> InsightRecord
-    {
+    private func record(
+        kind: String = "your_numbers", metric: String = "hard_sets", series: [Double], action: String? = nil
+    ) throws -> InsightRecord {
+        let actionJSON = action.map { #"{"kind":"\#($0)","label":"Ask Claude"}"# } ?? "null"
         let points = series.enumerated().map { #"{"date":"2026-11-\#(10 + $0.offset)","value":\#($0.element)}"# }
         let json = """
             {"id":"ins_01JFAKE0000000000000000000","connection_id":"con_01JFAKE0000000000000000000",
@@ -24,7 +25,7 @@ struct FindingRowTests {
              "figures":[{"metric":"\(metric)","label":"Sets per muscle · Hamstrings",
                "period":{"label":"Last week","from":"2026-12-14","to":"2026-12-20"},"value":2,"display":"2 sets",
                "series":[\(points.joined(separator: ","))]}],
-             "action":null,"question":null,"status":"active","pinned":false,
+             "action":\(actionJSON),"question":null,"status":"active","pinned":false,
              "created_at":"2026-12-21T12:00:00Z","updated_at":"2026-12-21T12:00:00Z"}
             """
         let decoder = JSONDecoder()
@@ -56,5 +57,21 @@ struct FindingRowTests {
     func chartFigure() throws {
         #expect(InsightChartFigure.pick(try record(series: [1, 2]).figures)?.metric == "hard_sets")
         #expect(InsightChartFigure.pick(try record(series: [2]).figures) == nil)
+    }
+
+    @Test("an action that only asks the AI shows once, as the Ask button")
+    func oneAsk() throws {
+        let asking = try record(series: [], action: "ask_ai")
+        #expect(InsightButtons.ownAction(asking) == nil)
+        #expect(InsightButtons.showsAsk(asking, canAsk: true))
+        #expect(InsightButtons.showsAsk(asking, canAsk: false))
+    }
+
+    @Test("an action that does something else keeps its own button beside Ask")
+    func ownAndAsk() throws {
+        let review = try record(series: [], action: "review_proposal")
+        #expect(InsightButtons.ownAction(review)?.kind == "review_proposal")
+        #expect(InsightButtons.showsAsk(review, canAsk: true))
+        #expect(!InsightButtons.showsAsk(review, canAsk: false))
     }
 }

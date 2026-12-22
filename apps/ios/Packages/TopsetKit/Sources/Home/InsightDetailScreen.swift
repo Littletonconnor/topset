@@ -65,13 +65,13 @@ struct InsightDetailScreen: View {
                     AnswerRow(answers: question.answers, chosen: insight.answer ?? question.answer) {
                         handlers.answer(insight, $0)
                     }
-                } else if let action = record.action {
+                } else if let action = InsightButtons.ownAction(record) {
                     PrimaryButton(action.label, detail: nil) {
                         dismiss()
                         handlers.act(insight, action)
                     }
                 }
-                if handlers.canAsk(insight) {
+                if InsightButtons.showsAsk(record, canAsk: handlers.canAsk(insight)) {
                     TintedButton(
                         "Ask \(record.author)", systemImage: "sparkles", tint: Palette.dataSleep
                     ) { handlers.ask(insight) }
@@ -99,6 +99,24 @@ struct InsightDetailScreen: View {
             dismiss()
             handlers.dismiss(insight)
         }
+    }
+}
+
+/// The buttons under a finding: its own action, then Ask the AI that wrote
+/// it. An action that only asks the AI is the Ask button, so it shows once.
+enum InsightButtons {
+    static let askKind = "ask_ai"
+
+    /// The finding's action as the blue button, unless it is an ask.
+    static func ownAction(_ record: InsightRecord) -> InsightActionRecord? {
+        guard let action = record.action, action.kind != askKind else { return nil }
+        return action
+    }
+
+    /// Ask shows when the AI can take a prompt, or when asking is the
+    /// finding's action (with no AI to open, it offers to connect one).
+    static func showsAsk(_ record: InsightRecord, canAsk: Bool) -> Bool {
+        canAsk || record.action?.kind == askKind
     }
 }
 
