@@ -17,6 +17,7 @@ struct TopsetWidgetBundle: WidgetBundle {
         WeekWidget()
         LiftWidget()
         WorkoutLiveActivity()
+        RunLiveActivity()
     }
 }
 

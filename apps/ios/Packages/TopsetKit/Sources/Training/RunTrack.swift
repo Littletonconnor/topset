@@ -7,24 +7,6 @@ import Foundation
 /// The running sum of a tracked run or walk. Times are moving time: seconds
 /// from the start with every pause taken out.
 public struct RunTrack: Sendable {
-    /// One GPS reading.
-    public struct Fix: Sendable {
-        public var at: Date
-        public var latitude: Double
-        public var longitude: Double
-        /// Metres; negative when the phone has no position.
-        public var accuracy: Double
-        public var altitude: Double?
-
-        public init(at: Date, latitude: Double, longitude: Double, accuracy: Double, altitude: Double? = nil) {
-            self.at = at
-            self.latitude = latitude
-            self.longitude = longitude
-            self.accuracy = accuracy
-            self.altitude = altitude
-        }
-    }
-
     /// Fixes less sure than this are left out: a city block of error would add
     /// distance nobody ran.
     public static let worstAccuracy = 30.0
@@ -39,6 +21,8 @@ public struct RunTrack: Sendable {
     /// The time of the last whole mile (or km), kept as fixes arrive so a
     /// screen reading it once a second does no work.
     public private(set) var lastSplitSeconds: Double?
+    /// Whole miles (or km) timed so far; it moves on with `lastSplitSeconds`.
+    public private(set) var splitsDone = 0
     private var splitBoundary: Double
     private var splitStartedAt = 0.0
     public private(set) var metres = 0.0
@@ -60,12 +44,6 @@ public struct RunTrack: Sendable {
     /// When the last fix good enough to keep arrived.
     private var lastGoodFixAt: Date?
 
-    /// A place on the route.
-    public struct Point: Sendable, Equatable {
-        public var latitude: Double
-        public var longitude: Double
-    }
-
     /// Mile time now looks back this many seconds of moving.
     public static let recentWindow = 30.0
     /// No good fix for this long, while moving, is a weak signal.
@@ -83,6 +61,10 @@ public struct RunTrack: Sendable {
     var window = StepWindow()
     /// Outdoor stretches with good GPS, to learn the stride from.
     public internal(set) var stretches: [StepStride.Stretch] = []
+    /// The next pedometer reading covers time the app was closed: count it, learn nothing.
+    var skipsStretch = false
+    /// Fixes up to here fall in time the lifter's steps already covered.
+    private var coveredUntil: Date?
 
     public init(startedAt: Date, unitMetres: Double, stride: StepStride? = nil) {
         self.startedAt = startedAt
@@ -92,6 +74,10 @@ public struct RunTrack: Sendable {
     }
 
     public var isPaused: Bool { pausedAt != nil }
+
+    /// Where a clock counting up from zero would have started, for a timer the
+    /// system draws. It moves only when a pause ends.
+    public var clockStart: Date { startedAt.addingTimeInterval(pausedSeconds) }
 
     /// Moving time at `date`: pauses so far, and the one running now, left out.
     public func seconds(at date: Date) -> Double {
@@ -126,6 +112,7 @@ public struct RunTrack: Sendable {
         guard pausedAt == nil, fix.accuracy >= 0, fix.accuracy <= Self.worstAccuracy, fix.at >= startedAt else {
             return
         }
+        if let coveredUntil, fix.at <= coveredUntil { return }
         defer { addClimb(fix.altitude) }
         lastGoodFixAt = fix.at
         guard let last else {
@@ -152,6 +139,14 @@ public struct RunTrack: Sendable {
         add(RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step))
     }
 
+    /// The next fix after `date` starts a new line; earlier ones are left out.
+    mutating func startNewLine(after date: Date) {
+        last = nil
+        jumps = 0
+        lastGoodFixAt = date
+        coveredUntil = date
+    }
+
     /// Adds ground covered, from GPS or from steps.
     mutating func add(_ sample: RunSplitter.Distance) {
         noteSplits(sample)
@@ -172,6 +167,7 @@ public struct RunTrack: Sendable {
             let at = from + (sample.end - from) * (needed / left)
             lastSplitSeconds = (at - splitStartedAt).rounded()
             splitStartedAt = at
+            splitsDone += 1
             covered = splitBoundary
             left -= needed
             from = at
@@ -185,17 +181,6 @@ public struct RunTrack: Sendable {
 
     func offset(_ date: Date) -> Double {
         max(0, date.timeIntervalSince(startedAt) - pausedSeconds)
-    }
-
-    /// Great-circle distance between two fixes, in metres.
-    static func metres(from first: Fix, to second: Fix) -> Double {
-        let radius = 6_371_008.8
-        let lat1 = first.latitude * .pi / 180
-        let lat2 = second.latitude * .pi / 180
-        let dLat = lat2 - lat1
-        let dLon = (second.longitude - first.longitude) * .pi / 180
-        let haversine = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
-        return 2 * radius * asin(min(1, sqrt(haversine)))
     }
 }
 

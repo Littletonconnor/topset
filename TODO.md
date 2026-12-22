@@ -72,6 +72,13 @@ On the next TestFlight build.
       rate strap on, if you have one), swipe to Splits and the Map, Pause,
       End. Check the distance, mile time, splits and heart rate on the summary
       and in Health.
+- [ ] 🙋 **A run that survives** (since 22 Dec; thread "Never lose a run in
+      progress"): start an outdoor walk with music playing and lock the phone.
+      The Lock Screen should show time, distance and mile time moving, and
+      Pause should work there. Swipe Topset away in the app switcher, walk two
+      minutes, open it: the walk should be back with those two minutes and
+      their distance. At a mile the music dips and a voice says your time; try
+      a treadmill too, where it may stay quiet with the phone locked.
 - [ ] 🙋 **Runs**: with Apple
       Health allowed again (it now asks for workouts, distance and heart
       rate), check that a run your watch or running app saved shows on
@@ -540,9 +547,11 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 
 - [x] Track a run or walk live from Programs: GPS distance, mile time now,
       heart rate with zones, Splits and Map pages (LT.0, LT.0b).
-- [ ] The run on the Lock Screen and Dynamic Island while it runs.
-- [ ] Keep a run in progress across the app being closed or crashing.
-- [ ] A spoken split each mile.
+- [x] The run on the Lock Screen and Dynamic Island while it runs, with Pause
+      and Resume.
+- [x] Keep a run in progress across the app being closed or crashing.
+- [x] A spoken split each mile, over your music, with a switch in You › Sounds
+      and haptics.
 - [x] Every running club state: invites you can read at a glance, each
       member's miles and last run, delete, rename, clubs that close when
       nobody runs (CB.1 to CB.8), and the goal sheet (GO.A).

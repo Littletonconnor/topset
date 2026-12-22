@@ -14,7 +14,9 @@ import os
 /// Whoop broadcasting. On a treadmill the distance
 /// is the steps the phone counts times the lifter's stride, learned from the
 /// steps and GPS of their outdoor runs and walks. The session saves nothing
-/// to Health: the finished run is written once, as every run is.
+/// to Health: the finished run is written once, as every run is. Every reading
+/// is also written to the phone as it arrives (`RunJournalFile`), so a run the
+/// app closed on comes back with `reopen`.
 @MainActor
 @Observable
 public final class RunTracker {
@@ -30,24 +32,38 @@ public final class RunTracker {
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var updates: Task<Void, Never>?
-    @ObservationIgnored private var service: CLServiceSession?
-    @ObservationIgnored private var background: CLBackgroundActivitySession?
-    @ObservationIgnored private lazy var store = HKHealthStore()
-    @ObservationIgnored private var session: HKWorkoutSession?
-    @ObservationIgnored private var builder: HKLiveWorkoutBuilder?
-    @ObservationIgnored private var relay: HeartRelay?
-    @ObservationIgnored private let stepCounter = StepCounter()
+    @ObservationIgnored var service: CLServiceSession?
+    @ObservationIgnored var background: CLBackgroundActivitySession?
+    @ObservationIgnored private let journal: RunJournalFile
+    @ObservationIgnored private let heartSession = RunHeartSession()
+    @ObservationIgnored let stepCounter = StepCounter()
     @ObservationIgnored private let savedHeart = SavedHeartRate()
     @ObservationIgnored private lazy var heartStrap = HeartStrap { [weak self] bpm, date in
-        self?.track.add(bpm: bpm, at: date)
+        self?.record(.beat(bpm: bpm, at: date))
     }
+    /// Called after each reading, pause and resume, for what shows the run outside the app.
+    @ObservationIgnored public var onChange: (RunTracker) -> Void = { _ in }
 
-    public init(walking: Bool, treadmill: Bool, startedAt: Date = .now) {
+    /// A new run or walk, starting now.
+    public init(walking: Bool, treadmill: Bool, startedAt: Date = .now, journal: RunJournalFile) {
         self.walking = walking
         self.treadmill = treadmill
+        self.journal = journal
+        let unitMetres = RunUnit(.current).metres
         track = RunTrack(
-            startedAt: startedAt, unitMetres: RunUnit(.current).metres,
+            startedAt: startedAt, unitMetres: unitMetres,
             stride: treadmill ? StepCounter.stride(walking: walking) : nil)
+        journal.begin(
+            .init(startedAt: startedAt, walking: walking, treadmill: treadmill, unitMetres: unitMetres))
+    }
+
+    /// One the app closed on, as it was then.
+    init(_ saved: RunJournal, journal: RunJournalFile) {
+        walking = saved.header.walking
+        treadmill = saved.header.treadmill
+        track = saved.track
+        self.journal = journal
+        journal.goOn()
     }
 
     /// The treadmill's distance comes from a stride learned outdoors, not yet the phone's own estimate.
@@ -57,30 +73,56 @@ public final class RunTracker {
     public var exerciseID: String { RunExercises.logged(walking: walking, treadmill: treadmill) }
 
     /// Starts tracking once; a second call does nothing.
-    public func start() {
+    public func start() { start(reopening: false) }
+
+    func start(reopening: Bool) {
         guard !started else { return }
         started = true
         if !treadmill { followLocation() }
-        followHeartRate()
+        followHeartRate(reopening: reopening)
         // A strap or a broadcasting Whoop that Health doesn't read.
         heartStrap.start()
         // A watch's readings in Health fill in when nothing paired streams one.
         savedHeart.start(from: track.startedAt) { [weak self] bpm, date in
-            self?.track.add(bpm: bpm, at: date)
+            self?.record(.beat(bpm: bpm, at: date))
         }
         stepCounter.start(from: track.startedAt) { [weak self] steps, metres, date in
-            self?.track.add(steps: steps, phoneMetres: metres, at: date)
+            self?.record(.steps(total: steps, phoneMetres: metres, at: date))
         }
         Diagnostics.note(
-            "run tracking started", area: "health", ["walking": .bool(walking), "treadmill": .bool(treadmill)])
+            "run tracking started", area: "health",
+            ["walking": .bool(walking), "treadmill": .bool(treadmill), "reopened": .bool(reopening)])
     }
 
-    public func pause() { track.pause(at: .now) }
+    public func pause() {
+        guard !track.isPaused else { return }
+        record(.pause(.now))
+    }
 
-    public func resume() { track.resume(at: .now) }
+    public func resume() {
+        guard track.isPaused else { return }
+        record(.resume(.now))
+    }
+
+    /// Moves the track on and writes the event down. While paused, fixes and
+    /// beats change nothing, so they aren't kept; nor is a beat already known.
+    func record(_ event: RunEvent) {
+        let beats = track.beats.count
+        track.apply(event)
+        switch event {
+        case .fix where track.isPaused: return
+        case .beat where track.beats.count == beats: return
+        default: break
+        }
+        journal.append(event)
+        onChange(self)
+    }
+
+    /// The run is saved: its record in progress goes.
+    public func saved() { journal.remove() }
 
     /// Stops tracking and returns the run to save, or nil when it's too short
-    /// to keep.
+    /// to keep. Its record stays on the phone until `saved()`.
     public func finish() -> RunEntry? {
         let now = Date.now
         let seconds = track.seconds(at: now)
@@ -88,6 +130,7 @@ public final class RunTracker {
         let metres = track.metres
         if !treadmill { StepCounter.learn(walking: walking, track.stretches) }
         guard metres > 0, seconds >= 1 else {
+            journal.remove()
             Diagnostics.note("run tracking ended empty", area: "health")
             return nil
         }
@@ -113,6 +156,7 @@ public final class RunTracker {
     /// Stops tracking and keeps nothing.
     public func discard() {
         stop(at: .now)
+        journal.remove()
         Diagnostics.note("run tracking discarded", area: "health")
     }
 
@@ -126,6 +170,7 @@ public final class RunTracker {
     }
 
     private func stop(at date: Date) {
+        onChange = { _ in }
         stepCounter.stop()
         savedHeart.stop()
         heartStrap.stop()
@@ -135,40 +180,29 @@ public final class RunTracker {
         background = nil
         service?.invalidate()
         service = nil
-        guard let session, let builder else { return }
-        self.session = nil
-        self.builder = nil
-        relay = nil
-        session.end()
-        Task {
-            do {
-                try await builder.endCollection(at: date)
-            } catch {
-                Self.log.error("Run session end failed: \(error.localizedDescription, privacy: .public)")
-                Diagnostics.report(error, area: "health.run_session")
-            }
-            builder.discardWorkout()
-        }
+        heartSession.end(at: date)
     }
 }
 
 // Where the run's distance and heart rate come from.
 extension RunTracker {
-    /// GPS fixes for fitness, kept coming with the screen locked.
+    /// GPS fixes for fitness, kept coming with the screen locked. A reopened
+    /// run already holds both sessions.
     private func followLocation() {
-        service = CLServiceSession(authorization: .whenInUse)
-        background = CLBackgroundActivitySession()
+        if service == nil { service = CLServiceSession(authorization: .whenInUse) }
+        if background == nil { background = CLBackgroundActivitySession() }
         updates = Task { [weak self] in
             do {
                 for try await update in CLLocationUpdate.liveUpdates(.fitness) {
                     guard let self, !Task.isCancelled else { return }
                     self.locationDenied = update.authorizationDenied || update.authorizationDeniedGlobally
                     guard let location = update.location else { continue }
-                    self.track.add(
-                        RunTrack.Fix(
-                            at: location.timestamp, latitude: location.coordinate.latitude,
-                            longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
-                            altitude: location.verticalAccuracy >= 0 ? location.altitude : nil))
+                    self.record(
+                        .fix(
+                            RunTrack.Fix(
+                                at: location.timestamp, latitude: location.coordinate.latitude,
+                                longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
+                                altitude: location.verticalAccuracy >= 0 ? location.altitude : nil)))
                 }
             } catch {
                 Self.log.error("Run location failed: \(error.localizedDescription, privacy: .public)")
@@ -178,58 +212,12 @@ extension RunTracker {
     }
 
     /// A workout session that reads heart rate from what the lifter wears.
-    private func followHeartRate() {
-        guard HKHealthStore.isHealthDataAvailable(),
-            store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
-        else { return }
+    private func followHeartRate(reopening: Bool) {
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = walking ? .walking : .running
         configuration.locationType = treadmill ? .indoor : .outdoor
-        do {
-            let session = try HKWorkoutSession(healthStore: store, configuration: configuration)
-            let builder = session.associatedWorkoutBuilder()
-            builder.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: configuration)
-            let relay = HeartRelay { [weak self] bpm, date in
-                Task { @MainActor in self?.track.add(bpm: bpm, at: date) }
-            }
-            builder.delegate = relay
-            self.session = session
-            self.builder = builder
-            self.relay = relay
-            let start = track.startedAt
-            session.startActivity(with: start)
-            Task {
-                do {
-                    try await builder.beginCollection(at: start)
-                } catch {
-                    Self.log.error("Run session failed: \(error.localizedDescription, privacy: .public)")
-                    Diagnostics.report(error, area: "health.run_session")
-                }
-            }
-        } catch {
-            Self.log.error("Run session failed: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "health.run_session")
+        heartSession.start(configuration, at: track.startedAt, reopening: reopening) { [weak self] bpm, date in
+            self?.record(.beat(bpm: bpm, at: date))
         }
     }
-}
-
-/// Hands each new heart rate reading on. HealthKit calls it off the main
-/// thread, so it holds no state of the main actor's.
-private nonisolated final class HeartRelay: NSObject, HKLiveWorkoutBuilderDelegate, Sendable {
-    private let onBeat: @Sendable (Double, Date) -> Void
-
-    init(onBeat: @escaping @Sendable (Double, Date) -> Void) {
-        self.onBeat = onBeat
-    }
-
-    func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
-        let heart = HKQuantityType(.heartRate)
-        guard collectedTypes.contains(heart), let statistics = workoutBuilder.statistics(for: heart),
-            let quantity = statistics.mostRecentQuantity()
-        else { return }
-        let bpm = quantity.doubleValue(for: .count().unitDivided(by: .minute()))
-        onBeat(bpm, statistics.mostRecentQuantityDateInterval()?.end ?? .now)
-    }
-
-    func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
 }

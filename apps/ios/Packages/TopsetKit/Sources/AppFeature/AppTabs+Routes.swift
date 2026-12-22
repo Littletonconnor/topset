@@ -43,7 +43,7 @@ extension AppTabs {
         case .connectAI: sheet = .connectAI
         case .trackRun:
             // One run at a time: a run under way opens again.
-            if run != nil {
+            if runs.current != nil {
                 runShown = true
             } else {
                 let gate = RunHealthGate(permissions: permissions)
