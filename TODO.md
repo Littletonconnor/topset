@@ -379,11 +379,12 @@ everyone who joins before Topset Pro launches gets three months of Pro free. Nev
 
 ### 2. Somewhere to send people
 
-- [ ] 🤖 Fix the App Store page before sending anyone to it: retake the
-      screenshots with a set logged and a good week showing, one short line on
-      each, and a subtitle that leads with lifting. The five findings are in
-      the thread "Create a marketing reviewer".
-- [ ] 🙋 Upload them in App Store Connect with the first update.
+- [x] 🤖 Fix the App Store page before sending anyone to it (22 Dec): five
+      screenshots with one short line each, showing a set logged and a good
+      week, and the subtitle "Log the set. Know what's next."
+- [ ] 🙋 Upload them in App Store Connect with the first update: the five
+      images in the project files under `app-store/captioned/`, in order, and
+      the subtitle under App Information.
 - [ ] 🤖 Design a home page for `gettopset.app` on the canvas: the one sentence,
       a short clip of logging a set, three screens, and the App Store button.
       The API serves Help, Privacy and the AI guide today, but no home page.
