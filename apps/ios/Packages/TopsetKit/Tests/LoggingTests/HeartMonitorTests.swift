@@ -17,6 +17,16 @@ struct HeartMonitorTests {
         #expect(flat.height < 0.001)
     }
 
+    @Test("a new reading spaces only the beats to come, never the ones on screen")
+    func steadyBeats() {
+        let train = BeatTrain()
+        let before = train.beats(until: 1000, bpm: 60, window: 6)
+        #expect(before.last == 1000)
+        let after = train.beats(until: 1001.5, bpm: 120, window: 10)
+        #expect(Array(after.prefix(before.count)) == before)
+        #expect(Array(after.suffix(3)) == [1000.5, 1001, 1001.5])
+    }
+
     @Test("one frame's trace is built within its budget")
     func budget() throws {
         let limit = try Self.budget("heart_trace")
