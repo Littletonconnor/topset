@@ -44,7 +44,8 @@ public struct HistoryScreen: View {
             }
             .background(Palette.bg)
             .navigationTitle("History")
-            .navigationBarTitleDisplayMode(.large)
+            // Large beside the calendar button: a title under the bar opens shrunk when search is always shown.
+            .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: HistoryCalendar.Route()) {
@@ -53,8 +54,7 @@ public struct HistoryScreen: View {
                     .accessibilityHint("Shows the days you trained")
                 }
             }
-            // Always there: a field that joins the bar later scrolls the large title away. It sits
-            // under the title because the tab bar would cover one at the bottom.
+            // Under the title because the tab bar would cover one at the bottom.
             .searchable(
                 text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your lifts"
             )
