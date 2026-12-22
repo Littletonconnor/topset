@@ -142,6 +142,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/HomeTests/HomeDataTests.swift"
     },
     {
+      "id": "widget_lifts",
+      "path": "The One lift widget: six months of every lift read and worked out off the main actor",
+      "limit": 150,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "LiftTrends.load with a year of workouts in the store, fastest of five",
+      "reason": "Runs at launch, after a workout and as the app leaves the screen. Off the main actor it holds up no tap; the budget keeps it short enough to finish before iOS suspends the app.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/HomeTests/LiftTrendsTests.swift"
+    },
+    {
       "id": "workout_reminders",
       "path": "Leaving the app: four weeks of workout reminders worked out",
       "limit": 50,

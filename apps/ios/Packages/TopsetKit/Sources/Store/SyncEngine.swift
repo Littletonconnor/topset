@@ -22,6 +22,8 @@ public actor SyncEngine {
     var pulledLibraryAt: Date?
     /// When the last few weeks of workouts were last read from the server.
     var pulledRecentAt: Date?
+    /// When friends' pages, clubs, runs together and last month's awards were last read.
+    var pulledFriendDetailsAt: Date?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
     /// Workouts missing their program day were looked for this launch.
@@ -66,27 +68,9 @@ public actor SyncEngine {
             save()
             return .sent(count: sent, remaining: waitingCount())
         }
-        // Each read stands alone, so drafts still arrive when, say, reports fail.
-        let reads: [(String, () async throws -> Void)] = [
-            ("proposals", { try await self.pullProposals(using: api) }),
-            ("connections", { try await self.pullConnections(using: api, now: now) }),
-            ("reports", { try await self.pullReports(using: api) }),
-            ("home", { try await self.pullHome(using: api, now: now) }),
-            ("programs", { try await self.pullLibrary(using: api, now: now) }),
-            ("workouts", { try await self.pullRecent(using: api, now: now) }),
-            ("friends", { try await self.pullFriends(using: api, now: now) }),
-        ]
-        for (name, read) in reads {
-            do {
-                try await read()
-            } catch APIError.unauthorized {
-                save()
-                return .needsSignIn
-            } catch {
-                Self.log.error(
-                    "Could not read \(name, privacy: .public): \(String(describing: error), privacy: .public)")
-                Diagnostics.report(error, area: "sync.read-\(name)")
-            }
+        guard await readServer(using: api, now: now) else {
+            save()
+            return .needsSignIn
         }
         save()
         return .sent(count: sent, remaining: waitingCount())
