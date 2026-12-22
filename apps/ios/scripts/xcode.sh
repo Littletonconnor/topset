@@ -30,11 +30,11 @@
 #                                  menu (MenuPlacementTests) and check Today's
 #                                  Start is in view (TodayStartTests), into
 #                                  build/journey
-#   scripts/xcode.sh flows [1-4]   photograph every screen the tour opens,
+#   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
 #                                  design canvas (FlowTourTests), into
-#                                  build/flows; a shard runs a quarter of it
+#                                  build/flows; a shard runs a sixth of it
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]

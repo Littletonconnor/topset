@@ -3,7 +3,8 @@ name: iOS retry
 # Puts the iOS check back in the queue when GitHub had no Mac for it. GitHub
 # drops a job that waits too long for a runner and marks the run failed, so
 # main and pull requests showed red for code that was never built. A build or
-# a test that really failed is left alone.
+# a test that really failed is left alone. The photo sets (the flows job) go
+# back in the queue the same way once build-and-test has had its Mac.
 #
 # workflow_run always runs the copy of this file on main, and it checks out no
 # code, so a pull request cannot use its token.
@@ -15,7 +16,6 @@ on:
 
 permissions:
   actions: write
-  checks: read
 
 jobs:
   retry:
@@ -32,20 +32,21 @@ jobs:
       BRANCH: ${{ github.event.workflow_run.head_branch }}
       EVENT: ${{ github.event.workflow_run.event }}
     steps:
-      - name: Queue build-and-test again if no Mac took it
+      - name: Queue the jobs no Mac took again
         run: |
-          job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name == "build-and-test" and .conclusion == "cancelled") | .id')
-          if [[ -z "$job" ]]; then
-            echo "build-and-test ran, so its result stands."
-            exit 0
-          fi
-
-          # A job's id is also its check run's id; the reason it never started
-          # is only in the check run's annotations.
-          reasons=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message')
-          if [[ "$reasons" != *"not acquired by Runner"* ]]; then
-            echo "build-and-test was stopped for another reason: $reasons"
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100")
+          # A dropped job never ran a step, and nobody cancelled the run: that
+          # would have ended it as cancelled, not failed.
+          dropped() {
+            jq -r --arg name "$1" '.jobs[]
+              | select(.conclusion == "cancelled" and (.steps | length) == 0)
+              | select(.name | startswith($name)) | .id' <<< "$jobs"
+          }
+          job=$(dropped build-and-test)
+          photos=$(dropped flows)
+          failed=$(jq '[.jobs[] | select(.conclusion == "failure")] | length' <<< "$jobs")
+          if [[ -z "$job" && ( -z "$photos" || "$failed" != 0 ) ]]; then
+            echo "Nothing was dropped, or something really failed, so the result stands."
             exit 0
           fi
 
@@ -58,5 +59,10 @@ jobs:
             exit 0
           fi
 
-          gh api --method POST "repos/$REPO/actions/jobs/$job/rerun"
-          echo "No Mac was free. build-and-test is back in the queue."
+          if [[ -n "$job" ]]; then
+            gh api --method POST "repos/$REPO/actions/jobs/$job/rerun"
+            echo "No Mac was free. build-and-test is back in the queue."
+          else
+            gh api --method POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
+            echo "No Mac was free. The dropped photo sets are back in the queue."
+          fi
