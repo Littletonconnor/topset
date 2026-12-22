@@ -1178,6 +1178,9 @@ when only a feature target changed, and Linux CI in under 2.**
       but `build-for-testing` still compiles every target (a run testing only
       DesignSystemTests compiled for 7 minutes), so the pick saves only the
       run. Most changes reach AppFeatureTests, which sees every target.
+- [x] 🤖 Retry the iOS check when GitHub has no Mac for it
+      (`.github/workflows/ios-retry.yml`). All ten of main's red iOS
+      runs on 22 Dec were jobs GitHub dropped before they started.
 - [x] 🙋 Stay on the free `macos-26` runner (Connor, 21 Dec): no paid
       `macos-26-xlarge`. Faster checks come from the work above.
 
