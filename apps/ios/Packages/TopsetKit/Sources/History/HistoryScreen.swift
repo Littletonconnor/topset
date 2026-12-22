@@ -9,8 +9,6 @@ import SwiftUI
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
     @State private var search = ""
-    /// The latest finished workout: search shows once there is something to find.
-    @Query private var latest: [Workout]
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
     /// A finished month's recap, drawn by `AppFeature`.
@@ -35,9 +33,6 @@ public struct HistoryScreen: View {
             opened.append(RunsAndWalksScreen.Route())
             _path = State(initialValue: opened)
         }
-        var newest = WorkoutQuery.completed()
-        newest.fetchLimit = 1
-        _latest = Query(newest)
     }
 
     public var body: some View {
@@ -58,33 +53,17 @@ public struct HistoryScreen: View {
                     .accessibilityHint("Shows the days you trained")
                 }
             }
-            .modifier(LiftSearch(isOn: !latest.isEmpty, text: $search))
+            // Always there: a field that joins the bar later scrolls the large title away. It sits
+            // under the title because the tab bar would cover one at the bottom.
+            .searchable(
+                text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your lifts"
+            )
             .navigationDestination(for: HistoryCalendar.Route.self) { _ in HistoryCalendar(onAgain: onAgain) }
             .navigationDestination(for: RunsAndWalksScreen.Route.self) { _ in RunsAndWalksScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
             .navigationDestination(for: MonthRecapRoute.self) { route in recap(route.month) }
-        }
-        // A search field added to a bar already on screen scrolls the large title away, so the
-        // first finished workout, which brings the field, starts the tab's bar afresh.
-        .id(latest.isEmpty)
-    }
-}
-
-/// The search field for your lifts, under the title. A bottom bar is only for
-/// screens without the tab bar, which would cover the field.
-private struct LiftSearch: ViewModifier {
-    let isOn: Bool
-    @Binding var text: String
-
-    func body(content: Content) -> some View {
-        if isOn {
-            content
-                .searchable(
-                    text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your lifts")
-        } else {
-            content
         }
     }
 }
