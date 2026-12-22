@@ -87,9 +87,11 @@ struct ProfileTests {
         profile.answerAutoAcceptOffer(true, for: claude)
         #expect(claude.offeredAutoAccept && claude.autoAcceptSessionTweaks)
         #expect(profile.connections().map(\.id) == [claude.id])
+        #expect(profile.hasConnection)
         profile.disconnect(claude)
         #expect(!claude.autoAcceptSessionTweaks)
         #expect(profile.connections().isEmpty)
+        #expect(!profile.hasConnection)
     }
 
     private var queued: Set<String> {

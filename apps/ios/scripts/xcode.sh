@@ -533,10 +533,10 @@ PY
     # Four shards, so CI can run them side by side: FlowTourTests' tests
     # split by how many screens each opens.
     case "${2:-all}" in
-      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkout TodayStartTests" ;;
+      1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
       2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
-      4) tests="FlowTourTests/testDeep" ;;
+      4) tests="FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       *) tests="FlowTourTests" ;;
     esac
     status=0

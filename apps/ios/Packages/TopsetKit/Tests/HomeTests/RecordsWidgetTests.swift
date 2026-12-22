@@ -30,6 +30,11 @@ struct RecordsWidgetTests {
             VolumeWidget.verdict([HomeData.Volume(group: "Calves", sets: 7.5, target: 8)])
                 == .neutral("1 more set for calves"))
         #expect(VolumeWidget.verdict([]) == nil)
+        // Before the week's first workout the card shows last week, in the past tense.
+        #expect(VolumeWidget.verdict(volume, isLastWeek: true) == .neutral("Chest came up 3 sets short"))
+        #expect(
+            VolumeWidget.verdict([HomeData.Volume(group: "Back", sets: 12, target: 12)], isLastWeek: true)
+                == .up("Every muscle got enough"))
         #expect(VolumeWidget.verdict(volume, isDeload: true) == .neutral("Deload week: fewer sets on purpose"))
     }
 

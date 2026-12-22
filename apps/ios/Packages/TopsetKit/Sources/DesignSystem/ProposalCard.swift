@@ -21,6 +21,7 @@ public struct ProposalCard: View {
     private let meta: String?
     private let reason: String?
     private let time: String?
+    private let framed: Bool
     private let onReview: () -> Void
 
     /// - Parameters:
@@ -29,9 +30,10 @@ public struct ProposalCard: View {
     ///   - meta: the facts under the title, "8 weeks · 5 days a week" (full only).
     ///   - reason: the AI's reason, two lines at most (full only).
     ///   - time: when it came, "2h ago" (full only).
+    ///   - framed: false as a row of a card that holds other rows, which brings its own surface.
     public init(
         _ style: Style, author: String, kind: String, title: String, meta: String? = nil, reason: String? = nil,
-        time: String? = nil, onReview: @escaping () -> Void
+        time: String? = nil, framed: Bool = true, onReview: @escaping () -> Void
     ) {
         self.style = style
         self.author = author
@@ -40,6 +42,7 @@ public struct ProposalCard: View {
         self.meta = meta
         self.reason = reason
         self.time = time
+        self.framed = framed
         self.onReview = onReview
     }
 
@@ -51,11 +54,20 @@ public struct ProposalCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .modifier(Frame(shown: framed))
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onReview)
         // One element: the card reads as its text, and its one action is the Review button.
         .accessibilityElement(children: .combine)
+    }
+
+    /// The card's own surface, left off when it is a row of another card.
+    private struct Frame: ViewModifier {
+        let shown: Bool
+
+        func body(content: Content) -> some View {
+            if shown { content.cardSurface() } else { content }
+        }
     }
 
     private var byline: String { "\(author) · \(kind)" }

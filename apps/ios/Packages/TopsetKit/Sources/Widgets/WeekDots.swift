@@ -3,17 +3,26 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// The week as seven dots: a blue check for a day trained, a ring for a day
-/// the program plans, a faint dot for a day off. Today's dot is ringed in ink.
+/// The week as seven dots under their weekday letters: a blue check for a day trained, a ring for a day
+/// the program plans, a faint dot for a day off. Today's letter is ink and
+/// its planned dot is ringed in ink.
 struct WeekDots: View {
     let week: WidgetSnapshot.Week
     let now: Date
-    var size: CGFloat = 14
+    var size: CGFloat = 16
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { index in
-                dot(index).frame(maxWidth: .infinity)
+                VStack(spacing: Space.s1) {
+                    if let letter = Self.letter(index, of: week) {
+                        Text(verbatim: letter)
+                            .font(.topsetMicro)
+                            .foregroundStyle(index == Self.todayIndex(week, now: now) ? Palette.ink : Palette.ink2)
+                    }
+                    dot(index)
+                }
+                .frame(maxWidth: .infinity)
             }
         }
         .accessibilityElement()
@@ -38,6 +47,16 @@ struct WeekDots: View {
         }
         .frame(width: size, height: size)
         .widgetAccentable(trained)
+    }
+
+    /// "M", "T": a day's letter in the lifter's language, or nil before the app has written a week.
+    static func letter(_ index: Int, of week: WidgetSnapshot.Week, calendar: Calendar = .current) -> String? {
+        guard let start = week.start, let day = calendar.date(byAdding: .day, value: index, to: start) else {
+            return nil
+        }
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let weekday = calendar.component(.weekday, from: day) - 1
+        return symbols.indices.contains(weekday) ? symbols[weekday] : nil
     }
 
     /// Which of the seven days is today, or nil when the week is not this one.

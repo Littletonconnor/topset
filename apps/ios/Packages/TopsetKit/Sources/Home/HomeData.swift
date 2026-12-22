@@ -91,8 +91,11 @@ nonisolated struct HomeData: Equatable, Sendable {
     var liftRanking: [String] = []
     var latestRecord: Record?
     var recordsThisMonth = 0
-    /// The program's deload week, when fewer sets are the plan.
+    /// The week `volume` counts is the program's deload, when fewer sets are the plan.
     var isDeload = false
+    /// `volume` counts last week, because this one has no workout yet and a
+    /// row of zeros on a Monday says nothing.
+    var volumeIsLastWeek = false
     var volume: [Volume] = []
     /// `volume` with the muscle furthest behind its target first, then the most sets: the order the card lists them.
     var volumeBehindFirst: [Volume] = []

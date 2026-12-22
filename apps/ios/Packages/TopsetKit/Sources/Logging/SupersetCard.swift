@@ -50,15 +50,7 @@ struct SupersetCard: View {
                     line(set, columns: columns)
                 }
             }
-            Button(action: actions.addSet) {
-                Label("Add round", systemImage: "plus")
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, Space.s2)
+            AddSetLine(title: "Add round", action: actions.addSet)
         }
     }
 

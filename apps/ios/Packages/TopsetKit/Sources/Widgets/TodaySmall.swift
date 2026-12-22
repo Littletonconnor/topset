@@ -11,14 +11,14 @@ struct TodaySmall: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: state.eyebrow, accent: true)
+            WidgetLabel(text: state.eyebrow(now: now), accent: true)
             Text(verbatim: state.title)
                 .font(.topsetTitle2)
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.top, 2)
-            Text(verbatim: state.detail(now: now))
+            Text(verbatim: state.detail)
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
                 .lineLimit(1)
@@ -36,7 +36,7 @@ struct TodaySmall: View {
             }
         case .done(let done):
             if let top = done.topSet { caption(top: "Top set", bottom: top) }
-        case .today(let session), .rest(let session):
+        case .today(let session), .later(let session):
             if let first = session.exercises.first {
                 ExerciseLine(id: first.id, name: first.name, detail: first.load ?? first.target)
             }

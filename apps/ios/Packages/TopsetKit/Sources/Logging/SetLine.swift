@@ -123,13 +123,16 @@ struct SetLine: View {
 struct SetBadge: View {
     let label: String
 
+    /// How wide and tall the disc is; Add set's plus stands in the same box.
+    static let size: CGFloat = 26
+
     var body: some View {
         let warmup = label.hasPrefix("W")
         Text(verbatim: label)
             .font(.topsetLabel).monospacedDigit()
             .foregroundStyle(Palette.ink2)
             .lineLimit(1).minimumScaleFactor(0.7)
-            .frame(minWidth: 26, minHeight: 26)
+            .frame(minWidth: Self.size, minHeight: Self.size)
             .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
             .overlay {
                 if warmup { Capsule().strokeBorder(Palette.fillControlStrong, lineWidth: 1.2) }

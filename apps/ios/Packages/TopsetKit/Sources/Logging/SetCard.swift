@@ -3,11 +3,11 @@ import Store
 import SwiftUI
 import Training
 
-/// The set you're on, opened up: "Set 2" on top with what it aims for at the
+/// The set you're on, opened up: "Set 2 of 4" on top with what it aims for at the
 /// right ("4–6, RPE 7–8"), then a big field per number
 /// (lb · Reps, a hold's Time, m · Time for a rower piece) with RPE last, and
-/// a 72 pt check that logs it. Today's plan is already in the fields, in
-/// grey, so the check logs it as shown; tap a field to type over it on the
+/// a 72 pt check that logs it. Today's plan is already in the fields, at
+/// full strength since it is what the lifter reads to load the bar, so the check logs it as shown; tap a field to type over it on the
 /// keypad, which rings the field it types into. A set you're changing after
 /// logging it says when it was logged and saves from the keypad instead. On a
 /// hold the check runs the timer: 3-2-1 in the Time field, then it counts up
@@ -75,9 +75,9 @@ struct SetCard: View {
         .padding(.horizontal, Space.s1)
     }
 
-    /// "Set 2", or "Warm-up".
+    /// "Set 2 of 4", or "Warm-up 1 of 3".
     private var title: String {
-        WorkoutProgress.title(ofLabel: label)
+        WorkoutProgress.title(of: set, in: set.exercise?.orderedSets ?? [set])
     }
 
     /// When a logged set was logged, while you change it; before that, what a
@@ -100,7 +100,7 @@ struct SetCard: View {
             fieldBox(
                 title: columns.title(column),
                 value: typed.map { $0.isEmpty ? "–" : $0 } ?? own,
-                ghost: typed.map(\.isEmpty) ?? !set.isLogged,
+                planned: typed.map(\.isEmpty) ?? !set.isLogged,
                 field: field)
         }
     }
@@ -112,12 +112,12 @@ struct SetCard: View {
         let typed = typing.map { $0.entry.rpe.map(effort.value) ?? $0.entry.display(.rpe) }
         let logged = set.rpe.map(effort.value)
         let value = typed.flatMap { $0.isEmpty ? nil : $0 } ?? logged ?? "–"
-        let ghost = typed.map(\.isEmpty) ?? (logged == nil)
-        return fieldBox(title: effort.title, value: value, ghost: ghost, field: .rpe)
+        let planned = typed.map(\.isEmpty) ?? (logged == nil)
+        return fieldBox(title: effort.title, value: value, planned: planned, field: .rpe)
             .frame(maxWidth: stacked ? .infinity : 80)
     }
 
-    private func fieldBox(title: String, value: String, ghost: Bool, field: SetEntry.Field) -> some View {
+    private func fieldBox(title: String, value: String, planned: Bool, field: SetEntry.Field) -> some View {
         let focused = typing?.field == field
         return Button {
             actions.edit(set, field)
@@ -130,7 +130,8 @@ struct SetCard: View {
                 HStack(spacing: 2) {
                     Text(verbatim: value)
                         .numberStyle(.md)
-                        .foregroundStyle(ghost ? Palette.ink2 : Palette.ink)
+                        // Grey only for a dash: a number to lift reads at arm's length.
+                        .foregroundStyle(value == "–" ? Palette.ink2 : Palette.ink)
                         .contentTransition(.numericText())
                         .motion(.number, value: value)
                         .lineLimit(1).minimumScaleFactor(0.6)
@@ -153,7 +154,7 @@ struct SetCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: "\(title) \(value)"))
-        .accessibilityHint(Text(ghost ? "Planned. Type to change" : "Type to change"))
+        .accessibilityHint(Text(planned ? "Planned. Type to change" : "Type to change"))
         .accessibilityAddTraits(focused ? .isSelected : [])
     }
 

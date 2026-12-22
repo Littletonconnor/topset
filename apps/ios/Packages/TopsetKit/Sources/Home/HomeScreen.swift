@@ -70,7 +70,7 @@ public struct HomeScreen: View {
     @Query var recent: [Workout]
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
-    @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
     @Query private var health: [BodyMetric]
     @Query var goals: [LifterGoal]
     @Query(sort: \HomeInsight.updatedAt, order: .reverse) var insights: [HomeInsight]
@@ -143,9 +143,7 @@ public struct HomeScreen: View {
             // first sight whatever check-ins and drafts wait below it.
             if built, running.isEmpty { todayCard }
             offers
-            ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
-                DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-            }
+            waiting
             if built { sections }
         }
         .padding(.horizontal, Space.s4)
