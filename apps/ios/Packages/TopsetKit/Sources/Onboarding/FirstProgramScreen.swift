@@ -81,11 +81,9 @@ private struct OptionRow: View {
                     .frame(width: 40, height: 40)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    HStack(spacing: Space.s2) {
-                        Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                        if let badge {
-                            Badge(verbatim: badge)
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: Space.s2) { heading }
+                        VStack(alignment: .leading, spacing: 2) { heading }
                     }
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
@@ -96,5 +94,10 @@ private struct OptionRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var heading: some View {
+        Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+        if let badge { Badge(verbatim: badge) }
     }
 }

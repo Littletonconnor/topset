@@ -131,19 +131,19 @@ private struct StartRow<Lead: View>: View {
         HStack(alignment: .top, spacing: Space.s3) {
             lead
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Space.s2) {
-                    Text(verbatim: name).font(.topsetBody).foregroundStyle(Palette.ink)
-                    Text(verbatim: length)
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .padding(.horizontal, Space.s2)
-                        .padding(.vertical, 2)
-                        .background(Palette.fillControl, in: .capsule)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.s2) { heading }
+                    VStack(alignment: .leading, spacing: 2) { heading }
                 }
                 Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         }
         .padding(.vertical, Space.s1)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var heading: some View {
+        Text(verbatim: name).font(.topsetBody).foregroundStyle(Palette.ink)
+        Badge(verbatim: length)
     }
 }

@@ -17,15 +17,17 @@ struct ImportStartingRow: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             ExerciseIcon(number.exerciseID, size: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: number.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: showsSet ? setText : "Est. max")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: number.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: showsSet ? setText : "Est. max")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+            } trailing: {
+                Text(verbatim: "\(HouseText.load(number.e1rmLb, whole: true)) \(WeightUnit.current.symbol)")
+                    .font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    .monospacedDigit()
             }
-            Spacer()
-            Text(verbatim: "\(HouseText.load(number.e1rmLb, whole: true)) \(WeightUnit.current.symbol)")
-                .font(.topsetHeadline).foregroundStyle(Palette.ink)
-                .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

@@ -61,6 +61,7 @@ struct LiftStrip: View {
             Image(systemName: "plus")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink3)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: Self.tile, height: Self.tile)
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.fillControlStrong, lineWidth: 1.5)

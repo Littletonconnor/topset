@@ -34,7 +34,7 @@ struct MonthFriendsSection: View {
                             Text(verbatim: person.me ? "You" : person.displayName)
                                 .font(person.me ? .topsetHeadline : .topsetBody)
                                 .foregroundStyle(Palette.ink)
-                                .lineLimit(1)
+                                .maxLines(1)
                             Text(verbatim: MonthRecapText.row(person))
                                 .font(.topsetFootnote)
                                 .monospacedDigit()
@@ -43,6 +43,7 @@ struct MonthFriendsSection: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, Space.s4)
+                    .padding(.vertical, Space.s2)
                     .frame(minHeight: 60)
                     .accessibilityElement(children: .combine)
                 }
@@ -54,21 +55,25 @@ struct MonthFriendsSection: View {
     private func award(_ kind: FriendsMonthRecord.AwardKind) -> some View {
         HStack(spacing: Space.s3) {
             Image(systemName: MonthRecapText.symbol(kind))
-                .foregroundStyle(Palette.accent)
+                .inFixedShape()
+                .foregroundStyle(Palette.ink2)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: MonthRecapText.award(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                Text(verbatim: MonthRecapText.winners(kind, in: record) ?? "")
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-            }
-            Spacer(minLength: Space.s2)
-            if let figure = MonthRecapText.winningFigure(kind, in: record) {
-                Text(verbatim: figure).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: MonthRecapText.award(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: MonthRecapText.winners(kind, in: record) ?? "")
+                        .font(.topsetHeadline)
+                        .foregroundStyle(Palette.ink)
+                }
+            } trailing: {
+                if let figure = MonthRecapText.winningFigure(kind, in: record) {
+                    Text(verbatim: figure).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                }
             }
         }
         .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
     }

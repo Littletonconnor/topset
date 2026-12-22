@@ -59,6 +59,8 @@ public struct MoreMenu<Content: View>: View {
                 Image(systemName: Self.systemImage)
                     .font(.callout.weight(.bold))
                     .foregroundStyle(Palette.ink2)
+                    // The circle stays 32 pt, so its dots stop growing before they leave it.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 32, height: 32)
                     .background(Palette.fillControl, in: .circle)
                     .frame(width: width, height: HitTarget.min)

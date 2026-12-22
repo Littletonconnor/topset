@@ -76,7 +76,7 @@ struct FriendPicks: View {
                 } label: {
                     HStack(spacing: Space.s3) {
                         FriendFace(name: person.displayName, size: 32)
-                        Text(verbatim: person.displayName).font(.topsetBody).lineLimit(1)
+                        Text(verbatim: person.displayName).font(.topsetBody).maxLines(1)
                         Spacer(minLength: Space.s2)
                         Image(systemName: on ? "checkmark.circle.fill" : "circle")
                             .font(.title3)

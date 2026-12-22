@@ -20,6 +20,7 @@ struct FriendFace: View {
     private var initial: some View {
         Text(verbatim: FriendsText.initial(name))
             .font(size < 32 ? .topsetLabel : .topsetHeadline)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .foregroundStyle(Palette.ink)
             .frame(width: size, height: size)
             .background(Palette.fillControlStrong, in: .circle)

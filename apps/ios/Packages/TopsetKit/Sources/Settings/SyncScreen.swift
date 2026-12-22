@@ -68,14 +68,14 @@ struct SyncScreen: View {
     }
 
     private func row(_ item: SyncItem) -> some View {
-        HStack(spacing: Space.s3) {
+        SideBySide {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: item.title).foregroundStyle(Palette.ink)
                 Text(verbatim: Self.detail(for: item))
                     .font(.topsetFootnote)
                     .foregroundStyle(item.state == .refused ? Palette.alert : Palette.ink2)
             }
-            Spacer(minLength: Space.s2)
+        } trailing: {
             if let value = Self.value(for: item.state) {
                 Text(verbatim: value).foregroundStyle(Palette.ink2)
             }

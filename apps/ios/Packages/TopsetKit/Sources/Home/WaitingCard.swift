@@ -45,25 +45,37 @@ struct CheckInRow: View {
     /// As wide as an AI's mark on a draft, so both rows' words line up.
     static let mark: CGFloat = 36
 
+    /// At the accessibility text sizes the button moves under the words, as on a draft's row.
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(spacing: Space.s3) {
-            Image(systemName: "checklist")
-                .font(.topsetSymbolCard)
-                .foregroundStyle(Palette.ink2)
-                .frame(width: Self.mark, height: Self.mark)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: headline).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: Self.detail(checkIn.verdict, isLastWeek: checkIn.isLastWeek))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+        let layout =
+            stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s3))
+            : AnyLayout(HStackLayout(spacing: Space.s3))
+        layout {
+            HStack(spacing: Space.s3) {
+                Image(systemName: "checklist")
+                    .font(.topsetSymbolCard)
+                    .foregroundStyle(Palette.ink2)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: Self.mark, height: Self.mark)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: headline).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: Self.detail(checkIn.verdict, isLastWeek: checkIn.isLastWeek))
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            Spacer(minLength: Space.s2)
+            if !stacked { Spacer(minLength: Space.s2) }
             Button(checkIn.isLastWeek ? "Plan" : "Read", action: open).buttonStyle(.pillProminent)
         }
-        .padding(.vertical, Space.s1)
+        .padding(.vertical, stacked ? Space.s4 : Space.s1)
         .padding(.leading, Space.s4)
         .padding(.trailing, Space.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .onTapGesture(perform: open)
         // One element: the row reads as its text, and its one action is the button.

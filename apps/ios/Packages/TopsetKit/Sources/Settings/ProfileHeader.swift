@@ -14,6 +14,7 @@ struct ProfileHeader: View {
             ProfileAvatar(size: 56) {
                 Text(verbatim: initial)
                     .font(.topsetTitle2)
+                    .inFixedShape()
                     .foregroundStyle(Palette.onAccent)
                     .frame(width: 56, height: 56)
                     .background(Palette.accent, in: .circle)

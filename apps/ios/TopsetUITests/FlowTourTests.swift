@@ -24,6 +24,9 @@ final class FlowTourTests: XCTestCase {
     @MainActor func testYou() { Tour.you.forEach(crawl) }
     @MainActor func testStates() { Tour.states.forEach(crawl) }
     @MainActor func testLooks() { Tour.looks.forEach(crawl) }
+    @MainActor func testFriends() { Tour.friends.forEach(crawl) }
+    @MainActor func testDark() { Tour.dark.forEach(crawl) }
+    @MainActor func testLargestText() { Tour.largestText.forEach(crawl) }
     @MainActor func testDeep() { Tour.deep.forEach(crawl) }
 
     /// Keeps `start` page by page, then relaunches onto it once per thing

@@ -13,6 +13,7 @@ struct AddSetLine: View {
             HStack(spacing: Space.s3) {
                 Image(systemName: "plus")
                     .font(.topsetLabel)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(minWidth: SetBadge.size, minHeight: SetBadge.size)
                     .accessibilityHidden(true)
                 Text(title).font(.topsetBody.weight(.medium))

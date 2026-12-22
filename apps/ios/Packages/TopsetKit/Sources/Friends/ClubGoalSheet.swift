@@ -13,6 +13,7 @@ struct ClubGoalSheet: View {
     let sync: SyncService
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var entry = ClubGoalEntry(value: 0)
     @State private var sending = false
     @State private var refusal: String?
@@ -51,6 +52,8 @@ struct ClubGoalSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 ClubGoalKeypad(type: { entry.type($0) }, delete: { entry.delete() })
+                    // The keys' digits are a fixed size, as on the set keypad; taller keys would hide the goal.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, Space.s2)
                     .padding(.vertical, Space.s2)
                     .background(Palette.bg)
@@ -89,7 +92,10 @@ struct ClubGoalSheet: View {
 
     /// Easy, Challenging and Stretch: label above, number below. The one matching the goal is filled.
     private var chips: some View {
-        HStack(spacing: Space.s2) {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Space.s2)) : AnyLayout(HStackLayout(spacing: Space.s2))
+        return layout {
             ForEach(choices) { choice in
                 let on = entry.value == choice.value
                 Button {
@@ -122,14 +128,15 @@ struct ClubGoalSheet: View {
                 VStack(spacing: 0) {
                     ForEach(Array(members.enumerated()), id: \.element.id) { index, member in
                         if index > 0 { Divider().padding(.leading, Space.s4) }
-                        HStack {
+                        SideBySide {
                             Text(verbatim: member.me ? String(localized: "You") : member.displayName)
-                                .font(.topsetBody).lineLimit(1)
-                            Spacer(minLength: Space.s2)
+                                .font(.topsetBody).maxLines(1)
+                        } trailing: {
                             Text(verbatim: ClubText.usualMonth(member))
                                 .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink2)
                         }
                         .padding(.horizontal, Space.s4)
+                        .padding(.vertical, Space.s2)
                         .frame(minHeight: HitTarget.min)
                         .accessibilityElement(children: .combine)
                     }

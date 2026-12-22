@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import SwiftData
 import Testing
@@ -100,6 +101,29 @@ struct DemoSeedTests {
         #expect(RunQuery.runs(in: context).count >= 20)
         #expect(RunQuery.runs(in: context, walks: true).count >= 6)
         #expect(ProgramBook(context: context).activeProgram() == nil)
+    }
+
+    @Test("friends reads every record the friends screens show")
+    func friendsHaveChallenges() throws {
+        seed(.friends)
+        let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
+        #expect(state.hasFriends)
+        #expect(state.tab.people.count == 6)
+        #expect(state.challenges.running.count == 7)
+        #expect(state.challenges.invites.count == 2)
+        #expect(state.challenges.past.count == 3)
+        #expect(state.clubs.clubs.count == 2)
+        #expect(state.runsTogether.asks.count == 1)
+        #expect(state.month?.people.count == 4)
+        #expect(try context.fetch(FetchDescriptor<FriendPageState>()).first?.page != nil)
+    }
+
+    @Test("first-friend has one friend and nothing running")
+    func firstFriendHasNothingRunning() throws {
+        seed(.firstFriend)
+        let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
+        #expect(state.tab.people.filter { !$0.me }.count == 1)
+        #expect(state.challenges.running.isEmpty)
     }
 
     @Test("year logs two workouts a week for 52 weeks")

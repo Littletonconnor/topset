@@ -15,12 +15,7 @@ struct ChallengeHowItWorks: View {
             }
             ForEach(Array(ChallengeGuide.steps(kind).enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-                    Text(verbatim: "\(index + 1)")
-                        .font(.topsetFootnote.weight(.semibold))
-                        .foregroundStyle(Palette.onAccent)
-                        .frame(width: 22, height: 22)
-                        .background(Palette.accent, in: .circle)
-                        .accessibilityHidden(true)
+                    StepNumber(index + 1, quiet: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: step.title).font(.topsetBody).foregroundStyle(Palette.ink)
                         Text(verbatim: step.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)

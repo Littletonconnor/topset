@@ -23,24 +23,26 @@ struct CheersCard: View {
     private func row(_ back: CheersText.Back) -> some View {
         HStack(spacing: Space.s3) {
             FriendFace(name: back.fullName, me: false, size: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: back.name).font(.topsetBody).foregroundStyle(Palette.ink)
-                if let workout = back.workout {
-                    Text(verbatim: "\(workout.name) · \(FriendsText.day(workout.localDate))")
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .lineLimit(1)
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: back.name).font(.topsetBody).foregroundStyle(Palette.ink)
+                    if let workout = back.workout {
+                        Text(verbatim: "\(workout.name) · \(FriendsText.day(workout.localDate))")
+                            .font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
+                            .maxLines(1)
+                    }
                 }
-            }
-            Spacer(minLength: Space.s2)
-            if let workout = back.workout {
-                if workout.cheered {
-                    Label("Cheered", systemImage: "hands.clap.fill")
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                } else {
-                    Button("Cheer back", systemImage: "hands.clap") { onCheer(workout) }
-                        .buttonStyle(.pill)
+            } trailing: {
+                if let workout = back.workout {
+                    if workout.cheered {
+                        Label("Cheered", systemImage: "hands.clap.fill")
+                            .font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
+                    } else {
+                        Button("Cheer back", systemImage: "hands.clap") { onCheer(workout) }
+                            .buttonStyle(.pill)
+                    }
                 }
             }
         }
