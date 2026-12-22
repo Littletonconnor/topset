@@ -26,15 +26,10 @@ extension AppTabs {
     func afterWorkout() {
         Task {
             await Task.yield()
-            writeWidgets()
+            WidgetRefresh.start(in: context)
             WorkoutReminders.update(in: context)
             await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
         }
-    }
-
-    /// Writes what the widgets show; skipped when nothing changed.
-    func writeWidgets() {
-        WidgetSnapshotStore.write(WidgetSnapshotBuilder.snapshot(in: context))
     }
 
     /// The running program's newest check-in, from a link that once opened Reports.

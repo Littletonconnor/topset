@@ -30,7 +30,7 @@ struct WidgetSnapshotBuilderTests {
     func anyDaysTarget() throws {
         let container = try TopsetStore.makeContainer(inMemory: true)
         _ = start([nil, nil, nil], in: container.mainContext, on: .now)
-        let snapshot = WidgetSnapshotBuilder.snapshot(in: container.mainContext)
+        let snapshot = WidgetSnapshotBuilder.snapshot(in: container.mainContext, lifts: [])
         #expect(snapshot.week.target == 3)
     }
 
@@ -39,7 +39,7 @@ struct WidgetSnapshotBuilderTests {
         let container = try TopsetStore.makeContainer(inMemory: true)
         let fiveWeeksAgo = try #require(Calendar.current.date(byAdding: .day, value: -35, to: .now))
         _ = start([nil], in: container.mainContext, on: fiveWeeksAgo)
-        let next = try #require(WidgetSnapshotBuilder.snapshot(in: container.mainContext).next)
+        let next = try #require(WidgetSnapshotBuilder.snapshot(in: container.mainContext, lifts: []).next)
         #expect(next.exercises.first?.load == loadLabel(180))
         #expect(next.week == "Week 6 of 8")
     }

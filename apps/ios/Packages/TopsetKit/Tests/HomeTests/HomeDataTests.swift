@@ -160,7 +160,7 @@ struct HomeDataTests {
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
-    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+    static func budget(_ id: String, file: String = #filePath) throws -> Int {
         var root = URL(filePath: file)
         // Tests/HomeTests/HomeDataTests.swift is seven levels below the root.
         for _ in 0..<7 { root.deleteLastPathComponent() }

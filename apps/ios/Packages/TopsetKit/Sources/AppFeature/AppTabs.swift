@@ -111,13 +111,12 @@ struct AppTabs: View {
             let resumeMs = watch.lap()
             sync.schedule()
             openHandoff()
-            writeWidgets()
-            let widgetsMs = watch.lap()
+            WidgetRefresh.start(in: context)
             openTour()
             // Runs with the first frame; both hangs seen on a phone came within a second or two of it.
             Diagnostics.note(
                 "tabs opened", area: "launch",
-                ["resume_ms": .double(resumeMs), "widgets_ms": .double(widgetsMs), "total_ms": .double(watch.total)])
+                ["resume_ms": .double(resumeMs), "total_ms": .double(watch.total)])
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
@@ -128,7 +127,7 @@ struct AppTabs: View {
                 Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:
-                writeWidgets()
+                WidgetRefresh.start(in: context)
                 // Never at launch: reminders only need to be right once the app is out of sight.
                 WorkoutReminders.update(in: context)
                 WeeklySummary.schedule(in: context)
