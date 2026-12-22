@@ -1,9 +1,9 @@
 import Contracts
-import Store
 import Testing
 import Training
 
 @testable import Programs
+@testable import Store
 
 @Suite("Check-in: sets per muscle")
 struct MuscleSetsRowTests {
@@ -13,10 +13,10 @@ struct MuscleSetsRowTests {
 
     @Test("muscles off their range come first, the furthest off leading; the rest fold away")
     func split() {
-        let lines = [line(.chest, 12), line(.back, 9), line(.quads, 20), line(.biceps, 10)]
+        let lines = [line(.chest, 12), line(.back, 9), line(.quads, 20), line(.arms, 10)]
         let (off, inRange) = MuscleSetsRow.split(lines)
         #expect(off.map(\.group) == [.quads, .back])
-        #expect(inRange.map(\.group) == [.chest, .biceps])
+        #expect(inRange.map(\.group) == [.chest, .arms])
         #expect(MuscleSetsRow.top(lines) == 20)
     }
 

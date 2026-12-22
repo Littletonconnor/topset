@@ -1,4 +1,5 @@
 import Foundation
+import Training
 
 /// The rest timer between sets: nudged from the dock or the Live Activity, or ended early.
 extension WorkoutLog {

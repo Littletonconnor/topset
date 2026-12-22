@@ -2,6 +2,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @MainActor
 @Suite("The rest timer between sets")
