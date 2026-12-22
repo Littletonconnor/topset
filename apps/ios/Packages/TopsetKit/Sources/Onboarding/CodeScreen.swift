@@ -92,9 +92,9 @@ struct CodeScreen: View {
     private var status: some View {
         switch check.phase {
         case .typing:
-            HStack {
+            SideBySide {
                 OpenMailButton()
-                Spacer()
+            } trailing: {
                 resend
             }
         case .checking, .verified:

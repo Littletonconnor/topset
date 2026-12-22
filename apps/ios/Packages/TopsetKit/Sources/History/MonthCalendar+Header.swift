@@ -12,7 +12,7 @@ extension MonthCalendar {
         return layout {
             title
                 .font(.topsetTitle2)
-                .lineLimit(1)
+                .maxLines(1)
                 .minimumScaleFactor(0.8)
                 .accessibilityAddTraits(.isHeader)
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
@@ -76,6 +76,6 @@ extension MonthCalendar {
     }
 
     func detail(_ summary: MonthSummary) -> some View {
-        Text(verbatim: summary.detail).font(.topsetBody).foregroundStyle(Palette.ink2).lineLimit(1)
+        Text(verbatim: summary.detail).font(.topsetBody).foregroundStyle(Palette.ink2).maxLines(1)
     }
 }

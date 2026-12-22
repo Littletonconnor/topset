@@ -25,6 +25,7 @@ struct DuelClimbChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             chart
+                .inFixedShape()
                 .frame(height: 140)
                 .accessibilityHidden(true)
             ViewThatFits(in: .horizontal) {

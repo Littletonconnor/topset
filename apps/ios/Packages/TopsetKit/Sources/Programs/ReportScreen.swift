@@ -31,7 +31,7 @@ public struct ReportScreen: View {
             }
             if let figures {
                 Section {
-                    HStack(alignment: .top, spacing: Space.s4) {
+                    FigureRow {
                         StatFigure("Workouts", value: "\(figures.sessions)", delta: figures.sessionsDelta)
                         StatFigure("Sets", value: "\(figures.sets)")
                     }

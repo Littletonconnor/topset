@@ -82,6 +82,7 @@ struct BasicsForm: View {
                     items: Weekday.allCases, selected: draft.weekdays, minimum: 1,
                     letter: { String($0.short.prefix(1)) }, name: { $0.name }
                 ) { draft.setWeekdays($0) }
+                .inFixedShape()
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {

@@ -90,7 +90,7 @@ public struct CheckInScreen: View {
 
     private var weekSection: some View {
         Section {
-            HStack(alignment: .top, spacing: Space.s4) {
+            FigureRow {
                 StatFigure("Days", value: "\(checkIn.daysDone) of \(checkIn.daysPlanned)")
                 StatFigure("Hard sets", value: HouseText.sets(checkIn.hardSets))
                 StatFigure("Ratings", value: CheckInText.ratings(checkIn.ratingShift))
