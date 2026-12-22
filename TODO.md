@@ -113,21 +113,6 @@ On the next TestFlight build.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
-### First users
-
-Both shape the first videos (since 22 Dec; thread "Plan how to get first
-users"). The steps are under "First users" below.
-
-- [ ] 🙋 **Who is on camera.** Recommended: your hands, the bar and the phone,
-      with captions, and you by name in the replies. Or your face and voice,
-      which people tend to trust more and which takes longer to film. Or app
-      screens only.
-- [ ] 🙋 **What early lifters are told about price.** Topset is free today and
-      becomes $4.99 a month with Topset Pro, so a post that says "free" needs
-      an end. Recommended: "Free while it's new", and everyone who joins
-      before Pro gets a year of it free. Or free for good for the first 100,
-      or no promise.
-
 ### List Topset in Claude and ChatGPT
 
 - [ ] 🙋 **Reviewer password, then submit to both directories** (since
@@ -373,6 +358,11 @@ What shapes the order, checked 22 Dec:
 
 ### 1. Decide what to say
 
+Connor's picks (22 Dec): the camera shows **hands, the bar and the phone**, with
+captions and no face. On price, posts say **"Free while it's new"**, and
+everyone who joins before Topset Pro launches gets a year of Pro free. Never
+"free forever".
+
 - [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence that
       says why to switch, three proofs a video can show, and what never to
       claim. Start from the [marketing
@@ -380,8 +370,7 @@ What shapes the order, checked 22 Dec:
       already log in Notes, a spreadsheet or another app come first, the line
       is "Log the set. Know what's next.", and AI is a reason to share it,
       never a requirement.
-- [ ] 🙋 OK that page, and answer the two questions under Waiting on Connor ›
-      First users.
+- [ ] 🙋 OK that page.
 
 ### 2. Somewhere to send people
 
@@ -427,6 +416,9 @@ TikTok gets the attention; Instagram and YouTube reuse its clips. X, Threads
 and a Discord wait.
 
 ### 5. The first ten videos
+
+Ideas and formats come from "Coming up with content" in the
+[marketing reviewer](https://claude.ai/artifact/WQ3aePJJmxBfbciGz3SdGN).
 
 Vertical, 15 to 30 seconds, captions on, the app on screen in the first two
 seconds. Each is made for TikTok, then the cover, caption and safe areas are
@@ -699,6 +691,9 @@ invite people who don't have to pay"). Two ways, used for different people:
 
 - [ ] 🤖 Grants table and migration (grants by athlete or by an invited
       email), read by the server entitlement above.
+- [ ] 🤖 On the day Pro launches, a one-year grant for every lifter who joined
+      before it (Connor, 22 Dec; the promise the launch posts make), including
+      a way in for lifters who never made an account.
 - [ ] 🤖 Developer-only MCP tools `grant_pro`, `end_pro_grant` and
       `list_pro_grants`, with a reason the lifter never sees.
 - [ ] 🤖 You › Topset Pro shows the grant and its end date; a week before it
