@@ -94,6 +94,14 @@ struct DemoSeedTests {
         #expect(try workouts().count == 6)
     }
 
+    @Test("runner has weeks of runs and walks beside the lifts")
+    func runnerRunsAndWalks() {
+        seed(.runner)
+        #expect(RunQuery.runs(in: context).count >= 20)
+        #expect(RunQuery.runs(in: context, walks: true).count >= 6)
+        #expect(ProgramBook(context: context).activeProgram() == nil)
+    }
+
     @Test("year logs two workouts a week for 52 weeks")
     func yearIsAYear() throws {
         seed(.year)

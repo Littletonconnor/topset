@@ -1,5 +1,5 @@
 // publish_insight and update_insight: an AI's finding, checked and stored in
-// the lifter's AI stack. The lifter's dismissals, the stack's three slots and
+// Highlights on the lifter's Home. The lifter's dismissals, the stack's three slots and
 // the daily limit are enforced here, on every connection, and every number in
 // the words must be in the figures Topset resolved.
 import { and, eq, sql } from "drizzle-orm";
@@ -87,7 +87,7 @@ async function insertInsight({ tx, caller, now }: Write, { input, content, expir
     status: "shown",
     change_id: null,
     app_link: null,
-    message: "On the lifter's Home, in the AI stack.",
+    message: "On the lifter's Home, as a row in Highlights.",
     warnings: [],
     insight_id: id,
     kind: KIND_OF_TEMPLATE[input.template],

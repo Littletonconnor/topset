@@ -70,12 +70,9 @@ public struct ExerciseScreen: View {
     }
 
     public var body: some View {
-        // Every run leads to Running, and every walk to Walking: records and
-        // the list, not a lift's charts.
-        if RunExercises.isRun(exerciseID) {
-            RunningScreen()
-        } else if RunExercises.isWalk(exerciseID) {
-            RunningScreen(walks: true)
+        // Every run and walk leads to Runs and walks: distance by week, not a lift's charts.
+        if RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID) {
+            RunsAndWalksScreen()
         } else {
             liftBody
         }

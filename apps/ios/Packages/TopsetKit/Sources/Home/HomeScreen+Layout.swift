@@ -16,7 +16,7 @@ extension HomeScreen {
     @ViewBuilder
     var sections: some View {
         HighlightsSection(
-            highlights: highlights, findings: stacked, hasAI: !connections.isEmpty, handlers: handlers,
+            highlights: highlights, findings: stacked, hasAI: !connections.isEmpty, handlers: handlers, now: now,
             onRoute: onRoute
         ) { size in
             monthSize = size.rawValue
