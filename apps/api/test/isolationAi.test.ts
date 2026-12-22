@@ -11,7 +11,7 @@ import { listChanges } from "../src/services/changeLog.ts";
 import { listCustomExercises } from "../src/services/customExercises.ts";
 import { acceptProposal } from "../src/services/decideProposal.ts";
 import { isFailure } from "../src/services/failures.ts";
-import { listProposals } from "../src/services/proposals.ts";
+import { listProposals } from "../src/services/proposalList.ts";
 import { proposeSessionAdjustment } from "../src/services/proposeAdjustment.ts";
 import { listReports } from "../src/services/reportList.ts";
 import { undoChange } from "../src/services/revertChange.ts";

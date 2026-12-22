@@ -147,9 +147,11 @@ async function addMonths(deps: Deps, caller: Caller, world: ClubWorld): Promise<
 
 /** The caller's clubs and invites, with this month's goal made where missing. */
 export async function loadClubWorld(deps: Deps, caller: Caller): Promise<ClubWorld> {
-  const [me] = await deps.db.select({ tz: athletes.tz }).from(athletes).where(eq(athletes.id, caller.athleteId));
+  const [[me], rows] = await Promise.all([
+    deps.db.select({ tz: athletes.tz }).from(athletes).where(eq(athletes.id, caller.athleteId)),
+    rowsOf(deps, caller),
+  ]);
   const today = localDate(deps.now(), me?.tz ?? "UTC");
-  const rows = await rowsOf(deps, caller);
   const people = [...new Set(rows.members.map((m) => m.athleteId))];
   const runners = [...new Set(rows.members.filter((m) => m.joinedOn !== null).map((m) => m.athleteId))];
   const from = monthStart(addDays(monthStart(today.slice(0, 7)), -CLUB_MONTHS * 31).slice(0, 7));

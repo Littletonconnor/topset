@@ -8,6 +8,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
 import { aiConnections } from "../db/connections.ts";
+import { settings } from "../db/settings.ts";
 import { aiCaller, userCaller } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { connectionOf } from "./connections.ts";
@@ -65,8 +66,10 @@ async function devCaller(deps: Deps, token: string): Promise<Caller | null> {
 async function connectionFor(deps: Deps, claims: TokenClaims & { clientId: string }): Promise<Caller | null> {
   const athleteId = athleteIdForUser(claims.sub);
   const [row] = await deps.db
-    .select()
+    .select({ connection: aiConnections, units: settings.units })
     .from(aiConnections)
+    // Every tool call needs the lifter's unit too: read here, it costs no trip of its own.
+    .leftJoin(settings, and(eq(settings.athleteId, aiConnections.athleteId), isNull(settings.deletedAt)))
     .where(
       and(
         eq(aiConnections.athleteId, athleteId),
@@ -74,7 +77,7 @@ async function connectionFor(deps: Deps, claims: TokenClaims & { clientId: strin
         isNull(aiConnections.revokedAt),
       ),
     );
-  return row === undefined ? null : aiCaller(athleteId, connectionOf(row));
+  return row === undefined ? null : { ...aiCaller(athleteId, connectionOf(row.connection)), units: row.units ?? "lb" };
 }
 
 /** The claims of a valid Supabase token, or null. The consent page needs the user's id and email. */

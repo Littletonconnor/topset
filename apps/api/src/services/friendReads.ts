@@ -2,14 +2,7 @@
 // figures pass through their own sharing switches here, the one place a
 // lifter's training reaches another lifter. MCP never calls this file.
 import { and, eq, inArray } from "drizzle-orm";
-import type {
-  Friend,
-  FriendPage,
-  FriendSharing,
-  FriendsTab,
-  FriendWorkout,
-  StrengthBoard,
-} from "@topset/schema/friends.ts";
+import type { Friend, FriendPage, FriendSharing, FriendsTab, FriendWorkout } from "@topset/schema/friends.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
@@ -20,19 +13,13 @@ import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendChallengeResults.ts";
 import { cheerKey, cheersOn } from "./friendCheers.ts";
-import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
+import { levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
-import type { Lifter } from "./friendFigures.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
+import { strengthOf } from "./friendStrength.ts";
+import type { Person } from "./friendStrength.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-
-interface Person {
-  readonly lifter: Lifter;
-  readonly me: boolean;
-  readonly shares: FriendSharing;
-  readonly since: Date | null;
-}
 
 const LATEST_MAX = 30;
 
@@ -127,30 +114,6 @@ async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<
   });
 }
 
-function strengthOf(people: readonly Person[]): StrengthBoard[] {
-  const sharing = people.filter((person) => person.shares.strength);
-  const lifts = [...new Set(sharing.flatMap((person) => liftsLogged(person.lifter)))];
-  const order = ["elite", "advanced", "intermediate", "novice", "beginner"];
-  return lifts
-    .map((exerciseId) => ({
-      exercise_id: exerciseId,
-      rows: sharing
-        .filter((person) => liftsLogged(person.lifter).includes(exerciseId))
-        .map((person) => ({
-          athlete_id: person.lifter.id,
-          display_name: person.lifter.athlete.display_name,
-          me: person.me,
-          level: levelOf(person.lifter, exerciseId),
-          gain_pct: gainOf(person.lifter, exerciseId),
-        }))
-        .toSorted(
-          (a, b) =>
-            order.indexOf(a.level ?? "") - order.indexOf(b.level ?? "") || (b.gain_pct ?? 0) - (a.gain_pct ?? 0),
-        ),
-    }))
-    .filter((board) => board.rows.some((row) => !row.me));
-}
-
 /** The Friends tab. With no friends it is empty, and the app shows no tab. */
 export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab> {
   const friendIds = await friendIdsOf(deps, caller);
@@ -176,11 +139,18 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
   if (!friendIds.includes(friendId)) {
     return notFriends();
   }
-  const [me, friend] = await peopleOf(deps, caller, [friendId]);
+  const [[me, friend], rivalry] = await Promise.all([
+    peopleOf(deps, caller, [friendId]),
+    rivalryWith(deps, caller, friendId),
+  ]);
   if (me === undefined || friend === undefined) {
     return notFriends();
   }
   const month = addDays(`${friend.lifter.today.slice(0, 7)}-01`, -1).slice(0, 7);
+  const [workouts, together] = await Promise.all([
+    workoutsOf(deps, caller, { people: [me, friend], limit: PAGE_WORKOUTS, friendIds }),
+    togetherThisMonth(deps, caller, { friendId, month: me.lifter.today.slice(0, 7) }),
+  ]);
   const mine = liftsLogged(me.lifter);
   const theirs = friend.shares.strength ? liftsLogged(friend.lifter) : [];
   return {
@@ -189,8 +159,8 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     lifts: mine
       .filter((id) => theirs.includes(id))
       .map((id) => ({ exercise_id: id, mine: levelOf(me.lifter, id), theirs: levelOf(friend.lifter, id) })),
-    workouts: await workoutsOf(deps, caller, { people: [me, friend], limit: PAGE_WORKOUTS, friendIds }),
-    ...(await rivalryWith(deps, caller, friendId)),
-    runs_together: await togetherThisMonth(deps, caller, { friendId, month: me.lifter.today.slice(0, 7) }),
+    workouts,
+    ...rivalry,
+    runs_together: together,
   };
 }
