@@ -67,9 +67,11 @@ struct RunsAndWalksPageTests {
     func beside() {
         let runs = (1...14).map { outing("2026-11-\($0 < 10 ? "0" : "")\($0)", miles: 1) }
         let walk = outing("2026-11-20", miles: 1, walk: true)
-        #expect(RecentRunsCard.beside(runs[13], in: runs + [walk]).map(\.id) == runs[4...13].map(\.id))
-        #expect(RecentRunsCard.beside(runs[4], in: runs).map(\.id) == runs[4...13].map(\.id))
-        #expect(RecentRunsCard.beside(runs[2], in: runs).map(\.id) == runs[0...2].map(\.id))
-        #expect(RecentRunsCard.beside(runs[0], in: [runs[0], walk]).isEmpty)
+        let page = RunsAndWalksPage(runs + [walk], kind: .runs, unit: .mi, today: "2026-12-22")
+        #expect(page.beside(runs[13]).map(\.id) == runs[4...13].map(\.id))
+        #expect(page.beside(runs[4]).map(\.id) == runs[4...13].map(\.id))
+        #expect(page.beside(runs[2]).map(\.id) == runs[0...2].map(\.id))
+        let alone = RunsAndWalksPage([runs[0], walk], kind: .runs, unit: .mi, today: "2026-12-22")
+        #expect(alone.beside(runs[0]).isEmpty)
     }
 }

@@ -11,13 +11,12 @@ import Training
 /// the lifter ran it with. One from Apple Health names the app that recorded it.
 struct RunScreen: View {
     let run: RunSummary
-    /// Every run, or every walk, to stand it beside.
-    var others: [RunSummary] = []
+    /// Its last few of the same kind, oldest first, itself among them; empty when it stands alone.
+    let beside: [RunSummary]
     private let words = RunningWords()
     private let scale = DistanceUnit.long
 
     var body: some View {
-        let beside = RecentRunsCard.beside(run, in: others)
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
                 VStack(alignment: .leading, spacing: Space.s1) {

@@ -15,7 +15,6 @@ struct RunsAndWalksScreen: View {
     struct Route: Hashable {}
 
     @Environment(\.modelContext) private var context
-    @State private var outings: [RunSummary] = []
     @State private var pages: [RunKind: RunsAndWalksPage]?
     @State private var kind = RunKind.all
     @State private var opened: RunSummary?
@@ -57,7 +56,7 @@ struct RunsAndWalksScreen: View {
             }
         }
         .navigationDestination(item: $opened) { run in
-            RunScreen(run: run, others: outings.filter { $0.isWalk == run.isWalk })
+            RunScreen(run: run, beside: pages?[run.isWalk ? .walks : .runs]?.beside(run) ?? [])
         }
         .task { await load() }
     }
@@ -65,14 +64,12 @@ struct RunsAndWalksScreen: View {
     private func load() async {
         let runs = await RunQuery.load(from: context.container)
         let walks = await RunQuery.load(from: context.container, walks: true)
-        let both = runs + walks
-        pages = await RunsAndWalksPage.pages(both, unit: words.unit, today: LocalDate.string(for: .now))
-        outings = both
+        pages = await RunsAndWalksPage.pages(runs + walks, unit: words.unit, today: LocalDate.string(for: .now))
     }
 
     /// The filter helps only once there is something to leave out.
     private var hasBoth: Bool {
-        outings.contains { $0.isWalk } && outings.contains { !$0.isWalk }
+        pages?[.runs]?.weeks.isEmpty == false && pages?[.walks]?.weeks.isEmpty == false
     }
 
     private var filter: some View {

@@ -11,18 +11,7 @@ struct RecentRunsCard: View {
     let runs: [RunSummary]
     let current: RunSummary
 
-    /// How many bars it holds.
-    nonisolated static let count = 10
     private static let height: CGFloat = 84
-
-    /// The latest ten of the same kind when `run` is one of them, else the ten
-    /// that end with it. Oldest first; empty when it stands alone.
-    nonisolated static func beside(_ run: RunSummary, in others: [RunSummary]) -> [RunSummary] {
-        let sorted = others.filter { $0.isWalk == run.isWalk }.sorted { $0.startedAt < $1.startedAt }
-        guard let index = sorted.firstIndex(where: { $0.id == run.id }), sorted.count > 1 else { return [] }
-        let end = index >= sorted.count - count ? sorted.count : index + 1
-        return Array(sorted[max(0, end - count)..<end])
-    }
 
     var body: some View {
         let most = runs.map(\.metres).max() ?? 0
@@ -54,7 +43,7 @@ struct RecentRunsCard: View {
         let color = run.isWalk ? Palette.dataWalk : Palette.dataRun
         return VStack(spacing: Space.s1) {
             if isCurrent {
-                Text(verbatim: DistanceUnit.long.text(run.metres))
+                Text(verbatim: decimalText(DistanceUnit.long.value(ofMetres: run.metres)))
                     .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
                     .fixedSize().frame(width: 0)
             }

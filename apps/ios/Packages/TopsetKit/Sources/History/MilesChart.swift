@@ -5,8 +5,8 @@ import Store
 import SwiftUI
 import Training
 
-/// Distance each week as bars, runs at the bottom and walks stacked on top,
-/// with this week's total over its bar. Tapping a week hands back its Monday.
+/// Distance each week as bars, runs at the bottom and walks stacked on top.
+/// Tapping a week hands back its Monday.
 struct MilesChart: View {
     let weeks: [RunWeek]
     let onTap: (String) -> Void
@@ -39,16 +39,6 @@ struct MilesChart: View {
                         topLeadingRadius: piece.isTop ? Radius.sm / 3 : 0,
                         topTrailingRadius: piece.isTop ? Radius.sm / 3 : 0)
                 )
-                .annotation(
-                    position: .top, spacing: Space.s1,
-                    overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
-                ) {
-                    if piece.isTop, piece.monday == weeks.last?.monday {
-                        Text(verbatim: DistanceUnit.long.text(total))
-                            .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
-                            .fixedSize()
-                    }
-                }
             }
         }
         .chartXScale(domain: dates.range)

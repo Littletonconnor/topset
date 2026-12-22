@@ -43,6 +43,13 @@ nonisolated struct RunsAndWalksPage: Sendable {
     let paces: [Pace]
     /// Empty for All.
     let records: [Record]
+    /// Every one of this kind, oldest first, and where each sits, so a run's
+    /// page finds the few beside it without going through them all.
+    private let oldestFirst: [RunSummary]
+    private let position: [String: Int]
+
+    /// How many a run's page stands it beside.
+    static let besideCount = 10
 
     var thisWeek: RunWeek? { chart.last }
 
@@ -58,6 +65,8 @@ nonisolated struct RunsAndWalksPage: Sendable {
 
     init(_ all: [RunSummary], kind: RunKind, unit: RunUnit, today: String) {
         let outings = all.filter { kind.includes(walk: $0.isWalk) }.sorted { $0.startedAt > $1.startedAt }
+        oldestFirst = outings.reversed()
+        position = Dictionary(oldestFirst.enumerated().map { ($1.id, $0) }) { first, _ in first }
         chart = RunWeek.last(Self.chartWeeks, of: outings.map(\.outing), through: today)
         weeks = Dictionary(grouping: outings) { LocalDay.weekStart($0.localDate) }
             .map { monday, outings in
@@ -84,6 +93,15 @@ nonisolated struct RunsAndWalksPage: Sendable {
     /// with something in it, or the oldest.
     func week(tapped monday: String) -> String? {
         (weeks.first { $0.id <= monday } ?? weeks.last)?.id
+    }
+
+    /// The latest ten when `run` is one of them, else the ten that end with
+    /// it, oldest first. Empty when it stands alone.
+    func beside(_ run: RunSummary) -> [RunSummary] {
+        guard oldestFirst.count > 1, let index = position[run.id] else { return [] }
+        let count = Self.besideCount
+        let end = index >= oldestFirst.count - count ? oldestFirst.count : index + 1
+        return Array(oldestFirst[max(0, end - count)..<end])
     }
 
     /// Fastest mile, 5K and longest; walks skip the 5K, which isn't a walking record.
