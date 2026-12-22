@@ -13,10 +13,11 @@ import UserNotifications
 /// The app's root: onboarding until setup is finished, then the tabs. Setup
 /// reopens on its unfinished step after a quit, and from About › Show the
 /// welcome again.
-public struct RootView: View {
+struct RootView: View {
     private let version: String
     private let sync: SyncService
     private let health: HealthService
+    private let runs: RunKeeper
     private let permissions: SystemPermissions
     private let signIn: any SignInService
 
@@ -31,16 +32,20 @@ public struct RootView: View {
     ///   - version: shown in Settings, such as "1.0 (1)".
     ///   - sync: started by `AppScene`; screens only read its status.
     ///   - health: Apple Health, made by `AppScene`.
+    ///   - runs: the run or walk under way, made by `AppScene`.
     ///   - signIn: the account service, made by `AppScene`.
-    public init(version: String, sync: SyncService, health: HealthService, signIn: any SignInService) {
+    init(
+        version: String, sync: SyncService, health: HealthService, runs: RunKeeper, signIn: any SignInService
+    ) {
         self.version = version
         self.sync = sync
         self.health = health
+        self.runs = runs
         self.signIn = signIn
         permissions = .live(health: health)
     }
 
-    public var body: some View {
+    var body: some View {
         Group {
             if deleting {
                 Palette.bg.ignoresSafeArea()
@@ -50,6 +55,7 @@ public struct RootView: View {
                     version: version,
                     sync: sync,
                     health: health,
+                    runs: runs,
                     permissions: permissions,
                     signIn: signIn,
                     handoff: $handoff,
@@ -132,6 +138,7 @@ public struct RootView: View {
         WorkoutReminders.forget()
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
+        runs.discard()
         WidgetSnapshotStore.write(.empty)
         Task {
             await Task.yield()
@@ -167,6 +174,7 @@ extension Preferences.Appearance {
     if let container = try? TopsetStore.makeContainer(inMemory: true) {
         RootView(
             version: "1.0 (1)", sync: SyncService(container: container), health: HealthService(container: container),
+            runs: RunKeeper(container: container),
             signIn: OnDeviceSignIn()
         )
         .modelContainer(container)

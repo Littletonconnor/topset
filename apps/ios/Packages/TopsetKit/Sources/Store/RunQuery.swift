@@ -61,6 +61,15 @@ public enum RunQuery {
         return rows.compactMap(summary).sorted { $0.startedAt > $1.startedAt }
     }
 
+    /// Whether the run that started at this moment is saved: one second of
+    /// slack, since two can't start that close together.
+    public static func hasRun(startedAt: Date, in context: ModelContext) -> Bool {
+        [false, true].contains { walks in
+            runs(in: context, walks: walks, since: startedAt.addingTimeInterval(-1))
+                .contains { abs($0.startedAt.timeIntervalSince(startedAt)) < 1 }
+        }
+    }
+
     /// One run or walk by its workout's id.
     public static func run(_ workoutID: String, in context: ModelContext) -> RunSummary? {
         var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == workoutID })

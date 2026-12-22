@@ -83,6 +83,14 @@ public struct StepStride: Codable, Sendable, Equatable {
         return Self.clamp(meanY + slope * (x - meanX))
     }
 
+    /// The ground `steps` covered in `seconds`: the learned stride, or the
+    /// phone's own distance until there is one.
+    public func metres(steps: Int, seconds: Double, phoneMetres: Double?) -> Double {
+        guard steps > 0, seconds > 0 else { return 0 }
+        if !isLearned, let phoneMetres { return phoneMetres }
+        return Double(steps) * metresPerStep(at: Double(steps) / seconds * 60)
+    }
+
     private static func clamp(_ stride: Double) -> Double {
         min(max(stride, strides.lowerBound), strides.upperBound)
     }

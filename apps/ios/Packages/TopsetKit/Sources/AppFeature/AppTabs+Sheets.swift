@@ -119,14 +119,9 @@ extension AppTabs {
         } else if pastRunNext {
             pastRunNext = false
             sheet = .logRun
+        } else {
+            openWaitingRun()
         }
-    }
-
-    /// The run's live screen; one at a time.
-    private func openRun(_ start: RunStart) {
-        guard run == nil else { return }
-        run = LiveRun(start)
-        runShown = true
     }
 
     private func closable(_ screen: some View) -> some View {
