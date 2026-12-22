@@ -324,8 +324,11 @@ photograph_when_drawn() {
   while true; do
     sleep 5
     waited=$((waited + 5))
-    xcrun simctl io "$simulator_id" screenshot --type=png "$file" >/dev/null 2>&1
-    if (($(wc -c <"$file") > 120000)); then break; fi
+    # A simulator still starting up can refuse one; the next try gets it.
+    if xcrun simctl io "$simulator_id" screenshot --type=png "$file" >/dev/null 2>&1 &&
+      (($(wc -c <"$file") > 120000)); then
+      break
+    fi
     if ((waited >= 300)); then
       echo "ios: $(basename "$file") was still blank after $waited s" >&2
       return 1
