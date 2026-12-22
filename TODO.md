@@ -367,13 +367,14 @@ What shapes the order, checked 22 Dec:
 
 - [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence
       that says why to switch, three proofs a video can show, and what never
-      to claim. Suggested first lifter: someone who already logs in Strong,
-      Hevy or a spreadsheet and uses Claude or ChatGPT. Every line also has to
-      hold for a lifter with no AI. The marketing reviewer checks it.
+      to claim. Start from the [marketing reviewer](https://claude.ai/artifact/WQ3aePJJmxBfbciGz3SdGN): lifters who already log in Notes, a spreadsheet or another app come first, the line is "Log the set. Know what's next.", and AI is a reason to share it, never a requirement.
 - [ ] 🙋 OK that page, and answer the two questions under Waiting on Connor ›
       First users.
 
 ### 2. Somewhere to send people
+
+- [ ] 🤖 Fix the App Store page before sending anyone to it: retake the screenshots with a set logged and a good week showing, one short line on each, and a subtitle that leads with lifting. The five findings are in the thread "Create a marketing reviewer".
+- [ ] 🙋 Upload them in App Store Connect with the first update.
 
 - [ ] 🤖 Design a home page for `gettopset.app` on the canvas: the one
       sentence, a short clip of logging a set, three screens, and the App
@@ -409,13 +410,12 @@ turn on two-factor sign-in for each.
 - [ ] 🤖 Write the subreddit's rules, welcome post and first three threads:
       what's new, what should come next, and show your program. It is a home
       for people who already use Topset, so expect it to be quiet at first.
-- [ ] 🙋 Save X, Threads and a Discord for later. Three video accounts and
-      Reddit are enough to keep up with.
+- [ ] 🙋 Save X, Threads and a Discord for later. TikTok gets the attention; Instagram and YouTube reuse its clips.
 
 ### 5. The first ten videos
 
 Vertical, 15 to 30 seconds, captions on, the app on screen in the first two
-seconds. The same file goes to TikTok, Reels and Shorts.
+seconds. Each is made for TikTok, then the cover, caption and safe areas are refitted for Reels and Shorts. The marketing reviewer checks every one before it goes out, and none shows a real lifter's training without their written yes.
 
 - [ ] 🤖 A script and storyboard for ten, each about one thing. Starting list:
       log a set in one tap, what to lift next and why, log from the Lock
@@ -437,9 +437,8 @@ seconds. The same file goes to TikTok, Reels and Shorts.
 A trial, so it is clear what a post costs and what works before it becomes
 routine.
 
-- [ ] 🤖 A 14-day calendar, mixing the ten videos with four short updates on
-      what changed in the app that week.
-- [ ] 🙋 Schedule week one in one sitting, then week two.
+- [ ] 🤖 A 14-day calendar, mixing the ten videos with four short posts that help someone train even if they never install.
+- [ ] 🙋 Schedule week one in one sitting, then week two. Note how long each took: if a post a day can't be kept up for eight weeks, three to five good ones a week is the fallback.
 - [ ] 🙋 Answer every comment within a day. Ten minutes.
 - [ ] 🤖 At the end, rank the 14 by how long people watched and how many
       installed, and name the two kinds worth repeating.
@@ -453,8 +452,7 @@ mention an app.
       account, with no link.
 - [ ] 🤖 List the communities where Topset fits (lifting, iPhone apps, Claude
       and ChatGPT, people who build apps), with each one's current rule on
-      posting your own app and the day it allows it. Read each rule on the day,
-      since they change.
+      posting your own app and the day it allows it. Read each rule on the day, since they change; r/Fitness wants its moderators asked first.
 - [ ] 🤖 Each week, find up to five threads asking for something Topset does
       and draft an answer that helps even if nobody installs.
 - [ ] 🙋 Post the ones you'd say yourself, always saying you made the app.
@@ -482,8 +480,7 @@ Once the ten lifters are still logging and nothing big is broken.
       per channel (TikTok, Instagram, YouTube, Reddit, directories). App Store
       Connect offers them only once the app has analytics, and shows a
       channel's numbers after five people install from it.
-- [ ] 🤖 A Monday summary in one thread: installs by channel, lifters who
-      logged a first and a third workout as counts only, and the best post.
+- [ ] 🤖 A Monday summary in one thread: installs by channel, lifters who logged a first workout, a third, and one in their fourth week (counts only, from what the server already has), and the best post.
 - [ ] 🤖 Before any post takes off, check the sign-in email limit (30 an hour)
       and Railway's hard limit against 1,000 new lifters in a day. Both stop
       people at the door.
@@ -492,9 +489,7 @@ Once the ten lifters are still logging and nothing big is broken.
 
 Only after part 6 says which posts work.
 
-- [ ] 🤖 Every Sunday, draft the week's seven posts: what shipped that week
-      from merged pull requests, one feature explained, one lifting tip from
-      Topset's training rules, and one lifter's story if they said yes.
+- [ ] 🤖 Every Sunday, draft the week's posts: mostly lifting tips from Topset's training rules, then one feature explained and one on what the latest App Store update added.
 - [ ] 🙋 Approve and schedule them in one sitting. If a week has fewer than
       seven good ones, post fewer.
 - [ ] 🤖 Share what's new on r/gettopset with each App Store update.
