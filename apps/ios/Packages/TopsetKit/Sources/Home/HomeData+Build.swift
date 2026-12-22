@@ -18,7 +18,8 @@ nonisolated extension HomeData {
         var health: [BodyMetric]
         var goals: [LifterGoal]
         /// "2026-12-14" for each day lifted since the first of the month three
-        /// months back, which can reach past the 12 weeks above.
+        /// months back, which can reach past the 12 weeks above, and since last
+        /// January 1 while the year's recap is offered.
         var monthsLiftedOn: Set<String> = []
     }
 
@@ -29,6 +30,7 @@ nonisolated extension HomeData {
         liftedOn = Set(inputs.workouts.map(\.localDate))
         months = (0..<3).reversed().map { MonthDays(back: $0, now: now, trainedOn: inputs.monthsLiftedOn) }
         monthsBefore = Self.monthsBefore(now: now, first: inputs.firstWorkoutAt, liftedOn: inputs.monthsLiftedOn)
+        recaps = RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn)
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count

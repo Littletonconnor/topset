@@ -48,24 +48,15 @@ struct WorkoutSummaryTextShareTests {
         #expect(flat.detail == "Est. max 300 lb")
     }
 
-    @Test("the summary shares its biggest gain, and the workout when nothing is new")
-    func summaryPick() {
+    @Test("the summary shares the workout first, then its biggest gain when something is new")
+    func summaryPicks() {
         let small = best("barbell-bench-press", e1rm: 202, previous: 200)
         let big = best("back-squat", e1rm: 300, previous: 270)
-        #expect(WorkoutSummaryText.shareMoment(result(bests: [small, big])).title == "Back Squat")
-        let workout = WorkoutSummaryText.shareMoment(result(bests: []))
-        #expect(workout.kind == .workout)
-        #expect(workout.title == "Lower A")
-        #expect(workout.headline == "48 min")
-        #expect(workout.detail == "2 lifts · 18 sets")
-        #expect(workout.detailWithoutWeights == workout.detail)
-        #expect(workout.exerciseID == "back-squat")
-    }
-
-    @Test("the workout counts its new bests")
-    func workoutCountsBests() {
-        let moment = WorkoutSummaryText.workoutMoment(
-            result(bests: [best("back-squat", e1rm: 300, previous: 290)], lifts: 1))
-        #expect(moment.detail == "1 lift · 18 sets · 1 new best")
+        let workout = ShareMoment(
+            kind: .workout, kicker: "Thursday", title: "Lower A", exerciseID: nil, headline: "Lower A",
+            headlineWithoutWeights: "Lower A", detail: "48 min", detailWithoutWeights: "48 min")
+        let both = WorkoutSummaryText.shareMoments(result(bests: [small, big]), workout: workout)
+        #expect(both.map(\.title) == ["Lower A", "Back Squat"])
+        #expect(WorkoutSummaryText.shareMoments(result(bests: []), workout: workout) == [workout])
     }
 }
