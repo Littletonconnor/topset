@@ -32,6 +32,7 @@ struct YourWeekScreen: View {
                     items: Weekday.allCases, selected: form.days,
                     letter: { String($0.short.prefix(1)) }, name: { $0.name }
                 ) { form.days = $0 }
+                .inFixedShape()
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {

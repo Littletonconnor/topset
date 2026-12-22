@@ -157,6 +157,8 @@ extension ChallengeRevealScreen {
                 PrimaryButton("Done", action: onDone)
             }
         }
+        // The dock stays small enough to read the result above it.
+        .inFixedShape()
     }
 
     var header: some View {

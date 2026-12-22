@@ -74,6 +74,7 @@ struct RepsAtWeightCard: View {
                 AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink2)
             }
         }
+        .inFixedShape()
         .frame(height: 160)
         .accessibilityLabel(Text(verbatim: "Most reps at \(loadLabel(weight.loadLb)), each workout"))
         .accessibilityValue(Text(verbatim: weight.points.map { "\($0.reps)" }.formatted(.list(type: .and))))

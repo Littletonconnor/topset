@@ -25,6 +25,7 @@ struct BlockSection: View {
                 items: Weekday.allCases, selected: block.weekdays, minimum: 1,
                 letter: { String($0.short.prefix(1)) }, name: { $0.name }
             ) { block.weekdays = $0.sorted() }
+            .inFixedShape()
             .listRowBackground(Palette.surface1)
             Picker("Workout length", selection: $block.sessionMinutes) {
                 Text("No limit").tag(Int?.none)
