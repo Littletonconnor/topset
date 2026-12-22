@@ -74,7 +74,14 @@ struct InsightDetailScreen: View {
                 if InsightButtons.showsAsk(record, canAsk: handlers.canAsk(insight)) {
                     TintedButton(
                         "Ask \(record.author)", systemImage: "sparkles", tint: Palette.dataSleep
-                    ) { handlers.ask(insight) }
+                    ) {
+                        // An ask that is the finding's own action counts as acting on it.
+                        if let action = record.action, action.kind == InsightButtons.askKind {
+                            handlers.act(insight, action)
+                        } else {
+                            handlers.ask(insight)
+                        }
+                    }
                 }
             }
             .listRowBackground(Color.clear)
