@@ -308,9 +308,10 @@ Live Activities only for a running workout.
 - [x] 🤖 **Widgets' privacy manifest** lists the diagnostic data Sentry
       sends from them, as the app's does.
 - [x] 🤖 **Screenshots from the real app and an iPad**: a hand-started iOS
-      run (Actions › iOS › Run workflow on main) now also saves the six App
-      Store screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the main screens on an iPad (`ipad/`) in its `screenshots`
-      artifact.
+      run (Actions › iOS › Run workflow on main) saves the main screens on an
+      iPad (`ipad/`) in its `screenshots` artifact. The App Store photos
+      workflow prints the five App Store screenshots at 1206 × 2622 into its
+      log: run it by hand, or add the `store` label to a pull request.
 - [x] 🤖 **iPad checked** (18 Dec run): every main screen works in the
       iPhone window on iPad, nothing cut off.
 - [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
@@ -378,11 +379,12 @@ everyone who joins before Topset Pro launches gets three months of Pro free. Nev
 
 ### 2. Somewhere to send people
 
-- [ ] 🤖 Fix the App Store page before sending anyone to it: retake the
-      screenshots with a set logged and a good week showing, one short line on
-      each, and a subtitle that leads with lifting. The five findings are in
-      the thread "Create a marketing reviewer".
-- [ ] 🙋 Upload them in App Store Connect with the first update.
+- [x] 🤖 Fix the App Store page before sending anyone to it (22 Dec): five
+      screenshots with one short line each, showing a set logged and a good
+      week, and the subtitle "Log the set. Know what's next."
+- [ ] 🙋 Upload them in App Store Connect with the first update: the five
+      images in the project files under `app-store/captioned/`, in order, and
+      the subtitle under App Information.
 - [ ] 🤖 Design a home page for `gettopset.app` on the canvas: the one sentence,
       a short clip of logging a set, three screens, and the App Store button.
       The API serves Help, Privacy and the AI guide today, but no home page.

@@ -11,6 +11,7 @@
     "gen:check": "node ../../scripts/swift.ts openapi:check",
     "swift:test": "scripts/linux.sh",
     "screenshots": "scripts/xcode.sh screenshots",
+    "store": "scripts/xcode.sh store",
     "sweep": "scripts/xcode.sh sweep",
     "journey": "scripts/xcode.sh journey",
     "flows": "scripts/xcode.sh flows",

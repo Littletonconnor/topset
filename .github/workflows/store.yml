@@ -1,0 +1,45 @@
+name: App Store photos
+
+# The five App Store screenshots at full size, printed into the job's log. It
+# runs when a pull request gets the `store` label, or when started by hand
+# (Actions › App Store photos › Run workflow). It is its own workflow so that
+# taking the label off and adding it again queues the photos again, without
+# touching the iOS check, when GitHub had no Mac for them.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+# Any label starts this workflow, so only a new `store` one replaces a run.
+concurrency:
+  group: store-${{ github.ref }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'store'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Build the app
+        run: apps/ios/scripts/xcode.sh build
+
+      - name: Photograph the App Store screens
+        run: apps/ios/scripts/xcode.sh store
