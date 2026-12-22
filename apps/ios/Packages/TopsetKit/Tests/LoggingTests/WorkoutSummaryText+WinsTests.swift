@@ -110,6 +110,11 @@ struct WorkoutSummaryTextWinsTests {
     @Test("time, sets and lifts read as one line")
     func meta() {
         #expect(WorkoutSummaryText.meta(result([lift("Bench", .addLoad, sets: full)])) == "58:12 · 9 sets · 1 lift")
+        // A lift only warmed up for is not one of the workout's lifts.
+        let warmedUp = lift("Row", .hold, sets: [SetInput(type: .warmup, loadLb: 75, reps: 8, rpe: nil)])
+        #expect(
+            WorkoutSummaryText.meta(result([lift("Bench", .addLoad, sets: full), warmedUp]))
+                == "58:12 · 9 sets · 1 lift")
     }
 }
 

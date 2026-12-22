@@ -30,7 +30,6 @@ extension WorkoutSummaryText {
     /// "48 min" and "6 lifts · 18 sets · 2 new bests"; no loads in either.
     static func workoutMoment(_ result: WorkoutResult) -> ShareMoment {
         let minutes = max(1, Int((Double(result.figures.durationSeconds) / 60).rounded()))
-        let lifts = result.nextTimes.count == 1 ? "1 lift" : "\(result.nextTimes.count) lifts"
         let sets = result.figures.workingSets == 1 ? "1 set" : "\(result.figures.workingSets) sets"
         let bests: String? =
             switch result.bests.count {
@@ -38,7 +37,7 @@ extension WorkoutSummaryText {
             case 1: "1 new best"
             default: "\(result.bests.count) new bests"
             }
-        let detail = [lifts, sets, bests].compactMap { $0 }.joined(separator: " · ")
+        let detail = [liftCount(result), sets, bests].compactMap { $0 }.joined(separator: " · ")
         return ShareMoment(
             kind: .workout, kicker: result.startedAt.formatted(.dateTime.weekday(.wide)), title: result.name,
             exerciseID: result.nextTimes.first?.exerciseID, headline: "\(minutes) min",

@@ -17,7 +17,8 @@ struct WorkoutSummaryTextShareTests {
         let next = (0..<lifts).map { index in
             WorkoutResult.NextTime(
                 exerciseID: index == 0 ? "back-squat" : "barbell-bench-press", name: "Lift", loadLb: 200,
-                because: "Hit 8, 8, 8.", decision: .hold)
+                because: "Hit 8, 8, 8.", decision: .hold,
+                sets: [SetInput(type: .working, loadLb: 200, reps: 8, rpe: 8)])
         }
         return WorkoutResult(
             workoutID: "w", name: "Lower A", startedAt: Date(timeIntervalSince1970: 1_800_000_000),
