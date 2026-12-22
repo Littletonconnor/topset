@@ -119,7 +119,7 @@ extension SessionLimits {
         return isKey(String(day))
     }
 
-    /// A run's detail inside the server's bounds: heart rates it can't hold
+    /// A run's detail inside the server's bounds: figures it can't hold
     /// are dropped, never the run (RunDetail in packages/schema/src/log.ts).
     static func fitted(run: RunDetailRecord) -> RunDetailRecord {
         let bpm: (Int?) -> Int? = { value in value.flatMap { (30...250).contains($0) ? $0 : nil } }
@@ -129,7 +129,9 @@ extension SessionLimits {
             return RunDetailRecord.Split(meters: split.meters, seconds: split.seconds, avgBpm: bpm(split.avgBpm))
         }
         let gain = run.elevationGainM.flatMap { $0.isFinite && (0...20_000).contains($0) ? $0 : nil }
-        return RunDetailRecord(avgBpm: bpm(run.avgBpm), maxBpm: bpm(run.maxBpm), elevationGainM: gain, splits: splits)
+        let steps = run.steps.flatMap { (1...500_000).contains($0) ? $0 : nil }
+        return RunDetailRecord(
+            avgBpm: bpm(run.avgBpm), maxBpm: bpm(run.maxBpm), elevationGainM: gain, steps: steps, splits: splits)
     }
 
     /// Metres, never negative.
