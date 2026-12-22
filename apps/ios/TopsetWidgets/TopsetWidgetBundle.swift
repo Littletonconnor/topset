@@ -18,11 +18,13 @@ struct TopsetWidgetBundle: WidgetBundle {
         LiftWidget()
         WorkoutLiveActivity()
         RunLiveActivity()
+        StartWorkoutControl()
+        LogSetControl()
     }
 }
 
 /// Tells the system about the intents declared in the package: Edit Widget's
-/// lift picker and the Live Activity's buttons.
+/// lift picker, the Live Activity's button and the controls.
 struct TopsetWidgetsIntents: AppIntentsPackage {
     static var includedPackages: [any AppIntentsPackage.Type] { [WidgetsIntents.self] }
 }

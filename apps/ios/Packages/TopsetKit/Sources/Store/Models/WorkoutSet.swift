@@ -12,7 +12,8 @@ public final class WorkoutSet {
         case row
         /// The Log set button in the dock.
         case dock
-        /// Log set on the Lock Screen or in the Dynamic Island.
+        /// Logged with the app closed: the Lock Screen, the Dynamic Island, Siri,
+        /// Shortcuts, Control Center or the Action button.
         case liveActivity = "live_activity"
     }
 
