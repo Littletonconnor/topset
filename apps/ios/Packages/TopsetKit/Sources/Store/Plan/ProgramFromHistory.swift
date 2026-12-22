@@ -129,10 +129,10 @@ public enum ProgramFromHistory {
         let low = Double(median(reps))
         let rpes = done.flatMap { $0.compactMap(\.rpe) }
         let rpe = rpes.isEmpty ? 8 : min(9, max(6, Double(median(rpes.map { Int($0.rounded()) }))))
-        let compound = Catalog.exercise(id)?.mechanic != .isolation
         return Prescription(
             slotKey: "", exerciseID: id, sets: sets, reps: WireRange(min: low, max: low + 2), target: .rpe,
-            rpe: WireRange(min: rpe, max: rpe), restSeconds: compound ? rest.compound : rest.isolation)
+            rpe: WireRange(min: rpe, max: rpe),
+            restSeconds: Catalog.defaultRest(id, reps: low + 2, compound: rest.compound, isolation: rest.isolation))
     }
 
     static func median(_ values: [Int]) -> Int {

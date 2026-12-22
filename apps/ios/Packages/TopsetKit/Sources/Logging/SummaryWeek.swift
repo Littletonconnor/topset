@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The week this workout fed, on Workout complete, drawn the way Home draws
 /// it: "This week" with the count beside it, then the seven discs on the page
-/// itself, with no card and no line under them. Today's disc fills as the
+/// itself, with no card, and the program's next workout under them. Today's disc fills as the
 /// workout-done chime plays. VoiceOver hears the count and what closes the week.
 struct SummaryWeek: View {
     let week: WorkoutSummaryText.Week
@@ -22,6 +22,12 @@ struct SummaryWeek: View {
             }
             .padding(.horizontal, Space.s1)
             WeekRow(days: week.days, landed: landed)
+            if let next = week.next {
+                Text(verbatim: next)
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, Space.s1)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
@@ -29,6 +35,6 @@ struct SummaryWeek: View {
     }
 
     private var spoken: String {
-        ["This week", week.short, week.line].compactMap(\.self).joined(separator: ". ")
+        ["This week", week.short, week.line, week.next].compactMap(\.self).joined(separator: ". ")
     }
 }

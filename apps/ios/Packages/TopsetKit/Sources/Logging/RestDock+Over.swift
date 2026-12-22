@@ -7,7 +7,7 @@ import SwiftUI
 /// glass throughout, so it changes colour in place.
 extension RestDock {
     func blue(label: String) -> some View {
-        HStack(spacing: Space.s3) {
+        row {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
                     Text("Go")
@@ -26,7 +26,7 @@ extension RestDock {
                 endLabel
                     .foregroundStyle(Palette.accentText)
                     .padding(.horizontal, Space.s4)
-                    .frame(height: Self.height - 2 * Self.inset)
+                    .barButton(stacked: stacked)
                     .background(Palette.onAccent, in: .capsule)
                     .contentShape(.capsule)
                     // A white capsule with blue ink on the blue bar, in both modes.
@@ -34,10 +34,8 @@ extension RestDock {
             }
             .buttonStyle(.plain)
         }
-        .padding(.leading, Space.s5)
-        .padding(.trailing, Self.inset)
-        .frame(height: Self.height)
-        .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+        .barSize(stacked: stacked)
+        .glassEffect(.regular.tint(Palette.accent).interactive(), in: shape)
         .glassEffectID(Self.glassID, in: glass)
         .padding(.horizontal, Space.s3)
         .gesture(swipeDown(onDismiss))
@@ -47,7 +45,7 @@ extension RestDock {
     /// Glass again: Go in blue, "Rest over" over "240 × 4 @ 8", and
     /// Log set 2 as the bar's one blue button (Close when nothing is left).
     func calm(lead: String, label: String) -> some View {
-        HStack(spacing: Space.s3) {
+        row {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
                     Text(verbatim: lead)
@@ -69,16 +67,14 @@ extension RestDock {
                 endLabel
                     .foregroundStyle(logTitle == nil ? Palette.ink : Palette.onAccent)
                     .padding(.horizontal, Space.s4)
-                    .frame(height: Self.height - 2 * Self.inset)
+                    .barButton(stacked: stacked)
                     .background(logTitle == nil ? Palette.fillControlStrong : Palette.accent, in: .capsule)
                     .contentShape(.capsule)
             }
             .buttonStyle(.plain)
         }
-        .padding(.leading, Space.s5)
-        .padding(.trailing, Self.inset)
-        .frame(height: Self.height)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .barSize(stacked: stacked)
+        .glassEffect(.regular.interactive(), in: shape)
         .glassEffectID(Self.glassID, in: glass)
         .padding(.horizontal, Space.s3)
         .gesture(swipeDown(onDismiss))

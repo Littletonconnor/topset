@@ -44,6 +44,9 @@ public struct WorkoutResult: Hashable, Sendable {
         public var plannedSets: Int?
         /// The plan's RPE range, so the summary can name the effort that adds weight.
         public var rpe: Bounds?
+        /// A new lifter's barbell compound: it adds weight once every set hits
+        /// its reps, not the top of the range.
+        public var linear: Bool
         public var id: String { exerciseID }
 
         public init(
@@ -60,7 +63,8 @@ public struct WorkoutResult: Hashable, Sendable {
             columns: SetColumns? = nil,
             lastTime: [SetInput] = [],
             plannedSets: Int? = nil,
-            rpe: Bounds? = nil
+            rpe: Bounds? = nil,
+            linear: Bool = false
         ) {
             self.exerciseID = exerciseID
             self.name = name
@@ -76,6 +80,7 @@ public struct WorkoutResult: Hashable, Sendable {
             self.lastTime = lastTime
             self.plannedSets = plannedSets
             self.rpe = rpe
+            self.linear = linear
         }
 
         /// Today's top set against last time's, when it beat it.
@@ -99,10 +104,12 @@ public struct WorkoutResult: Hashable, Sendable {
     public var lead: VersusLastTime? { VersusLastTime.lead(nextTimes.compactMap(\.versusLastTime)) }
     /// A lighter week to offer, when this workout found a second lift stalled this week.
     public var earlyDeload: EarlyDeload?
+    /// A lighter session: its lifts go back up next time.
+    public var deload: Bool
 
     public init(
         workoutID: String, name: String, startedAt: Date, figures: WorkoutFigures, bests: [Best],
-        nextTimes: [NextTime], earlyDeload: EarlyDeload? = nil
+        nextTimes: [NextTime], earlyDeload: EarlyDeload? = nil, deload: Bool = false
     ) {
         self.workoutID = workoutID
         self.name = name
@@ -111,6 +118,7 @@ public struct WorkoutResult: Hashable, Sendable {
         self.bests = bests
         self.nextTimes = nextTimes
         self.earlyDeload = earlyDeload
+        self.deload = deload
     }
 
     /// The best set on this lift today, if it was one.

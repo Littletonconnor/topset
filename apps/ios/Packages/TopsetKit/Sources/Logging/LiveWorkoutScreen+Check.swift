@@ -16,39 +16,25 @@ extension LiveWorkoutScreen {
             runHold(set)
             return
         }
-        if !set.isLogged, let missing = missingField(set) {
+        if !set.isLogged, let missing = SetCheck.missingField(set) {
             type(set, missing)
             return
         }
         goNext = false
+        leaving = nil
         guard !set.isLogged else {
             log.unlog(set)
             return
         }
         restExercise = set.exercise?.name
         restOverAt = nil
-        // Rest-pause, myo-reps and drop sets: the next mini set or drop comes first.
-        log.planPart(after: set)
-        // In a superset the next lift of the round follows straight away, and
-        // after a lift's last set the next exercise does: no rest runs on.
         let roundContinues = SupersetOrder.roundContinues(after: set)
-        if roundContinues || RestPolicy.endsLift(set), workout.restEndsAt != nil { log.endRest(of: workout) }
-        log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
+        SetCheck.log(set, via: via, with: log, athlete: athlete)
         goNext = roundContinues
         logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
         logTick += 1
         adjustLoads(after: set)
-        advance(from: set.exercise)
-    }
-
-    /// The lift's last set, or the superset's, was just logged: fold it and
-    /// open the next one with sets left.
-    private func advance(from exercise: WorkoutExercise?) {
-        let progress = WorkoutProgress(workout)
-        guard let exercise, progress.block(of: open)?.contains(where: { $0.exercise.id == exercise.id }) == true,
-            progress.isBlockDone(exercise.id)
-        else { return }
-        open = progress.nextOpen(after: exercise.id)?.exercise.id
+        leave(after: set)
     }
 
     /// Starts the hold on `set`, or stops the one running on it and logs

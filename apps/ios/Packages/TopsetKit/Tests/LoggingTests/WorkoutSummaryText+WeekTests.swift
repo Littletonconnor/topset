@@ -8,10 +8,10 @@ import Training
 
 @Suite("Workout complete: the week and milestones")
 struct WorkoutSummaryTextWeekTests {
-    private let monday = Date(timeIntervalSince1970: 1_797_206_400)  // Mon 14 Dec 2026, 00:00 UTC
+    let monday = Date(timeIntervalSince1970: 1_797_206_400)  // Mon 14 Dec 2026, 00:00 UTC
 
     /// A week whose day `today` (0 = Monday) is today, lifting `lifted` and planning `planned`.
-    private func week(today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false) -> FinishWeek {
+    func week(today: Int, lifted: Set<Int>, planned: Set<Int>?, deload: Bool = false) -> FinishWeek {
         let days = (0..<7).map { index in
             FinishWeek.Day(
                 date: monday.addingTimeInterval(Double(index) * 86_400), letter: "MTWTFSS".map(String.init)[index],
@@ -71,5 +71,18 @@ struct WorkoutSummaryTextWeekTests {
         #expect(summary.moment == .init(kind: .milestone, title: "100 workouts", lines: ["Next: 250."]))
         #expect(summary.meta.hasPrefix("Workout 100 · "))
         #expect(WorkoutSummaryText.milestone(99) == nil)
+    }
+}
+
+extension WorkoutSummaryTextWeekTests {
+    @Test("the next workout is named with its day, or alone on any days")
+    func nextWorkout() {
+        let next = FinishWeek.NextWorkout(name: "Lower A", date: monday.addingTimeInterval(2.5 * 86_400))
+        #expect(WorkoutSummaryText.nextWorkout(next).hasPrefix("Next: Lower A, "))
+        #expect(WorkoutSummaryText.nextWorkout(.init(name: "Lower A", date: nil)) == "Next: Lower A")
+        let base = week(today: 0, lifted: [0], planned: [0, 2])
+        #expect(WorkoutSummaryText.week(base).next == nil)
+        let named = FinishWeek(days: base.days, planned: 2, deload: false, lifetime: 4, next: next)
+        #expect(WorkoutSummaryText.week(named).next?.hasPrefix("Next: Lower A, ") == true)
     }
 }

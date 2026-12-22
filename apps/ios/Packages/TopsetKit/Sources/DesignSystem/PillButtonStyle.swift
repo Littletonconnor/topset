@@ -14,10 +14,10 @@ public struct PillButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(.subheadline, weight: .semibold))
             .labelStyle(PillLabelStyle())
-            .foregroundStyle(prominent ? Palette.accentText : Palette.ink)
+            .foregroundStyle(prominent ? Palette.onAccentTint : Palette.ink)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(prominent ? Palette.accentText.opacity(0.16) : Palette.fillControl, in: .capsule)
+            .background(prominent ? Palette.accentTint : Palette.fillControl, in: .capsule)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .padding(.vertical, (HitTarget.min - 36) / 2)
             .contentShape(.rect)

@@ -31,8 +31,12 @@ public struct SessionPlan: Hashable, Sendable {
         for change in changes {
             Self.apply(change, to: &slots)
         }
+        let lighter = deload || changes.contains { Self.lighterDay($0) }
+        if lighter {
+            for index in slots.indices { slots[index].prescription = slots[index].prescription.eased }
+        }
         self.slots = slots
-        self.deload = deload || changes.contains { Self.lighterDay($0) }
+        self.deload = lighter
     }
 
     /// The changes a deload week makes to every slot: its load percent and
@@ -88,5 +92,20 @@ public struct SessionPlan: Hashable, Sendable {
         case .skipExercise, .skipDay, .moveDay:
             break
         }
+    }
+}
+
+extension Prescription {
+    /// The hardest a set in a lighter session goes: 4 or more reps left.
+    static let easedRPE = 6.0
+
+    /// The slot as a lighter session runs it: the effort comes down with the
+    /// load, so the target never asks for more than RPE 6.
+    public var eased: Prescription {
+        guard rpe != nil || reps != nil else { return self }
+        var eased = self
+        eased.rpe = WireRange(
+            min: min(rpe?.min ?? Self.easedRPE, Self.easedRPE), max: min(rpe?.max ?? Self.easedRPE, Self.easedRPE))
+        return eased
     }
 }

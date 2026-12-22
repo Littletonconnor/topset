@@ -37,22 +37,34 @@ extension CheckInScreen {
         }
     }
 
+    /// The muscles off their range first, each with how far; the rest behind one row.
     var musclesSection: some View {
         Section {
-            ForEach(checkIn.muscles) { line in
-                Button {
-                    muscle = MuscleChoice(line: line, suggested: nil)
+            let (off, inRange) = MuscleSetsRow.split(checkIn.muscles)
+            ForEach(off) { muscleButton($0) }
+            if !inRange.isEmpty {
+                DisclosureGroup {
+                    ForEach(inRange) { muscleButton($0) }
                 } label: {
-                    MuscleSetsRow(line: line).contentShape(.rect)
+                    Text(verbatim: MuscleSetsRow.inRangeText(inRange.count, of: checkIn.muscles.count))
+                        .font(.topsetBody)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("Changes its sets from next week"))
             }
         } header: {
             SectionLabel("Sets per muscle")
         } footer: {
             Text("Tap a muscle to raise or lower its sets.")
         }
+    }
+
+    private func muscleButton(_ line: WeeklyCheckIn.MuscleLine) -> some View {
+        Button {
+            muscle = MuscleChoice(line: line, suggested: nil)
+        } label: {
+            MuscleSetsRow(line: line, top: MuscleSetsRow.top(checkIn.muscles)).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Changes its sets from next week"))
     }
 
     var nextBlockSection: some View {

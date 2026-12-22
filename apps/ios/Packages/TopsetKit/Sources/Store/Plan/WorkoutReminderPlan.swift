@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import SwiftData
 
 /// The days a workout reminder is due, read from the week as it will run: a
 /// day moved this week reminds on its new date, and a rest day or a day already
@@ -100,5 +101,19 @@ public struct WorkoutReminderPlan: Sendable {
     private func trains(on date: Date, calendar: Calendar) -> Bool {
         // Calendar weekdays run Sunday = 1 to Saturday = 7.
         trainingDays.contains(Weekday.allCases[(calendar.component(.weekday, from: date) + 5) % 7])
+    }
+}
+
+extension ProgramBook {
+    /// The program with its changed weeks and recent workouts, as far ahead as reminders look.
+    public func running(_ program: Program, now: Date) -> WorkoutReminderPlan.Running? {
+        guard let days = program.current?.plan.days, let calendar = program.calendar else { return nil }
+        // Two weeks reach back past the start of any program week.
+        let span = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)
+        let recent = ((try? context.fetch(WorkoutQuery.completed(in: span))) ?? []).map { LoggedDay($0) }
+        let ahead = now.addingTimeInterval(Double(WorkoutReminderPlan.daysAhead) * 86_400)
+        return WorkoutReminderPlan.Running(
+            days: days, calendar: calendar, changes: datedChanges(in: program, from: now, to: ahead),
+            log: ProgramLog(programID: program.id, logged: recent))
     }
 }

@@ -155,6 +155,7 @@ struct TodayLineup: View {
     let day: ProgramDay
     var beat: Beat?
     @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     static let shown = 5
 
@@ -171,13 +172,11 @@ struct TodayLineup: View {
                             Text(verbatim: beat.text).font(.topsetFootnote.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(Palette.ink)
                         }
+                        // Beside the name there is room for neither at the largest sizes.
+                        if typeSize.isAccessibilitySize { start(prescription) }
                     }
                     Spacer(minLength: Space.s2)
-                    if let start = PlanText.start(prescription, lastLb: nil),
-                        !start.hasPrefix("@")
-                    {
-                        Text(verbatim: start).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
-                    }
+                    if !typeSize.isAccessibilitySize { start(prescription) }
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -186,6 +185,13 @@ struct TodayLineup: View {
                 Text(verbatim: more == 1 ? "1 more lift" : "\(more) more lifts").font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func start(_ prescription: Prescription) -> some View {
+        if let start = PlanText.start(prescription, lastLb: nil), !start.hasPrefix("@") {
+            Text(verbatim: start).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
         }
     }
 

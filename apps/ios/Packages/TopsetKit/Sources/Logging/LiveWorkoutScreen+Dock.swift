@@ -86,7 +86,9 @@ extension LiveWorkoutScreen {
         let warmUp = label.hasPrefix("W")
         let which = WorkoutProgress.title(ofLabel: label)
         var figure = WorkoutProgress.figure(of: set)
-        if !warmUp, let rpe = set.rpe { figure += " @ \(decimalText(rpe))" }
+        if !warmUp, let rpe = set.rpe {
+            figure += effort == .rpe ? " @ \(decimalText(rpe))" : ", \(effort.rated(rpe))"
+        }
         return UpNext(lift: set.exercise?.name ?? "", set: "\(which) · \(figure)", figure: figure)
     }
 

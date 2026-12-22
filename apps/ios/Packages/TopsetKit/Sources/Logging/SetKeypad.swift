@@ -15,7 +15,8 @@ import Training
 struct SetKeypad: View {
     struct Actions {
         let key: (SetEntry.Key) -> Void
-        /// A tap on an RPE key: picks it, or clears it when already picked.
+        /// A tap on an RPE key: picks it, or clears it when already picked. On
+        /// a logged set it also saves and puts the pad away.
         let pick: (Double) -> Void
         let move: (SetEntry.Field) -> Void
         let log: () -> Void
@@ -29,8 +30,12 @@ struct SetKeypad: View {
     /// 45 lb bar: 45 + 25", or nil while it is blank, can't be made or another
     /// number is being typed. The line keeps its place so the keys never jump.
     let plates: Plates?
+    /// The running rest, shown over the bar while rating a set, so the pad
+    /// never hides how long is left.
+    var restEndsAt: Date?
     let actions: Actions
 
+    @Environment(\.effortScale) var effort
     @State private var taps = 0
 
     static let keyHeight: CGFloat = 56
@@ -40,7 +45,7 @@ struct SetKeypad: View {
 
     var body: some View {
         VStack(spacing: Space.s2 + 2) {
-            if let plates { plateLine(plates.line) }
+            topLine
             bar
             if typing.field == .rpe { rpeKeys } else { digits }
         }
@@ -191,7 +196,7 @@ extension SetKeypad {
                 ForEach([9.0, 10], id: \.self) { rpeKey($0) }
                 key(.delete, plain: true) { Image(systemName: "delete.left").font(.title3) }
                     .frame(height: Self.rpeKeyHeight)
-                    .accessibilityLabel("Clear RPE")
+                    .accessibilityLabel(Text("Clear \(effort.title)"))
             }
         }
     }
@@ -204,9 +209,9 @@ extension SetKeypad {
             actions.pick(value)
         } label: {
             VStack(spacing: 2) {
-                Text(verbatim: decimalText(value)).font(.topsetRPEKey).monospacedDigit()
+                Text(verbatim: effort.value(value)).font(.topsetRPEKey).monospacedDigit()
                 // What the number means, so nobody has to know the RPE scale.
-                Text(verbatim: RPE.reserveLabel(value)).font(.topsetFootnote)
+                Text(verbatim: effort.keyLabel(value)).font(.topsetFootnote)
                     .foregroundStyle(on ? Palette.onAccent : Palette.ink2)
             }
             .foregroundStyle(on ? Palette.onAccent : Palette.ink)
@@ -218,12 +223,14 @@ extension SetKeypad {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(
-            aim
-                ? "RPE \(decimalText(value)), \(RPE.reserveLabel(value)), target"
-                : "RPE \(decimalText(value)), \(RPE.reserveLabel(value))"
-        )
+        .accessibilityLabel(Text(verbatim: spoken(value) + (aim ? String(localized: ", target") : "")))
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// "RPE 8, 2 left", or "2 reps left".
+    private func spoken(_ value: Double) -> String {
+        effort == .rpe
+            ? "\(effort.rated(value)), \(effort.keyLabel(value))" : "\(effort.value(value)) \(effort.keyLabel(value))"
     }
 
     /// True when the plan's RPE target covers `value`: 8 for "8", 7 and 8 for "7–8".

@@ -57,7 +57,8 @@ struct VolumeWidget: View {
     var body: some View {
         WidgetTile(
             label: WidgetType.volume.title, systemImage: WidgetType.volume.systemImage, tint: Palette.accentText,
-            size: size, corner: String(localized: "This week"), verdict: Self.verdict(data.volume), opens: true
+            size: size, corner: String(localized: "This week"),
+            verdict: Self.verdict(data.volume, isDeload: data.isDeload), opens: true
         ) {
             if data.volume.isEmpty {
                 EmptyWidgetBody(sentence: "Log a workout to see how many sets each muscle gets.", outline: false)
@@ -76,8 +77,10 @@ struct VolumeWidget: View {
     }
 
     /// "3 more sets for chest" for the muscle furthest behind, of every muscle shown or not.
-    static func verdict(_ volume: [HomeData.Volume]) -> Verdict? {
+    /// A deload week runs under every range on purpose, and says so instead.
+    static func verdict(_ volume: [HomeData.Volume], isDeload: Bool = false) -> Verdict? {
         guard !volume.isEmpty else { return nil }
+        if isDeload { return .neutral(String(localized: "Deload week: fewer sets on purpose")) }
         let behind = volume.filter { $0.sets < $0.target }
         guard let most = behind.max(by: { $0.target - $0.sets < $1.target - $1.sets }) else {
             return .up(String(localized: "Every muscle on track"))
@@ -95,24 +98,51 @@ struct VolumeWidget: View {
 struct VolumeBar: View {
     let volume: HomeData.Volume
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .footnote) private var nameWidth: CGFloat = 84
+
     var body: some View {
-        HStack(spacing: Space.s3) {
-            Text(verbatim: volume.group).font(.topsetFootnote).foregroundStyle(Palette.ink).lineLimit(1)
-                .frame(width: 84, alignment: .leading)
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.track)
-                    Capsule().fill(met ? Palette.statusUp : Palette.accent)
-                        .frame(width: proxy.size.width * min(1, volume.sets / max(volume.target, 1)))
-                }
+        if typeSize.isAccessibilitySize {
+            // One under another, so neither the name nor the count is cut off.
+            VStack(alignment: .leading, spacing: Space.s1) {
+                name
+                amountText
+                bar
             }
-            .frame(height: 6)
-            Text(verbatim: amount).font(.topsetFootnote)
-                .monospacedDigit().foregroundStyle(Palette.ink2).frame(minWidth: 52, alignment: .trailing)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+        } else {
+            HStack(spacing: Space.s3) {
+                name.lineLimit(1).frame(width: nameWidth, alignment: .leading)
+                bar
+                amountText.frame(minWidth: 52, alignment: .trailing)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            Text("\(volume.group), \(Self.whole(volume.sets)) of \(Self.whole(volume.target)) hard sets"))
+    }
+
+    private var name: some View {
+        Text(verbatim: volume.group).font(.topsetFootnote).foregroundStyle(Palette.ink)
+    }
+
+    private var amountText: some View {
+        Text(verbatim: amount).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+    }
+
+    private var label: Text {
+        Text("\(volume.group), \(Self.whole(volume.sets)) of \(Self.whole(volume.target)) hard sets")
+    }
+
+    private var bar: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.track)
+                Capsule().fill(met ? Palette.statusUp : Palette.accent)
+                    .frame(width: proxy.size.width * min(1, volume.sets / max(volume.target, 1)))
+            }
+        }
+        .frame(height: 6)
     }
 
     private var met: Bool { volume.sets >= volume.target }

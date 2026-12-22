@@ -29,47 +29,59 @@ extension WorkoutSummaryText {
     }
 
     /// Today against the plan: "3 of 4 sets done.", "All 3 sets at 7, under the 8–10 range."
-    static func why(_ next: WorkoutResult.NextTime) -> String {
+    static func why(_ next: WorkoutResult.NextTime, effort scale: EffortScale = .rpe) -> String {
+        let because = scale.reworded(next.because)
+        // Held by the rule, yet heavier than today: the first workout after a
+        // deload, which only the rule's own line explains.
+        if next.decision == .hold, case .up = change(next) { return because }
         let sets = judged(next)
         let moves: [NextTargetResult.Decision] = [.hold, .addReps, .addLoad]
         guard next.measure == nil, !assisted(next), let range = next.reps, moves.contains(next.decision),
             !sets.isEmpty
-        else { return next.because }
+        else { return because }
         let reps = sets.map { Int($0.reps ?? 0) }
         let (low, high) = (Int(range.min), Int(range.max))
         let span = low == high ? "\(low) reps" : "the \(low)–\(high) range"
         if next.decision == .addLoad {
-            guard reps.allSatisfy({ $0 >= high }) else { return next.because }
+            guard reps.allSatisfy({ $0 >= high }) else { return because }
             let top = low == high ? "\(high) reps" : "the top of \(low)–\(high)"
-            let effort = next.rpe.map { ", at RPE \(decimalText($0.max)) or easier" } ?? ""
+            let effort =
+                next.rpe.map { scale == .rpe ? ", at \(scale.atMost($0.max))" : ", with \(scale.atMost($0.max))" } ?? ""
             return described(reps, "\(top)\(effort)")
         }
         if let planned = next.plannedSets, sets.count < planned { return "\(sets.count) of \(planned) sets done." }
         let under = reps.filter { $0 < low }.count
         if under == reps.count { return described(reps, "under \(span)") }
         if under > 0 { return "\(repList(reps)): \(under) of \(reps.count) sets under \(span)." }
-        if reps.allSatisfy({ $0 >= high }) { return next.because }
+        if reps.allSatisfy({ $0 >= high }) { return because }
         return described(reps, low == high ? "short of \(span)" : "inside \(low)–\(high)")
     }
 
     /// What earns the next jump, or what comes after one: "To add weight",
     /// "All 4 sets at 6 reps, RPE 8 or easier." Nil when there's nothing to add.
-    static func goal(_ next: WorkoutResult.NextTime) -> Goal? {
+    static func goal(_ next: WorkoutResult.NextTime, effort scale: EffortScale = .rpe) -> Goal? {
         guard next.measure == nil, !assisted(next), let range = next.reps, (next.loadLb ?? 0) > 0 else { return nil }
-        let high = Int(range.max)
+        // A new lifter's barbell lift adds weight at the bottom of its range.
+        let high = Int(next.linear ? range.min : range.max)
         switch next.decision {
         case .hold, .addReps:
+            if case .up = change(next) { return nil }
             let sets = judged(next)
             let full = sets.count >= (next.plannedSets ?? sets.count)
-            let effort = next.rpe.map { ", RPE \(decimalText($0.max)) or easier" } ?? ""
-            if full, !sets.isEmpty, sets.allSatisfy({ Double($0.reps ?? 0) >= range.max }) {
+            let effort = next.rpe.map { ", \(scale.atMost($0.max))" } ?? ""
+            if full, !sets.isEmpty, sets.allSatisfy({ Int($0.reps ?? 0) >= high }) {
                 guard let rpe = next.rpe else { return nil }
-                return Goal(label: "To add weight", text: "The same reps at RPE \(decimalText(rpe.max)) or easier.")
+                return Goal(
+                    label: "To add weight",
+                    text: "The same reps \(scale == .rpe ? "at" : "with") \(scale.atMost(rpe.max)).")
             }
             let count = next.plannedSets ?? sets.count
             return Goal(label: "To add weight", text: "\(everySet(count)) at \(high) reps\(effort).")
         case .addLoad:
-            return Goal(label: "Then", text: "Build back up to \(high) reps on every set.")
+            return Goal(
+                label: "Then",
+                text: next.linear
+                    ? "\(high) reps on every set adds weight again." : "Build back up to \(high) reps on every set.")
         case .drop:
             return Goal(label: "Then", text: "Rebuild to \(high) reps on every set, then add weight.")
         default:

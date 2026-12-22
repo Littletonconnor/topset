@@ -84,15 +84,16 @@ extension LiveWorkoutScreen {
     }
 
     var rpeMessage: String {
-        Self.rpeMessage(missing: setsWithoutRPE.count)
+        Self.rpeMessage(missing: setsWithoutRPE.count, effort: effort)
     }
 
-    static func rpeMessage(missing: Int) -> String {
+    static func rpeMessage(missing: Int, effort: EffortScale = .rpe) -> String {
+        let title = effort == .rpe ? effort.title : effort.title.lowercased()
         guard missing != 1 else {
-            return String(localized: "1 set has no RPE. Adding it lets next time's weights match how today felt.")
+            return String(localized: "1 set has no \(title). Adding it lets next time's weights match how today felt.")
         }
         return String(
-            localized: "\(missing) sets have no RPE. Adding them lets next time's weights match how today felt.")
+            localized: "\(missing) sets have no \(title). Adding them lets next time's weights match how today felt.")
     }
 
     /// Opens the first set without an RPE on its lift, with the RPE keys up.
@@ -212,8 +213,12 @@ extension LiveWorkoutScreen {
                 workout: workout,
                 exercise: restExercise,
                 upNext: WorkoutProgress(workout).current.map(upNext),
+                plates: WorkoutProgress(workout).current.flatMap(plates(for:)),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
-                onPreset: { log.restartRest(of: workout, seconds: $0) },
+                onPreset: { seconds in
+                    log.restartRest(of: workout, seconds: seconds)
+                    log.keepRest(seconds, after: WorkoutProgress(workout).lastLogged)
+                },
                 onSkip: { log.endRest(of: workout) }
             )
         case .picker:

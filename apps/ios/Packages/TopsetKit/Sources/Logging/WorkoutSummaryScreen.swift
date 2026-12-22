@@ -7,8 +7,9 @@ import Training
 /// What the workout showed, right after Finish, light enough to read in a
 /// glance: the date with the workout count, time, sets and lifts under the
 /// title, the one big moment (new bests, a milestone or the biggest gain on
-/// last time), the week this workout fed as Home draws it, the challenges it moved, what went well in green, what to work
-/// on in orange, and the lifts whose weight goes up. Every lift's sets, why
+/// last time), the week this workout fed as Home draws it with the workout
+/// that comes next, the challenges it moved, what went well today in green,
+/// every lift's next weight, and what to work on in orange. Every lift's sets, why
 /// and what adds weight sit one tap away in its sheet.
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
@@ -18,9 +19,14 @@ struct WorkoutSummaryScreen: View {
     let onDone: () -> Void
     /// The moment, the lists and the lifts, worked out once from the result.
     private let summary: WorkoutSummaryText.Summary
+    private let week: FinishWeek?
+
+    /// One of the first three workouts, when the summary shows every lift's next weight.
+    private var isNewHere: Bool { (week?.lifetime ?? .max) <= 3 }
 
     init(
-        result: WorkoutResult, workout: Workout, week: FinishWeek? = nil, permissions: SystemPermissions = .none,
+        result: WorkoutResult, workout: Workout, week: FinishWeek? = nil, effort: EffortScale = .rpe,
+        permissions: SystemPermissions = .none,
         links: WorkoutLinks = .none, onDone: @escaping () -> Void
     ) {
         self.result = result
@@ -28,7 +34,8 @@ struct WorkoutSummaryScreen: View {
         self.permissions = permissions
         self.links = links
         self.onDone = onDone
-        summary = WorkoutSummaryText.Summary(result, week: week)
+        self.week = week
+        summary = WorkoutSummaryText.Summary(result, week: week, effort: effort)
     }
 
     @Environment(\.modelContext) private var context
@@ -55,11 +62,13 @@ struct WorkoutSummaryScreen: View {
                 SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) {
                     opened = $0
                 }
+                if !summary.next.isEmpty {
+                    NextTimeSection(next: summary.next, isNewHere: isNewHere) { opened = $0 }
+                        // The week is read after the screen opens, so the section starts over once it says.
+                        .id(isNewHere)
+                }
                 if !summary.workOn.isEmpty {
                     SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
-                }
-                if !summary.goingUp.isEmpty || !summary.holding.isEmpty {
-                    NextTimeSection(up: summary.goingUp, same: summary.holding) { opened = $0 }
                 }
                 WeeklySummaryOffer(permissions: permissions)
             }

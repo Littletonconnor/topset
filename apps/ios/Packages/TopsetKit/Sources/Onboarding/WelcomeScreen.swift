@@ -33,7 +33,7 @@ struct WelcomeScreen: View {
     private var headline: some View {
         VStack(spacing: 0) {
             Text("Log the set.").foregroundStyle(Palette.ink)
-            Text("Your AI does the rest.").foregroundStyle(Palette.ink2)
+            Text("Know what's next.").foregroundStyle(Palette.ink2)
         }
         .font(.topsetLargeTitle)
         .tracking(-0.8)

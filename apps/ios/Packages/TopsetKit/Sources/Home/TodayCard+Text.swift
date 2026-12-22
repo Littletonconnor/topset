@@ -72,13 +72,13 @@ extension TodayCard {
     var shownNote: String? {
         if case .off(_, let change, _) = today { return change.reasonLine }
         let lines = [deloadNote, note].compactMap { $0 }
-        return lines.isEmpty ? nil : lines.joined(separator: " · ")
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 
-    /// "Deload week: 10% lighter, 1 set fewer" when the listed workout is in one.
+    /// "Deload week: 10% lighter, 1 set fewer. Stop with 4 or more reps left." when the listed workout is in one.
     private var deloadNote: String? {
         guard today.lineupDay != nil, let planned = opening?.planned else { return nil }
-        return WorkoutLog.deloadChange(planned)
+        return WorkoutLog.deloadReason(planned)
     }
 
     var detail: String? {

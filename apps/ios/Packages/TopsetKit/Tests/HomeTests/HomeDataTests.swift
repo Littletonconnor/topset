@@ -89,7 +89,8 @@ struct HomeDataTests {
         #expect(bench.points.count == 2)
         let first = try #require(bench.points.first)
         #expect(bench.e1rmLb > first)
-        #expect(bench.changeLb == bench.e1rmLb - first)
+        #expect(bench.trend == bench.points)
+        #expect(bench.trendChangeLb == bench.e1rmLb - first)
         #expect(data.liftRanking.first == "barbell-bench-press")
         #expect(data.workouts == 2)
     }

@@ -15,6 +15,13 @@ extension WorkoutSummaryText {
         /// What closes the week, or the deload's reason, said to VoiceOver after
         /// the count. Nil once there is nothing to add.
         var line: String?
+        /// "Next: Lower A, Wednesday", or "Next: Lower A" on any days.
+        var next: String?
+    }
+
+    static func nextWorkout(_ next: FinishWeek.NextWorkout) -> String {
+        guard let date = next.date else { return String(localized: "Next: \(next.name)") }
+        return String(localized: "Next: \(next.name), \(date.formatted(.dateTime.weekday(.wide)))")
     }
 
     /// The workout counts that get their own moment.
@@ -34,12 +41,15 @@ extension WorkoutSummaryText {
         let lifted = week.lifted
         let days = discs(week)
         guard let planned = week.planned else {
-            return Week(days: days, short: lifted == 1 ? "1 day this week" : "\(lifted) days this week", line: nil)
+            return Week(
+                days: days, short: lifted == 1 ? "1 day this week" : "\(lifted) days this week", line: nil,
+                next: week.next.map(nextWorkout))
         }
         // Days past the plan don't pad the week: it is the plan kept, not a streak.
         let shown = min(lifted, planned)
         let short = lifted >= planned ? "\(shown) of \(planned) · done" : "\(shown) of \(planned) days"
-        return Week(days: days, short: short, line: line(week, planned: planned))
+        return Week(
+            days: days, short: short, line: line(week, planned: planned), next: week.next.map(nextWorkout))
     }
 
     /// The week's days as Home's discs: a day before today is past.

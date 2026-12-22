@@ -39,6 +39,7 @@ struct SupersetCard: View {
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
+                        plates: actions.plates(set),
                         hold: actions.hold?.setID == set.id ? actions.hold : nil,
                         actions: actions.sets
                     )
@@ -46,9 +47,7 @@ struct SupersetCard: View {
                     // The page scrolls to it by this id when the keypad opens on it.
                     .id(set.id)
                 } else {
-                    SetLine(
-                        set: set, label: label(of: set), columns: columns,
-                        asksRPE: actions.asksRPE(set), actions: actions.sets)
+                    line(set, columns: columns)
                 }
             }
             Button(action: actions.addSet) {
@@ -60,6 +59,21 @@ struct SupersetCard: View {
             }
             .buttonStyle(.plain)
             .padding(.top, Space.s2)
+        }
+    }
+
+    /// A logged or later set as one line, with the new-best mark and band a
+    /// lift on its own gets.
+    @ViewBuilder
+    private func line(_ set: WorkoutSet, columns: SetColumns) -> some View {
+        let best = set.isLogged ? set.exercise.flatMap(actions.best) : nil
+        SetLine(
+            set: set, label: label(of: set), columns: columns,
+            asksRPE: actions.asksRPE(set), isBest: best?.setID == set.id, actions: actions.sets)
+        if let best, best.setID == set.id, actions.newBestBand == set.exercise?.id {
+            NewBestBand(best: best.best)
+                .padding(.vertical, Space.s1)
+                .motionTransition(.slide(.top))
         }
     }
 

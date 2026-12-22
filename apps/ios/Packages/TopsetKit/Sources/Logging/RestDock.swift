@@ -9,7 +9,8 @@ import SwiftUI
 /// pill in the corner, tap the pill to grow it back. In the last ten seconds
 /// the time turns blue and the fill deepens; at zero the bar turns blue in
 /// place, says Go, and Skip becomes the next set's Log. The bar, the pill
-/// and the blue bar are one piece of glass that changes shape.
+/// and the blue bar are one piece of glass that changes shape. At the largest
+/// text sizes the button drops to a row of its own, so nothing is cut off.
 struct RestDock: View {
     enum Phase: Equatable {
         case resting(endsAt: Date, totalSeconds: Int)
@@ -41,6 +42,8 @@ struct RestDock: View {
     static let inset: CGFloat = 8
 
     @Namespace var glass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         GlassEffectContainer {
@@ -74,18 +77,20 @@ struct RestDock: View {
         }
         .motion(.layout, value: tucked)
         .motion(.layout, value: phase)
+        // A bar over the page: past this size it would hide the set it is for.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     private func resting(remaining: TimeInterval, total: Int) -> some View {
         let seconds = Self.seconds(remaining)
         let hot = seconds <= Self.hotSeconds
-        return HStack(spacing: Space.s3) {
+        return row {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
                     Text(verbatim: Self.clock(seconds))
                         .numberStyle(.lg)
                         .fontWeight(.semibold)
-                        .foregroundStyle(hot ? Palette.accentText : Palette.ink)
+                        .foregroundStyle(Palette.ink)
                         .contentTransition(.numericText(countsDown: true))
                         .lineLimit(1)
                         .fixedSize()
@@ -105,21 +110,19 @@ struct RestDock: View {
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, Space.s5)
-                    .frame(height: Self.height - 2 * Self.inset)
+                    .barButton(stacked: stacked)
                     .background(Palette.fillControlStrong, in: .capsule)
                     .contentShape(.capsule)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Skip rest")
         }
-        .padding(.leading, Space.s5)
-        .padding(.trailing, Self.inset)
-        .frame(height: Self.height)
+        .barSize(stacked: stacked)
         .background(alignment: .leading) {
             RestFill(fraction: Self.fraction(remaining, of: total), hot: hot)
         }
-        .clipShape(.capsule)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .clipShape(shape)
+        .glassEffect(.regular.interactive(), in: shape)
         .glassEffectID(Self.glassID, in: glass)
         .padding(.horizontal, Space.s3)
         .gesture(swipeDown { tucked = true })
@@ -148,6 +151,17 @@ struct RestDock: View {
 
 /// The bits every state of the bar shares.
 extension RestDock {
+    /// The time and what's next beside the button, or above it at the largest text sizes.
+    var row: AnyLayout {
+        stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s2))
+            : AnyLayout(HStackLayout(spacing: Space.s3))
+    }
+
+    var shape: AnyShape {
+        stacked ? AnyShape(RoundedRectangle(cornerRadius: Radius.dock)) : AnyShape(Capsule())
+    }
+
     func swipeDown(_ action: @escaping () -> Void) -> some Gesture {
         DragGesture(minimumDistance: 20).onEnded { value in
             if value.translation.height > 30 { action() }
@@ -174,5 +188,22 @@ extension RestDock {
         let left = String(localized: "Rest, \(seconds) seconds left")
         guard let upNext else { return left }
         return "\(left). \(String(localized: "Next")): \(upNext.lift), \(upNext.set)"
+    }
+}
+
+extension View {
+    /// The bar's own size: one fixed height with its button inset, or as tall as its two rows need.
+    @ViewBuilder
+    func barSize(stacked: Bool) -> some View {
+        if stacked {
+            padding(Space.s3)
+        } else {
+            padding(.leading, Space.s5).padding(.trailing, RestDock.inset).frame(height: RestDock.height)
+        }
+    }
+
+    /// Skip, Log and Close: inset in the bar, or the full width of their own row.
+    func barButton(stacked: Bool) -> some View {
+        frame(maxWidth: stacked ? .infinity : nil, minHeight: RestDock.height - 2 * RestDock.inset)
     }
 }

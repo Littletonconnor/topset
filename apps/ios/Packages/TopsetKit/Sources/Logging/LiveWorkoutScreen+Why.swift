@@ -22,7 +22,17 @@ extension LiveWorkoutScreen {
             decision: last.flatMap { $0.because == item.targetReason ? $0.decision : nil },
             deload: item.workout?.deload ?? false,
             back: backFromBreak.contains(id),
-            onBlocks: ExerciseMenu.onBlocks(entry, gym: gym)
+            onBlocks: ExerciseMenu.onBlocks(entry, gym: gym),
+            linear: isLinear(id),
+            effort: effort
         )
+    }
+
+    /// A new lifter's barbell compound adds weight before reps.
+    private func isLinear(_ id: String) -> Bool {
+        guard let catalog = Catalog.exercise(id) else { return false }
+        return linearFor(
+            experience: athlete?.experience.rawValue, loadingType: catalog.loadingType,
+            compound: catalog.mechanic == .compound)
     }
 }

@@ -9,8 +9,8 @@ struct WorkoutProgress {
         let exercise: WorkoutExercise
         let sets: [WorkoutSet]
 
-        /// The first set of this exercise not yet logged.
-        var next: WorkoutSet? { sets.first { !$0.isLogged } }
+        /// The first set of this exercise still to do.
+        var next: WorkoutSet? { sets.first(where: \.isToDo) }
         var loggedCount: Int { sets.count(where: \.isLogged) }
         var isDone: Bool { !sets.isEmpty && next == nil }
     }
@@ -20,12 +20,13 @@ struct WorkoutProgress {
     let blocks: [[Entry]]
     /// The next set to do. While the lift (or superset) last logged has sets
     /// left, it's that lift's next one, so going out of order follows the
-    /// lift being worked on. Otherwise the first set not yet logged, in
-    /// exercise order; a superset's in rounds.
+    /// lift being worked on. Otherwise the first set still to do, in exercise
+    /// order; a superset's in rounds. A warm-up passed by is never next.
     let current: WorkoutSet?
     /// The set logged most recently, by when it was logged.
     let lastLogged: WorkoutSet?
     let loggedCount: Int
+    /// Every set but the warm-ups passed by, so a full count means done.
     let totalCount: Int
 
     init(_ workout: Workout) {
@@ -41,10 +42,10 @@ struct WorkoutProgress {
         let working = lifts.first { block in block.contains { $0.id == last?.exercise?.id } }
         lastLogged = last
         current =
-            working.flatMap { SupersetOrder.sets(of: $0).first { !$0.isLogged } }
-            ?? lifts.lazy.flatMap { SupersetOrder.sets(of: $0) }.first { !$0.isLogged }
+            working.flatMap { SupersetOrder.sets(of: $0).first(where: \.isToDo) }
+            ?? lifts.lazy.flatMap { SupersetOrder.sets(of: $0) }.first(where: \.isToDo)
         loggedCount = all.count(where: \.isLogged)
-        totalCount = all.count
+        totalCount = all.count { !$0.isPassed }
     }
 
     /// The exercise to open: the one with the next set, or nil once all are done.
@@ -57,7 +58,7 @@ struct WorkoutProgress {
         blocks.first { block in block.contains { $0.exercise.id == id } }
     }
 
-    /// True when every lift shown with `id` has all its sets logged.
+    /// True when no lift shown with `id` has a set left to do.
     func isBlockDone(_ id: String?) -> Bool {
         block(of: id)?.allSatisfy(\.isDone) ?? false
     }

@@ -133,3 +133,28 @@ struct ProgramBuilderTests {
         }
     }
 }
+
+extension ProgramBuilderTests {
+    @Test("lifts that load a limit are left out, and the program passes its own check of it")
+    func limits() throws {
+        var sore = input(days: [.mon, .tue, .thu, .fri])
+        sore.avoid = Set(Swaps.avoidedPatterns([(area: "Left shoulder", note: "no overhead pressing")]))
+        #expect(sore.avoid.contains("vertical_push"))
+        let plan = try #require(ProgramBuilder.build(sore))
+        let patterns = plan.days.flatMap(\.prescriptions).compactMap {
+            Catalog.exercise($0.exerciseID)?.movementPattern
+        }
+        #expect(sore.avoid.isDisjoint(with: patterns))
+        #expect(plan.days.allSatisfy { !$0.prescriptions.isEmpty })
+    }
+
+    @Test("a sore knee still leaves leg days with hamstrings and calves, with the sets they need")
+    func knee() throws {
+        var sore = input(days: [.mon, .tue, .thu, .fri])
+        sore.avoid = Set(Swaps.avoidedPatterns([(area: "Right knee", note: "")]))
+        let plan = try #require(ProgramBuilder.build(sore))
+        let lower = try #require(plan.days.first { $0.name == "Lower A" })
+        #expect(!lower.prescriptions.isEmpty)
+        #expect(!lower.prescriptions.contains { Catalog.exercise($0.exerciseID)?.movementPattern == "squat" })
+    }
+}

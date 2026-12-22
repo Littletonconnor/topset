@@ -2,11 +2,11 @@ import Foundation
 import Store
 import Training
 
-/// How long to rest after a set: the lifter's setting for compound or
-/// accessory work. Warm-ups start no rest, except the last one before the
-/// working sets, which gets a short breather; no timer starts when the
-/// lifter turned that off. In a superset there's no rest until the
-/// round is done, then the superset's own rest. Rest runs only between sets:
+/// How long to rest after a set: the program's own rest for the lift, or one
+/// picked today, else the lifter's setting for compound or accessory work.
+/// Warm-ups start no rest, except the last one before the working sets, which
+/// gets a short breather; no timer starts when the lifter turned that off. In
+/// a superset there's no rest until the round is done, then its own rest. Rest runs only between sets:
 /// the last set of a lift, or a superset's last round, starts none, because
 /// what follows is the next exercise. Between a set and its mini sets runs
 /// the style's short pause, and none before a drop.
@@ -45,12 +45,15 @@ enum RestPolicy {
         return style.pauseSeconds
     }
 
-    /// True when `set` is the last one left of its lift, or of its superset:
-    /// once it's logged, the next set belongs to another exercise.
+    /// True when `set` is the last one left to do of its lift, or of its
+    /// superset: once it's logged, the next set belongs to another exercise.
     static func endsLift(_ set: WorkoutSet) -> Bool {
         guard let lift = set.exercise else { return false }
         let lifts = lift.superset == nil ? [lift] : lift.supersetLifts
-        return lifts.allSatisfy { $0.sets.allSatisfy { $0.id == set.id || $0.isLogged } }
+        // Logging a working set passes the warm-ups still open.
+        return lifts.allSatisfy { other in
+            other.sets.allSatisfy { $0.id == set.id || !$0.isToDo || (set.type.isWork && $0.type == .warmup) }
+        }
     }
 
     /// True when `set` is the last warm-up left of its lift, or of its
@@ -59,21 +62,23 @@ enum RestPolicy {
         guard set.type == .warmup, let lift = set.exercise else { return false }
         let lifts = lift.superset == nil ? [lift] : lift.supersetLifts
         return lifts.allSatisfy { other in
-            other.sets.allSatisfy { $0.id == set.id || $0.type != .warmup || $0.isLogged }
+            other.sets.allSatisfy { $0.id == set.id || $0.type != .warmup || !$0.isToDo }
         }
     }
 
-    /// The lift's usual rest by the lifter's settings, ignoring supersets.
+    /// The lift's own rest, else the usual by the lifter's settings, ignoring supersets.
     static func usualSeconds(after lift: WorkoutExercise, athlete: Athlete?) -> Int {
         usual(after: lift, athlete?.preferences)
     }
 
-    /// By mechanic and rep target, from the lifter's settings: heavy compound
-    /// sets rest at least as long as `Catalog.defaultRest` says.
+    /// The rest the program or the lifter gave this lift; otherwise by
+    /// mechanic and rep target, from the lifter's settings, where heavy
+    /// compound sets rest at least as long as `Catalog.defaultRest` says.
     private static func usual(after lift: WorkoutExercise?, _ preferences: Preferences?) -> Int {
-        Catalog.defaultRest(
-            lift?.exerciseID ?? "", reps: lift?.repRange?.max,
-            compound: preferences?.restCompoundSeconds ?? 150, isolation: preferences?.restAccessorySeconds ?? 90)
+        lift?.restSeconds
+            ?? Catalog.defaultRest(
+                lift?.exerciseID ?? "", reps: lift?.repRange?.max,
+                compound: preferences?.restCompoundSeconds ?? 150, isolation: preferences?.restAccessorySeconds ?? 90)
     }
 
     /// The seconds-left marks to wait for, in order: 3, 2 and 1 for a light

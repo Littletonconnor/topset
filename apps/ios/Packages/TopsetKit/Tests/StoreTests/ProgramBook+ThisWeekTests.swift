@@ -46,7 +46,7 @@ extension ProgramBookTests {
         #expect(plan.slots.map(\.prescription.sets) == [2, 2])
         #expect(
             WorkoutLog.deloadReason(PlanDeload(weeks: [6]))
-                == "Deload week: 10% lighter, 1 set fewer. Back to your loads next week.")
+                == "Deload week: 10% lighter, 1 set fewer. Stop with 4 or more reps left.")
     }
 
     @Test("a week that isn't a deload runs as written")

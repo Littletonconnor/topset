@@ -27,11 +27,12 @@ struct NextTimeCard: View {
     }
 
     /// "100 × 7", "100 × 6–8", or nil before the rule has a load and reps.
-    static func target(_ stats: ExerciseStats) -> String? {
+    /// - Parameter loadLb: the lighter load a deload week opens at, in place of the rule's.
+    static func target(_ stats: ExerciseStats, loadLb: Double? = nil) -> String? {
         guard let low = stats.nextRepsMin else { return nil }
         let high = stats.nextRepsMax ?? low
         let reps = low == high ? decimalText(low) : "\(decimalText(low))\u{2013}\(decimalText(high))"
-        guard let load = stats.nextLoadLb, load > 0 else { return "\(reps) reps" }
+        guard let load = loadLb ?? stats.nextLoadLb, load > 0 else { return "\(reps) reps" }
         return "\(loadText(load)) × \(reps)"
     }
 }

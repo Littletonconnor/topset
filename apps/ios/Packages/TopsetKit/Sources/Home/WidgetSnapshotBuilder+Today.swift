@@ -10,7 +10,7 @@ extension WidgetSnapshotBuilder {
     static func running(_ workout: Workout) -> WidgetSnapshot.Running {
         let exercises = workout.orderedExercises
         let sets = exercises.flatMap(\.orderedSets)
-        let next = sets.first { !$0.isLogged }
+        let next = sets.first(where: \.isToDo)
         let working = next?.exercise?.orderedSets.filter { $0.type.isWork } ?? []
         let setText: String? = next.map { set in
             if set.type == .mini { return "Mini set" }
@@ -22,7 +22,8 @@ extension WidgetSnapshotBuilder {
         }
         return WidgetSnapshot.Running(
             name: workout.name, startedAt: workout.startedAt, setsDone: sets.count(where: \.isLogged),
-            setsTotal: sets.count, exerciseID: next?.exercise?.exerciseID, exercise: next?.exercise?.name,
+            setsTotal: sets.count { !$0.isPassed }, exerciseID: next?.exercise?.exerciseID,
+            exercise: next?.exercise?.name,
             setText: setText, figure: next.map { figure(loadLb: $0.loadLb, reps: $0.reps) })
     }
 

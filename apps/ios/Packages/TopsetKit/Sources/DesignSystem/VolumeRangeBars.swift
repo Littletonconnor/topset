@@ -37,10 +37,10 @@ public struct VolumeRangeBars: View {
     private var compares: Bool { rows.contains { $0.before != $0.after } }
 
     private var top: Double {
-        let most = rows.map { max($0.before, $0.after) }.max() ?? 0
-        let highest = rows.map(\.range.upperBound).max() ?? 0
-        return max(10, (max(highest * 1.25, most) / 10).rounded(.up) * 10)
+        RangeBar.top(sets: rows.map { max($0.before, $0.after) }, ranges: rows.map(\.range))
     }
+
+    private func compares(_ row: Row) -> Double? { row.before == row.after ? nil : row.before }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
@@ -49,10 +49,10 @@ public struct VolumeRangeBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                         Text(verbatim: row.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
-                        status(row)
+                        StandingLabel(Standing(row))
                         value(row)
                     }
-                    track(row).frame(height: 10)
+                    RangeBar(sets: row.after, range: row.range, top: top, before: compares(row)).frame(height: 10)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: accessibility(row)))
@@ -86,53 +86,6 @@ public struct VolumeRangeBars: View {
         .monospacedDigit()
     }
 
-    private func track(_ row: Row) -> some View {
-        let range = row.range
-        return GeometryReader { proxy in
-            let width = proxy.size.width
-            let x = { (value: Double) in width * min(value, top) / top }
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.fillControl)
-                Rectangle().fill(Palette.statusUp.opacity(0.18))
-                    .overlay(alignment: .leading) { Rectangle().fill(Palette.statusUp.opacity(0.5)).frame(width: 1.5) }
-                    .overlay(alignment: .trailing) { Rectangle().fill(Palette.statusUp.opacity(0.5)).frame(width: 1.5) }
-                    .frame(width: x(range.upperBound) - x(range.lowerBound))
-                    .offset(x: x(range.lowerBound))
-                if row.after < range.lowerBound {
-                    Hatch()
-                        .stroke(Palette.attention.opacity(0.8), lineWidth: 1.5)
-                        .clipShape(.rect(bottomTrailingRadius: 5, topTrailingRadius: 5))
-                        .frame(width: x(range.lowerBound) - x(row.after))
-                        .offset(x: x(row.after))
-                }
-                if row.after > 0 {
-                    Capsule().fill(Palette.accentText).frame(width: max(6, x(min(row.after, range.upperBound))))
-                }
-                if row.after > range.upperBound {
-                    Rectangle().fill(Palette.attention)
-                        .frame(width: x(row.after) - x(range.upperBound))
-                        .clipShape(.rect(bottomTrailingRadius: 5, topTrailingRadius: 5))
-                        .offset(x: x(range.upperBound))
-                }
-                if row.before != row.after {
-                    Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 18).offset(x: x(row.before) - 1.5)
-                }
-            }
-        }
-    }
-
-    /// "✓ In range", "↑ 2 to go", "↓ 3 over": the row's state in words, a
-    /// symbol beside them, green only when in range and orange otherwise.
-    private func status(_ row: Row) -> some View {
-        let state = Standing(row)
-        return HStack(spacing: 3) {
-            Image(systemName: state.systemImage).font(.caption2.weight(.bold))
-            Text(verbatim: state.words)
-        }
-        .font(.topsetFootnote.weight(.semibold))
-        .foregroundStyle(state.inRange ? Palette.statusUp : Palette.attention)
-    }
-
     private var scale: some View {
         GeometryReader { proxy in
             ForEach([0, top / 2, top], id: \.self) { mark in
@@ -149,18 +102,14 @@ public struct VolumeRangeBars: View {
     }
 
     private func accessibility(_ row: Row) -> String {
-        let band = "\(Self.decimalString(row.range.lowerBound)) to \(Self.decimalString(row.range.upperBound))"
-        let state = Standing(row)
-        let place = state.inRange ? "in its \(band) range" : "\(state.words), for a \(band) range"
-        let now = "\(row.name), \(Self.decimalString(row.after)) sets a week, \(place)"
+        let now = RangeHeading.spoken(row.name, sets: row.after, range: row.range)
         return row.before == row.after ? now : "\(now), was \(Self.decimalString(row.before))"
     }
 
     /// "24", "24.5".
-    fileprivate static func decimalString(_ value: Double) -> String {
+    static func decimalString(_ value: Double) -> String {
         value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value)
     }
-
 }
 
 /// Where a row's sets stand against its band, in the words the row shows.
@@ -187,21 +136,6 @@ struct Standing: Equatable {
             words = String(localized: "In range")
             systemImage = "checkmark"
         }
-    }
-}
-
-/// Diagonal stripes, for the sets still to go below a band.
-nonisolated private struct Hatch: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let step: CGFloat = 4
-        var x = rect.minX - rect.height
-        while x < rect.maxX {
-            path.move(to: CGPoint(x: x, y: rect.maxY))
-            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            x += step
-        }
-        return path
     }
 }
 

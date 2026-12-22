@@ -120,3 +120,25 @@ struct WorkoutProgressTests {
         #expect(progress.nextOpen(after: bench.id) == nil)
     }
 }
+
+extension WorkoutProgressTests {
+    @Test("a warm-up skipped past never comes back as the next set, or counts as one to do")
+    func skippedWarmUp() throws {
+        let workout = log.start()
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        log.addSet(to: bench, warmup: true)
+        let row = log.add(try #require(Catalog.exercise("barbell-row")), to: workout, for: nil)
+        let warmUp = try #require(bench.orderedSets.first)
+        #expect(warmUp.isToDo)
+        let working = bench.orderedSets.filter { $0.type != .warmup }
+        log.log(working[0], via: .row, restSeconds: 0)
+        #expect(warmUp.isPassed)
+        #expect(!warmUp.isToDo)
+        #expect(WorkoutProgress(workout).current?.id == working[1].id)
+        for set in working.dropFirst() { log.log(set, via: .row, restSeconds: 0) }
+        let progress = WorkoutProgress(workout)
+        #expect(progress.isBlockDone(bench.id))
+        #expect(progress.current?.id == row.orderedSets.first?.id)
+        #expect(progress.totalCount == working.count + row.orderedSets.count)
+    }
+}

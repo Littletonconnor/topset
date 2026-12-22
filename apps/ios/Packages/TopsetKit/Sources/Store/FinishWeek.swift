@@ -25,6 +25,17 @@ public struct FinishWeek: Equatable, Sendable {
         }
     }
 
+    /// The program's next workout: its name, and its day when the program sets one.
+    public struct NextWorkout: Equatable, Sendable {
+        public let name: String
+        public let date: Date?
+
+        public init(name: String, date: Date?) {
+            self.name = name
+            self.date = date
+        }
+    }
+
     public let days: [Day]
     /// Days lifted this week; two workouts on one day count once.
     public let lifted: Int
@@ -35,13 +46,16 @@ public struct FinishWeek: Equatable, Sendable {
     public let deload: Bool
     /// Finished workouts in all, the one just finished included.
     public let lifetime: Int
+    /// Nil with no program, or after its last workout.
+    public let next: NextWorkout?
 
-    public init(days: [Day], planned: Int?, deload: Bool, lifetime: Int) {
+    public init(days: [Day], planned: Int?, deload: Bool, lifetime: Int, next: NextWorkout? = nil) {
         self.days = days
         lifted = days.count(where: \.lifted)
         self.planned = planned
         self.deload = deload
         self.lifetime = lifetime
+        self.next = next
     }
 
     /// The planned days still to come after today, not yet lifted.
@@ -51,7 +65,8 @@ public struct FinishWeek: Equatable, Sendable {
     }
 
     /// Reads this week's finished workouts, the active program's plan and the
-    /// lifetime count: three small reads, for one screen opening once.
+    /// lifetime count, and the workout that comes next: a few small reads,
+    /// for one screen opening once.
     @MainActor
     public static func read(_ context: ModelContext, now: Date = .now) -> FinishWeek {
         let interval = WeekDays(containing: now).interval
@@ -61,7 +76,9 @@ public struct FinishWeek: Equatable, Sendable {
         var weekdays: Set<Int> = []
         var planned: Int?
         var deload = false
-        if let program = ProgramBook(context: context).activeProgram(), let plan = program.current?.plan,
+        let book = ProgramBook(context: context)
+        let program = book.activeProgram()
+        if let program, let plan = program.current?.plan,
             let calendar = program.calendar, calendar.hasStarted(now: now)
         {
             if ProgramCalendar.runsOnAnyDays(plan.days) {
@@ -77,6 +94,22 @@ public struct FinishWeek: Equatable, Sendable {
                 date: day.date, letter: day.letter, isToday: day.isToday, lifted: day.trained,
                 planned: weekdays.contains(index + 1))
         }
-        return FinishWeek(days: days, planned: planned, deload: deload, lifetime: lifetime)
+        return FinishWeek(
+            days: days, planned: planned, deload: deload, lifetime: lifetime,
+            next: program.flatMap { nextWorkout(in: $0, book: book, now: now) })
+    }
+
+    /// The next day still to do, from tomorrow on, where the week's moves and
+    /// rest days leave it. A program on any days names the day and no date.
+    @MainActor
+    private static func nextWorkout(in program: Program, book: ProgramBook, now: Date) -> NextWorkout? {
+        guard let running = book.running(program, now: now) else { return nil }
+        if ProgramCalendar.runsOnAnyDays(running.days) {
+            return running.calendar.upNext(running.days, log: running.log, from: now)
+                .map { NextWorkout(name: $0.day.name, date: nil) }
+        }
+        let ahead = WorkoutReminderPlan(program: running, trainingDays: [], minutes: 12 * 60)
+            .reminders(now: now, trainedToday: true)
+        return ahead.lazy.compactMap { ahead in ahead.day.map { NextWorkout(name: $0, date: ahead.at) } }.first
     }
 }

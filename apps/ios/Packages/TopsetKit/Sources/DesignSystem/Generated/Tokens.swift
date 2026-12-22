@@ -3,8 +3,9 @@
 import SwiftUI
 
 /// The colour tokens. Each carries a dark and a light value and resolves itself from the trait
-/// collection, so views never branch on the colour scheme. Dark is the primary theme: true black
-/// keeps OLED screens dim between sets.
+/// collection, so views never branch on the colour scheme. `highContrast` holds the pair used while
+/// Increase Contrast is on. Dark is the primary theme: true black keeps OLED screens dim between
+/// sets.
 public enum Palette {
     /// Screen background.
     public static let bg = dynamic(dark: (0x000000, 1), light: (0xF2F2F7, 1))
@@ -15,29 +16,56 @@ public enum Palette {
     /// Solid chips and empty marks on `surface1`.
     public static let surface3 = dynamic(dark: (0x3A3A3C, 1), light: (0xE5E5EA, 1))
     /// Secondary buttons, steppers, RPE pills and icon buttons.
-    public static let fillControl = dynamic(dark: (0xFFFFFF, 0.1), light: (0x000000, 0.06))
+    public static let fillControl = dynamic(
+        dark: (0xFFFFFF, 0.1), light: (0x000000, 0.06),
+        highContrast: (dark: (0xFFFFFF, 0.2), light: (0x000000, 0.14)))
     /// Pressed controls and the current set's check button.
-    public static let fillControlStrong = dynamic(dark: (0xFFFFFF, 0.14), light: (0x000000, 0.1))
+    public static let fillControlStrong = dynamic(
+        dark: (0xFFFFFF, 0.14), light: (0x000000, 0.1),
+        highContrast: (dark: (0xFFFFFF, 0.28), light: (0x000000, 0.2)))
     /// Primary text and numbers.
     public static let ink = dynamic(dark: (0xFFFFFF, 1), light: (0x000000, 1))
     /// Secondary text: row subtitles, statuses and footers. As soft as it can be while it passes
     /// 4.5:1 on `bg` and `surface1` in both themes.
-    public static let ink2 = dynamic(dark: (0xEBEBF5, 0.55), light: (0x3C3C43, 0.73))
+    public static let ink2 = dynamic(
+        dark: (0xEBEBF5, 0.55), light: (0x3C3C43, 0.73),
+        highContrast: (dark: (0xEBEBF5, 0.8), light: (0x3C3C43, 0.95)))
     /// Icons of upcoming items and chevrons. Never text.
-    public static let ink3 = dynamic(dark: (0xEBEBF5, 0.45), light: (0x3C3C43, 0.5))
+    public static let ink3 = dynamic(
+        dark: (0xEBEBF5, 0.45), light: (0x3C3C43, 0.5),
+        highContrast: (dark: (0xEBEBF5, 0.7), light: (0x3C3C43, 0.8)))
     /// iOS blue. A fill, never text: always pair it with `onAccent`. A touch deeper than system
     /// blue so white labels pass 4.5:1.
-    public static let accent = dynamic(dark: (0x0071E3, 1), light: (0x0071E3, 1))
+    public static let accent = dynamic(
+        dark: (0x0071E3, 1), light: (0x0071E3, 1),
+        highContrast: (dark: (0x0057B0, 1), light: (0x0057B0, 1)))
     /// Ink on an `accent` fill.
     public static let onAccent = dynamic(dark: (0xFFFFFF, 1), light: (0xFFFFFF, 1))
     /// Accent as text or a line: system blue in dark mode, a deeper blue in light mode for 4.5:1.
-    public static let accentText = dynamic(dark: (0x0A84FF, 1), light: (0x0066CC, 1))
+    public static let accentText = dynamic(
+        dark: (0x0A84FF, 1), light: (0x0066CC, 1),
+        highContrast: (dark: (0x5EB0FF, 1), light: (0x004A99, 1)))
+    /// A tinted button's fill: a wash of blue under `onAccentTint`, one per card at most.
+    public static let accentTint = dynamic(
+        dark: (0x0A84FF, 0.18), light: (0x0066CC, 0.12),
+        highContrast: (dark: (0x0A84FF, 0.3), light: (0x0066CC, 0.16)))
+    /// The label on `accentTint`: lighter than `accentText` in dark mode and deeper in light, so it
+    /// passes 4.5:1 on the wash.
+    public static let onAccentTint = dynamic(
+        dark: (0x409CFF, 1), light: (0x005BB8, 1),
+        highContrast: (dark: (0x8CC6FF, 1), light: (0x003E80, 1)))
     /// Inset outline on the current set row.
-    public static let accentRing = dynamic(dark: (0x0A84FF, 0.35), light: (0x0066CC, 0.35))
+    public static let accentRing = dynamic(
+        dark: (0x0A84FF, 0.35), light: (0x0066CC, 0.35),
+        highContrast: (dark: (0x5EB0FF, 1), light: (0x004A99, 1)))
     /// Errors and destructive states only, always next to a word.
-    public static let alert = dynamic(dark: (0xFF453A, 1), light: (0xD70015, 1))
+    public static let alert = dynamic(
+        dark: (0xFF453A, 1), light: (0xD70015, 1),
+        highContrast: (dark: (0xFF6961, 1), light: (0xA8000F, 1)))
     /// Empty part of a widget's bar, ring or calendar disc.
-    public static let track = dynamic(dark: (0xFFFFFF, 0.12), light: (0x000000, 0.07))
+    public static let track = dynamic(
+        dark: (0xFFFFFF, 0.12), light: (0x000000, 0.07),
+        highContrast: (dark: (0xFFFFFF, 0.3), light: (0x000000, 0.25)))
     /// Sleep, drawn in a widget. Data colour: says what is plotted, never what it means.
     public static let dataSleep = dynamic(dark: (0x7D7AFF, 1), light: (0x5856D6, 1))
     /// HRV, drawn in a widget. Data colour.
@@ -49,13 +77,19 @@ public enum Palette {
     /// Miles walked, drawn as bars beside runs. Data colour.
     public static let dataWalk = dynamic(dark: (0x2BB59A, 1), light: (0x1FA58A, 1))
     /// A widget verdict that is good news: up, on track, met. Always with a symbol and words.
-    public static let statusUp = dynamic(dark: (0x30D158, 1), light: (0x248A3D, 1))
+    public static let statusUp = dynamic(
+        dark: (0x30D158, 1), light: (0x248A3D, 1),
+        highContrast: (dark: (0x4BE578, 1), light: (0x14602A, 1)))
     /// A widget verdict or AI finding that needs a look: short, behind, drifting. Always with a
     /// symbol and words; Topset has no red verdicts.
-    public static let attention = dynamic(dark: (0xFF9F0A, 1), light: (0xC45500, 1))
+    public static let attention = dynamic(
+        dark: (0xFF9F0A, 1), light: (0xC45500, 1),
+        highContrast: (dark: (0xFFB340, 1), light: (0x8F3D00, 1)))
     /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
     /// Light passes 4.5:1 as text on `bg` and `surface1`.
-    public static let record = dynamic(dark: (0xFFD60A, 1), light: (0x8A6400, 1))
+    public static let record = dynamic(
+        dark: (0xFFD60A, 1), light: (0x8A6400, 1),
+        highContrast: (dark: (0xFFE04D, 1), light: (0x614600, 1)))
     /// Pause on a live run or walk, as Apple's Workout app: the system yellow, as a tinted fill
     /// under its own ink.
     public static let paused = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
@@ -64,7 +98,9 @@ public enum Palette {
     /// Ink on the gold event background.
     public static let onRecord = dynamic(dark: (0x1F1400, 1), light: (0x1F1400, 1))
     /// Hairlines between list rows.
-    public static let separator = dynamic(dark: (0xFFFFFF, 0.08), light: (0x3C3C43, 0.16))
+    public static let separator = dynamic(
+        dark: (0xFFFFFF, 0.08), light: (0x3C3C43, 0.16),
+        highContrast: (dark: (0xFFFFFF, 0.4), light: (0x3C3C43, 0.6)))
 }
 
 /// Spacing on a 4 pt base. The screen side margin is `s4`.

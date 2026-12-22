@@ -35,15 +35,15 @@ public struct WorkoutFlow: View {
     }
 
     public var body: some View {
-        content.gymSized()
+        content.gymSized().environment(\.effortScale, EffortScale(athlete))
     }
 
     private var content: some View {
         NavigationStack {
             if let result {
                 WorkoutSummaryScreen(
-                    result: result, workout: workout, week: week, permissions: permissions, links: links,
-                    onDone: onClose
+                    result: result, workout: workout, week: week, effort: EffortScale(athlete),
+                    permissions: permissions, links: links, onDone: onClose
                 )
                 .task { week = FinishWeek.read(context) }
             } else {

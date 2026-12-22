@@ -6,8 +6,8 @@ extension WorkoutLog {
     /// While a lift finds its weight, a working set 2 or more points off
     /// target moves the working sets still to come. Warm-ups are never rated,
     /// so they move nothing. Only sets still at the load being changed move,
-    /// so a weight the lifter typed stays. Ratings are read through the
-    /// lifter's rating offset. Nil when nothing moved.
+    /// so a weight the lifter typed stays. In a deload they never get heavier.
+    /// Ratings are read through the lifter's rating offset. Nil when nothing moved.
     @discardableResult
     public func adjustLoads(after set: WorkoutSet) -> LoadChange? {
         guard set.isLogged, set.type.isWork, let exercise = set.exercise, let workout = exercise.workout,
@@ -25,6 +25,9 @@ extension WorkoutLog {
                 before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout)),
             kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps))
         guard let because = load.because else { return nil }
+        // A lighter session stays light: an easy set there is the plan.
+        let harder = catalog.tracking == .assistedReps ? load.loadLb < from : load.loadLb > from
+        guard !(workout.deload && harder) else { return nil }
         let moving = coming.filter { $0.loadLb == from }
         guard !moving.isEmpty else { return nil }
         let change = LoadChange(because: because, loadLb: load.loadLb, previous: moving.map { ($0, from) })

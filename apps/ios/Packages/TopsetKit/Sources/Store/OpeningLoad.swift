@@ -4,17 +4,30 @@ import Training
 
 /// The load a program day's lift opens at, and why: the week's own load when
 /// it names one, else the next load from the lifter's log, else the plan's,
-/// made lighter in a deload or after weeks away. The workout, Today, the
-/// program's week and the Home Screen widget all read it, so a lift has one
-/// weight everywhere on the same day.
+/// else a light first guess for a lift with no history, made lighter in a
+/// deload or after weeks away. The workout, Today, the program's week and the
+/// Home Screen widget all read it, so a lift has one weight everywhere on the
+/// same day.
+@MainActor
 struct OpeningLoad {
     var loadLb: Double?
     var because: String?
 
-    init(_ slot: SessionPlan.Slot, exercise: CatalogExercise, stats: ExerciseStats?, gym: GymInput, on date: Date) {
-        let planned = slot.load(from: stats?.nextLoadLb ?? slot.prescription.target.loadLb)
+    init(
+        _ slot: SessionPlan.Slot, exercise: CatalogExercise, stats: ExerciseStats?, gym: GymInput, on date: Date,
+        log: WorkoutLog
+    ) {
+        var first: String?
+        var known = stats?.nextLoadLb ?? slot.prescription.target.loadLb
+        // Read only for a lift with no history and no load in the plan.
+        if known == nil, stats == nil, slot.loadLb == nil {
+            let plan = slot.prescription
+            known = log.firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: date)
+            if known != nil { first = WorkoutLog.firstLoadReason }
+        }
+        let planned = slot.load(from: known)
         loadLb = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
-        because = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil ? stats?.because : nil
+        because = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil ? stats?.because : first
         // Weeks away: the first load back is lighter, and says why.
         guard let base = loadLb, let last = stats?.lastPerformedAt else { return }
         let back = SessionStart.afterLayoff(

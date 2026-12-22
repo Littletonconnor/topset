@@ -50,19 +50,12 @@ public enum WorkoutReminders {
         guard let athlete = Profile(context: context).current(), let preferences = athlete.preferences,
             preferences.notifyReminder, let minutes = preferences.reminderMinutes
         else { return [] }
-        // Two weeks reach back past the start of any program week.
-        let span = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)
-        let recent = ((try? context.fetch(WorkoutQuery.completed(in: span))) ?? []).map { LoggedDay($0) }
+        let today = DateInterval(start: Calendar.current.startOfDay(for: now), end: now)
+        let trainedToday = ((try? context.fetchCount(WorkoutQuery.completed(in: today))) ?? 0) > 0
         let book = ProgramBook(context: context)
-        let ahead = now.addingTimeInterval(Double(WorkoutReminderPlan.daysAhead) * 86_400)
-        let running = book.activeProgram().flatMap { program -> WorkoutReminderPlan.Running? in
-            guard let days = program.current?.plan.days, let calendar = program.calendar else { return nil }
-            return WorkoutReminderPlan.Running(
-                days: days, calendar: calendar, changes: book.datedChanges(in: program, from: now, to: ahead),
-                log: ProgramLog(programID: program.id, logged: recent))
-        }
+        let running = book.activeProgram().flatMap { book.running($0, now: now) }
         return WorkoutReminderPlan(program: running, trainingDays: athlete.trainingDays, minutes: minutes)
-            .reminders(now: now, trainedToday: recent.contains { Calendar.current.isDate($0.date, inSameDayAs: now) })
+            .reminders(now: now, trainedToday: trainedToday)
     }
 
     /// Today at that time of day, for the time picker.

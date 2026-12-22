@@ -64,7 +64,7 @@ struct LimitEditorSheet: View {
                 TextField("What to avoid", text: $note, prompt: Text("No overhead pressing"), axis: .vertical)
                     .focused($focused, equals: .note)
             } footer: {
-                Text("Your AI reads this before suggesting exercises.")
+                Text("New programs and swaps avoid lifts that load it. Every AI you connect reads it too.")
             }
             if original != nil, let onRemove {
                 Section {

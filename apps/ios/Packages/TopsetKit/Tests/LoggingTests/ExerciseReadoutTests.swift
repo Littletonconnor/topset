@@ -1,3 +1,5 @@
+import Store
+import SwiftData
 import Testing
 import Training
 
@@ -84,5 +86,25 @@ struct ExerciseReadoutTests {
         #expect(ExerciseReadout.effort([set(230, 6, rpe: 8), set(230, 5, rpe: 9)]) == "RPE 8–9")
         #expect(ExerciseReadout.effort([set(230, 6, rpe: 8.5)]) == "RPE 9")
         #expect(ExerciseReadout.effort([set(230, 6)]) == nil)
+    }
+}
+
+@MainActor
+@Suite("What a set aims for")
+struct ExerciseReadoutAimTests {
+    @Test("the aim is the reps and the effort, in the lifter's own scale")
+    func aim() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        entry.repsMin = 4
+        entry.repsMax = 6
+        entry.rpeMin = 7
+        entry.rpeMax = 8
+        #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "4–6, RPE 7–8")
+        #expect(ExerciseReadout.aim(of: entry, effort: .repsLeft) == "4–6 reps, 2–3 left")
+        entry.rpeMin = nil
+        entry.rpeMax = nil
+        #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "4–6 reps")
     }
 }

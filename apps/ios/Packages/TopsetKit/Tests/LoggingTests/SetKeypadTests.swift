@@ -42,3 +42,12 @@ struct SetKeypadTests {
         #expect(!SetKeypad.isTarget(8, nil))
     }
 }
+
+extension SetKeypadTests {
+    @Test("the rest shows over the bar while typing, then says it is over")
+    func restLine() {
+        #expect(SetKeypad.restLine(92) == "Rest 1:32")
+        #expect(SetKeypad.restLine(0) == "Rest over")
+        #expect(SetKeypad.restLine(-5) == "Rest over")
+    }
+}

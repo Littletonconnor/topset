@@ -11,11 +11,11 @@ enum PlanWeek {
         plan.deload?.weeks.contains(week) == true ? plan.deload : nil
     }
 
-    /// The prescription for that week: in a deload, fewer sets and a lighter
-    /// weight snapped to what the gym can load.
+    /// The prescription for that week: in a deload, fewer sets, a lighter
+    /// weight snapped to what the gym can load, and RPE 6 at most.
     static func prescription(_ prescription: Prescription, deload: PlanDeload?) -> Prescription {
         guard let deload else { return prescription }
-        var lighter = prescription
+        var lighter = prescription.eased
         lighter.sets = max(1, prescription.sets + deload.setsDelta)
         if case .load(let lb) = prescription.target, deload.loadPct != 0 {
             let type = Catalog.exercise(prescription.exerciseID)?.loadingType ?? .machine

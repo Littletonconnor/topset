@@ -54,6 +54,7 @@ nonisolated extension HomeData {
                 plannedWeekdays = Set(days)
                 plannedThisWeek = days.count
             }
+            isDeload = started && plan.deload?.weeks.contains(calendar.currentWeek(now: now)) == true
             program = Program(
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
                 startsOn: started ? nil : calendar.firstDay)
@@ -114,10 +115,10 @@ nonisolated extension HomeData {
             guard let traits = Catalog.exercise(entry.key)?.traits else { return }
             let history = ExerciseHistory(entry.value, traits: traits)
             let points = history.sessions.reversed().compactMap { session in session.e1rmLb.map { (session.date, $0) } }
-            guard let last = points.last, let first = points.first else { return }
+            guard let last = points.last else { return }
             result[entry.key] = Lift(
                 exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key), e1rmLb: last.1,
-                changeLb: points.count > 1 ? last.1 - first.1 : nil, points: points.map(\.1), asOf: last.0,
+                points: points.map(\.1), trend: history.steps(since: .distantPast).map(\.trendLb), asOf: last.0,
                 dates: points.map(\.0))
         }
     }

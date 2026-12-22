@@ -6,7 +6,8 @@ import Training
 /// days, session length and gym, by Topset's own rules and no AI. Full body
 /// for 1–3 days, upper/lower for 4, upper/lower and a full-body day for 5,
 /// push/pull/legs for 6 or 7. Each slot takes the first exercise the gym can
-/// load from a short list that favours long muscle lengths; sets per muscle
+/// load from a short list that favours long muscle lengths, past any lift that
+/// loads one of the lifter's limits; sets per muscle
 /// start the block by experience; a day too long for the session drops
 /// isolation sets, then isolation lifts. Five weeks that build, then a
 /// deload. The lifter reviews it like any draft.
@@ -26,6 +27,8 @@ public enum ProgramBuilder {
         public var weeks = BlockChoices.defaultWeeks
         /// Exercises the lifter already logs, picked first where they fit a slot.
         public var familiar: Set<String> = []
+        /// Movement patterns the lifter's limits rule out: "vertical_push" for a sore shoulder.
+        public var avoid: Set<String> = []
 
         public init(
             goal: Goal, experience: Experience, weekdays: [Weekday], sessionMinutes: Int?,
@@ -38,11 +41,6 @@ public enum ProgramBuilder {
             self.equipment = equipment
             self.rest = rest
         }
-    }
-
-    struct Template {
-        let name: String
-        let roles: [Role]
     }
 
     /// Weeks of building before the deload week, unless the lifter picks a length.
@@ -58,13 +56,15 @@ public enum ProgramBuilder {
     public static func build(_ input: Input) -> ProgramSpec? {
         let weekdays = Array(input.weekdays.sorted().prefix(6))
         guard !weekdays.isEmpty else { return nil }
-        let split = templates(days: weekdays.count)
+        let split = templates(days: weekdays.count).map { $0.within(input) }
         var days: [ProgramDay] = []
         let sets = setsPerSlot(split, experience: input.experience, focus: input.focus)
         for (template, weekday) in zip(split, weekdays) {
             var slots: [(Role, CatalogExercise)] = []
             for role in template.roles {
-                guard let exercise = pick(role, equipment: input.equipment, familiar: input.familiar),
+                guard
+                    let exercise = pick(
+                        role, equipment: input.equipment, familiar: input.familiar, avoid: input.avoid),
                     !slots.contains(where: { $0.1.id == exercise.id })
                 else { continue }
                 slots.append((role, exercise))
@@ -115,12 +115,6 @@ public enum ProgramBuilder {
         return sets
     }
 
-    /// The first candidate the gym can load, one the lifter already logs before the rest.
-    static func pick(_ role: Role, equipment: Set<GymEquipment>, familiar: Set<String> = []) -> CatalogExercise? {
-        let loadable = role.candidates.compactMap { Catalog.exercise($0) }.filter { canLoad($0, with: equipment) }
-        return loadable.first { familiar.contains($0.id) } ?? loadable.first
-    }
-
     /// Every piece of equipment the exercise needs is in the gym.
     static func canLoad(_ exercise: CatalogExercise, with equipment: Set<GymEquipment>) -> Bool {
         missingEquipment(exercise, with: equipment).isEmpty
@@ -163,7 +157,8 @@ public enum ProgramBuilder {
         return Prescription(
             slotKey: "", exerciseID: exercise.id, sets: sets, reps: WireRange(min: reps.0, max: reps.1),
             target: .rpe, rpe: WireRange(min: rpe, max: rpe),
-            restSeconds: compound ? input.rest.compound : input.rest.isolation)
+            restSeconds: Catalog.defaultRest(
+                exercise.id, reps: reps.1, compound: input.rest.compound, isolation: input.rest.isolation))
     }
 
     /// Cuts a day to fit the session: isolation sets first, down to 2 each,
@@ -229,5 +224,6 @@ extension ProgramBuilder.Input {
             rest: (
                 athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90
             ))
+        avoid = Set(Swaps.avoidedPatterns((athlete?.limits ?? []).map { ($0.area, $0.note) }))
     }
 }

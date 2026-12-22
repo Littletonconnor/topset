@@ -19,6 +19,9 @@ struct PlanWeekTests {
         let lighter = PlanWeek.prescription(squat, deload: PlanDeload(weeks: [4]))
         #expect(lighter.sets == 3)
         #expect(lighter.target == .load(lb: 225))
+        var hard = squat
+        hard.rpe = WireRange(min: 8, max: 9)
+        #expect(PlanWeek.prescription(hard, deload: PlanDeload(weeks: [4])).rpe == WireRange(min: 6, max: 6))
     }
 
     @Test("a normal week is unchanged")

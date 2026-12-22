@@ -20,6 +20,21 @@ extension WorkoutLog {
         save()
     }
 
+    /// Keeps a rest length picked in the timer for the lift's sets still to
+    /// come today, or for its superset's rounds. The short pauses around
+    /// warm-ups, mini sets and drops keep their own.
+    public func keepRest(_ seconds: Int, after set: WorkoutSet?) {
+        guard let set, set.type != .warmup, seconds > 0, let lift = set.exercise, let workout = lift.workout else {
+            return
+        }
+        if lift.superset != nil {
+            for each in lift.supersetLifts { each.supersetRestSeconds = seconds }
+        } else if plannedParts(after: set).isEmpty {
+            lift.restSeconds = seconds
+        }
+        commit(workout)
+    }
+
     public func endRest(of workout: Workout) {
         workout.restEndsAt = nil
         save()

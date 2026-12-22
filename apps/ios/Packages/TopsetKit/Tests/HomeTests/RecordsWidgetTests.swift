@@ -30,6 +30,7 @@ struct RecordsWidgetTests {
             VolumeWidget.verdict([HomeData.Volume(group: "Calves", sets: 7.5, target: 8)])
                 == .neutral("1 more set for calves"))
         #expect(VolumeWidget.verdict([]) == nil)
+        #expect(VolumeWidget.verdict(volume, isDeload: true) == .neutral("Deload week: fewer sets on purpose"))
     }
 
     @MainActor

@@ -96,3 +96,17 @@ struct WorkoutLogInSessionTests {
         #expect(log.adjustLoads(after: sets[0]) == nil)
     }
 }
+
+extension WorkoutLogInSessionTests {
+    @Test("in a deload an easy set never makes the rest heavier, and a hard one still lightens them")
+    func deload() throws {
+        let entry = try press()
+        entry.workout?.deload = true
+        let sets = working(entry)
+        done(sets[0], reps: 12, rpe: 6)
+        #expect(log.adjustLoads(after: sets[0]) == nil)
+        done(sets[1], reps: 8, rpe: 10)
+        #expect(log.adjustLoads(after: sets[1]) != nil)
+        #expect((sets[2].loadLb ?? 0) < 100)
+    }
+}

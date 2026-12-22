@@ -1,13 +1,19 @@
 // The shape of tokens.json, and a parser that refuses anything else, so a typo
 // in a token fails `pnpm gen` instead of reaching the app.
 
-export interface ColorToken {
-  readonly description: string;
+/** A colour's two values, with their alphas. */
+export interface ColorPair {
   /** "#RRGGBB" in dark mode, the primary theme. */
   readonly dark: string;
   readonly light: string;
   readonly darkAlpha: number;
   readonly lightAlpha: number;
+}
+
+export interface ColorToken extends ColorPair {
+  readonly description: string;
+  /** The pair drawn while Increase Contrast is on; null keeps the usual one. */
+  readonly highContrast: ColorPair | null;
 }
 
 export interface SizeToken {
@@ -100,16 +106,26 @@ function group<T>(value: unknown, path: string, token: (raw: unknown, at: string
   return { description, tokens };
 }
 
+function colorPair(raw: unknown, path: string): ColorPair {
+  if (!isObject(raw)) {
+    return fail(path, "an object");
+  }
+  return {
+    dark: hex(raw.dark, `${path}.dark`),
+    light: hex(raw.light, `${path}.light`),
+    darkAlpha: alpha(raw.darkAlpha, `${path}.darkAlpha`),
+    lightAlpha: alpha(raw.lightAlpha, `${path}.lightAlpha`),
+  };
+}
+
 function color(raw: unknown, path: string): ColorToken {
   if (!isObject(raw)) {
     return fail(path, "an object");
   }
   return {
     description: text(raw.description, `${path}.description`),
-    dark: hex(raw.dark, `${path}.dark`),
-    light: hex(raw.light, `${path}.light`),
-    darkAlpha: alpha(raw.darkAlpha, `${path}.darkAlpha`),
-    lightAlpha: alpha(raw.lightAlpha, `${path}.lightAlpha`),
+    ...colorPair(raw, path),
+    highContrast: raw.highContrast === undefined ? null : colorPair(raw.highContrast, `${path}.highContrast`),
   };
 }
 

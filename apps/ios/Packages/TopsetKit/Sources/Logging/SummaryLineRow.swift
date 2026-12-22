@@ -45,7 +45,7 @@ struct SummarySymbol: View {
 
     private var name: String {
         switch kind {
-        case .up, .gain: "arrow.up"
+        case .gain: "arrow.up"
         case .done: "checkmark"
         case .work: "scope"
         case .down: "arrow.down"
@@ -54,7 +54,7 @@ struct SummarySymbol: View {
 
     private var tint: Color {
         switch kind {
-        case .up, .gain, .done: Palette.statusUp
+        case .gain, .done: Palette.statusUp
         case .work: Palette.attention
         case .down: Palette.ink2
         }

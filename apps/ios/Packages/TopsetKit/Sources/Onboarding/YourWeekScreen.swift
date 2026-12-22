@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// Setup's first skippable step: which days they train, how long a workout
-/// runs, and anything to work around. Their AI plans around all three.
+/// runs, and anything to work around. Build it for me and their AI plan around all three.
 struct YourWeekScreen: View {
     let athlete: Athlete
     let onDone: () -> Void
@@ -22,7 +22,7 @@ struct YourWeekScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Your week",
-            subtitle: "Programs and your AI plan around this.",
+            subtitle: "Your program is planned around this.",
             primary: "Continue",
             onSkip: onDone,
             onPrimary: save
@@ -56,7 +56,7 @@ struct YourWeekScreen: View {
             } header: {
                 SectionLabel("Anything to work around?")
             } footer: {
-                Text("Optional. Every AI reads this before suggesting exercises.")
+                Text("Optional. Your program avoids lifts that load it.")
             }
         }
         .cue(.selection, trigger: form.minutes)

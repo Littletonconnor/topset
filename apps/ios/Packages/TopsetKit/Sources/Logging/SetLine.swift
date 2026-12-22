@@ -20,6 +20,8 @@ struct SetLine: View {
     var isBest = false
     let actions: SetActions
 
+    @Environment(\.effortScale) private var effort
+
     var body: some View {
         HStack(spacing: Space.s3) {
             SetBadge(label: label)
@@ -30,11 +32,11 @@ struct SetLine: View {
                     Text(verbatim: columns.figure(of: set.input))
                         .foregroundStyle(set.isLogged ? Palette.ink : Palette.ink2)
                     if set.type != .warmup, let rpe = set.rpe {
-                        Text("RPE \(decimalText(rpe))").foregroundStyle(Palette.ink2)
+                        Text(verbatim: effort.rated(rpe)).foregroundStyle(Palette.ink2)
                     }
                 }
                 .font(.topsetBody.weight(.medium)).monospacedDigit()
-                .lineLimit(1)
+                .lineLimit(1).minimumScaleFactor(0.7)
                 // "Add RPE" sits right after the set, where a logged RPE goes.
                 .frame(maxWidth: asksRPE ? nil : .infinity, minHeight: HitTarget.min, alignment: .leading)
                 .contentShape(.rect)
@@ -69,7 +71,7 @@ struct SetLine: View {
     private var accessibilityText: String {
         let which = WorkoutProgress.title(ofLabel: label)
         var parts = [which, columns.figure(of: set.input)]
-        if set.type != .warmup, let rpe = set.rpe { parts.append(String(localized: "RPE \(decimalText(rpe))")) }
+        if set.type != .warmup, let rpe = set.rpe { parts.append(effort.rated(rpe)) }
         if set.isLogged { parts.append(String(localized: "logged")) }
         if isBest { parts.append(String(localized: "new best")) }
         return parts.joined(separator: ", ")
@@ -79,7 +81,7 @@ struct SetLine: View {
         Button {
             actions.edit(set, .rpe)
         } label: {
-            Text("Add RPE")
+            Text(verbatim: effort.ask)
                 .font(.topsetBody.weight(.medium))
                 .foregroundStyle(.tint)
                 .lineLimit(1)
@@ -88,7 +90,7 @@ struct SetLine: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Add RPE for set \(label)"))
+        .accessibilityLabel(Text("\(effort.ask) for set \(label)"))
     }
 
     /// A blue check once logged, a tap takes it back; an open circle before,
@@ -101,7 +103,7 @@ struct SetLine: View {
                 if set.isLogged {
                     Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(Palette.accentText)
                 } else {
-                    Circle().strokeBorder(Palette.fillControlStrong, lineWidth: 1.5).frame(width: 22, height: 22)
+                    Circle().strokeBorder(Palette.ink2, lineWidth: 1.5).frame(width: 22, height: 22)
                 }
             }
             .frame(width: HitTarget.min, height: HitTarget.min)

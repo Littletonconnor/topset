@@ -8,7 +8,19 @@ const tokens = parseTokens(JSON.parse(readFileSync(new URL("../tokens.json", imp
 test("every colour carries its dark and light value with alpha", () => {
   const swift = swiftTokens(tokens);
   expect(swift).toContain("    public static let bg = dynamic(dark: (0x000000, 1), light: (0xF2F2F7, 1))");
-  expect(swift).toContain("    public static let ink2 = dynamic(dark: (0xEBEBF5, 0.55), light: (0x3C3C43, 0.73))");
+  expect(swift).toContain(
+    "    public static let ink2 = dynamic(\n        dark: (0xEBEBF5, 0.55), light: (0x3C3C43, 0.73),",
+  );
+});
+
+test("a colour with a high-contrast pair carries it for Increase Contrast", () => {
+  expect(swiftTokens(tokens)).toContain("        highContrast: (dark: (0xEBEBF5, 0.8), light: (0x3C3C43, 0.95)))");
+});
+
+test("a high-contrast value that is not #RRGGBB is refused, naming the token", () => {
+  const bg = { description: "Background.", dark: "#000000", light: "#FFFFFF" };
+  const color = { bg: { ...bg, highContrast: { dark: "#000000", light: "white" } } };
+  expect(() => parseTokens({ ...tokenFile(), color })).toThrow("color.bg.highContrast.light must be");
 });
 
 test("sizes are CGFloat constants with their descriptions as doc comments", () => {

@@ -109,14 +109,16 @@ struct ChangeStyle: ViewModifier {
 struct WhyLines: View {
     let next: WorkoutResult.NextTime
 
+    @Environment(\.effortScale) private var effort
+
     var body: some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.s2, verticalSpacing: Space.s1) {
             GridRow {
                 Text("Why").foregroundStyle(Palette.ink2)
-                Text(verbatim: WorkoutSummaryText.why(next)).foregroundStyle(Palette.ink)
+                Text(verbatim: WorkoutSummaryText.why(next, effort: effort)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let goal = WorkoutSummaryText.goal(next) {
+            if let goal = WorkoutSummaryText.goal(next, effort: effort) {
                 GridRow {
                     Text(verbatim: goal.label).foregroundStyle(Palette.ink2)
                     Text(verbatim: goal.text).foregroundStyle(Palette.ink)

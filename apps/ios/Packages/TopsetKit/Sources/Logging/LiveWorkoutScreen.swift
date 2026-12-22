@@ -86,6 +86,8 @@ struct LiveWorkoutScreen: View {
     @State var pageID: WorkoutExercise.ID?
     /// False until the screen has shown the first lift with sets left.
     @State var didOpen = false
+    /// The finished lift about to give way to the next; see `leave(after:)`.
+    @State var leaving: Leaving?
     /// True while the rest timer runs; the dock shows it.
     @State var resting = false
     /// The exercise whose set started the rest, for the rest timer sheet.
@@ -95,6 +97,9 @@ struct LiveWorkoutScreen: View {
     /// Light taps at 3, 2 and 1 of the hold's lead-in, then one at the planned time.
     @State var holdTick = 0
     @State var holdDoneTick = 0
+
+    /// Reps left in a lifter's first year, RPE after.
+    var effort: EffortScale { EffortScale(athlete) }
 
     var body: some View {
         let progress = WorkoutProgress(workout)
@@ -147,6 +152,7 @@ struct LiveWorkoutScreen: View {
             .task(id: workout.restEndsAt) { await waitForRestToEnd() }
             .task(id: hold) { await followHold() }
             .task(id: newBestBand) { await followNewBest() }
+            .task(id: leaving) { await followLeaving() }
             // Again on coming on screen: a launch in the background could not start it.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
@@ -165,7 +171,10 @@ struct LiveWorkoutScreen: View {
                 await log.learnRatingOffset(for: workout)
                 loadCalibration()
             }
-            .onChange(of: open) { putKeypadAway() }
+            .onChange(of: open) {
+                leaving = nil
+                putKeypadAway()
+            }
             .onChange(of: workout.restEndsAt, initial: true) { RestAlert.follow(workout, athlete: athlete) }
             .onAppear {
                 loadPlan()
