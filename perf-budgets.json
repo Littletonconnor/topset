@@ -142,6 +142,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/HomeTests/HomeDataTests.swift"
     },
     {
+      "id": "workout_reminders",
+      "path": "Leaving the app: four weeks of workout reminders worked out",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of five plans for a six-day program with two weeks of workouts logged, after one untimed run",
+      "reason": "It runs on the main actor as the app leaves the screen and a frame after a workout closes, never at launch; 50 ms in a Debug simulator build is out of sight.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/SettingsTests/WorkoutRemindersTests.swift"
+    },
+    {
       "id": "open_report",
       "path": "Open a report: its figures read from the logged workouts",
       "limit": 16,

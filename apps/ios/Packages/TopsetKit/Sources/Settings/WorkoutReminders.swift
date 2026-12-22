@@ -46,7 +46,7 @@ public enum WorkoutReminders {
     }
 
     /// The reminders to set, none while the setting is off.
-    private static func due(in context: ModelContext, now: Date) -> [WorkoutReminderPlan.Reminder] {
+    static func due(in context: ModelContext, now: Date) -> [WorkoutReminderPlan.Reminder] {
         guard let athlete = Profile(context: context).current(), let preferences = athlete.preferences,
             preferences.notifyReminder, let minutes = preferences.reminderMinutes
         else { return [] }

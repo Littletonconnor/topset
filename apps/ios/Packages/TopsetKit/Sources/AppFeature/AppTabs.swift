@@ -129,6 +129,8 @@ struct AppTabs: View {
                 Task { await refreshHealth() }
             case .background:
                 writeWidgets()
+                // Never at launch: reminders only need to be right once the app is out of sight.
+                WorkoutReminders.update(in: context)
                 WeeklySummary.schedule(in: context)
                 BackgroundSync.flush(sync)
             default: break

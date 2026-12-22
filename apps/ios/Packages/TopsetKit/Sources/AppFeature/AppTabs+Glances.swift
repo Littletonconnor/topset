@@ -21,20 +21,19 @@ extension AppTabs {
         }
     }
 
-    /// After a workout closes: save it to Health and redraw the widgets, a
-    /// frame later so closing the workout is never held up.
+    /// After a workout closes: save it to Health , redraw the widgets and
+    /// set the reminders, a frame later so closing the workout is never held up.
     func afterWorkout() {
         Task {
             await Task.yield()
             writeWidgets()
+            WorkoutReminders.update(in: context)
             await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
         }
     }
 
-    /// Writes what the widgets show and sets the workout reminders; each is
-    /// skipped when nothing changed.
+    /// Writes what the widgets show; skipped when nothing changed.
     func writeWidgets() {
-        WorkoutReminders.update(in: context)
         WidgetSnapshotStore.write(WidgetSnapshotBuilder.snapshot(in: context))
     }
 
