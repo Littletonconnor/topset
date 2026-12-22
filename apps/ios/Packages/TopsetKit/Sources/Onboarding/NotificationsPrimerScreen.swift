@@ -18,15 +18,15 @@ struct NotificationsPrimerScreen: View {
 
     var body: some View {
         SetupScaffold(
-            title: "Drafts and reminders",
+            title: "Reminders and drafts",
             subtitle: "Choose each one later in You › Notifications.",
             primary: "Continue",
             footnote: "iOS asks next.",
             onPrimary: allow
         ) {
             Section {
-                PrimerRow("Drafts to review", detail: "When your AI proposes something", systemImage: "sparkles")
                 PrimerRow("Workout reminders", detail: "Off until you set a time", systemImage: "bell")
+                PrimerRow("Drafts to review", detail: "When your AI proposes something", systemImage: "sparkles")
             }
         }
     }

@@ -105,10 +105,6 @@ extension AccountScreen {
         // Read here, on the main actor: the picker's label closure is Sendable.
         let hasPhoto = photo.jpeg != nil
         return Section {
-            // The same circle as beside your edits in Programs, larger.
-            ReviewAvatar(.you, size: 96)
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
             PhotosPicker(selection: $picked, matching: .images) {
                 if !hasPhoto {
                     Label("Choose photo", systemImage: "photo")
@@ -121,6 +117,11 @@ extension AccountScreen {
                     Motion.animate(.layout) { photo.remove() }
                 }
             }
+        } header: {
+            // The same circle as beside your edits in Programs, larger.
+            ReviewAvatar(.you, size: 96)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, Space.s2)
         } footer: {
             Text("Shows beside your edits in Programs. Only on this iPhone.")
         }

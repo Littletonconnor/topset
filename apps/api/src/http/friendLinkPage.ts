@@ -4,8 +4,8 @@
 import { Hono } from "hono";
 import { FriendCode } from "@topset/schema/friends.ts";
 import { friendLinkOwner } from "../services/friendLinks.ts";
-import { STYLE } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
+import { linkPage } from "./pageStyle.ts";
 
 const ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
@@ -20,13 +20,20 @@ const escaped = (text: string): string => text.replaceAll(/[&<>"']/g, (char) => 
 /** "Add Sam as a friend?", with a button into the app. */
 export function friendLinkPage(name: string, code: string): string {
   const title = `Add ${escaped(name)} as a friend?`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title><meta property="og:title" content="${title}"><meta property="og:site_name" content="Topset">
-<meta property="og:description" content="Train together on Topset."><style>${STYLE}</style></head><body><main>
-<h1>${title}</h1><p>On your iPhone with Topset, open this link to add them.</p>
-<a class="go" href="topset://friends/${code}">Open in Topset</a>
-</main></body></html>`;
+  return linkPage({
+    title,
+    text: "See each other's workouts and set challenges in Topset, the strength training log for iPhone.",
+    button: { label: "Open in Topset", href: `topset://friends/${code}` },
+    note: "On a computer, or new to Topset? Open this link on your iPhone once Topset is on it.",
+    head: `<meta property="og:title" content="${title}"><meta property="og:site_name" content="Topset"><meta property="og:description" content="Train together on Topset.">`,
+  });
 }
+
+/** For a link its owner has replaced, or one that was cut short. */
+const GONE = linkPage({
+  title: "This friend link has expired",
+  text: "Ask your friend to send a new one from Topset, under You › Friends.",
+});
 
 export function friendLinkRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
@@ -34,7 +41,7 @@ export function friendLinkRoutes(options: Pick<HttpOptions, "deps">) {
     const code = FriendCode.safeParse(c.req.param("code"));
     const name = code.success ? await friendLinkOwner(deps, code.data) : null;
     if (!code.success || name === null) {
-      return c.json({ error: "not_found", message: "This friend link isn't working any more." }, 404);
+      return c.html(GONE, 404);
     }
     return c.html(friendLinkPage(name, code.data));
   });

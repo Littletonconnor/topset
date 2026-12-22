@@ -49,6 +49,11 @@ describe("app links", () => {
     const statuses = await Promise.all(bad.map(async (path) => (await fetch(`${served.url}${path}`)).status));
     expect(statuses).toEqual([404, 404]);
   });
+
+  it("answers a cut-short link with a page, not JSON", async () => {
+    const reply = await fetch(`${served.url}/open/proposals/prp_01M9`);
+    expect(await reply.text()).toContain("<h1>Check this link</h1>");
+  });
 });
 
 describe("pages outside the app", () => {

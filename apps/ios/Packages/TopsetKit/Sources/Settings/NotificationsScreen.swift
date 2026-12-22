@@ -34,9 +34,6 @@ struct NotificationsScreen: View {
                 }
             }
             Section {
-                Toggle(isOn: $preferences.notifyAIDrafts) {
-                    labelled("Drafts to review", detail: "When your AI proposes something")
-                }
                 Toggle(isOn: $preferences.notifyReminder) {
                     labelled("Workout reminders", detail: "On the days a workout is due")
                 }
@@ -47,6 +44,9 @@ struct NotificationsScreen: View {
                 }
                 Toggle(isOn: $preferences.notifyChallengeResults) {
                     labelled("Challenge results", detail: "Once, when a challenge ends")
+                }
+                Toggle(isOn: $preferences.notifyAIDrafts) {
+                    labelled("Drafts to review", detail: "When your AI proposes something")
                 }
             } header: {
                 SectionLabel("Send me")

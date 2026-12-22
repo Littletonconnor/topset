@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Setup's last step: Topset builds the first program from the answers just
 /// given, the lifter builds it, their AI drafts it, or they skip ahead to log
-/// a workout.
+/// a workout. One list, and an AI comes second only once it is connected.
 struct FirstProgramScreen: View {
     let onChoose: (OnboardingResult) -> Void
 
@@ -21,30 +21,19 @@ struct FirstProgramScreen: View {
             Section {
                 OptionRow(
                     title: String(localized: "Build it for me"),
-                    detail: String(
-                        localized:
-                            "Built from your goal, days and gym. Edit anything first."),
+                    detail: String(localized: "Built from your goal, days and gym. Edit anything first."),
                     badge: nil,
                     systemImage: "wand.and.stars"
                 ) { onChoose(.buildForMe) }
-            }
-            Section {
-                OptionRow(
-                    title: "Ask \(aiName)",
-                    detail:
-                        "Tell \(aiName) your goal. It drafts a program from your training and sends it here.",
-                    badge: connections.isEmpty ? nil : String(localized: "Connected"),
-                    systemImage: "sparkles"
-                ) { onChoose(.askAI) }
-            }
-            Section {
+                // An AI already connected is likely how they want to start.
+                if !connections.isEmpty { askAI }
                 OptionRow(
                     title: String(localized: "Build it yourself"),
-                    detail: String(
-                        localized: "Pick your days, exercises, sets and reps."),
+                    detail: String(localized: "Pick your days, exercises, sets and reps."),
                     badge: nil,
                     systemImage: "square.and.pencil"
                 ) { onChoose(.buildProgram) }
+                if connections.isEmpty { askAI }
             }
         }
         .listStyle(.insetGrouped)
@@ -58,6 +47,15 @@ struct FirstProgramScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
+    }
+
+    private var askAI: some View {
+        OptionRow(
+            title: "Ask \(aiName)",
+            detail: "Tell \(aiName) your goal. It drafts a program from your training and sends it here.",
+            badge: connections.isEmpty ? nil : String(localized: "Connected"),
+            systemImage: "sparkles"
+        ) { onChoose(.askAI) }
     }
 
     /// The connected AI's name, else "your AI".
@@ -76,7 +74,7 @@ private struct OptionRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: Space.s3) {
+            HStack(spacing: Space.s3) {
                 Image(systemName: systemImage)
                     .font(.topsetSymbolCard)
                     .foregroundStyle(Palette.accentText)
@@ -92,9 +90,7 @@ private struct OptionRow: View {
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.ink3)
+                Chevron()
             }
             .padding(.vertical, Space.s2)
             .contentShape(.rect)

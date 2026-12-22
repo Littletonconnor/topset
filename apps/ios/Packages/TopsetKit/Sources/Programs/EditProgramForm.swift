@@ -3,8 +3,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The editor's first page: program settings, the week the changes start,
-/// the days, and ending the program. A bar at the bottom counts unsaved
+/// The editor's first page, what changes most often first: the name, when you
+/// train and the days, then length, how weights go up, the week the changes
+/// start, and ending the program. A bar at the bottom counts unsaved
 /// changes and opens the review.
 struct EditProgramForm: View {
     @Bindable var draft: PlanDraft
@@ -17,11 +18,14 @@ struct EditProgramForm: View {
 
     var body: some View {
         Form {
-            programSection
+            nameSection
+            scheduleSection
+            daysSection
+            lengthSection
+            progressionSection
             if case .program = subject, draft.plan.weeks > currentWeek {
                 fromWeekSection
             }
-            daysSection
             if case .program(let program) = subject {
                 endSection(program)
             }
@@ -37,35 +41,42 @@ struct EditProgramForm: View {
         .motion(.layout, value: draft.changes.isEmpty)
     }
 
-    private var programSection: some View {
-        Group {
-            Section(label: "Program") {
-                TextField("Name", text: $draft.plan.name)
-            }
-            Section {
-                NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
-                DeloadPicker(plan: $draft.plan)
-            } header: {
-                SectionLabel("Length and deload")
-            }
-            Section {
-                SchedulePicker(draft: draft)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-            } header: {
-                SectionLabel("When you train")
-            } footer: {
-                Text(
-                    verbatim: draft.plan.schedule == .anyDays
-                        ? SchedulePicker.footer(days: draft.plan.days.count)
-                        : "Each day below is on its weekday. Tap a day to move it.")
-            }
-            Section {
-                ProgressionPicker(progression: $draft.plan.progression)
-                RampToggle(plan: $draft.plan)
-            } header: {
-                InfoHeader("How weights go up", topic: .progression)
-            }
+    private var nameSection: some View {
+        Section(label: "Program") {
+            TextField("Name", text: $draft.plan.name)
+        }
+    }
+
+    private var scheduleSection: some View {
+        Section {
+            SchedulePicker(draft: draft)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+        } header: {
+            SectionLabel("When you train")
+        } footer: {
+            Text(
+                verbatim: draft.plan.schedule == .anyDays
+                    ? SchedulePicker.footer(days: draft.plan.days.count)
+                    : "Each day below is on its weekday. Tap a day to move it.")
+        }
+    }
+
+    private var lengthSection: some View {
+        Section {
+            NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
+            DeloadPicker(plan: $draft.plan)
+        } header: {
+            SectionLabel("Length and deload")
+        }
+    }
+
+    private var progressionSection: some View {
+        Section {
+            ProgressionMenu(progression: $draft.plan.progression)
+            RampToggle(plan: $draft.plan)
+        } header: {
+            InfoHeader("How weights go up", topic: .progression)
         }
     }
 
