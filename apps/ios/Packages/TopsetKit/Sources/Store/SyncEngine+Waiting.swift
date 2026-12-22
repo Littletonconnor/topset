@@ -25,6 +25,7 @@ extension SyncEngine {
     /// Makes every waiting change due now, refused ones too, for Sync now.
     /// What a change last failed with stays until the next try says otherwise.
     public func makeAllDue(now: Date = .now) {
+        pulledFriendDetailsAt = nil
         let fresh = ModelContext(modelContainer)
         for entry in (try? fresh.fetch(FetchDescriptor<OutboxEntry>())) ?? [] where entry.notBefore > now {
             entry.notBefore = now

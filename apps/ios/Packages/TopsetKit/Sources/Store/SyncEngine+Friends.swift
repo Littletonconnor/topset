@@ -34,36 +34,70 @@ extension SyncEngine {
         }
     }
 
-    /// The tab, link and switches, and the pages of friends opened before. A
-    /// friend who left drops their page; a switch still waiting to go up keeps
-    /// the phone's value.
+    /// How often friends' pages, clubs, runs together and last month's awards
+    /// are read. A page also reads itself when it opens, so only the copy
+    /// shown for its first moment is ever this old.
+    static let friendDetailsInterval: TimeInterval = 5 * 60
+
+    /// The tab, link and challenges on every pass, and the rest every few
+    /// minutes. A friend who left drops their page.
     func pullFriends(using api: TopsetAPI, now: Date) async throws {
         let state = friendsState()
         let tab = try await api.friends()
         state.apply(tab, at: now)
-        if state.linkCode == nil { state.apply(try await api.friendLink()) }
-        if !waiting(.putFriendSharing) { state.apply(try await api.friendSharing()) }
         try await pullChallenges(into: state, using: api)
-        state.apply(try await api.clubs())
-        state.apply(try await api.runsTogether())
-        await pullMonth(into: state, using: api)
+        if state.linkCode == nil { state.apply(try await api.friendLink()) }
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
-        for page in (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? [] {
-            guard friendIDs.contains(page.id) else {
-                modelContext.delete(page)
-                continue
-            }
-            do {
-                page.apply(try await api.friend(page.id), at: now)
-            } catch APIError.rejected(status: 404, _) {
-                // Unfriended since the tab was read: the page goes now.
-                modelContext.delete(page)
-            } catch {
-                // One page failing leaves its last copy; the others still refresh.
-                Self.log.error("Friend page read failed: \(String(describing: error), privacy: .public)")
-                Diagnostics.report(error, area: "friends.page")
+        let pages = (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? []
+        for page in pages where !friendIDs.contains(page.id) { modelContext.delete(page) }
+        if let pulledFriendDetailsAt, now.timeIntervalSince(pulledFriendDetailsAt) < Self.friendDetailsInterval {
+            return
+        }
+        try await pullFriendDetails(into: state, using: api)
+        await refresh(pages.filter { friendIDs.contains($0.id) }, using: api, now: now)
+        pulledFriendDetailsAt = now
+    }
+
+    /// The lifter's switches, clubs, runs together and last month's awards. A
+    /// switch still waiting to go up keeps the phone's value.
+    private func pullFriendDetails(into state: FriendsState, using api: TopsetAPI) async throws {
+        async let sharing = api.friendSharing()
+        async let clubs = api.clubs()
+        async let runs = api.runsTogether()
+        await pullMonth(into: state, using: api)
+        let latestSharing = try await sharing
+        if !waiting(.putFriendSharing) { state.apply(latestSharing) }
+        state.apply(try await clubs)
+        state.apply(try await runs)
+    }
+
+    /// Reads the pages of friends opened before, side by side.
+    private func refresh(_ pages: [FriendPageState], using api: TopsetAPI, now: Date) async {
+        await withTaskGroup { group in
+            for id in Set(pages.map(\.id)) {
+                group.addTask { await self.refreshPage(id, using: api, now: now) }
             }
         }
+    }
+
+    private func refreshPage(_ id: String, using api: TopsetAPI, now: Date) async {
+        do {
+            let latest = try await api.friend(id)
+            storedPage(id)?.apply(latest, at: now)
+        } catch APIError.rejected(status: 404, _) {
+            // Unfriended since the tab was read: the page goes now.
+            if let page = storedPage(id) { modelContext.delete(page) }
+        } catch {
+            // One page failing leaves its last copy; the others still refresh.
+            Self.log.error("Friend page read failed: \(String(describing: error), privacy: .public)")
+            Diagnostics.report(error, area: "friends.page")
+        }
+    }
+
+    private func storedPage(_ id: String) -> FriendPageState? {
+        var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try? modelContext.fetch(descriptor).first
     }
 
     /// Last month's awards, best effort: a failed read keeps the last copy
@@ -84,6 +118,7 @@ extension SyncEngine {
     /// Adds the link's owner, then reads the tab so the new friend is on it.
     func acceptFriend(code: String, using api: TopsetAPI, now: Date) async throws -> FriendRecord {
         let friend = try await api.acceptFriendInvite(code: code)
+        pulledFriendDetailsAt = nil
         try await pullFriends(using: api, now: now)
         save()
         return friend
@@ -92,9 +127,7 @@ extension SyncEngine {
     /// Reads one friend's page into the phone, so it opens at once next time.
     func pullFriendPage(_ id: String, using api: TopsetAPI, now: Date) async throws {
         let page = try await api.friend(id)
-        var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == id })
-        descriptor.fetchLimit = 1
-        if let stored = try? modelContext.fetch(descriptor).first {
+        if let stored = storedPage(id) {
             stored.apply(page, at: now)
         } else {
             modelContext.insert(FriendPageState(page, at: now))

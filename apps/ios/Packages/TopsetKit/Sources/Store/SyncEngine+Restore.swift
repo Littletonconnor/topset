@@ -114,6 +114,7 @@ extension SyncEngine {
     public func forgetLibraryPull() {
         pulledLibraryAt = nil
         pulledRecentAt = nil
+        pulledFriendDetailsAt = nil
     }
 }
 

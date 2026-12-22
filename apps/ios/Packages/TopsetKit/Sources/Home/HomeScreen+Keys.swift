@@ -1,0 +1,58 @@
+import Contracts
+import Foundation
+import Store
+
+/// What Home watches to know when to work its cards out again.
+extension HomeScreen {
+    /// Changes whenever anything a widget draws does. A hash, because Home
+    /// works this out every time it draws, over twelve weeks of workouts.
+    var rebuildKey: Int {
+        var key = Hasher()
+        for workout in recent {
+            key.combine(workout.id)
+            key.combine(workout.rev)
+        }
+        for lift in stats { Self.add(lift, to: &key) }
+        for program in programs {
+            key.combine(program.id)
+            key.combine(program.current?.number)
+            key.combine(program.status)
+            key.combine(program.startedOn)
+        }
+        // A rest day, moved day or lighter day, made or undone, changes today's card.
+        key.combine(activeProgram?.overrides.filter(\.isActive).map(\.id).sorted())
+        for metric in health {
+            key.combine(metric.externalID)
+            key.combine(metric.updatedAt)
+        }
+        for goal in goals {
+            key.combine(goal.id)
+            key.combine(goal.status)
+        }
+        key.combine(insights.isEmpty)
+        key.combine(checkInAnsweredAt)
+        key.combine(checkInOpenedAt)
+        return key.finalize()
+    }
+
+    /// A lift's best and its stall, so a new record or a stalled lift rebuilds Home.
+    private static func add(_ stats: ExerciseStats, to key: inout Hasher) {
+        key.combine(stats.exerciseID)
+        key.combine(stats.bestAt)
+        key.combine(stats.stalledAt)
+        key.combine(stats.stallAnsweredAt)
+        key.combine(stats.nextLoadLb)
+    }
+
+    /// Changes whenever an insight's place on Home does.
+    var insightKey: Int {
+        var key = Hasher()
+        for insight in insights {
+            key.combine(insight.id)
+            key.combine(insight.status)
+            key.combine(insight.pinned)
+            key.combine(insight.hiddenUntil)
+        }
+        return key.finalize()
+    }
+}

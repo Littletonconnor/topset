@@ -71,7 +71,7 @@ public struct HomeScreen: View {
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    @Query private var health: [BodyMetric]
+    @Query var health: [BodyMetric]
     @Query var goals: [LifterGoal]
     @Query(sort: \HomeInsight.updatedAt, order: .reverse) var insights: [HomeInsight]
     @Query var layouts: [HomeLayoutState]
@@ -204,34 +204,6 @@ public struct HomeScreen: View {
     }
 
     var activeProgram: Store.Program? { programs.first { $0.status == .active } }
-
-    /// Changes whenever anything a widget draws does.
-    private var rebuildKey: [String] {
-        var key: [String] = recent.map { "\($0.id):\($0.rev)" }
-        key += stats.map(Self.statsKey)
-        key += programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status):\($0.startedOn)" }
-        // A rest day, moved day or lighter day, made or undone, changes today's card.
-        key += activeProgram?.overrides.filter(\.isActive).map(\.id).sorted() ?? []
-        key += health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
-        key += goals.map { "\($0.id):\($0.status.rawValue)" }
-        key.append("\(insights.isEmpty)")
-        key.append("\(checkInAnsweredAt)")
-        key.append("\(checkInOpenedAt)")
-        return key
-    }
-
-    /// A lift's best and its stall, so a new record or a stalled lift rebuilds Home.
-    private static func statsKey(_ stats: ExerciseStats) -> String {
-        let best = stats.bestAt?.timeIntervalSince1970 ?? 0
-        let stalled = stats.stalledAt?.timeIntervalSince1970 ?? 0
-        let answered = stats.stallAnsweredAt?.timeIntervalSince1970 ?? 0
-        return "\(stats.exerciseID):\(best):\(stalled):\(answered):\(stats.nextLoadLb ?? 0)"
-    }
-
-    /// Changes whenever an insight's place on Home does.
-    private var insightKey: [String] {
-        insights.map { "\($0.id):\($0.status.rawValue):\($0.pinned):\($0.hiddenUntil?.timeIntervalSince1970 ?? 0)" }
-    }
 }
 
 /// Home's quiet status lines, above Today's card.
