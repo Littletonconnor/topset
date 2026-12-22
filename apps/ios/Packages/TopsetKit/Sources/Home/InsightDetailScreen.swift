@@ -76,7 +76,8 @@ struct InsightDetailScreen: View {
                         "Ask \(record.author)", systemImage: "sparkles", tint: Palette.dataSleep
                     ) {
                         // An ask that is the finding's own action counts as acting on it.
-                        if let action = record.action, action.kind == InsightButtons.askKind {
+                        if let action = InsightButtons.askAction(record) {
+                            dismiss()
                             handlers.act(insight, action)
                         } else {
                             handlers.ask(insight)
@@ -117,6 +118,13 @@ enum InsightButtons {
     /// The finding's action as the blue button, unless it is an ask.
     static func ownAction(_ record: InsightRecord) -> InsightActionRecord? {
         guard let action = record.action, action.kind != askKind else { return nil }
+        return action
+    }
+
+    /// The finding's action when it is an ask, for the Ask button to run, so
+    /// the tap counts as acting on the finding.
+    static func askAction(_ record: InsightRecord) -> InsightActionRecord? {
+        guard let action = record.action, action.kind == askKind else { return nil }
         return action
     }
 

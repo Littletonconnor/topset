@@ -63,6 +63,7 @@ struct FindingRowTests {
     func oneAsk() throws {
         let asking = try record(series: [], action: "ask_ai")
         #expect(InsightButtons.ownAction(asking) == nil)
+        #expect(InsightButtons.askAction(asking)?.kind == "ask_ai")
         #expect(InsightButtons.showsAsk(asking, canAsk: true))
         #expect(InsightButtons.showsAsk(asking, canAsk: false))
     }
@@ -71,6 +72,7 @@ struct FindingRowTests {
     func ownAndAsk() throws {
         let review = try record(series: [], action: "review_proposal")
         #expect(InsightButtons.ownAction(review)?.kind == "review_proposal")
+        #expect(InsightButtons.askAction(review) == nil)
         #expect(InsightButtons.showsAsk(review, canAsk: true))
         #expect(!InsightButtons.showsAsk(review, canAsk: false))
     }
