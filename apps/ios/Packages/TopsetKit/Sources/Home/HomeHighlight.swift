@@ -6,7 +6,7 @@ import SwiftUI
 import Training
 
 /// One thing Topset noticed in the log, written as a sentence: a lift's
-/// estimated max moving, a record this week, or your month's challenge. Topset works these out
+/// estimated max moving, a record this week, your month's challenge, or last month's recap. Topset works these out
 /// itself, so Highlights fill in with no AI.
 struct HomeHighlight: Identifiable, Equatable {
     let id: String
@@ -48,6 +48,20 @@ struct HomeHighlight: Identifiable, Equatable {
         }
         if let month = monthChallenge(data, size: size) { found.append(month) }
         return found
+    }
+
+    /// The first recap not opened yet: "Your November recap" / "14 days trained".
+    static func recap(_ offers: [RecapOffer], opened: String) -> HomeHighlight? {
+        guard let offer = offers.first(where: { !$0.isOpened(in: opened) }) else { return nil }
+        let name =
+            switch offer.period {
+            case .month(let start): start.formatted(.dateTime.month(.wide))
+            case .year(let start): start.formatted(.dateTime.year())
+            }
+        return HomeHighlight(
+            id: "recap-\(offer.period.key())", systemImage: "calendar", sentence: "Your \(name) recap",
+            detail: offer.days == 1 ? "1 day trained" : "\(offer.days) days trained", points: [],
+            route: .recap(offer.period))
     }
 
     static let monthChallengeID = "month-challenge"

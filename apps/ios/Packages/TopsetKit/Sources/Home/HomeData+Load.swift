@@ -20,7 +20,8 @@ nonisolated extension HomeData {
         var oldest = WorkoutQuery.completed()
         oldest.sortBy = [SortDescriptor(\.startedAt)]
         oldest.fetchLimit = 1
-        let monthsWindow = DateInterval(start: Self.monthsStart(now: now), end: window.end)
+        let monthsWindow = DateInterval(
+            start: min(Self.monthsStart(now: now), RecapOffer.readsFrom(now: now) ?? .distantFuture), end: window.end)
         let monthsLiftedOn = read { try context.fetch(WorkoutQuery.completed(in: monthsWindow)).map(\.localDate) } ?? []
         let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let inputs = Inputs(

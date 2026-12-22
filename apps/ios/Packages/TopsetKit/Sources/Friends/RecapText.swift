@@ -3,18 +3,51 @@ import Foundation
 import Store
 import Training
 
-/// Every line the month recap writes, kept apart from the views so each
+/// Every line a month's or year's recap writes, kept apart from the views so each
 /// wording is tested. Each lifter is compared with their own month before
 /// and their own plan, never with someone else's weights.
-enum MonthRecapText {
+enum RecapText {
     /// "November".
     static func monthName(_ month: Date) -> String {
         month.formatted(.dateTime.month(.wide))
     }
 
-    /// "2026-11", the server's name for the month.
-    static func key(_ month: Date, calendar: Calendar = .iso) -> String {
-        String(LocalDate.string(for: month, calendar: calendar).prefix(7))
+    /// "November", or "2026" for a year.
+    static func name(_ period: RecapPeriod) -> String {
+        switch period {
+        case .month(let start): monthName(start)
+        case .year(let start): start.formatted(.dateTime.year())
+        }
+    }
+
+    /// The bars over a recap's weeks or months: "Nov 2" for a week, "N" for a month.
+    static func bars(_ recap: TrainingRecap) -> [ShareMoment.Bar] {
+        recap.parts.map { part in
+            let label =
+                switch recap.period {
+                case .month: part.start.formatted(.dateTime.month(.abbreviated).day())
+                case .year: part.start.formatted(.dateTime.month(.narrow))
+                }
+            return ShareMoment.Bar(label: label, value: part.days)
+        }
+    }
+
+    /// What VoiceOver reads for the bars: "Days trained each week: Nov 1, 1. Nov 2, 3."
+    static func barsSpoken(_ recap: TrainingRecap) -> String {
+        let each =
+            switch recap.period {
+            case .month: "Days trained each week"
+            case .year: "Days trained each month"
+            }
+        let parts = recap.parts.map { part in
+            let label =
+                switch recap.period {
+                case .month: part.start.formatted(.dateTime.month(.abbreviated).day())
+                case .year: monthName(part.start)
+                }
+            return "\(label), \(part.days)"
+        }
+        return "\(each): \(parts.joined(separator: ". "))"
     }
 
     /// "12 days" or "1 day".
@@ -23,20 +56,24 @@ enum MonthRecapText {
     }
 
     /// "3 more than October", "2 fewer than October", "Same as October"; nil
-    /// when the month before had none.
-    static func versus(_ recap: MonthRecap, calendar: Calendar = .iso) -> String? {
+    /// when the month or year before had none.
+    static func versus(_ recap: TrainingRecap, calendar: Calendar = .iso) -> String? {
         guard recap.daysBefore > 0 else { return nil }
-        let before = calendar.date(byAdding: .month, value: -1, to: recap.month) ?? recap.month
-        let name = monthName(before)
+        let start = recap.period.previousStart(calendar: calendar)
+        let name =
+            switch recap.period {
+            case .month: Self.name(.month(start))
+            case .year: Self.name(.year(start))
+            }
         let change = recap.days - recap.daysBefore
         if change == 0 { return "Same as \(name)" }
         return change > 0 ? "\(change) more than \(name)" : "\(-change) fewer than \(name)"
     }
 
-    /// "14 workouts · 212 sets · 3 new bests".
-    static func figures(_ recap: MonthRecap) -> String {
+    /// "14 workouts · 212 sets · 3 new bests", "141 workouts · 2,204 sets".
+    static func figures(_ recap: TrainingRecap) -> String {
         let workouts = recap.workouts == 1 ? "1 workout" : "\(recap.workouts) workouts"
-        let sets = recap.sets == 1 ? "1 set" : "\(recap.sets) sets"
+        let sets = recap.sets == 1 ? "1 set" : "\(recap.sets.formatted()) sets"
         let bests: String? =
             switch recap.newBests {
             case 0: nil
@@ -47,7 +84,7 @@ enum MonthRecapText {
     }
 
     /// "Est. max 225 → 235 lb".
-    static func moved(_ lift: MonthRecap.Lift, unit: WeightUnit = .current) -> String {
+    static func moved(_ lift: TrainingRecap.Lift, unit: WeightUnit = .current) -> String {
         "Est. max \(loadText(lift.fromLb, unit: unit, whole: true)) → \(loadLabel(lift.toLb, unit: unit, whole: true))"
     }
 
@@ -106,18 +143,22 @@ enum MonthRecapText {
         value < 10 ? "\(value.formatted(.number.precision(.fractionLength(0...1))))%" : "\(Int(value.rounded()))%"
     }
 
-    /// The share card for the month: "12 days", "3 new bests · Back Squat +4%".
-    static func moment(_ recap: MonthRecap) -> ShareMoment {
-        let top = recap.lifts.first
-        let bests: String? =
-            recap.newBests == 0 ? nil : (recap.newBests == 1 ? "1 new best" : "\(recap.newBests) new bests")
-        let lift = top.map { "\($0.name) +\($0.percent)%" }
-        let detail = [bests, lift].compactMap { $0 }.joined(separator: " · ")
-        let workouts = recap.workouts == 1 ? "1 workout" : "\(recap.workouts) workouts"
+    /// The share card for a recap: "November", "12 days", its bars and the lifts that moved, in percent.
+    static func moment(_ recap: TrainingRecap) -> ShareMoment {
+        let kind: ShareMoment.Kind =
+            switch recap.period {
+            case .month: .month
+            case .year: .year
+            }
+        let title = days(recap.days)
+        let detail = figures(recap)
         return ShareMoment(
-            kind: .month, kicker: monthName(recap.month), title: workouts, exerciseID: top?.exerciseID,
-            headline: days(recap.days), headlineWithoutWeights: days(recap.days),
-            detail: detail.isEmpty ? figures(recap) : detail,
-            detailWithoutWeights: detail.isEmpty ? figures(recap) : detail)
+            kind: kind, kicker: name(recap.period), title: title, exerciseID: recap.lifts.first?.exerciseID,
+            headline: title, headlineWithoutWeights: title, detail: detail, detailWithoutWeights: detail,
+            lines: recap.lifts.map { lift in
+                ShareMoment.Line(
+                    name: lift.name, figure: "+\(lift.percent)%", figureWithoutWeights: "+\(lift.percent)%")
+            },
+            bars: bars(recap))
     }
 }

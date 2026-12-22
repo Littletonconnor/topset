@@ -124,7 +124,7 @@ struct FriendsDestinations: ViewModifier {
                 case .strength: StrengthScreen(sex: sex)
                 case .latest: LatestScreen(sync: sync)
                 case .past: PastChallengesScreen(sync: sync)
-                case .recap(let month): MonthRecapScreen(month: month)
+                case .recap(let month): RecapScreen(period: .month(of: month))
                 }
             }
             .navigationDestination(for: ClubRoute.self) { route in ClubScreen(clubID: route.clubID, sync: sync) }

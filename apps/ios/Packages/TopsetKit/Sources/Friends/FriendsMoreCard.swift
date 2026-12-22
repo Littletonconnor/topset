@@ -32,7 +32,7 @@ struct FriendsMoreCard: View {
             rows.append(Row(title: "Latest workouts", detail: detail, symbol: symbol, route: .latest))
         }
         if let month, let start = LocalDate.date(from: "\(month.month)-01", calendar: .iso) {
-            let name = MonthRecapText.monthName(start)
+            let name = RecapText.monthName(start)
             let detail = String(localized: "Your month and friends’ awards")
             rows.append(Row(title: "\(name) recap", detail: detail, symbol: "calendar", route: .recap(start)))
         }

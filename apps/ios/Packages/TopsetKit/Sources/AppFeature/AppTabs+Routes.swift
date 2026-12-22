@@ -24,6 +24,7 @@ extension AppTabs {
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
         case .checkIn(let checkIn): sheet = .checkIn(checkIn)
+        case .recap(let period): sheet = .recap(period)
         case .newProgram(let start):
             selection = .programs
             switch start {
