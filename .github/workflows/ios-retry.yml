@@ -32,20 +32,21 @@ jobs:
       BRANCH: ${{ github.event.workflow_run.head_branch }}
       EVENT: ${{ github.event.workflow_run.event }}
     steps:
-      - name: Queue build-and-test again if no Mac took it
+      - name: Queue the jobs no Mac took again
         run: |
-          job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name == "build-and-test" and .conclusion == "cancelled") | .id')
-          if [[ -z "$job" ]]; then
-            echo "build-and-test ran, so its result stands."
-            exit 0
-          fi
+          # The check, and the App Store photos a pull request asked for.
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
+            --jq '.jobs[] | select((.name == "build-and-test" or .name == "store") and .conclusion == "cancelled") | .id')
 
           # A job's id is also its check run's id; the reason it never started
           # is only in the check run's annotations.
-          reasons=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message')
-          if [[ "$reasons" != *"not acquired by Runner"* ]]; then
-            echo "build-and-test was stopped for another reason: $reasons"
+          dropped=()
+          for job in $jobs; do
+            reasons=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message')
+            if [[ "$reasons" == *"not acquired by Runner"* ]]; then dropped+=("$job"); fi
+          done
+          if [[ ${#dropped[@]} == 0 ]]; then
+            echo "No job was dropped for lack of a Mac, so the result stands."
             exit 0
           fi
 
@@ -58,5 +59,11 @@ jobs:
             exit 0
           fi
 
-          gh api --method POST "repos/$REPO/actions/jobs/$job/rerun"
-          echo "No Mac was free. build-and-test is back in the queue."
+          # Once one job is queued again the run is under way and takes no
+          # second request, so two go back together.
+          if [[ ${#dropped[@]} == 1 ]]; then
+            gh api --method POST "repos/$REPO/actions/jobs/${dropped[0]}/rerun"
+          else
+            gh api --method POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
+          fi
+          echo "No Mac was free. Jobs back in the queue: ${#dropped[@]}."
