@@ -45,6 +45,7 @@ struct ExerciseSets: View {
                     SetCard(
                         set: set,
                         label: label,
+                        title: WorkoutProgress.title(of: set, label: label, in: sets),
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),

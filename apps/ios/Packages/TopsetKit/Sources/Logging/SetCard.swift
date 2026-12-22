@@ -17,6 +17,8 @@ import Training
 struct SetCard: View {
     let set: WorkoutSet
     let label: String
+    /// "Set 2 of 4", "Warm-up 1 of 3", worked out with `label` by the page, which holds the lift's sets.
+    let title: String
     let columns: SetColumns
     /// What the keypad holds while it types into this set.
     let typing: SetTyping?
@@ -73,11 +75,6 @@ struct SetCard: View {
             }
         }
         .padding(.horizontal, Space.s1)
-    }
-
-    /// "Set 2 of 4", or "Warm-up 1 of 3".
-    private var title: String {
-        WorkoutProgress.title(of: set, in: set.exercise?.orderedSets ?? [set])
     }
 
     /// When a logged set was logged, while you change it; before that, what a

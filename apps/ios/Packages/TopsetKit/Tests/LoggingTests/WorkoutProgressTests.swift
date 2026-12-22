@@ -60,11 +60,11 @@ struct WorkoutProgressTests {
         let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
         log.addSet(to: bench, warmup: true)
         let one = bench.orderedSets
-        #expect(WorkoutProgress.title(of: one[0], in: one) == "Warm-up")
-        #expect(WorkoutProgress.title(of: one[2], in: one) == "Set 2 of 3")
+        #expect(WorkoutProgress.title(of: one[0], label: "W", in: one) == "Warm-up")
+        #expect(WorkoutProgress.title(of: one[2], label: "2", in: one) == "Set 2 of 3")
         log.addSet(to: bench, warmup: true)
         let two = bench.orderedSets
-        #expect(WorkoutProgress.title(of: two[0], in: two) == "Warm-up 1 of 2")
+        #expect(WorkoutProgress.title(of: two[0], label: "W", in: two) == "Warm-up 1 of 2")
     }
 
     @Test("warm-ups are labelled W and working sets count from 1")

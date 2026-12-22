@@ -36,6 +36,7 @@ struct SupersetCard: View {
                     SetCard(
                         set: set,
                         label: label(of: set),
+                        title: WorkoutProgress.title(ofLabel: label(of: set)),
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),

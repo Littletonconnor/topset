@@ -101,8 +101,8 @@ struct WorkoutProgress {
     /// The open card's title, with its place in the lift: "Set 2 of 4",
     /// "Warm-up 1 of 3". The count is left off a set that is the only one of
     /// its kind, a superset's, which the letter already places, and a mini or drop set.
-    static func title(of set: WorkoutSet, in sets: [WorkoutSet]) -> String {
-        let plain = title(ofLabel: label(of: set, in: sets))
+    static func title(of set: WorkoutSet, label: String, in sets: [WorkoutSet]) -> String {
+        let plain = title(ofLabel: label)
         guard set.exercise?.supersetPlace == nil, set.type.isWork || set.type == .warmup else { return plain }
         let alike = sets.filter { $0.type.isWork == set.type.isWork && $0.type != .mini && $0.type != .drop }
         guard alike.count > 1, let index = alike.firstIndex(where: { $0.id == set.id }) else { return plain }
