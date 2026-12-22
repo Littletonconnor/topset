@@ -21,6 +21,10 @@ public enum ComponentGallery {
             Entry(id: "card-buttons", view: AnyView(cardButtons)),
             Entry(id: "empty-card", view: AnyView(emptyCard)),
             Entry(id: "proposal-cards", view: AnyView(proposalCards)),
+            // The largest text size stacks them, a layout of its own.
+            Entry(
+                id: "proposal-cards-largest-text",
+                view: AnyView(proposalCards.dynamicTypeSize(.accessibility5))),
             Entry(id: "notices", view: AnyView(notices)),
             Entry(id: "markers", view: AnyView(markers)),
             Entry(id: "stat-figures", view: AnyView(statFigures)),
