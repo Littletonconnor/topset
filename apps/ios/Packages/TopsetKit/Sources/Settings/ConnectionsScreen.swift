@@ -67,6 +67,7 @@ struct ConnectionsScreen: View {
                 Text("Connect an AI to review your training")
                     .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
                 Text("The AI you already use reads your workouts and drafts programs for you to accept.")
                     .font(.topsetCallout)
                     .foregroundStyle(Palette.ink2)
