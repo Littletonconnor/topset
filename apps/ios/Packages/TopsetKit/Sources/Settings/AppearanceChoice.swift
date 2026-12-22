@@ -26,6 +26,9 @@ struct AppearanceChoice: View {
                         }
                     }
                 Text(appearance.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    // Three share the row: a longer word shrinks rather than breaking in two.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                 check
             }
             .frame(maxWidth: .infinity)
@@ -52,7 +55,8 @@ struct AppearanceChoice: View {
         ZStack {
             if isSelected {
                 Circle().fill(Palette.accent)
-                Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(Palette.onAccent)
+                Image(systemName: "checkmark").font(.caption2.weight(.bold)).inFixedShape()
+                    .foregroundStyle(Palette.onAccent)
             } else {
                 Circle().strokeBorder(Palette.ink3, lineWidth: 1.5)
             }

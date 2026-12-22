@@ -23,7 +23,7 @@ struct ClubMembersCard: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: member.me ? String(localized: "You") : member.displayName)
                                     .font(member.me ? .topsetHeadline : .topsetBody)
-                                    .foregroundStyle(Palette.ink).lineLimit(1)
+                                    .foregroundStyle(Palette.ink).maxLines(1)
                                 Text(verbatim: ClubText.member(member, today: today))
                                     .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                             }
@@ -31,6 +31,7 @@ struct ClubMembersCard: View {
                             Chevron()
                         }
                         .padding(.horizontal, Space.s4)
+                        .padding(.vertical, Space.s2)
                         .frame(minHeight: 60)
                         .contentShape(.rect)
                     }
@@ -57,16 +58,19 @@ struct ClubInvitedCard: View {
                     if index > 0 { Divider().padding(.leading, 68) }
                     HStack(spacing: Space.s3) {
                         FriendFace(name: member.displayName, me: member.me)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: member.me ? String(localized: "You") : member.displayName)
-                                .font(.topsetBody).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(verbatim: ClubText.invited(member, today: today))
-                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        SideBySide {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: member.me ? String(localized: "You") : member.displayName)
+                                    .font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
+                                Text(verbatim: ClubText.invited(member, today: today))
+                                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
+                        } trailing: {
+                            Text(verbatim: ClubText.answer(member)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         }
-                        Spacer(minLength: Space.s2)
-                        Text(verbatim: ClubText.answer(member)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                     .padding(.horizontal, Space.s4)
+                    .padding(.vertical, Space.s2)
                     .frame(minHeight: 60)
                     .opacity(member.state == .declined ? 0.55 : 1)
                     .accessibilityElement(children: .combine)

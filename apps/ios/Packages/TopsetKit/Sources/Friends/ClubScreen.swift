@@ -178,10 +178,9 @@ struct ClubHeader: View {
             Card {
                 VStack(alignment: .leading, spacing: Space.s2) {
                     Text(verbatim: ClubText.goalLabel(club)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                        Text(verbatim: ClubText.number(club.metres)).numberStyle(.lg).foregroundStyle(Palette.ink)
-                        Text(verbatim: "of \(ChallengeText.distance(club.goalM))").font(.topsetBody)
-                            .foregroundStyle(Palette.ink2)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s1) { figure }
+                        VStack(alignment: .leading, spacing: 0) { figure }
                     }
                     ClubBar(fill: ClubText.fill(club))
                     Text(
@@ -197,5 +196,10 @@ struct ClubHeader: View {
             }
         }
         .padding(.top, Space.s2)
+    }
+
+    @ViewBuilder private var figure: some View {
+        Text(verbatim: ClubText.number(club.metres)).numberStyle(.lg).foregroundStyle(Palette.ink)
+        Text(verbatim: "of \(ChallengeText.distance(club.goalM))").font(.topsetBody).foregroundStyle(Palette.ink2)
     }
 }

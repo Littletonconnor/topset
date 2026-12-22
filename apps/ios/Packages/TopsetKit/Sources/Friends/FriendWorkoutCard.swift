@@ -48,17 +48,21 @@ struct FriendWorkoutCard: View {
     private func liftRow(_ lift: FriendLiftRecord) -> some View {
         HStack(spacing: Space.s3) {
             ExerciseIcon(lift.exerciseID, size: 36)
-            Text(verbatim: Catalog.name(lift.exerciseID))
-                .font(.topsetBody)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-            if lift.newBest { NewBestMark(.star) }
-            Spacer(minLength: Space.s2)
-            if let top = lift.topSet {
-                Text(verbatim: FriendsText.topSet(top))
-                    .font(.topsetBody)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
+            SideBySide {
+                HStack(spacing: Space.s3) {
+                    Text(verbatim: Catalog.name(lift.exerciseID))
+                        .font(.topsetBody)
+                        .foregroundStyle(Palette.ink)
+                        .maxLines(1)
+                    if lift.newBest { NewBestMark(.star) }
+                }
+            } trailing: {
+                if let top = lift.topSet {
+                    Text(verbatim: FriendsText.topSet(top))
+                        .font(.topsetBody)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                }
             }
         }
         .padding(.horizontal, Space.s4)
@@ -67,15 +71,17 @@ struct FriendWorkoutCard: View {
     }
 
     private var footer: some View {
-        HStack(spacing: Space.s2) {
-            if let line = FriendsText.cheered(workout.cheeredBy, meID: meID) {
-                FaceStack(names: workout.cheeredBy.map { ($0.displayName, $0.athleteID == meID) })
-                Text(verbatim: line)
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+        SideBySide {
+            HStack(spacing: Space.s2) {
+                if let line = FriendsText.cheered(workout.cheeredBy, meID: meID) {
+                    FaceStack(names: workout.cheeredBy.map { ($0.displayName, $0.athleteID == meID) })
+                    Text(verbatim: line)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .maxLines(1)
+                }
             }
-            Spacer(minLength: 0)
+        } trailing: {
             if let onCheer, !mine {
                 Button(action: onCheer) {
                     Label(

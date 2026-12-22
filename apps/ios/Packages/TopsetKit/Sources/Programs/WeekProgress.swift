@@ -17,10 +17,10 @@ struct WeekProgress: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(alignment: .firstTextBaseline) {
+            SideBySide(alignment: .firstTextBaseline) {
                 Text(verbatim: "Week \(selected) of \(plan.weeks)").font(.topsetTitle2).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Space.s2)
+            } trailing: {
                 if let dates {
                     Text(verbatim: dates).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }

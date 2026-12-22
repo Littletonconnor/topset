@@ -87,6 +87,7 @@ public struct FriendsHomeSection: View {
             HomeFriendsRow(title: "Challenges", detail: home.challenges) {
                 Image(systemName: "trophy")
                     .font(.topsetBody)
+                    .inFixedShape()
                     .foregroundStyle(Palette.accent)
                     .frame(width: 40, height: 40)
                     .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
@@ -129,17 +130,20 @@ private struct HomeFriendsRow<Leading: View, Trailing: View>: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             leading.accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.topsetBody).foregroundStyle(Palette.ink)
-                if let detail {
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.topsetBody).foregroundStyle(Palette.ink)
+                    if let detail {
+                        Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
+                    }
                 }
+            } trailing: {
+                trailing
             }
-            Spacer(minLength: Space.s2)
-            trailing
             Chevron()
         }
         .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

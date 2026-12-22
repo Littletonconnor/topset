@@ -23,6 +23,7 @@ struct RecapRow: View {
         NavigationLink(value: RecapRoute(period: period)) {
             HStack(spacing: Space.s3) {
                 Image(systemName: "calendar")
+                    .inFixedShape()
                     .foregroundStyle(Palette.accent)
                     .frame(width: 24)
                     .accessibilityHidden(true)
@@ -33,6 +34,7 @@ struct RecapRow: View {
                 Chevron()
             }
             .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
             .frame(minHeight: 52)
             .contentShape(.rect)
         }

@@ -22,22 +22,24 @@ struct ChallengeRevealRow: View {
                         .font(.topsetHeadline)
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink2)
-                        .frame(width: 24)
+                        .frame(minWidth: 24)
                         .opacity(shown ? 1 : 0)
                         .motion(.fade, value: shown)
                 }
                 FriendFace(name: line.fullName, me: line.me, size: 32)
-                Text(verbatim: line.name)
-                    .font(landed && line.won ? .topsetHeadline : .topsetBody)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                Spacer(minLength: Space.s2)
-                Text(verbatim: line.score)
-                    .font(.topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .opacity(shown ? 1 : 0)
-                    .motion(.fade, value: shown)
+                SideBySide {
+                    Text(verbatim: line.name)
+                        .font(landed && line.won ? .topsetHeadline : .topsetBody)
+                        .foregroundStyle(Palette.ink)
+                        .maxLines(1)
+                } trailing: {
+                    Text(verbatim: line.score)
+                        .font(.topsetFootnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                        .opacity(shown ? 1 : 0)
+                        .motion(.fade, value: shown)
+                }
             }
             if let days = line.days { discs(days) }
             if let share = line.share { pace(share) }
@@ -76,6 +78,7 @@ struct ChallengeRevealRow: View {
                     .motion(.tap, value: step)
             }
         }
+        .inFixedShape()
         .padding(.leading, 32 + Space.s3)
         .accessibilityHidden(true)
     }

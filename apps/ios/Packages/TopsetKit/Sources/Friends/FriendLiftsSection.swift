@@ -31,7 +31,7 @@ struct FriendLiftsSection: View {
                 Text(verbatim: Catalog.name(lift.exerciseID))
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
+                    .maxLines(1)
                 Text(verbatim: "You: \(FriendsText.level(lift.mine)) · \(name): \(FriendsText.level(lift.theirs))")
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)

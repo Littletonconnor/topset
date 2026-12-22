@@ -78,7 +78,7 @@ extension ProgramScreen {
                 RowIcon(systemImage)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
                 }
                 Spacer(minLength: 0)
                 Chevron()

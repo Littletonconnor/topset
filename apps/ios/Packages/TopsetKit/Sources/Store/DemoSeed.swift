@@ -36,6 +36,11 @@ public enum DemoSeed {
         case year
         /// no-program's lifts with 12 weeks of runs and walks beside them.
         case runner
+        /// week3 with five friends, a challenge of each kind running, results
+        /// to open and two monthly groups.
+        case friends
+        /// no-program with one friend who just joined and nothing running.
+        case firstFriend = "first-friend"
     }
 
     /// Seeds an empty phone. A phone with a lifter on it is left alone, and
@@ -48,7 +53,7 @@ public enum DemoSeed {
             name: "Sam", account: .init(email: nil, appleUserID: nil), goal: .strength, experience: .intermediate)
         athlete.setupStep = nil
         switch scenario {
-        case .week3, .kilograms, .midWorkout:
+        case .week3, .kilograms, .midWorkout, .friends:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
         case .firstDay:
@@ -56,7 +61,7 @@ public enum DemoSeed {
         case .layoff:
             importHistory(csv(now: now, weeksAgo: 5), into: context, at: now)
             runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
-        case .noProgram, .runner:
+        case .noProgram, .runner, .firstFriend:
             importHistory(csv(now: now), into: context, at: now)
         case .year:
             importHistory(csv(now: now, weeks: 52, lighterEvery: 4), into: context, at: now)
@@ -64,6 +69,7 @@ public enum DemoSeed {
         if scenario == .runner {
             logRuns(in: context, at: now)
         }
+        addFriends(for: scenario, in: context, at: now)
         if scenario == .kilograms {
             profile.setUnits(.kilograms, for: athlete)
         }

@@ -161,15 +161,18 @@ struct ProgressionMenu: View {
     @Binding var progression: PlanProgression
 
     var body: some View {
-        Picker(selection: kind) {
-            ForEach(PlanProgression.Kind.allCases, id: \.self) { kind in
-                Text(verbatim: kind.title).tag(kind)
+        VStack(alignment: .leading, spacing: Space.s1) {
+            LabeledContent("Rule") {
+                Picker("Rule", selection: kind) {
+                    ForEach(PlanProgression.Kind.allCases, id: \.self) { kind in
+                        Text(verbatim: kind.title).tag(kind)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
             }
-        } label: {
-            Text("Rule")
-            Text(verbatim: progression.kind.detail)
+            Text(verbatim: progression.kind.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
-        .pickerStyle(.menu)
     }
 
     private var kind: Binding<PlanProgression.Kind> {

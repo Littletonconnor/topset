@@ -53,21 +53,26 @@ struct ChallengeItemRow: View {
 struct MonthlyGroupRow: View {
     let group: ClubRecord
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(spacing: Space.s3) {
             MonthlyGroupGlyph()
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: group.name).font(.topsetBody).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: group.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
                 Text(verbatim: ClubText.rowLine(group))
                     .font(.topsetFootnote)
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                    .maxLines(1)
             }
             Spacer(minLength: Space.s2)
-            ClubBar(fill: ClubText.fill(group)).frame(width: 48).accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize {
+                ClubBar(fill: ClubText.fill(group)).frame(width: 48).accessibilityHidden(true)
+            }
         }
         .padding(.leading, Space.s4)
+        .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
     }
@@ -110,7 +115,7 @@ struct MonthlyGroupInviteRow: View {
             if let refusal {
                 Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
-            HStack(spacing: Space.s2) {
+            ButtonPair {
                 CardButton("Not now", .gray) { answer(join: false) }
                 if !atLimit {
                     CardButton(answering ? "Joining" : "Accept") { answer(join: true) }
@@ -142,6 +147,7 @@ struct MonthlyGroupGlyph: View {
     var body: some View {
         Image(systemName: "repeat")
             .font(.topsetBody)
+            .inFixedShape()
             .foregroundStyle(Palette.accent)
             .frame(width: 40, height: 40)
             .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))

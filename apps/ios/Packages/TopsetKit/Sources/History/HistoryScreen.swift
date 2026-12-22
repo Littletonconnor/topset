@@ -74,8 +74,8 @@ public struct HistoryScreen: View {
     }
 }
 
-/// The search field for your lifts. It sits at the bottom, under the thumb,
-/// as in iOS 26's own apps.
+/// The search field for your lifts, under the title. A bottom bar is only for
+/// screens without the tab bar, which would cover the field.
 private struct LiftSearch: ViewModifier {
     let isOn: Bool
     @Binding var text: String
@@ -83,8 +83,8 @@ private struct LiftSearch: ViewModifier {
     func body(content: Content) -> some View {
         if isOn {
             content
-                .searchable(text: $text, prompt: "Search your lifts")
-                .toolbar { DefaultToolbarItem(kind: .search, placement: .bottomBar) }
+                .searchable(
+                    text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your lifts")
         } else {
             content
         }

@@ -31,6 +31,7 @@ struct RecapBars: View {
                 .font(.topsetLabel)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .inFixedShape()
                 .frame(maxWidth: .infinity)
             }
         }
