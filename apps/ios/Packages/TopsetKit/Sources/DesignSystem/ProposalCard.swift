@@ -24,6 +24,10 @@ public struct ProposalCard: View {
     private let framed: Bool
     private let onReview: () -> Void
 
+    /// At the accessibility text sizes the time and Review move under the words, and the words wrap in full.
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
     /// - Parameters:
     ///   - author: the AI's name, "Claude".
     ///   - kind: what it is, lowercase: "new program", "change", "change to today".
@@ -77,20 +81,19 @@ public struct ProposalCard: View {
             HStack(spacing: Space.s2) {
                 AIMark(client: author.lowercased(), size: 24)
                 Text(verbatim: byline).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                    .lineLimit(stacked ? nil : 1)
                 Spacer(minLength: Space.s2)
-                if let time {
-                    Text(verbatim: time).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
+                if !stacked { came }
             }
-            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
+            if stacked { came.padding(.top, Space.s1) }
+            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(stacked ? nil : 2)
                 .padding(.top, Space.s3)
             if let meta {
                 Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if let reason, !reason.isEmpty {
                 Text(verbatim: reason).font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-                    .lineLimit(2)
+                    .lineLimit(stacked ? nil : 2)
                     .padding(.top, Space.s2)
             }
             review.padding(.top, Space.s2)
@@ -98,17 +101,33 @@ public struct ProposalCard: View {
         .padding(Space.s4)
     }
 
+    /// When the draft came.
+    @ViewBuilder
+    private var came: some View {
+        if let time {
+            Text(verbatim: time).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        }
+    }
+
     private var compact: some View {
-        HStack(spacing: Space.s3) {
-            AIMark(client: author.lowercased(), size: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
-                Text(verbatim: byline).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+        let layout =
+            stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s3))
+            : AnyLayout(HStackLayout(spacing: Space.s3))
+        return layout {
+            HStack(spacing: Space.s3) {
+                AIMark(client: author.lowercased(), size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        .lineLimit(stacked ? nil : 2)
+                    Text(verbatim: byline).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .lineLimit(stacked ? nil : 1)
+                }
             }
-            Spacer(minLength: Space.s2)
+            if !stacked { Spacer(minLength: Space.s2) }
             review
         }
-        .padding(.vertical, Space.s1)
+        .padding(.vertical, stacked ? Space.s4 : Space.s1)
         .padding(.leading, Space.s4)
         .padding(.trailing, Space.s3)
     }
