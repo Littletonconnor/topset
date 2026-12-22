@@ -5,6 +5,7 @@ import Logging
 import Store
 import SwiftData
 import SwiftUI
+import Training
 import UIKit
 import UserNotifications
 
@@ -51,8 +52,11 @@ public struct AppScene: Scene {
         let router = NotificationRouter()
         UNUserNotificationCenter.current().delegate = router
         _notifications = State(initialValue: router)
-        // The Live Activity's buttons run in this process, even in the background.
+        // The Live Activity's button, Siri, Shortcuts and the controls run in this process, even in
+        // the background, where no screen has set the lifter's unit.
+        WeightUnitSetting.shared.unit = Profile(context: container.mainContext).current()?.preferences?.units ?? .pounds
         WorkoutActivity.install(container: container)
+        QuickStart.install(container: container, router: router)
         let activityMs = watch.lap()
         Catalog.warm()
         let catalogMs = watch.lap()

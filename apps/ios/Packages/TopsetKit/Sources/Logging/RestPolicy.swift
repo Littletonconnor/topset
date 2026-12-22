@@ -30,7 +30,7 @@ enum RestPolicy {
         if set.type == .warmup { return endsWarmUps(set) ? warmupSeconds : 0 }
         guard let lift = set.exercise, lift.superset != nil else { return usual(after: set.exercise, preferences) }
         if SupersetOrder.roundContinues(after: set) { return 0 }
-        return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, preferences)
+        return fullSeconds(of: lift, athlete: athlete)
     }
 
     /// The short pause before a set's next mini set (rest-pause, myo-reps),
@@ -69,6 +69,13 @@ enum RestPolicy {
     /// The lift's own rest, else the usual by the lifter's settings, ignoring supersets.
     static func usualSeconds(after lift: WorkoutExercise, athlete: Athlete?) -> Int {
         usual(after: lift, athlete?.preferences)
+    }
+
+    /// The whole rest for a lift, asked for by name: its superset's rest after
+    /// the round, else its own.
+    static func fullSeconds(of lift: WorkoutExercise, athlete: Athlete?) -> Int {
+        guard lift.superset != nil else { return usual(after: lift, athlete?.preferences) }
+        return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, athlete?.preferences)
     }
 
     /// The rest the program or the lifter gave this lift; otherwise by

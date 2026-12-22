@@ -177,7 +177,8 @@ let package = Package(
             name: "FriendsTests", dependencies: ["Friends", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .testTarget(
-            name: "AppFeatureTests", dependencies: ["AppFeature", "Store", "Sentry"], swiftSettings: uiSettings),
+            name: "AppFeatureTests", dependencies: ["AppFeature", "Store", "Training", "Sentry"],
+            swiftSettings: uiSettings),
     ]
 )
 

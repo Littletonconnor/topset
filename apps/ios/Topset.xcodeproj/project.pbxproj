@@ -10,6 +10,7 @@
 		A10000000000000000000010 /* AppFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000041 /* AppFeature */; };
 		A10000000000000000000110 /* Widgets in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000141 /* Widgets */; };
 		A10000000000000000000111 /* TopsetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000120 /* TopsetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000011 /* Activities in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000042 /* Activities */; };
 		A10000000000000000000310 /* Activities in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000341 /* Activities */; };
 		A10000000000000000000311 /* TopsetShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000320 /* TopsetShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -122,6 +123,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000010 /* AppFeature in Frameworks */,
+				A10000000000000000000011 /* Activities in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,6 +199,7 @@
 			name = Topset;
 			packageProductDependencies = (
 				A10000000000000000000041 /* AppFeature */,
+				A10000000000000000000042 /* Activities */,
 			);
 			productName = Topset;
 			productReference = A10000000000000000000020 /* Topset.app */;
@@ -738,6 +741,10 @@
 		A10000000000000000000041 /* AppFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AppFeature;
+		};
+		A10000000000000000000042 /* Activities */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Activities;
 		};
 		A10000000000000000000141 /* Widgets */ = {
 			isa = XCSwiftPackageProductDependency;

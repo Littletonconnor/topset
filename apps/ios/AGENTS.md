@@ -31,7 +31,7 @@ its build to TestFlight (`.github/workflows/testflight.yml`); add it only when C
 - `Topset.xcodeproj`: the app, the widget extension and the share
   extension. Their `Topset/`, `TopsetWidgets/` and `TopsetShare/` folders are
   synchronized groups, so adding a file there never edits `project.pbxproj`.
-- `Topset/`: `@main`, assets and entitlements. Nothing else goes here.
+- `Topset/`: `@main`, assets, entitlements and Siri's phrases (`TopsetShortcuts`). Nothing else goes here.
 - `TopsetWidgets/`: the extension's `@main` widget bundle, Info.plist and
   entitlements. Widget code lives in the `Widgets` target.
 - `TopsetShare/`: the share extension's view controller, Info.plist and
@@ -57,13 +57,13 @@ Targets, bottom up. Imports only point down.
   target per feature. Features never import each other. To open another
   feature's screen, a feature calls its route closure (see `HomeRoute`) and
   `AppFeature` decides what opens.
-- `Activities`: the Live Activity's state and buttons, the widgets' JSON
+- `Activities`: the Live Activity's state and button, the intents Siri and the controls run, the widgets' JSON
   snapshot in the App Group, exports waiting from the share extension, and
   `topset://` deep links. Shared by the app and both extensions, which never
   open the database.
 - `Health`: the only target that imports HealthKit. Only `AppFeature`
   imports it.
-- `Widgets`: the widgets and the Live Activity's views. Only the widget
+- `Widgets`: the widgets, the Control Center controls and the Live Activity's views. Only the widget
   extension imports it.
 - `AppFeature`: onboarding gate, tab bar, the live workout cover, and
   `AppScene`, which opens the database, starts sync and Health. The app

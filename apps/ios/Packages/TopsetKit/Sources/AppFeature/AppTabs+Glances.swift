@@ -44,12 +44,29 @@ extension AppTabs {
 
     func open(_ link: DeepLink) {
         switch link {
-        case .workout: workout = WorkoutLog(context: context).activeWorkout()
+        case .workout: openRunningWorkout()
         case .exercise(let id): sheet = .exercise(id)
         case .proposal(let id): sheet = .review(id)
         case .reports: Task { await openLatestCheckIn() }
         case .friend(let code): sheet = .friendInvite(code)
         case .challengeResult(let id): sheet = .challengeResult(id)
+        }
+    }
+
+    /// The running workout over whatever is open, or Today when none runs. A
+    /// sheet closes first, and a live run keeps the screen with the workout in the bar.
+    private func openRunningWorkout() {
+        guard let running = WorkoutLog(context: context).activeWorkout() else {
+            selection = .home
+            return
+        }
+        if runShown {
+            minimized = running
+        } else if sheet != nil {
+            workoutAfterSheet = true
+            sheet = nil
+        } else {
+            workout = running
         }
     }
 }
