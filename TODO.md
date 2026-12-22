@@ -314,7 +314,8 @@ Live Activities only for a running workout.
 - [x] 🤖 **Screenshots from the real app and an iPad**: a hand-started iOS
       run (Actions › iOS › Run workflow on main) now also saves the six App
       Store screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the main screens on an iPad (`ipad/`) in its `screenshots`
-      artifact.
+      artifact. The App Store ones now come from the `store` label on a pull
+      request, at 1206 × 2622.
 - [x] 🤖 **iPad checked** (18 Dec run): every main screen works in the
       iPhone window on iPad, nothing cut off.
 - [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
