@@ -1,0 +1,57 @@
+import Foundation
+import SwiftData
+import Training
+
+extension TrainingRecap {
+    /// How far back a lift's earlier days are read: a new best is the best
+    /// in six months, as on the Friends tab.
+    static let historyDays = 182
+    /// "The 3 months before", for the lifts that moved.
+    static let beforeDays = 91
+
+    /// A finished month or year, read from the phone's database in three
+    /// fetches: its workouts, those of the period before, and its sets with
+    /// the six months before them.
+    public static func build(
+        _ context: ModelContext, period: RecapPeriod, calendar: Calendar = .iso
+    ) -> TrainingRecap {
+        let whole = period.interval(calendar: calendar)
+        let start = whole.start
+        let end = whole.end
+        let previous = period.previousStart(calendar: calendar)
+        let history = calendar.date(byAdding: .day, value: -historyDays, to: start) ?? start
+        let since = calendar.date(byAdding: .day, value: -beforeDays, to: start) ?? start
+        let baseline: Baseline =
+            switch period {
+            case .month: .since(LocalDate.string(for: since, calendar: calendar))
+            case .year: .firstWeeks
+            }
+        let workouts = (try? context.fetch(WorkoutQuery.completed(in: whole))) ?? []
+        let before = (try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: previous, end: start)))) ?? []
+        let sets = ((try? context.fetch(WorkoutQuery.sets(in: DateInterval(start: history, end: end)))) ?? [])
+            .filter { $0.isLogged && $0.type.isWork && $0.exercise?.workout?.status == .completed }
+        let days = Dictionary(grouping: sets) { set in
+            "\(set.exercise?.exerciseID ?? ""):\(set.exercise?.workout?.localDate ?? "")"
+        }
+        .compactMap { _, group -> Day? in
+            guard let exercise = group.first?.exercise, let workout = exercise.workout else { return nil }
+            return Day(exerciseID: exercise.exerciseID, localDate: workout.localDate, sets: group.map(\.input))
+        }
+        let progress = progress(days, from: LocalDate.string(for: start, calendar: calendar), against: baseline)
+        let inPeriod = sets.filter { ($0.exercise?.workout?.startedAt).map { $0 >= start } ?? false }
+        let trainedOn = Set(workouts.map(\.localDate))
+        return TrainingRecap(
+            period: period, days: trainedOn.count, daysBefore: Set(before.map(\.localDate)).count,
+            parts: parts(of: period, trainedOn: trainedOn, calendar: calendar), workouts: workouts.count,
+            sets: inPeriod.count, newBests: progress.newBests, lifts: progress.lifts)
+    }
+}
+
+/// Builds a recap off the main actor: months of sets, grouped
+/// and turned into est. maxes, are too much for a push's first frame.
+@ModelActor
+public actor TrainingRecapReader {
+    public func build(_ period: RecapPeriod) -> TrainingRecap {
+        TrainingRecap.build(modelContext, period: period)
+    }
+}

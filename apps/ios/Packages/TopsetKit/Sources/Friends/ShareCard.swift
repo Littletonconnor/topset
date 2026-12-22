@@ -3,8 +3,9 @@ import Store
 import SwiftUI
 
 /// The image a lifter shares: one moment on flat blue or black, white type,
-/// the lift's drawing, their name top left and the Stack mark top right, the
-/// one big number low on the left. Drawn on the phone at a fixed text size,
+/// their name top left and the Stack mark top right. A new best and a
+/// challenge's result are one big number beside the lift's drawing; a workout,
+/// a month and a year name themselves and list their lifts. Drawn on the phone at a fixed text size,
 /// so every card looks the same whatever the lifter's Dynamic Type.
 struct ShareCard: View {
     enum Size: String, CaseIterable, Identifiable, Sendable {
@@ -28,7 +29,7 @@ struct ShareCard: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             (backdrop == .blue ? Palette.accent : Palette.bg)
-            if let exerciseID = moment.exerciseID {
+            if let exerciseID = moment.exerciseID, !moment.isList {
                 ExerciseIcon(exerciseID, size: size == .square ? 140 : 240)
                     .frame(
                         maxWidth: .infinity, maxHeight: .infinity, alignment: size == .square ? .topTrailing : .center
@@ -43,8 +44,12 @@ struct ShareCard: View {
                     Spacer(minLength: 0)
                     StackBars(size: 22, tint: Palette.onAccent)
                 }
-                Spacer(minLength: 0)
-                words
+                if moment.isList {
+                    ShareCardList(moment: moment, size: size, weights: weights)
+                } else {
+                    Spacer(minLength: 0)
+                    words
+                }
             }
             .padding(Space.s5)
         }

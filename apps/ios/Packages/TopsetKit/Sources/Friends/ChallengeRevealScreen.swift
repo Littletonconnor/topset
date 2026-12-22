@@ -84,7 +84,7 @@ struct ChallengeRevealScreen: View {
                     }
                 }
             }
-            .sheet(item: $sharing) { moment in ShareSheet(moment: moment) }
+            .sheet(item: $sharing) { moment in ShareSheet(moments: [moment]) }
         }
         .task { await reveal() }
         .cue(trigger: step) { _, now in !landed && anyoneTrained(day: now - 1) ? .lightTap : nil }

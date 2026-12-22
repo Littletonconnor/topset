@@ -33,6 +33,8 @@ public enum HomeRoute: Equatable, Sendable {
     case startAgain
     /// A week's check-in: goals, highlights and, in a block's last week, the next block.
     case checkIn(WeeklyCheckIn)
+    /// A finished month's or year's recap.
+    case recap(RecapPeriod)
     /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
     case newProgram(NewProgram)
 
@@ -108,6 +110,8 @@ public struct HomeScreen: View {
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
     @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
+    /// The recaps opened so far, whose rows have left Highlights.
+    @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase
@@ -176,6 +180,7 @@ public struct HomeScreen: View {
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await rebuild() }
+            .onChange(of: recapsOpened) { highlights = found() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
                 items = HomeStarter.withoutRetired(layouts.first?.items ?? [])

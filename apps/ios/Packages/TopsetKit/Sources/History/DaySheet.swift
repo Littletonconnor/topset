@@ -7,13 +7,15 @@ import Training
 /// What you lifted on one day: each lift once with its sets as one line per
 /// weight and what moved since it last ran, and the workout names on one
 /// quiet line. Tap a lift for its page; ⋯,
-/// or a long press on an exercise, repeats, notes or deletes a workout. Do
+/// or a long press on an exercise, repeats, notes, shares or deletes a workout. Do
 /// this again at the foot starts the day's workout fresh, with today's targets. Reads the phone's database only.
 struct DaySheet: View {
     let key: String
     let date: Date
     /// Starts a workout like this one; the sheet closes first.
     let onAgain: (Workout) -> Void
+    /// The share card for one of the day's workouts, drawn by `AppFeature`.
+    let share: (ShareMoment) -> AnyView
 
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
@@ -27,12 +29,14 @@ struct DaySheet: View {
     /// The workout whose note is being typed.
     @State var noting: Workout?
     @State var note = ""
+    /// The workout whose share card is open.
+    @State var sharing: ShareMoment?
     /// Made when the day's workouts change, so drawing only reads.
     @State private var summary = DaySummary([])
     /// Exercises whose best estimated max ever was set on this day.
-    @State private var bests: Set<String> = []
+    @State var bests: Set<String> = []
     /// What moved in each lift since its session before this day.
-    @State private var changes: [String: SessionChange] = [:]
+    @State var changes: [String: SessionChange] = [:]
     /// "Squat · 8:02 AM · 4 sets", each workout's menu group title, by id.
     @State var labels: [String: String] = [:]
 
@@ -47,7 +51,10 @@ struct DaySheet: View {
     /// just below the middle, and the menu opens upward over the calendar.
     static var firstDetent: PresentationDetent { .fraction(0.62) }
 
-    init(key: String, date: Date, onAgain: @escaping (Workout) -> Void) {
+    init(
+        key: String, date: Date, share: @escaping (ShareMoment) -> AnyView, onAgain: @escaping (Workout) -> Void
+    ) {
+        self.share = share
         self.key = key
         self.date = date
         self.onAgain = onAgain
@@ -89,6 +96,7 @@ struct DaySheet: View {
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
         }
+        .sheet(item: $sharing) { moment in share(moment) }
         .presentationDetents([Self.firstDetent, .large], selection: $detent)
         .presentationDragIndicator(.visible)
         .onChange(of: path.isEmpty) { _, isEmpty in

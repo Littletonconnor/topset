@@ -18,8 +18,8 @@ public enum WorkoutLink: Hashable, Identifiable {
     case review(proposalID: String)
     /// One lift's page: your max, frequency, reps at your weights, every session.
     case exerciseHistory(exerciseID: String)
-    /// The share card for a finished workout or its new best.
-    case share(ShareMoment)
+    /// The share cards for a finished workout: the workout, then its new best.
+    case share([ShareMoment])
     /// The running challenges a workout finished on this day counts for, on
     /// Workout complete; draws nothing without one.
     case countsFor(localDate: String)

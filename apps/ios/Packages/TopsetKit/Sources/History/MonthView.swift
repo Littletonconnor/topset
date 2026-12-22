@@ -22,6 +22,8 @@ struct MonthView: View {
     let hasEarlier: Bool
     let onMove: (Int) -> Void
     let onAgain: (Workout) -> Void
+    /// The share card for a past workout.
+    let share: (ShareMoment) -> AnyView
 
     @Query private var workouts: [Workout]
     /// This week's workouts, for "2 this week" on this month.
@@ -40,16 +42,19 @@ struct MonthView: View {
     @State private var planned: Set<String> = []
     /// "9 days this month · 2 this week", counted when the workouts change.
     @State private var summary: MonthSummary?
+    /// This is a December and its year has workouts in another month too, so the year has a recap of its own.
+    @State private var hasYear = false
 
     init(
         month: Date, isNew: Bool, hasEarlier: Bool, onMove: @escaping (Int) -> Void,
-        onAgain: @escaping (Workout) -> Void
+        onAgain: @escaping (Workout) -> Void, share: @escaping (ShareMoment) -> AnyView
     ) {
         grid = MonthGrid(month: month)
         self.isNew = isNew
         self.hasEarlier = hasEarlier
         self.onMove = onMove
         self.onAgain = onAgain
+        self.share = share
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
         let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
         _thisWeek = Query(WorkoutQuery.completed(in: week))
@@ -64,18 +69,22 @@ struct MonthView: View {
                 if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
             footer
-            if !workouts.isEmpty, grid.interval.end <= .now { MonthRecapRow(month: grid.interval.start) }
+            if !workouts.isEmpty, grid.interval.end <= .now {
+                RecapRow(period: .month(of: grid.interval.start))
+                if hasYear { RecapRow(period: .year(of: grid.interval.start)) }
+            }
             if !offDays.rows.isEmpty { OffDaysCard(rows: offDays.rows) }
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
             // The system's sheet, rising from the bottom. A zoom out of a
             // day's small disc into a part-height sheet warps the sheet on
             // the way in and leaves the disc floating on the way out.
-            DaySheet(key: day.key, date: day.date) { again = $0 }
+            DaySheet(key: day.key, date: day.date, share: share) { again = $0 }
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
             recount()
+            hasYear = findYear()
         }
         .onChange(of: thisWeek.map(\.id)) { recount() }
         .onChange(of: overridesKey, initial: true) { findOffDays() }
@@ -103,6 +112,14 @@ struct MonthView: View {
         let isThisMonth = grid.interval.contains(.now)
         let week = HistoryCounts(thisWeek.map(\.startedAt), now: .now).week
         summary = MonthSummary(days: trained.count, week: isThisMonth ? week : nil, month: grid.interval.start)
+    }
+
+    /// Whether December's year was trained in another month: one count, only on a December with workouts.
+    private func findYear() -> Bool {
+        let month = grid.interval.start
+        guard !workouts.isEmpty, Calendar.iso.component(.month, from: month) == 12 else { return false }
+        let earlier = DateInterval(start: RecapPeriod.year(of: month).start, end: month)
+        return ((try? context.fetchCount(WorkoutQuery.completed(in: earlier))) ?? 0) > 0
     }
 
     /// The running program's days from today to the month's end; none for a

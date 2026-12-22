@@ -47,7 +47,7 @@ What waits for the lifter's answer follows Today's card as one card with a row e
 
 ### 3. Highlights
 
-Highlights are sentences: "Back squat est. max is up 10 lb", "New record on Bench press". Topset writes them from the data Home already builds: the main lift's estimated max when it moved 2.5 lb or more over the 12-week window, and the newest record when it is less than a week old. A connected AI's findings appear above them in the AI stack, with RFC 0016's swipe, pin and dismiss rules. With nothing to say, the section takes no space.
+Highlights are sentences: "Back squat est. max is up 10 lb", "New record on Bench press". Topset writes them from the data Home already builds: the main lift's estimated max when it moved 2.5 lb or more over the 12-week window, and the newest record when it is less than a week old. In a month's first week they lead with last month's recap, or in January the year's, until it is opened (RFC 0030, part 8). A connected AI's findings appear above them in the AI stack, with RFC 0016's swipe, pin and dismiss rules. With nothing to say, the section takes no space.
 
 One highlight is the month's challenge, set by Topset with no AI and no friends: "Train 14 days in December", then "9 so far · 5 to go". It appears once a full month is logged. The target comes from the days trained in up to three months before: Easy is that average, Challenging one day more (the default), Stretch three more, never under 4 days or past the month's length. A long press changes the size, kept on the phone.
 
