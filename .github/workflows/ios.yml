@@ -12,6 +12,9 @@ name: iOS
 # It runs only when something the app is built from changed: the app, the
 # shared schema, tokens and training packages, the pinned Xcode, or this file.
 # Markdown files never change the build, so a change to them alone skips it.
+#
+# When GitHub has no Mac free it drops the job and marks the run failed;
+# ios-retry.yml puts it back in the queue.
 
 on:
   pull_request:

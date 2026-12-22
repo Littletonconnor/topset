@@ -1,0 +1,62 @@
+name: iOS retry
+
+# Puts the iOS check back in the queue when GitHub had no Mac for it. GitHub
+# drops a job that waits too long for a runner and marks the run failed, so
+# main and pull requests showed red for code that was never built. A build or
+# a test that really failed is left alone.
+#
+# workflow_run always runs the copy of this file on main, and it checks out no
+# code, so a pull request cannot use its token.
+
+on:
+  workflow_run:
+    workflows: [iOS]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    # Each wait is 15 minutes or more, so ten tries ride out a few hours
+    # without Macs and then stop.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 10
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      EVENT: ${{ github.event.workflow_run.event }}
+    steps:
+      - name: Queue build-and-test again if no Mac took it
+        run: |
+          job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name == "build-and-test" and .conclusion == "cancelled") | .id')
+          if [[ -z "$job" ]]; then
+            echo "build-and-test ran, so its result stands."
+            exit 0
+          fi
+
+          # A job's id is also its check run's id; the reason it never started
+          # is only in the check run's annotations.
+          reasons=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message')
+          if [[ "$reasons" != *"not acquired by Runner"* ]]; then
+            echo "build-and-test was stopped for another reason: $reasons"
+            exit 0
+          fi
+
+          # A newer run covers this code too, and on a pull request running
+          # the old one again would cancel it.
+          newest=$(gh api --method GET "repos/$REPO/actions/workflows/$WORKFLOW/runs" \
+            -f branch="$BRANCH" -f event="$EVENT" -f per_page=1 --jq '.workflow_runs[0].id')
+          if [[ "$newest" != "$RUN" ]]; then
+            echo "Run $newest is newer, so this one is left alone."
+            exit 0
+          fi
+
+          gh api --method POST "repos/$REPO/actions/jobs/$job/rerun"
+          echo "No Mac was free. build-and-test is back in the queue."
