@@ -150,7 +150,7 @@ jobs:
 
   # The design canvas's photographs of the app: every screen the tour opens,
   # scrolled through, every screen one tap from it and a workout tapped
-  # through (FlowTourTests), printed into each of four shards' logs. It runs on a run
+  # through (FlowTourTests), printed into each shard's log. It runs on a run
   # started by hand, or on a pull request labelled `flows`, and never holds
   # up a merge.
   flows:
@@ -164,7 +164,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        # The states a layout breaks in first, so they get the first free Macs.
+        shard: [5, 6, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
 

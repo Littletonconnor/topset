@@ -43,6 +43,8 @@ struct ChallengePicture: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        // A drawing at a fixed height; the card's words grow, not the picture's.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityHidden(true)
     }
 }

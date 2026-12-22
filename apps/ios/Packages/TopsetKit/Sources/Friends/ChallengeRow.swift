@@ -10,6 +10,8 @@ struct ChallengeRow: View {
     let challenge: ChallengeRecord
     let today: String
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(spacing: Space.s3) {
             lead
@@ -17,17 +19,19 @@ struct ChallengeRow: View {
                 Text(verbatim: ChallengeRowText.title(challenge))
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
+                    .maxLines(1)
                 Text(verbatim: ChallengeRowText.detail(challenge, today: today))
                     .font(.topsetFootnote)
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                    .maxLines(1)
             }
             Spacer(minLength: Space.s2)
-            graphic
+            // The words beside it say the score; at the largest sizes they need the width.
+            if !typeSize.isAccessibilitySize { graphic }
         }
         .padding(.leading, Space.s4)
+        .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
     }
@@ -82,6 +86,7 @@ struct ChallengeGlyph: View {
     var body: some View {
         Image(systemName: ChallengeGuide.symbol(kind))
             .font(.topsetBody)
+            .inFixedShape()
             .foregroundStyle(Palette.accent)
             .frame(width: 40, height: 40)
             .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))

@@ -33,13 +33,18 @@ struct BoardHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Text(verbatim: number).numberStyle(.xl).foregroundStyle(Palette.ink)
-                Text(unit).font(.topsetBody).foregroundStyle(Palette.ink2)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) { figure }
+                VStack(alignment: .leading, spacing: 0) { figure }
             }
             Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var figure: some View {
+        Text(verbatim: number).numberStyle(.xl).foregroundStyle(Palette.ink)
+        Text(unit).font(.topsetBody).foregroundStyle(Palette.ink2)
     }
 }
 
@@ -52,20 +57,23 @@ struct BoardRow<Trailing: View>: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             FriendFace(name: member.displayName, me: member.me)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: member.me ? String(localized: "You") : member.displayName)
-                    .font(member.me ? .topsetHeadline : .topsetBody)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                if let line {
-                    Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                        .lineLimit(1)
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: member.me ? String(localized: "You") : member.displayName)
+                        .font(member.me ? .topsetHeadline : .topsetBody)
+                        .foregroundStyle(Palette.ink)
+                        .maxLines(1)
+                    if let line {
+                        Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                            .maxLines(1)
+                    }
                 }
+            } trailing: {
+                trailing
             }
-            Spacer(minLength: Space.s2)
-            trailing
         }
         .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
     }
@@ -106,22 +114,28 @@ struct WorkoutsDuelBoard: View {
 
 /// A week Monday to Sunday as lettered discs: filled for a day trained, a
 /// ring for today, faint for a day gone by without a workout or still ahead.
+/// At the accessibility text sizes, under the name with the row to itself,
+/// the discs and letters are larger.
 struct WeekStrip: View {
     let days: [ChallengeBoardText.WeekDay]
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        let size: CGFloat = typeSize.isAccessibilitySize ? 30 : 18
         HStack(spacing: 3) {
             ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                 Text(verbatim: day.letter)
                     .font(.topsetMicro.weight(.semibold))
-                    .foregroundStyle(day.trained ? Color.white : Palette.ink2)
-                    .frame(width: 18, height: 18)
+                    .foregroundStyle(day.trained ? Palette.onAccent : Palette.ink2)
+                    .frame(width: size, height: size)
                     .background(
                         Circle().fill(day.trained ? Palette.accent : Palette.fillControl.opacity(day.ahead ? 0 : 1))
                     )
                     .overlay(Circle().strokeBorder(day.today && !day.trained ? Palette.accent : .clear, lineWidth: 1.5))
             }
         }
+        .dynamicTypeSize(...(typeSize.isAccessibilitySize ? DynamicTypeSize.accessibility1 : .xLarge))
         .accessibilityHidden(true)
     }
 }

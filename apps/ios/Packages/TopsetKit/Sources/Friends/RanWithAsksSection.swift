@@ -44,11 +44,9 @@ struct RanWithAsksSection: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            HStack(spacing: Space.s3) {
-                Button(answering == ask.id ? "Saving" : "Yes") { answer(ask, yes: true) }
-                    .buttonStyle(.borderedProminent)
-                Button("Not me") { answer(ask, yes: false) }
-                    .buttonStyle(.bordered)
+            ButtonPair {
+                CardButton("Not me", .gray) { answer(ask, yes: false) }
+                CardButton(answering == ask.id ? "Saving" : "Yes") { answer(ask, yes: true) }
             }
             .disabled(answering != nil)
             Text(verbatim: RanWithText.yesDetail(ask)).font(.topsetFootnote).foregroundStyle(Palette.ink2)

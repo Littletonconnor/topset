@@ -32,16 +32,18 @@ struct FriendListRow: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             FriendFace(name: person.displayName, size: 32)
-            Text(verbatim: person.displayName)
-                .font(.topsetBody)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-            Spacer(minLength: Space.s2)
-            if let week = FriendsText.week(person.week) {
-                Text(verbatim: week)
-                    .font(.topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
+            SideBySide {
+                Text(verbatim: person.displayName)
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink)
+                    .maxLines(1)
+            } trailing: {
+                if let week = FriendsText.week(person.week) {
+                    Text(verbatim: week)
+                        .font(.topsetFootnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                }
             }
         }
         .frame(minHeight: HitTarget.min)
@@ -67,7 +69,7 @@ struct SeeAllRow<Route: Hashable>: View {
             HStack {
                 Text(verbatim: title)
                     .font(.topsetBody)
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(.tint)
                 Spacer(minLength: 0)
                 Chevron()
             }

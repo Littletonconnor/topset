@@ -51,6 +51,7 @@ struct FriendsMoreCard: View {
                     NavigationLink(value: row.route) {
                         HStack(spacing: Space.s3) {
                             Image(systemName: row.symbol)
+                                .inFixedShape()
                                 .foregroundStyle(Palette.accent)
                                 .frame(width: 24)
                                 .accessibilityHidden(true)
@@ -60,13 +61,14 @@ struct FriendsMoreCard: View {
                                     Text(verbatim: detail)
                                         .font(.topsetFootnote)
                                         .foregroundStyle(Palette.ink2)
-                                        .lineLimit(1)
+                                        .maxLines(1)
                                 }
                             }
                             Spacer(minLength: Space.s2)
                             Chevron()
                         }
                         .padding(.horizontal, Space.s4)
+                        .padding(.vertical, Space.s2)
                         .frame(minHeight: 52)
                         .contentShape(.rect)
                         .accessibilityElement(children: .combine)

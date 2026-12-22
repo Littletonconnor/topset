@@ -104,19 +104,21 @@ struct TrainedTodayRow: View {
         NavigationLink(value: FriendsMoreRoute.latest) {
             HStack(spacing: Space.s3) {
                 FaceStack(names: people.map { (name: $0.displayName, me: false) })
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Trained today").font(.topsetBody).foregroundStyle(Palette.ink)
-                    Text(verbatim: ChallengeBoardText.names(people))
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .lineLimit(1)
+                SideBySide {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Trained today").font(.topsetBody).foregroundStyle(Palette.ink)
+                        Text(verbatim: ChallengeBoardText.names(people))
+                            .font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
+                            .maxLines(1)
+                    }
+                } trailing: {
+                    Text("Cheer").font(.topsetBody).foregroundStyle(.tint)
                 }
-                Spacer()
-                Text("Cheer").font(.topsetBody).foregroundStyle(.tint)
-                Image(systemName: "chevron.right").font(.topsetFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.ink3)
+                Chevron()
             }
             .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
             .frame(minHeight: HitTarget.min + Space.s2)
             .contentShape(.rect)
         }
