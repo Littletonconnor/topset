@@ -42,7 +42,7 @@ struct WorkoutSummaryScreen: View {
     @State private var writingNote = false
     /// The early deload this workout found, until the lifter answers it.
     @State private var deload: EarlyDeload?
-    @State private var sharing: ShareMoment?
+    @State private var sharing = false
     /// The lift whose sheet is open.
     @State private var opened: WorkoutResult.NextTime?
 
@@ -82,17 +82,20 @@ struct WorkoutSummaryScreen: View {
             NoteSheet(initial: workout.note ?? "") { text, _ in WorkoutLog(context: context).saveNote(text, on: workout)
             }
         }
-        .sheet(item: $sharing) { moment in links.content(.share(moment)) { _ in } }
+        .sheet(isPresented: $sharing) { links.content(.share(shareMoments)) { _ in } }
         .sheet(item: $opened) { next in LiftResultSheet(next: next, best: result.best(for: next.exerciseID)) }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Share", systemImage: "square.and.arrow.up") {
-                    sharing = WorkoutSummaryText.shareMoment(result)
-                }
+                Button("Share", systemImage: "square.and.arrow.up") { sharing = true }
             }
         }
         .cueOnAppear(.workoutDone)
         .onAppear { deload = result.earlyDeload }
+    }
+
+    private var shareMoments: [ShareMoment] {
+        let bests = Set(result.bests.map(\.exerciseID))
+        return WorkoutSummaryText.shareMoments(result, workout: WorkoutShare.moment(of: workout, bests: bests))
     }
 
     /// Makes next week lighter, or puts the offer away; the card leaves either way.

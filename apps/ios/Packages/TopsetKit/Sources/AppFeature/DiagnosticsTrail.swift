@@ -57,6 +57,7 @@ extension AppSheet {
         case .logRun: "logRun"
         case .startRun: "startRun"
         case .checkIn: "checkIn"
+        case .recap: "recap"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
         case .challengeResult: "challengeResult"

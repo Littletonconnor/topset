@@ -4,27 +4,26 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One finished month: the lifter's days against the month before, workouts,
-/// sets and new bests, and the lifts whose est. max moved most, all built on
-/// the phone. With friends, Friends in the month follows, with three awards.
-/// Share turns the month into a card.
-public struct MonthRecapScreen: View {
-    private let month: Date
+/// One finished month or year: the lifter's days against the one before, a bar
+/// for each week or month, workouts, sets and new bests, and the lifts whose
+/// est. max moved most, all built on the phone. With friends, Friends in the
+/// month follows a month, with three awards. Share turns the recap into a card.
+public struct RecapScreen: View {
+    private let period: RecapPeriod
 
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
     /// Built once when the screen opens, never in `body`.
-    @State private var recap: MonthRecap?
+    @State private var recap: TrainingRecap?
     @State private var sharing: ShareMoment?
 
-    /// - Parameter month: any day in the month to recap.
-    public init(month: Date) {
-        self.month = Calendar.iso.dateInterval(of: .month, for: month)?.start ?? month
+    public init(period: RecapPeriod) {
+        self.period = period
     }
 
     /// Friends in this month, when the server's month is this one and holds a friend.
     private var friends: FriendsMonthRecord? {
-        guard let record = states.first?.month, record.month == MonthRecapText.key(month),
+        guard case .month = period, let record = states.first?.month, record.month == period.key(),
             record.people.contains(where: { !$0.me })
         else { return nil }
         return record
@@ -36,42 +35,49 @@ public struct MonthRecapScreen: View {
                 if let recap {
                     if recap.isEmpty {
                         EmptyCard(
-                            systemImage: "calendar", title: "No workouts this month",
-                            message: "Workouts you finish count toward next month’s recap."
+                            systemImage: "calendar", title: "No workouts in \(RecapText.name(period))",
+                            message: "Workouts you finish count toward the next recap."
                         ) { EmptyView() }
                     } else {
                         summary(recap)
                         if !recap.lifts.isEmpty { lifts(recap.lifts) }
                     }
                 }
-                if let friends { MonthFriendsSection(record: friends, month: month) }
+                if let friends { MonthFriendsSection(record: friends, month: period.start) }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .navigationTitle(MonthRecapText.monthName(month))
+        .navigationTitle(RecapText.name(period))
         .toolbar {
             if let recap, !recap.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Share", systemImage: "square.and.arrow.up") { sharing = MonthRecapText.moment(recap) }
+                    Button("Share", systemImage: "square.and.arrow.up") { sharing = RecapText.moment(recap) }
                 }
             }
         }
-        .sheet(item: $sharing) { moment in ShareSheet(moment: moment) }
-        .task(id: month) { recap = await MonthRecapReader(modelContainer: context.container).build(month: month) }
+        .sheet(item: $sharing) { moment in ShareSheet(moments: [moment]) }
+        .task(id: period) {
+            RecapOffer.markOpened(period)
+            recap = await TrainingRecapReader(modelContainer: context.container).build(period)
+        }
     }
 
-    private func summary(_ recap: MonthRecap) -> some View {
+    private func summary(_ recap: TrainingRecap) -> some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Text(verbatim: MonthRecapText.days(recap.days))
+            Text(verbatim: RecapText.days(recap.days))
                 .font(.topsetLargeTitle)
                 .monospacedDigit()
                 .foregroundStyle(Palette.ink)
-            if let versus = MonthRecapText.versus(recap) {
+            if let versus = RecapText.versus(recap) {
                 Text(verbatim: versus).font(.topsetBody).foregroundStyle(Palette.ink)
             }
-            Text(verbatim: MonthRecapText.figures(recap)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: RecapText.figures(recap)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            RecapBars(bars: RecapText.bars(recap), height: 64)
+                .padding(.top, Space.s4)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: RecapText.barsSpoken(recap)))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Space.s4)
@@ -79,7 +85,7 @@ public struct MonthRecapScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func lifts(_ lifts: [MonthRecap.Lift]) -> some View {
+    private func lifts(_ lifts: [TrainingRecap.Lift]) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionLabel("Lifts that moved")
             VStack(spacing: 0) {
@@ -90,7 +96,7 @@ public struct MonthRecapScreen: View {
                         SideBySide {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: lift.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
-                                Text(verbatim: MonthRecapText.moved(lift))
+                                Text(verbatim: RecapText.moved(lift))
                                     .font(.topsetFootnote)
                                     .monospacedDigit()
                                     .foregroundStyle(Palette.ink2)

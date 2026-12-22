@@ -34,7 +34,7 @@ extension DaySheet {
             .modifier(deleteDialog(from: nil))
     }
 
-    /// Each workout's actions once: Do this again, its note, Delete workout.
+    /// Each workout's actions once: Do this again, its note, Share workout, Delete workout.
     /// With two or more workouts each gets its own titled group, "Squat ·
     /// 10:02 AM · 4 sets", so two workouts with one name still read apart.
     /// The ⋯ menu passes every workout of the day; a lift row passes the ones
@@ -45,6 +45,7 @@ extension DaySheet {
             Section {
                 againButton(workout)
                 noteButton(workout)
+                shareButton(workout)
             }
             Section { deleteButton(workout, from: source) }
         } else {
@@ -52,6 +53,7 @@ extension DaySheet {
                 Section {
                     againButton(workout)
                     noteButton(workout)
+                    shareButton(workout)
                     deleteButton(workout, from: source)
                 } header: {
                     Text(verbatim: labels[workout.id] ?? workout.name)
@@ -69,6 +71,16 @@ extension DaySheet {
             note = workout.note ?? ""
             noting = workout
         }
+    }
+
+    private func shareButton(_ workout: Workout) -> some View {
+        Button("Share workout", systemImage: "square.and.arrow.up") { startSharing(workout) }
+    }
+
+    /// A past workout's share card, a star on each lift whose best was set that day.
+    func startSharing(_ workout: Workout) {
+        let marked = bests.filter { changes[$0]?.marksRecord(true) ?? false }
+        sharing = WorkoutShare.moment(of: workout, bests: marked)
     }
 
     private func deleteButton(_ workout: Workout, from source: String?) -> some View {

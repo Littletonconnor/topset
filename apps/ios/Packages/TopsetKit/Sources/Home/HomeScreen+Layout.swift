@@ -18,10 +18,12 @@ extension HomeScreen {
         return widget.type == .records && item.isPinned
     }
 
-    /// What Topset noticed, less what a pinned card already shows.
+    /// A recap waiting to be opened, then what Topset noticed, less what a pinned card already shows.
     func found(size: MonthChallenge.Size? = nil) -> [HomeHighlight] {
-        HomeHighlight.from(
+        let recap = HomeHighlight.recap(data.recaps, opened: recapsOpened)
+        let noticed = HomeHighlight.from(
             data, recordsPinned: items.contains(where: Self.showsRecords), size: size ?? monthChallengeSize)
+        return (recap.map { [$0] } ?? []) + noticed
     }
 
     @ViewBuilder

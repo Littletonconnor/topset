@@ -802,8 +802,8 @@ everything else (Connor, 21 Dec).
       first game), a start sheet with one line of rules per kind, How it works
       once per kind with ⓘ always, one row shape (Needs you, Running,
       Waiting), and a card for the first friend.
-- [ ] 🤖 Share from a lift page, the week on Today and a challenge result; a
-      week card; the over-a-photo size.
+- [ ] 🤖 Share from a lift page and the week on Today; a week card; the
+      over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
       Review notes say how to report and block.
 - [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
@@ -1404,25 +1404,6 @@ Center opens today's workout.**
 - [ ] 🤖 A Control Center control and Action button support for starting
       a workout.
 
-### Share a workout
-
-**Done when the summary's Share sends an image of the workout to Messages.**
-
-- [ ] 🤖 Design the share image on the canvas: the lifts, top sets as
-      `load × reps @ RPE` and new bests, light and dark.
-- [ ] 🤖 Share from the summary and from History as an image or text.
-
-### Monthly and yearly recap
-
-Hevy celebrates the month and Strong has yearly stats. Topset's recap
-states facts. **Done when the first of the month shows last month's
-sessions, records and lifts that moved.**
-
-- [ ] 🤖 Design the recap on the canvas: sessions, sets, new bests, lifts
-      that moved most, consistency by week.
-- [ ] 🤖 Build it from the phone's own data, opened from Home at the start
-      of a month or year and from History any time.
-
 ## Later
 
 ### Xcode 27
@@ -1480,6 +1461,24 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## Share a workout
+
+**Done when the summary's Share sends an image of the workout to Messages.**
+
+- [x] 🤖 Design the share image on the canvas: the lifts, top sets as
+      `load × reps @ RPE` and new bests, blue and black.
+- [x] 🤖 Share from the summary and from History as an image or text.
+
+## Monthly and yearly recap
+
+**Done when the first of the month shows last month's days, records and lifts
+that moved.**
+
+- [x] 🤖 Design the recap on the canvas: days, sets, new bests, lifts that
+      moved most, days by week.
+- [x] 🤖 Build it from the phone's own data, opened from Today in the first
+      week of a month or year and from History any time.
 
 ## Goals and weekly check-ins
 
