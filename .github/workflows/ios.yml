@@ -154,6 +154,8 @@ jobs:
   # started by hand, or on a pull request labelled `flows`, and never holds
   # up a merge.
   flows:
+    # The build a merge waits on gets the first free Mac.
+    needs: build-and-test
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')
     runs-on: xcode-27
     timeout-minutes: 120
@@ -163,8 +165,8 @@ jobs:
       SIMULATOR: 'iphone \d+ pro$'
     strategy:
       fail-fast: false
-      # GitHub drops a job that waits too long for a Mac, and six at once also
-      # keep build-and-test waiting, so the shards take turns.
+      # GitHub drops a job that waits too long for a Mac, so the shards take
+      # turns and leave Macs for other pull requests.
       max-parallel: 2
       matrix:
         # The main tabs, and the states a layout breaks in, first.
