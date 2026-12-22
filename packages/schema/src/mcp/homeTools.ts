@@ -18,7 +18,7 @@ export const HOME_TOOLS: readonly ToolContract[] = [
     title: "Post to Home",
     scope: "home:write",
     description:
-      "Adds one finding to the AI stack on the lifter's Home. Pick a template (recommendation and experiment show as Next step, attention as Heads up, milestone as Win, trend, comparison, observation and check_in as Your numbers, question as Ask), a topic, one headline of 80 characters or less, and figures Topset resolves. Every number in your words must be in the figures, or it fails with unsupported_number. Only post what is the lifter's own, new, actionable and earned: never generic tips, totals without a comparison, or tonnage. A recommendation needs your pending proposal as its review_proposal action. At most 3 active insights across every AI, 5 posts a day, one open question. Fails on a dismissed topic.",
+      "Adds one finding to Highlights on the lifter's Home, as one row. Pick a template (recommendation and experiment show as Next step, attention as Heads up, milestone as Win, trend, comparison, observation and check_in as Your numbers, question as Ask), a topic, one headline of 60 characters or less, and figures Topset resolves. Every number in your words must be in the figures, or it fails with unsupported_number. Only post what is the lifter's own, new, actionable and earned: never generic tips, totals without a comparison, or tonnage. A recommendation needs your pending proposal as its review_proposal action. At most 3 active insights across every AI, 5 posts a day, one open question. Fails on a dismissed topic.",
     input: home.PublishInsightInput,
     output: home.InsightWriteOutput,
   }),

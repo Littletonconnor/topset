@@ -96,9 +96,17 @@ const InsightWords = {
     .string()
     .trim()
     .min(8)
-    .max(80)
-    .describe("One sentence, number first where there is one. Every number must be in the figures."),
-  body: z.string().trim().min(1).max(280).optional().describe("The why, shown on large cards and the detail screen."),
+    .max(60)
+    .describe(
+      "One short sentence, one idea, number first where there is one: it is a single row on Home, two lines at most. Every number must be in the figures.",
+    ),
+  body: z
+    .string()
+    .trim()
+    .min(1)
+    .max(280)
+    .optional()
+    .describe("The why, two sentences at most, shown when the lifter taps the finding."),
   figures: z
     .array(FigureRef)
     .max(3)
