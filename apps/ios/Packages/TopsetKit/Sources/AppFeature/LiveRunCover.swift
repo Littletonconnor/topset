@@ -72,8 +72,7 @@ private struct LiveRunFlow: View {
         Group {
             if let saved = run.saved {
                 RunSummaryScreen(
-                    entry: saved, steps: run.walking || run.treadmill ? run.tracker?.track.steps : nil,
-                    review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil, onDone: onClose)
+                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil, onDone: onClose)
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {

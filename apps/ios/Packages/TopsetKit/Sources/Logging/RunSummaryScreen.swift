@@ -11,8 +11,6 @@ import Training
 /// It is already saved.
 public struct RunSummaryScreen: View {
     let entry: RunEntry
-    /// Steps counted on a walk or a treadmill; nil leaves them out.
-    let steps: Int?
     let review: RunReview?
     /// A treadmill's distance from steps: the display's own figure replaces it.
     let onFix: ((Double) -> Void)?
@@ -20,11 +18,9 @@ public struct RunSummaryScreen: View {
     private let unit = RunUnit(.current)
 
     public init(
-        entry: RunEntry, steps: Int? = nil, review: RunReview?, onFix: ((Double) -> Void)? = nil,
-        onDone: @escaping () -> Void
+        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, onDone: @escaping () -> Void
     ) {
         self.entry = entry
-        self.steps = steps
         self.review = review
         self.onFix = onFix
         self.onDone = onDone
@@ -42,10 +38,10 @@ public struct RunSummaryScreen: View {
                     )
                     .font(.topsetCallout).foregroundStyle(Palette.ink2)
                 }
-                RunSummaryFigures(entry: entry, steps: steps, words: words, onFix: onFix)
+                figures
                 if let review {
                     let highlights = words.highlights(review)
-                    if !highlights.isEmpty { RunHighlightsCard(highlights: highlights) }
+                    if !highlights.isEmpty { HighlightRows(highlights) }
                     if !review.changes.isEmpty { RunChangesCard(changes: review.changes, words: words) }
                 }
                 if let splits = entry.detail?.splits, !splits.isEmpty {
@@ -65,6 +61,17 @@ public struct RunSummaryScreen: View {
         .cueOnAppear(review?.bests.isEmpty == false ? .newBest : .workoutDone)
     }
 
+    private var figures: some View {
+        RunFiguresCard(
+            time: timeText(entry.seconds),
+            distance: String(format: "%.2f", DistanceUnit.long.value(ofMetres: entry.metres)), unit: words.unitText,
+            figures: RunFigure.all(metres: entry.metres, seconds: entry.seconds, detail: entry.detail, unit: unit)
+                .map { RunCardFigure(label: $0.label, value: $0.value, unit: $0.unit, isHeart: $0.isHeart) }
+        ) {
+            if let onFix { TreadmillFix(metres: entry.metres, onFix: onFix) }
+        }
+    }
+
     private func rows(_ splits: [RunDetailRecord.Split]) -> [SplitBars.Row] {
         let bars = RunSplitBar.bars(
             splits.map { RunSplit(metres: $0.meters, seconds: Double($0.seconds)) }, unit: unit)
@@ -77,37 +84,6 @@ public struct RunSummaryScreen: View {
 
     private var words: RunSummaryWords {
         RunSummaryWords(exerciseID: entry.exerciseID, unit: unit)
-    }
-}
-
-/// What was special about it, a row each: a record with the gold star, or the
-/// longest in a while with a green arrow.
-struct RunHighlightsCard: View {
-    let highlights: [RunSummaryWords.Highlight]
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                ForEach(highlights) { highlight in
-                    HStack(spacing: Space.s3) {
-                        Image(systemName: highlight.isRecord ? "star.fill" : "arrow.up")
-                            .font(.topsetHeadline)
-                            .foregroundStyle(highlight.isRecord ? Palette.record : Palette.statusUp)
-                            .frame(width: 24)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: highlight.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                            if let detail = highlight.detail {
-                                Text(verbatim: detail).font(.topsetFootnote).monospacedDigit()
-                                    .foregroundStyle(Palette.ink2)
-                            }
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
     }
 }
 

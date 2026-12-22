@@ -28291,6 +28291,8 @@ extension Components {
                 package var maxBpm: Swift.Int?
                 /// - Remark: Generated from `#/components/schemas/SessionExercise/run/elevation_gain_m`.
                 package var elevationGainM: Swift.Double?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/steps`.
+                package var steps: Swift.Int?
                 /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload`.
                 package struct SplitsPayloadPayload: Codable, Hashable, Sendable {
                     /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload/meters`.
@@ -28350,22 +28352,26 @@ extension Components {
                 ///   - avgBpm:
                 ///   - maxBpm:
                 ///   - elevationGainM:
+                ///   - steps:
                 ///   - splits:
                 package init(
                     avgBpm: Swift.Int? = nil,
                     maxBpm: Swift.Int? = nil,
                     elevationGainM: Swift.Double? = nil,
+                    steps: Swift.Int? = nil,
                     splits: Components.Schemas.SessionExercise.RunPayload.SplitsPayload
                 ) {
                     self.avgBpm = avgBpm
                     self.maxBpm = maxBpm
                     self.elevationGainM = elevationGainM
+                    self.steps = steps
                     self.splits = splits
                 }
                 package enum CodingKeys: String, CodingKey {
                     case avgBpm = "avg_bpm"
                     case maxBpm = "max_bpm"
                     case elevationGainM = "elevation_gain_m"
+                    case steps
                     case splits
                 }
                 package init(from decoder: any Swift.Decoder) throws {
@@ -28382,6 +28388,10 @@ extension Components {
                         Swift.Double.self,
                         forKey: .elevationGainM
                     )
+                    self.steps = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .steps
+                    )
                     self.splits = try container.decode(
                         Components.Schemas.SessionExercise.RunPayload.SplitsPayload.self,
                         forKey: .splits
@@ -28390,6 +28400,7 @@ extension Components {
                         "avg_bpm",
                         "max_bpm",
                         "elevation_gain_m",
+                        "steps",
                         "splits"
                     ])
                 }
