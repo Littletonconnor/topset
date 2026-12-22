@@ -33,7 +33,7 @@ struct MilesRaceBoard: View {
                     if let place {
                         row(table[place])
                     } else {
-                        Text("···").font(.topsetFootnote).foregroundStyle(Palette.ink3).frame(minHeight: 28)
+                        Text("···").font(.topsetFootnote).foregroundStyle(Palette.ink2).frame(minHeight: 28)
                             .accessibilityHidden(true)
                     }
                 }

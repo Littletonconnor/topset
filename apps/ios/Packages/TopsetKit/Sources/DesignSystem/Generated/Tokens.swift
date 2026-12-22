@@ -54,7 +54,8 @@ public enum Palette {
     /// symbol and words; Topset has no red verdicts.
     public static let attention = dynamic(dark: (0xFF9F0A, 1), light: (0xC45500, 1))
     /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
-    public static let record = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
+    /// Light passes 4.5:1 as text on `bg` and `surface1`.
+    public static let record = dynamic(dark: (0xFFD60A, 1), light: (0x8A6400, 1))
     /// Pause on a live run or walk, as Apple's Workout app: the system yellow, as a tinted fill
     /// under its own ink.
     public static let paused = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))

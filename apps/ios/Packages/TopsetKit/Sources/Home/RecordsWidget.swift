@@ -35,10 +35,10 @@ struct RecordsWidget: View {
         data.latestRecord.map { data.now.timeIntervalSince($0.date) < 86_400 } ?? false
     }
 
-    /// "New record" the first day; after that the day and the month's count: "Dec 14 · 3 this month".
+    /// "New best" the first day; after that the day and the month's count: "Dec 14 · 3 this month".
     private var verdict: Verdict? {
         guard let record = data.latestRecord else { return nil }
-        if isFresh { return .up(String(localized: "New record")) }
+        if isFresh { return .up(String(localized: "New best")) }
         let count = data.recordsThisMonth
         return .neutral(
             count > 1 ? String(localized: "\(record.dayText) · \(count) this month") : record.dayText)

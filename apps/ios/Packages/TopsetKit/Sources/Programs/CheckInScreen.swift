@@ -97,7 +97,7 @@ public struct CheckInScreen: View {
             }
             .padding(.vertical, Space.s1)
         } header: {
-            SectionLabel("This week")
+            SectionLabel(verbatim: DateRangeText.days(from: checkIn.firstDay, to: checkIn.lastDay))
         }
     }
 

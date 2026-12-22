@@ -7,6 +7,7 @@ import SwiftUI
 /// "Change this week only": fewer or more sets, or a lighter or heavier
 /// load, for one exercise in this week's session. The plan stays as it is.
 struct WeekAdjustSheet: View {
+    /// The exercise as this week has it now.
     let prescription: Prescription
     let week: Int
     let onSave: ([AdjustOp]) -> Void
@@ -32,7 +33,7 @@ struct WeekAdjustSheet: View {
                             "Weight", value: loadPct == 0 ? "As planned" : "\(loadPct > 0 ? "+" : "−")\(abs(loadPct))%")
                     }
                 } footer: {
-                    Text(verbatim: "Week \(week) only. Next week goes back to \(PlanText.setsAndReps(prescription)).")
+                    Text(verbatim: "Week \(week) only. The plan stays as it is.")
                 }
             }
             .navigationTitle("This week only")

@@ -68,7 +68,7 @@ extension SyncService {
             try await step(try await configuration.interactiveAPI())
             return .done
         } catch APIError.rejected(status: 409, let message), APIError.rejected(status: 404, let message) {
-            return .refused(message ?? String(localized: "That can't be done in this club right now."))
+            return .refused(message ?? String(localized: "That can't be done in this group right now."))
         } catch AuthError.signedOut, APIError.unauthorized {
             status = .needsSignIn
             return .needsAccount

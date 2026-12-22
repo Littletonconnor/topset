@@ -23,7 +23,7 @@ struct MuscleWeekCard: View {
                     }
                     track(row)
                     if !row.lifts.isEmpty {
-                        Text(verbatim: row.lifts).font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                        Text(verbatim: row.lifts).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -64,7 +64,7 @@ struct EffortCard: View {
                 VStack(spacing: 1) {
                     Text(verbatim: "\(item.sets)")
                         .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(item.sets == 0 ? Palette.ink3 : Palette.ink)
+                        .foregroundStyle(item.sets == 0 ? Palette.ink2 : Palette.ink)
                     Text(verbatim: "RPE \(item.rpe)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .frame(maxWidth: .infinity)
@@ -99,7 +99,7 @@ struct WeeksCard: View {
                         .font(.system(.headline, design: .rounded, weight: .bold)).monospacedDigit()
                         .frame(minWidth: 32, alignment: .trailing)
                 }
-                .foregroundStyle(week.sets == 0 ? Palette.ink3 : Palette.ink)
+                .foregroundStyle(week.sets == 0 ? Palette.ink2 : Palette.ink)
                 .padding(.horizontal, Space.s4)
                 .frame(minHeight: HitTarget.min)
                 .accessibilityElement(children: .combine)

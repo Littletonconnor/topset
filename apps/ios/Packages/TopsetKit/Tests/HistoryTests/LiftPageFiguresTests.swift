@@ -111,7 +111,7 @@ struct LiftPageFiguresTests {
         let records = LiftPageFigures(twoSessions, calibration: nil).records
         #expect(
             LiftPageFigures.recordLine(loadLb: 265, reps: 8, records: records)
-                == "8 reps at 265 would be a record. Your best for 8 is 225.")
+                == "8 reps at 265 would be a new best. Your best for 8 is 225.")
         #expect(LiftPageFigures.recordLine(loadLb: 225, reps: 8, records: records) == nil)
         #expect(LiftPageFigures.recordLine(loadLb: 300, reps: 3, records: records) == nil)
     }

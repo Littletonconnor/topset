@@ -109,7 +109,7 @@ public struct CheckInBuilder {
         var checkIn = WeeklyCheckIn(
             programID: program.id, programName: program.name, block: reviewer.blockNumber(of: program), week: week,
             weeks: schedule.weeks, firstDay: first, lastDay: last, daysDone: days.done, daysPlanned: days.planned,
-            hardSets: hardSets(program.id, from: first, to: end), ratingShift: nil, goals: goals.map(\.line),
+            hardSets: hardSets(from: first, to: end), ratingShift: nil, goals: goals.map(\.line),
             muscles: [], highlights: CheckInHighlights.of(CheckInInput()),
             nextBlock: week == schedule.weeks ? reviewer.checkIn(for: program, at: date, calendar: calendar) : nil,
             reportID: saved?.id, reportHeadline: saved?.headline)
@@ -136,16 +136,17 @@ public struct CheckInBuilder {
         Set((defaults.array(forKey: Self.openedKey(programID)) as? [Int]) ?? [])
     }
 
-    /// Days done against planned this week, and weeks in a row up to it that ran short.
+    /// Days trained against days planned this week, and weeks in a row up to it
+    /// that ran short. Every lifting workout counts, on the program or not, as
+    /// new bests do.
     private func dayCounts(
         _ program: Program, plan: ProgramSpec, schedule: ProgramCalendar, through week: Int
     ) -> (done: Int, planned: Int, shortInARow: Int) {
         let planned = plan.days.count
         let start = schedule.firstDate(week: 1)
         let end = schedule.firstDate(week: week + 1)
-        let id: String? = program.id
         let workouts = ((try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: start, end: end)))) ?? [])
-            .filter { $0.programID == id }
+            .filter { workout in workout.exercises.contains { !Self.isRunOrWalk($0.exerciseID) } }
         var done: [Int: Int] = [:]
         for workout in workouts { done[schedule.week(of: workout.startedAt), default: 0] += 1 }
         var short = 0
@@ -153,11 +154,18 @@ public struct CheckInBuilder {
         return (min(done[week] ?? 0, planned), planned, short)
     }
 
-    /// Hard sets logged on this program between two dates: a set rated RPE 7 or harder, or unrated.
-    private func hardSets(_ programID: String, from start: Date, to end: Date) -> Double {
+    private static func isRunOrWalk(_ exerciseID: String) -> Bool {
+        RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
+    }
+
+    /// Hard sets logged between two dates, on the program or not: a set rated RPE 7 or harder, or unrated.
+    private func hardSets(from start: Date, to end: Date) -> Double {
         let window = DateInterval(start: start, end: max(start, end))
         return ((try? context.fetch(WorkoutQuery.sets(in: window))) ?? [])
-            .filter { $0.isLogged && $0.exercise?.workout?.programID == programID }
+            .filter { set in
+                set.isLogged && set.exercise?.workout?.status == .completed
+                    && !Self.isRunOrWalk(set.exercise?.exerciseID ?? "")
+            }
             .reduce(0) { $0 + SetMath.hardSetCredit($1.input) }
     }
 

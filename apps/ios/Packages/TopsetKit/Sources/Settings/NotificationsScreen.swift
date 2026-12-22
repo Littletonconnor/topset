@@ -8,7 +8,6 @@ import UIKit
 /// the time for workout reminders. When iOS has notifications off, a row says
 /// so and leads to the fix.
 struct NotificationsScreen: View {
-    let athlete: Athlete
     @Bindable var preferences: Preferences
     let permissions: SystemPermissions
 
@@ -39,12 +38,12 @@ struct NotificationsScreen: View {
                     labelled("Drafts to review", detail: "When your AI proposes something")
                 }
                 Toggle(isOn: $preferences.notifyReminder) {
-                    labelled("Workout reminders", detail: "On training days")
+                    labelled("Workout reminders", detail: "On the days a workout is due")
                 }
                 DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
                     .disabled(!preferences.notifyReminder)
                 Toggle(isOn: $preferences.notifyWeeklySummary) {
-                    labelled("Weekly summary", detail: "Sunday evening, with your AI's headline")
+                    labelled("Weekly summary", detail: "Sunday at 6 PM: workouts and sets")
                 }
                 Toggle(isOn: $preferences.notifyChallengeResults) {
                     labelled("Challenge results", detail: "Once, when a challenge ends")
@@ -52,7 +51,7 @@ struct NotificationsScreen: View {
             } header: {
                 SectionLabel("Send me")
             } footer: {
-                Text(reminderFooter)
+                Text("Reminders follow your program, or the training days in You › Profile.")
             }
             // With iOS's switch off none of these can arrive, so they dim.
             .disabled(!allowed)
@@ -74,12 +73,6 @@ struct NotificationsScreen: View {
             if on, !allowed { turnOn() }
             save()
         }
-    }
-
-    private var reminderFooter: LocalizedStringKey {
-        athlete.trainingDays.isEmpty
-            ? "Reminders follow your training days. Pick them in You › Profile."
-            : "Reminders arrive on your training days."
     }
 
     private func labelled(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
@@ -114,6 +107,6 @@ struct NotificationsScreen: View {
 
     private func save() {
         Profile(context: context).save()
-        WorkoutReminders.update(for: athlete)
+        WorkoutReminders.update(in: context)
     }
 }

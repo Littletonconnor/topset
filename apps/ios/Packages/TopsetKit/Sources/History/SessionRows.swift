@@ -66,7 +66,7 @@ struct SessionRows: View {
                 Text(row.date, format: .dateTime.month(.abbreviated).day())
                     .font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text(row.date, format: .dateTime.weekday(.abbreviated))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 Spacer(minLength: Space.s2)
                 ChangeLabel(change: row.change)
             }
@@ -87,7 +87,7 @@ struct SessionRows: View {
 
     private func offRow(_ weeks: Int) -> some View {
         Text(verbatim: "\(weeks) weeks off")
-            .font(.topsetFootnote.weight(.medium)).foregroundStyle(Palette.ink3)
+            .font(.topsetFootnote.weight(.medium)).foregroundStyle(Palette.ink2)
             .frame(maxWidth: .infinity)
             .padding(.vertical, Space.s2)
             .overlay(alignment: .top) { Divider().overlay(Palette.separator) }

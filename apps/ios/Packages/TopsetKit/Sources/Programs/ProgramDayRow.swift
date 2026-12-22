@@ -64,9 +64,12 @@ struct ProgramDayRow: View {
         let count = running.count
         let exercises = count == 1 ? "1 exercise" : "\(count) exercises"
         let changed = thisWeek.isAsPlanned ? "" : String(localized: "Changed this week · ")
-        if let main = running.first?.shown, let load = PlanText.load(main), case .load = main.target {
+        // The next load is next time's: a done day leaves it out.
+        if !done, let main = running.first?.shown, let load = PlanText.load(main), case .load = main.target {
             return changed + "\(Catalog.name(main.exerciseID)) \(load) · \(exercises)"
         }
-        return changed + "\(exercises) · ~\(PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) })) min"
+        var lasting = day
+        lasting.prescriptions = running.map(\.shown)
+        return changed + "\(exercises) · ~\(PlanText.minutes(lasting, defaultRest: { Catalog.defaultRest($0) })) min"
     }
 }

@@ -51,7 +51,7 @@ struct ExerciseBestsTests {
         try seed(0..<10) { $0 == 3 ? 275 : 225 }
         let bests = ExerciseBests.find(for: ["back-squat", "plank"], in: container.mainContext)
         let best = try #require(bests["back-squat"])
-        #expect(best.setText.hasPrefix("275"))
+        #expect(best.set.loadLb == 275)
         #expect(best.at == start.addingTimeInterval(3 * 2 * 86_400))
         #expect(bests["plank"] == nil)
     }
@@ -65,7 +65,7 @@ struct ExerciseBestsTests {
         try seed(20..<200, load: load)
         let long = try fastestRebuild(log)
         let stats = try #require(ExerciseStatsQuery.stats(for: "back-squat", in: container.mainContext))
-        #expect(stats.bestSetText?.hasPrefix("315") == true)
+        #expect(stats.bestSet?.hasPrefix("315") == true)
         // The main actor's share reads the latest few workouts only, so 200 cost what 20 do.
         // The budget's reason is in perf-budgets.json.
         let limit = try Self.budget("rebuild_stats")

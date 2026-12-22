@@ -52,9 +52,9 @@ struct ExerciseReadoutTests {
     @Test("an RPE-only set says how many reps to leave")
     func effortHint() {
         let range = ExerciseReadout.effortHint(rpe: Bounds(min: 7, max: 8))
-        #expect(range == "Pick a weight that leaves 2–3 reps in the tank")
+        #expect(range == "Pick a weight that leaves 2–3 reps")
         let one = ExerciseReadout.effortHint(rpe: Bounds(min: 9, max: 9))
-        #expect(one == "Pick a weight that leaves 1 rep in the tank")
+        #expect(one == "Pick a weight that leaves 1 rep")
         #expect(ExerciseReadout.effortHint(rpe: Bounds(min: 10, max: 10)) == "Go until you can't do another rep")
     }
 

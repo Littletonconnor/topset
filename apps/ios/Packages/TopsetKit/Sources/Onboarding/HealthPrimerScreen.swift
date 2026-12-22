@@ -19,7 +19,7 @@ struct HealthPrimerScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Connect Apple Health",
-            subtitle: "Workouts go to Health with the rest of your day. Sleep and heart rate feed readiness.",
+            subtitle: "Workouts save to Health. Sleep, HRV and resting heart rate show against your usual on Today.",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
             onPrimary: allow
@@ -34,8 +34,8 @@ struct HealthPrimerScreen: View {
                 PrimerRow(
                     "Body", detail: "Body weight, waist and body fat, for pull-ups and your Body page",
                     systemImage: "scalemass")
-                PrimerRow("Resting heart rate and HRV", detail: "For readiness", systemImage: "heart")
-                PrimerRow("Sleep", detail: "For readiness", systemImage: "bed.double")
+                PrimerRow("Resting heart rate and HRV", detail: "Against your usual, on Today", systemImage: "heart")
+                PrimerRow("Sleep", detail: "Against your usual, on Today", systemImage: "bed.double")
             } header: {
                 SectionLabel("Topset reads")
             } footer: {

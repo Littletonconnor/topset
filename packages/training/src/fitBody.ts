@@ -92,13 +92,13 @@ export function volumeRow(input: FitInput): FitRow {
   });
   const first = off[0];
   if (first === undefined) {
-    return { check: "volume", title: "Sets a week", detail: "Every muscle in its range", status: "ok", fix: null };
+    return { check: "volume", title: "Sets per muscle", detail: "Every muscle in its range", status: "ok", fix: null };
   }
   const range = formatRange(GROUP_TARGETS[first.group]);
   const more = off.length > 1 ? ` ${off.length - 1} more outside theirs.` : "";
   const detail = `${capitalize(first.group)} ${formatSets(first.sets)}, ${first.word} ${range}.${more}`;
   const change = `${first.verb} ${setsWord(Math.ceil(first.gap))} of ${first.group}`;
-  return { check: "volume", title: "Sets a week", detail, status: "fix", fix: change };
+  return { check: "volume", title: "Sets per muscle", detail, status: "fix", fix: change };
 }
 
 export function focusRows(input: FitInput): FitRow[] {

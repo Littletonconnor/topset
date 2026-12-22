@@ -8,8 +8,8 @@ import Training
 /// writes them onto the lifts' figures.
 public struct ExerciseBest: Sendable, Equatable {
     public var e1rmLb: Double
-    /// "185 × 8 @ 9", the set it came from.
-    public var setText: String
+    /// The set it came from.
+    public var set: SetInput
     public var at: Date
 }
 
@@ -27,7 +27,7 @@ enum ExerciseBests {
                     top.e1rmLb > (found[id]?.e1rmLb ?? 0)
                 else { continue }
                 found[id] = ExerciseBest(
-                    e1rmLb: top.e1rmLb, setText: PersonalBest.setText(sets[top.setIndex]),
+                    e1rmLb: top.e1rmLb, set: sets[top.setIndex],
                     at: exposure.workout?.startedAt ?? .distantPast)
             }
         }
@@ -40,7 +40,7 @@ extension ExerciseStats {
     func keep(_ best: ExerciseBest?) {
         guard let best, best.e1rmLb > (bestE1RMLb ?? 0) else { return }
         bestE1RMLb = best.e1rmLb
-        bestSetText = best.setText
+        setBest(best.set)
         bestAt = best.at
     }
 }

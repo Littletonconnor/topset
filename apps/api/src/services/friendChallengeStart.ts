@@ -128,7 +128,7 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
 /** The league limit and a duel's lift. */
 async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Promise<Failure | null> {
   if (spec.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
-    return refused("You're in 3 leagues already.", "Leave one to start another.");
+    return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to start another.");
   }
   if (spec.kind === "duel" && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
     return refused("Duels are on lifts with weight and reps.", "Pick a barbell, dumbbell, machine or cable lift.");

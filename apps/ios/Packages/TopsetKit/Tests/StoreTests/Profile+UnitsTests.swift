@@ -1,9 +1,10 @@
 import Contracts
 import Foundation
-import Store
 import SwiftData
 import Testing
 import Training
+
+@testable import Store
 
 @MainActor
 @Suite("Profile units")
@@ -66,5 +67,26 @@ struct ProfileUnitsTests {
         profile.setUnits(.kilograms, for: athlete)
         profile.setUnits(.pounds, for: athlete)
         #expect(set.loadLb == 225)
+    }
+
+    @Test("a best set reads in the unit of today, and the line about the next load waits for a new one")
+    func bests() throws {
+        let stats = ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: .now)
+        stats.because = "Hit 5, 5, 5. Adding 5 lb."
+        stats.bestE1RMLb = 262.5
+        stats.setBest(SetInput(type: .working, loadLb: 225, reps: 5, rpe: 8))
+        container.mainContext.insert(stats)
+        #expect(stats.bestSet == "\(loadText(225)) × 5 @ 8")
+        profile.setUnits(.kilograms, for: athlete)
+        #expect(stats.because.isEmpty)
+    }
+
+    @Test("a best set saved as words in either unit reads in the other")
+    func savedWords() {
+        #expect(SavedSetText.current("225 × 5 @ 8", e1rmLb: 270, unit: .kilograms) == "102 × 5 @ 8")
+        #expect(SavedSetText.current("225 × 5 @ 8", e1rmLb: 270, unit: .pounds) == "225 × 5 @ 8")
+        #expect(SavedSetText.current("100 × 5", e1rmLb: 257, unit: .kilograms) == "100 × 5")
+        #expect(SavedSetText.current("100 × 5", e1rmLb: 257, unit: .pounds) == "220.46 × 5")
+        #expect(SavedSetText.current("BW × 12", e1rmLb: nil, unit: .kilograms) == "BW × 12")
     }
 }

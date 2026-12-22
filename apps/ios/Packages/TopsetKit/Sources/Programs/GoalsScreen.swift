@@ -74,18 +74,28 @@ struct GoalsScreen: View {
                     .foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: Space.s3)
-            Text(verbatim: CheckInText.set(suggestion.current ?? suggestion.suggested))
-                .font(.topsetBody).monospacedDigit()
-                .foregroundStyle(suggestion.current == nil ? Palette.ink2 : Palette.ink)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(verbatim: Self.value(suggestion))
+                    .font(.topsetBody).monospacedDigit()
+                    .foregroundStyle(suggestion.current == nil ? Palette.ink2 : Palette.ink)
+                if suggestion.current == nil, suggestion.start != nil {
+                    Text("Suggested").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+            }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
 
+    /// The goal, else Topset's suggestion; "Set" for a lift with no sets to suggest from.
+    static func value(_ suggestion: GoalSuggestion) -> String {
+        guard suggestion.current != nil || suggestion.start != nil else { return String(localized: "Set") }
+        return CheckInText.set(suggestion.current ?? suggestion.suggested)
+    }
+
     private func detail(_ suggestion: GoalSuggestion) -> String {
         guard let start = suggestion.start else { return String(localized: "Log a set to get a suggestion") }
-        let from = String(localized: "Block start \(CheckInText.set(start))")
-        return suggestion.current == nil ? String(localized: "\(from) · suggested") : from
+        return String(localized: "Block start \(CheckInText.set(start))")
     }
 
     private func load() async {

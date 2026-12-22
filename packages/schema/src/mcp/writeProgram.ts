@@ -36,7 +36,7 @@ const Finding = z.object({
 /** One row of the fit check, in the order the lifter's review shows them. */
 const FitRow = z.object({
   check: z.enum(["days", "time", "kit", "limit", "volume", "focus", "new_lifts"]),
-  /** "Days", "Time", "Equipment", "Left shoulder", "Sets a week", "Side delts", "New lifts". */
+  /** "Days", "Time", "Equipment", "Left shoulder", "Sets per muscle", "Side delts", "New lifts". */
   title: z.string(),
   /** "About 72 min on Pull. Yours are 60." */
   detail: z.string(),

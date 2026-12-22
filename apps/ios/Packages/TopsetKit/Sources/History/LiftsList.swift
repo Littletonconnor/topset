@@ -42,7 +42,7 @@ struct LiftsList: View {
                         rows(lists.all, showsDay: true)
                     }
                 } else {
-                    if stats.contains(where: { Self.isRunOrWalk($0.exerciseID) }) {
+                    if lists.hasRuns {
                         header("Runs and walks")
                         NavigationLink(value: RunsAndWalksScreen.Route()) { RunsAndWalksRow(figures: runs) }
                             .buttonStyle(.plain)
@@ -51,9 +51,13 @@ struct LiftsList: View {
                     if !lists.recent.isEmpty {
                         header("Recent")
                         rows(lists.recent, showsDay: true)
-                        header("All lifts").padding(.top, Space.s4)
+                            .padding(.bottom, Space.s4)
                     }
-                    if !lists.all.isEmpty { rows(lists.all, showsDay: false) }
+                    // Alone, the full list carries the days Recent would.
+                    if !lists.all.isEmpty {
+                        if lists.titlesAll { header("All lifts") }
+                        rows(lists.all, showsDay: lists.recent.isEmpty)
+                    }
                 }
             }
             .task(id: stats.map(\.lastPerformedAt)) {
@@ -103,14 +107,19 @@ struct LiftsList: View {
 
     /// Recent and All lifts.
     struct Lists: Equatable {
-        /// Lifts done in the two weeks up to the latest, newest first; none while searching.
+        /// Lifts done in the two weeks up to the latest, newest first; none
+        /// while searching, or when that is every lift.
         let recent: [ExerciseStats]
         /// Every lift A to Z, or everything a search matches.
         let all: [ExerciseStats]
+        /// Whether a run or walk is logged, which puts their row above the lifts.
+        var hasRuns = false
+        /// "All lifts" needs its title only under another list.
+        var titlesAll: Bool { hasRuns || !recent.isEmpty }
 
         static func == (lhs: Lists, rhs: Lists) -> Bool {
             lhs.recent.map(\.exerciseID) == rhs.recent.map(\.exerciseID)
-                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID)
+                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID) && lhs.hasRuns == rhs.hasRuns
         }
     }
 
@@ -122,9 +131,12 @@ struct LiftsList: View {
         guard search.isEmpty else {
             return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
         }
+        let logged = stats.count
         let stats = stats.filter { !isRunOrWalk($0.exerciseID) }
         let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
-        return Lists(recent: stats.filter { ids.contains($0.exerciseID) }, all: stats.sorted(by: byName))
+        // Every lift is recent: one list says it once.
+        let recent = ids.count == stats.count ? [] : stats.filter { ids.contains($0.exerciseID) }
+        return Lists(recent: recent, all: stats.sorted(by: byName), hasRuns: stats.count < logged)
     }
 
     /// The lifts done within `recentDays` of the latest one, so a lifter back
@@ -184,7 +196,7 @@ struct LiftListRow: View {
             return "Est. max \(loadLabel(latest, whole: true))"
         }
         if let best = stat.bestE1RMLb { return "Est. max \(loadLabel(best, whole: true))" }
-        return stat.bestSetText.map { "Best set \($0)" } ?? ""
+        return stat.bestSet.map { "Best set \($0)" } ?? ""
     }
 
     /// "Today", "Yesterday", the weekday within the last week ("Fri"), else

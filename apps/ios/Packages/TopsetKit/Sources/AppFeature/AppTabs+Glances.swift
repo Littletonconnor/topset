@@ -2,6 +2,7 @@ import Activities
 import Foundation
 import Health
 import Home
+import Settings
 import Store
 import SwiftData
 
@@ -20,12 +21,13 @@ extension AppTabs {
         }
     }
 
-    /// After a workout closes: save it to Health and redraw the widgets, a
-    /// frame later so closing the workout is never held up.
+    /// After a workout closes: save it to Health , redraw the widgets and
+    /// set the reminders, a frame later so closing the workout is never held up.
     func afterWorkout() {
         Task {
             await Task.yield()
             writeWidgets()
+            WorkoutReminders.update(in: context)
             await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
         }
     }

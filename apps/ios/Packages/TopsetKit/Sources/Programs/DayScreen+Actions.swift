@@ -53,19 +53,19 @@ extension DayScreen {
     /// What the overrides and the version are now: when it changes, the day
     /// is worked out again.
     var resolveKey: [String] {
-        overrides.map(\.id) + ["v\(program.current?.number ?? 0)"]
+        overrides.map(\.id) + ["v\(program.current?.number ?? 0)", "\(isActive)"]
     }
 
     /// Works the day out once per change, so `body` only reads: this week's
-    /// exercises (a ramping program's sets and RPE, swapped ones starting
-    /// from their own history) and each
-    /// override's line with its AI's name and reason.
+    /// exercises as the workout would open them, and each override's line
+    /// with its AI's name and reason. A week gone by shows the plan as written.
     func resolve() {
         let overrides = overrides
-        let stats: (String) -> Double? = { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
-        let thisWeek = ProgramBook(context: context).ramped(day, in: program, week: self.week)
+        let book = ProgramBook(context: context)
+        let ahead = isActive && self.week >= (currentWeek ?? 1)
         let week = DayWeek(
-            day: thisWeek, deload: deload, changes: overrides.flatMap(\.changes), startingLoad: stats)
+            day: book.ramped(day, in: program, week: self.week), deload: deload, changes: overrides.flatMap(\.changes),
+            opening: ahead ? book.opening([day], in: program, week: self.week)[day.dayKey]?.day : nil)
         let lines = overrides.map { override in
             let proposal = override.proposalID.flatMap(proposal(id:))
             return DayChangesCard.Line(
@@ -104,7 +104,7 @@ extension DayScreen {
         self.pending = nil
         let row = pending.row
         switch pending.action {
-        case .adjustThisWeek: adjusting = row.planned
+        case .adjustThisWeek: adjusting = row.shown
         case .swapThisWeek: swapping = SwapRequest(prescription: row.planned, thisWeekOnly: true)
         case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: row.id)])
         case .swapForProgram: swapping = SwapRequest(prescription: row.planned, thisWeekOnly: false)

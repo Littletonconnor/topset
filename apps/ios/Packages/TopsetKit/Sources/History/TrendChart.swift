@@ -101,7 +101,7 @@ struct TrendChart: View {
                 AxisValueLabel(horizontalSpacing: Space.s2) {
                     if let number = value.as(Double.self) { Text(verbatim: axis(number)) }
                 }
-                .foregroundStyle(Palette.ink3)
+                .foregroundStyle(Palette.ink2)
             }
         }
         .chartXAxis {
@@ -110,7 +110,7 @@ struct TrendChart: View {
                     AxisValueLabel(
                         format: isLong ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
                     )
-                    .foregroundStyle(Palette.ink3)
+                    .foregroundStyle(Palette.ink2)
                 }
             }
         }
@@ -205,12 +205,12 @@ struct WeekBars: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
-                AxisValueLabel().foregroundStyle(Palette.ink3)
+                AxisValueLabel().foregroundStyle(Palette.ink2)
             }
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .month)) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink2)
             }
         }
         .frame(height: 170)

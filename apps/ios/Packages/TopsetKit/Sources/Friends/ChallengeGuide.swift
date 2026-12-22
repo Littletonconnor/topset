@@ -140,16 +140,16 @@ enum ChallengeGuide {
         }
     }
 
-    /// "How a week works".
+    /// "How a workouts duel works".
     static func heading(_ kind: ChallengeKind) -> String {
         switch kind {
-        case .week: "How a week works"
+        case .week: "How a workouts duel works"
         case .both: "How Week together works"
-        case .duel: "How a duel works"
-        case .league: "How a league works"
-        case .goal: "How a goal together works"
+        case .duel: "How a lift duel works"
+        case .league: "How a workouts race works"
+        case .goal: "How workouts together works"
         case .miles: "How a \(ChallengeArrival.distanceWord) duel works"
-        case .milesGoal: "How a \(ChallengeArrival.distanceWord) goal works"
+        case .milesGoal: "How \(ChallengeArrival.distanceWord) together works"
         case .milesRace: "How a \(ChallengeArrival.distanceWord) race works"
         }
     }
@@ -195,7 +195,7 @@ extension ChallengeGuide {
             [
                 Step(
                     title: "Score points each week", detail: "For each planned day done; a deload week scores the same"),
-                Step(title: "The week’s top scorer takes it", detail: "Places show only inside the league"),
+                Step(title: "The week’s top scorer takes it", detail: "Places show only inside the race"),
                 Step(title: "After 12 weeks, a champion", detail: "Most points over your best 10 weeks"),
             ]
         case .goal:

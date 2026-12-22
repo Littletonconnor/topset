@@ -1331,7 +1331,7 @@
         "load_lb": 0,
         "decision": "add_load",
         "sets_delta": 0,
-        "because": "Hit 10, 10, 10. No help next time.",
+        "because": "Hit 10, 10, 10. No assist next time.",
         "rule_applied": "double"
       }
     },

@@ -21,7 +21,7 @@ public struct InfoHeader: View {
 }
 
 #Preview {
-    InfoHeader("Sets per muscle, per week", topic: .weeklySets)
+    InfoHeader("Sets per muscle", topic: .weeklySets)
         .padding()
         .background(Palette.bg)
 }

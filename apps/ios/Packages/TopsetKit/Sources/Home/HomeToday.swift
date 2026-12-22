@@ -137,6 +137,13 @@ extension HomeToday {
         }
     }
 
-    /// Its exercises, for their next loads.
-    var lineupIDs: [String] { lineupDay?.prescriptions.map(\.exerciseID) ?? [] }
+    /// The workout to come and the day it opens on: now for one to start
+    /// today, or for a program that starts early.
+    func opens(now: Date) -> Next? {
+        switch self {
+        case .today(let day, _), .upNext(let day, _, _), .startsLater(let day, _): Next(day: day, date: now)
+        case .done(_, _, let next), .weekDone(_, let next), .rest(let next): next
+        case .off, .noProgram, .ended: nil
+        }
+    }
 }

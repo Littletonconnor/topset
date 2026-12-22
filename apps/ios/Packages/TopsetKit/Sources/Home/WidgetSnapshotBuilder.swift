@@ -28,7 +28,7 @@ public enum WidgetSnapshotBuilder {
             next: next,
             week: WidgetSnapshot.Week(
                 done: thisWeek.count,
-                target: program?.current?.plan.days.filter { $0.weekday != nil }.count,
+                target: program?.current?.plan.days.count,
                 trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) },
                 planned: program.map { planned($0, on: week.days.map(\.date)) } ?? [],
                 start: week.interval.start,
@@ -42,16 +42,23 @@ public enum WidgetSnapshotBuilder {
     }
 
     /// Today's planned day unless it is done this program week, else the next
-    /// planned day not yet done, as Home and Programs pick it.
+    /// planned day not yet done, as Home and Programs pick it: a day moved or
+    /// rested this week counts as it was changed, and each lift shows the
+    /// load its workout opens with.
     static func nextSession(in program: Program, logged: [LoggedDay], now: Date, calendar: Calendar)
         -> WidgetSnapshot.Session?
     {
-        guard let plan = program.current?.plan, let schedule = program.calendar,
-            let next = schedule.upNext(plan.days, log: ProgramLog(programID: program.id, logged: logged), from: now)
+        guard let plan = program.current?.plan, let schedule = program.calendar, let context = program.modelContext
         else { return nil }
+        let book = ProgramBook(context: context)
+        let ahead = Calendar.current.date(byAdding: .day, value: 14, to: now) ?? now
+        let moment = HomeToday.Moment(now: now, changes: book.datedChanges(in: program, from: now, to: ahead))
+        let log = ProgramLog(programID: program.id, logged: logged)
+        guard let next = HomeToday.upNext(plan.days, calendar: schedule, log: log, at: moment) else { return nil }
         let week = schedule.week(of: next.date)
         return session(
-            next.day, on: LocalDate.string(for: next.date, calendar: calendar),
+            book.opening(next.day, in: program, on: next.date).day,
+            on: LocalDate.string(for: next.date, calendar: calendar),
             week: "Week \(week) of \(schedule.weeks)")
     }
 

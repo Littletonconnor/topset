@@ -129,6 +129,7 @@ public struct RootView: View {
         withTransaction(transaction) { deleting = true }
         let notifications = UNUserNotificationCenter.current()
         notifications.removeAllPendingNotificationRequests()
+        WorkoutReminders.forget()
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
         WidgetSnapshotStore.write(.empty)

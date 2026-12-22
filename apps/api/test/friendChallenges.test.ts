@@ -193,6 +193,8 @@ describe("starting", () => {
     expect(joined.flat()).toEqual([null, null, null, null, null, null]);
     const fourth = spec({ kind: "league", friend_ids: [ana.athleteId, ben.athleteId] });
     expect(await startChallenge(today(), cy, fourth)).toBeNull();
-    expect((await acceptChallenge(today(), ana, fourth.id))?.error.code).toBe("not_allowed");
+    const refusal = await acceptChallenge(today(), ana, fourth.id);
+    expect(refusal?.error.code).toBe("not_allowed");
+    expect(refusal?.error.message).toBe("You're in 3 races already.");
   });
 });

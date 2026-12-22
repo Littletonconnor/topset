@@ -87,7 +87,8 @@ struct AppTabs: View {
             }
         }
         // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.
-        .tabBarMinimizeBehavior(.onScrollDown)
+        // Not on History: the shrunken bar would sit over the start of its search field.
+        .tabBarMinimizeBehavior(selection == .history ? .never : .onScrollDown)
         .modifier(
             WorkoutAccessoryBar(
                 workout: minimized, athlete: athlete, run: run, runShown: runShown, onOpen: { reopen() },
@@ -128,6 +129,8 @@ struct AppTabs: View {
                 Task { await refreshHealth() }
             case .background:
                 writeWidgets()
+                // Never at launch: reminders only need to be right once the app is out of sight.
+                WorkoutReminders.update(in: context)
                 WeeklySummary.schedule(in: context)
                 BackgroundSync.flush(sync)
             default: break

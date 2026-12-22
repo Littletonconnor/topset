@@ -30,7 +30,7 @@ struct RepsAtWeightCard: View {
                             .contentTransition(.numericText())
                         Text(weight.latest == 1 ? "rep" : "reps")
                             .font(.system(.title3, design: .rounded, weight: .semibold))
-                            .foregroundStyle(Palette.ink3)
+                            .foregroundStyle(Palette.ink2)
                     }
                     if let change = weight.changeText {
                         HStack(spacing: Space.s1) {
@@ -66,12 +66,12 @@ struct RepsAtWeightCard: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
-                AxisValueLabel(horizontalSpacing: Space.s2).foregroundStyle(Palette.ink3)
+                AxisValueLabel(horizontalSpacing: Space.s2).foregroundStyle(Palette.ink2)
             }
         }
         .chartXAxis {
             AxisMarks(values: ticks) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink2)
             }
         }
         .frame(height: 160)

@@ -27,7 +27,7 @@ enum ExerciseReadout {
     }
 
     /// For a set planned by effort rather than weight: what the RPE means.
-    /// RPE 7–8 → "Pick a weight that leaves 2–3 reps in the tank".
+    /// RPE 7–8 → "Pick a weight that leaves 2–3 reps".
     static func effortHint(rpe: Bounds) -> String {
         let most = RPE.repsInReserve(rpe.min)
         let fewest = RPE.repsInReserve(rpe.max)
@@ -35,7 +35,7 @@ enum ExerciseReadout {
         let reps =
             fewest == most ? decimalText(most) : "\(decimalText(max(0, fewest)))–\(decimalText(most))"
         let word = reps == "1" ? "rep" : "reps"
-        return "Pick a weight that leaves \(reps) \(word) in the tank"
+        return "Pick a weight that leaves \(reps) \(word)"
     }
 
     /// "230 × 6 · 6 · 5 · 5" when the weight held, else "230 × 6 · 225 × 5".

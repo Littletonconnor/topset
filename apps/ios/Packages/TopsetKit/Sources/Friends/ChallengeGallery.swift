@@ -54,7 +54,7 @@ struct ChallengeGalleryCard: View {
                 .foregroundStyle(Palette.ink2)
             Text(verbatim: ChallengeGuide.galleryDetail(kind))
                 .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink3)
+                .foregroundStyle(Palette.ink2)
                 .padding(.top, Space.s1)
             Spacer(minLength: 0)
         }

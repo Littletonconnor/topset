@@ -40,7 +40,7 @@ struct ChallengeTextTests {
         var theirs = mine
         theirs.invitedBy = ben.athleteID
         theirs.kind = .goal
-        #expect(ChallengeText.invite(theirs) == "Ben challenged you to a goal together")
+        #expect(ChallengeText.invite(theirs) == "Ben challenged you to workouts together")
     }
 
     @Test("scores read as points, pace or days, never loads")
@@ -61,9 +61,9 @@ struct ChallengeTextTests {
 
     @Test("a result says who won what")
     func outcomes() {
-        #expect(ChallengeText.outcome(result(.week, .won)) == "You won the week")
-        #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the duel")
-        #expect(ChallengeText.outcome(result(.leagueWeek, .tied)) == "Tied the league week")
+        #expect(ChallengeText.outcome(result(.week, .won)) == "You won the workouts duel")
+        #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the lift duel")
+        #expect(ChallengeText.outcome(result(.leagueWeek, .tied)) == "Tied the race week")
         #expect(ChallengeText.outcome(result(.goal, .won)) == "Goal reached")
         #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won the miles duel")
         #expect(ChallengeText.outcome(result(.milesGoal, .lost)) == "Miles goal missed")

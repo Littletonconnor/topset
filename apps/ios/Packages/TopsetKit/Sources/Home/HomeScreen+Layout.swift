@@ -64,16 +64,15 @@ extension HomeScreen {
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         // The check-in reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
-        // From the stats Home already holds, so the lineup costs no fetch.
-        let lineup = Set(today.lineupIDs)
-        loads = Dictionary(
-            stats.compactMap { stat in
-                lineup.contains(stat.exerciseID) ? stat.nextLoadLb.map { (stat.exerciseID, $0) } : nil
-            },
-            uniquingKeysWith: { first, _ in first })
-        beat = today.lineupDay.flatMap { day in
+        opening = activeProgram.flatMap { program in
+            today.opens(now: now).map { ProgramBook(context: context).opening($0.day, in: program, on: $0.date) }
+        }
+        beat = opening.flatMap { opening in
+            // A lighter session has nothing to beat.
+            guard !opening.isDeload, today.lineupDay != nil else { return nil }
+            let lineup = Set(opening.day.prescriptions.map(\.exerciseID))
             let lastSets = stats.filter { lineup.contains($0.exerciseID) }.map { ($0.exerciseID, $0.lastSets) }
-            return TodayLineup.beat(day, lastSets: Dictionary(lastSets) { first, _ in first })
+            return TodayLineup.beat(opening.day, lastSets: Dictionary(lastSets) { first, _ in first })
         }
         built = true
         grow()

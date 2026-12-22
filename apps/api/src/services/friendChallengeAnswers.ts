@@ -47,7 +47,7 @@ async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today:
     return refused("You already have one of these going.", "Finish it first.");
   }
   if (challenge.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
-    return refused("You're in 3 leagues already.", "Leave one to join this one.");
+    return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to join this one.");
   }
   return null;
 }

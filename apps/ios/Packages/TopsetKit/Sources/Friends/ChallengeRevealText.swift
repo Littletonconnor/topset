@@ -40,7 +40,7 @@ struct ChallengeRevealText: Equatable {
 
     /// "Workouts duel with Alex · Dec 14 to Dec 20".
     let kicker: String
-    /// "You won the week", "Alex won the duel", "Tied the week", "Goal reached".
+    /// "You won the workouts duel", "Alex won the lift duel", "Tied the race week", "Goal reached".
     let headline: String
     let lines: [Line]
     let ending: Ending
@@ -124,7 +124,7 @@ struct ChallengeRevealText: Equatable {
         return Together(trained: kept.map(\.0).reduce(0, +), planned: kept.map(\.1).reduce(0, +))
     }
 
-    /// "You won the week, 300 to 240": a workouts duel's two points totals,
+    /// "You won the workouts duel, 300 to 240": a workouts duel's two points totals,
     /// the higher first, after the outcome; any other result reads as Friends
     /// writes it.
     static func headline(_ result: ChallengeResultRecord) -> String {

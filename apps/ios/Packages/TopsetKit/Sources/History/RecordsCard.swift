@@ -20,7 +20,7 @@ struct RecordsCard: View {
                             .foregroundStyle(Palette.ink)
                             .minimumScaleFactor(0.7).lineLimit(1)
                         if let unit = cell.unit {
-                            Text(verbatim: unit).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
+                            Text(verbatim: unit).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
                         }
                     }
                     HStack(spacing: Space.s1) {
@@ -29,12 +29,12 @@ struct RecordsCard: View {
                         }
                         Text(verbatim: cell.detail)
                     }
-                    .font(.topsetFootnote).foregroundStyle(cell.isNew ? Palette.record : Palette.ink3)
+                    .font(.topsetFootnote).foregroundStyle(cell.isNew ? Palette.record : Palette.ink2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Space.s3)
                 .accessibilityElement(children: .combine)
-                .accessibilityValue(cell.isNew ? Text("New record") : Text(verbatim: ""))
+                .accessibilityValue(cell.isNew ? Text("New best") : Text(verbatim: ""))
             }
         }
         .fixedSize(horizontal: false, vertical: true)

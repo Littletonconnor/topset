@@ -118,7 +118,7 @@ public struct ProgramFit: Codable, Hashable, Sendable {
     /// One row: fix rows count toward "N things to fix".
     public struct Row: Codable, Hashable, Sendable, Identifiable {
         public var check: Check
-        /// "Days", "Time", "Equipment", "Left shoulder", "Sets a week", "Side delts", "New lifts".
+        /// "Days", "Time", "Equipment", "Left shoulder", "Sets per muscle", "Side delts", "New lifts".
         public var title: String
         /// "About 72 min on Pull. Yours are 60."
         public var detail: String

@@ -27,7 +27,7 @@ struct SetRowsView: View {
     /// "225 lb × 8, 8, 7", the unit small and quiet.
     private func weight(_ group: SetLine.Group) -> some View {
         let unit = Text(verbatim: group.hasUnit ? " \(WeightUnit.current.symbol)" : "")
-            .font(.topsetFootnote).foregroundStyle(Palette.ink3)
+            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
         return Text("\(Text(verbatim: group.load ?? ""))\(unit)\(Text(verbatim: " × \(group.figures)"))")
             .font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()
             .foregroundStyle(Palette.ink)

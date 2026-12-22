@@ -1,0 +1,104 @@
+import Contracts
+import Foundation
+
+/// The days a workout reminder is due, read from the week as it will run: a
+/// day moved this week reminds on its new date, and a rest day or a day already
+/// done doesn't. With no program, or one on any days, the lifter's training
+/// days say when.
+public struct WorkoutReminderPlan: Sendable {
+    /// One reminder: when it fires, and the program day it is for, when there is one.
+    public struct Reminder: Equatable, Sendable {
+        public var at: Date
+        public var day: String?
+
+        public init(at: Date, day: String?) {
+            self.at = at
+            self.day = day
+        }
+    }
+
+    /// The running program: its days, calendar, changed weeks and finished workouts.
+    public struct Running: Sendable {
+        var days: [ProgramDay]
+        var calendar: ProgramCalendar
+        var changes: [DatedChange]
+        var log: ProgramLog
+
+        public init(days: [ProgramDay], calendar: ProgramCalendar, changes: [DatedChange], log: ProgramLog) {
+            self.days = days
+            self.calendar = calendar
+            self.changes = changes
+            self.log = log
+        }
+
+        /// The week's days with no workout yet, in the program's order.
+        func toDo(week: Int) -> [ProgramDay] {
+            let done = calendar.done(week: week, days: days, log: log)
+            return days.filter { done[$0.dayKey] == nil }
+        }
+    }
+
+    /// How far ahead reminders are set each time the app leaves the screen:
+    /// one a day at most, well under the 64 iOS keeps for an app.
+    public static let daysAhead = 28
+
+    var program: Running?
+    /// The weekdays the lifter said they train.
+    var trainingDays: [Weekday]
+    /// Minutes after midnight.
+    var minutes: Int
+
+    public init(program: Running?, trainingDays: [Weekday], minutes: Int) {
+        self.program = program
+        self.trainingDays = trainingDays
+        self.minutes = minutes
+    }
+
+    /// The reminders from `now` on, in order.
+    /// - Parameter trainedToday: a workout is already logged today.
+    public func reminders(now: Date, trainedToday: Bool, calendar: Calendar = .current) -> [Reminder] {
+        // On any days, each week's days still to do, handed out in order.
+        var left: [Int: [ProgramDay]] = [:]
+        var found: [Reminder] = []
+        for offset in 0..<Self.daysAhead {
+            guard let date = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
+                let at = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: date),
+                at > now, offset > 0 || !trainedToday
+            else { continue }
+            let trains = trains(on: date, calendar: calendar)
+            guard let program, program.calendar.isInProgram(date) else {
+                if trains { found.append(Reminder(at: at, day: nil)) }
+                continue
+            }
+            let week = program.calendar.week(of: date)
+            if ProgramCalendar.runsOnAnyDays(program.days) {
+                var days = left[week] ?? program.toDo(week: week)
+                if trains, !days.isEmpty { found.append(Reminder(at: at, day: days.removeFirst().name)) }
+                left[week] = days
+            } else if let day = setDay(on: date, week: week, in: program, calendar: calendar) {
+                found.append(Reminder(at: at, day: day.name))
+            }
+        }
+        return found
+    }
+
+    /// The program day that runs on a date, as its week changed it; nil when it rests or is done.
+    private func setDay(on date: Date, week: Int, in program: Running, calendar: Calendar) -> ProgramDay? {
+        let toDo = program.toDo(week: week)
+        let changes = program.changes.filter { $0.week == week }
+        let moved = changes.first { change in
+            guard case .moved(let to) = change.kind else { return false }
+            return calendar.isDate(to, inSameDayAs: date)
+        }
+        if let moved, let day = toDo.first(where: { $0.dayKey == moved.dayKey }) { return day }
+        let weekday = program.calendar.weekday(of: date)
+        guard let day = toDo.first(where: { $0.weekday == weekday }) else { return nil }
+        let change = changes.first { $0.dayKey == day.dayKey }
+        return change == nil || change?.kind == .changed ? day : nil
+    }
+
+    private func trains(on date: Date, calendar: Calendar) -> Bool {
+        // Calendar weekdays run Sunday = 1 to Saturday = 7.
+        trainingDays.contains(Weekday.allCases[(calendar.component(.weekday, from: date) + 5) % 7])
+    }
+}

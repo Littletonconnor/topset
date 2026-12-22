@@ -101,6 +101,8 @@ public struct ExerciseScreen: View {
                     }
                 }
             }
+            // Full width from the first frame, before the history is read.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }

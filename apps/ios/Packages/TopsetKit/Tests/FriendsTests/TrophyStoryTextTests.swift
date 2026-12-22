@@ -29,7 +29,7 @@ struct TrophyStoryTextTests {
             week(to: "2026-12-20", trophies: [.planKept, .weekWon]),
         ]
         let story = TrophyStoryText(kind: .weekWon, count: 2, past: past, calendar: calendar)
-        #expect(story.title == "Week won")
+        #expect(story.title == "Workouts duel won")
         #expect(story.line.hasPrefix("2 times · first on "))
         #expect(story.wins.map(\.id) == [past[2].id, past[0].id])
         #expect(story.wins.first?.what == "Workouts duel with Alex")

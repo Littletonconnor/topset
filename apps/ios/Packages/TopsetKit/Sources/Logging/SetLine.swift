@@ -30,7 +30,7 @@ struct SetLine: View {
                     Text(verbatim: columns.figure(of: set.input))
                         .foregroundStyle(set.isLogged ? Palette.ink : Palette.ink2)
                     if set.type != .warmup, let rpe = set.rpe {
-                        Text("RPE \(decimalText(rpe))").foregroundStyle(Palette.ink3)
+                        Text("RPE \(decimalText(rpe))").foregroundStyle(Palette.ink2)
                     }
                 }
                 .font(.topsetBody.weight(.medium)).monospacedDigit()
@@ -125,7 +125,7 @@ struct SetBadge: View {
         let warmup = label.hasPrefix("W")
         Text(verbatim: label)
             .font(.topsetLabel).monospacedDigit()
-            .foregroundStyle(warmup ? Palette.ink3 : Palette.ink2)
+            .foregroundStyle(Palette.ink2)
             .lineLimit(1).minimumScaleFactor(0.7)
             .frame(minWidth: 26, minHeight: 26)
             .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
