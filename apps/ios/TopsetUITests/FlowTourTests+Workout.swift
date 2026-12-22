@@ -20,7 +20,8 @@ extension FlowTourTests {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 42, dy: 151)).tap()
         keep("first-lift")
         let checks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'"))
-        for set in 1...3 {
+        // Past the lift's four warm-ups to its first working set, since only a working set can be finished and saved.
+        for set in 1...5 {
             let check = onScreen(checks, in: app)
             guard tap(check) else { return keep("missing-check") }
             if app.buttons["Delete"].waitForExistence(timeout: 2) {
