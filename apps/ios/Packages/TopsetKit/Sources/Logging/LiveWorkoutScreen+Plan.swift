@@ -15,6 +15,7 @@ extension LiveWorkoutScreen {
     /// stays inside its budget.
     func loadPlan() {
         plan = ProgramBook(context: context).plan(of: workout)
+        hasAI = Profile(context: context).hasConnection
     }
 
     /// A lift from the program can leave it, while another stays in the day.

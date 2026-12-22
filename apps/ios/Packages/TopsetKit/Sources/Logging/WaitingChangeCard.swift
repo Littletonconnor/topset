@@ -31,7 +31,7 @@ struct WaitingChangeCard: View, Equatable {
             if let proposal = waiting {
                 card(proposal)
             } else {
-                Color.clear.frame(height: 0).padding(.bottom, -Space.s3)
+                Color.clear.frame(height: 0).padding(.bottom, -Space.s4)
             }
         }
         .task(id: inputs) {

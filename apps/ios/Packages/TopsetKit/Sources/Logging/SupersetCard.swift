@@ -36,6 +36,7 @@ struct SupersetCard: View {
                     SetCard(
                         set: set,
                         label: label(of: set),
+                        title: WorkoutProgress.title(ofLabel: label(of: set)),
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
@@ -50,15 +51,7 @@ struct SupersetCard: View {
                     line(set, columns: columns)
                 }
             }
-            Button(action: actions.addSet) {
-                Label("Add round", systemImage: "plus")
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, Space.s2)
+            AddSetLine(title: "Add round", action: actions.addSet)
         }
     }
 

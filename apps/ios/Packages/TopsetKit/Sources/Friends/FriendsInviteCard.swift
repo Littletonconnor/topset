@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// Home's invite card before the first friend: what friends add, one
-/// button, and ✕, which hides it for good. You › Friends stays for later.
+/// tinted button, since Today's one solid blue is Start, and ✕, which hides it for good. You › Friends stays for later.
 struct FriendsInviteCard: View {
     let onInvite: () -> Void
     let onClose: () -> Void
@@ -28,7 +28,7 @@ struct FriendsInviteCard: View {
             )
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
-            CardButton("Invite a friend", systemImage: "person.badge.plus", action: onInvite)
+            CardButton("Invite a friend", .tinted, systemImage: "person.badge.plus", action: onInvite)
         }
         .padding(Space.s4)
         .cardSurface()
