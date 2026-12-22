@@ -106,6 +106,21 @@ On the next TestFlight build.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
+### First users
+
+Both shape the first videos (since 22 Dec; thread "Plan how to get first
+users"). The steps are under "First users" below.
+
+- [ ] 🙋 **Who is on camera.** Recommended: your hands, the bar and the phone,
+      with captions, and you by name in the replies. Or your face and voice,
+      which people tend to trust more and which takes longer to film. Or app
+      screens only.
+- [ ] 🙋 **What early lifters are told about price.** Topset is free today and
+      becomes $4.99 a month with Topset Pro, so a post that says "free" needs
+      an end. Recommended: "Free while it's new", and everyone who joins
+      before Pro gets a year of it free. Or free for good for the first 100,
+      or no promise.
+
 ### List Topset in Claude and ChatGPT
 
 - [ ] 🙋 **Reviewer password, then submit to both directories** (since
@@ -313,6 +328,177 @@ Live Activities only for a running workout.
 - [ ] 🙋 **Accessibility labels** in App Store Connect (optional, shown on the
       product page): once the Sweep's audit is clean, tick VoiceOver, Larger
       Text, Dark Interface, Sufficient Contrast and Reduced Motion.
+
+## First users
+
+Getting Topset onto strangers' phones, one small step at a time (thread "Plan
+how to get first users", 22 Dec). Nothing here is started: no account, video
+or post exists yet, and each step begins when Connor says so. The parts are
+in order; inside a part, each box is one sitting. **Done when 100 lifters
+Connor doesn't know have each logged three workouts.**
+
+What shapes the order, checked 22 Dec:
+
+- **The app comes first.** 1.0 is still with App Review, and people who see a
+  video before there is a page to install from are lost. Accounts, videos and
+  drafts can be ready before approval; posts that ask for an install wait.
+- **Conversations come before reach.** Hardy, a small workout app, went from
+  about 10 to 15 sign-ups a day to 60 to 70 after its founder
+  [answered Reddit threads](https://www.indiehackers.com/product/hardy-app/weve-reached-5000-users-and-increased-our-daily-signups-by-5x-probably-due-to-me-posting-comments-on-reddit--NQFF6tCN0lpAyuH80ps)
+  where someone had asked for what it does, saying they made it. Another solo
+  developer's launch posts in fitness subreddits were
+  [removed at once](https://www.producthunt.com/p/undefined/i-built-a-free-fitness-app-solo-with-zero-budget-here-s-what-i-learned-2).
+- **Lifters bring lifters.** Hevy credits
+  [word of mouth, the stores' own ranking and its social side](https://www.revenuecat.com/blog/growth/guillem-ros-hevy-podcast.md)
+  for its growth, with almost no ads. Topset's shared workouts, recaps and
+  Friends are part of this plan, and paid ads are not.
+- **Daily posts must each say something different.** YouTube won't pay for
+  videos that look
+  [made from a template](https://support.google.com/youtube/answer/1311392?hl=en),
+  and TikTok wants a label on
+  [realistic AI images, sound or video](https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content).
+  Real screens of the app and a real gym avoid both problems.
+- **Connor or a scheduler presses Post.** TikTok's rules turn down
+  [a tool that uploads only to your own accounts](https://developers.tiktok.com/doc/content-sharing-guidelines),
+  so agents write and render, and posts go out through each app's own
+  scheduler.
+
+### 1. Decide what to say
+
+- [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence
+      that says why to switch, three proofs a video can show, and what never
+      to claim. Suggested first lifter: someone who already logs in Strong,
+      Hevy or a spreadsheet and uses Claude or ChatGPT. Every line also has to
+      hold for a lifter with no AI. The marketing reviewer checks it.
+- [ ] 🙋 OK that page, and answer the two questions under Waiting on Connor ›
+      First users.
+
+### 2. Somewhere to send people
+
+- [ ] 🤖 Design a home page for `gettopset.app` on the canvas: the one
+      sentence, a short clip of logging a set, three screens, and the App
+      Store button. The API serves Help, Privacy and the AI guide today, but
+      no home page.
+- [ ] 🤖 Build it, with the title, description and preview image that show
+      when the link is pasted into a post or a message.
+- [ ] 🤖 Put the App Store button on the friend invite page (`/f/*`) too.
+- [ ] 🤖 Ask for a rating with Apple's own prompt, after a good workout and
+      never during one. The app doesn't ask today.
+- [ ] 🙋 Once 1.0 is out, send Apple the newest build as an update, so new
+      lifters don't get the 18 Dec one.
+
+### 3. Ten lifters you know
+
+- [ ] 🙋 List ten people who lift, and text each one yourself with the link.
+- [ ] 🙋 Watch two of them set up Topset without helping, and note where they
+      stop.
+- [ ] 🤖 Fix what stopped them before anyone else is invited.
+- [ ] 🙋 Ask the ones still logging after two weeks for an App Store rating
+      and one friend's name.
+
+### 4. Claim the names
+
+One sitting. Use support@gettopset.app and
+turn on two-factor sign-in for each.
+
+- [ ] 🤖 Check which handle is free everywhere (`gettopset` first, to match
+      the domain), and draw the profile picture, banner and bio for each.
+- [ ] 🙋 Create TikTok, Instagram and YouTube with that handle.
+- [ ] 🙋 Create r/gettopset (or the free name nearest it) from your own Reddit
+      account.
+- [ ] 🤖 Write the subreddit's rules, welcome post and first three threads:
+      what's new, what should come next, and show your program. It is a home
+      for people who already use Topset, so expect it to be quiet at first.
+- [ ] 🙋 Save X, Threads and a Discord for later. Three video accounts and
+      Reddit are enough to keep up with.
+
+### 5. The first ten videos
+
+Vertical, 15 to 30 seconds, captions on, the app on screen in the first two
+seconds. The same file goes to TikTok, Reels and Shorts.
+
+- [ ] 🤖 A script and storyboard for ten, each about one thing. Starting list:
+      log a set in one tap, what to lift next and why, log from the Lock
+      Screen, bring your history from Strong or Hevy, ask Claude why your
+      bench stalled, make today lighter after bad sleep, a stalled lift
+      explained, a workout with no signal, the month recap, and why Connor
+      built it.
+- [ ] 🤖 Make one finished video from real app screens, with demo data and
+      motion graphics. Connor's taste gets settled on one, not ten.
+- [ ] 🙋 Say what to change on that one.
+- [ ] 🙋 Film ten minutes of gym footage: hands, bar and phone. One session
+      covers all ten videos.
+- [ ] 🤖 Make the other nine in the agreed style.
+- [ ] 🤖 A 60 to 90 second explainer for YouTube and the home page, and a 15 to
+      30 second App Store preview video cut from app footage only.
+
+### 6. Two weeks of a post a day
+
+A trial, so it is clear what a post costs and what works before it becomes
+routine.
+
+- [ ] 🤖 A 14-day calendar, mixing the ten videos with four short updates on
+      what changed in the app that week.
+- [ ] 🙋 Schedule week one in one sitting, then week two.
+- [ ] 🙋 Answer every comment within a day. Ten minutes.
+- [ ] 🤖 At the end, rank the 14 by how long people watched and how many
+      installed, and name the two kinds worth repeating.
+
+### 7. Reddit and communities, by hand
+
+Starts alongside part 4, because an account needs history before it can
+mention an app.
+
+- [ ] 🙋 Spend two to four weeks answering lifting questions from your own
+      account, with no link.
+- [ ] 🤖 List the communities where Topset fits (lifting, iPhone apps, Claude
+      and ChatGPT, people who build apps), with each one's current rule on
+      posting your own app and the day it allows it. Read each rule on the day,
+      since they change.
+- [ ] 🤖 Each week, find up to five threads asking for something Topset does
+      and draft an answer that helps even if nobody installs.
+- [ ] 🙋 Post the ones you'd say yourself, always saying you made the app.
+- [ ] 🤖 Draft one launch post for each community that allows it, each
+      written for that community.
+
+### 8. Launch week
+
+Once the ten lifters are still logging and nothing big is broken.
+
+- [ ] 🤖 Write Apple's featuring nomination. Apple asks for
+      [at least two weeks' notice, and up to three months](https://developer.apple.com/app-store/getting-featured)
+      for a wider chance, so pick the launch week from this date.
+- [ ] 🙋 Send it in App Store Connect › Featuring.
+- [ ] 🙋 Submit to Claude's and ChatGPT's directories (next section). Few
+      workout logs are there, and those people already have an AI.
+- [ ] 🤖 Draft the Product Hunt page, a Show HN post about the AI connection,
+      and a short email to ten small lifting channels and newsletters.
+- [ ] 🙋 Post and send them across one week, and stay around to reply.
+
+### 9. Know what worked
+
+- [ ] 🙋 Make one App Store
+      [campaign link](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/)
+      per channel (TikTok, Instagram, YouTube, Reddit, directories). App Store
+      Connect offers them only once the app has analytics, and shows a
+      channel's numbers after five people install from it.
+- [ ] 🤖 A Monday summary in one thread: installs by channel, lifters who
+      logged a first and a third workout as counts only, and the best post.
+- [ ] 🤖 Before any post takes off, check the sign-in email limit (30 an hour)
+      and Railway's hard limit against 1,000 new lifters in a day. Both stop
+      people at the door.
+
+### 10. Make it a routine
+
+Only after part 6 says which posts work.
+
+- [ ] 🤖 Every Sunday, draft the week's seven posts: what shipped that week
+      from merged pull requests, one feature explained, one lifting tip from
+      Topset's training rules, and one lifter's story if they said yes.
+- [ ] 🙋 Approve and schedule them in one sitting. If a week has fewer than
+      seven good ones, post fewer.
+- [ ] 🤖 Share what's new on r/gettopset with each App Store update.
+- [ ] 🤖 Once a month, stop what brought no installs and do more of what did.
 
 ## Listed in Claude's and ChatGPT's directories
 
