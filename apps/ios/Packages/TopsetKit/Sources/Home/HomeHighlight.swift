@@ -17,16 +17,18 @@ struct HomeHighlight: Identifiable, Equatable {
     let points: [Double]
     let route: HomeRoute
 
-    /// The highlights for this week, a lift first. A change under 2.5 lb is
-    /// noise, and a record older than a week is old news. The lift is the
-    /// most-trained one that moved and is not already on a pinned card.
+    /// The highlights for this week, a lift first. A lift counts once its line
+    /// moves as far as its own page calls a change, and a record older than a
+    /// week is old news, as is one the pinned Records card already shows. The
+    /// lift is the most-trained one that moved and is not on a pinned card.
     static func from(
-        _ data: HomeData, skipping pinned: Set<String> = [], size: MonthChallenge.Size = .challenging
+        _ data: HomeData, skipping pinned: Set<String> = [], recordsPinned: Bool = false,
+        size: MonthChallenge.Size = .challenging
     ) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
         let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
-            .first { abs($0.changeLb ?? 0) >= 2.5 }
-        if let lift = moved, let change = lift.changeLb {
+            .first { $0.trendChangeLb != nil }
+        if let lift = moved, let change = lift.trendChangeLb, let now = lift.trend.last {
             let id = lift.exerciseID
             let amount = loadLabel(abs(change), whole: true)
             found.append(
@@ -34,10 +36,10 @@ struct HomeHighlight: Identifiable, Equatable {
                     id: "strength-\(id)", systemImage: "chart.line.uptrend.xyaxis",
                     sentence: change > 0
                         ? "\(lift.name) est. max is up \(amount)" : "\(lift.name) est. max is down \(amount)",
-                    detail: "\(loadLabel(lift.e1rmLb, whole: true)) now · last 12 weeks", points: lift.points,
+                    detail: "\(loadLabel(now, whole: true)) now · last 12 weeks", points: lift.trend,
                     route: .exercise(id: id)))
         }
-        if let record = data.latestRecord, data.now.timeIntervalSince(record.date) < 7 * 86_400 {
+        if !recordsPinned, let record = data.latestRecord, data.now.timeIntervalSince(record.date) < 7 * 86_400 {
             found.append(
                 HomeHighlight(
                     id: "record-\(record.name)-\(record.dayText)", systemImage: "star.fill",

@@ -51,20 +51,31 @@ struct NextCard: View {
 }
 
 /// The round ✓: Log set N, run by an intent in the app, so it works from
-/// the Lock Screen. One control, as Apple advises for a Live Activity.
+/// the Lock Screen. One control, as Apple advises for a Live Activity. A set
+/// with no weight or reps yet shows a pencil instead: a tap there opens the
+/// app, as anywhere on the activity does.
 struct LogCircle: View {
     let state: WorkoutActivityAttributes.ContentState
     let size: CGFloat
 
     var body: some View {
-        Button(intent: LogNextSetIntent()) {
-            Image(systemName: "checkmark")
-                .font(.system(size: size * 0.4, weight: .bold))
-                .frame(width: size, height: size)
+        if state.canLog {
+            Button(intent: LogNextSetIntent()) { symbol("checkmark") }
+                .buttonStyle(.plain)
+                .foregroundStyle(Palette.onAccent)
+                .background(Palette.accent, in: .circle)
+                .accessibilityLabel(Text(verbatim: state.logTitle))
+        } else {
+            symbol("pencil")
+                .foregroundStyle(Palette.onAccent)
+                .background(Palette.accent, in: .circle)
+                .accessibilityLabel(Text("Type the set in Topset"))
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(Palette.onAccent)
-        .background(Palette.accent, in: .circle)
-        .accessibilityLabel(Text(verbatim: state.logTitle))
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: size * 0.4, weight: .bold))
+            .frame(width: size, height: size)
     }
 }

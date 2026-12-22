@@ -1,4 +1,5 @@
 import DesignSystem
+import Foundation
 import SwiftUI
 import Training
 
@@ -20,7 +21,29 @@ extension SetKeypad {
         }
     }
 
-    func plateLine(_ line: String?) -> some View {
+    /// The line over the bar: the plates for the weight being typed, or the
+    /// rest left on any other number. Its place is kept once there is either,
+    /// so the keys never jump.
+    @ViewBuilder var topLine: some View {
+        if let line = plates?.line {
+            plateLine(line)
+        } else if let restEndsAt {
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                plateLine(Self.restLine(restEndsAt.timeIntervalSince(context.date)))
+            }
+        } else if plates != nil {
+            plateLine(nil)
+        }
+    }
+
+    /// "Rest 1:32", then "Rest over".
+    static func restLine(_ remaining: TimeInterval) -> String {
+        let seconds = RestDock.seconds(remaining)
+        return seconds > 0
+            ? String(localized: "Rest \(RestDock.clock(seconds))") : String(localized: "Rest over")
+    }
+
+    private func plateLine(_ line: String?) -> some View {
         Text(verbatim: line ?? " ")
             .font(.topsetFootnote).monospacedDigit()
             .foregroundStyle(Palette.ink2)

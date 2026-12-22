@@ -6,7 +6,7 @@ import Training
 
 @Suite("Workout complete: why and what adds weight")
 struct WorkoutSummaryWhyTests {
-    private func lift(
+    func lift(
         _ decision: NextTargetResult.Decision, reps: [Int], load: Double? = 100, at today: Double = 100
     ) -> WorkoutResult.NextTime {
         WorkoutResult.NextTime(
@@ -17,7 +17,7 @@ struct WorkoutSummaryWhyTests {
             plannedSets: reps.count, rpe: Bounds(min: 7, max: 8))
     }
 
-    private func because(_ text: String, _ next: WorkoutResult.NextTime) -> WorkoutResult.NextTime {
+    func because(_ text: String, _ next: WorkoutResult.NextTime) -> WorkoutResult.NextTime {
         var next = next
         next.because = text
         return next
@@ -88,5 +88,28 @@ struct WorkoutSummaryWhyTests {
         #expect(finding?.hasPrefix("Finding its weight. It moves in bigger steps") == true)
         #expect(WorkoutSummaryText.calibrationLine(.settling)?.hasPrefix("Settling in.") == true)
         #expect(WorkoutSummaryText.calibrationLine(.calibrated) == nil)
+    }
+}
+
+extension WorkoutSummaryWhyTests {
+    @Test("a new lifter's barbell lift adds weight at the bottom of its range")
+    func linear() {
+        var row = lift(.hold, reps: [8, 7, 7])
+        row.linear = true
+        #expect(WorkoutSummaryText.goal(row)?.text == "All 3 sets at 8 reps, RPE 8 or easier.")
+        var up = lift(.addLoad, reps: [8, 8, 8], load: 105)
+        up.linear = true
+        #expect(WorkoutSummaryText.goal(up)?.text == "8 reps on every set adds weight again.")
+    }
+
+    @Test("a lifter who counts reps left reads why and the goal in reps left")
+    func repsLeft() {
+        let row = lift(.hold, reps: [7, 7, 7])
+        #expect(WorkoutSummaryText.goal(row, effort: .repsLeft)?.text == "All 3 sets at 10 reps, 2 or more left.")
+        let hard = because("Hit 10, 10, 10 at RPE 9. Same 100 lb until it's RPE 8.", lift(.hold, reps: [10, 10, 10]))
+        #expect(
+            WorkoutSummaryText.why(hard, effort: .repsLeft)
+                == "Hit 10, 10, 10 with 1 left. Same 100 lb until it's 2 left.")
+        #expect(WorkoutSummaryText.goal(hard, effort: .repsLeft)?.text == "The same reps with 2 or more left.")
     }
 }

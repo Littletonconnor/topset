@@ -93,7 +93,9 @@ struct TodayCardTests {
         let card = TodayCard(
             today: .today(day: day, week: 4), note: "Moved from Thursday", week: (4, 8), hasAI: false, opening: opening
         ) { _ in }
-        #expect(card.shownNote == "Deload week: 10% lighter, 1 set fewer · Moved from Thursday")
+        #expect(
+            card.shownNote
+                == "Deload week: 10% lighter, 1 set fewer. Stop with 4 or more reps left. Moved from Thursday")
         #expect(card.eyebrowText == "Week 4 of 8 · ~\(PlanText.minutes(shorter)) min")
     }
 }

@@ -83,10 +83,10 @@ public struct ExerciseScreen: View {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header
                 if let history {
+                    if let nextTime {
+                        NextTimeCard(target: nextTime.target, because: nextTime.because)
+                    }
                     if history.sessions.isEmpty {
-                        if let nextTime {
-                            NextTimeCard(target: nextTime.target, because: nextTime.because)
-                        }
                         ContentUnavailableView(
                             "Your workouts show here", systemImage: "chart.xyaxis.line",
                             description: Text("Log this lift once and its page starts with that workout."))
@@ -133,8 +133,11 @@ public struct ExerciseScreen: View {
         let athlete = Profile(context: context).current()
         pinned = athlete?.pinnedNote(for: exerciseID)
         calibration = WorkoutLog(context: context).calibration(of: exerciseID)
-        if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context), let target = NextTimeCard.target(stats) {
-            nextTime = (target, stats.because)
+        if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context) {
+            let lighter = ProgramBook(context: context).deloadOpening(of: exerciseID)
+            nextTime = NextTimeCard.target(stats, loadLb: lighter?.loadLb).map {
+                ($0, lighter?.because ?? stats.because)
+            }
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
         let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)

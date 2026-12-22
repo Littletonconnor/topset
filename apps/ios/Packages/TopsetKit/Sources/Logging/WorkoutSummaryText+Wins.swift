@@ -22,15 +22,13 @@ extension WorkoutSummaryText {
     /// One line under Went well or Work on.
     struct Line: Equatable, Identifiable {
         enum Kind: Equatable {
-            /// Weight goes up next time.
-            case up
             /// Every planned set done, or the sets done today.
             case done
             /// A top set that beat last time's.
             case gain
             /// Short of the plan.
             case work
-            /// Weight comes down next time.
+            /// Coming down next time, with why.
             case down
         }
 
@@ -49,21 +47,19 @@ extension WorkoutSummaryText {
         var meta: String
         var wentWell: [Line]
         var workOn: [Line]
-        var goingUp: [WorkoutResult.NextTime]
-        var holding: [WorkoutResult.NextTime]
+        var next: NextTimes
         /// The week this workout filled; nil before it is read.
         var week: Week?
 
-        init(_ result: WorkoutResult, week: FinishWeek? = nil) {
+        init(_ result: WorkoutResult, week: FinishWeek? = nil, effort: EffortScale = .rpe) {
             let lifted = WorkoutSummaryText.moment(result)
             moment =
                 lifted?.kind == .best ? lifted : week.flatMap { WorkoutSummaryText.milestone($0.lifetime) } ?? lifted
             meta = WorkoutSummaryText.meta(result, lifetime: week?.lifetime)
             self.week = week.map(WorkoutSummaryText.week)
             wentWell = WorkoutSummaryText.wentWell(result)
-            workOn = WorkoutSummaryText.workOn(result)
-            goingUp = WorkoutSummaryText.goingUp(result)
-            holding = WorkoutSummaryText.holding(result)
+            workOn = WorkoutSummaryText.workOn(result, effort: effort)
+            next = NextTimes(result)
         }
     }
 
@@ -98,20 +94,11 @@ extension WorkoutSummaryText {
         }
     }
 
-    /// Lifts going up, every planned set done, and gains on last time the
-    /// moment didn't already name. Never empty: a day with none of them
-    /// still counts its sets.
+    /// What today showed: every planned set done, and gains on last time the
+    /// moment didn't already name. Next time's weights have their own section.
+    /// Never empty: a day with neither still counts its sets.
     static func wentWell(_ result: WorkoutResult) -> [Line] {
         var lines: [Line] = []
-        let ups = result.nextTimes.filter { $0.decision == .addLoad }
-        if let only = ups.first, ups.count == 1 {
-            lines.append(Line(kind: .up, title: "\(only.name) goes up next time", detail: why(only)))
-        } else if !ups.isEmpty {
-            lines.append(
-                Line(
-                    kind: .up, title: "\(ups.count) lifts go up next time",
-                    detail: ups.map(\.name).joined(separator: ", ")))
-        }
         if let done = allPlannedDone(result.nextTimes) {
             lines.append(Line(kind: .done, title: "Every planned set done", detail: "\(done) of \(done)"))
         }
@@ -133,33 +120,52 @@ extension WorkoutSummaryText {
         return Array(lines.prefix(wellLimit))
     }
 
-    /// Each lift short of its plan with why, and each lift coming down with the rule's reason.
-    static func workOn(_ result: WorkoutResult) -> [Line] {
-        result.nextTimes.compactMap { next in
+    /// Each lift short of its plan with why, and each lift coming down with
+    /// the rule's reason; Next time gives the weights. A lighter session is
+    /// short on purpose, so it leaves nothing to work on.
+    static func workOn(_ result: WorkoutResult, effort: EffortScale = .rpe) -> [Line] {
+        guard !result.deload else { return [] }
+        return result.nextTimes.compactMap { next in
             switch next.decision {
             case .drop, .deload:
-                let title =
-                    next.loadLb.map { "\(next.name) drops to \(loadLabel($0))" } ?? "\(next.name) goes lighter"
-                return Line(kind: .down, title: title, detail: next.because, exerciseID: next.exerciseID)
+                return Line(
+                    kind: .down, title: next.name, detail: effort.reworded(next.because), exerciseID: next.exerciseID)
             case .hold, .addReps:
                 guard short(next) else { return nil }
-                return Line(kind: .work, title: next.name, detail: why(next), exerciseID: next.exerciseID)
+                return Line(
+                    kind: .work, title: next.name, detail: why(next, effort: effort), exerciseID: next.exerciseID)
             default:
                 return nil
             }
         }
     }
 
-    /// The lifts whose weight goes up next time, for the Next time list.
-    static func goingUp(_ result: WorkoutResult) -> [WorkoutResult.NextTime] {
-        result.nextTimes.filter { $0.decision == .addLoad }
-    }
+    /// Every lift's next weight, in one place: up, down, then the ones that
+    /// repeat. Sorted by how the weight moves from today's, so a lift that a
+    /// deload made lighter reads as going back up, never as staying the same.
+    struct NextTimes: Equatable {
+        var up: [WorkoutResult.NextTime] = []
+        var down: [WorkoutResult.NextTime] = []
+        var same: [WorkoutResult.NextTime] = []
+        /// "5 lifts go back up after the deload"; nil after any other workout.
+        var note: String?
 
-    /// Every lift repeating its weight next time, a lift short of its plan
-    /// included: Work on says why, this says what to load. Drops name their
-    /// weight under Work on already.
-    static func holding(_ result: WorkoutResult) -> [WorkoutResult.NextTime] {
-        result.nextTimes.filter { ![.addLoad, .drop, .deload].contains($0.decision) }
+        init(_ result: WorkoutResult) {
+            for next in result.nextTimes {
+                switch (next.decision, WorkoutSummaryText.change(next)) {
+                case (.addLoad, _), (.hold, .up), (.addReps, .up): up.append(next)
+                case (.drop, _), (.deload, _), (_, .down): down.append(next)
+                default: same.append(next)
+                }
+            }
+            guard result.deload, !up.isEmpty else { return }
+            note =
+                up.count == 1 ? "1 lift goes back up after the deload" : "\(up.count) lifts go back up after the deload"
+        }
+
+        /// The lifts whose weight moves, each with a row of its own.
+        var moving: [WorkoutResult.NextTime] { up + down }
+        var isEmpty: Bool { moving.isEmpty && same.isEmpty }
     }
 
     /// "1 lift stays the same", "3 lifts stay the same".

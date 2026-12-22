@@ -14,6 +14,7 @@ extension LiveWorkoutScreen {
             self.typing?.entry.focus(SetTyping.opening(field, fields: typing.fields, asksRPE: typing.asksRPE))
             return
         }
+        if set.exercise?.id != leaving?.exerciseID { leaving = nil }
         putKeypadAway()
         typing = SetTyping(set, field: field, asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete))
     }
@@ -23,7 +24,9 @@ extension LiveWorkoutScreen {
     func logTyped() {
         guard let typing, typing.canLog else { return }
         self.typing = nil
+        let wasLogged = typing.set.isLogged
         commit(typing.set, typing.values)
+        if wasLogged { leaveAfterTyping() }
     }
 
     /// Hidden, swiped down, the page tapped or scrolled, another set tapped
@@ -33,6 +36,14 @@ extension LiveWorkoutScreen {
         guard let typing else { return }
         self.typing = nil
         save(typing.set, typing.values, keepingBlanks: true)
+        leaveAfterTyping()
+    }
+
+    /// A tap on an effort key. On a set already logged that is the whole
+    /// answer, so it saves and puts the keypad away; before, it waits for Log.
+    func pick(rpe value: Double) {
+        typing?.entry.pick(rpe: value)
+        if let typing, typing.set.isLogged, typing.entry.rpe != nil { logTyped() }
     }
 
     /// A set's check: Log for the set the keypad types into, else logs the
@@ -51,9 +62,10 @@ extension LiveWorkoutScreen {
             typing: typing,
             label: label(of: typing.set),
             plates: plates(for: typing),
+            restEndsAt: workout.restEndsAt,
             actions: .init(
                 key: { key in self.typing?.entry.press(key) },
-                pick: { value in self.typing?.entry.pick(rpe: value) },
+                pick: { value in pick(rpe: value) },
                 move: { field in self.typing?.entry.focus(field) },
                 log: { logTyped() },
                 close: { putKeypadAway() }
@@ -65,6 +77,15 @@ extension LiveWorkoutScreen {
     func plates(for typing: SetTyping) -> SetKeypad.Plates? {
         let loading = typing.set.exercise.flatMap { Catalog.exercise($0.exerciseID)?.loadingType }
         return SetKeypad.Plates(loading: loading, field: typing.field, loadLb: typing.entry.loadLb, gym: gym)
+    }
+
+    /// What goes on each side of the bar for a set as it stands, on barbell
+    /// lifts: read while resting, before the keypad is ever opened.
+    func plates(for set: WorkoutSet) -> String? {
+        guard let loadLb = set.loadLb, let id = set.exercise?.exerciseID,
+            Catalog.exercise(id)?.loadingType == .barbell
+        else { return nil }
+        return PlateMath.hint(loadLb: loadLb, gym: gym)
     }
 
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
@@ -136,16 +157,5 @@ extension LiveWorkoutScreen {
         for later in sets[(index + 1)...] where !later.isLogged && later.loadLb == nil && later.type == set.type {
             log.update(later, loadLb: loadLb, reps: later.reps)
         }
-    }
-
-    /// The first number a set still needs before it can log, as the keypad
-    /// field to open on; nil when it has them all.
-    func missingField(_ set: WorkoutSet) -> SetEntry.Field? {
-        guard let exercise = set.exercise else { return nil }
-        let columns = exercise.columns
-        let input = set.input
-        if columns.isComplete(input, needsWeight: SetTyping.needsWeight(set)) { return nil }
-        if columns.hasLoad, input.loadLb == nil, SetTyping.needsWeight(set) { return .weight }
-        return columns.columns.lazy.map(SetEntry.Field.init).first { $0 != .weight } ?? .reps
     }
 }

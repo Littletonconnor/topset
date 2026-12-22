@@ -1,13 +1,22 @@
 import DesignSystem
 import SwiftUI
 
-/// A lift's records side by side: the number, when, and a gold dot when it
-/// was set in the latest session.
+/// A lift's records side by side, or one under another at the largest text
+/// sizes: the number, when, and a gold dot when it was set in the latest
+/// session.
 struct RecordsCard: View {
     let records: LiftRecords
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var columns: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        columns {
             ForEach(Array(records.cells.enumerated()), id: \.element.id) { index, cell in
                 if index > 0 { Divider().overlay(Palette.separator) }
                 VStack(alignment: .leading, spacing: 2) {

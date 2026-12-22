@@ -58,20 +58,27 @@ public struct WorkoutLog {
         let measure =
             stats?.nextMeasure ?? MeasureRange.starting(tracking: exercise.tracking, scale: exercise.scale)
         if measure != nil { plan.reps = nil }
+        // Never logged: a light first guess, when there is one to make.
+        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let first =
+            stats == nil
+            ? firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: workout.startedAt) : nil
+        let load = stats?.nextLoadLb ?? first
         let entry = WorkoutExercise(
             exercise: exercise,
             position: (workout.exercises.map(\.position).max() ?? 0) + 1,
             plan: plan,
-            targetLoadLb: stats?.nextLoadLb,
+            targetLoadLb: load,
             lastTime: stats.flatMap { exercise.lastTimeText($0.lastSets) }
         )
         entry.measure = measure
+        if first != nil { entry.targetReason = Self.firstLoadReason }
         entry.workout = workout
         context.insert(entry)
         let rows =
-            measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: stats?.nextLoadLb, measure: $0) }
+            measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
             ?? Prefill.workingSets(
-                sets: plan.sets, reps: plan.reps, loadLb: stats?.nextLoadLb, last: stats?.lastSets ?? [])
+                sets: plan.sets, reps: plan.reps, loadLb: load, last: stats?.lastSets ?? [])
         insertSets(rows, into: entry, athlete: athlete)
         commit(workout)
         return entry

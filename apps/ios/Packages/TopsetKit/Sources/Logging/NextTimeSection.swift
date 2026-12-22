@@ -2,33 +2,46 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Next time: the lifts going up, then one row that shows the lifts
-/// repeating their weight. Each lift opens its sheet.
+/// Next time: every weight that moves, up then down, then one row that shows
+/// the lifts repeating theirs. That row starts open over the first few
+/// workouts and when nothing moves, so the section always names a weight.
+/// Each lift opens its sheet.
 struct NextTimeSection: View {
-    /// The lifts whose weight goes up.
-    let up: [WorkoutResult.NextTime]
-    /// The lifts repeating their weight.
-    let same: [WorkoutResult.NextTime]
+    let next: WorkoutSummaryText.NextTimes
     let open: (WorkoutResult.NextTime) -> Void
 
-    @State private var showingSame = false
+    @State private var showingSame: Bool
+
+    /// `isNewHere`: one of the lifter's first workouts, so every lift's weight is shown.
+    init(
+        next: WorkoutSummaryText.NextTimes, isNewHere: Bool = false,
+        open: @escaping (WorkoutResult.NextTime) -> Void
+    ) {
+        self.next = next
+        self.open = open
+        _showingSame = State(initialValue: isNewHere || next.moving.isEmpty)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             InfoHeader("Next time", topic: .progression).padding(.horizontal, Space.s1)
             Card {
-                VStack(spacing: Space.s3) {
-                    ForEach(up) { next in
-                        if next.id != up.first?.id { Divider() }
-                        liftButton(next)
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    if let note = next.note {
+                        Text(verbatim: note).font(.topsetBody).foregroundStyle(Palette.ink2)
+                        Divider()
                     }
-                    if !same.isEmpty {
-                        if !up.isEmpty { Divider() }
-                        sameToggle(count: same.count)
+                    ForEach(next.moving) { lift in
+                        if lift.id != next.moving.first?.id { Divider() }
+                        liftButton(lift)
+                    }
+                    if !next.same.isEmpty {
+                        if !next.moving.isEmpty { Divider() }
+                        sameToggle(count: next.same.count)
                         if showingSame {
-                            ForEach(same) { next in
+                            ForEach(next.same) { lift in
                                 Divider()
-                                liftButton(next)
+                                liftButton(lift)
                             }
                         }
                     }
@@ -60,11 +73,11 @@ struct NextTimeSection: View {
         .accessibilityValue(Text(showingSame ? "Shown" : "Hidden"))
     }
 
-    private func liftButton(_ next: WorkoutResult.NextTime) -> some View {
+    private func liftButton(_ lift: WorkoutResult.NextTime) -> some View {
         Button {
-            open(next)
+            open(lift)
         } label: {
-            NextLiftRow(next: next)
+            NextLiftRow(next: lift)
         }
         .buttonStyle(.plain)
     }

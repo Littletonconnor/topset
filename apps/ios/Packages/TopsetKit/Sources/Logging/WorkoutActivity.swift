@@ -17,11 +17,12 @@ public enum WorkoutActivity {
     /// What the activity shows for a workout as it stands.
     static func state(of workout: Workout) -> WorkoutActivityAttributes.ContentState {
         let progress = WorkoutProgress(workout)
+        let effort = EffortScale(workout.modelContext.flatMap { Profile(context: $0).current() })
         return .init(
             name: workout.name,
             setsDone: progress.loggedCount,
             setsTotal: progress.totalCount,
-            next: progress.current.map { nextSet($0, in: progress) },
+            next: progress.current.map { nextSet($0, in: progress, effort: effort) },
             finished: finished(before: progress),
             restEndsAt: workout.restEndsAt,
             restSeconds: workout.restTotalSeconds
@@ -29,7 +30,9 @@ public enum WorkoutActivity {
     }
 
     /// The set the Log button writes, read the way the workout page reads it.
-    static func nextSet(_ set: WorkoutSet, in progress: WorkoutProgress) -> WorkoutActivityAttributes.NextSet {
+    static func nextSet(_ set: WorkoutSet, in progress: WorkoutProgress, effort: EffortScale = .rpe)
+        -> WorkoutActivityAttributes.NextSet
+    {
         let exercise = set.exercise
         let sets = progress.entry(exercise?.id)?.sets ?? [set]
         let working = sets.filter { $0.type.isWork }
@@ -40,9 +43,10 @@ public enum WorkoutActivity {
             number: number,
             count: working.count,
             figure: WorkoutProgress.figure(of: set),
-            target: exercise.flatMap { ExerciseReadout.target(reps: $0.repRange, rpe: $0.rpeRange) },
+            target: exercise.flatMap { ExerciseReadout.target(reps: $0.repRange, rpe: $0.rpeRange, effort: effort) },
             lastTime: exercise?.lastTime,
-            part: set.type.isPart ? (set.type == .drop ? .drop : .mini) : nil
+            part: set.type.isPart ? (set.type == .drop ? .drop : .mini) : nil,
+            missing: SetCheck.missingField(set) == nil ? nil : .number
         )
     }
 
@@ -132,9 +136,12 @@ public enum WorkoutActivity {
             let workoutLog = WorkoutLog(context: container.mainContext)
             guard let workout = workoutLog.activeWorkout(), let set = WorkoutProgress(workout).current else { return }
             let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
-            // A lift's last set ends the rest: the next exercise follows.
-            if RestPolicy.endsLift(set), workout.restEndsAt != nil { workoutLog.endRest(of: workout) }
-            workoutLog.log(set, via: .liveActivity, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
+            // A set missing its weight or reps has no ✓ there: a tap opens the app to type it.
+            guard SetCheck.log(set, via: .liveActivity, with: workoutLog, athlete: athlete) else {
+                sync(workout)
+                return
+            }
+            SetCheck.moveLoads(after: set, with: workoutLog)
             RestAlert.follow(workout, athlete: athlete)
             sync(workout)
         }

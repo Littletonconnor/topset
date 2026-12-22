@@ -88,3 +88,18 @@ struct WorkoutActivityTests {
         #expect(after.finished == "Overhead Press done · top set 95 × 5")
     }
 }
+
+extension WorkoutActivityTests {
+    @Test("the Lock Screen says which number a set misses, and offers its check only once it has them")
+    func missingNumber() throws {
+        let workout = log.start(name: "Push A")
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        let set = try #require(entry.orderedSets.first)
+        log.update(set, loadLb: nil, reps: 8)
+        #expect(WorkoutActivity.state(of: workout).next?.missing == .number)
+        #expect(!WorkoutActivity.state(of: workout).canLog)
+        log.update(set, loadLb: 135, reps: 8)
+        #expect(WorkoutActivity.state(of: workout).next?.missing == nil)
+        #expect(WorkoutActivity.state(of: workout).canLog)
+    }
+}

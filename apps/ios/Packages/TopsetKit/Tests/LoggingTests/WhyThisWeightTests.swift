@@ -71,3 +71,23 @@ struct WhyThisWeightTests {
         #expect(parts?.map(\.title) == ["Settling in", "Set up on blocks"])
     }
 }
+
+extension WhyThisWeightTests {
+    @Test("a lifter who counts reps left is asked for reps left, never RPE")
+    func repsLeft() throws {
+        let facts = WhyThisWeight.Facts(
+            learning: .finding, hasLoad: true, reason: "Hit 8, 8 at RPE 9.", decision: .hold, effort: .repsLeft)
+        let parts = try #require(WhyThisWeight.parts(facts))
+        #expect(parts.first?.detail?.contains("reps you had left") == true)
+        #expect(parts.last?.reason == "Hit 8, 8 with 1 left.")
+        #expect(!parts.contains { ($0.detail ?? "").contains("RPE") })
+    }
+
+    @Test("a new lifter's barbell lift moves up on its reps, before the top of the range")
+    func linear() {
+        let up = WhyThisWeight.parts(.init(hasLoad: true, reason: "Up.", decision: .addLoad, linear: true))?.first
+        #expect(up?.detail?.hasSuffix("Newer lifters add weight before reps.") == true)
+        let hold = WhyThisWeight.parts(.init(hasLoad: true, reason: "Same.", decision: .hold, linear: true))?.first
+        #expect(hold?.detail?.contains("top of the range") == false)
+    }
+}

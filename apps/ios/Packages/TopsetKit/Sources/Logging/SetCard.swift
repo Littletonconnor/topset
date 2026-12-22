@@ -3,14 +3,17 @@ import Store
 import SwiftUI
 import Training
 
-/// The set you're on, opened up: "Set 2" on top, then a big field per number
+/// The set you're on, opened up: "Set 2" on top with what it aims for at the
+/// right ("4–6, RPE 7–8"), then a big field per number
 /// (lb · Reps, a hold's Time, m · Time for a rower piece) with RPE last, and
 /// a 72 pt check that logs it. Today's plan is already in the fields, in
 /// grey, so the check logs it as shown; tap a field to type over it on the
 /// keypad, which rings the field it types into. A set you're changing after
 /// logging it says when it was logged and saves from the keypad instead. On a
 /// hold the check runs the timer: 3-2-1 in the Time field, then it counts up
-/// and fills toward the plan, and the stop square logs what was held.
+/// and fills toward the plan, and the stop square logs what was held. On a
+/// barbell lift a line under the fields says what goes on each side, so the
+/// bar can be loaded while resting. At the largest text sizes the fields stack.
 struct SetCard: View {
     let set: WorkoutSet
     let label: String
@@ -19,21 +22,35 @@ struct SetCard: View {
     let typing: SetTyping?
     /// A working set that takes an RPE, as Settings › Training asks.
     let takesRPE: Bool
+    /// "Each side of a 45 lb bar: 45 + 25", on a barbell lift with a weight to load.
+    var plates: String?
     /// The hold timer, while it runs on this set.
     let hold: HoldTimer?
     let actions: SetActions
 
     static let field: CGFloat = 72
 
+    @Environment(\.effortScale) private var effort
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             header
-            HStack(spacing: Space.s2) {
+            let row = stacked ? AnyLayout(VStackLayout(spacing: Space.s2)) : AnyLayout(HStackLayout(spacing: Space.s2))
+            row {
                 ForEach(Array(columns.columns.enumerated()), id: \.offset) { _, column in
                     numberField(column)
                 }
                 if takesRPE { rpeField }
                 if !(typing != nil && set.isLogged) { check }
+            }
+            // The keypad says the same for the weight being typed.
+            if let plates, typing == nil {
+                Text(verbatim: plates)
+                    .font(.topsetFootnote).monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
             }
         }
         .padding(Space.s3 + 2)
@@ -51,7 +68,8 @@ struct SetCard: View {
                 Text(verbatim: detail)
                     .font(.topsetFootnote.weight(.medium)).monospacedDigit()
                     .foregroundStyle(Palette.ink2)
-                    .lineLimit(1).minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(stacked ? 2 : 1).minimumScaleFactor(0.85)
             }
         }
         .padding(.horizontal, Space.s1)
@@ -62,9 +80,12 @@ struct SetCard: View {
         WorkoutProgress.title(ofLabel: label)
     }
 
-    /// When a logged set was logged, while you change it.
+    /// When a logged set was logged, while you change it; before that, what a
+    /// working set aims for.
     private var detail: String? {
-        guard typing != nil, let at = set.completedAt else { return nil }
+        guard typing != nil, let at = set.completedAt else {
+            return set.type.isWork ? set.exercise.flatMap { ExerciseReadout.aim(of: $0, effort: effort) } : nil
+        }
         return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
     }
 
@@ -88,12 +109,12 @@ struct SetCard: View {
     /// in grey: the check doesn't log an RPE nobody picked, so the field shows
     /// none. The target rings its keys on the RPE pad instead.
     private var rpeField: some View {
-        let typed = typing.map { $0.entry.display(.rpe) }
-        let logged = set.rpe.map(decimalText)
+        let typed = typing.map { $0.entry.rpe.map(effort.value) ?? $0.entry.display(.rpe) }
+        let logged = set.rpe.map(effort.value)
         let value = typed.flatMap { $0.isEmpty ? nil : $0 } ?? logged ?? "–"
         let ghost = typed.map(\.isEmpty) ?? (logged == nil)
-        return fieldBox(title: "RPE", value: value, ghost: ghost, field: .rpe)
-            .frame(maxWidth: 76)
+        return fieldBox(title: effort.title, value: value, ghost: ghost, field: .rpe)
+            .frame(maxWidth: stacked ? .infinity : 80)
     }
 
     private func fieldBox(title: String, value: String, ghost: Bool, field: SetEntry.Field) -> some View {
@@ -105,10 +126,11 @@ struct SetCard: View {
                 Text(verbatim: title)
                     .font(.topsetMicro)
                     .foregroundStyle(Palette.ink2)
+                    .lineLimit(1).minimumScaleFactor(0.8)
                 HStack(spacing: 2) {
                     Text(verbatim: value)
                         .numberStyle(.md)
-                        .foregroundStyle(ghost ? Palette.ink3 : Palette.ink)
+                        .foregroundStyle(ghost ? Palette.ink2 : Palette.ink)
                         .contentTransition(.numericText())
                         .motion(.number, value: value)
                         .lineLimit(1).minimumScaleFactor(0.6)
@@ -119,7 +141,10 @@ struct SetCard: View {
                 }
             }
             .padding(.horizontal, Space.s3)
-            .frame(maxWidth: .infinity, minHeight: Self.field, maxHeight: Self.field, alignment: .leading)
+            .padding(.vertical, stacked ? Space.s2 : 0)
+            .frame(
+                maxWidth: .infinity, minHeight: Self.field, maxHeight: stacked ? nil : Self.field, alignment: .leading
+            )
             .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
             .overlay {
                 if focused { RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.accentText, lineWidth: 2) }
@@ -147,9 +172,11 @@ struct SetCard: View {
                 }
             }
             .foregroundStyle(ready ? Palette.onAccent : Palette.ink3)
-            .frame(width: Self.field, height: Self.field)
-            .background(ready ? Palette.accent : Palette.fillControl, in: .circle)
-            .contentShape(.circle)
+            .frame(minWidth: Self.field, maxWidth: stacked ? .infinity : Self.field)
+            .frame(height: Self.field)
+            // A circle at its own size, a full-width button when the fields stack.
+            .background(ready ? Palette.accent : Palette.fillControl, in: .capsule)
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .disabled(!ready)

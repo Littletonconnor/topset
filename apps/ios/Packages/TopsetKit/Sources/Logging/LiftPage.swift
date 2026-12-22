@@ -37,6 +37,10 @@ struct LiftPage: View {
         var hold: HoldTimer?
         /// The lift whose new-best band shows, for four seconds after its record set.
         var newBestBand: String?
+        /// "Each side of a 45 lb bar: 45 + 25", for a barbell set as planned.
+        var plates: (WorkoutSet) -> String? = { _ in nil }
+        /// A superset's lift's best set today, when it beats every earlier session.
+        var best: (WorkoutExercise) -> (best: LiveBest, setID: String)? = { _ in nil }
 
         /// True when a set was logged without the RPE it takes: its line keeps
         /// a blue RPE button until one is added, so a skipped RPE stays in sight.

@@ -45,12 +45,12 @@ struct MilesChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
-                AxisValueLabel().foregroundStyle(Palette.ink3)
+                AxisValueLabel().foregroundStyle(Palette.ink2)
             }
         }
         .chartXAxis {
             AxisMarks(values: ChartTicks.dates(in: dates.range)) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink2)
             }
         }
         .chartGesture { proxy in

@@ -135,15 +135,12 @@ extension ExerciseScreen {
     /// so it reads Flat.
     static func change(_ pounds: Double, since date: Date, of base: Double? = nil) -> ChartDetail {
         let shown = WeightUnit.current.fromPounds(pounds).rounded()
-        let swing = base.map { abs(pounds) < $0 * levelShare } ?? false
+        let swing = base.map { abs(pounds) < $0 * ExerciseHistory.levelShare } ?? false
         if shown == 0 || swing { return .note("Flat \(since(date))") }
         let size = "\(decimalText(abs(shown))) \(WeightUnit.current.symbol)"
         return shown > 0
             ? .change(size, up: true, since: since(date)) : .change("\(size) lower", up: false, since: since(date))
     }
-
-    /// A change in estimated strength smaller than this share is a day's swing.
-    static let levelShare = 0.04
 
     /// "Your best is still 264 lb, from Nov 7." when the latest session came
     /// after three weeks or more off and sits under the best; nil otherwise.

@@ -72,13 +72,15 @@ struct DayRow: View {
     var chevron = false
     /// The day's place in a program on any days: "1", "2", in place of a weekday.
     var place: Int?
+    @ScaledMetric(relativeTo: .subheadline) private var dayWidth: CGFloat = 36
 
     var body: some View {
         HStack(spacing: Space.s3) {
             Text(verbatim: day.weekday?.short ?? place.map { "\($0)" } ?? "Any")
                 .font(.topsetLabel)
                 .foregroundStyle(Palette.ink2)
-                .frame(width: 36, alignment: .leading)
+                .lineLimit(1)
+                .frame(minWidth: dayWidth, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)

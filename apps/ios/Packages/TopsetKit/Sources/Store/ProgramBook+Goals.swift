@@ -8,13 +8,14 @@ import Training
 /// week, or add a week to the block. Every change to the plan writes a version
 /// the change log can undo.
 extension ProgramBook {
-    /// Sets or moves the block's goal on one lift: a set by the block's last day.
+    /// Sets or moves the block's goal on one lift: a set by the end of its last full week.
     @discardableResult
     public func setGoal(
         _ set: GoalSet, exerciseID: String, for program: Program, at date: Date = .now
     ) -> LifterGoal? {
         guard let schedule = program.calendar else { return nil }
-        let by = LocalDate.string(for: schedule.lastDate(week: schedule.weeks))
+        let last = program.current?.plan.lastFullWeek ?? schedule.weeks
+        let by = LocalDate.string(for: schedule.lastDate(week: last))
         let existing = CheckInBuilder(context: context).goals(of: program.id).first { $0.exerciseID == exerciseID }
         let goal: LifterGoal
         if let existing {
@@ -100,5 +101,13 @@ extension ProgramBook {
         }
         Diagnostics.note("check-in week added", area: "programs")
         return entry(creating: version, of: program)
+    }
+}
+
+extension ProgramSpec {
+    /// The block's last week that isn't a deload: when its goals are due,
+    /// since a deload's weights are lighter on purpose.
+    public var lastFullWeek: Int {
+        (1...max(1, weeks)).last { deload?.weeks.contains($0) != true } ?? weeks
     }
 }

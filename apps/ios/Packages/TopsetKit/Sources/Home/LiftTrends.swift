@@ -4,7 +4,7 @@ import Store
 import Training
 
 /// The lifts the One lift widget can show: each lift's estimated one-rep max
-/// per workout over six months, ordered by how much it was trained in the
+/// at each workout over six months, ordered by how much it was trained in the
 /// last 90 days, so the widget starts on the most-trained lift.
 enum LiftTrends {
     static let historyDays = 182
@@ -33,7 +33,11 @@ enum LiftTrends {
         let ranked = points.keys.sorted { (sets[$0] ?? 0, $1) > (sets[$1] ?? 0, $0) }
         return ranked.prefix(limit).compactMap { id in
             let sessions = (points[id] ?? []).sorted { $0.date < $1.date }
-            let history = sessions.map { ($0.e1rm * 10).rounded() / 10 }
+            // The best of three workouts at each one, the line the lift's page draws.
+            let history = sessions.indices.map { index in
+                let recent = sessions[max(0, index + 1 - ExerciseHistory.trendWindow)...index]
+                return ((recent.map(\.e1rm).max() ?? 0) * 10).rounded() / 10
+            }
             guard let latest = history.last, let name = names[id] else { return nil }
             let change = history.count > 1 ? latest - (history.first ?? latest) : nil
             return WidgetSnapshot.Lift(

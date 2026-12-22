@@ -12,14 +12,23 @@ nonisolated struct HomeData: Equatable, Sendable {
         let exerciseID: String
         let name: String
         let e1rmLb: Double
-        /// Change since the first session in the window.
-        let changeLb: Double?
         /// Oldest first.
         let points: [Double]
+        /// The line the lift's page draws: the best of three workouts at each
+        /// one, light sessions left out, oldest first. Highlights read their
+        /// sentence, number and line from it, so Today and the page agree.
+        var trend: [Double] = []
         /// "Dec 14".
         let asOf: Date
         /// When each of `points` was lifted, oldest first.
         var dates: [Date] = []
+
+        /// How far the line moved over the window; nil while it is flat, as the lift's page calls it.
+        var trendChangeLb: Double? {
+            guard let first = trend.first, let last = trend.last, trend.count > 1 else { return nil }
+            let change = last - first
+            return abs(change) < first * ExerciseHistory.levelShare ? nil : change
+        }
     }
 
     /// The newest record, for Records.
@@ -82,6 +91,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     var liftRanking: [String] = []
     var latestRecord: Record?
     var recordsThisMonth = 0
+    /// The program's deload week, when fewer sets are the plan.
+    var isDeload = false
     var volume: [Volume] = []
     /// `volume` with the muscle furthest behind its target first, then the most sets: the order the card lists them.
     var volumeBehindFirst: [Volume] = []

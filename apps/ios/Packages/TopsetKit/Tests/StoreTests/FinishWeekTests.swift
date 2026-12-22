@@ -83,3 +83,16 @@ struct FinishWeekTests {
         return try #require(limit)
     }
 }
+
+extension FinishWeekTests {
+    @Test("the program's next workout comes with its day, past the one just done")
+    func nextWorkout() throws {
+        let monday = try #require(ProgramBook.date(from: "2026-12-14", calendar: .iso))
+        let now = monday.addingTimeInterval(2 * 86_400 + 18 * 3600)
+        #expect(FinishWeek.read(container.mainContext, now: now).next == nil)
+        ProgramBook(context: container.mainContext).start(ProgramBookTests.plan, startOn: monday)
+        let next = try #require(FinishWeek.read(container.mainContext, now: now).next)
+        #expect(next.name == "Push A")
+        #expect(next.date.map { LocalDate.string(for: $0) } == "2026-12-23")
+    }
+}

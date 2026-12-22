@@ -2,6 +2,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @MainActor
 @Suite("The rest timer between sets")
@@ -48,5 +49,23 @@ struct WorkoutLogRestTests {
         #expect(workout.restTotalSeconds == 135)
         log.adjustRest(of: workout, by: -30, now: now)
         #expect(workout.restEndsAt == now)
+    }
+}
+
+extension WorkoutLogRestTests {
+    @Test("a rest picked in the timer stays for the lift, or for its superset's rounds, never from a warm-up")
+    func keepRest() throws {
+        let workout = log.start()
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        log.addSet(to: bench, warmup: true)
+        log.keepRest(60, after: bench.orderedSets.first)
+        #expect(bench.restSeconds == nil)
+        log.keepRest(180, after: bench.orderedSets.last)
+        #expect(bench.restSeconds == 180)
+        let press = log.add(try #require(Catalog.exercise("leg-press")), to: workout, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: workout, for: nil)
+        log.arrangeSuperset([press, curl], restSeconds: 90)
+        log.keepRest(120, after: curl.orderedSets.first)
+        #expect([press, curl].map(\.supersetRestSeconds) == [120, 120])
     }
 }

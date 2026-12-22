@@ -25,6 +25,20 @@ struct PaletteTests {
         #expect(contrast(Palette.onAccent, on: Palette.accent, style) >= 4.5)
     }
 
+    @Test("a tinted button's label is readable on its wash over a card", arguments: styles)
+    func tintedLabel(style: UIUserInterfaceStyle) {
+        #expect(contrast(Palette.onAccentTint, on: Palette.accentTint, over: Palette.surface1, style) >= 4.5)
+    }
+
+    @Test("Increase Contrast makes the quiet text stronger, 7:1 or better", arguments: styles)
+    func increasedContrast(style: UIUserInterfaceStyle) {
+        #expect(contrast(Palette.ink2, on: Palette.bg, style, high: true) >= 7)
+        #expect(contrast(Palette.accentText, on: Palette.bg, style, high: true) >= 7)
+        #expect(contrast(Palette.onAccent, on: Palette.accent, style, high: true) >= 6.5)
+        #expect(
+            contrast(Palette.ink2, on: Palette.bg, style, high: true) > contrast(Palette.ink2, on: Palette.bg, style))
+    }
+
     @Test("bg is true black in dark mode")
     func trueBlack() {
         let black = rgba(Palette.bg, .dark)
@@ -39,8 +53,12 @@ private struct RGBA {
     var alpha: Double
 }
 
-private func rgba(_ color: Color, _ style: UIUserInterfaceStyle) -> RGBA {
-    let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+private func rgba(_ color: Color, _ style: UIUserInterfaceStyle, high: Bool = false) -> RGBA {
+    let traits = UITraitCollection { traits in
+        traits.userInterfaceStyle = style
+        traits.accessibilityContrast = high ? .high : .normal
+    }
+    let resolved = UIColor(color).resolvedColor(with: traits)
     var red: CGFloat = 0
     var green: CGFloat = 0
     var blue: CGFloat = 0
@@ -50,18 +68,30 @@ private func rgba(_ color: Color, _ style: UIUserInterfaceStyle) -> RGBA {
 }
 
 /// WCAG 2 contrast ratio, compositing a translucent foreground over the background.
-private func contrast(_ foreground: Color, on background: Color, _ style: UIUserInterfaceStyle) -> Double {
-    let fg = rgba(foreground, style)
-    let bg = rgba(background, style)
-    let blended = RGBA(
-        red: fg.red * fg.alpha + bg.red * (1 - fg.alpha),
-        green: fg.green * fg.alpha + bg.green * (1 - fg.alpha),
-        blue: fg.blue * fg.alpha + bg.blue * (1 - fg.alpha),
-        alpha: 1
-    )
-    let lighter = max(luminance(blended), luminance(bg))
-    let darker = min(luminance(blended), luminance(bg))
+private func contrast(_ foreground: Color, on background: Color, _ style: UIUserInterfaceStyle, high: Bool = false)
+    -> Double
+{
+    ratio(rgba(foreground, style, high: high), on: rgba(background, style, high: high))
+}
+
+/// The same for text on a translucent fill, itself over `card`.
+private func contrast(_ foreground: Color, on fill: Color, over card: Color, _ style: UIUserInterfaceStyle) -> Double {
+    ratio(rgba(foreground, style), on: blend(rgba(fill, style), over: rgba(card, style)))
+}
+
+private func ratio(_ foreground: RGBA, on background: RGBA) -> Double {
+    let blended = blend(foreground, over: background)
+    let lighter = max(luminance(blended), luminance(background))
+    let darker = min(luminance(blended), luminance(background))
     return (lighter + 0.05) / (darker + 0.05)
+}
+
+private func blend(_ top: RGBA, over bottom: RGBA) -> RGBA {
+    RGBA(
+        red: top.red * top.alpha + bottom.red * (1 - top.alpha),
+        green: top.green * top.alpha + bottom.green * (1 - top.alpha),
+        blue: top.blue * top.alpha + bottom.blue * (1 - top.alpha),
+        alpha: 1)
 }
 
 private func luminance(_ color: RGBA) -> Double {

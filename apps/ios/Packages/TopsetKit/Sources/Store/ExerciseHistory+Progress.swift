@@ -65,6 +65,9 @@ extension ExerciseHistory {
         return all.filter { $0.date >= start }
     }
 
+    /// A change in estimated strength smaller than this share of the weight is a day's swing.
+    public static let levelShare = 0.04
+
     /// Sessions the strength line takes its best from.
     public static let trendWindow = 3
 

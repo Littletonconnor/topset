@@ -98,7 +98,7 @@ struct CardButtonStyle: ButtonStyle {
     private var ink: Color {
         switch weight {
         case .filled: Palette.onAccent
-        case .tinted: Palette.accentText
+        case .tinted: Palette.onAccentTint
         case .gray: Palette.ink
         }
     }
@@ -106,7 +106,7 @@ struct CardButtonStyle: ButtonStyle {
     private var fill: Color {
         switch weight {
         case .filled: Palette.accent
-        case .tinted: Palette.accentText.opacity(0.16)
+        case .tinted: Palette.accentTint
         case .gray: Palette.fillControl
         }
     }

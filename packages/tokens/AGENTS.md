@@ -10,7 +10,8 @@ written; the app reads them from the generated `Tokens.swift`.
   `apps/ios/Packages/TopsetKit/Sources/DesignSystem/Generated/Tokens.swift`;
   `pnpm verify` fails when it is stale.
 - Colours are upper-case `#RRGGBB` with an optional `darkAlpha` and
-  `lightAlpha`. Dark is the primary theme.
+  `lightAlpha`. Dark is the primary theme. A `highContrast` pair is drawn
+  while the lifter has Increase Contrast on; text and edges need one.
 - Every colour has a description, which becomes its doc comment in Swift.
 - Motion tokens are SwiftUI springs, `smooth` or `snappy`, at most 0.5 s.
   The rules for using them are in `rfc/0008-instant.md`, part 7.

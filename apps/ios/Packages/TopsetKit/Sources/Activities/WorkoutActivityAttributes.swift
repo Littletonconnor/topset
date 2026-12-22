@@ -97,6 +97,9 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
         /// "Set 3 is up", or "Warm-up is up".
         public var upNowLine: String { String(localized: "\(upNow) is up") }
 
+        /// Whether ✓ can log the next set as shown; otherwise a tap opens the app.
+        public var canLog: Bool { next?.missing == nil }
+
         /// "Log set 2", or "Log warm-up".
         public var logTitle: String {
             if let part = next?.part { return part == .drop ? "Log drop" : "Log mini set" }
@@ -123,6 +126,13 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
         public var lastTime: String?
         /// A mini set or drop after a working set; nil for any other set.
         public var part: Part?
+        /// What the set still needs before it can log; nil when ✓ can log it.
+        public var missing: Missing?
+
+        /// A weight, reps or time to type in the app first.
+        public enum Missing: String, Codable, Hashable, Sendable {
+            case number
+        }
 
         /// The kinds of set that follow a working set in rest-pause, myo-reps and drop sets.
         public enum Part: String, Codable, Hashable, Sendable {
@@ -132,7 +142,7 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
 
         public init(
             exercise: String, exerciseID: String, number: Int?, count: Int, figure: String, target: String?,
-            lastTime: String?, part: Part? = nil
+            lastTime: String?, part: Part? = nil, missing: Missing? = nil
         ) {
             self.exercise = exercise
             self.exerciseID = exerciseID
@@ -142,6 +152,7 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             self.target = target
             self.lastTime = lastTime
             self.part = part
+            self.missing = missing
         }
 
         /// "set 2 of 3", or "warm-up".

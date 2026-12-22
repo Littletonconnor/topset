@@ -191,3 +191,18 @@ extension RestPolicyTests {
         #expect(RestPolicy.partPause(after: second) == 0)
     }
 }
+
+extension RestPolicyTests {
+    @Test("the program's rest wins over the setting, and a skipped warm-up never keeps a finished lift resting")
+    func programRest() throws {
+        let entry = log.add(try #require(Catalog.exercise("back-squat")), to: log.start(), for: nil)
+        log.addSet(to: entry, warmup: true)
+        entry.restSeconds = 240
+        let working = entry.orderedSets.filter { $0.type != .warmup }
+        #expect(RestPolicy.seconds(after: working[0], athlete: nil) == 240)
+        for set in working.dropLast() { log.log(set, via: .row, restSeconds: 0) }
+        let last = try #require(working.last)
+        #expect(RestPolicy.endsLift(last))
+        #expect(RestPolicy.seconds(after: last, athlete: nil) == 0)
+    }
+}

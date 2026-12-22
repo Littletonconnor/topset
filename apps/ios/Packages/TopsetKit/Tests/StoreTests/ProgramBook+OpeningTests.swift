@@ -14,7 +14,7 @@ extension ProgramBookTests {
         #expect(opened.day.prescriptions.map(\.sets) == workout.orderedExercises.map(\.orderedSets.count))
     }
 
-    private func nextLoad(_ loadLb: Double, for exerciseID: String, at date: Date = .now) {
+    func nextLoad(_ loadLb: Double, for exerciseID: String, at date: Date = .now) {
         let stats = ExerciseStats(exerciseID: exerciseID, name: "", performedAt: date)
         stats.nextLoadLb = loadLb
         container.mainContext.insert(stats)
@@ -68,5 +68,24 @@ extension ProgramBookTests {
         let opened = book.opening(day, in: program)
         #expect((opened.day.prescriptions.first?.target.loadLb ?? 200) < 200)
         expectSameAsWorkout(opened, day)
+    }
+}
+
+extension ProgramBookTests {
+    @Test("a deload week opens a lift lighter on its own page too; any other week leaves the rule's load")
+    func deloadOpening() throws {
+        let start = try #require(Calendar.current.date(byAdding: .day, value: -35, to: Self.thisMonday))
+        book.start(Self.plan, startOn: start)
+        nextLoad(200, for: "barbell-bench-press")
+        let lighter = try #require(book.deloadOpening(of: "barbell-bench-press"))
+        #expect(lighter.loadLb == 180)
+        #expect(lighter.because.hasPrefix("Deload week: 10% lighter"))
+        #expect(book.deloadOpening(of: "back-squat") == nil)
+    }
+
+    @Test("outside a deload a lift's page keeps the rule's next load")
+    func noDeloadOpening() {
+        book.start(Self.plan, startOn: Self.thisMonday)
+        #expect(book.deloadOpening(of: "barbell-bench-press") == nil)
     }
 }

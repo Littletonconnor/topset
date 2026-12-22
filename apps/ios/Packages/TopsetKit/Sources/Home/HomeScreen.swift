@@ -181,7 +181,7 @@ public struct HomeScreen: View {
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
                 items = HomeStarter.withoutRetired(layouts.first?.items ?? [])
-                highlights = HomeHighlight.from(data, size: monthChallengeSize)
+                highlights = found()
             }
             .sheet(item: $sheet) { content(for: $0) }
         }

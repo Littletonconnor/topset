@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Foundation
 import Store
@@ -5,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The block's goals: a set to hit on each main lift by the block's end.
+/// The block's goals: a set to hit on each main lift by its last full week.
 /// Topset suggests each from the lift's pace; tap one to change it. Until
 /// goals are set, one button takes every suggestion.
 struct GoalsScreen: View {
@@ -15,6 +16,15 @@ struct GoalsScreen: View {
     @State private var suggestions: [GoalSuggestion] = []
     @State private var loaded = false
     @State private var editing: GoalSuggestion?
+
+    /// When the goals are due: the last full week, never a deload.
+    private var due: String {
+        let same = String(localized: "Sets at other reps count when they're as strong.")
+        guard let plan = program.current?.plan, plan.lastFullWeek < plan.weeks else {
+            return String(localized: "Hit each goal by the block's last day. \(same)")
+        }
+        return String(localized: "Hit each goal by the end of week \(plan.lastFullWeek), your last full week. \(same)")
+    }
 
     var body: some View {
         List {
@@ -29,7 +39,7 @@ struct GoalsScreen: View {
                     .accessibilityHint(Text("Changes the goal"))
                 }
             } footer: {
-                Text("Hit each goal by the block's last day. Sets at other reps count when they're as strong.")
+                Text(verbatim: due)
             }
         }
         .listStyle(.insetGrouped)

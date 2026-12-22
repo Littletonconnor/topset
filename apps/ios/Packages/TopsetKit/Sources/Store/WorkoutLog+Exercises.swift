@@ -38,6 +38,7 @@ extension WorkoutLog {
         trim(added, to: keeps ? left : max(left, 1))
         added.slotKey = exercise.slotKey
         added.takeStyle(exercise.schemeSettings)
+        added.restSeconds = exercise.restSeconds
         startNear(added, from: exercise)
         exercise.slotKey = nil
         // The new lift takes the old one's place in its superset.
@@ -108,9 +109,9 @@ extension WorkoutLog {
         saveNote(exercise.note ?? "", on: exercise)
     }
 
-    /// Sets planned but not yet logged across the workout.
+    /// Sets still to do across the workout; a warm-up passed by isn't one.
     public static func setsLeft(in workout: Workout) -> Int {
-        workout.exercises.reduce(0) { total, exercise in total + exercise.sets.count(where: { !$0.isLogged }) }
+        workout.exercises.reduce(0) { total, exercise in total + exercise.sets.count(where: \.isToDo) }
     }
 
     /// True once any set other than a warm-up is logged: what makes a workout worth saving.

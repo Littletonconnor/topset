@@ -24,7 +24,7 @@ extension ProgramBookTests {
         }
     }
 
-    @Test("a block goal is a set by the block's last day, and setting it again moves the same goal")
+    @Test("a block goal is a set by the end of the last full week, and setting it again moves the same goal")
     func setGoal() throws {
         let program = book.start(Self.sixWeeks, startOn: Self.day(-14))
         let first = try #require(
@@ -32,7 +32,10 @@ extension ProgramBookTests {
         #expect(first.kind == "lift_set")
         #expect(first.programID == program.id)
         #expect(first.isBlockGoal)
-        #expect(first.by == LocalDate.string(for: try #require(program.calendar).lastDate(week: 6)))
+        #expect(
+            first.by == LocalDate.string(for: try #require(program.calendar).lastDate(week: Self.sixWeeks.lastFullWeek))
+        )
+        #expect(ProgramBookTests.plan.lastFullWeek == 8)
         let moved = try #require(
             book.setGoal(GoalSet(loadLb: 205, reps: 5), exerciseID: "barbell-bench-press", for: program))
         #expect(moved.id == first.id)

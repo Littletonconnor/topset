@@ -1,3 +1,4 @@
+import Store
 import Training
 
 /// How an exercise reads mid-workout, in Topset's notation: the target on
@@ -19,11 +20,24 @@ enum ExerciseReadout {
         return "Set \(index + 1) of \(count)"
     }
 
-    static func target(reps: Bounds?, rpe: Bounds?) -> String? {
-        guard let reps else { return rpe.map { "Target \(Self.rpe($0))" } }
+    static func target(reps: Bounds?, rpe: Bounds?, effort scale: EffortScale = .rpe) -> String? {
+        let shown = rpe.map { scale == .rpe ? " \(Self.rpe($0))" : ", \(scale.range($0))" }
+        guard let reps else { return rpe.map { "Target \(scale == .rpe ? Self.rpe($0) : scale.range($0))" } }
         let range = range(reps)
-        let effort = rpe.map { " \(Self.rpe($0))" } ?? ""
+        let effort = shown ?? ""
         return "Target \(range) \(range == "1" ? "rep" : "reps")\(effort)"
+    }
+
+    /// What a set aims for, at the right of its card's title: "4–6, RPE 7–8",
+    /// "4–6 reps, 2–3 left", "0:30–1:00, RPE 7–8", or nil with no plan.
+    static func aim(of exercise: WorkoutExercise, effort: EffortScale) -> String? {
+        let how = exercise.rpeRange.map(effort.range)
+        let count = exercise.repRange.map { reps in
+            effort == .rpe && how != nil ? range(reps) : "\(range(reps)) \(reps.max == 1 ? "rep" : "reps")"
+        }
+        let what = exercise.measure.flatMap { measured($0, columns: exercise.columns) } ?? count
+        let parts = [what, how].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
     /// For a set planned by effort rather than weight: what the RPE means.
@@ -74,6 +88,12 @@ enum ExerciseReadout {
     /// "Target 0:30–1:00 @ 7–8", "Target 40–60 yd", "Target 500 m": a hold's,
     /// carry's or piece's plan.
     static func target(_ measure: MeasureRange, columns: SetColumns, rpe: Bounds?) -> String? {
+        let effort = rpe.map { " \(Self.rpe($0))" } ?? ""
+        return measured(measure, columns: columns).map { "Target \($0)\(effort)" }
+    }
+
+    /// "0:30–1:00", "40–60 yd", "500 m in 1:58".
+    private static func measured(_ measure: MeasureRange, columns: SetColumns) -> String? {
         var parts: [String] = []
         if let metres = measure.distanceM, let scale = columns.distanceScale {
             let low = decimalText(scale.value(ofMetres: metres.min))
@@ -84,9 +104,7 @@ enum ExerciseReadout {
             let high = timeText(seconds.max)
             parts.append(seconds.min == seconds.max ? high : "\(timeText(seconds.min))–\(high)")
         }
-        guard !parts.isEmpty else { return nil }
-        let effort = rpe.map { " \(Self.rpe($0))" } ?? ""
-        return "Target \(parts.joined(separator: " in "))\(effort)"
+        return parts.isEmpty ? nil : parts.joined(separator: " in ")
     }
 
     /// The heaviest set, then the most reps at that weight.

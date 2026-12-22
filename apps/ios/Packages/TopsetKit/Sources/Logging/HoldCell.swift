@@ -25,7 +25,7 @@ struct HoldCell: View {
                     .foregroundStyle(Palette.ink)
             }
             .padding(.horizontal, Space.s3)
-            .frame(maxWidth: .infinity, minHeight: SetCard.field, maxHeight: SetCard.field, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: SetCard.field, alignment: .leading)
             .background(alignment: .leading) {
                 GeometryReader { proxy in
                     Palette.accentText.opacity(0.18)

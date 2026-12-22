@@ -14,6 +14,8 @@ struct RestTimerSheet: View {
     let exercise: String?
     /// "Back Squat" and "Set 2 · 240 × 4 @ 8".
     let upNext: UpNext?
+    /// "Each side of a 45 lb bar: 45 + 25", when the next set is on a barbell.
+    var plates: String?
     let onAdjust: (Int) -> Void
     /// A preset: the rest starts over at that length, from now.
     let onPreset: (Int) -> Void
@@ -46,6 +48,11 @@ struct RestTimerSheet: View {
                         Text(verbatim: upNext.lift)
                             .font(.system(.subheadline))
                             .foregroundStyle(Palette.ink2)
+                        if let plates {
+                            Text(verbatim: plates)
+                                .font(.system(.subheadline)).monospacedDigit()
+                                .foregroundStyle(Palette.ink2)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Space.s4)
@@ -67,7 +74,7 @@ struct RestTimerSheet: View {
 
     /// Tall enough for everything at the default text size; larger text
     /// sizes open it full height.
-    static let detents: Set<PresentationDetent> = [.height(620), .large]
+    static let detents: Set<PresentationDetent> = [.height(640), .large]
 
     private var header: some View {
         HStack(alignment: .center, spacing: Space.s3) {
@@ -104,7 +111,7 @@ struct RestTimerSheet: View {
                     .numberStyle(.hero)
                     .fontWeight(.semibold)
                     .contentTransition(.numericText(countsDown: true))
-                    .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
+                    .foregroundStyle(Palette.ink)
                 Text("of \(RestDock.clock(total))")
                     .font(.system(.subheadline)).monospacedDigit()
                     .foregroundStyle(Palette.ink2)

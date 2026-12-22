@@ -2,6 +2,32 @@ import Foundation
 
 /// The slots Build it for me fills and the splits it lays them out in.
 extension ProgramBuilder {
+    /// One day of a split: its name and the slots it fills, in order.
+    struct Template {
+        let name: String
+        let roles: [Role]
+
+        /// The slots a limit leaves something for, so a muscle's sets are
+        /// shared out over the lifts that will be there.
+        func within(_ input: Input) -> Template {
+            guard !input.avoid.isEmpty else { return self }
+            return Template(
+                name: name,
+                roles: roles.filter { ProgramBuilder.pick($0, equipment: input.equipment, avoid: input.avoid) != nil })
+        }
+    }
+
+    /// The first candidate the gym can load that keeps to the lifter's limits,
+    /// one they already log before the rest. Nil when none does.
+    static func pick(
+        _ role: Role, equipment: Set<GymEquipment>, familiar: Set<String> = [], avoid: Set<String> = []
+    ) -> CatalogExercise? {
+        let loadable = role.candidates.compactMap { Catalog.exercise($0) }.filter { exercise in
+            canLoad(exercise, with: equipment) && !(exercise.movementPattern.map(avoid.contains) ?? false)
+        }
+        return loadable.first { familiar.contains($0.id) } ?? loadable.first
+    }
+
     /// What a slot trains, with the exercises that can fill it, best first.
     enum Role: CaseIterable {
         case squat, hinge, lunge, quadIsolation, hamstringIsolation

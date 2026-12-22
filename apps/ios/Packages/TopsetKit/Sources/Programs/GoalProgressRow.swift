@@ -102,18 +102,3 @@ struct HighlightRow: View {
         }
     }
 }
-
-/// A muscle's weekly sets in the plan against its range: "12 · 10–20".
-struct MuscleSetsRow: View {
-    let line: WeeklyCheckIn.MuscleLine
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(verbatim: PlanReview.name(line.group)).font(.topsetBody).foregroundStyle(Palette.ink)
-            Spacer(minLength: Space.s3)
-            Text(verbatim: "\(HouseText.sets(line.sets)) · \(Int(line.band.min))–\(Int(line.band.max))")
-                .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink2)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}

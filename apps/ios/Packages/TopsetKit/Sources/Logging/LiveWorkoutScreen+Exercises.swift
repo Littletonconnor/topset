@@ -159,7 +159,13 @@ extension LiveWorkoutScreen {
             typing: typing,
             takesRPE: { set in RestPolicy.asksForRPE(after: set, athlete: athlete) },
             hold: hold,
-            newBestBand: newBestBand
+            newBestBand: newBestBand,
+            plates: { set in plates(for: set) },
+            best: { exercise in
+                exercise.liveBest(
+                    previousBestLb: priorBests[exercise.exerciseID],
+                    isCalibrating: calibrating[exercise.exerciseID] != nil)
+            }
         )
     }
 

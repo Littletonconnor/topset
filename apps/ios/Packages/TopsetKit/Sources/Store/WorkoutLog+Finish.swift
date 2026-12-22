@@ -52,7 +52,8 @@ extension WorkoutLog {
             figures: figures,
             bests: bests,
             nextTimes: nextTimes,
-            earlyDeload: earlyDeload(at: date)
+            earlyDeload: earlyDeload(at: date),
+            deload: workout.deload
         )
     }
 
@@ -70,7 +71,7 @@ extension WorkoutLog {
     /// takes it back with nil.
     func followStillRunning(_ workout: Workout? = nil, from date: Date?) {
         let enabled = Profile(context: context).current()?.preferences?.notifyStillRunning ?? true
-        let next = workout?.orderedExercises.first { $0.sets.contains { !$0.isLogged } }
+        let next = workout?.orderedExercises.first { $0.sets.contains(where: \.isToDo) }
         let message = workout.map { AppNotifications.stillRunning(workout: $0.name, next: next?.name) }
         AppNotifications.followWorkout(message, lastActivity: date, enabled: enabled, now: date ?? .now)
     }
@@ -146,7 +147,8 @@ extension WorkoutLog {
             columns: exercise.columns,
             lastTime: lastTime,
             plannedSets: exercise.plannedSets,
-            rpe: exercise.rpeRange
+            rpe: exercise.rpeRange,
+            linear: input.linear
         )
         return (best, previousBestLb, next)
     }

@@ -69,6 +69,16 @@ public final class WorkoutSet {
 
     public var isLogged: Bool { completedAt != nil }
 
+    /// A warm-up the lifter went past: not logged, and a working set of its
+    /// lift or superset is. It stays on the page to log, but nothing waits for it.
+    public var isPassed: Bool {
+        guard type == .warmup, !isLogged, let exercise else { return false }
+        return exercise.supersetLifts.contains { lift in lift.sets.contains { $0.isLogged && $0.type.isWork } }
+    }
+
+    /// Still to do: not logged, and not a warm-up the lifter went past.
+    public var isToDo: Bool { !isLogged && !isPassed }
+
     /// The set as a prefill row, for copying it into a new one.
     public var row: Prefill.Row {
         Prefill.Row(type: type, loadLb: loadLb, reps: reps, durationS: durationS, distanceM: distanceM)

@@ -59,3 +59,16 @@ struct SessionPlanTests {
         #expect(plan.slots.last?.load(from: 20) == 20)
     }
 }
+
+extension SessionPlanTests {
+    @Test("a lighter day stops at RPE 6, whatever the plan asked for")
+    func eased() {
+        var day = Self.day
+        day.prescriptions[0].rpe = WireRange(min: 7, max: 9)
+        day.prescriptions[1].rpe = WireRange(min: 5, max: 8)
+        #expect(SessionPlan(day: day, changes: []).slots.first?.prescription.rpe == WireRange(min: 7, max: 9))
+        let light = SessionPlan(day: day, changes: [], deload: true)
+        #expect(light.slots.map(\.prescription.rpe) == [WireRange(min: 6, max: 6), WireRange(min: 5, max: 6)])
+        #expect(day.prescriptions[0].eased.rpe?.max == 6)
+    }
+}

@@ -7,7 +7,7 @@ import Training
 
 /// The lift's sets under its name: the note, then every set folded to a
 /// line but one, which opens into a card. That one is the set the keypad
-/// types into, else the next set to log; once every set is logged they're
+/// types into, else the next set to do; once none is left they're
 /// all lines. Then Add set. Its own view, so only the open lift queries
 /// its stats.
 struct ExerciseSets: View {
@@ -48,6 +48,7 @@ struct ExerciseSets: View {
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
+                        plates: actions.plates(set),
                         hold: actions.hold?.setID == set.id ? actions.hold : nil,
                         actions: actions.sets
                     )
@@ -93,7 +94,7 @@ struct ExerciseSets: View {
     /// The set shown as a card: the one being typed into, else the next to log.
     static func openSet(_ sets: [WorkoutSet], typing: WorkoutSet?) -> WorkoutSet? {
         if let typing, sets.contains(where: { $0.id == typing.id }) { return typing }
-        return sets.first { !$0.isLogged }
+        return sets.first(where: \.isToDo)
     }
 
     /// Today's best set, if it beats every earlier session; its line rings gold.

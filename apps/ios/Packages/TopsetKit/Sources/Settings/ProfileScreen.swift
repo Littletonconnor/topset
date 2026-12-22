@@ -151,7 +151,7 @@ struct ProfileScreen: View {
         } header: {
             SectionLabel("Work around")
         } footer: {
-            Text("Every AI that connects reads this before suggesting exercises.")
+            Text("New programs and swaps avoid lifts that load it. Every AI you connect reads it too.")
         }
     }
 

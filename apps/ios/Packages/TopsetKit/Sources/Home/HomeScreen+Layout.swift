@@ -13,6 +13,17 @@ extension HomeScreen {
 
     var monthChallengeSize: MonthChallenge.Size { MonthChallenge.Size(rawValue: monthSize) ?? .challenging }
 
+    private static func showsRecords(_ item: HomeItemRecord) -> Bool {
+        guard case .widget(_, _, let widget) = item else { return false }
+        return widget.type == .records && item.isPinned
+    }
+
+    /// What Topset noticed, less what a pinned card already shows.
+    func found(size: MonthChallenge.Size? = nil) -> [HomeHighlight] {
+        HomeHighlight.from(
+            data, recordsPinned: items.contains(where: Self.showsRecords), size: size ?? monthChallengeSize)
+    }
+
     @ViewBuilder
     var sections: some View {
         HighlightsSection(
@@ -20,7 +31,7 @@ extension HomeScreen {
             onRoute: onRoute
         ) { size in
             monthSize = size.rawValue
-            highlights = HomeHighlight.from(data, size: size)
+            highlights = found(size: size)
         }
         friends()
         PinnedSection(
@@ -43,14 +54,14 @@ extension HomeScreen {
     func edit(_ next: [HomeItemRecord]) {
         board.save(items: next, byLifter: true)
         items = next
-        highlights = HomeHighlight.from(data, size: monthChallengeSize)
+        highlights = found()
     }
 
     /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
     func rebuild() async {
         data = await HomeData.load(from: context.container, now: now)
         week = WeekPlan(data: data)
-        highlights = HomeHighlight.from(data, size: monthChallengeSize)
+        highlights = found()
         let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
             let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now

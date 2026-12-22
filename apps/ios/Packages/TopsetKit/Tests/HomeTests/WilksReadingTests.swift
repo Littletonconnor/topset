@@ -13,7 +13,7 @@ struct WilksReadingTests {
 
     private func lift(_ id: String, _ points: [Double], days: [Double]) -> HomeData.Lift {
         HomeData.Lift(
-            exerciseID: id, name: id, e1rmLb: points.last ?? 0, changeLb: nil, points: points,
+            exerciseID: id, name: id, e1rmLb: points.last ?? 0, points: points,
             asOf: day(days.last ?? 0), dates: days.map(day))
     }
 

@@ -54,13 +54,14 @@ extension WorkoutLog {
         for entry in workout.orderedExercises where entry.targetReason == nil { entry.targetReason = reason }
     }
 
-    /// "Deload week: 10% lighter, 1 set fewer. Back to your loads next week."
+    /// "Deload week: 10% lighter, 1 set fewer. Stop with 4 or more reps left."
+    /// for Today and the workout alike.
     public static func deloadReason(_ deload: PlanDeload) -> String {
-        String(localized: "\(deloadChange(deload)). Back to your loads next week.")
+        String(localized: "\(deloadChange(deload)). Stop with 4 or more reps left.")
     }
 
-    /// "Deload week: 10% lighter, 1 set fewer", for Today and the workout alike.
-    public static func deloadChange(_ deload: PlanDeload) -> String {
+    /// "Deload week: 10% lighter, 1 set fewer".
+    static func deloadChange(_ deload: PlanDeload) -> String {
         var parts: [String] = []
         if deload.loadPct < 0 { parts.append(String(localized: "\(abs(deload.loadPct))% lighter")) }
         if deload.setsDelta < 0 {
@@ -75,7 +76,8 @@ extension WorkoutLog {
         let prescription = slot.prescription
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
-        let opening = OpeningLoad(slot, exercise: exercise, stats: stats, gym: gym, on: workout.startedAt)
+        let opening = OpeningLoad(
+            slot, exercise: exercise, stats: stats, gym: gym, on: workout.startedAt, log: self)
         let load = opening.loadLb
         // A hold, carry or piece of cardio aims for the progression's next
         // time or distance, else the program's own, else a starting plan.
@@ -105,6 +107,7 @@ extension WorkoutLog {
         entry.targetReason = opening.because?.isEmpty == false ? opening.because : nil
         entry.slotKey = prescription.slotKey
         entry.superset = prescription.superset
+        entry.restSeconds = prescription.superset == nil ? prescription.restSeconds : nil
         entry.supersetRestSeconds = prescription.superset == nil ? nil : prescription.restSeconds
         context.insert(entry)
         var rows =
