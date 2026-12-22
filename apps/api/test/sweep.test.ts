@@ -7,6 +7,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import { routeKey } from "@topset/schema/route.ts";
 import { ROUTES } from "@topset/schema/routes.ts";
+import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { ConnectionID } from "@topset/schema/ids.ts";
@@ -48,6 +49,8 @@ let shiftMs = 0;
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
+  // As a live database's autovacuum does after bulk writes: without it the planner guesses at every table's size.
+  await database.deps.db.execute(sql`analyze`);
   const deps = { ...database.deps, now: () => new Date(SEED_NOW.getTime() + shiftMs) };
   served = await serveApp(
     deps,
