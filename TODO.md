@@ -117,25 +117,25 @@ users"). The steps are under "First users" below.
       screens only.
 - [ ] 🙋 **What early lifters are told about price.** Topset is free today and
       becomes $4.99 a month with Topset Pro, so a post that says "free" needs
-      an end. Recommended: "Free while it's new", and everyone who joins
-      before Pro gets a year of it free. Or free for good for the first 100,
-      or no promise.
+      an end. Recommended: "Free while it's new", and everyone who joins before
+      Pro gets a year of it free. Or free for good for the first 100, or no
+      promise.
 
 ### List Topset in Claude and ChatGPT
 
-- [ ] 🙋 **Reviewer password, then submit to both directories** (since
-      19 Dec; thread "List Topset in Claude and ChatGPT directories"). Steps
-      under "Listed in Claude's and ChatGPT's directories" below.
+- [ ] 🙋 **Reviewer password, then submit to both directories** (since 19 Dec;
+      thread "List Topset in Claude and ChatGPT directories"). Steps under
+      "Listed in Claude's and ChatGPT's directories" below.
 
 ### Cap spending on every service
 
 Each account stops, not bills more, when something floods it. The API refuses
-floods itself (60 requests a minute per address before sign-in, 600 per
-lifter, 1 MB bodies), Railway runs it at 1 vCPU and 1 GB at most, and since
-17 Dec every request comes through Cloudflare's "Cap requests per IP" rule
-(300 per 10 seconds). Supabase (30 emails an hour), Resend and Sentry are on
-free plans with no card, and GitHub's budgets are $0 with usage blocked. One
-step is left (thread "Cap spending and lock down third-party services"):
+floods itself (60 requests a minute per address before sign-in, 600 per lifter,
+1 MB bodies), Railway runs it at 1 vCPU and 1 GB at most, and since 17 Dec
+every request comes through Cloudflare's "Cap requests per IP" rule (300 per 10
+seconds). Supabase (30 emails an hour), Resend and Sentry are on free plans
+with no card, and GitHub's budgets are $0 with usage blocked. One step is left
+(thread "Cap spending and lock down third-party services"):
 
 - [ ] 🙋 **Railway hard limit.** Today the trial's $5 credit is the cap. When
       you move to Hobby: Workspace › Usage › Set usage limits, email alert $8,
@@ -146,56 +146,56 @@ step is left (thread "Cap spending and lock down third-party services"):
 
 Topset 1.0 (build 568.1) was submitted on 18 Dec and is waiting for review. It
 releases on its own once Apple approves it. App Store Connect is filled in from
-the [design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
+the [design
+canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
 boards 0.19 and 0.20; the screenshots are in the project files under
 `app-store/screenshots-6.3/` (1206 × 2622, the size the version page's iPhone
 slot takes). It is iPhone only (no Mac or Vision Pro), in 174 countries (not
-China mainland, which needs a security assessment and an AI filing first),
-EU non-trader, and not a medical device.
+China mainland, which needs a security assessment and an AI filing first), EU
+non-trader, and not a medical device.
 
-- [ ] 🤖 **Watch Apple's emails**: Gmail files them under the Topset iOS
-      label, and the thread "Apple release to-do" reads it for App Review's
-      answer, then fixes and resubmits if Apple asks for anything.
+- [ ] 🤖 **Watch Apple's emails**: Gmail files them under the Topset iOS label,
+      and the thread "Apple release to-do" reads it for App Review's answer,
+      then fixes and resubmits if Apple asks for anything.
 - [ ] 🤖 **Build with the iOS 27 SDK (Xcode 27) before April 2027.** Apple's
       warning ITMS-90725 on build 568.1: uploads built with older SDKs stop
       being accepted then. Move the macOS runner and `.xcode-version` once
       Xcode 27 is out.
 - [x] 🙋 **Read and OK the privacy policy** (Connor OK'd 18 Dec) at
-      [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and
-      glance at [Help](https://mcp.gettopset.app/support) and
-      [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
-      edits `apps/api/src/http/privacyPage.ts`.
-- [x] 🙋 **Send mail as support@gettopset.app** from Gmail (done 18 Dec):
-      SMTP `smtp.resend.com`, port 465 (SSL), user `resend`, a Resend API
-      key. Mail to support@ lands under the Topset Support label, and replies
-      go out from support@.
+      [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and glance at
+      [Help](https://mcp.gettopset.app/support) and
+      [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread edits
+      `apps/api/src/http/privacyPage.ts`.
+- [x] 🙋 **Send mail as support@gettopset.app** from Gmail (done 18 Dec): SMTP
+      `smtp.resend.com`, port 465 (SSL), user `resend`, a Resend API key. Mail to
+      support@ lands under the Topset Support label, and replies go out from
+      support@.
 
 ## Outcomes
 
-Big goals Claude plans and runs end to end, ranked. Connor picks one; a
-thread then owns it until every line of its bar is proven. **Connor picked
-1 · The live workout first (21 Dec).** Each outcome turns
-into its own checklist sections lower in this file once picked, and the
-sections named on its Covers line fold into it.
+Big goals Claude plans and runs end to end, ranked. Connor picks one; a thread
+then owns it until every line of its bar is proven. **Connor picked 1 · The
+live workout first (21 Dec).** Each outcome turns into its own checklist
+sections lower in this file once picked, and the sections named on its Covers
+line fold into it.
 
 ### How an outcome runs
 
 1. **Measure.** The thread scores today's app against the bar, line by line,
-   with numbers from CI (Sweep, `pnpm ios:perf`, journey tests), and posts
-   the scorecard in its thread.
-2. **Design.** Every visible change is drawn on the canvas first. Connor picks
-   or says the canvas looks good; nothing visible is built before that.
-3. **Build.** Batched PRs, merged as they land, each with its tests.
-4. **Prove.** Every bar line is green in macOS CI, then Connor checks it on
-   his phone from TestFlight. Cloud threads can't compile Swift, so a line
-   counts only once macOS CI has run it.
-5. **Hold.** The bar's checks stay in CI (perf budgets, audits, journeys) so a
-   later PR can't quietly undo it. The weekly Apple critique scores against it.
+   with numbers from CI (Sweep, `pnpm ios:perf`, journey tests), and posts the
+   scorecard in its thread. 2. **Design.** Every visible change is drawn on the
+   canvas first. Connor picks or says the canvas looks good; nothing visible is
+   built before that. 3. **Build.** Batched PRs, merged as they land, each with
+   its tests. 4. **Prove.** Every bar line is green in macOS CI, then Connor
+   checks it on his phone from TestFlight. Cloud threads can't compile Swift, so a
+   line counts only once macOS CI has run it. 5. **Hold.** The bar's checks stay
+   in CI (perf budgets, audits, journeys) so a later PR can't quietly undo it. The
+   weekly Apple critique scores against it.
 
 ### The feature-ready bar
 
-Every screen outcome below must meet all of this, on top of its own lines.
-It is what Apple's editors look for (design, experience, accessibility,
+Every screen outcome below must meet all of this, on top of its own lines. It
+is what Apple's editors look for (design, experience, accessibility,
 innovation) turned into checks, compared against Apple's own apps (Fitness,
 Health, Stocks, Reminders) and the best workout apps (Strong, Hevy, Fitbod,
 MacroFactor).
@@ -204,8 +204,8 @@ MacroFactor).
   for the screen met (tap to change next frame, at most 8 ms main thread; no
   hang of 250 ms; hitches at most 5 ms a second), and no spinner anywhere.
 - **Accessible**: zero issues in Apple's accessibility audit, light and dark,
-  default and the largest text size; no truncated text at the largest size;
-  a VoiceOver UI test completes the screen's main job.
+  default and the largest text size; no truncated text at the largest size; a
+  VoiceOver UI test completes the screen's main job.
 - **Native**: system controls, sheets, menus, search, swipe actions, zoom
   transitions and tab bar behave like Apple's apps; every Apple critique fix
   for the screen is built.
@@ -214,8 +214,8 @@ MacroFactor).
 - **Matches the canvas 1:1**: each Sweep screenshot sits beside its canvas
   board with no differences left that Connor hasn't approved.
 - **As few taps as the best rival**: the screen's main job takes no more taps
-  than the best of Strong, Hevy or Fitbod (counted from their current
-  screens and docs; Connor confirms any count he doubts).
+  than the best of Strong, Hevy or Fitbod (counted from their current screens
+  and docs; Connor confirms any count he doubts).
 - **Never loses data**: killed, offline or out of storage, nothing typed is
   lost, with a test for each.
 - **Says what helps**: every string passes the voice rules, loads go through
@@ -223,108 +223,91 @@ MacroFactor).
 
 ### Ranked
 
-1. **The live workout is App Store feature-ready.** The screen used most,
-   and the one Connor cares about most mid-set.
-   - Logging a set as planned takes one tap; changing a number and logging
-     takes at most three. Log a set within 50 ms, resume within 150 ms.
-   - Log the next set from the Lock Screen Live Activity without unlocking.
-   - A UI test logs every exercise type (weight, bodyweight, timed, carry,
-     cardio, assisted), a superset and warm-ups.
-   - Kill the app mid-set in airplane mode: it reopens on the same lift and
-     set, with nothing lost.
-   - Swiping between lifts, rest timer, ⋯ menu, keypad and summary each meet
-     the bar.
-   - Needs Connor: OK each canvas change; log three real workouts on
-     TestFlight and say where he hesitated.
-   - Covers: Apple critique fixes (Workout), Info sheets (RPE), Smart
-     progression warm-ups.
-2. **A new lifter's first week is great without AI.** First impressions
-   decide whether anyone stays.
-   - Install to first logged set in under 60 seconds, with only goal and
-     experience asked.
-   - First-time lifts calibrate in one session; week 2 targets come from the
-     rules and read as sensible to a coach (checked against RFC 0023's
-     examples).
-   - The scripted first week (API suite and `pnpm ios:journey`) runs in CI on
-     every PR touching the app.
-   - Needs Connor: have one person who has never seen Topset set it up while
-     he watches.
-   - Covers: Welcome back on sign-in, setup Apple critique fixes.
-3. **Your AI connects in two minutes and gives good answers.** The other half
-   of the thesis.
-   - Claude and ChatGPT both connect, sign in and call every tool.
-   - An evals suite of 25 lifter questions (progress, off days, a new block)
-     runs against the seeded lifter, and every answer quotes Topset's numbers
-     and follows the server instructions.
-   - MCP reads p95 at most 300 ms and writes 500 ms on Railway, measured.
-   - Needs Connor: the ChatGPT connect test on a computer, and the Supabase
-     test athlete (Milestone 2).
-4. **Today is App Store feature-ready.** Thumb stack built, the AI card's
-   findings stack, every early and sparse state, widgets on Home.
-   - Usable Home within 600 ms of a cold launch; first frame within 400 ms.
-   - Covers: Home as a training journal, Home Apple critique fixes.
-5. **History and progress are App Store feature-ready.** Lifts pages (B), one
-   Health-style chart, records per lift, recap.
-   - Touch and hold any chart point reads out like Health and Stocks.
-   - Needs Connor: OK the History canvas once B is drawn in full.
-6. **Programs are App Store feature-ready.** Build, review changes, change
-   log, set or any days, Ask your AI.
-   - Make a 4-day program by hand in at most the taps Hevy needs.
-   - Needs Connor: OK the Programs canvas.
-7. **Ten outside lifters trust it for a month.** Beta on TestFlight.
-   - Crash-free sessions at least 99.5% in Sentry; zero lost sets across
-     every lifter; sync push p95 at most 150 ms.
-   - Feedback from You › Send feedback is read and answered weekly.
-   - Needs Connor: Sentry setup, invite the testers, privacy policy.
-   - Covers: Crash reports, Milestone 5 testers.
-8. **Topset feels at home across Apple's devices.** Watch app, Lock Screen,
-   widgets, Siri and Shortcuts, Control Center, Action button.
-   - Each meets the bar for its surface; the five watch budgets hold.
-   - Needs Connor: log a workout from his Watch.
-   - Covers: Apple Watch app, App Shortcuts, Notifications.
-9. **The App Store page is ready to submit.** Product page, screenshots and
-   preview video drawn on the canvas, privacy and accessibility labels,
-   review guidelines checked line by line, in-app events planned.
-   - Drafted 17 Dec: page copy, six screenshots, App Privacy and age rating
-     answers, review notes, privacy policy and Help page; guidelines checked.
-   - Submitted 18 Dec (1.0, build 568.1); what's left is under Waiting on
-     Connor › App Review.
+1. **The live workout is App Store feature-ready.** The screen used most, and
+   the one Connor cares about most mid-set. - Logging a set as planned takes one
+   tap; changing a number and logging takes at most three. Log a set within 50 ms,
+   resume within 150 ms. - Log the next set from the Lock Screen Live Activity
+   without unlocking. - A UI test logs every exercise type (weight, bodyweight,
+   timed, carry, cardio, assisted), a superset and warm-ups. - Kill the app
+   mid-set in airplane mode: it reopens on the same lift and set, with nothing
+   lost. - Swiping between lifts, rest timer, ⋯ menu, keypad and summary each meet
+   the bar. - Needs Connor: OK each canvas change; log three real workouts on
+   TestFlight and say where he hesitated. - Covers: Apple critique fixes
+   (Workout), Info sheets (RPE), Smart progression warm-ups. 2. **A new lifter's
+   first week is great without AI.** First impressions decide whether anyone
+   stays. - Install to first logged set in under 60 seconds, with only goal and
+   experience asked. - First-time lifts calibrate in one session; week 2 targets
+   come from the rules and read as sensible to a coach (checked against RFC 0023's
+   examples). - The scripted first week (API suite and `pnpm ios:journey`) runs in
+   CI on every PR touching the app. - Needs Connor: have one person who has never
+   seen Topset set it up while he watches. - Covers: Welcome back on sign-in,
+   setup Apple critique fixes. 3. **Your AI connects in two minutes and gives good
+   answers.** The other half of the thesis. - Claude and ChatGPT both connect,
+   sign in and call every tool. - An evals suite of 25 lifter questions (progress,
+   off days, a new block) runs against the seeded lifter, and every answer quotes
+   Topset's numbers and follows the server instructions. - MCP reads p95 at most
+   300 ms and writes 500 ms on Railway, measured. - Needs Connor: the ChatGPT
+   connect test on a computer, and the Supabase test athlete (Milestone 2). 4.
+   **Today is App Store feature-ready.** Thumb stack built, the AI card's findings
+   stack, every early and sparse state, widgets on Home. - Usable Home within 600
+   ms of a cold launch; first frame within 400 ms. - Covers: Home as a training
+   journal, Home Apple critique fixes. 5. **History and progress are App Store
+   feature-ready.** Lifts pages (B), one Health-style chart, records per lift,
+   recap. - Touch and hold any chart point reads out like Health and Stocks. -
+   Needs Connor: OK the History canvas once B is drawn in full. 6. **Programs are
+   App Store feature-ready.** Build, review changes, change log, set or any days,
+   Ask your AI. - Make a 4-day program by hand in at most the taps Hevy needs. -
+   Needs Connor: OK the Programs canvas. 7. **Ten outside lifters trust it for a
+   month.** Beta on TestFlight. - Crash-free sessions at least 99.5% in Sentry;
+   zero lost sets across every lifter; sync push p95 at most 150 ms. - Feedback
+   from You › Send feedback is read and answered weekly. - Needs Connor: Sentry
+   setup, invite the testers, privacy policy. - Covers: Crash reports, Milestone 5
+   testers. 8. **Topset feels at home across Apple's devices.** Watch app, Lock
+   Screen, widgets, Siri and Shortcuts, Control Center, Action button. - Each
+   meets the bar for its surface; the five watch budgets hold. - Needs Connor: log
+   a workout from his Watch. - Covers: Apple Watch app, App Shortcuts,
+   Notifications. 9. **The App Store page is ready to submit.** Product page,
+   screenshots and preview video drawn on the canvas, privacy and accessibility
+   labels, review guidelines checked line by line, in-app events planned. -
+   Drafted 17 Dec: page copy, six screenshots, App Privacy and age rating answers,
+   review notes, privacy policy and Help page; guidelines checked. - Submitted 18
+   Dec (1.0, build 568.1); what's left is under Waiting on Connor › App Review.
 
 ## Pass App Review
 
-Apple's App Review Guidelines and the iOS 26 rules checked against the app
-on 18 Dec (thread "Apple release to-do"); Connor said to do them all.
-Already fine: built with Xcode 26 for iOS 26 (Apple's floor since 28 April
-2026), works without an account, account deletion in the app ends Sign in
-with Apple, Apple's own sign-in button, privacy policy names each AI
-company and what it gets, privacy manifest with Sentry's own, no tracking,
-ads or purchases, Health data never used for ads, encryption answered,
-Live Activities only for a running workout.
+Apple's App Review Guidelines and the iOS 26 rules checked against the app on
+18 Dec (thread "Apple release to-do"); Connor said to do them all. Already
+fine: built with Xcode 26 for iOS 26 (Apple's floor since 28 April 2026), works
+without an account, account deletion in the app ends Sign in with Apple,
+Apple's own sign-in button, privacy policy names each AI company and what it
+gets, privacy manifest with Sentry's own, no tracking, ads or purchases, Health
+data never used for ads, encryption answered, Live Activities only for a
+running workout.
 
-- [x] 🤖 **Ask in the app before any AI gets data** (guideline 5.1.2(i)).
-      Before an AI app's steps, Topset shows once per app what it will see
-      and which company makes it, with Allow and Don't allow.
-- [x] 🤖 **Health purpose strings that name everything** (5.1.1(i), 5.1.3),
-      and the Health screen lists body weight, waist and body fat both ways.
+- [x] 🤖 **Ask in the app before any AI gets data** (guideline 5.1.2(i)). Before
+      an AI app's steps, Topset shows once per app what it will see and which
+      company makes it, with Allow and Don't allow.
+- [x] 🤖 **Health purpose strings that name everything** (5.1.1(i), 5.1.3), and
+      the Health screen lists body weight, waist and body fat both ways.
 - [x] 🤖 **Permission screens always lead to the iOS prompt** (5.1.1(iv)):
       Health and Notifications have one Continue button, no Not now.
 - [x] 🤖 **Version 1.0** in every target.
-- [x] 🤖 **Widgets' privacy manifest** lists the diagnostic data Sentry
-      sends from them, as the app's does.
-- [x] 🤖 **Screenshots from the real app and an iPad**: a hand-started iOS
-      run (Actions › iOS › Run workflow on main) now also saves the six App
-      Store screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the main screens on an iPad (`ipad/`) in its `screenshots`
-      artifact.
-- [x] 🤖 **iPad checked** (18 Dec run): every main screen works in the
-      iPhone window on iPad, nothing cut off.
+- [x] 🤖 **Widgets' privacy manifest** lists the diagnostic data Sentry sends
+      from them, as the app's does.
+- [x] 🤖 **Screenshots from the real app and an iPad**: a hand-started iOS run
+      (Actions › iOS › Run workflow on main) now also saves the six App Store
+      screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the
+      main screens on an iPad (`ipad/`) in its `screenshots` artifact.
+- [x] 🤖 **iPad checked** (18 Dec run): every main screen works in the iPhone
+      window on iPad, nothing cut off.
 - [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
-      Lift, AI draft, History; 1320 × 2868, no alpha) in the project files
-      under `app-store/screenshots-real/`, replacing the canvas-drawn set.
+      Lift, AI draft, History; 1320 × 2868, no alpha) in the project files under
+      `app-store/screenshots-real/`, replacing the canvas-drawn set.
 - [x] 🤖 **App Review notes say where the AI consent is** (board 0.20).
-- [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one
-      1024 PNG, so iOS 26 makes its own dark, tinted and clear looks. The
-      Stack's three bars as layers in Icon Composer, which only runs on a
-      Mac, let each look be drawn on purpose.
+- [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one 1024
+      PNG, so iOS 26 makes its own dark, tinted and clear looks. The Stack's
+      three bars as layers in Icon Composer, which only runs on a Mac, let each
+      look be drawn on purpose.
 - [ ] 🙋 **Accessibility labels** in App Store Connect (optional, shown on the
       product page): once the Sweep's audit is clean, tick VoiceOver, Larger
       Text, Dark Interface, Sufficient Contrast and Reduced Motion.
@@ -332,10 +315,10 @@ Live Activities only for a running workout.
 ## First users
 
 Getting Topset onto strangers' phones, one small step at a time (thread "Plan
-how to get first users", 22 Dec). Nothing here is started: no account, video
-or post exists yet, and each step begins when Connor says so. The parts are
-in order; inside a part, each box is one sitting. **Done when 100 lifters
-Connor doesn't know have each logged three workouts.**
+how to get first users", 22 Dec). Nothing here is started: no account, video or
+post exists yet, and each step begins when Connor says so. The parts are in
+order; inside a part, each box is one sitting. **Done when 100 lifters Connor
+doesn't know have each logged three workouts.**
 
 What shapes the order, checked 22 Dec:
 
@@ -343,45 +326,51 @@ What shapes the order, checked 22 Dec:
   video before there is a page to install from are lost. Accounts, videos and
   drafts can be ready before approval; posts that ask for an install wait.
 - **Conversations come before reach.** Hardy, a small workout app, went from
-  about 10 to 15 sign-ups a day to 60 to 70 after its founder
-  [answered Reddit threads](https://www.indiehackers.com/product/hardy-app/weve-reached-5000-users-and-increased-our-daily-signups-by-5x-probably-due-to-me-posting-comments-on-reddit--NQFF6tCN0lpAyuH80ps)
+  about 10 to 15 sign-ups a day to 60 to 70 after its founder [answered Reddit
+  threads](https://www.indiehackers.com/product/hardy-app/weve-reached-5000-users-and-increased-our-daily-signups-by-5x-probably-due-to-me-posting-comments-on-reddit--NQFF6tCN0lpAyuH80ps)
   where someone had asked for what it does, saying they made it. Another solo
-  developer's launch posts in fitness subreddits were
-  [removed at once](https://www.producthunt.com/p/undefined/i-built-a-free-fitness-app-solo-with-zero-budget-here-s-what-i-learned-2).
-- **Lifters bring lifters.** Hevy credits
-  [word of mouth, the stores' own ranking and its social side](https://www.revenuecat.com/blog/growth/guillem-ros-hevy-podcast.md)
-  for its growth, with almost no ads. Topset's shared workouts, recaps and
-  Friends are part of this plan, and paid ads are not.
+  developer's launch posts in fitness subreddits were [removed at
+  once](https://www.producthunt.com/p/undefined/i-built-a-free-fitness-app-solo-with-zero-budget-here-s-what-i-learned-2).
+- **Lifters bring lifters.** Hevy credits [word of mouth, the stores' own
+  ranking and its social
+  side](https://www.revenuecat.com/blog/growth/guillem-ros-hevy-podcast.md) for
+  its growth, with almost no ads. Topset's shared workouts, recaps and Friends
+  are part of this plan, and paid ads are not.
 - **Daily posts must each say something different.** YouTube won't pay for
-  videos that look
-  [made from a template](https://support.google.com/youtube/answer/1311392?hl=en),
-  and TikTok wants a label on
-  [realistic AI images, sound or video](https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content).
+  videos that look [made from a
+  template](https://support.google.com/youtube/answer/1311392?hl=en), and
+  TikTok wants a label on [realistic AI images, sound or
+  video](https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content).
   Real screens of the app and a real gym avoid both problems.
-- **Connor or a scheduler presses Post.** TikTok's rules turn down
-  [a tool that uploads only to your own accounts](https://developers.tiktok.com/doc/content-sharing-guidelines),
-  so agents write and render, and posts go out through each app's own
-  scheduler.
+- **Connor or a scheduler presses Post.** TikTok's rules turn down [a tool that
+  uploads only to your own
+  accounts](https://developers.tiktok.com/doc/content-sharing-guidelines), so
+  agents write and render, and posts go out through each app's own scheduler.
 
 ### 1. Decide what to say
 
-- [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence
-      that says why to switch, three proofs a video can show, and what never
-      to claim. Start from the [marketing reviewer](https://claude.ai/artifact/WQ3aePJJmxBfbciGz3SdGN): lifters who already log in Notes, a spreadsheet or another app come first, the line is "Log the set. Know what's next.", and AI is a reason to share it, never a requirement.
+- [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence that
+      says why to switch, three proofs a video can show, and what never to
+      claim. Start from the [marketing
+      reviewer](https://claude.ai/artifact/WQ3aePJJmxBfbciGz3SdGN): lifters who
+      already log in Notes, a spreadsheet or another app come first, the line
+      is "Log the set. Know what's next.", and AI is a reason to share it,
+      never a requirement.
 - [ ] 🙋 OK that page, and answer the two questions under Waiting on Connor ›
       First users.
 
 ### 2. Somewhere to send people
 
-- [ ] 🤖 Fix the App Store page before sending anyone to it: retake the screenshots with a set logged and a good week showing, one short line on each, and a subtitle that leads with lifting. The five findings are in the thread "Create a marketing reviewer".
+- [ ] 🤖 Fix the App Store page before sending anyone to it: retake the
+      screenshots with a set logged and a good week showing, one short line on
+      each, and a subtitle that leads with lifting. The five findings are in
+      the thread "Create a marketing reviewer".
 - [ ] 🙋 Upload them in App Store Connect with the first update.
-
-- [ ] 🤖 Design a home page for `gettopset.app` on the canvas: the one
-      sentence, a short clip of logging a set, three screens, and the App
-      Store button. The API serves Help, Privacy and the AI guide today, but
-      no home page.
-- [ ] 🤖 Build it, with the title, description and preview image that show
-      when the link is pasted into a post or a message.
+- [ ] 🤖 Design a home page for `gettopset.app` on the canvas: the one sentence,
+      a short clip of logging a set, three screens, and the App Store button.
+      The API serves Help, Privacy and the AI guide today, but no home page.
+- [ ] 🤖 Build it, with the title, description and preview image that show when
+      the link is pasted into a post or a message.
 - [ ] 🤖 Put the App Store button on the friend invite page (`/f/*`) too.
 - [ ] 🤖 Ask for a rating with Apple's own prompt, after a good workout and
       never during one. The app doesn't ask today.
@@ -394,35 +383,38 @@ What shapes the order, checked 22 Dec:
 - [ ] 🙋 Watch two of them set up Topset without helping, and note where they
       stop.
 - [ ] 🤖 Fix what stopped them before anyone else is invited.
-- [ ] 🙋 Ask the ones still logging after two weeks for an App Store rating
-      and one friend's name.
+- [ ] 🙋 Ask the ones still logging after two weeks for an App Store rating and
+      one friend's name.
 
 ### 4. Claim the names
 
-One sitting. Use support@gettopset.app and
-turn on two-factor sign-in for each.
+One sitting. Use support@gettopset.app and turn on two-factor sign-in for each.
 
-- [ ] 🤖 Check which handle is free everywhere (`gettopset` first, to match
-      the domain), and draw the profile picture, banner and bio for each.
+- [ ] 🤖 Check which handle is free everywhere (`gettopset` first, to match the
+      domain), and draw the profile picture, banner and bio for each.
 - [ ] 🙋 Create TikTok, Instagram and YouTube with that handle.
 - [ ] 🙋 Create r/gettopset (or the free name nearest it) from your own Reddit
       account.
 - [ ] 🤖 Write the subreddit's rules, welcome post and first three threads:
       what's new, what should come next, and show your program. It is a home
       for people who already use Topset, so expect it to be quiet at first.
-- [ ] 🙋 Save X, Threads and a Discord for later. TikTok gets the attention; Instagram and YouTube reuse its clips.
+
+TikTok gets the attention; Instagram and YouTube reuse its clips. X, Threads
+and a Discord wait.
 
 ### 5. The first ten videos
 
 Vertical, 15 to 30 seconds, captions on, the app on screen in the first two
-seconds. Each is made for TikTok, then the cover, caption and safe areas are refitted for Reels and Shorts. The marketing reviewer checks every one before it goes out, and none shows a real lifter's training without their written yes.
+seconds. Each is made for TikTok, then the cover, caption and safe areas are
+refitted for Reels and Shorts. The marketing reviewer checks every one before
+it goes out, and none shows a real lifter's training without their written yes.
 
 - [ ] 🤖 A script and storyboard for ten, each about one thing. Starting list:
       log a set in one tap, what to lift next and why, log from the Lock
-      Screen, bring your history from Strong or Hevy, ask Claude why your
-      bench stalled, make today lighter after bad sleep, a stalled lift
-      explained, a workout with no signal, the month recap, and why Connor
-      built it.
+      Screen, bring your history from Strong or Hevy, ask Claude why your bench
+      stalled, make today lighter after bad sleep, a stalled lift explained, a
+      workout with no signal, the month recap, and why Connor built it. Each
+      shows only what the App Store version already does.
 - [ ] 🤖 Make one finished video from real app screens, with demo data and
       motion graphics. Connor's taste gets settled on one, not ten.
 - [ ] 🙋 Say what to change on that one.
@@ -434,53 +426,60 @@ seconds. Each is made for TikTok, then the cover, caption and safe areas are ref
 
 ### 6. Two weeks of a post a day
 
-A trial, so it is clear what a post costs and what works before it becomes
-routine.
+Starts once 1.0 is out and part 2 is done. A trial, so it is clear what a post
+costs and what works before it becomes routine.
 
-- [ ] 🤖 A 14-day calendar, mixing the ten videos with four short posts that help someone train even if they never install.
-- [ ] 🙋 Schedule week one in one sitting, then week two. Note how long each took: if a post a day can't be kept up for eight weeks, three to five good ones a week is the fallback.
+- [ ] 🙋 Make one App Store [campaign
+      link](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/)
+      per channel (TikTok, Instagram, YouTube, Reddit, directories). App Store
+      Connect offers them only once the app has analytics, and shows a
+      channel's numbers after five people install from it.
+- [ ] 🤖 A 14-day calendar, mixing the ten videos with four short posts that
+      help someone train even if they never install.
+- [ ] 🙋 Schedule week one in one sitting, then week two. Note how long each
+      took: if a post a day can't be kept up for eight weeks, three to five
+      good ones a week is the fallback.
 - [ ] 🙋 Answer every comment within a day. Ten minutes.
-- [ ] 🤖 At the end, rank the 14 by how long people watched and how many
-      installed, and name the two kinds worth repeating.
+- [ ] 🤖 At the end, rank the 14 by how long people watched and the App Store
+      visits and installs that day, and name the two kinds worth repeating.
 
 ### 7. Reddit and communities, by hand
 
-Starts alongside part 4, because an account needs history before it can
-mention an app.
+Starts alongside part 4, because an account needs history before it can mention
+an app.
 
 - [ ] 🙋 Spend two to four weeks answering lifting questions from your own
       account, with no link.
 - [ ] 🤖 List the communities where Topset fits (lifting, iPhone apps, Claude
       and ChatGPT, people who build apps), with each one's current rule on
-      posting your own app and the day it allows it. Read each rule on the day, since they change; r/Fitness wants its moderators asked first.
-- [ ] 🤖 Each week, find up to five threads asking for something Topset does
-      and draft an answer that helps even if nobody installs.
+      posting your own app and the day it allows it. Read each rule on the day,
+      since they change; r/Fitness wants its moderators asked first.
+- [ ] 🤖 Each week, find up to five threads asking for something Topset does and
+      draft an answer that helps even if nobody installs.
 - [ ] 🙋 Post the ones you'd say yourself, always saying you made the app.
-- [ ] 🤖 Draft one launch post for each community that allows it, each
-      written for that community.
+- [ ] 🤖 Draft one launch post for each community that allows it, each written
+      for that community.
 
 ### 8. Launch week
 
 Once the ten lifters are still logging and nothing big is broken.
 
-- [ ] 🤖 Write Apple's featuring nomination. Apple asks for
-      [at least two weeks' notice, and up to three months](https://developer.apple.com/app-store/getting-featured)
-      for a wider chance, so pick the launch week from this date.
+- [ ] 🤖 Write Apple's featuring nomination. Apple asks for [at least two weeks'
+      notice, and up to three
+      months](https://developer.apple.com/app-store/getting-featured) for a
+      wider chance, so pick the launch week from this date.
 - [ ] 🙋 Send it in App Store Connect › Featuring.
-- [ ] 🙋 Submit to Claude's and ChatGPT's directories (next section). Few
-      workout logs are there, and those people already have an AI.
+- [ ] 🙋 Submit to Claude's and ChatGPT's directories (next section). The people
+      browsing them already have an AI.
 - [ ] 🤖 Draft the Product Hunt page, a Show HN post about the AI connection,
       and a short email to ten small lifting channels and newsletters.
 - [ ] 🙋 Post and send them across one week, and stay around to reply.
 
 ### 9. Know what worked
 
-- [ ] 🙋 Make one App Store
-      [campaign link](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/)
-      per channel (TikTok, Instagram, YouTube, Reddit, directories). App Store
-      Connect offers them only once the app has analytics, and shows a
-      channel's numbers after five people install from it.
-- [ ] 🤖 A Monday summary in one thread: installs by channel, lifters who logged a first workout, a third, and one in their fourth week (counts only, from what the server already has), and the best post.
+- [ ] 🤖 A Monday summary in one thread: installs by channel, lifters who logged
+      a first workout, a third, and one in their fourth week (counts only, from
+      what the server already has), and the best post.
 - [ ] 🤖 Before any post takes off, check the sign-in email limit (30 an hour)
       and Railway's hard limit against 1,000 new lifters in a day. Both stop
       people at the door.
@@ -489,7 +488,9 @@ Once the ten lifters are still logging and nothing big is broken.
 
 Only after part 6 says which posts work.
 
-- [ ] 🤖 Every Sunday, draft the week's posts: mostly lifting tips from Topset's training rules, then one feature explained and one on what the latest App Store update added.
+- [ ] 🤖 Every Sunday, draft the week's posts: mostly lifting tips from Topset's
+      training rules, then one feature explained and one on what the latest App
+      Store update added.
 - [ ] 🙋 Approve and schedule them in one sitting. If a week has fewer than
       seven good ones, post fewer.
 - [ ] 🤖 Share what's new on r/gettopset with each App Store update.
