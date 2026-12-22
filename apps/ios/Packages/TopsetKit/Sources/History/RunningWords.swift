@@ -74,12 +74,6 @@ nonisolated struct RunningWords {
         }
     }
 
-    func climb(_ metres: Double) -> (value: String, unit: String) {
-        unit == .mi
-            ? ("\(Int((metres / DistanceSymbol.metresPerYard * 3).rounded()))", "ft")
-            : ("\(Int(metres.rounded()))", "m")
-    }
-
     /// "1", or "0.42 mi" for a shorter last split.
     func splitLabel(_ index: Int, _ split: RunSplit) -> String {
         RunSplitBar.isWhole(split, unit: unit) ? "\(index + 1)" : scale.text(split.metres)

@@ -63,15 +63,12 @@ struct RunsAndWalksPageTests {
         #expect(page.week(tapped: "2026-10-05") == "2026-11-30")
     }
 
-    @Test("a run stands beside the latest ten, or the ten that end with it")
-    func beside() {
-        let runs = (1...14).map { outing("2026-11-\($0 < 10 ? "0" : "")\($0)", miles: 1) }
-        let walk = outing("2026-11-20", miles: 1, walk: true)
-        let page = RunsAndWalksPage(runs + [walk], kind: .runs, unit: .mi, today: "2026-12-22")
-        #expect(page.beside(runs[13]).map(\.id) == runs[4...13].map(\.id))
-        #expect(page.beside(runs[4]).map(\.id) == runs[4...13].map(\.id))
-        #expect(page.beside(runs[2]).map(\.id) == runs[0...2].map(\.id))
-        let alone = RunsAndWalksPage([runs[0], walk], kind: .runs, unit: .mi, today: "2026-12-22")
-        #expect(alone.beside(runs[0]).isEmpty)
+    @Test("a run names the records it still holds, and the only one names none")
+    func held() {
+        let page = RunsAndWalksPage(outings, kind: .runs, unit: .mi, today: "2026-12-22")
+        #expect(page.held(by: outings[0], unit: .mi).map(\.title) == ["Fastest mile", "Fastest 5K", "Longest run"])
+        #expect(page.held(by: outings[2], unit: .mi).isEmpty)
+        let alone = RunsAndWalksPage([outings[0]], kind: .runs, unit: .mi, today: "2026-12-22")
+        #expect(alone.held(by: outings[0], unit: .mi).isEmpty)
     }
 }

@@ -64,6 +64,8 @@ export const RunDetail = z.object({
   avg_bpm: z.number().int().min(30).max(250).nullable(),
   max_bpm: z.number().int().min(30).max(250).nullable(),
   elevation_gain_m: z.number().min(0).max(20_000).nullable(),
+  /** Counted on a walk or a treadmill run; missing on runs saved before steps were kept. */
+  steps: z.number().int().min(1).max(500_000).nullable().optional(),
   /** Per mile for a lifter on pounds when it was recorded, per km on kilograms. */
   splits: z.array(RunSplit).max(200),
 });

@@ -56,7 +56,7 @@ struct RunsAndWalksScreen: View {
             }
         }
         .navigationDestination(item: $opened) { run in
-            RunScreen(run: run, beside: pages?[run.isWalk ? .walks : .runs]?.beside(run) ?? [])
+            RunScreen(run: run, records: pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? [])
         }
         .task { await load() }
     }

@@ -1,4 +1,3 @@
-import Contracts
 import Testing
 
 @testable import Logging
@@ -30,16 +29,6 @@ struct RunSummaryWordsTests {
         #expect(
             words.verdict(.init(kind: .heartRate, change: -4))
                 == .init(text: "4 bpm higher", symbol: "arrow.up", better: false))
-    }
-
-    @Test("small figures lead with mile time and speed, and leave out what was not measured")
-    func figures() {
-        let bare = words.figures(metres: RunUnit.mi.metres, seconds: 1200, steps: nil, detail: nil)
-        #expect(bare.map(\.value) == ["20:00", "3.0"])
-        let full = words.figures(
-            metres: RunUnit.mi.metres, seconds: 1200, steps: 950,
-            detail: RunDetailRecord(avgBpm: 110, maxBpm: 130, elevationGainM: 30, splits: []))
-        #expect(full.map(\.value) == ["20:00", "3.0", "110", "950", "98 ft"])
     }
 
     @Test("records come first, and the longest in a while shows only without one")

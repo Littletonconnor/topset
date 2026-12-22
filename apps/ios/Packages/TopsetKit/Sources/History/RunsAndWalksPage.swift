@@ -20,6 +20,9 @@ nonisolated struct RunsAndWalksPage: Sendable {
         let value: String
         let detail: String
         let isNew: Bool
+        /// The seconds or metres behind `value`, and the day, to tell whose it is.
+        let amount: Double
+        let localDate: String
     }
 
     struct Pace: Identifiable, Sendable {
@@ -43,13 +46,8 @@ nonisolated struct RunsAndWalksPage: Sendable {
     let paces: [Pace]
     /// Empty for All.
     let records: [Record]
-    /// Every one of this kind, oldest first, and where each sits, so a run's
-    /// page finds the few beside it without going through them all.
-    private let oldestFirst: [RunSummary]
-    private let position: [String: Int]
-
-    /// How many a run's page stands it beside.
-    static let besideCount = 10
+    /// How many of this kind there are: the only one holds no record worth naming.
+    private let count: Int
 
     var thisWeek: RunWeek? { chart.last }
 
@@ -65,8 +63,7 @@ nonisolated struct RunsAndWalksPage: Sendable {
 
     init(_ all: [RunSummary], kind: RunKind, unit: RunUnit, today: String) {
         let outings = all.filter { kind.includes(walk: $0.isWalk) }.sorted { $0.startedAt > $1.startedAt }
-        oldestFirst = outings.reversed()
-        position = Dictionary(oldestFirst.enumerated().map { ($1.id, $0) }) { first, _ in first }
+        count = outings.count
         chart = RunWeek.last(Self.chartWeeks, of: outings.map(\.outing), through: today)
         weeks = Dictionary(grouping: outings) { LocalDay.weekStart($0.localDate) }
             .map { monday, outings in
@@ -95,38 +92,42 @@ nonisolated struct RunsAndWalksPage: Sendable {
         (weeks.first { $0.id <= monday } ?? weeks.last)?.id
     }
 
-    /// The latest ten when `run` is one of them, else the ten that end with
-    /// it, oldest first. Empty when it stands alone.
-    func beside(_ run: RunSummary) -> [RunSummary] {
-        guard oldestFirst.count > 1, let index = position[run.id] else { return [] }
-        let count = Self.besideCount
-        let end = index >= oldestFirst.count - count ? oldestFirst.count : index + 1
-        return Array(oldestFirst[max(0, end - count)..<end])
+    /// The records `run` still holds, for its own page: none once a later one beat it.
+    func held(by run: RunSummary, unit: RunUnit) -> [Record] {
+        guard count > 1 else { return [] }
+        let own = Self.records([run], unit: unit, walks: run.isWalk)
+        return records.filter { record in
+            own.contains {
+                $0.title == record.title && $0.amount == record.amount && $0.localDate == record.localDate
+            }
+        }
     }
 
     /// Fastest mile, 5K and longest; walks skip the 5K, which isn't a walking record.
     private static func records(_ runs: [RunSummary], unit: RunUnit, walks: Bool) -> [Record] {
         let records = RunRecords.of(runs.map(\.input), unit: unit)
         let newest = runs.first?.localDate
-        func record(_ title: String, _ value: String, _ localDate: String) -> Record {
+        func record(_ title: String, _ value: String, _ amount: Double, _ localDate: String) -> Record {
             let day = LocalDate.date(from: localDate)?.formatted(.dateTime.day().month(.abbreviated)) ?? localDate
-            return Record(title: title, value: value, detail: day, isNew: localDate == newest)
+            return Record(
+                title: title, value: value, detail: day, isNew: localDate == newest, amount: amount,
+                localDate: localDate)
         }
         var cells: [Record] = []
         if let split = records.fastestSplit {
             cells.append(
                 record(
                     unit == .mi ? String(localized: "Fastest mile") : String(localized: "Fastest km"),
-                    timeText(split.value), split.localDate))
+                    timeText(split.value), split.value, split.localDate))
         }
         if !walks, let fiveK = records.efforts.first(where: { $0.key == .fiveK }) {
-            cells.append(record(fiveK.key.title, timeText(fiveK.value), fiveK.localDate))
+            cells.append(record(fiveK.key.title, timeText(fiveK.value), fiveK.value, fiveK.localDate))
         }
         if let longest = records.longest {
             cells.append(
                 record(
                     walks ? String(localized: "Longest walk") : String(localized: "Longest run"),
-                    DistanceUnit.long.text(longest.value), longest.localDate))
+                    DistanceUnit.long.text(longest.value), longest.value, longest.localDate))
         }
         return cells
     }
