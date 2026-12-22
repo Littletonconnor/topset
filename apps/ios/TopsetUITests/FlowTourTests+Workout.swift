@@ -3,13 +3,16 @@ import XCTest
 /// Flows tapped through step by step, for what one tap from a start can't
 /// reach: a workout from Today's card to its summary.
 extension FlowTourTests {
-    @MainActor func testWorkoutFlow() {
+    @MainActor func testWorkoutFlow() { workoutFlow("flow-workout", appearance: "light") }
+    @MainActor func testWorkoutFlowDark() { workoutFlow("flow-workout-dark", appearance: "dark") }
+
+    @MainActor private func workoutFlow(_ name: String, appearance: String) {
         let camera = TourCamera(test: self)
-        let app = Launch.app(Launch.Options(screen: "home"))
+        let app = Launch.app(Launch.Options(screen: "home", appearance: appearance))
         var step = 0
         func keep(_ what: String) {
             step += 1
-            camera.keep(app, "flow-workout__\(String(format: "%02d", step))-\(what)")
+            camera.keep(app, "\(name)__\(String(format: "%02d", step))-\(what)")
         }
         keep("today")
         guard tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start '")).firstMatch) else {
@@ -20,8 +23,9 @@ extension FlowTourTests {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 42, dy: 151)).tap()
         keep("first-lift")
         let checks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'"))
-        // Past the lift's four warm-ups to its first working set, since only a working set can be finished and saved.
-        for set in 1...5 {
+        // Past the warm-ups and into working sets, since a workout of
+        // warm-ups alone has no summary to show.
+        for set in 1...8 {
             let check = onScreen(checks, in: app)
             guard tap(check) else { return keep("missing-check") }
             if app.buttons["Delete"].waitForExistence(timeout: 2) {

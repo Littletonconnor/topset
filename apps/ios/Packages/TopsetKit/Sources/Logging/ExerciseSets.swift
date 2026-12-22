@@ -45,6 +45,7 @@ struct ExerciseSets: View {
                     SetCard(
                         set: set,
                         label: label,
+                        title: WorkoutProgress.title(of: set, label: label, in: sets),
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
@@ -63,15 +64,7 @@ struct ExerciseSets: View {
                 Text(verbatim: hint).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
-            Button(action: actions.addSet) {
-                Label("Add set", systemImage: "plus")
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, Space.s2)
+            AddSetLine(title: "Add set", action: actions.addSet)
         }
     }
 

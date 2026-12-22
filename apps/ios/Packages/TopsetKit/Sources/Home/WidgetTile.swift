@@ -136,7 +136,8 @@ struct VerdictText: View {
     }
 }
 
-/// A big number with its unit, tabular so it never jitters.
+/// A pinned card's number with its unit, tabular so it never jitters. No
+/// larger than Today's own title, so nothing pinned outweighs the workout.
 struct WidgetNumber: View {
     let value: String
     var unit: String?
@@ -144,7 +145,7 @@ struct WidgetNumber: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(verbatim: value).numberStyle(.lg).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink)
+            Text(verbatim: value).numberStyle(.md).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if let unit {
                 Text(verbatim: unit).font(.topsetCallout).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink2)
