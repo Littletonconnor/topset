@@ -104,6 +104,7 @@ struct ProfileScreen: View {
                     save()
                     WorkoutReminders.update(in: context)
                 }
+                .inFixedShape()
             }
             .padding(.vertical, Space.s1)
             Picker("Time per workout", selection: $athlete.sessionMinutes) {

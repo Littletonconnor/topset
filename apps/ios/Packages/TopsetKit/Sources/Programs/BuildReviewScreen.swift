@@ -92,7 +92,7 @@ struct BuildReviewScreen: View {
     private var overviewSection: some View {
         let plan = draft.plan
         return Section {
-            HStack(alignment: .top, spacing: Space.s4) {
+            FigureRow {
                 StatFigure("Weeks", value: "\(plan.weeks)")
                 StatFigure("Sets a week", value: "\(plan.days.reduce(0) { $0 + PlanText.sets(in: $1) })")
                 StatFigure("Per workout", value: "~\(averageMinutes)", unit: "min")

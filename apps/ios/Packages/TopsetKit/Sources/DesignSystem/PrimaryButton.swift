@@ -48,10 +48,11 @@ public struct PrimaryButton: View {
             }
             .font(.topsetHeadline)
             .foregroundStyle(isEnabled ? Palette.onAccent : Palette.ink2)
-            // Two lines at the largest text sizes rather than cutting the label short.
-            .lineLimit(2)
+            // Wraps at the largest text sizes rather than cutting the label short.
+            .maxLines(2)
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
+            .padding(.horizontal, Space.s3)
             .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.primary : HitTarget.button)
         }
         .buttonStyle(SolidAccentStyle())
@@ -93,9 +94,10 @@ public struct PrimaryShareLink: View {
             Text(title)
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.onAccent)
-                .lineLimit(2)
+                .maxLines(2)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
+                .padding(.horizontal, Space.s3)
                 .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.primary : HitTarget.button)
         }
         .buttonStyle(SolidAccentStyle())

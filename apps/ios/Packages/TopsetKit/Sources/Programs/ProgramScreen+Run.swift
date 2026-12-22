@@ -38,7 +38,7 @@ extension ProgramScreen {
         VStack(alignment: .leading, spacing: Space.s4) {
             if let run {
                 Card {
-                    HStack(alignment: .top, spacing: Space.s4) {
+                    FigureRow {
                         StatFigure("Workouts", value: "\(run.done)", unit: "of \(run.planned)")
                         StatFigure("Weeks", value: "\(run.weeksRun)")
                         StatFigure("Sets a week", value: "\(run.setsAWeek)")

@@ -14,6 +14,16 @@ struct WelcomeScreen: View {
     let onWithout: () -> Void
 
     var body: some View {
+        // Scrolls once the text is too large for one screen, so every way in keeps its whole label.
+        ViewThatFits(in: .vertical) {
+            page
+            ScrollView { page }
+        }
+        .background(Palette.bg)
+        .toolbarVisibility(.hidden, for: .navigationBar)
+    }
+
+    private var page: some View {
         VStack(spacing: 0) {
             Spacer(minLength: Space.s6)
             WelcomeHero()
@@ -26,8 +36,6 @@ struct WelcomeScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
-        .background(Palette.bg)
-        .toolbarVisibility(.hidden, for: .navigationBar)
     }
 
     private var headline: some View {

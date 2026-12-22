@@ -94,12 +94,12 @@ struct ConnectionsScreen: View {
 
     private var addressSection: some View {
         Section {
-            HStack {
+            SideBySide {
                 Text(verbatim: AIClient.serverAddress)
                     .font(.system(.callout, design: .monospaced, weight: .medium))
                     .foregroundStyle(Palette.ink)
                     .textSelection(.enabled)
-                Spacer()
+            } trailing: {
                 Button(copied > 0 ? "Copied" : "Copy", systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = AIClient.serverURL
                     copied += 1
