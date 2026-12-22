@@ -18,6 +18,7 @@ public struct AppScene: Scene {
     @State private var sync: SyncService
     @State private var health: HealthService
     @State private var notifications: NotificationRouter
+    @State private var runs: RunKeeper
     private let signIn: any SignInService
 
     /// - Parameter bundle: where the version shown in Settings comes from.
@@ -57,6 +58,10 @@ public struct AppScene: Scene {
         WeightUnitSetting.shared.unit = Profile(context: container.mainContext).current()?.preferences?.units ?? .pounds
         WorkoutActivity.install(container: container)
         QuickStart.install(container: container, router: router)
+        // A run the app closed on goes on tracking, also when iOS relaunches Topset with no screen.
+        let runs = RunKeeper(container: container)
+        _runs = State(initialValue: runs)
+        runs.reopen()
         let activityMs = watch.lap()
         Catalog.warm()
         let catalogMs = watch.lap()
@@ -109,7 +114,7 @@ public struct AppScene: Scene {
 
     public var body: some Scene {
         WindowGroup {
-            RootView(version: version, sync: sync, health: health, signIn: signIn)
+            RootView(version: version, sync: sync, health: health, runs: runs, signIn: signIn)
                 // Screens that wait on the server, such as Connect your AI, ask sync to look sooner.
                 .environment(sync)
                 .environment(notifications)

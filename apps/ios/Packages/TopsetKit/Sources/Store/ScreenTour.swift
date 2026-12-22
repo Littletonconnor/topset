@@ -47,6 +47,7 @@ public enum ScreenTour {
             for suffix in ["", "-shm", "-wal"] {
                 try? FileManager.default.removeItem(at: folder.appending(path: "default.store" + suffix))
             }
+            try? FileManager.default.removeItem(at: folder.appending(path: "run-in-progress.txt"))
         #endif
     }
 

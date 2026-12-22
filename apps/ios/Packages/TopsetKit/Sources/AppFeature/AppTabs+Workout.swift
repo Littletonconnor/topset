@@ -79,12 +79,13 @@ extension AppTabs {
 
     func afterWorkoutCover() {
         zoomSource = nil
+        openWaitingRun()
         openConnectAfterWorkout()
     }
 
     /// Connect your AI, once the workout has closed after Ask your AI found none.
     func openConnectAfterWorkout() {
-        guard connectAfterWorkout else { return }
+        guard connectAfterWorkout, !runShown else { return }
         connectAfterWorkout = false
         sheet = .connectAI
     }

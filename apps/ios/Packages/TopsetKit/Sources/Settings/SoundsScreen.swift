@@ -2,13 +2,15 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// You › Sounds and haptics: how much the phone taps back, whether Topset's
-/// three sounds play, and a row to hear each one.
+/// three sounds play, whether a run speaks its mile times, and a row to hear each sound.
 struct SoundsScreen: View {
     @Bindable var preferences: Preferences
     @Environment(\.modelContext) private var context
     @Environment(\.cueSettings) private var cueSettings
+    @AppStorage(RunVoice.key) private var speaksSplits = true
 
     var body: some View {
         Form {
@@ -22,6 +24,12 @@ struct SoundsScreen: View {
                 Toggle("Sounds", isOn: $preferences.sounds)
             } footer: {
                 Text(verbatim: preferences.haptics.detail)
+            }
+            Section(label: "Runs and walks") {
+                Toggle(preferences.units == .pounds ? "Speak each mile" : "Speak each km", isOn: $speaksSplits)
+                    .disabled(!preferences.sounds)
+            } footer: {
+                Text("Hear your time as you finish each one, over your music and on silent too.")
             }
             Section(label: "Hear them") {
                 ForEach(Chime.allCases, id: \.self) { chime in

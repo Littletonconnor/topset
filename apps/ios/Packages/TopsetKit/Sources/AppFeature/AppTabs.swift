@@ -23,6 +23,8 @@ struct AppTabs: View {
     let version: String
     let sync: SyncService
     let health: HealthService
+    /// The tracked run or walk, on screen or put away above the tab bar.
+    let runs: RunKeeper
     let permissions: SystemPermissions
     /// For a lifter without an account: sign in from You, or before connecting an AI.
     let signIn: any SignInService
@@ -48,10 +50,10 @@ struct AppTabs: View {
     @State var zoomSource: String?
     /// Keeps Topset running with the phone locked, so the Live Activity can sound the end of a rest.
     @State var liveSession = LiveWorkoutSession()
-    /// The tracked run or walk, on screen or put away above the tab bar, and
-    /// one waiting for the start sheet to close.
-    @State var run: LiveRun?
     @State var runShown = false
+    /// The run on the Lock Screen was tapped with something open: it opens once that closes.
+    @State var runNext = false
+    /// One waiting for the start sheet to close.
     @State var runAfterSheet: RunStart?
     /// Whether Health's sheet comes before that run, read while the start sheet is open.
     @State var runHealth: RunHealthGate?
@@ -95,11 +97,11 @@ struct AppTabs: View {
         .tabBarMinimizeBehavior(selection == .history ? .never : .onScrollDown)
         .modifier(
             WorkoutAccessoryBar(
-                workout: minimized, athlete: athlete, run: run, runShown: runShown, onOpen: { reopen() },
+                workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
                 onOpenRun: { runShown = true })
         )
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
-        .modifier(LiveRunCover(run: $run, shown: $runShown))
+        .modifier(LiveRunCover(runs: runs, shown: $runShown))
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
                 .zoomFrom(zoomSource)
@@ -126,6 +128,7 @@ struct AppTabs: View {
             switch phase {
             case .active:
                 WorkoutActivity.clearRestOver()
+                runs.reopen()
                 // After the first frame: it reads the database, and launch must not wait for it.
                 Task { await catchUpProgram() }
                 Task { await openSharedImport() }
@@ -155,6 +158,7 @@ struct AppTabs: View {
             openPendingImport()
         }
         .onChange(of: sheet) { openPendingImport() }
+        .onChange(of: runs.cameBack, initial: true) { openReturnedRun() }
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
         .onDisappear { liveSession.end() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)

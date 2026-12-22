@@ -151,7 +151,7 @@ let package = Package(
         ),
         .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
         .testTarget(name: "ActivitiesTests", dependencies: ["Activities"], swiftSettings: uiSettings),
-        .testTarget(name: "HealthTests", dependencies: ["Health", "Store"], swiftSettings: uiSettings),
+        .testTarget(name: "HealthTests", dependencies: ["Health", "Store", "Training"], swiftSettings: uiSettings),
         .testTarget(
             name: "WidgetsTests", dependencies: ["Widgets", "Activities", "Sentry"], swiftSettings: uiSettings),
         .testTarget(
@@ -177,7 +177,7 @@ let package = Package(
             name: "FriendsTests", dependencies: ["Friends", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .testTarget(
-            name: "AppFeatureTests", dependencies: ["AppFeature", "Store", "Training", "Sentry"],
+            name: "AppFeatureTests", dependencies: ["AppFeature", "Health", "Store", "Training", "Sentry"],
             swiftSettings: uiSettings),
     ]
 )
