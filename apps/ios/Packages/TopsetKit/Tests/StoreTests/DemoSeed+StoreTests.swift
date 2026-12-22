@@ -65,7 +65,8 @@ struct DemoSeedStoreTests {
         DemoSeed.apply("store-workout", to: context, now: now)
         let workout = try #require(WorkoutLog(context: context).activeWorkout())
         let sets = try #require(workout.orderedExercises.first).orderedSets
-        #expect(sets.filter { $0.type == .warmup }.allSatisfy(\.isLogged))
+        let warmupsLogged = sets.filter { $0.type == .warmup }.allSatisfy(\.isLogged)
+        #expect(warmupsLogged)
         let working = sets.filter { $0.type == .working }
         #expect(working.filter(\.isLogged).count == 2)
         #expect(working.first { !$0.isLogged }?.loadLb != nil)
