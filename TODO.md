@@ -360,7 +360,7 @@ What shapes the order, checked 22 Dec:
 
 Connor's picks (22 Dec): the camera shows **hands, the bar and the phone**, with
 captions and no face. On price, posts say **"Free while it's new"**, and
-everyone who joins before Topset Pro launches gets a year of Pro free. Never
+everyone who joins before Topset Pro launches gets three months of Pro free. Never
 "free forever".
 
 - [ ] 🤖 One page on the canvas: who Topset is for first, the one sentence that
@@ -691,7 +691,7 @@ invite people who don't have to pay"). Two ways, used for different people:
 
 - [ ] 🤖 Grants table and migration (grants by athlete or by an invited
       email), read by the server entitlement above.
-- [ ] 🤖 On the day Pro launches, a one-year grant for every lifter who joined
+- [ ] 🤖 On the day Pro launches, a three-month grant for every lifter who joined
       before it (Connor, 22 Dec; the promise the launch posts make), including
       a way in for lifters who never made an account.
 - [ ] 🤖 Developer-only MCP tools `grant_pro`, `end_pro_grant` and
