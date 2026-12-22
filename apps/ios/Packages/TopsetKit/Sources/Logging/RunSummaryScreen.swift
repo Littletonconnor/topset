@@ -49,7 +49,7 @@ public struct RunSummaryScreen: View {
                     if !review.changes.isEmpty { RunChangesCard(changes: review.changes, words: words) }
                 }
                 if let splits = entry.detail?.splits, !splits.isEmpty {
-                    RunSplitBars(splits: splits, words: words)
+                    SplitBars(rows(splits))
                 }
             }
             .padding(.horizontal, Space.s4)
@@ -63,6 +63,16 @@ public struct RunSummaryScreen: View {
                 .padding(.bottom, Space.s2)
         }
         .cueOnAppear(review?.bests.isEmpty == false ? .newBest : .workoutDone)
+    }
+
+    private func rows(_ splits: [RunDetailRecord.Split]) -> [SplitBars.Row] {
+        let bars = RunSplitBar.bars(
+            splits.map { RunSplit(metres: $0.meters, seconds: Double($0.seconds)) }, unit: unit)
+        return zip(splits, bars).enumerated().map { index, split in
+            SplitBars.Row(
+                label: words.splitLabel(index, split.0), share: split.1.share, isFastest: split.1.isFastest,
+                time: timeText(Double(split.0.seconds)))
+        }
     }
 
     private var words: RunSummaryWords {
@@ -133,53 +143,5 @@ struct RunChangesCard: View {
         }
         .font(.topsetCallout.weight(.semibold))
         .foregroundStyle(verdict.better ? Palette.statusUp : verdict.symbol == nil ? Palette.ink2 : Palette.ink)
-    }
-}
-
-/// Each split as a bar, the fastest whole one in gold.
-struct RunSplitBars: View {
-    let splits: [RunDetailRecord.Split]
-    let words: RunSummaryWords
-
-    var body: some View {
-        let whole = splits.filter { $0.meters >= words.unit.metres * 0.99 }
-        let fastest = whole.min { $0.seconds < $1.seconds }
-        Card {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                HStack {
-                    Text("Splits").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Spacer()
-                    if fastest != nil {
-                        Text("Fastest in gold").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                }
-                ForEach(Array(splits.enumerated()), id: \.offset) { index, split in
-                    HStack(spacing: Space.s3) {
-                        Text(verbatim: words.splitLabel(index, split)).font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2).frame(minWidth: 28, alignment: .leading)
-                        Capsule().fill(Palette.track).frame(height: 8)
-                            .overlay(alignment: .leading) {
-                                GeometryReader { proxy in
-                                    Capsule()
-                                        .fill(split == fastest ? Palette.record : Palette.accent)
-                                        .frame(width: proxy.size.width * barShare(split, fastest: fastest))
-                                }
-                            }
-                        Text(verbatim: timeText(Double(split.seconds))).font(.topsetBody).monospacedDigit()
-                            .foregroundStyle(Palette.ink).frame(minWidth: 52, alignment: .trailing)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
-    }
-
-    /// The fastest whole split fills the bar and slower ones draw shorter; a
-    /// short last split draws by how much of a mile it covered.
-    private func barShare(_ split: RunDetailRecord.Split, fastest: RunDetailRecord.Split?) -> Double {
-        guard split.meters >= words.unit.metres * 0.99, split.seconds > 0, let fastest else {
-            return min(1, split.meters / words.unit.metres)
-        }
-        return Double(fastest.seconds) / Double(split.seconds)
     }
 }

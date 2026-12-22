@@ -1,28 +1,44 @@
 import Foundation
 import Training
 
-/// The words the Running page uses, or the Walking page's for walks and hikes.
-struct RunningWords {
-    let walks: Bool
+/// The words for runs and walks in History.
+nonisolated struct RunningWords {
+    var unit = RunUnit(.current)
+    private var scale: DistanceUnit { .long }
 
-    var title: String { walks ? String(localized: "Walking") : String(localized: "Running") }
+    init(unit: RunUnit = RunUnit(.current)) { self.unit = unit }
 
-    var emptyTitle: String {
-        walks ? String(localized: "Your walks show here") : String(localized: "Your runs show here")
+    func filter(_ kind: RunKind) -> String {
+        switch kind {
+        case .all: String(localized: "All")
+        case .runs: String(localized: "Runs")
+        case .walks: String(localized: "Walks")
+        }
     }
 
-    var emptyDetail: String {
-        walks
-            ? String(
-                localized:
-                    "Start a walk from Programs, or let walks and hikes your watch saves to Apple Health come in.")
-            : String(localized: "Start a run from Programs, or let runs your watch saves to Apple Health come in.")
+    /// "Outdoor run", "Treadmill walk", "Hike".
+    func title(_ exerciseID: String) -> String {
+        switch exerciseID {
+        case RunExercises.outdoor: String(localized: "Outdoor run")
+        case RunExercises.walk: String(localized: "Outdoor walk")
+        case RunExercises.hike: String(localized: "Hike")
+        default:
+            RunExercises.isWalk(exerciseID)
+                ? String(localized: "Treadmill walk") : String(localized: "Treadmill run")
+        }
     }
 
-    var list: String { walks ? String(localized: "Walks") : String(localized: "Runs") }
+    /// "3 runs, 2 walks · 2 h 34 min", with only what the week holds.
+    func week(_ week: RunWeek) -> String {
+        var counts: [String] = []
+        if week.runs > 0 { counts.append(count(week.runs, walks: false)) }
+        if week.walks > 0 { counts.append(count(week.walks, walks: true)) }
+        let text = counts.joined(separator: ", ")
+        return week.seconds >= 60 ? "\(text) · \(length(week.seconds))" : text
+    }
 
     /// "1 run", "3 walks".
-    func count(_ number: Int) -> String {
+    func count(_ number: Int, walks: Bool) -> String {
         switch (walks, number == 1) {
         case (false, true): String(localized: "1 run")
         case (false, false): String(localized: "\(number) runs")
@@ -31,12 +47,41 @@ struct RunningWords {
         }
     }
 
-    func chartLabel(_ unit: RunUnit) -> String {
+    /// "49 min", "2 h 34 min", "3 h".
+    func length(_ seconds: Double) -> String {
+        let minutes = Int((seconds / 60).rounded())
+        let (hours, rest) = (minutes / 60, minutes % 60)
+        if hours == 0 { return String(localized: "\(minutes) min") }
+        return rest == 0 ? String(localized: "\(hours) h") : String(localized: "\(hours) h \(rest) min")
+    }
+
+    /// "Outdoor run · 49:47 · 9:13 /mi", leaving out a time that was not logged.
+    func detail(exerciseID: String, seconds: Double?, pace: Double?) -> String {
+        var parts = [title(exerciseID)]
+        if let seconds { parts.append(timeText(seconds)) }
+        if let pace { parts.append("\(timeText(pace)) /\(unit.rawValue)") }
+        return parts.joined(separator: " · ")
+    }
+
+    var paceTitle: String { unit == .mi ? String(localized: "Mile time") : String(localized: "Km time") }
+
+    func chartLabel(walks: Bool) -> String {
         switch (walks, unit == .mi) {
         case (false, true): String(localized: "Mile time, each run")
         case (false, false): String(localized: "Km time, each run")
         case (true, true): String(localized: "Mile time, each walk")
         case (true, false): String(localized: "Km time, each walk")
         }
+    }
+
+    func climb(_ metres: Double) -> (value: String, unit: String) {
+        unit == .mi
+            ? ("\(Int((metres / DistanceSymbol.metresPerYard * 3).rounded()))", "ft")
+            : ("\(Int(metres.rounded()))", "m")
+    }
+
+    /// "1", or "0.42 mi" for a shorter last split.
+    func splitLabel(_ index: Int, _ split: RunSplit) -> String {
+        RunSplitBar.isWhole(split, unit: unit) ? "\(index + 1)" : scale.text(split.metres)
     }
 }

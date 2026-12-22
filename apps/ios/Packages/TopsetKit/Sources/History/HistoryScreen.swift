@@ -3,8 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The History tab: what you lifted lately, then every lift A to Z, each
-/// opening its page. Search sits at the bottom; the calendar button in the
+/// The History tab: your runs and walks in one row once you have some, what
+/// you lifted lately, then every lift A to Z, each opening its page. Search sits at the bottom; the calendar button in the
 /// bar pushes the month, with the days you trained and each day's sets.
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
@@ -27,6 +27,12 @@ public struct HistoryScreen: View {
         if let page = ScreenTour.page(in: "history"), ["calendar", "day"].contains(page) {
             var opened = NavigationPath()
             opened.append(HistoryCalendar.Route())
+            _path = State(initialValue: opened)
+        }
+        // `history-runs` opens on Runs and walks.
+        if ScreenTour.page(in: "history") == "runs" {
+            var opened = NavigationPath()
+            opened.append(RunsAndWalksScreen.Route())
             _path = State(initialValue: opened)
         }
         var newest = WorkoutQuery.completed()
@@ -53,6 +59,7 @@ public struct HistoryScreen: View {
             }
             .modifier(LiftSearch(isOn: !latest.isEmpty, text: $search))
             .navigationDestination(for: HistoryCalendar.Route.self) { _ in HistoryCalendar(onAgain: onAgain) }
+            .navigationDestination(for: RunsAndWalksScreen.Route.self) { _ in RunsAndWalksScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }

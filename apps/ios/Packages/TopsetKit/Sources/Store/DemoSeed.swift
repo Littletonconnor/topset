@@ -34,6 +34,8 @@ public enum DemoSeed {
         /// A year of training, twice a week with a lighter week every fourth,
         /// no program: long History, full charts, records.
         case year
+        /// no-program's lifts with 12 weeks of runs and walks beside them.
+        case runner
     }
 
     /// Seeds an empty phone. A phone with a lifter on it is left alone, and
@@ -54,10 +56,13 @@ public enum DemoSeed {
         case .layoff:
             importHistory(csv(now: now, weeksAgo: 5), into: context, at: now)
             runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
-        case .noProgram:
+        case .noProgram, .runner:
             importHistory(csv(now: now), into: context, at: now)
         case .year:
             importHistory(csv(now: now, weeks: 52, lighterEvery: 4), into: context, at: now)
+        }
+        if scenario == .runner {
+            logRuns(in: context, at: now)
         }
         if scenario == .kilograms {
             profile.setUnits(.kilograms, for: athlete)
@@ -95,6 +100,56 @@ public enum DemoSeed {
         for (index, set) in entry.orderedSets.filter({ $0.type == .working }).prefix(2).enumerated() {
             log.log(set, via: .row, restSeconds: 0, at: started.addingTimeInterval(Double(index + 1) * 4 * 60))
         }
+    }
+
+    /// 12 weeks of runs and walks up to today: an outdoor run that grows on
+    /// Saturdays, a shorter one on Tuesdays and a treadmill walk most
+    /// Thursdays, with one week off. Each mile run is a split.
+    private static func logRuns(in context: ModelContext, at now: Date) {
+        let log = WorkoutLog(context: context)
+        let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        for week in 0..<12 where week != 7 {
+            let faster = Double(week) * 3
+            var outings = [
+                RunnerOuting(id: RunExercises.outdoor, day: 1, miles: 3.1, mile: 575 - faster),
+                RunnerOuting(id: RunExercises.outdoor, day: 5, miles: 4 + Double(week) * 0.4, mile: 590 - faster),
+            ]
+            if !week.isMultiple(of: 3) {
+                outings.append(RunnerOuting(id: RunExercises.treadmillWalk, day: 3, miles: 1.5, mile: 1080))
+            }
+            for outing in outings {
+                let offset = DateComponents(day: (week - 11) * 7 + outing.day, hour: 18)
+                guard let start = Calendar.iso.date(byAdding: offset, to: monday), start < now else { continue }
+                log.logRun(
+                    RunEntry(
+                        exerciseID: outing.id, startedAt: start, metres: outing.miles * RunUnit.mi.metres,
+                        seconds: (outing.miles * outing.mile).rounded(),
+                        detail: detail(miles: outing.miles, mile: outing.mile, bpm: outing.mile > 900 ? 104 : 148)))
+            }
+        }
+    }
+
+    /// One of runner's runs or walks: the exercise, the day after Monday, how
+    /// far, and the seconds each mile takes.
+    private struct RunnerOuting {
+        let id: String
+        let day: Int
+        let miles: Double
+        let mile: Double
+    }
+
+    /// Whole miles as splits that speed up a little, then what is left over.
+    private static func detail(miles: Double, mile: Double, bpm: Int) -> RunDetailRecord {
+        let whole = Int(miles)
+        var splits = (0..<whole).map { index in
+            RunDetailRecord.Split(
+                meters: RunUnit.mi.metres, seconds: Int(mile) + (whole - 1) * 4 - index * 8, avgBpm: bpm + index * 2)
+        }
+        let rest = miles - Double(whole)
+        if rest > 0.05 {
+            splits.append(.init(meters: rest * RunUnit.mi.metres, seconds: Int(rest * mile), avgBpm: bpm + 6))
+        }
+        return RunDetailRecord(avgBpm: bpm + 3, maxBpm: bpm + 21, elevationGainM: nil, splits: splits)
     }
 
     private static func weeks(_ count: Int, from monday: Date) -> Date {

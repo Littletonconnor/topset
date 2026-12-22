@@ -4,17 +4,20 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Your lifts, the way History opens: Recent, what you did in the two weeks
+/// Your lifts, the way History opens: a row into Runs and walks for someone
+/// who has some, then Recent, what you did in the two weeks
 /// up to your last workout, newest first with the day you did it; then All
 /// lifts, A to Z. Each row names the lift and its est. max (or a hold's,
 /// carry's or cardio's own best) and opens its page. A search shows one list
-/// of the lifts that match.
+/// of what matches, runs and walks too.
 struct LiftsList: View {
     let search: String
 
     @Environment(\.modelContext) private var context
     @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
+    /// The Runs and walks row's words and bars; nil until they load.
+    @State private var runs: RunsAndWalksRow.Figures?
     /// The lists, worked out only when the search or the lifts change, never on each redraw.
     @State private var lists = Lists(recent: [], all: [])
 
@@ -39,17 +42,28 @@ struct LiftsList: View {
                         rows(lists.all, showsDay: true)
                     }
                 } else {
+                    if stats.contains(where: { Self.isRunOrWalk($0.exerciseID) }) {
+                        header("Runs and walks")
+                        NavigationLink(value: RunsAndWalksScreen.Route()) { RunsAndWalksRow(figures: runs) }
+                            .buttonStyle(.plain)
+                            .padding(.bottom, Space.s4)
+                    }
                     if !lists.recent.isEmpty {
                         header("Recent")
                         rows(lists.recent, showsDay: true)
                         header("All lifts").padding(.top, Space.s4)
                     }
-                    rows(lists.all, showsDay: false)
+                    if !lists.all.isEmpty { rows(lists.all, showsDay: false) }
                 }
             }
             .task(id: stats.map(\.lastPerformedAt)) {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
+            }
+            .task(id: stats.filter { Self.isRunOrWalk($0.exerciseID) }.map(\.lastPerformedAt)) {
+                let ran = await RunQuery.load(from: context.container)
+                let walked = await RunQuery.load(from: context.container, walks: true)
+                runs = await RunsAndWalksRow.Figures.of(ran + walked, now: .now)
             }
             .onChange(of: Arrangement(search: search, ids: stats.map(\.exerciseID)), initial: true) {
                 lists = Self.lists(stats, search: search)
@@ -82,11 +96,16 @@ struct LiftsList: View {
         let ids: [String]
     }
 
+    /// Runs and walks have a page of their own, so the lift lists leave them out.
+    private static func isRunOrWalk(_ exerciseID: String) -> Bool {
+        RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
+    }
+
     /// Recent and All lifts.
     struct Lists: Equatable {
         /// Lifts done in the two weeks up to the latest, newest first; none while searching.
         let recent: [ExerciseStats]
-        /// Every lift A to Z, or the ones a search matches.
+        /// Every lift A to Z, or everything a search matches.
         let all: [ExerciseStats]
 
         static func == (lhs: Lists, rhs: Lists) -> Bool {
@@ -103,6 +122,7 @@ struct LiftsList: View {
         guard search.isEmpty else {
             return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
         }
+        let stats = stats.filter { !isRunOrWalk($0.exerciseID) }
         let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
         return Lists(recent: stats.filter { ids.contains($0.exerciseID) }, all: stats.sorted(by: byName))
     }
@@ -169,7 +189,7 @@ struct LiftListRow: View {
 
     /// "Today", "Yesterday", the weekday within the last week ("Fri"), else
     /// the date ("Nov 28", with the year once it isn't this one).
-    static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+    nonisolated static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
         let start = calendar.startOfDay(for: date)
         let today = calendar.startOfDay(for: now)
         let days = calendar.dateComponents([.day], from: start, to: today).day ?? 0
