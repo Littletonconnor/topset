@@ -132,6 +132,8 @@ struct SetBadge: View {
             .font(.topsetLabel).monospacedDigit()
             .foregroundStyle(Palette.ink2)
             .lineLimit(1).minimumScaleFactor(0.7)
+            // A mark, not the set's words: past this size it no longer fits its disc.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(minWidth: Self.size, minHeight: Self.size)
             .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
             .overlay {

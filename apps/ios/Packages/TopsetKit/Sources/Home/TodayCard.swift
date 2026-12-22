@@ -63,7 +63,7 @@ struct TodayCard: View {
             noteLine
             if let detail {
                 Text(detail).font(isSentence ? .topsetBody : .topsetCallout).foregroundStyle(Palette.ink2)
-                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(large ? nil : 3).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Space.s1)
             }
             if let lineupDay = today.lineupDay {
@@ -80,7 +80,7 @@ struct TodayCard: View {
             Label(note, systemImage: "calendar.badge.clock")
                 .font(.topsetFootnote.weight(.semibold))
                 .foregroundStyle(Palette.ink2)
-                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 3).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s1)
         }
     }
@@ -166,7 +166,8 @@ struct TodayLineup: View {
                     ExerciseIcon(prescription.exerciseID, size: min(drawing, 56))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
-                            .foregroundStyle(Palette.ink).lineLimit(2)
+                            .foregroundStyle(Palette.ink)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         Text(verbatim: sets(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         if let beat, beat.exerciseID == prescription.exerciseID {
                             Text(verbatim: beat.text).font(.topsetFootnote.weight(.semibold)).monospacedDigit()
