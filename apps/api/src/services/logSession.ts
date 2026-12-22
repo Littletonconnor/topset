@@ -73,13 +73,17 @@ function setColumns(set: LoggedSet, exercise: SessionExercise, meta: Meta) {
   };
 }
 
-/** Writes a session and everything in it inside a transaction: insert, or replace and restore. */
+/**
+ * Writes a session and everything in it inside a transaction: insert, or
+ * replace and restore. The statements are sent together: a transaction has one
+ * connection, which runs them in this order, and a failed one rolls back all.
+ */
 export async function writeSession({ tx, caller, now }: Write, session: Session): Promise<void> {
   const meta = writeMeta(caller, now);
   const fields = sessionFields(session);
   const exerciseRows = session.exercises.map((exercise) => exerciseColumns(exercise, session.id, meta));
   const setRows = session.exercises.flatMap((exercise) => exercise.sets.map((set) => setColumns(set, exercise, meta)));
-  await tx
+  const savedSession = tx
     .insert(sessions)
     .values({ ...fields, ...meta })
     .onConflictDoUpdate({
@@ -93,20 +97,19 @@ export async function writeSession({ tx, caller, now }: Write, session: Session)
         rev: sql`${sessions.rev} + 1`,
       },
     });
-  await tx.execute(
-    sql`delete from ${sets} using ${sessionExercises}
+  const oldSets = sql`delete from ${sets} using ${sessionExercises}
         where ${sets.athleteId} = ${caller.athleteId} and ${sessionExercises.athleteId} = ${caller.athleteId}
-        and ${sets.sessionExerciseId} = ${sessionExercises.id} and ${sessionExercises.sessionId} = ${session.id}`,
-  );
-  await tx
+        and ${sets.sessionExerciseId} = ${sessionExercises.id} and ${sessionExercises.sessionId} = ${session.id}`;
+  const oldExercises = tx
     .delete(sessionExercises)
     .where(and(eq(sessionExercises.athleteId, caller.athleteId), eq(sessionExercises.sessionId, session.id)));
-  if (exerciseRows.length > 0) {
-    await tx.insert(sessionExercises).values(exerciseRows);
-  }
-  if (setRows.length > 0) {
-    await tx.insert(sets).values(setRows);
-  }
+  await Promise.all([
+    savedSession,
+    tx.execute(oldSets),
+    oldExercises,
+    ...(exerciseRows.length > 0 ? [tx.insert(sessionExercises).values(exerciseRows)] : []),
+    ...(setRows.length > 0 ? [tx.insert(sets).values(setRows)] : []),
+  ]);
 }
 
 /**

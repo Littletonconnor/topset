@@ -6,7 +6,7 @@ import { ProposeProgramOutput, ProposeSessionAdjustmentOutput } from "@topset/sc
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userCaller } from "../src/services/caller.ts";
 import { rejectProposal } from "../src/services/decideProposal.ts";
-import { listProposals } from "../src/services/proposals.ts";
+import { listProposals } from "../src/services/proposalList.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { connectAi, okOf, write } from "./aiConnection.ts";

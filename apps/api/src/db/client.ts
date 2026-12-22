@@ -1,6 +1,6 @@
 // The connection pool and the Drizzle handle. One small pool per process,
-// with prepared statements on: the API connects through Supabase's session
-// pooler, which keeps them (RFC 0010, part 2; RFC 0012, part 3).
+// with prepared statements on (preparedStatements.ts): the API connects through
+// Supabase's session pooler, which keeps them (RFC 0010, part 2; RFC 0012, part 3).
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { athletes } from "./athletes.ts";
@@ -9,6 +9,7 @@ import { aiConnections } from "./connections.ts";
 import { idempotencyKeys } from "./idempotency.ts";
 import { dataSources, metrics } from "./metrics.ts";
 import { notes } from "./notes.ts";
+import { preparing } from "./preparedStatements.ts";
 import { programs, programVersions } from "./programs.ts";
 import { proposals } from "./proposals.ts";
 import { sessionExercises, sessions, sets } from "./sessions.ts";
@@ -37,9 +38,13 @@ export interface DatabaseOptions {
   readonly poolMax: number;
 }
 
+/** Supabase's transaction pooler, the one kind of connection that can't keep a statement between queries. */
+const TRANSACTION_POOLER_PORT = "6543";
+
 export function openDatabase(options: DatabaseOptions) {
   const client = postgres(options.url, { max: options.poolMax, onnotice: () => undefined });
-  const db = drizzle({ client, schema: tables, casing: "snake_case" });
+  const keepsStatements = new URL(options.url).port !== TRANSACTION_POOLER_PORT;
+  const db = drizzle({ client: keepsStatements ? preparing(client) : client, schema: tables, casing: "snake_case" });
   return { db, close: async () => client.end({ timeout: 5 }) };
 }
 

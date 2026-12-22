@@ -94,11 +94,9 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
   const byLifter = new Map<AthleteID, WorkoutHead[]>();
   for (const row of rows) {
     const heads = byLifter.get(row.athleteId) ?? [];
+    byLifter.set(row.athleteId, heads);
     if (heads.length < RECENT_MAX) {
-      byLifter.set(row.athleteId, [
-        ...heads,
-        { id: row.id, name: row.name, localDate: row.localDate, minutes: minutesOf(row) },
-      ]);
+      heads.push({ id: row.id, name: row.name, localDate: row.localDate, minutes: minutesOf(row) });
     }
   }
   return byLifter;
@@ -139,26 +137,32 @@ export async function loadLifters(
   scope: { readonly friendIds: readonly AthleteID[]; readonly appOnly?: boolean },
 ): Promise<Lifter[]> {
   const { friendIds } = scope;
-  const profiles = await profilesOf(deps, caller, friendIds);
   const now = deps.now();
-  const todays = new Map(profiles.map(({ row }) => [row.id, localDate(now, row.tz)]));
-  const earliest = [...todays.values()].toSorted()[0] ?? localDate(now, "UTC");
-  const [loaded, active, recent] = await Promise.all([
+  // Everyone's today is within a day of UTC's, so nothing waits on their time zones: read a day wide, trim below.
+  const utc = localDate(now, "UTC");
+  const [profiles, loaded, active, recent] = await Promise.all([
+    profilesOf(deps, caller, friendIds),
     loadFriendSessions(deps, caller, {
       friendIds,
       exerciseIds: null,
-      from: addDays(earliest, -LEVEL_DAYS),
-      to: addDays(earliest, 2),
+      from: addDays(utc, -LEVEL_DAYS - 1),
+      to: addDays(utc, 1),
       appOnly: scope.appOnly ?? false,
     }),
     activeOf(deps, caller, friendIds),
-    recentOf(deps, caller, { friendIds, from: addDays(earliest, -LATEST_DAYS) }),
+    recentOf(deps, caller, { friendIds, from: addDays(utc, -LATEST_DAYS - 1) }),
   ]);
+  const todays = new Map(profiles.map(({ row }) => [row.id, localDate(now, row.tz)]));
+  const earliest = [...todays.values()].toSorted()[0] ?? utc;
+  const historyFrom = addDays(earliest, -LEVEL_DAYS);
+  const latestFrom = addDays(earliest, -LATEST_DAYS);
   const isCaller = (entry: (typeof profiles)[number]) => entry.row.id === caller.athleteId;
   const ordered = [...profiles.filter(isCaller), ...profiles.filter((entry) => !isCaller(entry))];
   return ordered.map(({ row, bodyweightLb }) => {
     const today = todays.get(row.id) ?? earliest;
-    const own = (loaded.get(row.id) ?? []).filter((session) => session.local_date <= today);
+    const own = (loaded.get(row.id) ?? []).filter(
+      (session) => session.local_date >= historyFrom && session.local_date <= today,
+    );
     const history = historyOf(own);
     const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
     return {
@@ -171,7 +175,7 @@ export async function loadLifters(
       runs: runsOf(own),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
-      recent: (recent.get(row.id) ?? []).filter((head) => head.localDate <= today),
+      recent: (recent.get(row.id) ?? []).filter((head) => head.localDate >= latestFrom && head.localDate <= today),
     };
   });
 }

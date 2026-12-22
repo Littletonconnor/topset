@@ -1,14 +1,15 @@
 // AI drafts: storing them, the one-pending-per-subject rule, and the sweep
 // that ends drafts the world has moved past (expired, or stale because the
 // program moved on). Proposing, deciding and undoing build on these.
-import { and, desc, eq, inArray, lte, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, ne, sql } from "drizzle-orm";
 import { Proposal } from "@topset/schema/audit.ts";
 import type { Diff } from "@topset/schema/audit.ts";
 import { ProposalID } from "@topset/schema/ids.ts";
 import type { ProgramID, VersionID } from "@topset/schema/ids.ts";
+import type { Database, Transaction } from "../db/client.ts";
 import { programs } from "../db/programs.ts";
 import { proposals } from "../db/proposals.ts";
-import type { Caller, Deps } from "./caller.ts";
+import type { Caller } from "./caller.ts";
 import type { Write } from "./writes.ts";
 import { recordChange } from "./changes.ts";
 import { newId } from "./ids.ts";
@@ -59,25 +60,9 @@ export async function dropDrafts({ tx, caller, now }: Write, programIds: readonl
     .where(and(eq(programs.athleteId, caller.athleteId), inArray(programs.id, ids), eq(programs.status, "draft")));
 }
 
-/**
- * Ends pending drafts the world has moved past: expired ones, and program
- * changes whose base version is no longer the program's current one.
- */
-export async function sweepProposals(write: Write): Promise<void> {
-  const { tx, caller, now } = write;
-  const ended = { status: "expired" as const, decidedAt: now, updatedAt: now, rev: sql`${proposals.rev} + 1` };
-  const expired = await tx
-    .update(proposals)
-    .set(ended)
-    .where(
-      and(eq(proposals.athleteId, caller.athleteId), eq(proposals.status, "pending"), lte(proposals.expiresAt, now)),
-    )
-    .returning({ programId: proposals.programId, kind: proposals.kind });
-  await dropDrafts(
-    write,
-    expired.filter((row) => row.kind === "new_program").map((row) => row.programId),
-  );
-  const stale = tx
+/** The caller's pending program changes whose base version is no longer the program's current one. */
+export const staleDrafts = (db: Database | Transaction, caller: Caller) =>
+  db
     .select({ id: proposals.id })
     .from(proposals)
     .innerJoin(programs, and(eq(programs.athleteId, proposals.athleteId), eq(programs.id, proposals.programId)))
@@ -89,10 +74,31 @@ export async function sweepProposals(write: Write): Promise<void> {
         ne(programs.currentVersionId, proposals.baseVersionId),
       ),
     );
+
+/** The caller's pending drafts past their date. */
+export const expiredBy = (caller: Caller, now: Date) =>
+  and(eq(proposals.athleteId, caller.athleteId), eq(proposals.status, "pending"), lte(proposals.expiresAt, now));
+
+/**
+ * Ends pending drafts the world has moved past: expired ones, and program
+ * changes whose base version is no longer the program's current one.
+ */
+export async function sweepProposals(write: Write): Promise<void> {
+  const { tx, caller, now } = write;
+  const ended = { status: "expired" as const, decidedAt: now, updatedAt: now, rev: sql`${proposals.rev} + 1` };
+  const expired = await tx
+    .update(proposals)
+    .set(ended)
+    .where(expiredBy(caller, now))
+    .returning({ programId: proposals.programId, kind: proposals.kind });
+  await dropDrafts(
+    write,
+    expired.filter((row) => row.kind === "new_program").map((row) => row.programId),
+  );
   await tx
     .update(proposals)
     .set({ ...ended, status: "stale" })
-    .where(and(eq(proposals.athleteId, caller.athleteId), inArray(proposals.id, stale)));
+    .where(and(eq(proposals.athleteId, caller.athleteId), inArray(proposals.id, staleDrafts(tx, caller))));
 }
 
 /** Marks this connection's pending draft on the same subject superseded. One pending per subject per connection. */
@@ -167,28 +173,4 @@ export async function insertProposal(write: Write, draft: NewProposal) {
   );
   const warnings = replaced.map((old) => `Replaced your earlier pending proposal "${old.title}".`);
   return { row, changeId, warnings };
-}
-
-/** The caller's drafts, newest first: pending only by default. Ends expired and stale ones first. */
-export async function listProposals(
-  deps: Deps,
-  caller: Caller,
-  filter: { readonly status: Proposal["status"] | "all" },
-): Promise<Proposal[]> {
-  const now = deps.now();
-  return deps.db.transaction(async (tx) => {
-    await sweepProposals({ tx, caller, now });
-    const rows = await tx
-      .select()
-      .from(proposals)
-      .where(
-        and(
-          eq(proposals.athleteId, caller.athleteId),
-          filter.status === "all" ? undefined : eq(proposals.status, filter.status),
-        ),
-      )
-      .orderBy(desc(proposals.createdAt))
-      .limit(50);
-    return rows.map(toProposal);
-  });
 }

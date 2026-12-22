@@ -117,7 +117,19 @@ export async function programView(
   ]);
   const block = blockOf(found);
   const scope = block === null ? null : { version: found.version, block, adjustments };
-  const loaded = await programSessions(deps, caller, { found, today: context.today });
+  const exerciseIds = found.version.days.flatMap((day) => day.prescriptions.map((slot) => slot.exercise_id));
+  const swapIds = adjustments.flatMap((a) =>
+    a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
+  );
+  const [loaded, names, proposals] = await Promise.all([
+    programSessions(deps, caller, { found, today: context.today }),
+    exerciseNames(deps, caller, [...exerciseIds, ...swapIds]),
+    programProposals(deps, caller, {
+      programId: found.program.id,
+      versionId: found.version.id,
+      tz: context.athlete.tz,
+    }),
+  ]);
   const sessions = loaded.program;
   const lifts = historyOf(loaded.all);
   const { week, nextWeek, position } = positionOf(scope, sessions, context);
@@ -125,11 +137,6 @@ export async function programView(
   const from = block?.start ?? context.today;
   const planned = scope === null ? [] : plannedInputs(plannedDays(scope, { from, to: context.today }));
   const done = adherence({ planned, sessions, from, to: context.today, as_of: context.today, week_from: from, block });
-  const exerciseIds = found.version.days.flatMap((day) => day.prescriptions.map((slot) => slot.exercise_id));
-  const swapIds = adjustments.flatMap((a) =>
-    a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
-  );
-  const names = await exerciseNames(deps, caller, [...exerciseIds, ...swapIds]);
   const calibrations = liftCalibrations(exerciseIds, {
     athlete: context.athlete,
     sessions: loaded.all,
@@ -151,10 +158,6 @@ export async function programView(
     },
     days: daysOf(found, shown),
     adjusted: scope === null ? [] : adjustedDays(scope, week ?? 1, names),
-    proposals: await programProposals(deps, caller, {
-      programId: found.program.id,
-      versionId: found.version.id,
-      tz: context.athlete.tz,
-    }),
+    proposals,
   };
 }

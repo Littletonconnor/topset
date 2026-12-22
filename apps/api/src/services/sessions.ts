@@ -1,5 +1,5 @@
 // Reading workouts: sessions in a window with their exercises and sets, in
-// three queries however many sessions there are (no row-by-row loading).
+// three queries in two trips however many sessions there are (no row-by-row loading).
 import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, ne } from "drizzle-orm";
 import type { SessionID } from "@topset/schema/ids.ts";
 import type { LoggedSet, Session, SessionExercise } from "@topset/schema/log.ts";
@@ -39,6 +39,27 @@ function toSet(row: SetRow): LoggedSet {
   };
 }
 
+/** Rows by the row they belong to, in the order read. */
+function groupedBy<K, R>(rows: readonly R[], keyOf: (row: R) => K): ReadonlyMap<K, readonly R[]> {
+  const groups = new Map<K, R[]>();
+  for (const row of rows) {
+    const group = groups.get(keyOf(row));
+    if (group === undefined) {
+      groups.set(keyOf(row), [row]);
+    } else {
+      group.push(row);
+    }
+  }
+  return groups;
+}
+
+interface Children {
+  /** Exercise entries by session id. */
+  readonly exercises: ReadonlyMap<SessionID, readonly ExerciseRow[]>;
+  /** Sets by exercise entry id. */
+  readonly sets: ReadonlyMap<ExerciseRow["id"], readonly SetRow[]>;
+}
+
 function toExercise(row: ExerciseRow, setRows: readonly SetRow[]): SessionExercise {
   return {
     id: row.id,
@@ -50,13 +71,11 @@ function toExercise(row: ExerciseRow, setRows: readonly SetRow[]): SessionExerci
     prescribed: row.prescribed,
     note: row.note,
     run: row.run,
-    sets: setRows
-      .filter((set) => set.sessionExerciseId === row.id)
-      .map((set) => measuredSet(toSet(set), exerciseById(row.exerciseId)?.tracking ?? null)),
+    sets: setRows.map((set) => measuredSet(toSet(set), exerciseById(row.exerciseId)?.tracking ?? null)),
   };
 }
 
-function toSession(row: SessionRow, children: { exercises: readonly ExerciseRow[]; sets: readonly SetRow[] }): Session {
+function toSession(row: SessionRow, children: Children): Session {
   return {
     id: row.id,
     ...metaOf(row),
@@ -77,9 +96,9 @@ function toSession(row: SessionRow, children: { exercises: readonly ExerciseRow[
     bodyweight_lb: row.bodyweightLb,
     note: row.note,
     health_workout_id: row.healthWorkoutId,
-    exercises: children.exercises
-      .filter((exercise) => exercise.sessionId === row.id)
-      .map((exercise) => toExercise(exercise, children.sets)),
+    exercises: (children.exercises.get(row.id) ?? []).map((exercise) =>
+      toExercise(exercise, children.sets.get(exercise.id) ?? []),
+    ),
   };
 }
 
@@ -87,37 +106,28 @@ export async function withChildren(deps: Deps, caller: Caller, rows: readonly Se
   if (rows.length === 0) {
     return [];
   }
-  const owner = eq(sessionExercises.athleteId, caller.athleteId);
-  const exercises = await deps.db
-    .select()
-    .from(sessionExercises)
-    .where(
-      and(
-        owner,
-        inArray(
-          sessionExercises.sessionId,
-          rows.map((row) => row.id),
-        ),
-      ),
-    )
-    .orderBy(asc(sessionExercises.position));
-  const setRows =
-    exercises.length === 0
-      ? []
-      : await deps.db
-          .select()
-          .from(sets)
-          .where(
-            and(
-              eq(sets.athleteId, caller.athleteId),
-              inArray(
-                sets.sessionExerciseId,
-                exercises.map((e) => e.id),
-              ),
-            ),
-          )
-          .orderBy(asc(sets.position));
-  return rows.map((row) => toSession(row, { exercises, sets: setRows }));
+  const inSessions = and(
+    eq(sessionExercises.athleteId, caller.athleteId),
+    inArray(
+      sessionExercises.sessionId,
+      rows.map((row) => row.id),
+    ),
+  );
+  const entryIds = deps.db.select({ id: sessionExercises.id }).from(sessionExercises).where(inSessions);
+  // Side by side: the sets find their entries themselves rather than wait for the first read's ids.
+  const [exercises, setRows] = await Promise.all([
+    deps.db.select().from(sessionExercises).where(inSessions).orderBy(asc(sessionExercises.position)),
+    deps.db
+      .select()
+      .from(sets)
+      .where(and(eq(sets.athleteId, caller.athleteId), inArray(sets.sessionExerciseId, entryIds)))
+      .orderBy(asc(sets.position)),
+  ]);
+  const children = {
+    exercises: groupedBy(exercises, (row) => row.sessionId),
+    sets: groupedBy(setRows, (row) => row.sessionExerciseId),
+  };
+  return rows.map((row) => toSession(row, children));
 }
 
 /** Sessions in the window, newest first. Discarded and deleted sessions are left out. */
