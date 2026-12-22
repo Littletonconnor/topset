@@ -14,11 +14,11 @@ struct RecordsWidget: View {
             size: size, verdict: verdict, event: isFresh, opens: data.latestRecord != nil
         ) {
             if let record = data.latestRecord {
-                // The set leads; the lift is its caption, shrinking before it would ever cut off.
+                // The lift leads: "215 × 8 @ 7" means nothing until you know what was lifted.
                 VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: record.name).font(.topsetHeadline).lineLimit(2)
+                        .foregroundStyle(isFresh ? Palette.onRecord : Palette.ink)
                     WidgetNumber(value: size == .small ? Self.loadAndReps(record.setText) : record.setText)
-                    Text(verbatim: record.name).font(.topsetFootnote).lineLimit(1)
-                        .foregroundStyle(isFresh ? Palette.onRecord : Palette.ink2)
                 }
             } else {
                 EmptyWidgetBody(sentence: "Beat a past best and it shows here.", outline: false)
@@ -45,7 +45,8 @@ struct RecordsWidget: View {
     }
 }
 
-/// Is each muscle getting enough? Each muscle's hard sets this week against
+/// Is each muscle getting enough? Each muscle's hard sets this week, or last
+/// week's until this one has a workout, against
 /// the low end of its weekly range, one row a muscle, the furthest behind
 /// first; the large size lists every muscle. A tap explains what counts as a
 /// hard set. Never one total across muscles, never tonnage.
@@ -57,8 +58,8 @@ struct VolumeWidget: View {
     var body: some View {
         WidgetTile(
             label: WidgetType.volume.title, systemImage: WidgetType.volume.systemImage, tint: Palette.accentText,
-            size: size, corner: String(localized: "This week"),
-            verdict: Self.verdict(data.volume, isDeload: data.isDeload), opens: true
+            size: size, corner: data.volumeIsLastWeek ? String(localized: "Last week") : String(localized: "This week"),
+            verdict: Self.verdict(data.volume, isDeload: data.isDeload, isLastWeek: data.volumeIsLastWeek), opens: true
         ) {
             if data.volume.isEmpty {
                 EmptyWidgetBody(sentence: "Log a workout to see how many sets each muscle gets.", outline: false)
@@ -78,14 +79,22 @@ struct VolumeWidget: View {
 
     /// "3 more sets for chest" for the muscle furthest behind, of every muscle shown or not.
     /// A deload week runs under every range on purpose, and says so instead.
-    static func verdict(_ volume: [HomeData.Volume], isDeload: Bool = false) -> Verdict? {
+    /// Until the week's first workout the card shows last week, in the past tense.
+    static func verdict(_ volume: [HomeData.Volume], isDeload: Bool = false, isLastWeek: Bool = false) -> Verdict? {
         guard !volume.isEmpty else { return nil }
         if isDeload { return .neutral(String(localized: "Deload week: fewer sets on purpose")) }
         let behind = volume.filter { $0.sets < $0.target }
         guard let most = behind.max(by: { $0.target - $0.sets < $1.target - $1.sets }) else {
-            return .up(String(localized: "Every muscle on track"))
+            return .up(
+                isLastWeek ? String(localized: "Every muscle got enough") : String(localized: "Every muscle on track"))
         }
         let short = Int((most.target - most.sets).rounded(.up))
+        if isLastWeek {
+            return .neutral(
+                short == 1
+                    ? String(localized: "\(most.group) came up 1 set short")
+                    : String(localized: "\(most.group) came up \(short) sets short"))
+        }
         let muscle = most.group.lowercased()
         return .neutral(
             short == 1

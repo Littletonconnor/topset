@@ -15,6 +15,10 @@ enum Tour {
         /// What to tap after launch to reach the start, each the beginning
         /// of a button's name, such as ["Squat"] for a program's Squat day.
         var path: [String] = []
+        /// "light" or "dark".
+        var appearance = "light"
+        /// A Dynamic Type category to launch in; nil is the phone's own.
+        var textSize: String?
     }
 
     /// Before anyone signs in, from an empty phone.
@@ -71,6 +75,17 @@ enum Tour {
         Start(name: "history-runs", screen: "history-runs", seed: "runner"),
         Start(name: "exercise-year", screen: "exercise", seed: "year", taps: false),
     ]
+
+    /// The main screens again in dark mode and at the largest text size, where a layout breaks first.
+    static let looks =
+        ["home", "workout", "programs", "history", "you"].map { (name: String) in
+            Start(name: "\(name)-dark", screen: name, taps: false, appearance: "dark")
+        }
+        + ["home", "workout", "programs", "history"].map { (name: String) in
+            Start(
+                name: "\(name)-largest-text", screen: name, taps: false,
+                textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        }
 
     /// Screens two or more taps in, reached by tapping `path` first.
     static let deep = [

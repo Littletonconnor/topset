@@ -64,7 +64,6 @@ extension LiveWorkoutScreen {
             ScrollView {
                 page(row, count: count)
                     .padding(.horizontal, Space.s4)
-                    .padding(.top, Space.s2)
                     .padding(.bottom, Space.s8)
                     // A tap on the page, off any field or button, puts the keypad away.
                     .contentShape(.rect)

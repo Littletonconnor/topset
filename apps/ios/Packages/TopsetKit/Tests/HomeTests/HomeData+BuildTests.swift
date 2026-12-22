@@ -63,6 +63,19 @@ struct HomeDataBuildTests {
         #expect(data.volume.last?.sets == 0)
     }
 
+    @Test("until the week's first workout the card counts last week, and says so")
+    func lastWeekUntilTheFirstWorkout() async throws {
+        try workout(["barbell-bench-press"], load: 185, daysAgo: 7)
+        let before = await HomeData.load(from: container, now: now)
+        #expect(before.volumeIsLastWeek)
+        #expect(before.volume.first { $0.group == "Chest" }?.sets == 3)
+
+        try workout(["back-squat"], load: 225, daysAgo: 0)
+        let after = await HomeData.load(from: container, now: now)
+        #expect(!after.volumeIsLastWeek)
+        #expect(after.volume.first { $0.group == "Chest" }?.sets == 0)
+    }
+
     @Test("a muscle last trained five weeks ago drops out")
     func oldMuscleDropsOut() async throws {
         try workout(["back-squat"], load: 225, daysAgo: 35)

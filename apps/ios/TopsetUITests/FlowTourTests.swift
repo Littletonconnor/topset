@@ -23,6 +23,7 @@ final class FlowTourTests: XCTestCase {
     @MainActor func testHistory() { Tour.history.forEach(crawl) }
     @MainActor func testYou() { Tour.you.forEach(crawl) }
     @MainActor func testStates() { Tour.states.forEach(crawl) }
+    @MainActor func testLooks() { Tour.looks.forEach(crawl) }
     @MainActor func testDeep() { Tour.deep.forEach(crawl) }
 
     /// Keeps `start` page by page, then relaunches onto it once per thing
@@ -62,7 +63,10 @@ final class FlowTourTests: XCTestCase {
 
     /// A fresh launch of the seeded lifter onto `start`.
     @MainActor private func open(_ start: Tour.Start) -> XCUIApplication {
-        let app = Launch.app(Launch.Options(screen: start.screen, seeded: start.seeded, seed: start.seed))
+        let app = Launch.app(
+            Launch.Options(
+                screen: start.screen, seeded: start.seeded, seed: start.seed, appearance: start.appearance,
+                textSize: start.textSize))
         Launch.settle(1.5)
         TourCamera(test: self).dismissSystemAlert()
         for name in start.path {

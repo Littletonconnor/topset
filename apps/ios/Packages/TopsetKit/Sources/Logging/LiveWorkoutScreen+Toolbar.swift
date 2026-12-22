@@ -3,7 +3,7 @@ import Store
 import SwiftUI
 
 /// The live workout's toolbar (Minimize, the workout's clock, Ask your AI on a
-/// program day, Finish) and its empty state.
+/// program day once one is connected, Finish) and its empty state.
 extension LiveWorkoutScreen {
     var emptyState: some View {
         EmptyWorkoutView(onAsk: plan == nil ? { sheet = .link(.askSession(date: workout.startedAt)) } : nil)
@@ -29,7 +29,7 @@ extension LiveWorkoutScreen {
                 .accessibilityLabel(Text(verbatim: workout.name))
                 .accessibilityValue(Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false))
         }
-        if let plan {
+        if let plan, hasAI {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Ask your AI", systemImage: "sparkles") { sheet = .link(.ask(plan)) }
             }
