@@ -144,6 +144,7 @@ private struct StartRow<Lead: View>: View {
 
     @ViewBuilder private var heading: some View {
         Text(verbatim: name).font(.topsetBody).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
         Badge(verbatim: length)
     }
 }

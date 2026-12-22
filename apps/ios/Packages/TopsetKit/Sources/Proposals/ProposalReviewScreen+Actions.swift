@@ -32,6 +32,8 @@ extension ProposalReviewScreen {
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
         }
+        // The dock stays under half the screen, so the draft above it can be read.
+        .inFixedShape()
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }

@@ -101,7 +101,7 @@ struct PastChallengesScreen: View {
             )
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
-            .lineLimit(3)
+            .maxLines(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -7,10 +7,15 @@ import SwiftUI
 /// big number for the reader, and everyone else under it. A workouts duel
 /// compares shares of each plan; a lift duel compares pace against each
 /// level; a race shows this week's places; a goal shows days done together.
-/// Runs keep the member list.
+/// A miles race shows the places by distance; a miles duel and a miles goal keep the member list.
 struct ChallengeBoard: View {
     let challenge: ChallengeRecord
     let today: String
+
+    /// Whether a kind has a board. The other kinds show the plain member list.
+    static func draws(_ kind: ChallengeKind) -> Bool {
+        kind != .miles && kind != .milesGoal
+    }
 
     var body: some View {
         switch challenge.kind {

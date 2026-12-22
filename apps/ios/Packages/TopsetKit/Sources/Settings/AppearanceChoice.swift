@@ -26,9 +26,10 @@ struct AppearanceChoice: View {
                         }
                     }
                 Text(appearance.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    // Three share the row: a longer word shrinks rather than breaking in two.
+                    // Three share the row, so all three stop growing at one size.
                     .lineLimit(1)
-                    .minimumScaleFactor(0.4)
+                    .minimumScaleFactor(0.8)
+                    .inFixedShape()
                 check
             }
             .frame(maxWidth: .infinity)
