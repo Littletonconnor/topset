@@ -39,13 +39,11 @@ struct ClubInviteCard: View {
                 if let refusal {
                     Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
-                HStack(spacing: Space.s3) {
+                ButtonPair {
+                    CardButton("Not now", .gray) { answer(join: false) }
                     if !atLimit {
-                        Button(answering ? "Accepting" : "Accept") { answer(join: true) }
-                            .buttonStyle(.borderedProminent)
+                        CardButton(answering ? "Joining" : "Accept") { answer(join: true) }
                     }
-                    Button("Not now") { answer(join: false) }
-                        .buttonStyle(.bordered)
                 }
                 .disabled(answering)
             }

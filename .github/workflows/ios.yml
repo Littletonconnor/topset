@@ -164,7 +164,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        # The states a layout breaks in first, so they get the first free Macs.
+        shard: [5, 6, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
 

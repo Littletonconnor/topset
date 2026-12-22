@@ -68,7 +68,7 @@ struct WorkoutsRaceBoard: View {
                 .font(.topsetFootnote.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(place == 0 ? Palette.ink : Palette.ink2)
-                .frame(width: 20)
+                .frame(minWidth: 20)
                 .padding(.leading, Space.s3)
             BoardRow(member: member, line: ChallengeBoardText.days(member)) {
                 Text(verbatim: "\(Int((member.score ?? 0).rounded()))")
@@ -96,17 +96,19 @@ struct LastWeekPodium: View {
                         .font(.topsetFootnote.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(place.place == 1 ? Palette.ink : Palette.ink2)
-                        .frame(width: 16)
+                        .frame(minWidth: 16)
                     FriendFace(name: place.displayName, me: place.me, size: 28)
-                    Text(verbatim: place.me ? String(localized: "You") : place.displayName)
-                        .font(place.me ? .topsetHeadline : .topsetBody)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                    Spacer()
-                    Text(verbatim: score(place.score))
-                        .font(.topsetBody)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink2)
+                    SideBySide {
+                        Text(verbatim: place.me ? String(localized: "You") : place.displayName)
+                            .font(place.me ? .topsetHeadline : .topsetBody)
+                            .foregroundStyle(Palette.ink)
+                            .maxLines(1)
+                    } trailing: {
+                        Text(verbatim: score(place.score))
+                            .font(.topsetBody)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }

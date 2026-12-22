@@ -15,9 +15,9 @@ struct LibraryRow: View {
         HStack(spacing: Space.s3) {
             RowIcon("list.bullet.rectangle", prominent: program.status == .active)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
+                Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
                 Text(verbatim: Self.detail(program, run: run)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                    .maxLines(1)
             }
             Spacer(minLength: 0)
         }

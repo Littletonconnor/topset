@@ -87,20 +87,23 @@ public struct MonthRecapScreen: View {
                     if index > 0 { Divider().padding(.leading, 68) }
                     HStack(spacing: Space.s3) {
                         ExerciseIcon(lift.exerciseID, size: 36)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: lift.name).font(.topsetBody).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(verbatim: MonthRecapText.moved(lift))
-                                .font(.topsetFootnote)
+                        SideBySide {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: lift.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
+                                Text(verbatim: MonthRecapText.moved(lift))
+                                    .font(.topsetFootnote)
+                                    .monospacedDigit()
+                                    .foregroundStyle(Palette.ink2)
+                            }
+                        } trailing: {
+                            Text(verbatim: "+\(lift.percent)%")
+                                .font(.topsetHeadline)
                                 .monospacedDigit()
-                                .foregroundStyle(Palette.ink2)
+                                .foregroundStyle(Palette.statusUp)
                         }
-                        Spacer(minLength: Space.s2)
-                        Text(verbatim: "+\(lift.percent)%")
-                            .font(.topsetHeadline)
-                            .monospacedDigit()
-                            .foregroundStyle(Palette.accent)
                     }
                     .padding(.horizontal, Space.s4)
+                    .padding(.vertical, Space.s2)
                     .frame(minHeight: 60)
                     .accessibilityElement(children: .combine)
                 }

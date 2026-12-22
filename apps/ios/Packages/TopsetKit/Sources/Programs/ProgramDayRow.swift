@@ -25,8 +25,8 @@ struct ProgramDayRow: View {
                     DateTile(place: place)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+                    Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
+                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
                 }
                 Spacer(minLength: Space.s2)
                 trailing

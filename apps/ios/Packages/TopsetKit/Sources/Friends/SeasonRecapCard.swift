@@ -6,6 +6,8 @@ import SwiftUI
 struct SeasonRecapCard: View {
     let recap: SeasonRecapText
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionLabel("The season")
@@ -38,12 +40,17 @@ struct SeasonRecapCard: View {
     }
 
     private func weeks(_ member: SeasonRecapText.Member) -> some View {
-        HStack(alignment: .bottom, spacing: Space.s3) {
+        let large = typeSize.isAccessibilitySize
+        let layout =
+            large
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: Space.s3))
+        return layout {
             Text(verbatim: member.name)
                 .font(member.me ? .topsetHeadline : .topsetBody)
                 .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .frame(width: 72, alignment: .leading)
+                .maxLines(1)
+                .frame(width: large ? nil : 72, alignment: .leading)
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(Array(member.weeks.enumerated()), id: \.offset) { index, share in
                     let counted = member.counted.indices.contains(index) && member.counted[index]

@@ -24,7 +24,7 @@ struct LogLinkRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
+                Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
             }
             .padding(.vertical, Space.s3)
             Spacer(minLength: Space.s2)

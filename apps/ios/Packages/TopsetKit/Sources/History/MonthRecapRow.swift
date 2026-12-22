@@ -15,6 +15,7 @@ struct MonthRecapRow: View {
         NavigationLink(value: MonthRecapRoute(month: month)) {
             HStack(spacing: Space.s3) {
                 Image(systemName: "calendar")
+                    .inFixedShape()
                     .foregroundStyle(Palette.accent)
                     .frame(width: 24)
                     .accessibilityHidden(true)
@@ -25,6 +26,7 @@ struct MonthRecapRow: View {
                 Chevron()
             }
             .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
             .frame(minHeight: 52)
             .contentShape(.rect)
         }

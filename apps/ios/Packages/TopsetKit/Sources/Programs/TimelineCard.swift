@@ -13,9 +13,9 @@ struct TimelineCard: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
+                SideBySide {
                     Text(verbatim: program.name).font(.topsetTitle3).foregroundStyle(Palette.ink)
-                    Spacer(minLength: Space.s2)
+                } trailing: {
                     Badge(verbatim: status)
                 }
                 Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)

@@ -10,6 +10,8 @@ struct FriendsWeekSection: View {
     static let shown = 5
     let people: [FriendRecord]
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var friendCount: Int { people.filter { !$0.me }.count }
 
     var body: some View {
@@ -46,18 +48,20 @@ struct FriendsWeekSection: View {
     private func row(_ person: FriendRecord) -> some View {
         HStack(spacing: Space.s3) {
             FriendFace(name: person.displayName, me: person.me)
-            Text(verbatim: person.me ? "You" : person.displayName)
-                .font(person.me ? .topsetHeadline : .topsetBody)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-            Spacer(minLength: Space.s2)
-            if let week = person.week {
-                VStack(alignment: .trailing, spacing: Space.s1) {
-                    Text(verbatim: FriendsText.week(week) ?? "")
-                        .font(.topsetFootnote)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink2)
-                    WeekDots(week: week)
+            SideBySide {
+                Text(verbatim: person.me ? "You" : person.displayName)
+                    .font(person.me ? .topsetHeadline : .topsetBody)
+                    .foregroundStyle(Palette.ink)
+                    .maxLines(1)
+            } trailing: {
+                if let week = person.week {
+                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Space.s1) {
+                        Text(verbatim: FriendsText.week(week) ?? "")
+                            .font(.topsetFootnote)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                        WeekDots(week: week)
+                    }
                 }
             }
         }

@@ -11,13 +11,17 @@ struct TrophyCase: View {
     /// Opens a trophy's story; nil for a friend's case.
     var onOpen: ((TrophyCountRecord) -> Void)?
 
-    private let columns = [GridItem(.adaptive(minimum: 96), spacing: Space.s3)]
+    /// Wider columns for larger text, so "champion" never breaks mid-word.
+    @ScaledMetric(relativeTo: .footnote) private var columnWidth: CGFloat = 96
 
     var body: some View {
         if !trophies.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
                 SectionLabel(title)
-                LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s3) {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: min(columnWidth, 200)), spacing: Space.s3)],
+                    alignment: .leading, spacing: Space.s3
+                ) {
                     ForEach(ordered) { trophy in
                         if let onOpen {
                             Button {
@@ -46,6 +50,7 @@ struct TrophyCase: View {
         VStack(spacing: Space.s1) {
             Image(systemName: ChallengeText.trophySymbol(trophy.kind))
                 .font(.title2)
+                .inFixedShape()
                 .foregroundStyle(Palette.ink)
                 .frame(height: 32)
                 .accessibilityHidden(true)
@@ -53,7 +58,7 @@ struct TrophyCase: View {
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .maxLines(2)
             Text(verbatim: "×\(trophy.count)")
                 .font(.topsetFootnote)
                 .monospacedDigit()

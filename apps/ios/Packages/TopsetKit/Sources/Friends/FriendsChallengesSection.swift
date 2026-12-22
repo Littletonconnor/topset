@@ -57,6 +57,7 @@ struct FriendsChallengesSection: View {
             HStack(spacing: Space.s3) {
                 Image(systemName: "plus")
                     .font(.topsetBody)
+                    .inFixedShape()
                     .foregroundStyle(Palette.accent)
                     .frame(width: 40, height: 40)
                     .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
@@ -69,6 +70,7 @@ struct FriendsChallengesSection: View {
                 Chevron()
             }
             .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
             .frame(minHeight: 60)
             .contentShape(.rect)
         }

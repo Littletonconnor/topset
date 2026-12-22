@@ -24,7 +24,7 @@ struct ChallengeInviteRow: View {
                     .padding(Space.s3)
                     .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
             }
-            HStack(spacing: Space.s2) {
+            ButtonPair {
                 CardButton("Not now", .gray) { onDecline(challenge) }
                 CardButton(accepting == challenge.id ? "Joining" : "Accept") { onAccept(challenge) }
                     .disabled(accepting == challenge.id)

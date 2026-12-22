@@ -1,3 +1,5 @@
+import Foundation
+
 /// Where the canvas tour starts: every screen the debug app opens straight
 /// onto with `-TopsetScreen` (`Store/ScreenTour.swift`), grouped the way the
 /// design canvas pages are. `FlowTourTests` photographs each one, scrolled
@@ -5,7 +7,7 @@
 enum Tour {
     /// One screen the tour opens. `screen` nil is what the app opens on.
     struct Start {
-        let name: String
+        var name: String
         let screen: String?
         var seeded = true
         /// The DemoSeed lifter, such as week3 or year.
@@ -82,9 +84,7 @@ enum Tour {
             Start(name: "\(name)-dark", screen: name, taps: false, appearance: "dark")
         }
         + ["home", "workout", "programs", "history"].map { (name: String) in
-            Start(
-                name: "\(name)-largest-text", screen: name, taps: false,
-                textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+            Start(name: "\(name)-largest-text", screen: name, taps: false, textSize: Launch.largestText)
         }
 
     /// Screens two or more taps in, reached by tapping `path` first.
@@ -101,4 +101,68 @@ enum Tour {
         Start(name: "you-friends", screen: "you", path: ["Friends"]),
         Start(name: "you-runs", screen: "you", path: ["Runs from your apps"]),
     ]
+
+    /// Friends, each kind of challenge, the monthly group, results and the
+    /// start sheet, then the same screens with one friend and nothing running.
+    static let friends =
+        [
+            friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley Chen"]),
+            friend("friends-strength", ["Friends", "Strength"]),
+            friend("friends-latest", ["Friends", "Latest workouts"]),
+            friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add friends"]),
+            friend("challenges", ["Challenges"]),
+        ]
+        + [
+            ("week", "Workouts duel with"), ("both", "Week together with"), ("duel", "Barbell Bench Press duel"),
+            ("race", "Workouts race with"), ("together", "Workouts together in"), ("miles", "Miles duel with"),
+            ("miles-race", "Miles race with"), ("group", "Dawn milers"), ("start", "Start a challenge"),
+            ("past", "Past challenges"), ("result", "See how it went"),
+        ].map { friend("challenges-\($0.0)", ["Challenges", $0.1]) }
+        + [
+            Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
+            Start(name: "challenges-empty", screen: "home", seed: "first-friend", taps: false, path: ["Challenges"]),
+        ]
+
+    /// Dark mode past the main tabs.
+    static let dark =
+        (friends + quiet).map { start in
+            var start = start
+            start.name += "-dark"
+            start.appearance = "dark"
+            return start
+        }
+
+    /// The largest text size past the main tabs, where rows and pairs of buttons run out of room.
+    static let largestText =
+        (friends + quiet).map { start in
+            var start = start
+            start.name += "-largest-text"
+            start.textSize = Launch.largestText
+            return start
+        }
+
+    /// One look each, no taps: programs, history, settings, setup and sign-in.
+    private static let quiet: [Start] =
+        (signedOut + programs + history + you + setup + deep).filter {
+            [
+                "welcome", "signin-code", "programs-program", "programs-build", "review", "checkin", "changelog",
+                "history-calendar", "history-day", "exercise", "settings-profile", "settings-connections",
+                "settings-appearance", "settings-data", "setup-week", "setup-notifications", "setup-first_program",
+                "program-day", "program-edit", "programs-all", "you-body",
+            ].contains($0.name)
+        }.map { start in
+            var start = start
+            start.taps = false
+            return start
+        }
+
+    private static func friend(_ name: String, _ path: [String]) -> Start {
+        Start(name: name, screen: "home", seed: "friends", taps: false, path: path)
+    }
+
+    /// The month before this one, as its recap row starts.
+    private static var lastMonth: String {
+        let month = Calendar.current.date(byAdding: .month, value: -1, to: .now) ?? .now
+        return month.formatted(.dateTime.month(.wide))
+    }
 }
