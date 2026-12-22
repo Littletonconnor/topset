@@ -61,7 +61,8 @@ struct RunJournalFileTests {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("hello".utf8).write(to: url)
         let file = RunJournalFile(url: url)
-        #expect(await RunTracker.reopen(file) == nil)
+        let back = await RunTracker.reopen(file)
+        #expect(back == nil)
         #expect(!file.exists)
     }
 }

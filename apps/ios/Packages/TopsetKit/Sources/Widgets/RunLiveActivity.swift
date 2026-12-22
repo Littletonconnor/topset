@@ -1,5 +1,6 @@
 import Activities
 import ActivityKit
+import AppIntents
 import DesignSystem
 import SwiftUI
 import WidgetKit
@@ -157,7 +158,11 @@ struct PauseCircle: View {
     let paused: Bool
 
     var body: some View {
-        Button(intent: PauseRunIntent(paused: !paused)) {
+        if paused { button(ResumeRunIntent()) } else { button(PauseRunIntent()) }
+    }
+
+    private func button(_ intent: some AppIntent) -> some View {
+        Button(intent: intent) {
             Image(systemName: paused ? "play.fill" : "pause.fill")
                 .font(.system(size: 20, weight: .bold))
                 .frame(width: 50, height: 50)

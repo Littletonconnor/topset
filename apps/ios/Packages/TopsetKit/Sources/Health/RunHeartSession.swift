@@ -13,6 +13,8 @@ final class RunHeartSession {
     private var session: HKWorkoutSession?
     private var builder: HKLiveWorkoutBuilder?
     private var relay: HeartRelay?
+    /// What the session being started is for.
+    private var configuration: HKWorkoutConfiguration?
     /// Bumped at each start and end, so a session handed back late is let go.
     private var generation = 0
 
@@ -26,6 +28,7 @@ final class RunHeartSession {
             store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
         else { return }
         relay = HeartRelay { bpm, date in Task { @MainActor in onBeat(bpm, date) } }
+        self.configuration = configuration
         generation += 1
         guard reopening else {
             begin(configuration, at: start)
@@ -37,7 +40,7 @@ final class RunHeartSession {
                 Task { @MainActor in Diagnostics.report(error, area: "health.run_session_recover") }
             }
             Task { @MainActor in
-                guard let self, self.generation == mine else {
+                guard let self, self.generation == mine, let configuration = self.configuration else {
                     recovered?.end()
                     return
                 }
