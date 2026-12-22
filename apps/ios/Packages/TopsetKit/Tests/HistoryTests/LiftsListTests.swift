@@ -49,7 +49,13 @@ struct LiftsListTests {
         ]
         let lists = LiftsList.lists(stats, search: "")
         #expect(lists.recent.isEmpty)
+        #expect(!lists.titlesAll)
         #expect(lists.all.map(\.exerciseID) == ["back-squat", "barbell-row"])
+
+        let walk = ExerciseStats(exerciseID: RunExercises.walk, name: "Walk", performedAt: now)
+        let withWalk = LiftsList.lists(stats + [walk], search: "")
+        #expect(withWalk.recent.isEmpty)
+        #expect(withWalk.titlesAll)
     }
 
     @Test("the day reads Today, Yesterday, a weekday within the week, then a date")

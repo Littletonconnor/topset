@@ -42,8 +42,7 @@ struct LiftsList: View {
                         rows(lists.all, showsDay: true)
                     }
                 } else {
-                    let hasRuns = stats.contains { Self.isRunOrWalk($0.exerciseID) }
-                    if hasRuns {
+                    if lists.hasRuns {
                         header("Runs and walks")
                         NavigationLink(value: RunsAndWalksScreen.Route()) { RunsAndWalksRow(figures: runs) }
                             .buttonStyle(.plain)
@@ -56,7 +55,7 @@ struct LiftsList: View {
                     }
                     // Alone, the full list carries the days Recent would.
                     if !lists.all.isEmpty {
-                        if hasRuns || !lists.recent.isEmpty { header("All lifts") }
+                        if lists.titlesAll { header("All lifts") }
                         rows(lists.all, showsDay: lists.recent.isEmpty)
                     }
                 }
@@ -113,10 +112,14 @@ struct LiftsList: View {
         let recent: [ExerciseStats]
         /// Every lift A to Z, or everything a search matches.
         let all: [ExerciseStats]
+        /// Whether a run or walk is logged, which puts their row above the lifts.
+        var hasRuns = false
+        /// "All lifts" needs its title only under another list.
+        var titlesAll: Bool { hasRuns || !recent.isEmpty }
 
         static func == (lhs: Lists, rhs: Lists) -> Bool {
             lhs.recent.map(\.exerciseID) == rhs.recent.map(\.exerciseID)
-                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID)
+                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID) && lhs.hasRuns == rhs.hasRuns
         }
     }
 
@@ -128,11 +131,12 @@ struct LiftsList: View {
         guard search.isEmpty else {
             return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
         }
+        let logged = stats.count
         let stats = stats.filter { !isRunOrWalk($0.exerciseID) }
         let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
         // Every lift is recent: one list says it once.
         let recent = ids.count == stats.count ? [] : stats.filter { ids.contains($0.exerciseID) }
-        return Lists(recent: recent, all: stats.sorted(by: byName))
+        return Lists(recent: recent, all: stats.sorted(by: byName), hasRuns: stats.count < logged)
     }
 
     /// The lifts done within `recentDays` of the latest one, so a lifter back
