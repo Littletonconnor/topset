@@ -50,6 +50,8 @@ Home reads the last 31 days of `BodyMetric` rows and calls `Readiness.score`, th
 
 `Activities` holds `WorkoutActivityAttributes`, whose content state is the workout name, sets done and total, the next set as `185 × 8`, and the rest timer's end and length, well under 4 KB. Its two intents, Log set and Add 15 seconds, are `LiveActivityIntent`s that call a handler the app installs at launch, so the intent runs `WorkoutLog` in the app's process and the Live Activity updates from that write. The `Logging` feature starts the activity when a workout opens, updates it on every write, and ends it on Finish or Discard. Timers are drawn with SwiftUI's timer text, which counts down without updates.
 
+The same handlers serve Siri, the Shortcuts app, Control Center and the Action button. Start workout is a foreground intent [[9]](#sources): iOS opens the app, which starts today's workout from the same day Today's card offers, or opens Today when there is a choice to make. Log next set, Start rest and Skip rest are `LiveActivityIntent`s that run with the app closed and return one spoken line. The Siri phrases are declared in the app target; the two controls, Start workout and Log next set, are in `Widgets`.
+
 ### 4. Widgets read a snapshot from an App Group
 
 The app writes `WidgetSnapshot` (today's session, this week's sessions and tonnage, and up to eight lifts with their e1RM history) as JSON into the App Group container whenever a workout is saved or the app leaves the foreground, then asks WidgetKit to reload while still in the foreground, where reloads cost no budget [[5]](#sources). The widget extension decodes the file and never touches SwiftData, which keeps it well inside its memory limit [[4]](#sources) and avoids two processes writing one store.
@@ -72,6 +74,7 @@ The app gets HealthKit and the App Group `group.app.topset.Topset`; the extensio
 6. [Apple, Displaying live data with Live Activities](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities). Official docs. The 4 KB cap, eight-hour limit, no network, intents in the app's process.
 7. [Apple, AppIntentsPackage](https://developer.apple.com/documentation/appintents/appintentspackage). Official docs.
 8. [Apple Developer Forums, AppIntents don't show up in Shortcuts app when in SPM package](https://developer.apple.com/forums/thread/759160). Engineering reports; posters disagree about Xcode 26.
+9. [Apple, supportedModes](https://developer.apple.com/documentation/appintents/appintent/supportedmodes). Official docs. iOS 26's foreground and background modes, in place of `openAppWhenRun`.
 
 ### What we learned
 

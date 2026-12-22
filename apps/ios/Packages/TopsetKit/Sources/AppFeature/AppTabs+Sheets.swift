@@ -104,7 +104,10 @@ extension AppTabs {
     /// either opens once the start sheet has gone.
     func afterSheet() {
         zoomSource = nil
-        if let start = runAfterSheet {
+        if workoutAfterSheet {
+            workoutAfterSheet = false
+            workout = WorkoutLog(context: context).activeWorkout()
+        } else if let start = runAfterSheet {
             runAfterSheet = nil
             let gate = runHealth
             runHealth = nil

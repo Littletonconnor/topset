@@ -65,6 +65,10 @@ On the next TestFlight build.
       pause before the next lift feels right. Then lock the phone when the next
       set still needs a number: the Lock Screen's pencil should open the
       workout.
+- [ ] 🙋 **Siri and the Action button**: with the phone locked, say "Log my set
+      in Topset" during a workout, then set Settings › Action Button ›
+      Controls to Topset's Start workout and press it. Say if a phrase isn't
+      understood.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
 - [ ] 🙋 **Track a run**: Programs › Run or walk › Start, allow location,
@@ -1399,16 +1403,6 @@ muscles shown on its Exercise screen.**
       mid-workout, with the exercise's drawing.
 - [ ] 🤖 On the canvas History page.
 
-### Siri, Shortcuts and Control Center
-
-**Done when "Start my workout" from Siri, the Action button or Control
-Center opens today's workout.**
-
-- [ ] 🤖 App Shortcuts: start today's workout, log the next set as
-      planned, start or skip rest.
-- [ ] 🤖 A Control Center control and Action button support for starting
-      a workout.
-
 ## Later
 
 ### Xcode 27
@@ -2341,6 +2335,13 @@ See [RFC 0012](rfc/0012-api-stack.md).
 
 - [x] `packages/training`: e1RM, volume, readiness, progression, with shared
       JSON fixtures (136 tests).
+
+### Siri, Shortcuts and Control Center
+
+- [x] 🤖 App Shortcuts: start today's workout, log the next set as
+      planned, start or skip rest.
+- [x] 🤖 Control Center controls, which the Action button can use too, for
+      starting a workout and logging the next set.
 
 ### Exercise catalog
 

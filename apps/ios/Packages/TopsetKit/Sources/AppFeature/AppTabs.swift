@@ -59,6 +59,8 @@ struct AppTabs: View {
     @State var runHealth: RunHealthGate?
     /// Add a past run was tapped: Log a run opens once the start sheet closes.
     @State var pastRunNext = false
+    /// Start workout was asked for over a sheet: the workout opens once the sheet closes.
+    @State var workoutAfterSheet = false
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
@@ -145,7 +147,8 @@ struct AppTabs: View {
             if scenePhase == .active { await sync.keepFresh() }
         }
         .onOpenURL { url in openURL(url) }
-        .onChange(of: notifications?.link) {
+        // At once too: Start workout can set it before the tabs are on screen.
+        .onChange(of: notifications?.link, initial: true) {
             guard let link = notifications?.link else { return }
             notifications?.link = nil
             open(link)

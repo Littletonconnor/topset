@@ -10,7 +10,7 @@ import UserNotifications
 /// banners while the app is open (iOS hides them in the foreground otherwise).
 @Observable
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
-    /// The link of the last notification tapped, until the tabs open it.
+    /// The link of the last notification tapped, or Start workout's, until the tabs open it.
     var link: DeepLink?
 
     /// UIKit asserts that `completionHandler` runs on the main thread when a tap

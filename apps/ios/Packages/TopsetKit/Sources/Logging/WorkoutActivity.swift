@@ -128,22 +128,23 @@ public enum WorkoutActivity {
         }
     }
 
-    /// Connects the Live Activity's buttons to the database. Called once at
-    /// launch; the buttons act on whichever workout is running.
+    /// Connects the Live Activity's button, Siri, Shortcuts and the controls to
+    /// the database. Called once at launch; each acts on whichever workout is running.
     public static func install(container: ModelContainer) {
         let actions = LiveWorkoutActions.shared
-        actions.logNextSet = {
-            let workoutLog = WorkoutLog(context: container.mainContext)
-            guard let workout = workoutLog.activeWorkout(), let set = WorkoutProgress(workout).current else { return }
-            let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
-            // A set missing its weight or reps has no ✓ there: a tap opens the app to type it.
-            guard SetCheck.log(set, via: .liveActivity, with: workoutLog, athlete: athlete) else {
-                sync(workout)
-                return
-            }
-            SetCheck.moveLoads(after: set, with: workoutLog)
+        actions.logNextSet = { run(in: container) { QuickActions.logNextSet(in: $0) } }
+        actions.startRest = { run(in: container) { QuickActions.startRest(in: $0) } }
+        actions.skipRest = { run(in: container) { QuickActions.skipRest(in: $0) } }
+    }
+
+    /// Runs one action, then brings the Lock Screen and the rest alert up to date with it.
+    private static func run(in container: ModelContainer, _ action: (ModelContext) -> QuickActions.Outcome) -> String {
+        let outcome = action(container.mainContext)
+        if let workout = outcome.workout {
+            let athlete = Profile(context: container.mainContext).current()
             RestAlert.follow(workout, athlete: athlete)
-            sync(workout)
+            sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
         }
+        return outcome.reply
     }
 }

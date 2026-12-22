@@ -41,6 +41,16 @@ struct WorkoutLogRestTests {
         #expect(workout.restEndsAt == nil)
     }
 
+    @Test("a rest asked for by name starts with none running, and starts over with one")
+    func startRest() {
+        let workout = log.start()
+        log.startRest(of: workout, seconds: 90, now: now)
+        #expect(workout.restEndsAt == now.addingTimeInterval(90))
+        log.startRest(of: workout, seconds: 150, now: now.addingTimeInterval(30))
+        #expect(workout.restEndsAt == now.addingTimeInterval(180))
+        #expect(workout.restTotalSeconds == 150)
+    }
+
     @Test("±15 moves the end and the length, never below now")
     func nudge() {
         let workout = resting(left: 10, of: 120)
