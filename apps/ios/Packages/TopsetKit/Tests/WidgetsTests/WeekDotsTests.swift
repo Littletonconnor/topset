@@ -11,8 +11,8 @@ struct WeekDotsTests {
         calendar.timeZone = try #require(TimeZone(identifier: "America/Chicago"))
         let monday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 7)))
         let week = WidgetSnapshot.Week(done: 0, target: nil, trained: [], start: monday)
-        #expect(
-            (0..<7).map { WeekDots.letter($0, of: week, calendar: calendar) } == Array("MTWTFSS").map(String.init))
+        let letters = (0..<7).compactMap { WeekDots.letter($0, of: week, calendar: calendar) }
+        #expect(letters.joined() == "MTWTFSS")
         #expect(WeekDots.letter(0, of: WidgetSnapshot.Week(done: 0, target: nil, trained: [])) == nil)
     }
 
