@@ -4,23 +4,27 @@ import Store
 import SwiftUI
 import Training
 
-/// What Topset tracked, once the run or walk ends, and how it compares. It is
-/// already saved. A record gets the gold band a lift's new best gets; then the
-/// distance, how this one went against your last few of the same kind (green
-/// when better, plain when not, never red), and the splits with the fastest in gold.
+/// What Topset tracked, once the run or walk ends, in the live screen's order:
+/// time largest, then distance, then the smaller figures in one quiet row.
+/// Under it, what was special about it (a record keeps a new best's gold
+/// star), how it went against your last few of the same kind, and the splits.
+/// It is already saved.
 public struct RunSummaryScreen: View {
     let entry: RunEntry
+    /// Steps counted on a walk or a treadmill; nil leaves them out.
+    let steps: Int?
     let review: RunReview?
     /// A treadmill's distance from steps: the display's own figure replaces it.
     let onFix: ((Double) -> Void)?
     let onDone: () -> Void
     private let unit = RunUnit(.current)
-    private let scale = DistanceUnit.long
 
     public init(
-        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, onDone: @escaping () -> Void
+        entry: RunEntry, steps: Int? = nil, review: RunReview?, onFix: ((Double) -> Void)? = nil,
+        onDone: @escaping () -> Void
     ) {
         self.entry = entry
+        self.steps = steps
         self.review = review
         self.onFix = onFix
         self.onDone = onDone
@@ -28,22 +32,21 @@ public struct RunSummaryScreen: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s4) {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: words.title).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+                    Text(verbatim: words.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(
-                        verbatim: entry.startedAt.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute())
+                        verbatim: entry.startedAt.formatted(
+                            .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute())
                     )
                     .font(.topsetCallout).foregroundStyle(Palette.ink2)
                 }
-                if let review, !review.bests.isEmpty {
-                    RunBestBand(lines: review.bests.map { words.best($0) })
-                }
-                hero
-                if let onFix { TreadmillFix(metres: entry.metres, onFix: onFix) }
-                if let review, !review.changes.isEmpty {
-                    RunChangesCard(changes: review.changes, words: words)
+                RunSummaryFigures(entry: entry, steps: steps, words: words, onFix: onFix)
+                if let review {
+                    let highlights = words.highlights(review)
+                    if !highlights.isEmpty { RunHighlightsCard(highlights: highlights) }
+                    if !review.changes.isEmpty { RunChangesCard(changes: review.changes, words: words) }
                 }
                 if let splits = entry.detail?.splits, !splits.isEmpty {
                     RunSplitBars(splits: splits, words: words)
@@ -65,72 +68,41 @@ public struct RunSummaryScreen: View {
     private var words: RunSummaryWords {
         RunSummaryWords(exerciseID: entry.exerciseID, unit: unit)
     }
-
-    private var hero: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                    Text(verbatim: String(format: "%.2f", scale.value(ofMetres: entry.metres)))
-                        .runFigure(lead: true).foregroundStyle(Palette.ink)
-                    Text(verbatim: words.unitText).font(.topsetTitle3).foregroundStyle(Palette.ink2)
-                }
-                Text(verbatim: heroLine).font(.topsetBody).foregroundStyle(Palette.ink2)
-                HStack(spacing: Space.s6) {
-                    if let speed = RunRecords.pace(metres: entry.metres, seconds: entry.seconds, unit: unit)
-                        .flatMap({ $0 > 0 ? 3600 / $0 : nil })
-                    {
-                        StatFigure("Avg speed", value: String(format: "%.1f", speed), unit: words.speedUnit)
-                    }
-                    if let bpm = entry.detail?.avgBpm {
-                        StatFigure("Avg heart rate", value: "\(bpm) bpm", tint: Palette.dataHRV)
-                    }
-                    if let climb = entry.detail?.elevationGainM {
-                        StatFigure("Climb", value: words.climb(climb))
-                    }
-                }
-                .padding(.top, Space.s1)
-            }
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// "27:52 · 8:42 /mi · Your longest run since October".
-    private var heroLine: String {
-        var parts = [timeText(entry.seconds)]
-        if let pace = RunRecords.pace(metres: entry.metres, seconds: entry.seconds, unit: unit) {
-            parts.append("\(timeText(pace)) \(words.paceUnit)")
-        }
-        if let since = review?.longestSince { parts.append(words.longestSince(since)) }
-        return parts.joined(separator: " · ")
-    }
 }
 
-/// A record the run set, in the gold of a lift's new best.
-struct RunBestBand: View {
-    let lines: (title: String, detail: String)
-
-    init(lines: [(title: String, detail: String)]) {
-        let first = lines.first ?? (title: "", detail: "")
-        let more = lines.dropFirst().map(\.title).joined(separator: ", ")
-        self.lines = (first.title, more.isEmpty ? first.detail : "\(first.detail) · \(more)")
-    }
+/// What was special about it, a row each: a record with the gold star, or the
+/// longest in a while with a green arrow.
+struct RunHighlightsCard: View {
+    let highlights: [RunSummaryWords.Highlight]
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            StackBars(size: 24, tint: Palette.record)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: lines.title).font(.topsetHeadline).foregroundStyle(Palette.record)
-                Text(verbatim: lines.detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink)
+        Card {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                ForEach(highlights) { highlight in
+                    HStack(spacing: Space.s3) {
+                        Image(systemName: highlight.isRecord ? "star.fill" : "arrow.up")
+                            .font(.topsetHeadline)
+                            .foregroundStyle(highlight.isRecord ? Palette.record : Palette.statusUp)
+                            .frame(width: 24)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: highlight.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                            if let detail = highlight.detail {
+                                Text(verbatim: detail).font(.topsetFootnote).monospacedDigit()
+                                    .foregroundStyle(Palette.ink2)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
-            Spacer(minLength: 0)
         }
-        .padding(Space.s3)
-        .background(Palette.record.opacity(0.14), in: .rect(cornerRadius: Radius.md))
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// Mile time, distance and heart rate against the last few runs of the same kind.
+/// Mile time, distance and heart rate against the last few runs of the same
+/// kind: green when better, plain when not, never red.
 struct RunChangesCard: View {
     let changes: [RunReview.Change]
     let words: RunSummaryWords
@@ -145,17 +117,22 @@ struct RunChangesCard: View {
                     HStack {
                         Text(verbatim: words.changeLabel(change.kind)).font(.topsetBody).foregroundStyle(Palette.ink2)
                         Spacer()
-                        Label(words.changeText(change), systemImage: change.better ? "arrow.up" : "arrow.down")
-                            .font(.topsetCallout)
-                            .foregroundStyle(change.better ? Palette.statusUp : Palette.ink2)
-                            .labelStyle(.titleAndIcon)
-                            .opacity(change.change == 0 ? 0.6 : 1)
+                        verdict(words.verdict(change))
                     }
                     .frame(minHeight: 44)
                     .accessibilityElement(children: .combine)
                 }
             }
         }
+    }
+
+    private func verdict(_ verdict: RunSummaryWords.Verdict) -> some View {
+        HStack(spacing: Space.s1) {
+            if let symbol = verdict.symbol { Image(systemName: symbol).accessibilityHidden(true) }
+            Text(verbatim: verdict.text).monospacedDigit()
+        }
+        .font(.topsetCallout.weight(.semibold))
+        .foregroundStyle(verdict.better ? Palette.statusUp : verdict.symbol == nil ? Palette.ink2 : Palette.ink)
     }
 }
 

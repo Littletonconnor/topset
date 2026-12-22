@@ -1,0 +1,56 @@
+import Contracts
+import Testing
+
+@testable import Logging
+@testable import Training
+
+@Suite("Run summary words")
+struct RunSummaryWordsTests {
+    let words = RunSummaryWords(exerciseID: RunExercises.walk, unit: .mi)
+
+    @Test("a figure even with the usual has no arrow and is not better")
+    func even() {
+        for (kind, change) in [(RunReview.Change.Kind.pace, 0.4), (.distance, 10), (.distance, -10), (.heartRate, 0)] {
+            let verdict = words.verdict(.init(kind: kind, change: change))
+            #expect(verdict == .init(text: "No change", symbol: nil, better: false))
+        }
+    }
+
+    @Test("the arrow points the way the number moved")
+    func arrows() {
+        #expect(
+            words.verdict(.init(kind: .pace, change: 14))
+                == .init(text: "14 s faster", symbol: "arrow.up", better: true))
+        #expect(
+            words.verdict(.init(kind: .pace, change: -376))
+                == .init(text: "6:16 slower", symbol: "arrow.down", better: false))
+        #expect(
+            words.verdict(.init(kind: .heartRate, change: 4))
+                == .init(text: "4 bpm lower", symbol: "arrow.down", better: true))
+        #expect(
+            words.verdict(.init(kind: .heartRate, change: -4))
+                == .init(text: "4 bpm higher", symbol: "arrow.up", better: false))
+    }
+
+    @Test("small figures lead with mile time and speed, and leave out what was not measured")
+    func figures() {
+        let bare = words.figures(metres: RunUnit.mi.metres, seconds: 1200, steps: nil, detail: nil)
+        #expect(bare.map(\.value) == ["20:00", "3.0"])
+        let full = words.figures(
+            metres: RunUnit.mi.metres, seconds: 1200, steps: 950,
+            detail: RunDetailRecord(avgBpm: 110, maxBpm: 130, elevationGainM: 30, splits: []))
+        #expect(full.map(\.value) == ["20:00", "3.0", "110", "950", "98 ft"])
+    }
+
+    @Test("records come first, and the longest in a while shows only without one")
+    func highlights() {
+        var review = RunReview(
+            run: RunInput(localDate: "2026-12-21", metres: 1000, seconds: 900, splits: []), bpm: nil, earlier: [],
+            unit: .mi)
+        #expect(words.highlights(review).isEmpty)
+        review.longestSince = "2026-10-04"
+        #expect(words.highlights(review).map(\.isRecord) == [false])
+        review.bests = [.mostWeek(metres: 1609.344), .longest(metres: 1000)]
+        #expect(words.highlights(review).map(\.title) == ["Most miles in a week", "Longest walk yet"])
+    }
+}
