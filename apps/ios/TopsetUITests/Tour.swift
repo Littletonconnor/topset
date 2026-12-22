@@ -78,12 +78,12 @@ enum Tour {
 
     /// The main screens again in dark mode and at the largest text size, where a layout breaks first.
     static let looks =
-        ["home", "workout", "programs", "history", "you"].map {
-            Start(name: "\($0)-dark", screen: $0, taps: false, appearance: "dark")
+        ["home", "workout", "programs", "history", "you"].map { (name: String) in
+            Start(name: "\(name)-dark", screen: name, taps: false, appearance: "dark")
         }
-        + ["home", "workout", "programs", "history"].map {
+        + ["home", "workout", "programs", "history"].map { (name: String) in
             Start(
-                name: "\($0)-largest-text", screen: $0, taps: false,
+                name: "\(name)-largest-text", screen: name, taps: false,
                 textSize: "UICTContentSizeCategoryAccessibilityXXXL")
         }
 
