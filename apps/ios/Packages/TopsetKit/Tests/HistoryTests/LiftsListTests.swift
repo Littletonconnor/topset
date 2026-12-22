@@ -58,6 +58,14 @@ struct LiftsListTests {
         #expect(withWalk.titlesAll)
     }
 
+    @Test("a lift's figure is its number over what it measures, and nothing before there is one")
+    func figure() {
+        let stat = ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: now)
+        #expect(LiftListRow.figure(stat, trend: nil) == nil)
+        stat.bestE1RMLb = 332
+        #expect(LiftListRow.figure(stat, trend: nil) == .init(value: "332 lb", caption: "Est. max"))
+    }
+
     @Test("the day reads Today, Yesterday, a weekday within the week, then a date")
     func dayText() {
         #expect(LiftListRow.day(now, now: now, calendar: calendar) == "Today")

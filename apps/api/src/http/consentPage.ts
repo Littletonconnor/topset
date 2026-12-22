@@ -4,8 +4,8 @@
 // the directory reviewers' account signs in with a password (reviewEmail.ts).
 
 import { REVIEW_EMAIL } from "../services/reviewEmail.ts";
-import type { BrandMark } from "./brandMarks.ts";
 import { brandMarks } from "./brandMarks.ts";
+import { markHtml, page, STACK } from "./pageStyle.ts";
 
 export interface ConsentPageConfig {
   /** https://<ref>.supabase.co/auth/v1 */
@@ -19,32 +19,16 @@ const CHOICES = [
   ["program:propose", "Draft programs and changes", "You accept or reject every draft in the app."],
   ["log:write", "Log workouts you describe", "Each one shows who logged it, and you can undo it."],
   ["notes:write", "Save check-ins and notes", "Weekly check-ins and block reviews, kept in Topset."],
-  [
-    "home:write",
-    "Post findings to your Home",
-    "Short findings in one card you place. You can pin, dismiss or silence any.",
-  ],
+  ["home:write", "Post findings to Today", "Short findings on the Today tab. You can pin, dismiss or silence any."],
 ] as const;
 
-const STYLE = `
-:root{color-scheme:dark light;--bg:#000;--card:#141414;--ink:#fff;--ink2:rgba(235,235,245,.62);--line:rgba(255,255,255,.1);--accent:#0071E3;--on:#FFFFFF;--alert:#FF453A}
-@media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--card:#fff;--ink:#000;--ink2:rgba(60,60,67,.78);--line:rgba(0,0,0,.08);--alert:#D70015}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-main{max-width:420px;margin:0 auto;padding:48px 20px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 16px;color:var(--ink2)}
-.card{background:var(--card);border-radius:16px;padding:4px 16px;margin:20px 0}label.row{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
-label.row:first-child{border-top:0}.row b{display:block;font-weight:600}.row small{color:var(--ink2);font-size:15px}input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
-input[type=email],input[inputmode=numeric]{width:100%;font:inherit;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:0 0 12px}
-button{width:100%;min-height:50px;font:inherit;font-weight:600;border:0;border-radius:14px;cursor:pointer;margin:0 0 10px}
-.go{background:var(--accent);color:var(--on)}.quiet{background:transparent;color:var(--ink2)}.err{color:var(--alert)}[hidden]{display:none!important}
-.marks{display:flex;align-items:center;gap:10px;margin:0 0 24px}.mark{width:56px;height:56px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
-.mark svg{width:100%;height:100%}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:2px;background:var(--ink2);opacity:.5}`;
-
-/** One mark as a tile, from Topset's own constants, never request data. */
-function markHtml(mark: BrandMark): string {
-  return `<span class="mark" style="background:${mark.tile};box-shadow:inset 0 0 0 1px ${mark.edge}">${mark.inner}</span>`;
-}
-
-const STACK = markHtml(brandMarks.stack);
+const STYLE = `main{max-width:440px;margin:0 auto;padding:48px 20px 24px}h1{font-size:28px}
+.marks{display:flex;align-items:center;gap:10px;margin:0 0 24px}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:2px;background:var(--ink2);opacity:.5}
+.card{background:var(--card);border-radius:24px;padding:4px 20px;margin:20px 0}.row{display:flex;gap:14px;align-items:flex-start;padding:14px 0;cursor:pointer}.row+.row{border-top:1px solid var(--line)}
+.row b{display:block}.row small{display:block;color:var(--ink2);font-size:15px;line-height:1.35}input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
+.field{display:block;font-size:15px;font-weight:600;margin:0 0 6px}.field input{display:block;width:100%;min-height:50px;font:inherit;font-size:17px;font-weight:400;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 16px}
+#code{font-size:22px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.fine{font-size:15px}.err{color:var(--alert)}.err:empty{display:none}`;
 
 /** The recognised apps' tiles, by the name the consent service gives a verified client. */
 const AI_MARKS = Object.fromEntries(
@@ -58,16 +42,18 @@ function choicesHtml(): string {
   ).join("");
 }
 
-const BODY = `<main>
-<section id="signin" hidden><div class="marks">${STACK}</div><h1>Sign in to Topset</h1><p>Use the email you use in the Topset app.</p>
-<form id="email-form"><input type="email" id="email" autocomplete="email" placeholder="you@example.com" required><button class="go">Email me a code</button></form>
-<form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form>
-<form id="password-form" hidden><input type="password" id="password" autocomplete="current-password" placeholder="Password" required><button class="go">Sign in</button></form></section>
-<section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
+const SIGN_IN = `<section id="signin" hidden><div class="marks">${STACK}</div><h1 id="signin-title">Sign in to Topset</h1>
+<form id="email-form"><p>Use the email you use in the Topset app.</p><label class="field">Email<input type="email" id="email" autocomplete="email" placeholder="you@example.com" required></label><button class="go">Email me a code</button></form>
+<form id="code-form" hidden><p id="sent"></p><label class="field">6-digit code<input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" required></label><button class="go">Sign in</button><button type="button" class="quiet" id="resend">Send a new code</button><button type="button" class="quiet" id="change-email">Use another email</button></form>
+<form id="password-form" hidden><label class="field">Password<input type="password" id="password" autocomplete="current-password" required></label><button class="go">Sign in</button></form></section>`;
+
+const CONSENT = `<section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
 <div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts, body weight and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
-<p id="third"></p><p>You can change this or disconnect any time in Topset under You › AI connections.</p>
-<button class="go" id="allow">Connect</button><button class="quiet" id="deny">Don't connect</button></section>
-<section id="setup" hidden><h1>Set up Topset first</h1><p>Open Topset on your iPhone and sign in with the same email, then connect your AI again.</p></section>
+<p class="fine" id="third"></p><p class="fine">You can change this or disconnect any time in Topset under You › AI connections.</p>
+<button class="go" id="allow">Connect</button><button class="quiet" id="deny">Don't connect</button></section>`;
+
+const BODY = `<main>${SIGN_IN}${CONSENT}
+<section id="setup" hidden><div class="marks">${STACK}</div><h1>Set up Topset first</h1><p>Open Topset on your iPhone and sign in with the same email, then connect your AI again.</p></section>
 <p class="err" id="error" role="alert"></p></main>`;
 
 /** The browser side: sign in, read the request, send the decision. Kept small and dependency-free. */
@@ -95,32 +81,43 @@ async function load(){
   if(!d.client_verified){$("unverified").hidden=false;$("unverified").textContent="Topset couldn't confirm which app this is: \u201C"+d.client_name+"\u201D is the name it gave itself. Connect only if you just started this from an app you trust.";}
   show("consent");
 }
+const busy=async(buttons,work)=>{for(const b of buttons)b.disabled=true;try{await work();}catch{fail("Couldn't reach Topset. Check your connection and try again.");}finally{for(const b of buttons)b.disabled=false;}};
+const submit=(id,work)=>{$(id).onsubmit=(e)=>{e.preventDefault();busy($(id).querySelectorAll("button"),work);};};
 async function decide(approve){
   const scopes=approve?["training:read",...[...document.querySelectorAll("input[name=scope]:checked")].map((b)=>b.value)]:[];
   const r=await api("/oauth/consent",{method:"POST",body:JSON.stringify({authorization_id:id,approve,scopes})});
   const d=await r.json();
   if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"That didn't go through. Start again from your AI app.");}
 }
-$("email-form").onsubmit=async(e)=>{e.preventDefault();const email=$("email").value.trim();
-  if(email.toLowerCase()===R){fail("");$("email-form").hidden=true;$("password-form").hidden=false;$("password").focus();return;}
+async function sendCode(){const email=$("email").value.trim();
   const r=await fetch(C.issuer+"/otp?redirect_to="+encodeURIComponent(location.href),{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify({email,create_user:true})});
   if(!r.ok){fail("Couldn't send the email. Wait a minute and try again.");return;}
-  fail("");$("sent").textContent="We emailed "+email+". Enter the code, or open the link in that email on this device.";$("email-form").hidden=true;$("code-form").hidden=false;};
-$("code-form").onsubmit=async(e)=>{e.preventDefault();
+  fail("");$("sent").textContent="We emailed "+email+". Enter the code, or open the link in that email on this device.";step("code-form","Check your email");$("code").value="";$("code").focus();}
+const step=(name,title)=>{for(const f of ["email-form","code-form","password-form"])$(f).hidden=f!==name;$("signin-title").textContent=title;};
+submit("email-form",async()=>{
+  if($("email").value.trim().toLowerCase()===R){fail("");step("password-form","Sign in to Topset");$("password").focus();return;}
+  await sendCode();});
+$("resend").onclick=(e)=>busy([e.target],sendCode);
+$("change-email").onclick=()=>{fail("");step("email-form","Sign in to Topset");$("email").focus();};
+submit("code-form",async()=>{
   const r=await auth("/verify",{type:"email",email:$("email").value.trim(),token:$("code").value.trim()});
   const d=await r.json();if(!r.ok||!d.access_token){fail("That code didn't work. Check the newest email.");return;}
-  sessionStorage.setItem("topset_token",d.access_token);fail("");load();};
-$("password-form").onsubmit=async(e)=>{e.preventDefault();
+  sessionStorage.setItem("topset_token",d.access_token);fail("");await load();});
+submit("password-form",async()=>{
   const r=await auth("/token?grant_type=password",{email:$("email").value.trim(),password:$("password").value});
   const d=await r.json();if(!r.ok||!d.access_token){fail("That password didn't work.");return;}
-  sessionStorage.setItem("topset_token",d.access_token);fail("");load();};
-$("allow").onclick=()=>decide(true);$("deny").onclick=()=>decide(false);
+  sessionStorage.setItem("topset_token",d.access_token);fail("");await load();});
+const choose=(approve)=>()=>busy([$("allow"),$("deny")],()=>decide(approve));
+$("allow").onclick=choose(true);$("deny").onclick=choose(false);
 takeLinkToken();load();`;
 }
 
 /** The whole page. The config is JSON-encoded into the script with "<" escaped, so no value can close the tag. */
 export function consentPage(config: ConsentPageConfig): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Connect your AI · Topset</title><meta name="referrer" content="no-referrer"><style>${STYLE}</style></head>
-<body>${BODY}<script>${script(config)}</script></body></html>`;
+  return page({
+    title: "Connect your AI · Topset",
+    head: '<meta name="referrer" content="no-referrer">',
+    style: STYLE,
+    body: `${BODY}<script>${script(config)}</script>`,
+  });
 }

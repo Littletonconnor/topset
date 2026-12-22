@@ -15,6 +15,19 @@ struct DayWeekTests {
         ProgramDay(dayKey: "lower", name: "Lower", weekday: .wed, prescriptions: [squat, curl])
     }
 
+    @Test("a row's line carries sets, effort and rest, and the weight stands apart only when the plan sets one")
+    func rowText() {
+        var squat = squat
+        squat.rpe = WireRange(min: 7, max: 8)
+        squat.restSeconds = 150
+        #expect(DayExerciseRow.line(squat) == "4 × 4–6 @ 7–8 · 2:30 rest")
+        #expect(DayExerciseRow.weight(squat) == "250 lb")
+        squat.target = .percentOfE1RM(75)
+        #expect(DayExerciseRow.line(squat) == "4 × 4–6 @ 7–8 · 75% of est. max · 2:30 rest")
+        #expect(DayExerciseRow.weight(squat) == nil)
+        #expect(DayExerciseRow.weight(curl) == nil)
+    }
+
     @Test("with no changes the week runs the plan")
     func asPlanned() {
         let week = DayWeek(day: day, deload: nil, changes: [])

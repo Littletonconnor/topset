@@ -62,7 +62,9 @@ describe("the routes", () => {
     const html = await page.text();
     expect(html).toContain("Add Ben &lt;b&gt;&quot;B&quot;&lt;/b&gt; as a friend?");
     expect(html).toContain(`href="topset://friends/${code}"`);
-    expect((await fetch(`${served.url}/f/0000000000`)).status).toBe(404);
+    const expired = await fetch(`${served.url}/f/0000000000`);
+    expect(expired.status).toBe(404);
+    expect(await expired.text()).toContain("<h1>This friend link has expired</h1>");
     expect((await fetch(`${served.url}/f/not-a-code`)).status).toBe(404);
   });
 

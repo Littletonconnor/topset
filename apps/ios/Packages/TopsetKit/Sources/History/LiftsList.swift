@@ -149,8 +149,16 @@ struct LiftsList: View {
     }
 }
 
-/// One lift: its drawing, name and figure, and the day you last did it.
+/// One lift: its drawing and name with the day you last did it, and its
+/// figure on the right, the number to read down the list. At the largest
+/// sizes the figure moves under the name.
 struct LiftListRow: View {
+    /// "332 lb" over "Est. max".
+    struct Figure: Equatable {
+        let value: String
+        let caption: String
+    }
+
     let stat: ExerciseStats
     let trend: LiftTrend?
     let showsDay: Bool
@@ -159,26 +167,19 @@ struct LiftListRow: View {
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
+        let figure = Self.figure(stat, trend: trend)
         HStack(spacing: Space.s3) {
             ExerciseIcon(stat.exerciseID, size: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 1)
-                let value = Self.value(stat, trend: trend)
-                if !value.isEmpty {
-                    Text(verbatim: value).font(.topsetFootnote).monospacedDigit()
-                        .foregroundStyle(Palette.ink2).lineLimit(large ? 2 : 1)
-                }
-                if showsDay, large {
+                Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 2)
+                if large, let figure { figureText(figure, alignment: .leading) }
+                if showsDay {
                     Text(verbatim: Self.day(stat.lastPerformedAt, now: .now))
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
             Spacer(minLength: Space.s2)
-            if showsDay, !large {
-                Text(verbatim: Self.day(stat.lastPerformedAt, now: .now))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .fixedSize()
-            }
+            if !large, let figure { figureText(figure, alignment: .trailing).fixedSize() }
             Chevron()
         }
         .padding(.horizontal, Space.s4)
@@ -188,15 +189,27 @@ struct LiftListRow: View {
         .accessibilityHint("Shows this lift's history")
     }
 
-    /// "Est. max 127 lb", "Top set 205 lb", "Longest hold 1:05", or "Best set 25 × 15".
-    static func value(_ stat: ExerciseStats, trend: LiftTrend?) -> String {
-        if let trend, let latest = trend.latest {
-            if let best = trend.best { return "\(best.title) \(best.text(latest, scale: trend.scale))" }
-            if trend.topSet { return "Top set \(loadLabel(latest, whole: true))" }
-            return "Est. max \(loadLabel(latest, whole: true))"
+    private func figureText(_ figure: Figure, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(verbatim: figure.value).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(verbatim: figure.caption).font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
-        if let best = stat.bestE1RMLb { return "Est. max \(loadLabel(best, whole: true))" }
-        return stat.bestSet.map { "Best set \($0)" } ?? ""
+    }
+
+    /// "127 lb" as "Est. max", "205 lb" as "Top set", "1:05" as "Longest hold", or "25 × 15" as "Best set".
+    static func figure(_ stat: ExerciseStats, trend: LiftTrend?) -> Figure? {
+        if let trend, let latest = trend.latest {
+            if let best = trend.best {
+                return Figure(value: best.text(latest, scale: trend.scale), caption: best.title)
+            }
+            return Figure(
+                value: loadLabel(latest, whole: true),
+                caption: trend.topSet ? String(localized: "Top set") : String(localized: "Est. max"))
+        }
+        if let best = stat.bestE1RMLb {
+            return Figure(value: loadLabel(best, whole: true), caption: String(localized: "Est. max"))
+        }
+        return stat.bestSet.map { Figure(value: $0, caption: String(localized: "Best set")) }
     }
 
     /// "Today", "Yesterday", the weekday within the last week ("Fri"), else

@@ -48,7 +48,7 @@ struct ChallengeSheet: View {
             Section {
                 ChallengeHowItWorks(kind: kind, showsHeading: false)
             } header: {
-                Text("How it works")
+                SectionLabel("How it works")
             } footer: {
                 Text("Joining shows everyone in it what this challenge scores, even where What friends see is off.")
             }

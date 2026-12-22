@@ -104,7 +104,7 @@ public struct CheckInBuilder {
             program: program, plan: plan, schedule: schedule, week: week, end: end,
             histories: reviewer.histories(of: Set(plan.days.flatMap(\.prescriptions).map(\.exerciseID)), before: end))
         let goals = goalLines(read)
-        let days = dayCounts(program, plan: plan, schedule: schedule, through: week)
+        let days = dayCounts(plan: plan, schedule: schedule, through: week)
         let saved = report(from: first, to: last)
         var checkIn = WeeklyCheckIn(
             programID: program.id, programName: program.name, block: reviewer.blockNumber(of: program), week: week,
@@ -136,25 +136,7 @@ public struct CheckInBuilder {
         Set((defaults.array(forKey: Self.openedKey(programID)) as? [Int]) ?? [])
     }
 
-    /// Days trained against days planned this week, and weeks in a row up to it
-    /// that ran short. Every lifting workout counts, on the program or not, as
-    /// new bests do.
-    private func dayCounts(
-        _ program: Program, plan: ProgramSpec, schedule: ProgramCalendar, through week: Int
-    ) -> (done: Int, planned: Int, shortInARow: Int) {
-        let planned = plan.days.count
-        let start = schedule.firstDate(week: 1)
-        let end = schedule.firstDate(week: week + 1)
-        let workouts = ((try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: start, end: end)))) ?? [])
-            .filter { workout in workout.exercises.contains { !Self.isRunOrWalk($0.exerciseID) } }
-        var done: [Int: Int] = [:]
-        for workout in workouts { done[schedule.week(of: workout.startedAt), default: 0] += 1 }
-        var short = 0
-        while week - short >= 1, (done[week - short] ?? 0) < planned { short += 1 }
-        return (min(done[week] ?? 0, planned), planned, short)
-    }
-
-    private static func isRunOrWalk(_ exerciseID: String) -> Bool {
+    static func isRunOrWalk(_ exerciseID: String) -> Bool {
         RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
     }
 

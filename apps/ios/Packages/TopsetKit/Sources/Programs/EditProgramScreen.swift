@@ -116,8 +116,8 @@ struct EditProgramScreen: View {
 
     private var title: String {
         switch subject {
-        case .program(let program): "Version \(program.current?.number ?? 1) · editing"
-        case .proposal(let proposal): "\(proposal.authorName)'s draft · editing"
+        case .program: "Edit program"
+        case .proposal(let proposal): "Edit \(proposal.authorName)'s draft"
         }
     }
 

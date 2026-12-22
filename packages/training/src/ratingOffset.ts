@@ -93,7 +93,10 @@ function evidence(set: Rated, later: readonly Rated[]): number | null {
   const until = addDays(set.date, LATER_DAYS);
   let beat: number | null = null;
   let failure: number | null = null;
-  for (const next of later.filter((other) => speaks(set, other, until))) {
+  for (const next of later) {
+    if (!speaks(set, next, until)) {
+      continue;
+    }
     const by = next.reps - possible;
     if (by > 0) {
       beat = Math.max(beat ?? 0, by);
@@ -106,7 +109,8 @@ function evidence(set: Rated, later: readonly Rated[]): number | null {
 
 /** One reading per lift and session that has evidence: the mean of its checked sets', clamped. */
 function readings(lift: readonly OffsetExposure[], from: string, asOf: string): { date: string; z: number }[] {
-  const sets = lift.flatMap(rated).filter((set) => set.date >= from && set.date <= asOf);
+  // The window first: a year of sessions holds far more than the 8 weeks read.
+  const sets = lift.filter((exposure) => exposure.local_date >= from && exposure.local_date <= asOf).flatMap(rated);
   const byDate = new Map<string, number[]>();
   for (const set of sets) {
     if (set.rpe < CHECKED_RPE || set.rpe >= 10 || set.reps > MAX_REPS) {

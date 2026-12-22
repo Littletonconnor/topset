@@ -27,15 +27,20 @@ struct HealthScreen: View {
     }
 
     var body: some View {
+        let rows = Self.readings.compactMap { reading in
+            latest(reading.kind).map { (reading: reading, value: $0.value) }
+        }
         Form {
+            // Nothing below happens until iOS has asked, so the ask leads.
+            if needsAsking { access }
             Section(label: "Saved to Health") {
                 SettingsLabel(
                     "Workouts", detail: "Strength training and cardio, with time and distance",
                     symbol: "figure.strengthtraining.traditional")
                 SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
             }
-            readings
-            access
+            if !rows.isEmpty { readings(rows) }
+            if !needsAsking { access }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -45,19 +50,18 @@ struct HealthScreen: View {
     }
 
     /// Only what Health really gave Topset: a measure with no reading takes no
-    /// row, and the lifter's own typed entries live on the Body page.
-    private var readings: some View {
+    /// row, no readings take no section, and the lifter's own typed entries
+    /// live on the Body page.
+    private func readings(_ rows: [(reading: Reading, value: Double)]) -> some View {
         Section(label: "Read from Health") {
-            ForEach(Self.readings) { reading in
-                if let row = latest(reading.kind) {
-                    LabeledContent {
-                        Text(verbatim: Self.text(reading.kind, value: row.value))
-                            .fontWeight(.semibold)
-                            .monospacedDigit()
-                            .foregroundStyle(Palette.ink)
-                    } label: {
-                        SettingsLabel(reading.title, symbol: reading.symbol)
-                    }
+            ForEach(rows, id: \.reading.kind) { row in
+                LabeledContent {
+                    Text(verbatim: Self.text(row.reading.kind, value: row.value))
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                } label: {
+                    SettingsLabel(row.reading.title, symbol: row.reading.symbol)
                 }
             }
         } footer: {

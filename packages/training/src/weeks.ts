@@ -4,13 +4,26 @@
 
 const DAY_MS = 86_400_000;
 
+/** Every history walk turns the same few hundred dates into numbers, so answers are kept, as Mondays are below. */
+const dayNumbers = new Map<string, number>();
+const DAYS_KEPT = 10_000;
+
 function toDayNumber(localDate: string): number {
+  const known = dayNumbers.get(localDate);
+  if (known !== undefined) {
+    return known;
+  }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate);
   if (match === null) {
     throw new RangeError(`Not a YYYY-MM-DD date: ${localDate}`);
   }
   const [, y, m, d] = match;
-  return Date.UTC(Number(y), Number(m) - 1, Number(d)) / DAY_MS;
+  const day = Date.UTC(Number(y), Number(m) - 1, Number(d)) / DAY_MS;
+  if (dayNumbers.size >= DAYS_KEPT) {
+    dayNumbers.clear();
+  }
+  dayNumbers.set(localDate, day);
+  return day;
 }
 
 function fromDayNumber(day: number): string {

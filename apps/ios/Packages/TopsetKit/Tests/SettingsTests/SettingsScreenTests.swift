@@ -70,7 +70,7 @@ struct SettingsScreenTests {
 
     @Test("connections list by name, or say there are none")
     func connectionsSummary() {
-        #expect(SettingsScreen.connectionsSummary([]) == "None yet")
+        #expect(SettingsScreen.connectionsSummary([]) == "Claude, ChatGPT and others")
         let names = SettingsScreen.connectionsSummary([AIConnection(client: .claude), AIConnection(client: .chatgpt)])
         #expect(names == "Claude and ChatGPT connected")
     }
