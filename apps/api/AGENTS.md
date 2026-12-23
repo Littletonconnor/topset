@@ -102,7 +102,7 @@ A new kind of ask goes into `coachingAsks.json` with its calls and checklist.
   its contract with `bind` from `src/mcp/calls.ts`, which checks scope, parses
   input and shapes every result.
 - `src/mcp/instructions.ts` the voice rules sent at connect; `prompts.ts` the
-  five prompts and `resources.ts` the `topset://` resources, both named in
+  nine prompts and `resources.ts` the `topset://` resources, both named in
   `@topset/schema/mcp/`. Read tools and the profile resource spend the
   connection's 60 reads a minute (`src/services/readLimit.ts`); tests that
   make many reads get room through `mcpAs` and `serveApp`.
