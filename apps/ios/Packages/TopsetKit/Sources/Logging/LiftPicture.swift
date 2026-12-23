@@ -22,7 +22,7 @@ struct LiftPicture: View {
 
     var body: some View {
         if let set, let id = set.exercise?.exerciseID, !typeSize.isAccessibilitySize {
-            picture(id, LiftVisual(Catalog.exercise(id), loadLb: set.loadLb, gym: gym))
+            picture(id, LiftLoad(Catalog.exercise(id), loadLb: set.loadLb, gym: gym))
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
                 .background(Palette.surface1)
@@ -33,20 +33,24 @@ struct LiftPicture: View {
     }
 
     @ViewBuilder
-    private func picture(_ id: String, _ visual: LiftVisual) -> some View {
-        switch visual {
-        case .scene:
+    private func picture(_ id: String, _ load: LiftLoad) -> some View {
+        switch load {
+        case .lifter:
             LiftScene(id, light: TrailLight(at: .now), across: 0.5)
         case .bar(let plates):
-            beside(id) { WeightBar(plates: plates, gold: isBest, leading: Space.s2) }
-        case .weight(let kind, let label, let share):
+            let metric = WeightUnit.current == .kilograms
             beside(id) {
-                GymWeight(kind, label: label, share: share)
-                    .padding(.vertical, kind == .stack ? 0 : Space.s2)
-                    .padding(.trailing, Space.s4)
+                WeightBar(plates: plates.map { WeightPlate($0, metric: metric) }, gold: isBest, leading: Space.s2)
             }
+        case .dumbbell(let label):
+            beside(id) { weight(GymWeight(.dumbbell, label: label)).padding(.vertical, Space.s2) }
+        case .kettlebell(let label):
+            beside(id) { weight(GymWeight(.kettlebell, label: label)).padding(.vertical, Space.s2) }
+        case .stack(let label, let share): beside(id) { weight(GymWeight(.stack, label: label, share: share)) }
         }
     }
+
+    private func weight(_ weight: GymWeight) -> some View { weight.padding(.trailing, Space.s4) }
 
     /// The lifter on the leading side, what they pick up on the other.
     private func beside(_ id: String, @ViewBuilder _ gear: () -> some View) -> some View {

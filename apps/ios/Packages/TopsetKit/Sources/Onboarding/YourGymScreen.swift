@@ -38,9 +38,12 @@ struct YourGymScreen: View {
                 .listRowInsets(EdgeInsets())
             }
             Section(label: "What you have") {
-                ForEach(GymKit.allCases, id: \.self) { kit in
-                    Toggle(kit.title, isOn: form.binding(for: kit, in: $form))
-                }
+                GearGrid(
+                    GymKit.allCases, metric: WeightUnit.current == .kilograms, title: { $0.title },
+                    isOn: { $0.isOn(in: form.equipment) }, onTap: { form.toggle($0) }
+                )
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             }
             Section {
                 Picker("Bar", selection: $form.barLb) {
@@ -48,9 +51,13 @@ struct YourGymScreen: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Plates").foregroundStyle(Palette.ink)
-                    ToggleStrip(
-                        items: YourGymForm.plates, selected: form.plates,
-                        letter: { loadText($0) }, name: { String(localized: "\(loadLabel($0)) plates") }
+                    PlatePicker(
+                        plates: YourGymForm.plates.map { plate in
+                            .init(
+                                loadLb: plate, stamped: WeightUnit.current.stamped(plate),
+                                name: String(localized: "\(loadLabel(plate)) plates"))
+                        }, selected: form.plates,
+                        metric: WeightUnit.current == .kilograms
                     ) { plates in form.plates = plates }
                 }
                 .padding(.vertical, Space.s1)

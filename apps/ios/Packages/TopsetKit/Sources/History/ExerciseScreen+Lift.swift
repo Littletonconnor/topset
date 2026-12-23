@@ -4,13 +4,14 @@ import Store
 import SwiftUI
 import Training
 
-/// A lift's page, one scroll in the order a lifter asks: what's my max (a
+/// A lift's page, one scroll in the order a lifter asks: how far have I come, what's my max (a
 /// range until three sessions draw a line), how regularly do I do it, and how
 /// many reps I get at the weights I use most.
 /// Every session is one row away, at the end.
 extension ExerciseScreen {
     @ViewBuilder
     func liftPage(_ history: ExerciseHistory) -> some View {
+        ThenAndNowCard(lift.thenAndNow, exercise: exercise, gym: gym)
         strength(history)
         if let weeks {
             sectionTitle("Frequency")

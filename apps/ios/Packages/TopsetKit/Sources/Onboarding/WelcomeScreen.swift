@@ -2,8 +2,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The first screen, pared back: three logged sets stacked into the icon,
-/// the tagline, and the ways in. Sign in with Apple is the main path; email
+/// The first screen, pared back: a bar loading itself, the tagline, and the ways in. Sign in with Apple is the main path; email
 /// with a 6-digit code is the fallback. Both create an account or open one, so
 /// there is no separate sign-up. Start without an account keeps training on
 /// this iPhone until the lifter signs in from You › Account.
@@ -19,7 +18,7 @@ struct WelcomeScreen: View {
             page
             ScrollView { page }
         }
-        .background(Palette.bg)
+        .background { SkyFade().ignoresSafeArea() }
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
 
@@ -27,7 +26,6 @@ struct WelcomeScreen: View {
         VStack(spacing: 0) {
             Spacer(minLength: Space.s6)
             WelcomeHero()
-                .padding(.horizontal, Space.s4)
             Spacer(minLength: Space.s6)
             headline
                 .padding(.horizontal, Space.s4)

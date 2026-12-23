@@ -61,4 +61,55 @@ extension ComponentGallery {
         }
         .frame(height: 700)
     }
+
+    @MainActor static var milesRidges: some View {
+        VStack(spacing: Space.s3) {
+            MilesRidge(
+                weeks: [3, 5, 5.5, 4, 7, 8, 7, 0, 8.4, 9, 10, 12.6],
+                months: [.init(week: 1, name: "Oct"), .init(week: 5, name: "Nov")], light: .dusk, onTap: { _ in }
+            ) { Circle().fill(Palette.plateBlue).frame(width: 34, height: 34) }
+            MilesRidge(weeks: [0, 0, 6, 2], months: [], light: .day, onTap: { _ in }) {
+                Circle().fill(Palette.plateBlue).frame(width: 34, height: 34)
+            }
+        }
+        .frame(height: 560)
+    }
+
+    @MainActor static var barGlyphs: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            BarGlyph(plates: [])
+            BarGlyph(plates: [45, 25, 2.5].map { WeightPlate($0, metric: false) })
+            BarGlyph(plates: [45, 45, 45, 10, 5].map { WeightPlate($0, metric: false) })
+            BarGlyph(plates: [25, 20, 15, 10, 5, 2.5].map { WeightPlate($0, metric: true) })
+        }
+        .padding(Space.s4)
+        .cardSurface()
+    }
+
+    @MainActor static var sceneChoices: some View {
+        VStack(spacing: Space.s3) {
+            SceneChoice(
+                "Strength", detail: "Lift heavier on the big compound lifts", exerciseID: "deadlift",
+                isSelected: true, light: .day
+            ) {}
+            SceneChoice(
+                "Muscle", detail: "Build muscle with more hard sets", exerciseID: "dumbbell-curl",
+                isSelected: false, light: .night
+            ) {}
+        }
+    }
+
+    @MainActor static var pictureTiles: some View {
+        VStack(spacing: Space.s3) {
+            GearGrid(
+                GearPicture.allCases, metric: false, title: { $0.rawValue }, isOn: { $0 != .pullupBar },
+                onTap: { _ in })
+            PlatePicker(
+                plates: [45, 35, 25, 10, 5, 2.5].map { .init(loadLb: $0, stamped: $0, name: "") },
+                selected: [45, 25, 10, 5, 2.5], metric: false
+            ) { _ in }
+            .padding(Space.s4)
+            .cardSurface()
+        }
+    }
 }

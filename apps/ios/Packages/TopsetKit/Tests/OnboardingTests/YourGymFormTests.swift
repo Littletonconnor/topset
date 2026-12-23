@@ -1,3 +1,4 @@
+import DesignSystem
 import Store
 import Testing
 
@@ -33,5 +34,15 @@ struct YourGymFormTests {
         let gym = Gym(name: "Gym", kind: .commercial, isDefault: true)
         form.write(to: gym)
         #expect(gym.platesLb == [45, 10, 2.5])
+    }
+
+    @Test("every switch has its picture, and a tap turns it off and on")
+    func kits() {
+        #expect(GymKit.allCases.allSatisfy { GearPicture(rawValue: $0.rawValue) != nil })
+        var form = YourGymForm(gym: nil)
+        form.toggle(.machines)
+        #expect(!form.equipment.contains(.machine) && !form.equipment.contains(.smithMachine))
+        form.toggle(.machines)
+        #expect(form.equipment.contains(.machine))
     }
 }

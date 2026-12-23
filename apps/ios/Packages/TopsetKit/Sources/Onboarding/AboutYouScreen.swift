@@ -31,8 +31,13 @@ struct AboutYouScreen: View {
             }
             Section(label: "What are you training for?") {
                 ForEach(Goal.allCases, id: \.self) { goal in
-                    goalRow(goal)
+                    SceneChoice(
+                        goal.title, detail: goal.detail, exerciseID: goal.liftID, isSelected: form.goal == goal
+                    ) { form.goal = goal }
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: Space.s3, trailing: 0))
             }
             Section {
                 Picker("How long have you been lifting?", selection: $form.experience) {
@@ -60,29 +65,6 @@ struct AboutYouScreen: View {
         }
         .cue(.selection, trigger: form.goal)
         .cue(.selection, trigger: form.experience)
-    }
-
-    private func goalRow(_ goal: Goal) -> some View {
-        Button {
-            form.goal = goal
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(goal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(goal.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                Spacer()
-                if form.goal == goal {
-                    Image(systemName: "checkmark")
-                        .fontWeight(.bold)
-                        .foregroundStyle(Palette.accentText)
-                }
-            }
-            .frame(minHeight: HitTarget.min)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(form.goal == goal ? .isSelected : [])
     }
 }
 
