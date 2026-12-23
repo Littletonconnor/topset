@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Friends
 import Health

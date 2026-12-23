@@ -55,13 +55,13 @@ struct RaceTests {
         #expect(race.stage == .on)
         #expect(race.me.done == 1 && race.me.planned == 3)
         #expect(race.friend.done == 1 && race.friend.planned == 4)
-        #expect(race.friend.plates.map(\.gold) == [true])
+        #expect(race.friend.bests == 1)
     }
 
     @Test("an invite waits on whoever hasn't answered")
     func stages() {
-        #expect(race([member("me", .invited), member("r")])?.stage == .asked)
-        #expect(race([member("me"), member("r", .invited)])?.stage == .sent)
+        #expect(race(.week, [member("me", .invited), member("r")])?.stage == .asked)
+        #expect(race(.week, [member("me"), member("r", .invited)])?.stage == .sent)
     }
 
     @Test("next week's race starts with empty bars")
