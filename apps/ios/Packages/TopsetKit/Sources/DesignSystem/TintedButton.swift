@@ -9,16 +9,19 @@ public struct TintedButton: View {
     private let title: LocalizedStringKey
     private let systemImage: String
     private let tint: Color
+    private let solid: Bool
     private let role: ButtonRole?
     private let action: () -> Void
 
+    /// - Parameter solid: filled with the colour, for a button over a picture or a map, where a tint would be lost.
     public init(
-        _ title: LocalizedStringKey, systemImage: String, tint: Color, role: ButtonRole? = nil,
+        _ title: LocalizedStringKey, systemImage: String, tint: Color, solid: Bool = false, role: ButtonRole? = nil,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint
+        self.solid = solid
         self.role = role
         self.action = action
     }
@@ -30,12 +33,14 @@ public struct TintedButton: View {
                 Text(title)
             }
             .font(.topsetHeadline)
-            .foregroundStyle(tint)
+            .foregroundStyle(solid ? Palette.bg : tint)
             .padding(.horizontal, Space.s4)
             .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.gym : HitTarget.button)
-            .background(tint.opacity(0.2), in: .capsule)
+            .background(tint.opacity(solid ? 1 : 0.2), in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
+        // The bright colours of dark mode, under black words, whatever the picture.
+        .transformEnvironment(\.colorScheme) { if solid { $0 = .dark } }
     }
 }

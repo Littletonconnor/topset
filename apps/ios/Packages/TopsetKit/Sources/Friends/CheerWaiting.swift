@@ -1,10 +1,12 @@
 import Contracts
 import Foundation
 import Store
+import SwiftData
 import Training
 
-/// Cheers on the lifter's last workout, waiting for the next one: the banner
-/// before the first set, or the flag on the trail of a walk or a run.
+/// Cheers since the lifter last lifted, waiting for their next workout: the
+/// banner before its first set. Walks and runs show none on the way and use
+/// none up.
 struct CheerWaiting: Equatable {
     /// Who cheered, first to last.
     let faces: [CheererRecord]
@@ -13,16 +15,14 @@ struct CheerWaiting: Equatable {
     /// "Your last workout, Push", or "Your last walk".
     let detail: String
 
-    /// How far into a walk or a run the flag stands: the first mile, or the first kilometre.
-    static var flagAt: Double { DistanceUnit.long.symbol(unit: .current).metres }
-
     /// Nil with no cheers on it, or when the server hasn't sent it back yet.
     ///
-    /// - Parameter last: the id of the lifter's last finished workout. A cheer
-    ///   greets one workout: once that is finished, it is the last one.
-    init?(_ tab: FriendsTabRecord, last: String?) {
+    /// - Parameter since: the ids of what the lifter finished since they last
+    ///   lifted, that workout included. A cheer greets one workout.
+    init?(_ tab: FriendsTabRecord, since: [String]) {
         let me = tab.people.first(where: \.me)?.athleteID
-        guard let workout = tab.mine?.first(where: { $0.sessionID == last }) else { return nil }
+        let recent = (tab.mine ?? []).filter { since.contains($0.sessionID) }
+        guard let workout = recent.first(where: { $0.cheeredBy.contains { $0.athleteID != me } }) else { return nil }
         let faces = workout.cheeredBy.filter { $0.athleteID != me }
         guard let title = FriendsText.cheered(faces, meID: me) else { return nil }
         self.faces = faces
@@ -36,17 +36,13 @@ struct CheerWaiting: Equatable {
         }
     }
 
-    /// "Sam’s cheer is at 1 mi" on the way there, then who cheered.
-    func line(after metres: Double) -> String {
-        guard metres < Self.flagAt else { return title }
-        let place = FriendsText.distance(Self.flagAt)
-        let name = faces.first.map { FriendsText.firstName($0.displayName) } ?? ""
-        switch faces.count {
-        case 1: return String(localized: "\(name)’s cheer is at \(place)")
-        case 2:
-            return String(
-                localized: "Cheers from \(name) and \(FriendsText.firstName(faces[1].displayName)) are at \(place)")
-        default: return String(localized: "\(faces.count) cheers are at \(place)")
-        }
+    /// What the lifter finished, newest first, back to their last workout with a lift in it.
+    @MainActor
+    static func since(in context: ModelContext) -> [String] {
+        var recent = WorkoutQuery.completed()
+        recent.fetchLimit = 12
+        let finished = (try? context.fetch(recent)) ?? []
+        let lifted = finished.firstIndex(where: OwnWeek.lifted) ?? finished.endIndex
+        return finished.prefix(lifted + 1).map(\.id)
     }
 }

@@ -15,14 +15,17 @@ struct OwnWeek: Equatable {
     static func read(in context: ModelContext, now: Date = .now) -> OwnWeek {
         let interval = WeekDays(containing: now).interval
         let workouts = (try? context.fetch(WorkoutQuery.completed(in: interval))) ?? []
-        let lifted = workouts.filter { workout in
-            workout.exercises.contains {
-                !RunExercises.isRun($0.exerciseID) && !RunExercises.isWalk($0.exerciseID)
-            }
-        }
+        let lifts = workouts.filter(lifted)
         let outings = [false, true].flatMap { walks in
             RunQuery.runs(in: context, walks: walks, since: interval.start)
         }
-        return OwnWeek(days: Set(lifted.map(\.localDate)).sorted(), metres: outings.map(\.metres).reduce(0, +))
+        return OwnWeek(days: Set(lifts.map(\.localDate)).sorted(), metres: outings.map(\.metres).reduce(0, +))
+    }
+
+    /// Whether a workout has more in it than walking and running.
+    static func lifted(_ workout: Workout) -> Bool {
+        workout.exercises.contains {
+            !RunExercises.isRun($0.exerciseID) && !RunExercises.isWalk($0.exerciseID)
+        }
     }
 }

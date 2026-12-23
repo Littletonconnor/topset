@@ -64,17 +64,19 @@ struct FriendNews: Identifiable, Equatable {
         else { return nil }
         let since = LocalDate.string(for: cutoff)
         return tab.latest.first { workout in
+            guard workout.metres == nil, workout.localDate >= since else { return false }
             let theirs = tab.latest.filter { $0.athleteID == workout.athleteID }
-            return theirs.first == workout && workout.localDate >= since && theirs.dropFirst().first?.cheered == true
+            guard theirs.first(where: { $0.metres == nil }) == workout else { return false }
+            // Everything back to the workout before: a walk between them used no cheer up.
+            let earlier = theirs.drop { $0 != workout }.dropFirst()
+            let before = earlier.firstIndex { $0.metres == nil }.map { earlier[...$0] } ?? earlier
+            return before.contains(where: \.cheered)
         }
     }
 
-    /// "Riley trained with your cheer", "Maya walked with your cheer".
+    /// "Riley trained with your cheer".
     static func withCheer(_ workout: FriendWorkoutRecord) -> String {
-        let name = FriendsText.firstName(workout.displayName)
-        guard workout.metres != nil else { return String(localized: "\(name) trained with your cheer") }
-        return walked(workout)
-            ? String(localized: "\(name) walked with your cheer") : String(localized: "\(name) ran with your cheer")
+        String(localized: "\(FriendsText.firstName(workout.displayName)) trained with your cheer")
     }
 
     /// "Bench Press 205 × 6", or the lift alone for a friend who hides weights.

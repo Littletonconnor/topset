@@ -93,12 +93,12 @@ struct FriendNewsSection: View {
     }
 }
 
-/// "Waiting for Riley’s next workout, walk or run", under a row just cheered.
+/// Where a cheer goes, under a row just cheered.
 private struct CheerWaitsLine: View {
     let name: String
 
     var body: some View {
-        Label("Waiting for \(name)’s next workout, walk or run", systemImage: "hands.clap.fill")
+        Label("\(name) sees it on Today, and before their next workout", systemImage: "hands.clap.fill")
             .font(.topsetFootnote)
             .foregroundStyle(Palette.onAccentTint)
             .padding(Space.s3)

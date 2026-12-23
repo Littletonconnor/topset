@@ -97,8 +97,7 @@ private struct LiveRunFlow: View {
                 onClose()
             },
             onPutAway: RunAccessoryBar.available ? onPutAway : nil,
-            trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil,
-            cheers: AnyView(CheerOnTheWay(metres: metres)))
+            trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil)
     }
 
     private func end() {

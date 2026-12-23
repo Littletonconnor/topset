@@ -27,7 +27,9 @@ public struct RunCountdown: View {
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background {
-            LiftScene(walking ? "walk" : "outdoor-run", light: light, share: 0.5, sunAcross: 0.86).ignoresSafeArea()
+            LiftScene(walking ? "walk" : "outdoor-run", light: light, share: 0.5, sunAcross: 0.86)
+                .clearStatusBar(on: light)
+                .ignoresSafeArea()
         }
         .contentShape(.rect)
         .onTapGesture(perform: onGo)
