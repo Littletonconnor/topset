@@ -628,7 +628,7 @@ PY
       4) tests="HistorySearchTests FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
-      7) tests="HistorySearchTests" ;;
+      7) tests="HistorySearchTests/testTrials" ;;
       *) tests="FlowTourTests" ;;
     esac
     status=0

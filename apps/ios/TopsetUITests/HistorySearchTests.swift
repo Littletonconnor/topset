@@ -6,7 +6,7 @@ import XCTest
 /// shard, which keeps the photos.
 final class HistorySearchTests: XCTestCase {
     override func setUp() {
-        continueAfterFailure = false
+        continueAfterFailure = true
     }
 
     /// The App Store lifter has more lifts than fit on one screen.
@@ -38,5 +38,46 @@ final class HistorySearchTests: XCTestCase {
         app.swipeDown(velocity: .slow)
         camera.keep(app, "history-search__5-back-up")
         XCTAssertTrue(programs.isHittable, "Scrolling up didn't bring the tab bar back")
+    }
+
+    @MainActor func testTrials() {
+        for trial in 0...2 {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "-TopsetAppearance", "light", "-TopsetFresh", "YES", "-TopsetSeed", "store", "-TopsetScreen",
+                "history", "-SearchTrial", "\(trial)",
+            ]
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 30)
+            Launch.settle(1.5)
+            let camera = TourCamera(test: self)
+            let window = app.windows.firstMatch
+            func drag(_ from: Double, _ to: Double) {
+                window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from)).press(
+                    forDuration: 0.05,
+                    thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)),
+                    withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
+            camera.keep(app, "trial-\(trial)__1-top")
+            drag(0.6, 0.52)
+            camera.keep(app, "trial-\(trial)__2-small-scroll")
+            drag(0.7, 0.4)
+            camera.keep(app, "trial-\(trial)__3-scrolled")
+            let system = app.searchFields.firstMatch
+            let field = system.exists ? system : app.textFields.firstMatch
+            if field.exists { field.tap() }
+            camera.keep(app, "trial-\(trial)__4-focused")
+            if field.exists, app.keyboards.firstMatch.exists { field.typeText("squat") }
+            camera.keep(app, "trial-\(trial)__5-typed")
+            for name in ["Close", "Cancel", "close", "cancel"] where app.buttons[name].firstMatch.exists {
+                app.buttons[name].firstMatch.tap()
+                break
+            }
+            camera.keep(app, "trial-\(trial)__6-closed")
+            drag(0.7, 0.4)
+            camera.keep(app, "trial-\(trial)__7-down-again")
+            drag(0.4, 0.6)
+            camera.keep(app, "trial-\(trial)__8-back-up")
+        }
     }
 }
