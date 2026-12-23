@@ -5,7 +5,7 @@ import WidgetKit
 
 /// This week as a bar: a plate for each day trained, bare steel for what the
 /// program still plans, in the landscape at this hour. Medium adds the seven days.
-/// On the Lock Screen, one plate that fills as the week does.
+/// On the Lock Screen, one ring that fills as the week does.
 public struct WeekWidget: Widget {
     public static let kind = "week"
 
@@ -69,10 +69,10 @@ struct WeekView: View {
     }
 }
 
-/// The week on the Lock Screen: a plate seen face on, its rim in one arc per
-/// planned workout, filled as each is done, with the count at the hub.
-/// Without a plan, a full rim when anything is logged. Drawn in the system
-/// tint, so done is the primary style and to-do the faint one.
+/// The week on the Lock Screen: one thin ring with an arc per planned
+/// workout, filled as each is done, round the count. Without a plan, a full
+/// ring when anything is logged. Drawn in the system tint, so done is the
+/// primary style and to-do the faint one.
 struct WeekRing: View {
     let week: WidgetSnapshot.Week
 
@@ -80,25 +80,16 @@ struct WeekRing: View {
         let arcs = max(week.target ?? 1, 1)
         let filled = week.target == nil ? (week.done > 0 ? 1 : 0) : min(week.done, arcs)
         ZStack {
-            AccessoryWidgetBackground()
             ForEach(0..<arcs, id: \.self) { index in
                 Circle()
                     .trim(from: Self.start(index, of: arcs), to: Self.end(index, of: arcs))
-                    .stroke(style: StrokeStyle(lineWidth: Self.rim))
+                    .stroke(style: StrokeStyle(lineWidth: Self.rim, lineCap: arcs == 1 ? .butt : .round))
                     .rotationEffect(.degrees(-90))
                     .foregroundStyle(index < filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                     .widgetAccentable(index < filled)
             }
             .padding(Self.rim / 2 + 1)
-            // The lip where the rim meets the plate's face.
-            Circle().strokeBorder(.secondary, lineWidth: 1).padding(Self.rim + 3)
-            VStack(spacing: -2) {
-                Text(verbatim: "\(week.done)").font(.system(.title2, design: .rounded, weight: .bold))
-                if let target = week.target {
-                    Text(verbatim: "of \(target)").font(.caption2.weight(.semibold)).minimumScaleFactor(0.9)
-                        .foregroundStyle(.secondary)
-                }
-            }
+            Text(verbatim: "\(week.done)").font(.system(.title, design: .rounded, weight: .bold))
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: "\(WidgetText.sessions(week)) workouts this week"))
@@ -114,8 +105,8 @@ struct WeekRing: View {
         count == 1 ? 1 : CGFloat(index + 1) / CGFloat(count) - gap / 2
     }
 
-    private static let gap: CGFloat = 0.03
-    private static let rim: CGFloat = 9
+    private static let gap: CGFloat = 0.06
+    private static let rim: CGFloat = 6
 }
 
 #Preview("Small", as: .systemSmall) {

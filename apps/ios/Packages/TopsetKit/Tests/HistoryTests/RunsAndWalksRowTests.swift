@@ -22,14 +22,14 @@ struct RunsAndWalksRowTests {
             RunsAndWalksRow.Figures([outing("2026-12-21", miles: 3), outing("2026-12-14", miles: 6)], now: now))
         #expect(figures.title == "3 mi this week")
         #expect(figures.detail == "Last run yesterday, 3 mi")
-        #expect(figures.bars.suffix(2) == [1, 0.5])
-        #expect(figures.bars.count == 12)
+        #expect(figures.exerciseID == RunExercises.outdoor)
     }
 
     @Test("a week with nothing yet leads with the last one")
     func quietWeek() throws {
         let figures = try #require(
             RunsAndWalksRow.Figures([outing("2026-12-20", miles: 0.61, walk: true)], now: now))
+        #expect(figures.exerciseID == RunExercises.walk)
         #expect(figures.title.hasPrefix("Last walk "))
         #expect(figures.title.hasSuffix(", 0.61 mi"))
         #expect(RunsAndWalksRow.Figures([], now: now) == nil)

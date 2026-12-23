@@ -35,6 +35,19 @@ public enum MuscleFilter: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The lift that stands for the chip in pictures.
+    public var liftID: String {
+        switch self {
+        case .all: "clean-and-press"
+        case .chest: MuscleGroup.chest.liftID
+        case .back: MuscleGroup.back.liftID
+        case .legs: MuscleGroup.quads.liftID
+        case .shoulders: MuscleGroup.shoulders.liftID
+        case .arms: MuscleGroup.arms.liftID
+        case .core: MuscleGroup.core.liftID
+        }
+    }
+
     /// True when one of the exercise's primary muscles is in the chip's
     /// groups. All lets every exercise through, cardio included.
     public func includes(_ primaryMuscles: [String]) -> Bool {

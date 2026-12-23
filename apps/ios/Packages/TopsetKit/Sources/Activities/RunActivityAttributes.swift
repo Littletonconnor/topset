@@ -35,11 +35,6 @@ public nonisolated struct RunActivityAttributes: ActivityAttributes, Sendable {
         /// What the running clock counts through; longer than an activity can last.
         public var clock: ClosedRange<Date> { clockStart...clockStart.addingTimeInterval(86_400) }
 
-        /// "Mile time" or "Km time".
-        public var paceLabel: String {
-            unit == "mi" ? String(localized: "Mile time") : String(localized: "Km time")
-        }
-
         /// With no update for this long the figures are old: Topset was closed or is asleep.
         public static let freshFor: TimeInterval = 180
 

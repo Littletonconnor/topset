@@ -22,7 +22,7 @@ struct LiftsList: View {
     @State private var trends: [String: LiftTrend] = [:]
     /// The plates each barbell lift's best set had on each side.
     @State private var bars: [String: [Double]] = [:]
-    /// The Runs and walks row's words and bars; nil until they load.
+    /// The Runs and walks card's words; nil until they load.
     @State private var runs: RunsAndWalksRow.Figures?
     /// The lists, worked out only when the search or the lifts change, never on each redraw.
     @State private var lists = Lists(recent: [], all: [])
@@ -39,7 +39,9 @@ struct LiftsList: View {
             VStack(alignment: .leading, spacing: Space.s2) {
                 if !search.isEmpty {
                     if lists.all.isEmpty {
-                        ContentUnavailableView.search(text: search)
+                        SceneCard(
+                            "front-rack-carry", title: Text("Try a shorter name"),
+                            detail: Text("Nothing you've logged matches “\(search)”."))
                     } else {
                         rows(lists.all, showsDay: true)
                     }

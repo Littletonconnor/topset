@@ -29,7 +29,9 @@ struct VersionScreen: View {
             if let version {
                 if let review { content(version, review: review) }
             } else {
-                ContentUnavailableView("Version not found", systemImage: "doc.questionmark")
+                EmptyPage(
+                    "front-rack-carry", title: Text("This version was removed"),
+                    detail: Text("Go back for the versions you have."))
             }
         }
         .navigationTitle(Text(verbatim: "Version \(number)"))

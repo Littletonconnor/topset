@@ -8,7 +8,7 @@ nonisolated enum LiveActivitySamples {
 
     static let deadlift = WorkoutActivityAttributes.NextSet(
         exercise: "Deadlift", exerciseID: "deadlift", number: 2, count: 3, figure: "315 × 5",
-        target: "Target 3–5 reps @ 8", lastTime: "305 × 5 · 5 · 4", plates: [45, 45, 45])
+        target: "Target 3–5 reps @ 8", lastTime: "305 × 5 · 5 · 4")
 
     static let ready = WorkoutActivityAttributes.ContentState(
         name: "Deadlift", setsDone: 4, setsTotal: 13, next: deadlift, restEndsAt: nil, restSeconds: 0)

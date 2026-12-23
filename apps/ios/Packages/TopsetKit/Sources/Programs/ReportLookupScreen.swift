@@ -15,8 +15,9 @@ public struct ReportLookupScreen: View {
         if let report = matches.first {
             ReportScreen(report: report)
         } else {
-            ContentUnavailableView("Check-in not found", systemImage: "doc.text.magnifyingglass")
-                .background(Palette.bg)
+            EmptyPage(
+                "front-rack-carry", title: Text("This check-in was removed"),
+                detail: Text("The ones you kept are on your program's page."))
         }
     }
 }

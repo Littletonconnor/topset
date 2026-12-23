@@ -6,8 +6,8 @@ import SwiftUI
 import Training
 
 /// Runs and walks, the page every run and walk leads to: the distance each
-/// week as a ridge, then each day's total under its week, with a bar as long as its
-/// distance. A day leads to its run or walk, or to all of them when it has more. The filter shows only runs or only walks, and adds what each has
+/// week as a ridge, then each day's total under its week, with a stretch of land as
+/// long as its distance. A day leads to its run or walk, or to all of them when it has more. The filter shows only runs or only walks, and adds what each has
 /// of its own: the mile time one by one and the records. They load off the
 /// main thread; the page draws at once.
 struct RunsAndWalksScreen: View {

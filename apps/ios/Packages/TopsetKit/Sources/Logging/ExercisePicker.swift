@@ -71,6 +71,12 @@ struct ExercisePicker: View {
         let recentShown = query.isEmpty ? shown(recentExercises) : []
         let customShown = query.isEmpty ? shown(custom) : []
         return List {
+            if query.isEmpty {
+                SceneSection(
+                    SceneCard(
+                        muscle.liftID, title: Text("^[\(muscle.catalog.count) exercise](inflect: true)"),
+                        detail: Text("Search, or pick a muscle."), size: .strip))
+            }
             if !recentShown.isEmpty {
                 Section(label: "Recent") {
                     ForEach(recentShown) { row($0) }

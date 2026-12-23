@@ -6,7 +6,7 @@ import SwiftUI
 /// first and blue, because Topset works without AI; the AI button names the
 /// connected app ("Ask Claude"). No caption under the buttons.
 ///
-/// A whole screen with nothing on it uses `ContentUnavailableView` instead.
+/// A whole screen with nothing on it uses `EmptyPage` instead.
 public struct EmptyCard<Actions: View>: View {
     private let systemImage: String
     private let title: Text

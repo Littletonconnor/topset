@@ -25,9 +25,8 @@ struct ProgressPhotosScreen: View {
                     detail: Text(
                         "Only on this iPhone. Photos never sync, never leave in an export, and no AI sees them."))
                 if photos.isEmpty {
-                    ContentUnavailableView(
-                        "Add your first photo", systemImage: "photo",
-                        description: Text("Same spot, same light, every few weeks shows the change best."))
+                    Text("Same spot, same light, every few weeks shows the change best.")
+                        .font(.topsetCallout).foregroundStyle(Palette.ink2)
                 }
                 ForEach(Self.months(photos), id: \.month) { group in
                     Text(verbatim: Self.title(group.month)).font(.topsetTitle3).foregroundStyle(Palette.ink)
