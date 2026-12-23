@@ -63,6 +63,8 @@ extension LiveWorkoutScreen {
     /// say what's left first. With no working set logged there's nothing to
     /// save, so offer to discard.
     func askToFinish() {
+        // The guide's next page is Workout complete.
+        if let practice { return practice.onNext() }
         let progress = WorkoutProgress(workout)
         if !WorkoutLog.hasWorkingSet(in: workout) {
             confirmingDiscard = true
@@ -118,24 +120,6 @@ extension LiveWorkoutScreen {
         return String(localized: "\(left) sets aren't logged. They're left out of the workout you save.")
     }
 
-    func finish() {
-        RestAlert.cancel()
-        WorkoutActivity.end(workoutID: workout.id)
-        // finish(_:) discards a workout with no working set; askToFinish asks before that.
-        if let result = log.finish(workout) {
-            onFinished(result)
-        } else {
-            onDiscarded()
-        }
-    }
-
-    func discard() {
-        WorkoutActivity.end(workoutID: workout.id)
-        RestAlert.cancel()
-        log.discard(workout)
-        onDiscarded()
-    }
-
     /// Shows the rest in the dock until it reaches zero, with a light tap at
     /// 3, 2 and 1; then a strong one, and the dock turns into "Go" with the
     /// next set's Log button until a set is logged, it's closed, or five
@@ -186,6 +170,8 @@ extension LiveWorkoutScreen {
             SwapSheet(exercise: exercise, plan: exercise.slotKey == nil ? nil : plan) { choice, fromNowOn in
                 swap(exercise, to: choice, fromNowOn: fromNowOn)
             }
+            .practiceSpot(.swapSheet)
+            .guideCardInSheet()
         case .link(let link):
             links.content(link) { entry in savedFromNowOn(entry) }
         case .superset(let exercise):

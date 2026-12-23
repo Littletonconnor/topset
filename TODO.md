@@ -69,6 +69,11 @@ named, or tell any thread.
 
 On the next TestFlight build.
 
+- [ ] 🙋 **The first-day guide** (since 23 Dec; thread "Build a first
+      sign-in guide"): open You › Guide › Practice the basics and go through
+      every page, then read a few topics. Say if a card covers what it points
+      at. To see it as a new lifter does, delete all data in You › Your data
+      on a test account and set up again.
 - [ ] 🙋 **Kilograms**: switch to Kilograms in You › Units and equipment and
       log a set; loads, plates and widgets should read in kilograms.
 - [ ] 🙋 **Workout pace**: log a lift's last set and see whether the short

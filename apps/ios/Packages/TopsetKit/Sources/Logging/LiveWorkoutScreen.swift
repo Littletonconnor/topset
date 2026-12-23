@@ -30,6 +30,8 @@ struct LiveWorkoutScreen: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
+    /// The guide is running this workout: it stays inside the app and is never saved.
+    @Environment(\.practice) var practice
     /// The program day this workout is; nil without a program. See `loadPlan`.
     @State var plan: WorkoutPlan?
     /// An AI is connected, so the toolbar offers Ask your AI. Read with `plan`, never while logging.
@@ -131,6 +133,7 @@ struct LiveWorkoutScreen: View {
         .motion(typing == nil ? .exit : .enter, value: typing == nil)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
+        .practiceSpot(.keypad, when: typing != nil)
         .sheet(item: $sheet, content: sheetContent)
         .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
     }
@@ -157,12 +160,10 @@ struct LiveWorkoutScreen: View {
             .task(id: leaving) { await followLeaving() }
             // Again on coming on screen: a launch in the background could not start it.
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
-                    WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
-                }
+                if phase == .active { syncActivity() }
             }
             .onChange(of: activityKey, initial: true) {
-                WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
+                syncActivity()
                 if !didOpen || (open != nil && progress.entry(open) == nil) {
                     open = progress.opening
                     didOpen = true
@@ -177,7 +178,9 @@ struct LiveWorkoutScreen: View {
                 leaving = nil
                 putKeypadAway()
             }
-            .onChange(of: workout.restEndsAt, initial: true) { RestAlert.follow(workout, athlete: athlete) }
+            .onChange(of: workout.restEndsAt, initial: true) {
+                if practice == nil { RestAlert.follow(workout, athlete: athlete) }
+            }
             .onAppear {
                 loadPlan()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
@@ -189,6 +192,12 @@ struct LiveWorkoutScreen: View {
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
     private var activityKey: [Double] {
         [Double(workout.rev), workout.restEndsAt?.timeIntervalSinceReferenceDate ?? 0]
+    }
+
+    /// The Lock Screen follows this workout, unless it is the guide's.
+    private func syncActivity() {
+        guard practice == nil else { return }
+        WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
     }
 
     func label(of set: WorkoutSet) -> String {

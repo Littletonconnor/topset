@@ -71,6 +71,7 @@ struct ChallengeTipCard: View {
                     .foregroundStyle(Palette.ink2)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
+                    .practiceRing(.closeSteps)
             }
             .cardSurface()
     }

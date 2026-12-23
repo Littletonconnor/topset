@@ -57,9 +57,14 @@ enum Tour {
     static let you =
         [Start(name: "you", screen: "you")]
         + [
-            "profile", "units", "training", "connections", "health", "notifications", "appearance", "data", "account",
-            "feedback", "about",
+            "profile", "units", "training", "connections", "health", "notifications", "appearance", "data", "guide",
+            "guide-topic", "account", "feedback", "about",
         ].map { Start(name: "settings-\($0)", screen: "settings-\($0)") }
+
+    /// The first-day guide, one start per page.
+    static let guide = ["log", "rate", "weight", "swap", "challenge", "draft", "today"].map {
+        Start(name: "guide-\($0)", screen: "guide-\($0)", taps: false)
+    }
 
     /// The same screens for other lifters: a first day, no program and no
     /// AI, a workout under way, back after a layoff, kilograms, a year in, and a runner. The no-AI states
