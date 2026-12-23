@@ -25,8 +25,12 @@ struct FriendsHome: Equatable {
     let week: FriendsWeek
     /// Fresh cheers on the lifter's own workout, which lead the card's last line.
     let cheers: CheersText?
-    /// The friend who trained last.
+    /// The friend who trained with the lifter's cheer, else the one who trained last.
     let latest: FriendWorkoutRecord?
+    /// `latest` is a workout the lifter's cheer was waiting for.
+    let landed: Bool
+    /// Every planned workout is done: the full bar has a page of its own.
+    let full: FullBar?
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, groups: .empty, today: "")
 
@@ -48,7 +52,12 @@ struct FriendsHome: Equatable {
         self.challenges = result.map(ChallengeArrival.title) ?? Self.line(items, today: today)
         needsYou = items.first { $0.0 == .needsYou }?.1.count ?? 0
         cheers = CheersText(tab, today: today)
-        latest = tab.latest.first { workout in tab.people.contains { !$0.me && $0.athleteID == workout.athleteID } }
+        let landed = FriendNews.landed(tab, today: today)
+        self.landed = landed != nil
+        full = FullBar(week, tab: tab, monday: Self.monday(of: today))
+        latest =
+            landed
+            ?? tab.latest.first { workout in tab.people.contains { !$0.me && $0.athleteID == workout.athleteID } }
     }
 
     private static func monday(of today: String) -> String {

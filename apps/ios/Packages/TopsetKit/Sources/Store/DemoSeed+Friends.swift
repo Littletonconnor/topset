@@ -7,7 +7,9 @@ extension DemoSeed {
     /// challenge, or one friend and nothing running. Other lifters have no friends.
     static func addFriends(for scenario: Scenario, in context: ModelContext, at now: Date) {
         guard [.friends, .firstFriend].contains(scenario) else { return }
-        let demo = DemoFriends(now: now)
+        var newest = WorkoutQuery.completed()
+        newest.fetchLimit = 1
+        let demo = DemoFriends(now: now, lastWorkout: (try? context.fetch(newest))?.first?.id)
         let state = FriendsState(at: now)
         context.insert(state)
         guard scenario == .friends else {

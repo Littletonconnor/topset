@@ -50,4 +50,19 @@ struct FriendNewsTests {
             strength: [])
         #expect(FriendNews.all(tab).map(\.id) == ["c", "a", "b"])
     }
+
+    @Test("a friend who trained after your cheer trained with it, until the day after")
+    func landed() {
+        let next = workout("r", date: "2026-12-20")
+        var before = workout("r", date: "2026-12-18")
+        before.sessionID = "ses_before"
+        let tab = { (cheered: Bool) in
+            before.cheered = cheered
+            return FriendsTabRecord(people: [friend("r")], latest: [next, before], strength: [])
+        }
+        #expect(FriendNews.landed(tab(true), today: "2026-12-21") == next)
+        #expect(FriendNews.landed(tab(true), today: "2026-12-22") == nil)
+        #expect(FriendNews.landed(tab(false), today: "2026-12-21") == nil)
+        #expect(FriendNews.withCheer(next) == "Riley trained with your cheer")
+    }
 }

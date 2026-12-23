@@ -10,11 +10,13 @@ public struct TrailValley<Face: View>: View {
     private let me: String?
     private let light: TrailLight
     private let covered: CGFloat
+    /// A cheer waiting up the trail: whose it is, and where.
+    private let flag: TrailWalker?
     private let face: (TrailWalker, CGFloat) -> Face
 
     /// - Parameter face: a person's round picture, drawn at the size it is given.
     public init(
-        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat,
+        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat, flag: TrailWalker? = nil,
         @ViewBuilder face: @escaping (TrailWalker, CGFloat) -> Face
     ) {
         // The furthest is drawn first, so nearer faces stand in front.
@@ -22,6 +24,7 @@ public struct TrailValley<Face: View>: View {
         self.me = me
         self.light = light
         self.covered = covered
+        self.flag = flag
         self.face = face
     }
 
@@ -36,6 +39,13 @@ public struct TrailValley<Face: View>: View {
                     ValleyPainter(trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres)
                         .paint(in: context)
                 }
+                if let flag {
+                    let depth = trail.depth(flag.metres)
+                    let point = trail.point(depth)
+                    TrailFlag { face(flag, 28) }
+                        .position(
+                            x: point.x + TrailFlag<Face>.size.width / 2, y: point.y - TrailFlag<Face>.size.height / 2)
+                }
                 ForEach(walkers) { walker in
                     let depth = trail.depth(walker.metres)
                     let size = trail.face(50, at: depth)
@@ -48,6 +58,27 @@ public struct TrailValley<Face: View>: View {
         }
         .motion(.layout, value: walkers)
         .accessibilityHidden(true)
+    }
+}
+
+/// A friend's cheer on the trail: their face on a flag, its pole standing on the path.
+private struct TrailFlag<Face: View>: View {
+    static var size: CGSize { CGSize(width: 46, height: 62) }
+
+    @ViewBuilder let face: Face
+
+    var body: some View {
+        face
+            .padding(3)
+            .frame(width: 42)
+            .background(
+                Palette.accent,
+                in: .rect(topLeadingRadius: 0, bottomLeadingRadius: 0, bottomTrailingRadius: 17, topTrailingRadius: 17)
+            )
+            .padding(.leading, 4)
+            .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+            .background(alignment: .leading) { Capsule().fill(.white).frame(width: 4) }
+            .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
     }
 }
 

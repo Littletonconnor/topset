@@ -16,6 +16,8 @@ public struct FriendsScreen: View {
     @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
     @State private var adding = false
+    /// The full bar's page, open.
+    @State private var full: FullBar?
     /// The friend's workout open over the screen.
     @State private var opened: FriendWorkoutRecord?
     /// The lifter's own training this week.
@@ -54,6 +56,7 @@ public struct FriendsScreen: View {
         .sheet(item: $opened) { workout in
             FriendWorkoutSheet(workout: workout, week: week(states.first?.tab ?? .empty), sync: sync)
         }
+        .fullScreenCover(item: $full) { FullBarScreen(full: $0) }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
         .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
         .sheet(item: $starting) { start in
@@ -104,11 +107,22 @@ extension FriendsScreen {
     @ViewBuilder
     private func pictures(_ week: FriendsWeek, tab: FriendsTabRecord) -> some View {
         if week.showsBar {
-            WeekBar(week: week, named: true)
+            let bar = WeekBar(week: week, named: true)
                 .frame(height: 176)
                 .cardSurface()
                 .clipShape(.rect(cornerRadius: Radius.xl))
                 .accessibilityElement(children: .combine)
+            if let done = FullBar(week, tab: tab, monday: FriendsWeek.monday()) {
+                Button {
+                    full = done
+                } label: {
+                    bar
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens what the week added up to")
+            } else {
+                bar
+            }
         }
         if week.showsTrail {
             NavigationLink(value: TrailRoute()) {

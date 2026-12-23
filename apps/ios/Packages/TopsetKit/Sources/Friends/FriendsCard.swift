@@ -13,6 +13,10 @@ struct FriendsCard: View {
     let onCheer: (FriendWorkoutRecord) -> Void
 
     @State private var cheers = 0
+    /// The full bar's page, open.
+    @State private var full: FullBar?
+    /// The Monday of the last full bar the lifter opened.
+    @AppStorage("friends.fullBar.seen") private var seenFull = ""
 
     private var week: FriendsWeek { home.week }
 
@@ -32,7 +36,9 @@ struct FriendsCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "\(String(localized: "Friends")). \(week.spoken)"))
             .accessibilityAddTraits(.isButton)
-            if let cheered = home.cheers {
+            if let full = home.full, full.id != seenFull {
+                fullLine(full)
+            } else if let cheered = home.cheers {
                 cheersLine(cheered)
             } else if let latest = home.latest {
                 newsLine(latest)
@@ -41,6 +47,27 @@ struct FriendsCard: View {
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
         .cue(.lightTap, trigger: cheers)
+        .fullScreenCover(item: $full) { FullBarScreen(full: $0) }
+    }
+
+    private func fullLine(_ bar: FullBar) -> some View {
+        Button {
+            seenFull = bar.id
+            full = bar
+        } label: {
+            HStack(spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("You loaded the bar").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text("Everyone’s workouts are done this week").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: 60)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     /// Before the week's pictures have arrived: the way in, and nothing else.
@@ -63,13 +90,17 @@ struct FriendsCard: View {
                     onOpen(workout)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: FriendNews.headline(workout))
+                        Text(verbatim: home.landed ? FriendNews.withCheer(workout) : FriendNews.headline(workout))
                             .font(.topsetHeadline)
                             .foregroundStyle(Palette.ink)
                             .maxLines(1)
-                        Text(verbatim: FriendsText.day(workout.localDate))
-                            .font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2)
+                        Text(
+                            verbatim: home.landed
+                                ? "\(FriendNews.title(workout)), \(FriendsText.day(workout.localDate))"
+                                : FriendsText.day(workout.localDate)
+                        )
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
                     }
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min, alignment: .leading)
                     .contentShape(.rect)

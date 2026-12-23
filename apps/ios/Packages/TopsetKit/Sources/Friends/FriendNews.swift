@@ -58,6 +58,27 @@ struct FriendNews: Identifiable, Equatable {
             ? String(localized: "\(name) walked \(distance)") : String(localized: "\(name) ran \(distance)")
     }
 
+    /// A friend's newest workout when the lifter cheered the one before it,
+    /// from today or yesterday: the cheer was waiting for this one.
+    static func landed(_ tab: FriendsTabRecord, today: String) -> FriendWorkoutRecord? {
+        guard let day = LocalDate.date(from: today),
+            let cutoff = Calendar.current.date(byAdding: .day, value: -1, to: day)
+        else { return nil }
+        let since = LocalDate.string(for: cutoff)
+        return tab.latest.first { workout in
+            let theirs = tab.latest.filter { $0.athleteID == workout.athleteID }
+            return theirs.first == workout && workout.localDate >= since && theirs.dropFirst().first?.cheered == true
+        }
+    }
+
+    /// "Riley trained with your cheer", "Maya walked with your cheer".
+    static func withCheer(_ workout: FriendWorkoutRecord) -> String {
+        let name = FriendsText.firstName(workout.displayName)
+        guard workout.metres != nil else { return String(localized: "\(name) trained with your cheer") }
+        return walked(workout)
+            ? String(localized: "\(name) walked with your cheer") : String(localized: "\(name) ran with your cheer")
+    }
+
     /// "Bench Press 205 × 6", or the lift alone for a friend who hides weights.
     static func best(_ lift: FriendLiftRecord, unit: WeightUnit = .current) -> String {
         let name = Catalog.name(lift.exerciseID)

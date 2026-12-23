@@ -48,12 +48,15 @@ struct FriendFace: View {
 struct FaceStack: View {
     let people: [CheererRecord]
     var meID: String?
+    var size: CGFloat = 22
+    /// What they sit on, drawn as the gap between them.
+    var ring: Color = Palette.surface1
 
     var body: some View {
-        HStack(spacing: -7) {
+        HStack(spacing: -size / 3) {
             ForEach(people.prefix(3), id: \.athleteID) { person in
-                FriendFace(id: person.athleteID, name: person.displayName, me: person.athleteID == meID, size: 22)
-                    .overlay(Circle().stroke(Palette.surface1, lineWidth: 2))
+                FriendFace(id: person.athleteID, name: person.displayName, me: person.athleteID == meID, size: size)
+                    .overlay(Circle().stroke(ring, lineWidth: 2))
             }
         }
         .accessibilityHidden(true)

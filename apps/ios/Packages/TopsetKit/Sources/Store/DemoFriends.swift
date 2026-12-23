@@ -25,8 +25,11 @@ struct DemoFriends {
 
     private let today: Date
     private let monday: Date
+    /// The lifter's last workout on the phone, which Riley cheered.
+    private let lastWorkout: String
 
-    init(now: Date) {
+    init(now: Date, lastWorkout: String? = nil) {
+        self.lastWorkout = lastWorkout ?? "ses_sam"
         today = Calendar.iso.startOfDay(for: now)
         monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? today
     }
@@ -219,7 +222,7 @@ extension DemoFriends {
 
     private var samWorkout: JSON {
         [
-            "session_id": "ses_sam", "athlete_id": Self.sam.id, "display_name": Self.sam.name, "name": "Upper",
+            "session_id": lastWorkout, "athlete_id": Self.sam.id, "display_name": Self.sam.name, "name": "Upper",
             "local_date": ago(1), "minutes": 58, "cheered": false,
             "cheered_by": [["athlete_id": Self.riley.id, "display_name": Self.riley.name]],
             "lifts": [["exercise_id": "barbell-bench-press", "new_best": true]],

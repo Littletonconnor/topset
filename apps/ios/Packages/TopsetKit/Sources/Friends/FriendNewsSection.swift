@@ -15,6 +15,8 @@ struct FriendNewsSection: View {
     let onCheer: (FriendWorkoutRecord) -> Void
 
     @State private var cheers = 0
+    /// The friend just cheered: a line under their row says where the cheer goes.
+    @State private var cheered: String?
 
     var body: some View {
         let news = FriendNews.all(tab)
@@ -22,6 +24,9 @@ struct FriendNewsSection: View {
             ForEach(Array(news.prefix(Self.shown).enumerated()), id: \.element.id) { index, item in
                 if index > 0 { Divider().padding(.leading, 68) }
                 row(item)
+                if cheered == item.id, item.workout?.cheered == true {
+                    CheerWaitsLine(name: item.name).motionTransition(.fade)
+                }
             }
             if news.count > Self.shown {
                 Divider().padding(.leading, Space.s4)
@@ -48,6 +53,7 @@ struct FriendNewsSection: View {
             if let workout = item.workout {
                 CheerButton(workout: workout) {
                     if !workout.cheered { cheers += 1 }
+                    Motion.animate(.layout) { cheered = workout.cheered ? nil : item.id }
                     onCheer(workout)
                 }
             } else {
@@ -77,5 +83,22 @@ struct FriendNewsSection: View {
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Waiting for Riley’s next workout, walk or run", under a row just cheered.
+private struct CheerWaitsLine: View {
+    let name: String
+
+    var body: some View {
+        Label("Waiting for \(name)’s next workout, walk or run", systemImage: "hands.clap.fill")
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.onAccentTint)
+            .padding(Space.s3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.accentTint, in: .rect(cornerRadius: Radius.md))
+            .padding(.leading, 68)
+            .padding(.trailing, Space.s4)
+            .padding(.bottom, Space.s3)
     }
 }

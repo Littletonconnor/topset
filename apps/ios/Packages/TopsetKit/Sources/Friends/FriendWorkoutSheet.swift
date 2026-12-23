@@ -130,7 +130,7 @@ struct FriendWorkoutSheet: View {
                     cheer(shown)
                 }
             }
-            Text(shown.cheered ? "\(name) sees it on Today." : "\(name) sees who cheered on Today.")
+            Text("It shows up when \(name) starts the next workout, walk or run.")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
         }

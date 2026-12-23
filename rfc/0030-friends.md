@@ -58,6 +58,8 @@ Friends lives on Today, between Highlights and Pinned. Before the first friend, 
 
 **The trail.** Walks and runs count the same, and each person's face is as far along one path as they have gone since Monday. The path runs to the horizon and has no destination. Its light follows the time of day. Tapping it opens the trail full screen, with the lifter's distance, who is next ahead and next behind, and Start; someone who was behind on the last look and is ahead now is named first, because that is the one change worth going out for. A finished run or walk shows the lifter's face moving up the trail and the two gaps it changed.
 
+When every planned workout is done, the bar opens a page of its own until Monday: the full bar with its clip on, workouts, distance and new bests, who put the last plate on, who went furthest, and Share. A workout's summary shows the bar with the lifter's plate sliding on.
+
 A group that only lifts sees no trail, and one that only walks sees no bar. The person who trained last has a line under the pictures with Cheer beside it; cheers on the lifter's own workout come before it. Challenges take a row under the card only while one waits on the lifter: an invite, or a result they haven't opened. A plate and a walk show from the phone's own data the moment they are saved, before the server has them. Someone who hides their days trained is on neither picture. The server sends the week as `week` in GET /v1/friends, with its Monday, so a copy kept over the weekend starts Monday empty. (Changed 2026-12-23: Connor found the two quiet rows of 2026-12-21 hidden and hard to follow, and chose the bar and the trail together.)
 
 Tapping the pictures pushes the Friends screen (the same two, larger, one row for each friend with Cheer, challenges, strength, latest workouts, past challenges, recaps) onto Today's stack. A friend's row opens that workout: who, the best set of the day, and Cheer. When the last friendship ends, the section goes and the invite card returns unless it was closed.
@@ -89,6 +91,8 @@ The estimated max that earns a level is the best from working sets of 10 reps or
 ### 5. Cheers
 
 Cheer is one tap on a friend's workout, or a double tap on the card. A cheer records who cheered which workout, and each workout card shows the faces of the friends who cheered it. Cheers have no text. After a cheer, a Messages button opens a conversation with that friend for anything more, so Topset hosts no comments.
+
+A cheer waits for the friend's next workout, walk or run. It is a banner over the first set ("Sam and Jo cheered") that leaves once the set is logged, or a flag at the first mile or kilometre of a walk or a run, with a tap as they pass it. The row just cheered says so. Once the friend has trained, Today tells the one who cheered: "Riley trained with your cheer". Both are worked out on the phone from the workouts and cheers it already has, so nothing is sent or stored for them. (Added 2026-12-23: Connor found it unclear what a cheer does.)
 
 Cheers on the reader's own workout from the last two days come back to them: Home's Friends row reads "Alex and Sam cheered Push day" with their faces, and the top of the Friends screen lists who cheered, each with Cheer back on that friend's newest workout.
 

@@ -11,6 +11,10 @@ struct FriendsWeek: Equatable {
     let colors: [String: PlateColor]
     let planned: Int
     let plates: [LoadedBar.Plate]
+    /// The newest plate: whose it is, and the day.
+    let lastPlate: WeekTogetherRecord.Plate?
+    /// Plates with a new best.
+    let bests: Int
     let walkers: [TrailWalker]
     /// Everyone's walks and runs since Monday.
     let metres: Double
@@ -47,6 +51,8 @@ struct FriendsWeek: Equatable {
                 color: colors[plate.athleteID] ?? .black,
                 name: FriendsText.firstName(names[plate.athleteID] ?? ""), gold: plate.newBest)
         }
+        lastPlate = week?.plates.last
+        bests = week?.plates.count(where: \.newBest) ?? 0
         var walkers = (week?.distances ?? []).map { TrailWalker(id: $0.athleteID, metres: $0.metres) }
         metres = walkers.map(\.metres).reduce(0, +)
         let goesOut = !walkers.isEmpty || (tab.latest + (tab.mine ?? [])).contains { $0.metres != nil }

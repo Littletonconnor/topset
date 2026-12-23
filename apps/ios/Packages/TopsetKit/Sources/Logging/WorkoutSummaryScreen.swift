@@ -8,7 +8,7 @@ import Training
 /// glance: the date with the workout count, time, sets and lifts under the
 /// title, the one big moment (new bests, a milestone or the biggest gain on
 /// last time), the week this workout fed as Home draws it with the workout
-/// that comes next, the challenges it moved, what went well today in green,
+/// that comes next, the bar it added a plate to with friends, the challenges it moved, what went well today in green,
 /// every lift's next weight, and what to work on in orange. Every lift's sets, why
 /// and what adds weight sit one tap away in its sheet.
 struct WorkoutSummaryScreen: View {
@@ -58,6 +58,7 @@ struct WorkoutSummaryScreen: View {
                         take: deload.week == nil ? nil : { answer(deload, take: true) },
                         dismiss: { answer(deload, take: false) })
                 }
+                links.content(.friendsBar) { _ in }
                 links.content(.countsFor(localDate: workout.localDate)) { _ in }
                 SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) {
                     opened = $0
