@@ -111,10 +111,15 @@ extension FriendsScreen {
                 .accessibilityElement(children: .combine)
         }
         if week.showsTrail {
-            WeekTrail(week: week, people: tab.people, faceSize: 36, named: true)
-                .frame(height: 150)
-                .clipShape(.rect(cornerRadius: Radius.xl))
-                .accessibilityElement(children: .combine)
+            NavigationLink(value: TrailRoute()) {
+                WeekTrail(week: week, people: tab.people, faceSize: 36, named: true)
+                    .frame(height: 150)
+                    .clipShape(.rect(cornerRadius: Radius.xl))
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Trail, \(week.distance) walked and run this week"))
+            .accessibilityAddTraits(.isButton)
         }
     }
 
@@ -137,12 +142,14 @@ struct FriendPageRoute: Hashable {
 struct FriendsDestinations: ViewModifier {
     let sync: SyncService
     let onSignIn: () -> Void
+    let onTrackRun: () -> Void
     let sex: String?
     let people: [FriendRecord]
 
     func body(content: Content) -> some View {
         content
             .navigationDestination(for: FriendsScreenRoute.self) { _ in FriendsScreen(sync: sync, onSignIn: onSignIn) }
+            .navigationDestination(for: TrailRoute.self) { _ in TrailScreen(sync: sync, onStart: onTrackRun) }
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }

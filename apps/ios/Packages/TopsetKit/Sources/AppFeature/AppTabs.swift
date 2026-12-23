@@ -69,7 +69,12 @@ struct AppTabs: View {
             Tab(value: AppTab.home) {
                 HomeScreen(
                     restoredSoFar: sync.restoredSoFar,
-                    friends: { AnyView(FriendsHomeSection(sync: sync) { sheet = .signIn }) },
+                    friends: {
+                        AnyView(
+                            FriendsHomeSection(
+                                sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) })
+                        )
+                    },
                     onRoute: { openFromHome($0) })
             } label: {
                 AppTab.home.label

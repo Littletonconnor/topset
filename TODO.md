@@ -788,7 +788,7 @@ everything else (Connor, 21 Dec).
       and the Swift port running the same fixture.
 - [ ] 🤖 The new Friends (Connor chose Build it, 23 Dec; canvas boards FR).
       Built: the week's bar and trail on one Today card and one Friends
-      screen. Next: the full-screen trail, cheers that greet the next
+      screen, and the trail full screen. Next: cheers that greet the next
       workout, walk or run, and races in place of the eight challenge kinds.
 - [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
       four What friends see switches; routes to add, remove, block, report,

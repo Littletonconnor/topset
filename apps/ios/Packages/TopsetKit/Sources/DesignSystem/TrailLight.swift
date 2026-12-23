@@ -45,6 +45,24 @@ public enum TrailLight: Sendable, CaseIterable {
         }
     }
 
+    /// The valley floor, from the horizon to your feet.
+    var ground: [Color] {
+        switch self {
+        case .day: [Self.color(0xA8D2BF), Self.color(0x3E8C76)]
+        case .dusk: [Self.color(0x5A6595), Self.color(0x1C2A50)]
+        case .night: [Self.color(0x34487C), Self.color(0x101E3E)]
+        }
+    }
+
+    /// The trees along the path.
+    var trees: Color {
+        switch self {
+        case .day: Self.color(0x2B7561)
+        case .dusk: Self.color(0x1B2748)
+        case .night: Self.color(0x0A1530)
+        }
+    }
+
     /// Words on the sky.
     var ink: Color {
         switch self {

@@ -15,11 +15,15 @@ public struct RunSummaryScreen: View {
     /// A treadmill's distance from steps: the display's own figure replaces it.
     let onFix: ((Double) -> Void)?
     let onDone: () -> Void
+    /// Friends' trail, drawn by the caller; it takes no space without friends.
+    private let trail: AnyView?
     private let unit = RunUnit(.current)
 
     public init(
-        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, onDone: @escaping () -> Void
+        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, trail: AnyView? = nil,
+        onDone: @escaping () -> Void
     ) {
+        self.trail = trail
         self.entry = entry
         self.review = review
         self.onFix = onFix
@@ -39,6 +43,7 @@ public struct RunSummaryScreen: View {
                     .font(.topsetCallout).foregroundStyle(Palette.ink2)
                 }
                 figures
+                if let trail { trail }
                 if let review {
                     let highlights = words.highlights(review)
                     if !highlights.isEmpty { HighlightRows(highlights) }

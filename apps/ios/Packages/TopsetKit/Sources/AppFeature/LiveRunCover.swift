@@ -1,4 +1,5 @@
 import DesignSystem
+import Friends
 import Health
 import Logging
 import Store
@@ -67,7 +68,8 @@ private struct LiveRunFlow: View {
         Group {
             if let saved = run.saved {
                 RunSummaryScreen(
-                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil, onDone: onClose)
+                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil,
+                    trail: AnyView(TrailAfterRun(metres: saved.metres)), onDone: onClose)
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {

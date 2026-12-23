@@ -106,7 +106,8 @@ enum Tour {
     /// start sheet, then the same screens with one friend and nothing running.
     static let friends =
         [
-            friend("friends", ["Friends"]), friend("friends-workout", ["Friends", "Riley"]),
+            friend("friends", ["Friends"]), friend("friends-trail", ["Friends", "Trail"]),
+            friend("friends-workout", ["Friends", "Riley"]),
             friend("friends-page", ["Friends", "Riley", "Riley’s page"]),
             friend("friends-strength", ["Friends", "Strength"]),
             friend("friends-latest", ["Friends", "Latest workouts"]),
