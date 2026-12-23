@@ -74,8 +74,9 @@ function milesOf(
   ran: { lifter: Lifter; span: { from: string; to: string } },
 ): Omit<MemberScore, "trained"> {
   const { span } = ran;
-  const metres = span.to < span.from ? 0 : metresIn(ran.lifter.runs, span);
-  if (context.period.kind !== "miles") {
+  const { period } = context;
+  const metres = span.to < span.from ? 0 : metresIn(period.kind === "miles" ? ran.lifter.moved : ran.lifter.runs, span);
+  if (period.kind !== "miles") {
     return { score: metres, gainPct: null, planned: 0, metres };
   }
   const { even } = context.challenge;
@@ -91,7 +92,8 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
     from: period.from,
     to: [period.to, lifter.today, member.leftOn ?? period.to].toSorted()[0] ?? period.to,
   };
-  const days = lifter.days.filter((day) => inSpan(day, span));
+  // A race on workouts counts lifting: a run or walk moves its own race.
+  const days = (period.kind === "week" ? lifter.liftDays : lifter.days).filter((day) => inSpan(day, span));
   const trained = days.length;
   if (period.kind === "duel") {
     const duel = duelOf(context, member, { lifter, span });

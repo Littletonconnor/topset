@@ -66,6 +66,27 @@ public enum Palette {
     public static let track = dynamic(
         dark: (0xFFFFFF, 0.12), light: (0x000000, 0.07),
         highContrast: (dark: (0xFFFFFF, 0.3), light: (0x000000, 0.25)))
+    /// The reader's plates and the ring on their photo in Friends. The plate colours are a real
+    /// bumper set's, the same in both themes, because they are drawn on a picture of a bar.
+    public static let plateBlue = dynamic(dark: (0x0A6CF0, 1), light: (0x0A6CF0, 1))
+    /// The first friend's plates and ring.
+    public static let plateRed = dynamic(dark: (0xD21F1C, 1), light: (0xD21F1C, 1))
+    /// The second friend's plates and ring, lettered in `onPlateLight`.
+    public static let plateYellow = dynamic(dark: (0xF2B300, 1), light: (0xF2B300, 1))
+    /// The third friend's plates and ring.
+    public static let plateGreen = dynamic(dark: (0x14894A, 1), light: (0x14894A, 1))
+    /// The fourth friend's plates and ring, lettered in `onPlateLight`.
+    public static let plateWhite = dynamic(dark: (0xECECEF, 1), light: (0xECECEF, 1))
+    /// The fifth friend's plates and ring.
+    public static let plateBlack = dynamic(dark: (0x2A2A2E, 1), light: (0x2A2A2E, 1))
+    /// The sixth friend's plates and ring.
+    public static let platePurple = dynamic(dark: (0x7A3FD0, 1), light: (0x7A3FD0, 1))
+    /// The seventh friend's plates and ring, before the colours come round again.
+    public static let plateTeal = dynamic(dark: (0x0F8C96, 1), light: (0x0F8C96, 1))
+    /// A name on a dark plate.
+    public static let onPlate = dynamic(dark: (0xFFFFFF, 1), light: (0xFFFFFF, 1))
+    /// A name on a yellow or white plate.
+    public static let onPlateLight = dynamic(dark: (0x2A2000, 1), light: (0x2A2000, 1))
     /// Sleep, drawn in a widget. Data colour: says what is plotted, never what it means.
     public static let dataSleep = dynamic(dark: (0x7D7AFF, 1), light: (0x5856D6, 1))
     /// HRV, drawn in a widget. Data colour.

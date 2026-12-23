@@ -39,6 +39,8 @@ struct LiftPage: View {
         var newBestBand: String?
         /// "Each side of a 45 lb bar: 45 + 25", for a barbell set as planned.
         var plates: (WorkoutSet) -> String? = { _ in nil }
+        /// The lifter's gym, for the plates in the lift's picture.
+        var gym: GymInput = WeightUnit.current.standardGym
         /// A superset's lift's best set today, when it beats every earlier session.
         var best: (WorkoutExercise) -> (best: LiveBest, setID: String)? = { _ in nil }
 

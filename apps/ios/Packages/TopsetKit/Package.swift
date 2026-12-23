@@ -74,8 +74,8 @@ let package = Package(
         .target(
             name: "DesignSystem",
             resources: [
-                .process("ExerciseIcons.xcassets"), .copy("ExerciseIconMap.json"),
-                .copy("Guides/guides.json"),
+                .process("ExerciseIcons.xcassets"), .process("Barbell.xcassets"), .process("GymGear.xcassets"),
+                .copy("ExerciseIconMap.json"), .copy("Guides/guides.json"),
             ],
             swiftSettings: uiSettings
         ),
@@ -177,7 +177,7 @@ let package = Package(
             name: "SettingsTests", dependencies: ["Settings", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
         .testTarget(
-            name: "FriendsTests", dependencies: ["Friends", "Store", "Contracts", "Training"],
+            name: "FriendsTests", dependencies: ["Friends", "DesignSystem", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .testTarget(
             name: "AppFeatureTests", dependencies: ["AppFeature", "Health", "Store", "Training", "Sentry"],

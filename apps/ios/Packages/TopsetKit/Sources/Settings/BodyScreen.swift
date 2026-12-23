@@ -18,6 +18,12 @@ struct BodyScreen: View {
     var body: some View {
         let weight = BodyQuery.days(.bodyweightLb, in: rows)
         Form {
+            SceneSection(
+                SceneCard(
+                    "bodyweight-squat",
+                    title: weight.isEmpty
+                        ? Text("Weigh in, then watch the trend") : Text("Watch the trend, not the day"),
+                    detail: weight.isEmpty ? nil : Text("Weighed on ^[\(weight.count) day](inflect: true)")))
             if weight.isEmpty {
                 firstWeighIn
             } else {

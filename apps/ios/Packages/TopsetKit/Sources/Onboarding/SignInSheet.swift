@@ -40,15 +40,13 @@ public struct SignInSheet: View {
     public var body: some View {
         NavigationStack(path: $path) {
             VStack(alignment: .leading, spacing: Space.s5) {
-                Text(
-                    reason == .connectAI
-                        ? "Your AI reaches your training through your account." : "Back up your training."
-                )
-                .font(.topsetTitle2)
-                .foregroundStyle(Palette.ink)
-                Text("Everything on this iPhone comes with you. Sign in on another iPhone and it's all there.")
-                    .font(.topsetBody)
-                    .foregroundStyle(Palette.ink2)
+                SceneCard(
+                    "clean-and-jerk",
+                    title: Text(
+                        reason == .connectAI
+                            ? "Your AI reaches your training through your account." : "Back up your training."),
+                    detail: Text(
+                        "Everything on this iPhone comes with you. Sign in on another iPhone and it's all there."))
                 Spacer(minLength: Space.s6)
                 SignInButtons(
                     signIn: signIn,

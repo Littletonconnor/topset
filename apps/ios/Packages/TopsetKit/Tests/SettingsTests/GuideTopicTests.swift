@@ -1,4 +1,5 @@
 import Foundation
+import Store
 import Testing
 
 @testable import Settings
@@ -15,6 +16,11 @@ struct GuideTopicTests {
             #expect(GuideTopic.find(topic.id, countsRepsLeft: false)?.heading == topic.heading)
         }
         #expect(GuideTopic.find("gone", countsRepsLeft: false) == nil)
+    }
+
+    @Test("every topic opens on a lift from the catalog")
+    func lifts() {
+        for topic in topics { #expect(Catalog.exercise(topic.lift) != nil, "\(topic.id)") }
     }
 
     @Test("every topic is short enough to read between sets")

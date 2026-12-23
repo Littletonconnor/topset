@@ -15,11 +15,15 @@ public struct RunSummaryScreen: View {
     /// A treadmill's distance from steps: the display's own figure replaces it.
     let onFix: ((Double) -> Void)?
     let onDone: () -> Void
+    /// Friends' trail, drawn by the caller; it takes no space without friends.
+    private let trail: AnyView?
     private let unit = RunUnit(.current)
 
     public init(
-        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, onDone: @escaping () -> Void
+        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, trail: AnyView? = nil,
+        onDone: @escaping () -> Void
     ) {
+        self.trail = trail
         self.entry = entry
         self.review = review
         self.onFix = onFix
@@ -29,16 +33,14 @@ public struct RunSummaryScreen: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: words.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(
-                        verbatim: entry.startedAt.formatted(
-                            .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute())
-                    )
-                    .font(.topsetCallout).foregroundStyle(Palette.ink2)
-                }
+                SceneCard(
+                    entry.exerciseID, title: Text(verbatim: words.title),
+                    detail: Text(
+                        entry.startedAt,
+                        format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
+                    light: TrailLight(at: entry.startedAt))
                 figures
+                if let trail { trail }
                 if let review {
                     let highlights = words.highlights(review)
                     if !highlights.isEmpty { HighlightRows(highlights) }

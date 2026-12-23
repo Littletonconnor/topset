@@ -8,7 +8,7 @@ struct GuidePageTests {
     @Test("everyone gets six, and Today comes last")
     func everyone() {
         let pages = GuidePage.pages(fixedWeights: false, hasAI: false, replaying: false)
-        #expect(pages == [.log, .rate, .weight, .swap, .challenge, .today])
+        #expect(pages == [.log, .rate, .weight, .swap, .race, .today])
     }
 
     @Test("a draft has a page only for someone who connected an AI")
@@ -23,7 +23,7 @@ struct GuidePageTests {
 
     @Test("opened again from You, it leaves Today out")
     func replaying() {
-        #expect(GuidePage.pages(fixedWeights: false, hasAI: false, replaying: true).last == .challenge)
+        #expect(GuidePage.pages(fixedWeights: false, hasAI: false, replaying: true).last == .race)
     }
 
     @Test("the set logged on the first page is the one rated on the second")

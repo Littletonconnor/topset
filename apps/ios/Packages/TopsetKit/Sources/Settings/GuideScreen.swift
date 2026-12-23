@@ -9,7 +9,12 @@ struct GuideScreen: View {
 
     var body: some View {
         Form {
-            Section { practiceRow }
+            Section {
+                practice
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             ForEach(GuideTopic.groups(countsRepsLeft: countsRepsLeft)) { group in
                 Section {
                     ForEach(group.topics) { topic in
@@ -41,25 +46,21 @@ struct GuideScreen: View {
         .navigationBarTitleDisplayMode(.large)
     }
 
-    private var practiceRow: some View {
+    /// The page's picture is the way into the practice.
+    private var practice: some View {
         Button(action: onPractice) {
-            HStack(spacing: Space.s3) {
+            SceneCard(
+                "barbell-bench-press", title: Text("Practice the basics"),
+                detail: Text("Log, rate, swap and race a friend")
+            ) {
                 Image(systemName: "play.fill")
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.onAccent)
                     .frame(width: HitTarget.min, height: HitTarget.min)
                     .background(Palette.accent, in: .circle)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Practice the basics").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text("Log, rate, swap and challenge friends")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                Spacer(minLength: 0)
-                Chevron()
             }
-            .padding(.vertical, Space.s1)
-            .contentShape(.rect)
+            .contentShape(.rect(cornerRadius: Radius.xl))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("guide-practice")

@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// The editor's first page, what changes most often first: the name, when you
 /// train and the days, then length, how weights go up, the week the changes
@@ -18,6 +19,11 @@ struct EditProgramForm: View {
 
     var body: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    draft.plan.leadLift ?? draft.goal.liftID,
+                    title: Text("^[\(draft.plan.days.count) day](inflect: true) a week"),
+                    detail: Text("^[\(draft.plan.weeks) week](inflect: true)")))
             nameSection
             scheduleSection
             daysSection

@@ -58,9 +58,12 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var start: Date?
         /// "Deadlift today", "Upper on Friday": the next planned workout.
         public var next: String?
+        /// Each day trained by its last workout's name, oldest first: the plates on the week's bar.
+        public var plates: [String]?
 
         public init(
-            done: Int, target: Int?, trained: [Bool], planned: [Bool] = [], start: Date? = nil, next: String? = nil
+            done: Int, target: Int?, trained: [Bool], planned: [Bool] = [], start: Date? = nil, next: String? = nil,
+            plates: [String]? = nil
         ) {
             self.done = done
             self.target = target
@@ -68,6 +71,16 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
             self.planned = planned
             self.start = start
             self.next = next
+            self.plates = plates
+        }
+
+        /// The week as it is at `date`: an empty bar once its seven days are over, until the app writes the new one.
+        public func current(at date: Date, calendar: Calendar = .current) -> Week {
+            guard let start, let end = calendar.date(byAdding: .day, value: 7, to: start), date >= end else {
+                return self
+            }
+            let off = Array(repeating: false, count: 7)
+            return Week(done: 0, target: target, trained: off, planned: planned, start: end)
         }
     }
 
@@ -89,10 +102,12 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         /// "kg" when the lifter reads kilograms; nil or "lb" for pounds. The
         /// numbers above stay pounds.
         public var unit: String?
+        /// The plates on each side for the best set, as stamped; nil for a lift without a bar to draw.
+        public var plates: [Double]?
 
         public init(
             id: String, name: String, shortName: String, e1rmLb: Double, changeLb: Double?, history: [Double],
-            last: String? = nil, best: String? = nil, unit: String? = nil
+            last: String? = nil, best: String? = nil, unit: String? = nil, plates: [Double]? = nil
         ) {
             self.id = id
             self.name = name
@@ -103,12 +118,16 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
             self.last = last
             self.best = best
             self.unit = unit
+            self.plates = plates
         }
 
         /// A pound value in the lifter's unit.
         public func shown(_ pounds: Double) -> Double {
             unit == "kg" ? pounds * 0.453_592_37 : pounds
         }
+
+        /// The plates are kilograms.
+        public var isMetric: Bool { unit == "kg" }
 
         /// "lb" or "kg".
         public var unitSymbol: String { unit == "kg" ? "kg" : "lb" }

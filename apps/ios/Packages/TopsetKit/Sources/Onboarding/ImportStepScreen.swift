@@ -36,6 +36,7 @@ struct ImportStepScreen: View {
         SetupScaffold(
             title: "Bring your history",
             subtitle: "Your bests and first targets start where you left off.",
+            scene: "trap-bar-deadlift",
             primary: "Choose a file",
             secondary: secondary,
             onSecondary: onDone,
@@ -122,8 +123,7 @@ public struct ImportHistoryFlow: View {
                 } else if openFailed {
                     ImportProblemView(
                         title: "This file couldn't be opened",
-                        detail: "Share it to Topset again from the app you exported it from.",
-                        systemImage: "doc.badge.ellipsis", onDone: { dismiss() })
+                        detail: "Share it to Topset again from the app you exported it from.", onDone: { dismiss() })
                 } else {
                     Color.clear.background(Palette.bg)
                 }

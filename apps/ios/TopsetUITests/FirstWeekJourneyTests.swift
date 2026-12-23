@@ -89,7 +89,7 @@ final class FirstWeekJourneyTests: XCTestCase {
         XCTAssertTrue(app.buttons["guide-leave"].firstMatch.exists, "The guide has no Skip")
         let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
         tap(app, check, "the practice set's check")
-        for page in ["log", "rate", "weight", "swap", "challenge", "today"] {
+        for page in ["log", "rate", "weight", "swap", "race", "today"] {
             Launch.settle(1)
             keep(app, "guide-\(page)")
             tap(app, next, "Next on the guide's \(page) page")

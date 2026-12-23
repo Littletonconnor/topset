@@ -4,83 +4,67 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// The top row. While a rest runs it is the timer, as the Clock app draws
-/// one: a draining ring, "Rest", and the time left in big blue digits. At
-/// zero the ring fills and the time goes, because the set under it is now
-/// what matters. With no rest, the next set takes the row.
+/// The three lines over the sky: the lift, the one big number, and what goes
+/// with it. While a rest runs the big number is the time left; otherwise it
+/// is the set.
 struct LiveFigure: View {
     let state: WorkoutActivityAttributes.ContentState
     let phase: WorkoutActivityAttributes.Phase
+    let startedAt: Date
 
     var body: some View {
-        switch phase {
-        case .resting(let span):
-            HStack(spacing: Space.s3) {
-                RestRing(span: span, size: 50, symbol: true)
-                label(Text("Rest"), detail: state.restLength, tint: Palette.ink2)
-                Spacer(minLength: 0)
-                RestTime(phase: phase, font: .liveTimer)
-            }
-            .accessibilityElement(children: .combine)
-        case .restOver:
-            HStack(spacing: Space.s3) {
-                FullRing(size: 50)
-                label(Text("Rest over"), detail: state.upNowLine, tint: Palette.accentText)
-                Spacer(minLength: 0)
-            }
-            .accessibilityElement(children: .combine)
-        case .ready:
-            HStack(spacing: Space.s3) {
-                LiveIcon(exerciseID: state.next?.exerciseID, size: 44)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: state.next?.heading ?? state.name)
-                        .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                    Text(verbatim: state.next?.figure ?? "")
-                        .font(.liveNumber).foregroundStyle(Palette.ink).minimumScaleFactor(0.7)
+        VStack(alignment: .leading, spacing: 0) {
+            switch phase {
+            case .resting:
+                small(Text(verbatim: state.next?.label ?? state.name))
+                    .accessibilityLabel(Text("Rest, then \(state.next?.label ?? state.name)"))
+                RestTime(phase: phase, font: .liveTimer, alignment: .leading)
+                small(Text(verbatim: state.next?.figure ?? ""))
+            case .restOver:
+                small(Text(verbatim: state.upNowLine)).foregroundStyle(Palette.accentText)
+                figure(Text(verbatim: state.next?.figure ?? ""))
+                small(Text(verbatim: state.next?.exercise ?? state.name))
+            case .ready:
+                small(Text(verbatim: state.next?.label ?? state.name))
+                figure(Text(verbatim: state.next?.figure ?? ""))
+                if let last = state.next?.lastTime {
+                    small(Text("Last time \(last)"))
+                } else if let target = state.next?.target {
+                    small(Text(verbatim: target))
                 }
-                Spacer(minLength: 0)
-                LogCircle(state: state, size: 50)
+            case .allLogged:
+                small(Text("All done"))
+                figure(Text("^[\(state.setsDone) set](inflect: true)"))
+                small(Text(startedAt, style: .timer).monospacedDigit())
+            case .empty:
+                Text("Pick your first lift").font(.topsetTitle2).lineLimit(2)
             }
-            .lineLimit(1)
-        case .allLogged:
-            HStack(alignment: .lastTextBaseline, spacing: Space.s1) {
-                Text(verbatim: "\(state.setsDone)").font(.liveNumber).foregroundStyle(Palette.ink)
-                Text(verbatim: String(localized: "of \(state.setsTotal) sets"))
-                    .font(.topsetTitle3)
-                    .foregroundStyle(Palette.ink2)
-                Spacer(minLength: 0)
-            }
-        case .empty:
-            Text("Add the first exercise in Topset. Its sets will show here.")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
     }
 
-    /// "Rest" over "of 2:30", or "Rest over" over "Set 3 is up".
-    private func label(_ title: Text, detail: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            title.font(.topsetFootnote.weight(.semibold)).foregroundStyle(tint)
-            Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
-        .lineLimit(1)
+    private func small(_ words: Text) -> some View {
+        words.font(.topsetCallout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+    }
+
+    private func figure(_ words: Text) -> some View {
+        words.font(.liveNumber).lineLimit(1).minimumScaleFactor(0.6)
     }
 }
 
-/// The rest left counting down in blue, a system timer, so it keeps moving
+/// The rest left counting down, a system timer, so it keeps moving
 /// with the app closed. Once rest is over it shows nothing: no time over.
 struct RestTime: View {
     let phase: WorkoutActivityAttributes.Phase
     let font: Font
+    var alignment = TextAlignment.trailing
 
     var body: some View {
         switch phase {
         case .resting(let span):
             Text(timerInterval: span, countsDown: true)
-                .font(font).foregroundStyle(Palette.accentText)
-                .multilineTextAlignment(.trailing).minimumScaleFactor(0.6).lineLimit(1)
+                .font(font)
+                .multilineTextAlignment(alignment).minimumScaleFactor(0.6).lineLimit(1)
         default:
             EmptyView()
         }
@@ -122,7 +106,8 @@ struct CompactTrailing: View {
     var body: some View {
         switch phase {
         case .resting:
-            RestTime(phase: phase, font: .compactNumber).frame(maxWidth: 48, alignment: .trailing)
+            RestTime(phase: phase, font: .compactNumber).foregroundStyle(Palette.accentText)
+                .frame(maxWidth: 48, alignment: .trailing)
         case .restOver:
             Text(verbatim: state.upNow).font(.compactNumber).foregroundStyle(Palette.accentText).lineLimit(1)
         case .ready:

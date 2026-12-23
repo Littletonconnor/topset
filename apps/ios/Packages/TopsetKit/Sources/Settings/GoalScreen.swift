@@ -12,11 +12,16 @@ struct GoalScreen: View {
         Form {
             Section {
                 ForEach(Goal.allCases, id: \.self) { choice in
-                    ChoiceRow(choice.title, detail: choice.detail, isSelected: goal == choice) {
+                    SceneChoice(
+                        choice.title, detail: choice.detail, exerciseID: choice.liftID, isSelected: goal == choice
+                    ) {
                         goal = choice
                         dismiss()
                     }
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: Space.s3, trailing: 0))
             } footer: {
                 Text("Sets your starting rep ranges. Your AI reads it with your own words.")
             }

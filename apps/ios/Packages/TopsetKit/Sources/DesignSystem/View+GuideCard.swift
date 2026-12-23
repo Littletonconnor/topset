@@ -55,7 +55,6 @@ private struct GuideCardDock: ViewModifier {
     let practice: Practice?
     let overTabBar: Bool
 
-    @Environment(\.colorScheme) private var colorScheme
     /// The system keyboard is up, as when searching for a lift: the card waits.
     @State private var isTyping = false
 
@@ -102,13 +101,15 @@ private struct GuideCardDock: ViewModifier {
         GeometryReader { geometry in
             let reach = followsScreen ? max(0, geometry.safeAreaInsets.bottom - Self.inset) : 0
             let bottom = followsScreen ? Self.screenCorner : Radius.dock
-            UnevenRoundedRectangle(
-                topLeadingRadius: Radius.dock, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom,
-                topTrailingRadius: Radius.dock, style: .continuous
-            )
-            .fill(colorScheme == .dark ? Palette.surface3 : Palette.surface1)
-            .shadow(color: .black.opacity(0.24), radius: 18, y: 6)
-            .frame(height: geometry.size.height + reach)
+            // Hills under the buttons, or only along the foot when there are none.
+            GuideCardSky(hills: (overKeypad ? 30 : 84) + reach)
+                .clipShape(
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: Radius.dock, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom,
+                        topTrailingRadius: Radius.dock, style: .continuous)
+                )
+                .shadow(color: .black.opacity(0.24), radius: 18, y: 6)
+                .frame(height: geometry.size.height + reach)
         }
     }
 }

@@ -3,7 +3,7 @@ import Store
 /// The pages of the first-day guide, in order. Each is one thing to do on the
 /// app's own screen. The raw value is what a closed app reopens on.
 enum GuidePage: String, CaseIterable {
-    case log, rate, weight, swap, challenge, draft, today
+    case log, rate, weight, swap, race, draft, today
 
     /// Where a guide closed halfway reopens, or the page a debug build
     /// launched with `-TopsetScreen guide-<page>` asks for; nil with no guide running.
@@ -23,7 +23,7 @@ enum GuidePage: String, CaseIterable {
             case .weight: !fixedWeights
             case .draft: hasAI
             case .today: !replaying
-            case .log, .rate, .swap, .challenge: true
+            case .log, .rate, .swap, .race: true
             }
         }
     }
@@ -36,7 +36,7 @@ enum GuidePage: String, CaseIterable {
         case .log, .rate: .workout
         case .weight: .finished
         case .swap: .swap
-        case .challenge: .friends
+        case .race: .friends
         case .draft: .draft(author: author)
         case .today: nil
         }

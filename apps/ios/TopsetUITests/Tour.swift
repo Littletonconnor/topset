@@ -62,7 +62,7 @@ enum Tour {
         ].map { Start(name: "settings-\($0)", screen: "settings-\($0)") }
 
     /// The first-day guide, one start per page.
-    static let guide = ["log", "rate", "weight", "swap", "challenge", "draft", "today"].map {
+    static let guide = ["log", "rate", "weight", "swap", "race", "draft", "today"].map {
         Start(name: "guide-\($0)", screen: "guide-\($0)", taps: false)
     }
 
@@ -108,25 +108,37 @@ enum Tour {
         Start(name: "you-runs", screen: "you", path: ["Runs from your apps"]),
     ]
 
-    /// Friends, each kind of challenge, the monthly group, results and the
-    /// start sheet, then the same screens with one friend and nothing running.
+    /// Every friends screen and sheet: Friends, a friend, strength, both kinds
+    /// of race, results, trophies, the recap, sharing and adding, then the
+    /// full bar, a friend's link, one friend with nothing running and no friends.
     static let friends =
         [
-            friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley Chen"]),
+            friend("friends", ["Friends"]), friend("friends-trail", ["Friends", "Trail"]),
+            friend("friends-workout", ["Friends", "Riley"]),
+            friend("friends-page", ["Friends", "Riley", "Riley’s page"]),
+            friend("friends-all", ["Friends", "All 7 friends"]),
             friend("friends-strength", ["Friends", "Strength"]),
+            friend("friends-board", ["Friends", "Strength", "See all"]),
             friend("friends-latest", ["Friends", "Latest workouts"]),
             friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add friends"]),
-            friend("challenges", ["Challenges"]),
+            friend("friends-recap-share", ["Friends", lastMonth, "Share"]),
+            friend("friends-sharing", ["Friends", "Add friends", "What friends see"]),
+            friend("races-start", ["Friends", "Start"]), friend("races-workouts", ["Friends", "Riley · Workouts"]),
+            friend("races-distance", ["Friends", "Jo · Walks and runs"]),
+            friend("races-result", ["Your race with Jo is in"]), friend("races-past", ["Friends", "Past races"]),
+            friend("races-result-share", ["Your race with Jo is in", "Share"]),
+            friend("races-lost", ["Friends", "Past races", "Riley won"]),
+            friend("friends-trophy", ["Friends", "Past races", "Plan kept"]),
         ]
         + [
-            ("week", "Workouts duel with"), ("both", "Week together with"), ("duel", "Barbell Bench Press duel"),
-            ("race", "Workouts race with"), ("together", "Workouts together in"), ("miles", "Miles duel with"),
-            ("miles-race", "Miles race with"), ("group", "Dawn milers"), ("start", "Start a challenge"),
-            ("past", "Past challenges"), ("result", "See how it went"),
-        ].map { friend("challenges-\($0.0)", ["Challenges", $0.1]) }
-        + [
+            Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
+            Start(
+                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false, path: ["Friends", "14 of 14"]),
+            Start(name: "friends-invite", screen: "friend-invite", taps: false),
+            Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
+            Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),
+            Start(name: "friends-none", screen: "home", taps: false, path: ["Invite a friend"]),
             Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
-            Start(name: "challenges-empty", screen: "home", seed: "first-friend", taps: false, path: ["Challenges"]),
         ]
 
     /// A look at each main screen on a wide display, for the `duo` set.

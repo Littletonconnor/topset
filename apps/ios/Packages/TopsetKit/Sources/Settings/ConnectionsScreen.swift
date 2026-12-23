@@ -17,9 +17,8 @@ struct ConnectionsScreen: View {
 
     var body: some View {
         Form {
-            if connections.isEmpty {
-                emptyState
-            } else {
+            scene
+            if !connections.isEmpty {
                 Section(label: "Connected") {
                     ForEach(connections) { connection in
                         NavigationLink(value: SettingsPage.connection(connection.id)) {
@@ -55,29 +54,14 @@ struct ConnectionsScreen: View {
     }
 
     /// No AI yet: what connecting does, above the apps to pick from.
-    private var emptyState: some View {
-        Section {
-        } header: {
-            VStack(spacing: Space.s3) {
-                Image(systemName: "sparkles")
-                    .font(.topsetSymbolEmpty)
-                    .foregroundStyle(Palette.ink3)
-                    .frame(width: 64, height: 64)
-                    .accessibilityHidden(true)
-                Text("Connect an AI to review your training")
-                    .font(.topsetTitle3)
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center)
-                Text("The AI you already use reads your workouts and drafts programs for you to accept.")
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.center)
-            }
-            .textCase(nil)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Space.s2)
-            .accessibilityElement(children: .combine)
-        }
+    private var scene: some View {
+        let names = connections.map(\.displayName).formatted(.list(type: .and))
+        return SceneSection(
+            SceneCard(
+                "barbell-row",
+                title: connections.isEmpty
+                    ? Text("Connect an AI to review your training") : Text("Training with \(names)"),
+                detail: Text("The AI you already use reads your workouts and drafts programs for you to accept.")))
     }
 
     private func appRow(client: AIClient, name: String, detail: String?) -> some View {

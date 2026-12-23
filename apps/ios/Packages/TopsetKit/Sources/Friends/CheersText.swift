@@ -19,6 +19,8 @@ struct CheersText: Equatable {
     static let freshDays = 2
 
     let line: String
+    /// The workout they cheered.
+    let mine: FriendWorkoutRecord
     let faces: [CheererRecord]
     let backs: [Back]
 
@@ -30,11 +32,12 @@ struct CheersText: Equatable {
         else { return nil }
         let since = LocalDate.string(for: cutoff, calendar: calendar)
         guard
-            let mine = tab.latest.first(where: { $0.athleteID == meID && $0.localDate >= since }),
+            let mine = (tab.mine ?? tab.latest).first(where: { $0.athleteID == meID && $0.localDate >= since }),
             let cheered = FriendsText.cheered(mine.cheeredBy.filter { $0.athleteID != meID }, meID: meID)
         else { return nil }
         let cheerers = mine.cheeredBy.filter { $0.athleteID != meID }
         line = "\(cheered) \(mine.name)"
+        self.mine = mine
         faces = cheerers
         backs = cheerers.map { cheerer in
             Back(

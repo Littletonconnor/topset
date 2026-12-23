@@ -103,13 +103,15 @@ enum FriendsText {
     /// The newest shared workout: "Sam · Workout A".
     static func latestDetail(_ workout: FriendWorkoutRecord?) -> String? {
         guard let workout else { return nil }
-        return "\(firstName(workout.displayName)) · \(workout.name)"
+        return "\(firstName(workout.displayName)) · \(FriendNews.title(workout))"
     }
 
-    /// The Friends row's line on Home: the newest shared workout, else how many friends.
-    static func homeNews(_ tab: FriendsTabRecord) -> String {
-        if let latest = latestDetail(tab.latest.first) { return latest }
-        let count = tab.people.filter { !$0.me }.count
-        return count == 1 ? String(localized: "1 friend") : String(localized: "\(count) friends")
+    /// "3.1 mi", to the tenth, and whole from 20 up, in the lifter's long unit.
+    static func distance(_ metres: Double, unit: WeightUnit = .current) -> String {
+        let symbol = DistanceUnit.long.symbol(unit: unit)
+        let value = metres / symbol.metres
+        let digits = value >= 20 ? 0 : 1
+        let text = value.formatted(.number.precision(.fractionLength(0...digits)))
+        return "\(text) \(symbol.rawValue)"
     }
 }

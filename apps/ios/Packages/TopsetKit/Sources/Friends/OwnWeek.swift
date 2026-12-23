@@ -1,0 +1,28 @@
+import Contracts
+import Foundation
+import Store
+import SwiftData
+import Training
+
+/// The lifter's own training this week as the phone knows it, so their plate
+/// is on the bar and their face has moved the moment a workout is saved.
+struct OwnWeek: Equatable {
+    /// The days they lifted, oldest first.
+    var days: [String] = []
+    /// How far they walked and ran.
+    var metres: Double = 0
+
+    static func read(in context: ModelContext, now: Date = .now) -> OwnWeek {
+        let interval = WeekDays(containing: now).interval
+        let workouts = (try? context.fetch(WorkoutQuery.completed(in: interval))) ?? []
+        let lifted = workouts.filter { workout in
+            workout.exercises.contains {
+                !RunExercises.isRun($0.exerciseID) && !RunExercises.isWalk($0.exerciseID)
+            }
+        }
+        let outings = [false, true].flatMap { walks in
+            RunQuery.runs(in: context, walks: walks, since: interval.start)
+        }
+        return OwnWeek(days: Set(lifted.map(\.localDate)).sorted(), metres: outings.map(\.metres).reduce(0, +))
+    }
+}

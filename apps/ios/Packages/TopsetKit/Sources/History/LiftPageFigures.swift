@@ -46,6 +46,8 @@ nonisolated struct LiftPageFigures: Hashable, Sendable {
     let lastTime: LastTime?
     let records: [RepRecord]
     let strength: Strength
+    /// The first weight and the heaviest since, for the same reps.
+    let thenAndNow: ThenAndNow?
 
     /// - Parameter exerciseID: reads a hold's, carry's or cardio's sets in their own figures.
     init(_ history: ExerciseHistory, exerciseID: String = "", calibration: Calibration?) {
@@ -61,6 +63,7 @@ nonisolated struct LiftPageFigures: Hashable, Sendable {
         } else {
             lastTime = nil
         }
+        thenAndNow = ThenAndNow(history)
         let newest = sessions.first?.date
         records = history.records().compactMap { row in
             guard row.isExact, let best = row.best else { return nil }

@@ -15,14 +15,14 @@ struct FinishWeekTests {
     }
 
     /// A finished workout with one logged bench set, at noon on a local date.
-    private func finished(on localDate: String) throws {
+    private func finished(on localDate: String, loadLb: Double = 135, lift: String = "barbell-bench-press") throws {
         let day = try #require(ProgramBook.date(from: localDate, calendar: .iso))
         let start = day.addingTimeInterval(12 * 3600)
-        let bench = try #require(Catalog.exercise("barbell-bench-press"))
+        let bench = try #require(Catalog.exercise(lift))
         let workout = log.start(name: "Bench", at: start)
         let entry = log.add(bench, to: workout, for: nil)
         let set = try #require(entry.orderedSets.first)
-        log.update(set, loadLb: 135, reps: 8)
+        log.update(set, loadLb: loadLb, reps: 8)
         log.log(set, via: .row, restSeconds: 0, at: start)
         _ = log.finish(workout, at: start.addingTimeInterval(60))
     }
@@ -50,6 +50,20 @@ struct FinishWeekTests {
         #expect(week.lifted == 2)
         #expect(week.lifetime == 4)
         #expect(week.planned == nil)
+        #expect(week.plates.map(\.name) == ["Bench", "Bench"])
+        #expect(week.plates.map(\.isToday) == [false, true])
+        #expect(!week.isShared)
+    }
+
+    @Test("a plate is gold when a lift done before beats its best, never on a first time")
+    func goldPlates() throws {
+        for (date, load) in [("2026-12-07", 135.0), ("2026-12-14", 135), ("2026-12-16", 155)] {
+            try finished(on: date, loadLb: load)
+        }
+        try finished(on: "2026-12-17", lift: "back-squat")
+        let now = try #require(ProgramBook.date(from: "2026-12-17", calendar: .iso)).addingTimeInterval(13 * 3600)
+        let week = FinishWeek.read(container.mainContext, now: now)
+        #expect(week.plates.map(\.newBest) == [false, true, false])
     }
 
     @Test("reading the week stays inside its budget with years of history")

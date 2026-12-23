@@ -8,7 +8,7 @@ extension LiveWorkoutScreen {
         let pinned = athlete?.pinnedNote(for: exercise.exerciseID)
         let showsPin = pinned != nil && (editingPin || exercise.note == nil)
         return NoteSheet(
-            initial: (showsPin ? pinned : exercise.note) ?? "",
+            initial: (showsPin ? pinned : exercise.note) ?? "", exerciseID: exercise.exerciseID,
             prompt: String(localized: "How did \(exercise.name) feel?"),
             title: exercise.name,
             showsSwitch: athlete != nil,

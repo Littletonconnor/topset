@@ -42,7 +42,7 @@ struct CodeScreen: View {
         .scrollDismissesKeyboard(.never)
         .background(Palette.bg)
         .navigationTitle("Check your email")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .cue(.error, trigger: check.shakes)
         .cue(.success, trigger: check.phase == .verified)
         .onAppear { focused = true }
@@ -53,9 +53,8 @@ struct CodeScreen: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Text("Enter the 6-digit code sent to \(Text(verbatim: email).foregroundStyle(Palette.ink).bold()).")
-                .font(.topsetBody)
-                .foregroundStyle(Palette.ink2)
+            SceneCard(
+                "box-jump", title: Text("Enter the 6-digit code"), detail: Text("Sent to \(email)"), size: .strip)
             Button {
                 dismiss()
             } label: {

@@ -126,11 +126,15 @@ struct WeeksCard: View {
 
 /// Every week of a lift, from "All weeks".
 struct WeeksScreen: View {
+    let exerciseID: String
     let name: String
     let weeks: [WeekSets.Week]
 
     var body: some View {
         ScrollView {
+            SceneCard(exerciseID, title: Text("^[\(weeks.count) week](inflect: true)"), size: .strip)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
             WeeksCard(weeks: weeks)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)

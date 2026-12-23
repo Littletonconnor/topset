@@ -35,7 +35,15 @@ struct HistoryCalendar: View {
 
     var body: some View {
         ScrollView {
-            pager.padding(.bottom, Space.s6)
+            VStack(spacing: Space.s4) {
+                SceneCard(
+                    latest.first?.orderedExercises.first?.exerciseID ?? "back-squat",
+                    title: Text("Every day you trained"), size: .strip
+                )
+                .padding(.horizontal, Space.s4)
+                pager
+            }
+            .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
         .navigationTitle("Calendar")

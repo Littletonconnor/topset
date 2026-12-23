@@ -73,7 +73,12 @@ struct AppTabs: View {
             Tab(value: AppTab.home) {
                 HomeScreen(
                     restoredSoFar: sync.restoredSoFar,
-                    friends: { AnyView(FriendsHomeSection(sync: sync) { sheet = .signIn }) },
+                    friends: {
+                        AnyView(
+                            FriendsHomeSection(
+                                sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) })
+                        )
+                    },
                     onRoute: { openFromHome($0) }
                 )
                 .guideCard(guide)
@@ -89,6 +94,7 @@ struct AppTabs: View {
             }
             Tab(value: AppTab.history) {
                 HistoryScreen(
+                    onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
                     bottomTaken: accessoryBar.isShown,
                     onAgain: startAgain, share: { AnyView(ShareSheet(moments: [$0])) },
                     recap: { AnyView(RecapScreen(period: $0)) }
@@ -180,21 +186,5 @@ struct AppTabs: View {
         WorkoutAccessoryBar(
             workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
             onOpenRun: { runShown = true })
-    }
-
-    /// Opens what onboarding's last step picked: the builder or Ask your AI.
-    private func openHandoff() {
-        guard let handoff else { return }
-        self.handoff = nil
-        switch handoff {
-        case .buildForMe, .buildProgram:
-            selection = .programs
-            programStart = handoff == .buildForMe ? .forMe : .build
-        case .askAI:
-            selection = .programs
-            programStart = .ask
-        case .home:
-            break
-        }
     }
 }

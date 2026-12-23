@@ -26,6 +26,12 @@ struct SwapSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if query.isEmpty {
+                    SceneSection(
+                        SceneCard(
+                            exercise.exerciseID, title: Text(verbatim: exercise.name),
+                            detail: Text("Swap it for a lift that works the same muscles."), size: .strip))
+                }
                 scopeSection
                 if query.isEmpty {
                     Section {

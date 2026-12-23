@@ -1,0 +1,128 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+
+/// Past races, and the challenges from before them: the reader's trophy case, then every result of the last
+/// year by month, newest first, each as the picture it ended with, who won and everyone's score. A row
+/// opens that result's page, and a trophy its story.
+struct PastRacesScreen: View {
+    let sync: SyncService
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query private var states: [FriendsState]
+    @State private var revealing: RaceResultRoute?
+    @State private var story: TrophyCountRecord?
+    /// The results by month, worked out when the results change, never in `body`.
+    @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
+    /// The results that were races, by id; older kinds of challenge have no picture.
+    @State private var races: [String: RaceResult] = [:]
+
+    private var challenges: ChallengesRecord { states.first?.challenges ?? .empty }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Space.s5) {
+                TrophyCase(trophies: challenges.trophies, title: "Your trophies") { story = $0 }
+                ForEach(months, id: \.month) { group in
+                    VStack(alignment: .leading, spacing: Space.s3) {
+                        SectionLabel(verbatim: group.month)
+                        ForEach(group.results) { row($0) }
+                    }
+                }
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s6)
+        }
+        .background(Palette.bg)
+        .onChange(of: challenges.past, initial: true) { _, past in
+            months = Self.months(past)
+            races = Self.races(past, people: states.first?.tab.people ?? [])
+        }
+        .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
+        .sheet(item: $story) { trophy in
+            TrophyStorySheet(kind: trophy.kind, count: trophy.count, past: challenges.past, sync: sync)
+        }
+        .navigationTitle("Past races")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Results grouped by the month they ended ("2026-12", read off the date
+    /// string), in the order the server sent them; each month's name is
+    /// formatted once.
+    static func months(_ past: [ChallengeResultRecord]) -> [(month: String, results: [ChallengeResultRecord])] {
+        var groups: [(key: Substring, results: [ChallengeResultRecord])] = []
+        for result in past {
+            let key = result.to.prefix(7)
+            if groups.last?.key == key {
+                groups[groups.count - 1].results.append(result)
+            } else {
+                groups.append((key, [result]))
+            }
+        }
+        return groups.map { group in
+            let name = group.results.first.flatMap { LocalDate.date(from: $0.to) }
+            return (name.map { $0.formatted(.dateTime.month(.wide).year()) } ?? String(group.key), group.results)
+        }
+    }
+
+    static func races(_ past: [ChallengeResultRecord], people: [FriendRecord]) -> [String: RaceResult] {
+        let colors = FriendsWeek.colors(people)
+        return past.reduce(into: [:]) { $0[$1.id] = RaceResult($1, past: past, colors: colors) }
+    }
+
+    private func row(_ result: ChallengeResultRecord) -> some View {
+        Button {
+            revealing = RaceResultRoute(id: result.id)
+        } label: {
+            VStack(spacing: 0) {
+                if !typeSize.isAccessibilitySize { picture(result).frame(height: 118).accessibilityHidden(true) }
+                rowLabel(result)
+            }
+            .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// How the race ended, or for an older challenge its lift, or the land everyone was on.
+    @ViewBuilder
+    private func picture(_ result: ChallengeResultRecord) -> some View {
+        if let race = races[result.id] {
+            RacePicture(kind: race.kind, sides: [race.me, race.friend], faceSize: 32)
+        } else {
+            LiftScene(result.exerciseID ?? "back-squat", light: TrailLight(at: .now))
+        }
+    }
+
+    private func rowLabel(_ result: ChallengeResultRecord) -> some View {
+        HStack(spacing: Space.s3) {
+            rowText(result)
+            Image(systemName: "chevron.right")
+                .font(.topsetFootnote.weight(.semibold))
+                .foregroundStyle(Palette.ink3)
+        }
+        .padding(Space.s4)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rowText(_ result: ChallengeResultRecord) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(verbatim: ChallengeText.outcome(result))
+                .font(.topsetHeadline)
+                .foregroundStyle(Palette.ink)
+            Text(
+                verbatim: result.members.map { member in
+                    "\(member.me ? "You" : FriendsText.firstName(member.displayName)) "
+                        + ChallengeText.resultScore(member, kind: result.kind)
+                }.joined(separator: " · ")
+            )
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.ink2)
+            .maxLines(3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

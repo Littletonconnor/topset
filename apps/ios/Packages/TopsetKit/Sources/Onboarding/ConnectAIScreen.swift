@@ -13,7 +13,8 @@ struct ConnectAIScreen: View {
         List {
             SetupTitle(
                 title: Text("Connect your AI"),
-                subtitle: Text("Your AI reads your training and drafts changes. Programs always wait for you.")
+                subtitle: Text("Your AI reads your training and drafts changes. Programs always wait for you."),
+                scene: "clean-and-jerk"
             )
             Section {
                 ForEach(AIClient.allCases) { client in

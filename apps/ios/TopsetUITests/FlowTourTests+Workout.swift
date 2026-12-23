@@ -5,10 +5,14 @@ import XCTest
 extension FlowTourTests {
     @MainActor func testWorkoutFlow() { workoutFlow("flow-workout", appearance: "light") }
     @MainActor func testWorkoutFlowDark() { workoutFlow("flow-workout-dark", appearance: "dark") }
+    /// With friends: their cheer before the first set, and the lifter's plate going on the bar at the end.
+    @MainActor func testFriendsWorkoutFlow() {
+        workoutFlow("flow-friends-workout", appearance: "light", seed: "friends")
+    }
 
-    @MainActor private func workoutFlow(_ name: String, appearance: String) {
+    @MainActor private func workoutFlow(_ name: String, appearance: String, seed: String = "week3") {
         let camera = TourCamera(test: self)
-        let app = Launch.app(Launch.Options(screen: "home", appearance: appearance))
+        let app = Launch.app(Launch.Options(screen: "home", seed: seed, appearance: appearance))
         var step = 0
         func keep(_ what: String) {
             step += 1

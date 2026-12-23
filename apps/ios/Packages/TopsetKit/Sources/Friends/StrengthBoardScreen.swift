@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One lift's whole board: everyone who logs it, with level and gain, in the
-/// tab's order. Opens from "See all" on a Strength card.
+/// One lift's whole board: everyone who logs it on its hill, then with level
+/// and gain, in the tab's order. Opens from "See all" on a Strength card.
 struct StrengthBoardScreen: View {
     let exerciseID: String
 
@@ -17,16 +17,20 @@ struct StrengthBoardScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                ForEach(rows, id: \.athleteID) { StrengthRow(row: $0) }
+            let colors = FriendsWeek.colors(states.first?.tab.people ?? [])
+            VStack(alignment: .leading, spacing: 0) {
+                StrengthHill(exerciseID: exerciseID, people: FriendsStrengthSection.people(rows, colors: colors))
+                    .padding(.bottom, Space.s1)
+                ForEach(rows, id: \.athleteID) { StrengthRow(row: $0, color: colors[$0.athleteID]) }
             }
-            .padding(.vertical, Space.s2)
+            .padding(.bottom, Space.s2)
             .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .navigationTitle(Catalog.name(exerciseID))
+        .navigationTitle("Strength")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

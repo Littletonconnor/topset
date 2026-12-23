@@ -27,7 +27,11 @@ public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
 
 /// PUT /v1/friends/challenges/{id}'s body.
 public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
-    public enum Starts: String, Codable, Hashable, Sendable { case now, monday }
+    public enum Starts: String, Codable, Hashable, Sendable {
+        /// Counting everything since Monday.
+        case thisWeek = "this_week"
+        case now, monday
+    }
 
     /// "chl_" and a ULID, made on the phone so a resend starts nothing new.
     public var id: String

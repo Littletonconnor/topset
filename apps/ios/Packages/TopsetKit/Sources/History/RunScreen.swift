@@ -18,12 +18,9 @@ struct RunScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: words.title(run.exerciseID))
-                        .font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(verbatim: subtitle).font(.topsetCallout).foregroundStyle(Palette.ink2)
-                }
+                SceneCard(
+                    run.exerciseID, title: Text(verbatim: words.title(run.exerciseID)),
+                    detail: Text(verbatim: subtitle), light: TrailLight(at: run.startedAt))
                 figures
                 if !records.isEmpty {
                     HighlightRows(records.map { .init(title: $0.title, detail: $0.value, isRecord: true) })

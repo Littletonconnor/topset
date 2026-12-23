@@ -18,6 +18,8 @@ public struct CheckInScreen: View {
     @Environment(\.modelContext) var context
     @Query var programs: [Program]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
+    /// The week's workouts, for its bar.
+    @State var plates: [FinishWeek.Plate] = []
     /// Each main lift's goal as the goal sheet offers it, worked out off the main actor.
     @State var suggestions: [GoalSuggestion] = []
     @State var editing: GoalSuggestion?
@@ -69,6 +71,9 @@ public struct CheckInScreen: View {
             }
         }
         .onDisappear { ProgramBook(context: context).markRead(checkIn) }
+        .onAppear {
+            plates = FinishWeek.plates(from: checkIn.firstDay, through: checkIn.lastDay, in: context)
+        }
         .task { await loadSuggestions() }
     }
 
@@ -85,13 +90,22 @@ public struct CheckInScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .listRowBackground(Color.clear)
+            // The bar as the lifter left it: bare steel is a day that was planned and not trained.
+            VStack {
+                WeekLoadBar(
+                    plates: plates.map { LoadedBar.Plate(color: .blue, name: $0.name, gold: $0.newBest) },
+                    planned: checkIn.daysPlanned, caption: "days")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(checkIn.daysDone) of \(checkIn.daysPlanned) days"))
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Palette.surface1)
         }
     }
 
     private var weekSection: some View {
         Section {
             FigureRow {
-                StatFigure("Days", value: "\(checkIn.daysDone) of \(checkIn.daysPlanned)")
                 StatFigure("Hard sets", value: HouseText.sets(checkIn.hardSets))
                 StatFigure("Ratings", value: CheckInText.ratings(checkIn.ratingShift))
             }

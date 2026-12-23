@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// A run or walk in progress: the figures, and outdoors a map of the route a
-/// swipe away, like Apple's Workout app. Runs and walks
+/// A run or walk in progress: the figures, then a swipe away the week's trail
+/// for a lifter with friends, and outdoors a map of the route, like Apple's Workout app. Runs and walks
 /// look the same; on a treadmill the distance comes from steps. Pause stops
 /// the clock; End shows only while paused, so a pocket can't end the run with
 /// one touch. The chevron puts it away to use the rest of the app.
@@ -21,6 +21,10 @@ public struct LiveRunScreen: View {
     let onDiscard: () -> Void
     /// Puts the run away, still tracking, to use the rest of the app; nil where it can't come back.
     let onPutAway: (() -> Void)?
+    /// The week's trail with friends, given the height its panel covers; nil without friends.
+    let trail: ((CGFloat) -> AnyView)?
+    /// The cheers waiting on this one; draws nothing without any.
+    let cheers: AnyView?
 
     @State private var ending = false
     @State private var page = LiveRunPage.figures
@@ -29,7 +33,8 @@ public struct LiveRunScreen: View {
     public init(
         track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, zones: HeartZones,
         onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping () -> Void,
-        onDiscard: @escaping () -> Void, onPutAway: (() -> Void)? = nil
+        onDiscard: @escaping () -> Void, onPutAway: (() -> Void)? = nil, trail: ((CGFloat) -> AnyView)? = nil,
+        cheers: AnyView? = nil
     ) {
         self.track = track
         self.walking = walking
@@ -41,19 +46,27 @@ public struct LiveRunScreen: View {
         self.onEnd = onEnd
         self.onDiscard = onDiscard
         self.onPutAway = onPutAway
+        self.trail = trail
+        self.cheers = cheers
     }
 
     public var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
             TabView(selection: $page) {
-                LiveRunFigures(reading: reading, showsSteps: walking || treadmill, header: header(reading))
-                    .tag(LiveRunPage.figures)
+                LiveRunFigures(
+                    reading: reading, showsSteps: walking || treadmill, walking: walking,
+                    header: header(reading), cheers: cheers
+                )
+                .tag(LiveRunPage.figures)
+                if let trail {
+                    LiveRunTrail(reading: reading, cheers: cheers, trail: trail).tag(LiveRunPage.trail)
+                }
                 if !treadmill {
                     LiveRunMap(track: track, reading: reading).tag(LiveRunPage.map)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: treadmill ? .never : .always))
+            .tabViewStyle(.page(indexDisplayMode: treadmill && trail == nil ? .never : .always))
             .indexViewStyle(.page(backgroundDisplayMode: .interactive))
         }
         .background(Palette.bg)
@@ -130,5 +143,5 @@ public struct LiveRunScreen: View {
 }
 
 enum LiveRunPage: Hashable {
-    case figures, map
+    case figures, trail, map
 }

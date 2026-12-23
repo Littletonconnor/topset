@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// The guide's floating card: which page this is, a title, two short
-/// sentences, and Back and Next. It wears the opposite shade to the app, a
-/// dark card on a light screen and a raised grey one on a dark screen, so it
-/// never reads as part of the screen it talks about. Next is grey until the
+/// sentences, and Back and Next. It wears the night sky in light and dark
+/// mode, so it never reads as part of the screen it talks about. Next is grey until the
 /// page's thing was tried, then blue, and works either way. Over the keypad
 /// it keeps its words and Skip, with no Back or Next.
 struct GuideCard: View {
@@ -12,16 +11,19 @@ struct GuideCard: View {
     /// The keypad is up: the words alone, at the top of the screen.
     var isCompact = false
 
+    /// The page's number and the way out, softer than the words.
+    private static let quiet = TrailLight.night.ink.opacity(0.8)
+
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             HStack {
-                Text(verbatim: card.step).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                Text(verbatim: card.step).font(.topsetFootnote).monospacedDigit().foregroundStyle(Self.quiet)
                 Spacer(minLength: Space.s2)
                 if let leave = card.leave {
                     Button(action: practice.onLeave) {
-                        Text(verbatim: leave).font(.topsetCallout).foregroundStyle(Palette.ink2)
+                        Text(verbatim: leave).font(.topsetCallout).foregroundStyle(Self.quiet)
                             .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .trailing)
                             .contentShape(.rect)
                     }

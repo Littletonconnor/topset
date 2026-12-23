@@ -55,6 +55,8 @@ public struct ExerciseScreen: View {
     @State var calibration: Calibration?
     /// Last time, records and strength, worked out once on load.
     @State var lift = LiftPageFigures(ExerciseHistory(sessions: []), calibration: nil)
+    /// The gym its plates come from.
+    @State var gym = WeightUnit.current.standardGym
     /// What the progression rule has you do next time.
     @State var nextTime: (target: String, because: String)?
     @State var showsSessions = false
@@ -112,10 +114,10 @@ public struct ExerciseScreen: View {
         .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
         .navigationDestination(isPresented: $showsSessions) {
-            SessionsScreen(name: Catalog.name(exerciseID), rows: rows)
+            SessionsScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), rows: rows)
         }
         .navigationDestination(isPresented: $showsWeeks) {
-            WeeksScreen(name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
+            WeeksScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
         }
         .sheet(isPresented: $showsGuide) {
             if let exercise {
@@ -140,6 +142,7 @@ public struct ExerciseScreen: View {
     private func load() async {
         let athlete = Profile(context: context).current()
         pinned = athlete?.pinnedNote(for: exerciseID)
+        if let own = athlete?.defaultGym?.input { gym = own }
         calibration = WorkoutLog(context: context).calibration(of: exerciseID)
         if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context) {
             let opening = ProgramBook(context: context).nextOpening(of: exerciseID)

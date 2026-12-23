@@ -35071,6 +35071,8 @@ extension Components {
             package var localDate: Swift.String
             /// - Remark: Generated from `#/components/schemas/FriendWorkout/minutes`.
             package var minutes: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/FriendWorkout/metres`.
+            package var metres: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/FriendWorkout/lifts`.
             package var lifts: [Components.Schemas.FriendLift]
             /// - Remark: Generated from `#/components/schemas/FriendWorkout/cheered_by`.
@@ -35086,6 +35088,7 @@ extension Components {
             ///   - name:
             ///   - localDate:
             ///   - minutes:
+            ///   - metres:
             ///   - lifts:
             ///   - cheeredBy:
             ///   - cheered:
@@ -35096,6 +35099,7 @@ extension Components {
                 name: Swift.String,
                 localDate: Swift.String,
                 minutes: Swift.Int? = nil,
+                metres: Swift.Double? = nil,
                 lifts: [Components.Schemas.FriendLift],
                 cheeredBy: [Components.Schemas.Cheerer],
                 cheered: Swift.Bool
@@ -35106,6 +35110,7 @@ extension Components {
                 self.name = name
                 self.localDate = localDate
                 self.minutes = minutes
+                self.metres = metres
                 self.lifts = lifts
                 self.cheeredBy = cheeredBy
                 self.cheered = cheered
@@ -35117,6 +35122,7 @@ extension Components {
                 case name
                 case localDate = "local_date"
                 case minutes
+                case metres
                 case lifts
                 case cheeredBy = "cheered_by"
                 case cheered
@@ -35147,6 +35153,10 @@ extension Components {
                     Swift.Int.self,
                     forKey: .minutes
                 )
+                self.metres = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .metres
+                )
                 self.lifts = try container.decode(
                     [Components.Schemas.FriendLift].self,
                     forKey: .lifts
@@ -35166,6 +35176,7 @@ extension Components {
                     "name",
                     "local_date",
                     "minutes",
+                    "metres",
                     "lifts",
                     "cheered_by",
                     "cheered"
@@ -35352,12 +35363,163 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/WeekPlate`.
+        package struct WeekPlate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WeekPlate/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/WeekPlate/local_date`.
+            package var localDate: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WeekPlate/new_best`.
+            package var newBest: Swift.Bool
+            /// Creates a new `WeekPlate`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - localDate:
+            ///   - newBest:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                localDate: Swift.String,
+                newBest: Swift.Bool
+            ) {
+                self.athleteId = athleteId
+                self.localDate = localDate
+                self.newBest = newBest
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case localDate = "local_date"
+                case newBest = "new_best"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.localDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                self.newBest = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .newBest
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "local_date",
+                    "new_best"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WeekDistance`.
+        package struct WeekDistance: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WeekDistance/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/WeekDistance/metres`.
+            package var metres: Swift.Double
+            /// Creates a new `WeekDistance`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - metres:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                metres: Swift.Double
+            ) {
+                self.athleteId = athleteId
+                self.metres = metres
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case metres
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.metres = try container.decode(
+                    Swift.Double.self,
+                    forKey: .metres
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "metres"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WeekTogether`.
+        package struct WeekTogether: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WeekTogether/from`.
+            package var from: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/WeekTogether/planned`.
+            package var planned: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/WeekTogether/plates`.
+            package var plates: [Components.Schemas.WeekPlate]
+            /// - Remark: Generated from `#/components/schemas/WeekTogether/distances`.
+            package var distances: [Components.Schemas.WeekDistance]
+            /// Creates a new `WeekTogether`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - planned:
+            ///   - plates:
+            ///   - distances:
+            package init(
+                from: Swift.String? = nil,
+                planned: Swift.Int,
+                plates: [Components.Schemas.WeekPlate],
+                distances: [Components.Schemas.WeekDistance]
+            ) {
+                self.from = from
+                self.planned = planned
+                self.plates = plates
+                self.distances = distances
+            }
+            package enum CodingKeys: String, CodingKey {
+                case from
+                case planned
+                case plates
+                case distances
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.from = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .from
+                )
+                self.planned = try container.decode(
+                    Swift.Int.self,
+                    forKey: .planned
+                )
+                self.plates = try container.decode(
+                    [Components.Schemas.WeekPlate].self,
+                    forKey: .plates
+                )
+                self.distances = try container.decode(
+                    [Components.Schemas.WeekDistance].self,
+                    forKey: .distances
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "from",
+                    "planned",
+                    "plates",
+                    "distances"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/FriendsTab`.
         package struct FriendsTab: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/FriendsTab/people`.
             package var people: [Components.Schemas.Friend]
             /// - Remark: Generated from `#/components/schemas/FriendsTab/latest`.
             package var latest: [Components.Schemas.FriendWorkout]
+            /// - Remark: Generated from `#/components/schemas/FriendsTab/mine`.
+            package var mine: [Components.Schemas.FriendWorkout]
+            /// - Remark: Generated from `#/components/schemas/FriendsTab/week`.
+            package var week: Components.Schemas.WeekTogether
             /// - Remark: Generated from `#/components/schemas/FriendsTab/strength`.
             package var strength: [Components.Schemas.StrengthBoard]
             /// Creates a new `FriendsTab`.
@@ -35365,19 +35527,27 @@ extension Components {
             /// - Parameters:
             ///   - people:
             ///   - latest:
+            ///   - mine:
+            ///   - week:
             ///   - strength:
             package init(
                 people: [Components.Schemas.Friend],
                 latest: [Components.Schemas.FriendWorkout],
+                mine: [Components.Schemas.FriendWorkout],
+                week: Components.Schemas.WeekTogether,
                 strength: [Components.Schemas.StrengthBoard]
             ) {
                 self.people = people
                 self.latest = latest
+                self.mine = mine
+                self.week = week
                 self.strength = strength
             }
             package enum CodingKeys: String, CodingKey {
                 case people
                 case latest
+                case mine
+                case week
                 case strength
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -35390,6 +35560,14 @@ extension Components {
                     [Components.Schemas.FriendWorkout].self,
                     forKey: .latest
                 )
+                self.mine = try container.decode(
+                    [Components.Schemas.FriendWorkout].self,
+                    forKey: .mine
+                )
+                self.week = try container.decode(
+                    Components.Schemas.WeekTogether.self,
+                    forKey: .week
+                )
                 self.strength = try container.decode(
                     [Components.Schemas.StrengthBoard].self,
                     forKey: .strength
@@ -35397,6 +35575,8 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "people",
                     "latest",
+                    "mine",
+                    "week",
                     "strength"
                 ])
             }
@@ -35977,6 +36157,7 @@ extension Components {
             package var exerciseId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/starts`.
             @frozen package enum StartsPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case thisWeek = "this_week"
                 case now = "now"
                 case monday = "monday"
             }

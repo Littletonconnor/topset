@@ -1,21 +1,20 @@
 import DesignSystem
 import SwiftUI
 
-/// One topic of You › Guide: what to do, a picture of it, and where it is.
+/// One topic of You › Guide: its title over the landscape, what to do, a
+/// picture of it, and where it is.
 struct GuideTopicScreen: View {
     let topic: GuideTopic
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Text(verbatim: topic.heading)
-                        .font(.topsetLargeTitle)
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    SceneCard(topic.lift, title: Text(verbatim: topic.heading))
                     Text(verbatim: String(localized: topic.text))
                         .font(.topsetBody)
-                        .foregroundStyle(Palette.ink2)
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, Space.s1)
                 }
                 // The words above say all of it, so VoiceOver goes on to the way there.
                 GuidePictureView(picture: topic.picture)

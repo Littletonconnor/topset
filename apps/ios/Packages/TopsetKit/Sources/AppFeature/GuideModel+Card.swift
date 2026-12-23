@@ -27,7 +27,7 @@ extension GuideModel {
         case .rate: script.rate(rating)
         case .weight: script.weight(change: stage.nextTime?.change, sawReason: isTried)
         case .swap: script.swap(swap)
-        case .challenge: script.challenge(challenge)
+        case .race: script.race(race)
         case .draft: script.draft(draft, author: lifter.ai ?? "")
         case .today: script.today
         }
@@ -41,7 +41,7 @@ extension GuideModel {
         case .rate: firstSet?.rpe != nil
         case .weight: practice.visited.contains(.resultSheet)
         case .swap: stage.swappedLift != nil
-        case .challenge: challenge == .done || practice.visited.contains(.raceStepsClosed)
+        case .race: race == .done
         case .draft: draft != .open
         case .today: true
         }
@@ -55,11 +55,10 @@ extension GuideModel {
         case .rate: rating == .waiting ? .rateSet : nil
         case .weight: isTried ? nil : .nextTime
         case .swap: swap == .waiting ? .liftMenu : nil
-        case .challenge:
-            switch challenge {
-            case .friend: .group
-            case .group: .race
-            case .race: .closeSteps
+        case .race:
+            switch race {
+            case .choose: .race
+            case .send: .sendRace
             case .done: nil
             }
         case .draft: draft == .open ? .accept : nil
@@ -94,12 +93,10 @@ extension GuideModel {
         return isPair ? .eachHand(load) : .weight
     }
 
-    private var challenge: GuideScript.Challenge {
-        guard isReady else { return .friend }
-        if practice.isOpen(.race) { return practice.isOpen(.raceStepsClosed) ? .done : .race }
-        if practice.isOpen(.groupSide) { return .group }
-        // Before the sheet is up the page says what it will; once closed, how to start.
-        return showsSheet || !sheetWasShown ? .friend : .done
+    private var race: GuideScript.Race {
+        // Before the sheet is up the page says what it will; once sent or closed, what comes next.
+        guard isReady, showsSheet || !sheetWasShown else { return isReady ? .done : .choose }
+        return practice.isOpen(.racePicked) ? .send : .choose
     }
 
     private var draft: GuideScript.Draft {

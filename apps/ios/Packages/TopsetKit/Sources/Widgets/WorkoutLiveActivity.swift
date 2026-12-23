@@ -5,13 +5,12 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// The running workout on the Lock Screen and in the Dynamic Island. While
-/// a rest runs, the rest is the biggest thing on it, drawn the way the Clock
-/// app draws a timer, with the next set and a round ✓ under it. At zero the
-/// ring fills, the time goes and the next set turns blue, as a Time
-/// Sensitive notification chimes. With no rest, the next set takes the top row. The expanded
-/// island is the same layout, so the ✓ sits in the same place. Always dark,
-/// like the workout screen.
+/// The running workout on the Lock Screen and in the Dynamic Island: the
+/// lifter on the land doing the next lift, in the light of the hour, with
+/// three lines and a round ✓. While a rest runs, the time left is the biggest
+/// thing on it, and the rest drains round the ✓. At zero the ring fills and
+/// the set takes the time's place, as a Time Sensitive notification chimes.
+/// The island is always night.
 public struct WorkoutLiveActivity: Widget {
     public init() {}
 
@@ -20,7 +19,6 @@ public struct WorkoutLiveActivity: Widget {
             WorkoutLockScreenView(state: context.state, startedAt: context.attributes.startedAt)
                 .activityBackgroundTint(Palette.bg)
                 .activitySystemActionForegroundColor(Palette.ink)
-                .environment(\.colorScheme, .dark)
                 .widgetURL(DeepLink.workout.url)
         } dynamicIsland: { context in
             island(context.state, startedAt: context.attributes.startedAt)
@@ -31,20 +29,19 @@ public struct WorkoutLiveActivity: Widget {
         let phase = state.phase(at: .now)
         return DynamicIsland {
             DynamicIslandExpandedRegion(.leading) {
-                ExpandedLeading(state: state, phase: phase)
+                Text(verbatim: state.next?.exercise ?? state.name)
+                    .font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
+                    .minimumScaleFactor(0.8).padding(.leading, Space.s1)
             }
             DynamicIslandExpandedRegion(.trailing) {
                 switch phase {
-                case .resting: RestTime(phase: phase, font: .expandedTimer)
+                case .resting: RestTime(phase: phase, font: .expandedTimer).foregroundStyle(Palette.ink)
                 case .restOver: EmptyView()
                 default: LiveClock(startedAt: startedAt)
                 }
             }
             DynamicIslandExpandedRegion(.bottom) {
-                switch phase {
-                case .resting, .restOver: NextCard(state: state, phase: phase, radius: 22)
-                default: LiveBody(state: state, phase: phase)
-                }
+                IslandBody(state: state, phase: phase)
             }
         } compactLeading: {
             CompactLeading(state: state, phase: phase)
@@ -54,7 +51,7 @@ public struct WorkoutLiveActivity: Widget {
             switch phase {
             case .resting:
                 // The time itself, as the Clock app's timer shows it.
-                RestTime(phase: phase, font: .minimalNumber).frame(maxWidth: 44)
+                RestTime(phase: phase, font: .minimalNumber).foregroundStyle(Palette.accentText).frame(maxWidth: 44)
             case .restOver: FullRing(size: 24)
             default: SetsRing(state: state, size: 22)
             }
@@ -64,60 +61,55 @@ public struct WorkoutLiveActivity: Widget {
     }
 }
 
-/// The left of the expanded island: the ring and "Rest" while resting,
-/// otherwise the workout's name, since the set below carries the drawing.
-struct ExpandedLeading: View {
-    let state: WorkoutActivityAttributes.ContentState
-    let phase: WorkoutActivityAttributes.Phase
-
-    var body: some View {
-        switch phase {
-        case .resting(let span):
-            HStack(spacing: Space.s2) {
-                RestRing(span: span, size: 36, symbol: true)
-                Text("Rest").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-            }
-        case .restOver:
-            HStack(spacing: Space.s2) {
-                FullRing(size: 36)
-                Text("Rest over").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
-            }
-        default:
-            Text(verbatim: state.name).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-        }
-    }
-}
-
-/// The Lock Screen banner: the set, the rest and the button, with the
-/// standard 14 pt margins. Its height follows what it shows, at most 160 pt.
+/// The Lock Screen banner: three lines, the lifter and the button.
 struct WorkoutLockScreenView: View {
     let state: WorkoutActivityAttributes.ContentState
     let startedAt: Date
 
     var body: some View {
-        LiveBody(state: state, phase: state.phase(at: .now)).padding(14)
+        let phase = state.phase(at: .now)
+        LiveScene(exerciseID: state.sceneID) {
+            LiveFigure(state: state, phase: phase, startedAt: startedAt)
+        } action: {
+            LiveAction(state: state, phase: phase)
+        }
     }
 }
 
-/// What the Lock Screen and the expanded island share: the top row, then
-/// the next set under a running rest, the target and last time under a
-/// ready set, or the button that opens the app.
-struct LiveBody: View {
+/// The foot of the expanded island: the lifter beside the next set and its button.
+struct IslandBody: View {
     let state: WorkoutActivityAttributes.ContentState
     let phase: WorkoutActivityAttributes.Phase
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            LiveFigure(state: state, phase: phase)
-            switch phase {
-            case .resting, .restOver: NextCard(state: state, phase: phase)
-            case .ready:
-                if let line = state.next?.readyLine {
-                    Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
-                }
-            case .allLogged, .empty: LiveButtons(phase: phase)
+        IslandScene(exerciseID: state.sceneID) {
+            figure.font(.liveFigure).lineLimit(1).minimumScaleFactor(0.7)
+            if state.next != nil {
+                Text(verbatim: line).font(.topsetCallout.weight(.semibold)).lineLimit(1)
             }
+        } action: {
+            LiveAction(state: state, phase: phase)
         }
+    }
+
+    private var figure: Text {
+        if let next = state.next { return Text(verbatim: next.figure) }
+        return state.isEmpty ? Text("Pick your first lift") : Text("^[\(state.setsDone) set](inflect: true)")
+    }
+
+    /// "Set 3", or "Set 3 is up" once the rest is over.
+    private var line: String {
+        if case .restOver = phase { return state.upNowLine }
+        return state.upNow
+    }
+}
+
+nonisolated extension WorkoutActivityAttributes.ContentState {
+    /// The lift in the picture: the next one, a lifter carrying the weights
+    /// back once every set is logged, or a squat before there is anything.
+    var sceneID: String {
+        if let id = next?.exerciseID, !id.isEmpty { return id }
+        return isEmpty ? "back-squat" : "front-rack-carry"
     }
 }
 
@@ -137,12 +129,12 @@ struct LiveClock: View {
 
 extension Font {
     /// The rest counting down on the Lock Screen: the one big number while you rest.
-    static let liveTimer = Font.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit()
+    static let liveTimer = Font.system(size: 52, weight: .heavy, design: .rounded).monospacedDigit()
     /// The rest in the expanded island, beside the camera.
     static let expandedTimer = Font.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit()
     /// The set when no rest runs.
-    static let liveNumber = Font.system(size: 36, weight: .heavy, design: .rounded).monospacedDigit()
-    /// The set under a running rest.
+    static let liveNumber = Font.system(size: 40, weight: .heavy, design: .rounded).monospacedDigit()
+    /// The set, or a run's distance, in the expanded island.
     static let liveFigure = Font.system(size: 24, weight: .bold, design: .rounded).monospacedDigit()
     /// The rest in the minimal island.
     static let minimalNumber = Font.system(size: 13, weight: .bold, design: .rounded).monospacedDigit()

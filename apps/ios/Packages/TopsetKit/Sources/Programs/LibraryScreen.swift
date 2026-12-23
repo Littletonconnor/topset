@@ -30,6 +30,13 @@ struct LibraryScreen: View {
     var body: some View {
         List {
             let active = programs.filter { $0.status == .active }
+            if let lead = active.first ?? programs.first {
+                SceneSection(
+                    SceneCard(
+                        lead.current?.plan.leadLift ?? "back-squat",
+                        title: Text("^[\(programs.count) program](inflect: true)"),
+                        detail: Text("Run any of them again.")))
+            }
             if let current = active.first {
                 Section(label: current.calendar?.hasStarted() == false ? "Starts soon" : "Running") {
                     row(current)

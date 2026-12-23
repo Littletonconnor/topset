@@ -88,9 +88,15 @@ struct ExerciseChooser: View {
             : Catalog.search(query, in: custom + Self.plannable)
         return List {
             if case .swap(let replacing) = mode, query.isEmpty {
-                Section(label: "Replacing") {
-                    SlotRow(prescription: replacing).listRowBackground(Palette.surface1)
-                }
+                SceneSection(
+                    SceneCard(
+                        replacing.exerciseID, title: Text(verbatim: Catalog.name(replacing.exerciseID)),
+                        detail: Text(verbatim: PlanText.line(replacing)), size: .strip))
+            } else if query.isEmpty {
+                SceneSection(
+                    SceneCard(
+                        muscle.liftID, title: Text("^[\(muscle.catalog.count) exercise](inflect: true)"),
+                        detail: Text("Search, or pick a muscle."), size: .strip))
             }
             if !suggested.isEmpty {
                 Section(label: "Works the same muscles") { ForEach(suggested) { row($0) } }

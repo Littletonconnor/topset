@@ -32,19 +32,10 @@ struct ConnectedScreen: View {
 
     private func content(_ connection: AIConnection) -> some View {
         Form {
-            Section {
-                EmptyView()
-            } header: {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.largeTitle)
-                    .imageScale(.large)
-                    .foregroundStyle(Palette.accentText)
-                    .accessibilityHidden(true)
-                    .listRowInsets(EdgeInsets())
-            }
             SetupTitle(
                 title: Text(verbatim: "\(connection.displayName) is connected"),
-                subtitle: Text("Ask it about your training. Its drafts wait here for your OK.")
+                subtitle: Text("Ask it about your training. Its drafts wait here for your OK."),
+                scene: "overhead-press", client: connection.client.rawValue
             )
             promptSection(connection)
             if !connection.offeredAutoAccept {

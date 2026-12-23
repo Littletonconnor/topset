@@ -108,11 +108,7 @@ struct ReviewChangesScreen: View {
                     meta: yours == 1
                         ? String(localized: "You changed 1 thing") : String(localized: "You changed \(yours) things"))
             }
-            Text(verbatim: title)
-                .font(.topsetTitle1)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            SceneCard(plan.leadLift ?? "back-squat", title: Text(verbatim: title))
             Text(subtitle)
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)

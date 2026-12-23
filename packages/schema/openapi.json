@@ -11723,6 +11723,13 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "metres": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "lifts": {
             "type": "array",
             "items": {
@@ -11746,6 +11753,7 @@
           "name",
           "local_date",
           "minutes",
+          "metres",
           "lifts",
           "cheered_by",
           "cheered"
@@ -11832,6 +11840,79 @@
         ],
         "additionalProperties": false
       },
+      "WeekPlate": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "new_best": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "local_date",
+          "new_best"
+        ],
+        "additionalProperties": false
+      },
+      "WeekDistance": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "metres": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "metres"
+        ],
+        "additionalProperties": false
+      },
+      "WeekTogether": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "planned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "plates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekPlate"
+            }
+          },
+          "distances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekDistance"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "planned",
+          "plates",
+          "distances"
+        ],
+        "additionalProperties": false
+      },
       "FriendsTab": {
         "type": "object",
         "properties": {
@@ -11847,6 +11928,22 @@
               "$ref": "#/components/schemas/FriendWorkout"
             }
           },
+          "mine": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendWorkout"
+            }
+          },
+          "week": {
+            "default": {
+              "from": null,
+              "planned": 0,
+              "plates": [],
+              "distances": []
+            },
+            "$ref": "#/components/schemas/WeekTogether"
+          },
           "strength": {
             "type": "array",
             "items": {
@@ -11857,6 +11954,8 @@
         "required": [
           "people",
           "latest",
+          "mine",
+          "week",
           "strength"
         ],
         "additionalProperties": false
@@ -12207,6 +12306,7 @@
           "starts": {
             "type": "string",
             "enum": [
+              "this_week",
               "now",
               "monday"
             ]

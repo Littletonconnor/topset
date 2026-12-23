@@ -27,6 +27,10 @@ struct LogBodySheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        "bodyweight-squat", title: Text("One day at a time"),
+                        detail: Text("The weekly average is what counts."), size: .strip))
                 Section { bigNumber }
                     .listRowBackground(Color.clear)
                 Section {

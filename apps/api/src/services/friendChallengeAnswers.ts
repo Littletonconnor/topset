@@ -83,7 +83,7 @@ async function fixUsualWeeks(deps: Deps, caller: Caller, found: { challenge: Fou
     lifters.map((lifter) =>
       deps.db
         .update(challengeMembers)
-        .set({ usualM: usualWeek(lifter.runs, before) })
+        .set({ usualM: usualWeek(lifter.moved, before) })
         .where(and(eq(challengeMembers.athleteId, lifter.id), eq(challengeMembers.challengeId, challenge.id))),
     ),
   );

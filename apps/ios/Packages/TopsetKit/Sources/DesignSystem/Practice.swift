@@ -9,12 +9,12 @@ import SwiftUI
 public final class Practice {
     /// A control the guide can point at.
     public enum Target: Hashable, Sendable {
-        case logSet, rateSet, nextTime, liftMenu, group, race, closeSteps, accept
+        case logSet, rateSet, nextTime, liftMenu, race, sendRace, accept
     }
 
     /// Something open on a practice screen that changes what the card says.
     public enum Spot: Hashable, Sendable {
-        case keypad, swapSheet, swapFromNowOn, resultSheet, groupSide, race, raceStepsClosed
+        case keypad, swapSheet, swapFromNowOn, resultSheet, racePicked
     }
 
     /// What the floating card shows.

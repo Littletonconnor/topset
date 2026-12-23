@@ -18,17 +18,10 @@ public struct ReportScreen: View {
 
     public var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    SectionLabel(
-                        verbatim: "\(report.kindTitle) · \(report.periodLabel) · \(report.author)")
-                    Text(verbatim: report.headline)
-                        .font(.topsetTitle2)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .listRowBackground(Color.clear)
-            }
+            SceneSection(
+                SceneCard(
+                    report.lifts.first?.exerciseID ?? "back-squat", title: Text(verbatim: report.headline),
+                    detail: Text(verbatim: "\(report.kindTitle) · \(report.periodLabel) · \(report.author)")))
             if let figures {
                 Section {
                     FigureRow {

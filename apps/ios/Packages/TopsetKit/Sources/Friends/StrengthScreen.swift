@@ -14,7 +14,8 @@ struct StrengthScreen: View {
 
     var body: some View {
         ScrollView {
-            FriendsStrengthSection(boards: states.first?.tab.strength ?? [], sex: sex)
+            let tab = states.first?.tab ?? .empty
+            FriendsStrengthSection(boards: tab.strength, sex: sex, colors: FriendsWeek.colors(tab.people))
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
         }

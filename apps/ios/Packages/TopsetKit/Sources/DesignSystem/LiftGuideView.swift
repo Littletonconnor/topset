@@ -80,6 +80,12 @@ struct LiftGuideSources: View {
 
     var body: some View {
         ScrollView {
+            SceneCard(
+                "front-rack-carry", title: Text("Coaches who teach it best"),
+                detail: Text("Each opens on the coach's own page."), size: .strip
+            )
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s3)
             VStack(spacing: 0) {
                 ForEach(Array(sources.enumerated()), id: \.element.url) { index, source in
                     if index > 0 { Divider().padding(.leading, Space.s4) }

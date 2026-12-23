@@ -79,7 +79,9 @@ struct EditProgramScreen: View {
                         dismiss()
                     })
             } else {
-                ContentUnavailableView("Nothing to edit", systemImage: "list.bullet.rectangle")
+                EmptyPage(
+                    "front-rack-carry", title: Text("Start with a program"),
+                    detail: Text("Build one in Programs, then edit it here."))
             }
         }
     }

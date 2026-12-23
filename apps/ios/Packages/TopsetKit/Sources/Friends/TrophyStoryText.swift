@@ -10,9 +10,9 @@ struct TrophyStoryText: Equatable {
         let id: String
         /// "Dec 20", the day it ended.
         let day: String
-        /// "Workouts duel with Alex".
+        /// "Race with Alex".
         let what: String
-        /// "4 of 4 days · 300 points".
+        /// "4 of 4 days".
         let score: String
     }
 
@@ -27,8 +27,8 @@ struct TrophyStoryText: Equatable {
         wins = earned.map { result in
             Win(
                 id: result.id, day: FriendsText.day(result.to, calendar: calendar),
-                what: ChallengeRevealText.what(result, others: result.members.filter { !$0.me }),
-                score: result.members.first(where: \.me).map { ChallengeRevealText.score($0, kind: result.kind) } ?? "")
+                what: ChallengeText.what(result),
+                score: result.members.first(where: \.me).map { ChallengeText.resultScore($0, kind: result.kind) } ?? "")
         }
         let times = count == 1 ? "Once" : "\(count) times"
         // Only results from the last year are on the phone; with older wins the first is not among them.

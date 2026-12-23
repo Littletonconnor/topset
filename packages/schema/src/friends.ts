@@ -65,6 +65,8 @@ export const FriendWorkout = z.object({
   name: z.string(),
   local_date: LocalDate,
   minutes: z.number().int().nullable(),
+  /** Metres covered, when the workout was only a run or a walk; null for one with a lift in it. */
+  metres: z.number().nullable().default(null),
   lifts: z.array(FriendLift),
   cheered_by: z.array(Cheerer),
   /** The reader cheered it. */
@@ -92,10 +94,40 @@ export const StrengthRow = z.object({
 
 export const StrengthBoard = z.object({ exercise_id: z.string(), rows: z.array(StrengthRow) });
 
+/** One finished lifting day on the week's shared bar. */
+export const WeekPlate = z.object({
+  athlete_id: AthleteID,
+  local_date: LocalDate,
+  /** A new best was set that day, and its lifter shares their workouts. */
+  new_best: z.boolean(),
+});
+
+/** How far one person has walked and run since Monday. */
+export const WeekDistance = z.object({ athlete_id: AthleteID, metres: z.number() });
+
+/**
+ * The week the reader and their friends share: a bar with room for every
+ * planned workout and a plate for each one done, and how far each has walked
+ * and run. Someone who doesn't share their days is on neither.
+ */
+export const WeekTogether = z.object({
+  /** The reader's Monday, so a phone that kept last week's copy knows it is over. Null with no friends. */
+  from: LocalDate.nullable(),
+  /** Everyone's planned workouts; someone with no plan adds only what they did. */
+  planned: z.number().int().min(0),
+  /** In the order they went on, never more per person than they planned. */
+  plates: z.array(WeekPlate),
+  /** Farthest first; people who haven't walked or run are left out. */
+  distances: z.array(WeekDistance),
+});
+
 export const FriendsTab = z.object({
   /** The reader first, then friends by share of plan. Empty when there are no friends. */
   people: z.array(Friend),
   latest: z.array(FriendWorkout),
+  /** The reader's own last workouts, newest first, with who cheered each. */
+  mine: z.array(FriendWorkout).default([]),
+  week: WeekTogether.default({ from: null, planned: 0, plates: [], distances: [] }),
   strength: z.array(StrengthBoard),
 });
 
@@ -136,6 +168,7 @@ export type StrengthBoard = z.infer<typeof StrengthBoard>;
 export type FriendWorkout = z.infer<typeof FriendWorkout>;
 export type Friend = z.infer<typeof Friend>;
 export type StrengthRow = z.infer<typeof StrengthRow>;
+export type WeekTogether = z.infer<typeof WeekTogether>;
 export type FriendsTab = z.infer<typeof FriendsTab>;
 export type FriendPage = z.infer<typeof FriendPage>;
 export type FriendReportSpec = z.infer<typeof FriendReportSpec>;

@@ -28,30 +28,31 @@ struct GoalsScreen: View {
 
     var body: some View {
         List {
-            Section {
-                ForEach(suggestions) { suggestion in
-                    Button {
-                        editing = suggestion
-                    } label: {
-                        row(suggestion).contentShape(.rect)
+            SceneSection(
+                SceneCard(
+                    suggestions.first?.exerciseID ?? "deadlift", title: Text("What this block is for"),
+                    detail: loaded && suggestions.isEmpty
+                        ? Text("Goals come from your main lifts. Add a squat, press, deadlift or row to set one.")
+                        : Text(verbatim: program.name)))
+            if !suggestions.isEmpty {
+                Section {
+                    ForEach(suggestions) { suggestion in
+                        Button {
+                            editing = suggestion
+                        } label: {
+                            row(suggestion).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Changes the goal"))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(Text("Changes the goal"))
+                } footer: {
+                    Text(verbatim: due)
                 }
-            } footer: {
-                Text(verbatim: due)
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .overlay {
-            if loaded && suggestions.isEmpty {
-                ContentUnavailableView(
-                    "Goals come from your main lifts", systemImage: "flag",
-                    description: Text("Add a squat, press, deadlift or row to set a goal for it."))
-            }
-        }
         .navigationTitle("Goals")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {

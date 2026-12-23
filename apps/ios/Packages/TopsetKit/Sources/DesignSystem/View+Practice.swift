@@ -8,9 +8,9 @@ extension View {
 
     /// Rings this control in blue while the guide points at it: a pulse, or a
     /// steady ring with Reduce Motion. A row takes it `inside` its edges, where
-    /// a list would cut a ring drawn around it. Does nothing outside the guide.
+    /// a list would cut a ring drawn around it. Does nothing outside the guide, or for nil.
     public func practiceRing(
-        _ target: Practice.Target, in shape: some Shape = .capsule, inside: Bool = false
+        _ target: Practice.Target?, in shape: some Shape = .capsule, inside: Bool = false
     ) -> some View {
         modifier(PracticeRing(target: target, shape: AnyShape(shape), inside: inside))
     }
@@ -29,7 +29,7 @@ private struct PracticeSpotModifier: ViewModifier {
 }
 
 private struct PracticeRing: ViewModifier {
-    let target: Practice.Target
+    let target: Practice.Target?
     let shape: AnyShape
     let inside: Bool
     @Environment(\.practice) private var practice
@@ -41,7 +41,7 @@ private struct PracticeRing: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay {
-            if practice?.target == target {
+            if let target, practice?.target == target {
                 TimelineView(.periodic(from: .now, by: Self.beat)) { timeline in
                     let wide =
                         !reduceMotion

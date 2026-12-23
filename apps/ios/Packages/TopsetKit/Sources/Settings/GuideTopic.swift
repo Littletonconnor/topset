@@ -8,6 +8,8 @@ struct GuideTopic: Identifiable {
 
     let id: String
     let symbol: String
+    /// The lift its page opens on.
+    let lift: String
     let title: Words
     /// The page's own title, where it asks what the list names: "Missed a day?".
     var question: Words?
@@ -24,7 +26,7 @@ struct GuideTopic: Identifiable {
             GuideTopicGroup(title: "In a workout", topics: workout(countsRepsLeft: countsRepsLeft)),
             GuideTopicGroup(title: "Your plan", topics: plan),
             GuideTopicGroup(title: "Your progress", topics: progress),
-            GuideTopicGroup(title: "Friends and challenges", topics: friends),
+            GuideTopicGroup(title: "Friends and races", topics: friends),
             GuideTopicGroup(title: "Your AI", topics: assistant),
             GuideTopicGroup(title: "Your data", topics: data),
         ]

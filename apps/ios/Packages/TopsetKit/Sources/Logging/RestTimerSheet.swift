@@ -36,30 +36,14 @@ struct RestTimerSheet: View {
             controls
             presetPicker
             if let upNext {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Next")
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .padding(.leading, Space.s1)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: upNext.set)
-                            .font(.system(.body, weight: .semibold)).monospacedDigit()
-                            .foregroundStyle(Palette.ink)
-                        Text(verbatim: upNext.lift)
-                            .font(.system(.subheadline))
-                            .foregroundStyle(Palette.ink2)
-                        if let plates {
-                            Text(verbatim: plates)
-                                .font(.system(.subheadline)).monospacedDigit()
-                                .foregroundStyle(Palette.ink2)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Space.s4)
-                    .padding(.vertical, Space.s3)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
+                SceneCard(
+                    upNext.exerciseID, title: Text(verbatim: upNext.set).monospacedDigit(),
+                    detail: Text(verbatim: [upNext.lift, plates].compactMap(\.self).joined(separator: "\n")),
+                    size: .strip
+                ) {
+                    Text("Next").font(.topsetFootnote.weight(.semibold))
+                        .foregroundStyle(TrailLight(at: .now).ink)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
         .padding(.horizontal, Space.s5)
@@ -74,7 +58,7 @@ struct RestTimerSheet: View {
 
     /// Tall enough for everything at the default text size; larger text
     /// sizes open it full height.
-    static let detents: Set<PresentationDetent> = [.height(640), .large]
+    static let detents: Set<PresentationDetent> = [.height(660), .large]
 
     private var header: some View {
         HStack(alignment: .center, spacing: Space.s3) {

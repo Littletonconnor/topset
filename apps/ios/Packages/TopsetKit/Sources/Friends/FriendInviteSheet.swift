@@ -3,7 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// "Add Sam as a friend?", opened by a friend link or QR code. Looking the
+/// "Add Sam as a friend?", opened by a friend link or QR code: Sam walks up
+/// the trail to you. Looking the
 /// link up and adding need the server, so this is one of the few waits that
 /// shows the loader. Once added, Friends on Today shows Sam.
 public struct FriendInviteSheet: View {
@@ -30,11 +31,16 @@ public struct FriendInviteSheet: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: Space.s4) {
+                ComingAlong(friend: coming)
+                    // The friend walks in once the link says who they are.
+                    .id(coming?.id)
+                    .frame(minHeight: 90, maxHeight: 170)
+                    .clipShape(.rect(cornerRadius: Radius.xl))
                 Spacer(minLength: 0)
                 content
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, Space.s5)
+            .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s5)
             .frame(maxWidth: .infinity)
             .background(Palette.bg)
@@ -45,7 +51,12 @@ public struct FriendInviteSheet: View {
             }
             .task { await look() }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+    }
+
+    private var coming: ComingAlong.Friend? {
+        guard case .found(let invite) = lookup else { return nil }
+        return ComingAlong.Friend(id: invite.athleteID, name: invite.displayName)
     }
 
     @ViewBuilder
@@ -59,7 +70,6 @@ public struct FriendInviteSheet: View {
                 detail: "Their week and workouts show under Friends on Today.")
             PrimaryButton("Open Friends") { done() }
         case .found(let invite):
-            FriendFace(id: invite.athleteID, name: invite.displayName, size: 64)
             message(nil, title: "Add \(invite.displayName) as a friend?", detail: Self.detail)
             if failed {
                 Text("Couldn’t add them just now. Check your connection and try again.")

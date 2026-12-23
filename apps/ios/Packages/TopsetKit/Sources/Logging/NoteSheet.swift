@@ -7,6 +7,8 @@ import SwiftUI
 /// shows under the lift's name in every workout ("Seat 4, pin 6").
 struct NoteSheet: View {
     let initial: String
+    /// The lift the note is on, or the workout's first.
+    var exerciseID: String?
     var prompt = String(localized: "How did it go?")
     var title = String(localized: "Note")
     /// Whether the sheet has the Show every time switch: a lift's note does,
@@ -25,7 +27,8 @@ struct NoteSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Space.s3) {
-                TextField(prompt, text: $text, axis: .vertical)
+                SceneCard(exerciseID ?? "other", title: Text(verbatim: prompt), size: .strip)
+                TextField(String(localized: "Note"), text: $text, axis: .vertical)
                     .font(.topsetBody)
                     .lineLimit(4...12)
                     .focused($focused)

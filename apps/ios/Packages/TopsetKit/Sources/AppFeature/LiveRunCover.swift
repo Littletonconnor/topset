@@ -1,4 +1,6 @@
+import Contracts
 import DesignSystem
+import Friends
 import Health
 import Logging
 import Store
@@ -58,6 +60,7 @@ struct LiveRunCover: ViewModifier {
 private struct LiveRunFlow: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
+    @Query private var friends: [FriendsState]
     let runs: RunKeeper
     let run: LiveRun
     let onPutAway: () -> Void
@@ -67,7 +70,8 @@ private struct LiveRunFlow: View {
         Group {
             if let saved = run.saved {
                 RunSummaryScreen(
-                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil, onDone: onClose)
+                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil,
+                    trail: AnyView(TrailAfterRun(metres: saved.metres)), onDone: onClose)
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {
@@ -78,8 +82,12 @@ private struct LiveRunFlow: View {
         .interactiveDismissDisabled()
     }
 
+    /// Friends stand on the trail with the lifter only while the lifter shows them their days.
+    private var hasTrail: Bool { friends.first.map { $0.hasFriends && $0.sharing.days } ?? false }
+
     private func live(_ tracker: RunTracker) -> some View {
-        LiveRunScreen(
+        let metres = tracker.track.metres
+        return LiveRunScreen(
             track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
             locationDenied: tracker.locationDenied,
             zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
@@ -88,7 +96,9 @@ private struct LiveRunFlow: View {
                 runs.discard()
                 onClose()
             },
-            onPutAway: RunAccessoryBar.available ? onPutAway : nil)
+            onPutAway: RunAccessoryBar.available ? onPutAway : nil,
+            trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil,
+            cheers: AnyView(CheerOnTheWay(metres: metres)))
     }
 
     private func end() {

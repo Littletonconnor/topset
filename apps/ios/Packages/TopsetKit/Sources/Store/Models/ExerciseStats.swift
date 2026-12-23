@@ -70,6 +70,9 @@ public final class ExerciseStats {
         return seconds == nil && metres == nil ? nil : MeasureRange(seconds: seconds, distanceM: metres)
     }
 
+    /// The best set's weight, in pounds.
+    public var bestLoadLb: Double? { bestSetLoadLb }
+
     /// "185 × 8 @ 8", the best set in the lifter's unit.
     public var bestSet: String? {
         guard let bestSetReps else {

@@ -1,19 +1,20 @@
 import DesignSystem
 import SwiftUI
 
-/// A lift's trend as one blue line with its latest point marked. Decorative:
+/// A lift's trend as one line, blue unless it is over a picture, with its latest point marked. Decorative:
 /// the number beside it carries the meaning.
 struct Sparkline: View {
     let values: [Double]
+    var color = Palette.accentText
 
     var body: some View {
         GeometryReader { proxy in
             let points = Self.points(values, in: proxy.size)
             ZStack(alignment: .topLeading) {
                 Path { path in path.addLines(points) }
-                    .stroke(Palette.accentText, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 if let last = points.last {
-                    Circle().fill(Palette.accentText).frame(width: 6, height: 6).position(last)
+                    Circle().fill(color).frame(width: 6, height: 6).position(last)
                 }
             }
         }

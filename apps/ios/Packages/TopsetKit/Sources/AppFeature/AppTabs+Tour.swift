@@ -21,6 +21,8 @@ extension AppTabs {
             sheet = .exercise("barbell-bench-press")
         } else if screen == "changelog" {
             sheet = .changeLog
+        } else if screen.hasPrefix("friend-invite") {
+            sheet = .friendInvite("DEM0R1LEY1")
         } else if screen == "checkin" {
             Task { await openLatestCheckIn() }
         } else if screen == "connect" {

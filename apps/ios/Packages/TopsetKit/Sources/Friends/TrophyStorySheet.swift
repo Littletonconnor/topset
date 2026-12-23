@@ -11,9 +11,9 @@ struct TrophyStorySheet: View {
     let sync: SyncService
     @Environment(\.dismiss) private var dismiss
     @State private var story: TrophyStoryText
-    @State private var revealing: ChallengeResultRoute?
-    /// The trophy bounces once as the sheet opens.
-    @State private var bounced = false
+    @State private var revealing: RaceResultRoute?
+    /// The plate rolls in as the sheet opens.
+    @State private var rolled = false
     private let kind: TrophyKind
 
     init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], sync: SyncService) {
@@ -27,13 +27,13 @@ struct TrophyStorySheet: View {
             List {
                 Section {
                     VStack(spacing: Space.s2) {
-                        Image(systemName: ChallengeText.trophySymbol(kind))
-                            .font(.topsetSymbolEmpty.weight(.semibold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(width: 76, height: 76)
-                            .background(Palette.track, in: .circle)
-                            .symbolEffect(.bounce, value: bounced)
-                            .accessibilityHidden(true)
+                        TrophyPlate(
+                            ChallengeText.trophySymbol(kind), color: ChallengeText.trophyColor(kind), size: 148
+                        )
+                        .rotationEffect(.degrees(rolled ? 0 : -200))
+                        .offset(x: rolled ? 0 : -220)
+                        .motion(.layout, value: rolled)
+                        .padding(.bottom, Space.s2)
                         Text(verbatim: story.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
                         Text(verbatim: story.line).font(.topsetBody).foregroundStyle(Palette.ink2)
                     }
@@ -44,7 +44,7 @@ struct TrophyStorySheet: View {
                     Section {
                         ForEach(story.wins) { win in
                             Button {
-                                revealing = ChallengeResultRoute(id: win.id)
+                                revealing = RaceResultRoute(id: win.id)
                             } label: {
                                 row(win)
                             }
@@ -61,10 +61,10 @@ struct TrophyStorySheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
+            .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         }
         .presentationDetents([.medium, .large])
-        .onAppear { bounced = true }
+        .onAppear { rolled = true }
     }
 
     private func row(_ win: TrophyStoryText.Win) -> some View {

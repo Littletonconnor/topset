@@ -26,6 +26,13 @@ struct GymEquipmentScreen: View {
 
     var body: some View {
         List {
+            if query.isEmpty {
+                SceneSection(
+                    SceneCard(
+                        "sled-push",
+                        title: Text("\(EquipmentList.owned(in: kit)) of \(EquipmentList.count) at \(gym.name)"),
+                        detail: Text("Your lifts and swaps use what you tick")))
+            }
             if query.isEmpty || found.isEmpty { ownSection }
             ForEach(found) { group in
                 Section {

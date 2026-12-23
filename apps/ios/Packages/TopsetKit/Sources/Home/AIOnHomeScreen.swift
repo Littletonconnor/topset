@@ -98,7 +98,7 @@ struct AIOnHomeScreen: View {
             .contentTransition(.symbolEffect(.replace))
             .accessibilityHint("Copies what to paste into \(client.name)")
         } header: {
-            intro(Self.intro(client))
+            intro(Self.intro(client), client: client)
         } footer: {
             Text(verbatim: Self.needs(client))
         }

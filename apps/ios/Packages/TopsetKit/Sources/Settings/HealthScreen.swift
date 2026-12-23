@@ -31,6 +31,10 @@ struct HealthScreen: View {
             latest(reading.kind).map { (reading: reading, value: $0.value) }
         }
         Form {
+            SceneSection(
+                SceneCard(
+                    "outdoor-run", title: needsAsking ? Text("Connect Apple Health") : Text("Training meets health"),
+                    detail: Text("Workouts go in. Weight, sleep and heart rate come back.")))
             // Nothing below happens until iOS has asked, so the ask leads.
             if needsAsking { access }
             Section(label: "Saved to Health") {

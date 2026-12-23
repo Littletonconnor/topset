@@ -6,7 +6,7 @@ extension GuideTopic {
     static var assistant: [GuideTopic] {
         [
             GuideTopic(
-                id: "connect-ai", symbol: "sparkles", title: "Connect your AI",
+                id: "connect-ai", symbol: "sparkles", lift: "barbell-row", title: "Connect your AI",
                 text: "Claude, ChatGPT and others can read your training and draft programs. You approve every change.",
                 place: "You › AI connections",
                 picture: .rows([
@@ -15,7 +15,7 @@ extension GuideTopic {
                     GuideRow(lead: .client("gemini"), title: "Gemini", trail: .button("Connect")),
                 ])),
             GuideTopic(
-                id: "review-draft", symbol: "checklist", title: "Review a draft",
+                id: "review-draft", symbol: "checklist", lift: "barbell-bench-press", title: "Review a draft",
                 text:
                     "See what would change and why, then accept, edit or reject it. Undo an accepted one from the Change log.",
                 place: "Today",
@@ -32,7 +32,7 @@ extension GuideTopic {
     static var data: [GuideTopic] {
         [
             GuideTopic(
-                id: "offline", symbol: "wifi.slash", title: "Train with no signal",
+                id: "offline", symbol: "wifi.slash", lift: "trap-bar-deadlift", title: "Train with no signal",
                 text: "Everything you log is saved on your iPhone first. It syncs when you're back online.",
                 place: "You › Your data",
                 picture: .rows([
@@ -40,7 +40,7 @@ extension GuideTopic {
                     GuideRow(lead: .symbol("arrow.triangle.2.circlepath"), title: "Syncs when you're online"),
                 ])),
             GuideTopic(
-                id: "import", symbol: "square.and.arrow.down", title: "Bring your history",
+                id: "import", symbol: "square.and.arrow.down", lift: "front-rack-carry", title: "Bring your history",
                 text:
                     "Import from Strong, Hevy, MacroFactor or Fitbod, and your weights start from what you've lifted.",
                 place: "You › Your data › Import history",
@@ -51,7 +51,7 @@ extension GuideTopic {
                     GuideRow(lead: .symbol("doc.text"), title: "Fitbod"),
                 ])),
             GuideTopic(
-                id: "export", symbol: "square.and.arrow.up", title: "Export everything",
+                id: "export", symbol: "square.and.arrow.up", lift: "farmer-s-carry", title: "Export everything",
                 text: "Save every set as a spreadsheet or JSON.",
                 place: "You › Your data › Export",
                 picture: .rows([
@@ -61,7 +61,7 @@ extension GuideTopic {
                         lead: .symbol("list.bullet"), title: "Everything", detail: "Sets, programs, notes and reports"),
                 ])),
             GuideTopic(
-                id: "gym", symbol: "dumbbell", title: "Set your gym and units",
+                id: "gym", symbol: "dumbbell", lift: "dumbbell-shrug", title: "Set your gym and units",
                 text: "Tell Topset which bars and plates you have. It only asks for weights you can load.",
                 place: "You › Units and equipment",
                 picture: .rows([
@@ -70,7 +70,7 @@ extension GuideTopic {
                     GuideRow(title: "Heaviest dumbbell", trail: .value(GuidePicture.load(lb: 100, kg: 50))),
                 ])),
             GuideTopic(
-                id: "health", symbol: "heart", title: "Connect Apple Health",
+                id: "health", symbol: "heart", lift: "outdoor-run", title: "Connect Apple Health",
                 text: "Saves your workouts to Health and reads your body weight, sleep and heart rate.",
                 place: "You › Apple Health",
                 picture: .rows([

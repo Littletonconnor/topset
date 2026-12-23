@@ -28,7 +28,7 @@ final class GuideModel {
     /// The practice under this page is the page's own.
     private(set) var isReady = true
     let practice = Practice()
-    /// The start-a-challenge or review sheet over the practice Today.
+    /// The start-a-race or review sheet over the practice Today.
     var showsSheet = false
     /// That sheet came up since the page turned, so its absence means it was closed.
     private(set) var sheetWasShown = false
@@ -145,7 +145,7 @@ final class GuideModel {
 
     /// Today is on screen: its sheet comes up, as a tap would have opened it.
     func openSheet() {
-        guard page == .challenge || page == .draft else { return }
+        guard page == .race || page == .draft else { return }
         sheetWasShown = true
         showsSheet = true
     }

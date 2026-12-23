@@ -5,7 +5,7 @@ import Training
 
 /// What other people, and an AI, put in front of the practice lifter.
 extension PracticeSeed {
-    /// Five friends and a challenge of each kind, the workouts race among them.
+    /// Five friends, their week on the bar and the trail, and their races.
     func addFriends() {
         let demo = DemoFriends(now: now)
         let state = FriendsState(at: now)

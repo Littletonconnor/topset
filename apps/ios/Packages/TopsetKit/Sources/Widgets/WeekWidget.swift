@@ -3,8 +3,9 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// This week: workouts done against the program's plan and the seven days.
-/// On the Lock Screen, a ring with one arc per planned workout.
+/// This week as a bar: a plate for each day trained, bare steel for what the
+/// program still plans, in the landscape at this hour. Medium adds the seven days.
+/// On the Lock Screen, one ring that fills as the week does.
 public struct WeekWidget: Widget {
     public static let kind = "week"
 
@@ -12,11 +13,11 @@ public struct WeekWidget: Widget {
 
     public var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
-            WeekView(week: entry.snapshot.week, now: entry.date)
+            WeekView(week: entry.snapshot.week.current(at: entry.date), now: entry.date)
         }
         .configurationDisplayName("This week")
-        .description("Workouts done this week and the days trained.")
-        .supportedFamilies([.systemSmall, .accessoryCircular])
+        .description("A plate on the bar for each day you train.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
     }
 }
 
@@ -26,28 +27,40 @@ struct WeekView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        content.containerBackground(for: .widget) { Palette.surface1 }
-    }
-
-    @ViewBuilder private var content: some View {
         switch family {
-        case .accessoryCircular: WeekRing(week: week)
-        default: small
+        case .accessoryCircular: WeekRing(week: week).containerBackground(for: .widget) { Color.clear }
+        default:
+            BarSceneWidget(date: now) { leading in
+                bar(leading: leading)
+            } words: { ink, quiet in
+                VStack(alignment: .leading, spacing: 0) {
+                    count(ink: ink, quiet: quiet)
+                    if family == .systemMedium {
+                        Spacer(minLength: 0)
+                        WeekDots(week: week, now: now, ink: ink, quiet: quiet)
+                    }
+                }
+            }
         }
     }
 
-    private var small: some View {
+    private func count(ink: Color, quiet: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: "This week", accent: true)
+            Text("This week").font(.topsetFootnote.weight(.semibold)).foregroundStyle(quiet)
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: "\(week.done)").numberStyle(.lg).foregroundStyle(Palette.ink)
-                Text(verbatim: unit).font(.topsetTitle3).foregroundStyle(Palette.ink2)
+                Text(verbatim: "\(week.done)").numberStyle(.md).foregroundStyle(ink)
+                Text(verbatim: unit).font(.topsetHeadline).foregroundStyle(quiet)
             }
-            .padding(.top, Space.s1)
-            Spacer(minLength: Space.s1)
-            WeekDots(week: week, now: now)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A plate for each day trained, and bare steel for what is left.
+    private func bar(leading: CGFloat) -> some View {
+        let plates = (week.plates ?? []).map { LoadedBar.Plate(color: .blue, name: $0) }
+        return LoadedBar(
+            plates: plates, planned: WeekLoadBar.room(done: plates.count, planned: week.target), leading: leading)
     }
 
     /// "of 4" against a plan; "workouts" without one.
@@ -56,10 +69,10 @@ struct WeekView: View {
     }
 }
 
-/// The week on the Lock Screen: one arc per planned workout, filled as each
-/// is done, with the count in the middle. Without a plan, a full ring when
-/// anything is logged. Drawn in the system tint, so done is the primary
-/// style and to-do the faint one.
+/// The week on the Lock Screen: one thin ring with an arc per planned
+/// workout, filled as each is done, round the count. Without a plan, a full
+/// ring when anything is logged. Drawn in the system tint, so done is the
+/// primary style and to-do the faint one.
 struct WeekRing: View {
     let week: WidgetSnapshot.Week
 
@@ -67,24 +80,16 @@ struct WeekRing: View {
         let arcs = max(week.target ?? 1, 1)
         let filled = week.target == nil ? (week.done > 0 ? 1 : 0) : min(week.done, arcs)
         ZStack {
-            AccessoryWidgetBackground()
             ForEach(0..<arcs, id: \.self) { index in
                 Circle()
                     .trim(from: Self.start(index, of: arcs), to: Self.end(index, of: arcs))
-                    .stroke(style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(style: StrokeStyle(lineWidth: Self.rim, lineCap: arcs == 1 ? .butt : .round))
                     .rotationEffect(.degrees(-90))
                     .foregroundStyle(index < filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                     .widgetAccentable(index < filled)
             }
-            .padding(5)
-            VStack(spacing: -2) {
-                Text(verbatim: "\(week.done)").font(.system(.title2, design: .rounded, weight: .bold))
-                if let target = week.target {
-                    Text(verbatim: "of \(target)").font(.caption2.weight(.semibold)).minimumScaleFactor(0.9)
-                        .foregroundStyle(
-                            .secondary)
-                }
-            }
+            .padding(Self.rim / 2 + 1)
+            Text(verbatim: "\(week.done)").font(.system(.title, design: .rounded, weight: .bold))
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: "\(WidgetText.sessions(week)) workouts this week"))
@@ -100,10 +105,17 @@ struct WeekRing: View {
         count == 1 ? 1 : CGFloat(index + 1) / CGFloat(count) - gap / 2
     }
 
-    private static let gap: CGFloat = 0.04
+    private static let gap: CGFloat = 0.06
+    private static let rim: CGFloat = 6
 }
 
 #Preview("Small", as: .systemSmall) {
+    WeekWidget()
+} timeline: {
+    SnapshotEntry.sample
+}
+
+#Preview("Medium", as: .systemMedium) {
     WeekWidget()
 } timeline: {
     SnapshotEntry.sample

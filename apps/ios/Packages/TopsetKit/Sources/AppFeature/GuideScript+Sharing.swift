@@ -62,34 +62,29 @@ extension GuideScript {
         }
     }
 
-    // MARK: Challenges
+    // MARK: Races
 
-    /// Where the challenges page stands.
-    enum Challenge: Equatable {
-        case friend, group, race, done
+    /// Where the race page stands.
+    enum Race: Equatable {
+        case choose, send, done
     }
 
-    func challenge(_ challenge: Challenge) -> Words {
-        switch challenge {
-        case .friend:
+    func race(_ race: Race) -> Words {
+        switch race {
+        case .choose:
             (
-                String(localized: "Challenge a friend"),
-                String(localized: "Go head to head on a lift or a week. Tap A group to bring more people.")
+                String(localized: "Race a friend"),
+                String(localized: "The pictures show your week so far. Tap Walks and runs to race on distance.")
             )
-        case .group:
+        case .send:
             (
-                String(localized: "Or bring a whole group"),
-                String(localized: "Race for points or share one target. Tap Workouts race to see one under way.")
-            )
-        case .race:
-            (
-                String(localized: "Fair for every level"),
-                String(localized: "You score for doing your own plan. Close the steps to see everyone's place.")
+                String(localized: "Furthest by Sunday wins"),
+                String(localized: "Walking counts the same as running. Now send it.")
             )
         case .done:
             (
                 String(localized: "Invite friends when you're ready"),
-                String(localized: "Send your link from You, under Friends. Your challenges then show up on Today.")
+                String(localized: "Send your link from You, under Friends. Your week together then shows on Today.")
             )
         }
     }

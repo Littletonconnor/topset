@@ -18,6 +18,7 @@ struct NotificationsScreen: View {
 
     var body: some View {
         Form {
+            scene
             if !allowed {
                 Section {
                     VStack(alignment: .leading, spacing: Space.s2) {
@@ -43,7 +44,7 @@ struct NotificationsScreen: View {
                     labelled("Weekly summary", detail: "Sunday at 6 PM: workouts and sets")
                 }
                 Toggle(isOn: $preferences.notifyChallengeResults) {
-                    labelled("Challenge results", detail: "Once, when a challenge ends")
+                    labelled("Race results", detail: "Once, when a race ends")
                 }
                 Toggle(isOn: $preferences.notifyAIDrafts) {
                     labelled("Drafts to review", detail: "When your AI proposes something")
@@ -73,6 +74,19 @@ struct NotificationsScreen: View {
             if on, !allowed { turnOn() }
             save()
         }
+    }
+
+    /// In the light of the hour the reminder comes, so it changes with the time picked.
+    private var scene: some View {
+        let on = allowed && preferences.notifyReminder
+        return SceneSection(
+            SceneCard(
+                "kettlebell-swing",
+                title: on
+                    ? Text("Workout days at \(reminderTime.wrappedValue, format: .dateTime.hour().minute())")
+                    : Text("Train when it suits you"),
+                detail: on ? nil : Text("Turn on reminders to hear on workout days."),
+                light: on ? TrailLight(at: reminderTime.wrappedValue) : TrailLight(at: .now)))
     }
 
     private func labelled(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {

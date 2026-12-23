@@ -37,6 +37,10 @@ extension AppTabs {
                 AnyView(ShareSheet(moments: moments))
             case .countsFor(let localDate):
                 AnyView(CountsForCard(localDate: localDate))
+            case .cheers:
+                AnyView(CheerGreeting())
+            case .friendsBar:
+                AnyView(BarAfterWorkout())
             }
         }
     }

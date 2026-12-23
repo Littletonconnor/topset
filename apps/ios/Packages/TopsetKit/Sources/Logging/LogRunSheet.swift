@@ -36,6 +36,7 @@ public struct LogRunSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
+                scene
                 Section {
                     VStack(spacing: Space.s2) {
                         Picker("Kind", selection: $walking) {
@@ -180,5 +181,15 @@ public struct LogRunSheet: View {
         guard let entry, let workout = WorkoutLog(context: context).logRun(entry) else { return }
         dismiss()
         onSaved(workout.id)
+    }
+}
+
+extension LogRunSheet {
+    /// The run or the walk, in the light of the hour it started.
+    fileprivate var scene: some View {
+        SceneSection(
+            SceneCard(
+                walking ? "walk" : "outdoor-run", title: Text("Every mile counts"), size: .strip,
+                light: TrailLight(at: date)))
     }
 }

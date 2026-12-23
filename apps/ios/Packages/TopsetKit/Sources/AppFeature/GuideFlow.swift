@@ -83,7 +83,8 @@ private struct GuideStageView: View {
                 workout: workout, athlete: model.stage.athlete, links: links, finished: model.stage.result,
                 onClose: model.practice.onNext)
         } else {
-            HomeScreen(friends: { AnyView(FriendsHomeSection(sync: model.stage.sync) {}) }) { route in
+            HomeScreen(friends: { AnyView(FriendsHomeSection(sync: model.stage.sync, onSignIn: {}, onTrackRun: {})) }) {
+                route in
                 if case .review = route { model.openSheet() }
             }
             .sheet(isPresented: $model.showsSheet) { sheet }
@@ -95,7 +96,7 @@ private struct GuideStageView: View {
         if let draftID = model.stage.draftID {
             ProposalReviewScreen(proposalID: draftID) { _ in }.guideCardInSheet()
         } else {
-            PracticeChallengeSheet(sync: model.stage.sync)
+            PracticeRaceSheet(sync: model.stage.sync)
         }
     }
 
@@ -107,7 +108,7 @@ private struct GuideStageView: View {
                 AnyView(FromNowOnSheet(plan: plan, slotKey: slotKey, onSaved: onSaved))
             case .exerciseHistory(let exerciseID):
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
-            case .ask, .askSession, .review, .share, .countsFor:
+            case .ask, .askSession, .review, .share, .countsFor, .cheers, .friendsBar:
                 AnyView(EmptyView())
             }
         }

@@ -74,7 +74,7 @@ struct GuideModelTests {
             model.practice.onNext()
             #expect(model.isReady)
         }
-        #expect(model.page == .challenge)
+        #expect(model.page == .race)
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
@@ -108,7 +108,7 @@ struct GuideModelTests {
     func nextToToday() async throws {
         let model = try await guide()
         for _ in 0..<5 { model.practice.onNext() }
-        #expect(calls.turns == [.rate, .weight, .swap, .challenge, .today])
+        #expect(calls.turns == [.rate, .weight, .swap, .race, .today])
         #expect(calls.left == 0)
     }
 
@@ -146,7 +146,7 @@ struct GuideModelTests {
 
     @Test("opened again from You, the last page's Done closes it")
     func replayEnds() async throws {
-        let model = try await guide(replaying: true, on: .challenge)
+        let model = try await guide(replaying: true, on: .race)
         #expect(model.card.next == "Done")
         model.practice.onNext()
         #expect(calls.left == 1)
@@ -175,8 +175,23 @@ struct GuideModelTests {
         let model = try await guide()
         model.openSheet()
         #expect(!model.showsSheet)
-        let friends = try await guide(on: .challenge)
+        let friends = try await guide(on: .race)
         friends.openSheet()
         #expect(friends.showsSheet)
+    }
+}
+
+extension GuideModelTests {
+    @Test("racing on distance is picked, then sent, and closing the sheet says how to invite friends")
+    func races() async throws {
+        let model = try await guide(on: .race)
+        model.openSheet()
+        #expect(model.target == .race)
+        model.practice.set(.racePicked, open: true)
+        #expect(model.target == .sendRace)
+        #expect(!model.card.isTried)
+        model.showsSheet = false
+        #expect(model.target == nil)
+        #expect(model.card.isTried)
     }
 }

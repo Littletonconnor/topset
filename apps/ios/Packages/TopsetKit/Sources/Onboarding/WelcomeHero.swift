@@ -1,51 +1,37 @@
 import DesignSystem
 import SwiftUI
+import Training
 
-/// The welcome picture: three logged sets stacked into the Stack icon,
-/// narrowest on top and that one blue. It is an example, not the person's
-/// data, and reads as one sentence to VoiceOver.
+/// The welcome picture: an empty bar whose plates slide on one at a time as
+/// the page opens, in the unit this iPhone's region lifts in. With Reduce
+/// Motion the bar is loaded from the start.
 struct WelcomeHero: View {
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var loaded = 0
 
-    var body: some View {
-        VStack(spacing: 10) {
-            pill("Squat", "315 × 5", size: CGSize(width: 196, height: 64), top: true)
-            pill("Bench", "225 × 6", size: CGSize(width: 268, height: 60), top: false)
-            pill("Deadlift", "405 × 3", size: CGSize(width: 340, height: 60), top: false)
-        }
-        .frame(maxWidth: .infinity)
-        // The pills are drawn at fixed sizes, like the app icon they echo, so
-        // their text stays at the default size; VoiceOver reads the label below.
-        .dynamicTypeSize(.large)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("An example log: squat 315 by 5, bench 225 by 6, deadlift 405 by 3.")
+    static let height: CGFloat = 300
+
+    /// 230 lb or 100 kg on the bar, one plate of each size.
+    static func plates(_ unit: WeightUnit) -> [WeightPlate] {
+        let weights: [Double] = unit == .kilograms ? [25, 10, 5] : [45, 25, 10, 5]
+        return weights.map { WeightPlate($0, metric: unit == .kilograms) }
     }
 
-    private func pill(_ lift: LocalizedStringKey, _ figures: String, size: CGSize, top: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-            Text(lift)
-                .font(.topsetFootnote)
-                .fontWeight(.medium)
-                .foregroundStyle(top ? Palette.onAccent.opacity(0.75) : Palette.ink2)
-            Text(verbatim: figures)
-                .font(top ? .topsetTitle3 : .topsetHeadline)
-                .fontWeight(.bold)
-                .monospacedDigit()
-                .foregroundStyle(top ? Palette.onAccent : Palette.ink)
-        }
-        .frame(maxWidth: size.width, minHeight: size.height)
-        .background(
-            top ? Palette.accent : (colorScheme == .dark ? Palette.surface1 : Color.white),
-            in: .capsule
-        )
-        .shadow(
-            color: top ? Palette.accent.opacity(0.45) : .black.opacity(colorScheme == .dark ? 0 : 0.05),
-            radius: top ? 18 : 10, y: top ? 6 : 3)
+    var body: some View {
+        let plates = Self.plates(.current)
+        WeightBar(plates: Array(plates.prefix(reduceMotion ? plates.count : loaded)), leading: Space.s2)
+            .frame(height: Self.height)
+            .task {
+                for count in plates.indices {
+                    // Cancelled when the page goes: the rest are simply on it next time.
+                    try? await Task.sleep(for: .milliseconds(count == 0 ? 350 : 260))
+                    loaded = count + 1
+                }
+            }
     }
 }
 
 #Preview {
     WelcomeHero()
-        .padding()
         .background(Palette.bg)
 }
