@@ -1,9 +1,11 @@
 // The Friends routes over HTTP: the lifter's own token reads the tab, a
 // stranger's page is not found, and a friend link's page names its owner,
 // escaped, while a dead link has no page.
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { athletes } from "../src/db/athletes.ts";
+import { silentLogger } from "../src/log.ts";
 import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { deleteAccount } from "../src/services/deleteAccount.ts";
@@ -13,10 +15,12 @@ import { friendsTab } from "../src/services/friendReads.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { newId } from "../src/services/ids.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { supabaseVerifier } from "../src/services/supabaseTokens.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
+import { fakeIssuer, ISSUER } from "./supabaseIssuer.ts";
 
 let database: TestDatabase;
 let served: Served;
@@ -92,5 +96,23 @@ describe("the routes", () => {
     const retyped = code.toLowerCase().replaceAll("0", "o").replaceAll("1", "l");
     expect(await getFriendInvite(deps(), ana, retyped)).toMatchObject({ athlete_id: ben.athleteId });
     expect((await fetch(`${served.url}/f/${retyped}`)).status).toBe(200);
+  });
+});
+
+describe("a lifter who signed in but hasn't finished setup", () => {
+  it("is told their profile is missing, never a 500", async () => {
+    const ben = await lifter("Ben");
+    const { code } = await getFriendLink(deps(), ben);
+    // A real sign-in: the dev token only knows lifters who have a profile.
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    const live = await serveApp(deps(), silentLogger, { signIn: { mode: "supabase", verify } });
+    const headers = { authorization: `Bearer ${await issuer.sign({ sub: randomUUID() })}` };
+    const link = await fetch(`${live.url}/v1/friends/link`, { headers });
+    const replaced = await fetch(`${live.url}/v1/friends/link`, { method: "POST", headers });
+    const accepted = await fetch(`${live.url}/v1/friends/invites/${code}`, { method: "POST", headers });
+    await live.close();
+    expect([link.status, replaced.status, accepted.status]).toEqual([404, 404, 404]);
+    expect(await link.json()).toMatchObject({ error: "not_found" });
   });
 });
