@@ -55,6 +55,7 @@ public struct RaceResultScreen: View {
                 }
             }
         }
+        .pageWidth()
         .environment(\.colorScheme, .dark)
         .sheet(item: $sharing) { ShareSheet(moments: [$0]) }
         .onChange(of: states.first?.version, initial: true) { read() }

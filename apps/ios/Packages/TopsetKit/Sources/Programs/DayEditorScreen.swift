@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// One day of a plan being built or edited. Tap an exercise to change its
-/// sets, reps and weight; press and hold for everything else, in a sheet.
+/// sets, reps and weight; its ⋯, or a press and hold, has everything else.
 /// Change order uses the system's list reorder.
 struct DayEditorScreen: View {
     @Bindable var draft: PlanDraft
@@ -26,6 +26,8 @@ struct DayEditorScreen: View {
     @State private var adding = false
     @State private var reordering = false
     @State private var held = 0
+    /// Delete was picked from the ⋯, so the options sheet opens on its question.
+    @State private var deleting = false
     @State private var pending: (action: SlotOptionsSheet.Action, prescription: Prescription)?
 
     var body: some View {
@@ -74,6 +76,7 @@ struct DayEditorScreen: View {
                 fromWeek: draft.fromWeek,
                 weeks: draft.plan.weeks,
                 week: week(containing: prescription),
+                deleting: deleting,
                 onAction: { pending = ($0, prescription) }
             )
         }
@@ -117,17 +120,20 @@ struct DayEditorScreen: View {
     private func exercisesSection(_ day: ProgramDay) -> some View {
         Section {
             ForEach(day.prescriptions) { prescription in
-                SlotRow(prescription: prescription, pairedWith: partner(of: prescription, in: day))
-                    .contentShape(.rect)
-                    .onTapGesture { if !reordering { editing = prescription } }
-                    .onLongPressGesture(minimumDuration: 0.4) {
-                        guard !reordering else { return }
-                        held += 1
-                        options = prescription
-                    }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction(named: "Options") { options = prescription }
-                    .listRowBackground(Palette.surface1)
+                HStack(spacing: 0) {
+                    SlotRow(prescription: prescription, pairedWith: partner(of: prescription, in: day))
+                        .contentShape(.rect)
+                        .onTapGesture { if !reordering { editing = prescription } }
+                        .onLongPressGesture(minimumDuration: 0.4) {
+                            guard !reordering else { return }
+                            held += 1
+                            showOptions(prescription)
+                        }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction(named: "Options") { showOptions(prescription) }
+                    if !reordering { menu(prescription, in: day) }
+                }
+                .listRowBackground(Palette.surface1)
             }
             .onMove { draft.move(in: dayKey, from: $0, to: $1) }
             if !reordering, day.prescriptions.count < 15 {
@@ -137,8 +143,6 @@ struct DayEditorScreen: View {
             }
         } header: {
             SectionLabel(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
-        } footer: {
-            Text("Touch and hold an exercise to change, move, reorder or delete it.")
         }
     }
 
@@ -163,13 +167,33 @@ struct DayEditorScreen: View {
         }
     }
 
-    private func rest(_ exerciseID: String) -> Int { Catalog.defaultRest(exerciseID) }
-
     private var name: Binding<String> {
         Binding(get: { draft.day(dayKey)?.name ?? "" }, set: { draft.rename(dayKey, to: $0) })
     }
 
     private var weekday: Binding<Weekday?> {
         Binding(get: { draft.day(dayKey)?.weekday }, set: { draft.setWeekday(dayKey, $0) })
+    }
+}
+
+/// An exercise's usual rest, its ⋯, and the sheet a press and hold opens.
+extension DayEditorScreen {
+    fileprivate func rest(_ exerciseID: String) -> Int { Catalog.defaultRest(exerciseID) }
+
+    fileprivate func menu(_ prescription: Prescription, in day: ProgramDay) -> some View {
+        let joins = prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty
+        let superset = prescription.superset != nil ? "Edit superset" : "Superset with…"
+        return MoreMenu("More for \(Catalog.name(prescription.exerciseID))", placement: .inline) {
+            SlotOptionsMenu(
+                otherDays: draft.plan.days.filter { $0.dayKey != dayKey }, superset: joins ? superset : nil,
+                canShowHistory: onRoute != nil, changesThisWeek: week(containing: prescription) != nil,
+                onAction: { perform($0, on: prescription) }, onDelete: { showOptions(prescription, deleting: true) })
+        }
+        .padding(.trailing, -Space.s2)
+    }
+
+    fileprivate func showOptions(_ prescription: Prescription, deleting: Bool = false) {
+        self.deleting = deleting
+        options = prescription
     }
 }

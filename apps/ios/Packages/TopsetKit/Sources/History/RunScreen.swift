@@ -51,12 +51,16 @@ struct RunScreen: View {
             .map { RunCardFigure(label: $0.label, value: $0.value, unit: $0.unit, isHeart: $0.isHeart) })
     }
 
+    /// Whether its fastest mile or km is still the lifter's best.
+    private var holdsFastestSplit: Bool { records.contains(where: \.isSplit) }
+
     private var splits: [SplitBars.Row] {
         let splits = run.splits
         let bars = RunSplitBar.bars(splits.map(\.split), unit: words.unit)
         return zip(splits, bars).enumerated().map { index, row in
             SplitBars.Row(
-                label: words.splitLabel(index, row.0.split), share: row.1.share, isFastest: row.1.isFastest,
+                label: words.splitLabel(index, row.0.split), share: row.1.share,
+                isBest: row.1.isFastest && holdsFastestSplit,
                 time: timeText(row.0.split.seconds), heartRate: row.0.bpm.map { "\($0) bpm" })
         }
     }
