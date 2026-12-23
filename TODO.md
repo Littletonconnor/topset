@@ -317,6 +317,9 @@ Live Activities only for a running workout.
 - [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
       Lift, AI draft, History; 1320 × 2868, no alpha) in the project files
       under `app-store/screenshots-real/`, replacing the canvas-drawn set.
+- [ ] 🤖 **New App Store screenshots** (since 23 Dec): the five on the store
+      page show the app before its new look. Take them again with the App
+      Store photos workflow once the look has settled.
 - [x] 🤖 **App Review notes say where the AI consent is** (board 0.20).
 - [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one
       1024 PNG, so iOS 26 makes its own dark, tinted and clear looks. The
