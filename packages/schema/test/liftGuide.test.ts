@@ -6,10 +6,10 @@ import { LiftGuides } from "../src/liftGuide.ts";
 const { sources, guides, lifts } = LiftGuides.parse(file);
 const byName = (a: string, b: string): number => a.localeCompare(b);
 const lines = Object.entries(guides).flatMap(([key, guide]) =>
-  [...guide.cues, ...guide.fixes].map((line) => ({ key, line })),
+  [...guide.cues, ...guide.tips].map((line) => ({ key, line })),
 );
 const text = lines.flatMap(({ key, line }) =>
-  ("why" in line ? [line.cue, line.why] : [line.problem, line.fix]).map((words) => ({ key, words })),
+  ("why" in line ? [line.cue, line.why] : [line.tip]).map((words) => ({ key, words })),
 );
 
 describe("lift guides", () => {
@@ -21,7 +21,7 @@ describe("lift guides", () => {
     expect([...new Set(Object.values(lifts))].toSorted(byName)).toEqual(Object.keys(guides).toSorted(byName));
   });
 
-  test("every cue and fix names a source, and every source is used", () => {
+  test("every cue and tip names a source, and every source is used", () => {
     expect([...new Set(lines.map(({ line }) => line.source))].toSorted(byName)).toEqual(
       Object.keys(sources).toSorted(byName),
     );
@@ -30,6 +30,12 @@ describe("lift guides", () => {
   test("an explanation is at most three short sentences", () => {
     const long = text.filter(({ words }) => words.split(/[.?](?:\s|$)/).filter(Boolean).length > 3);
     expect(long).toEqual([]);
+  });
+
+  test("the words name no coach", () => {
+    const surnames = Object.values(sources).map(({ coach }) => coach.split(" ").at(-1) ?? coach);
+    const named = text.filter(({ words }) => surnames.some((name) => name !== "Low" && words.includes(name)));
+    expect(named).toEqual([]);
   });
 
   test("the words follow the app's voice", () => {
