@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "17 December 2026";
+const UPDATED = "22 December 2026";
 
 const BODY = `<h1>Terms of use</h1><p>Updated ${UPDATED}</p>
 <p>These terms cover the Topset app and its server. By using Topset you agree to them. The <a href="/privacy">privacy policy</a> says what Topset keeps and why.</p>
@@ -28,7 +28,7 @@ const BODY = `<h1>Terms of use</h1><p>Updated ${UPDATED}</p>
 </ul>
 
 <h2>Your AI</h2>
-<p>If you connect an AI app, it's a separate service under its own terms. Topset sends it only what you allowed when you connected it, and nothing an AI writes changes your training until you accept it in Topset. Topset isn't responsible for what an AI app says.</p>
+<p>If you connect an AI app, it's a separate service under its own terms. Topset sends it only what you allowed when you connected it, and it never changes a set you logged. Programs an AI writes always wait until you accept them in Topset. One-off changes to a day do too, unless you turn on Accept small tweaks automatically. Topset isn't responsible for what an AI app says.</p>
 
 <h2>The service</h2>
 <ul>

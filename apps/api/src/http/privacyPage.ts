@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "17 December 2026";
+const UPDATED = "22 December 2026";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
