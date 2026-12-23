@@ -51,6 +51,18 @@ struct ProfileHeader: View {
     }
 }
 
+/// The header as You's first row, opening the profile.
+struct ProfileHeaderRow: View {
+    let athlete: Athlete
+
+    var body: some View {
+        NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
+            .listRowBackground(ProfileHeaderLand(goal: athlete.goal))
+            .listRowSeparator(.hidden)
+            .navigationLinkIndicatorVisibility(.hidden)
+    }
+}
+
 /// The land behind the header. A list takes a row's background only from the
 /// row itself, never from inside its link, so the list sets this one.
 struct ProfileHeaderLand: View {

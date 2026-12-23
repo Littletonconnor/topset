@@ -19,59 +19,40 @@ public struct TrailStrip<Face: View>: View {
     private let walkers: [TrailWalker]
     private let light: TrailLight
     private let faceSize: CGFloat
+    private let underWords: Bool
     private let face: (TrailWalker) -> Face
 
     /// - Parameters:
     ///   - faceSize: the size `face` draws itself.
+    ///   - underWords: keeps the sky for two lines of words: lower hills, and the sun behind them.
     ///   - face: a person's round picture.
     public init(
-        walkers: [TrailWalker], light: TrailLight, faceSize: CGFloat, @ViewBuilder face: @escaping (TrailWalker) -> Face
+        walkers: [TrailWalker], light: TrailLight, faceSize: CGFloat, underWords: Bool = false,
+        @ViewBuilder face: @escaping (TrailWalker) -> Face
     ) {
-        // The furthest is drawn first, so a face never hides the pointer of the one before it.
-        self.walkers = walkers.sorted { ($0.metres, $0.id) > ($1.metres, $1.id) }
+        self.walkers = walkers
         self.light = light
         self.faceSize = faceSize
+        self.underWords = underWords
         self.face = face
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let shape = TrailShape(size: proxy.size, furthest: walkers.first?.metres ?? 0)
+            let shape = TrailShape(
+                size: proxy.size, furthest: walkers.map(\.metres).max() ?? 0, faceSize: faceSize,
+                underWords: underWords)
+            let crowd = TrailCrowd(walkers, width: proxy.size.width) { metres in
+                let across = shape.across(metres)
+                return .init(tip: CGPoint(x: across, y: shape.path(at: across) - 2), face: faceSize)
+            }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in TrailPainter(shape: shape, light: light).paint(in: context) }
-                ForEach(walkers) { walker in
-                    let across = shape.across(walker.metres)
-                    TrailPin { face(walker) }
-                        .fixedSize()
-                        .position(x: across, y: shape.path(at: across) - TrailPin<Face>.height(faceSize) / 2 - 2)
-                }
+                TrailFaces(walkers: walkers, crowd: crowd) { walker, _ in face(walker) }
             }
         }
         .motion(.layout, value: walkers)
         .accessibilityHidden(true)
-    }
-}
-
-/// A face with a point under it that touches the path.
-struct TrailPin<Face: View>: View {
-    @ViewBuilder let face: Face
-
-    /// How tall the pin is for a face this size.
-    static func height(_ faceSize: CGFloat) -> CGFloat { faceSize + 4 + 7 }
-
-    var body: some View {
-        VStack(spacing: -1) {
-            face.padding(2).background(.white, in: .circle)
-            Path { path in
-                path.move(to: .zero)
-                path.addLine(to: CGPoint(x: 14, y: 0))
-                path.addLine(to: CGPoint(x: 7, y: 8))
-                path.closeSubpath()
-            }
-            .fill(.white)
-            .frame(width: 14, height: 8)
-        }
-        .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
     }
 }
 
@@ -106,7 +87,7 @@ private struct TrailPainter {
             }
         }
         let radius = height * 0.09
-        let sun = CGRect(x: width * 0.9 - radius, y: height * 0.2 - radius, width: radius * 2, height: radius * 2)
+        let sun = CGRect(x: width * 0.9 - radius, y: height * shape.sun - radius, width: radius * 2, height: radius * 2)
         context.fill(Path(ellipseIn: sun), with: .color(light.sun))
     }
 
@@ -164,7 +145,7 @@ extension View {
         ForEach(TrailLight.allCases, id: \.self) { light in
             TrailStrip(
                 walkers: [
-                    .init(id: "a", metres: 3700), .init(id: "b", metres: 10_300), .init(id: "c", metres: 14_800),
+                    .init(id: "a", metres: 3700), .init(id: "b", metres: 14_800), .init(id: "c", metres: 14_800),
                 ],
                 light: light, faceSize: 36
             ) { _ in Circle().fill(Palette.plateRed).frame(width: 36, height: 36) }

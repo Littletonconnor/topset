@@ -89,7 +89,8 @@ public struct FriendsScreen: View {
             RacesSection(
                 races: races.filter { $0.stage != .asked },
                 older: (challenges.running + challenges.invites).filter { Race.Kind($0.kind) == nil },
-                groups: (states.first?.clubs.clubs ?? []).filter { $0.state == .joined }, sync: sync,
+                groups: (states.first?.clubs.clubs ?? []).filter { $0.state == .joined }, colors: week.colors,
+                sync: sync,
                 onStart: { racing = RaceStart() })
             FriendsMoreCard(
                 tab: tab, challenges: challenges, month: states.first?.month)
@@ -169,6 +170,9 @@ struct FriendsDestinations: ViewModifier {
             }
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(raceID: route.raceID, sync: sync, onTrackRun: onTrackRun)
+            }
+            .navigationDestination(for: OlderChallengeRoute.self) { route in
+                OlderChallengeScreen(challengeID: route.challengeID, sync: sync)
             }
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {

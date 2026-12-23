@@ -38,7 +38,7 @@ struct FriendsMoreCard: View {
             }
             if !challenges.past.isEmpty || !challenges.trophies.isEmpty {
                 PictureLink(title: "Past races", detail: nil, route: FriendsMoreRoute.past) { light in
-                    TrailStrip(walkers: [], light: light, faceSize: 0) { _ in EmptyView() }
+                    TrailStrip(walkers: [], light: light, faceSize: 0, underWords: true) { _ in EmptyView() }
                         .overlay(alignment: .bottom) { trophies.padding(.bottom, Space.s4) }
                 }
             }
@@ -50,8 +50,8 @@ struct FriendsMoreCard: View {
         let colors = FriendsWeek.colors(tab.people)
         let shown = people.prefix(3)
         return TrailStrip(
-            walkers: shown.enumerated().map { TrailWalker(id: $1.id, metres: 1200 + Double($0) * 1100) }, light: light,
-            faceSize: 30
+            walkers: shown.enumerated().map { TrailWalker(id: $1.id, metres: 1000 + Double($0) * 1500) }, light: light,
+            faceSize: 30, underWords: true
         ) { walker in
             if let person = shown.first(where: { $0.id == walker.id }) {
                 FriendFace(id: person.id, name: person.name, me: person.me, size: 30, color: colors[person.id])

@@ -132,6 +132,8 @@ enum Tour {
             friend("friends-sharing", ["Friends", "Add friends", "What friends see"]),
             friend("races-start", ["Friends", "Start"]), friend("races-workouts", ["Friends", "Riley · Workouts"]),
             friend("races-distance", ["Friends", "Jo · Walks and runs"]),
+            friend("races-together", ["Friends", "Week together with Jo"]),
+            friend("races-together-waiting", ["Friends", "Week together with Theo"]),
             friend("races-result", ["Your race with Jo is in"]), friend("races-past", ["Friends", "Past races"]),
             friend("races-result-share", ["Your race with Jo is in", "Share"]),
             friend("races-lost", ["Friends", "Past races", "Riley won"]),

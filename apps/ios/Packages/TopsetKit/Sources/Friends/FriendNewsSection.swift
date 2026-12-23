@@ -72,16 +72,19 @@ struct FriendNewsSection: View {
         HStack(spacing: Space.s3) {
             FriendFace(id: item.id, name: item.friend.displayName, color: week.colors[item.id])
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.title.map { "\(item.name) · \($0)" } ?? item.name)
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-                    .maxLines(1)
-                if let detail = item.detail() {
-                    HStack(spacing: Space.s1) {
-                        if item.lift?.newBest == true { NewBestMark(.star) }
-                        Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
+                Text(verbatim: item.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
+                Group {
+                    if let line = item.line() { Text(verbatim: line) }
+                    if let best = item.best {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                            NewBestMark(.star)
+                            Text(verbatim: best)
+                        }
                     }
                 }
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .maxLines(2)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)

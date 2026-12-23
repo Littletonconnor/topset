@@ -3,7 +3,8 @@ import Foundation
 import Training
 
 /// The demo lifter's races: one on workouts, one on walks and runs, one
-/// asked for, one waiting on a friend, and results from the last weeks.
+/// asked for, one waiting on a friend with both at the start, two Weeks together
+/// from before races, one of them unanswered, and results from the last weeks.
 extension DemoFriends {
     var challenges: ChallengesRecord? {
         read([
@@ -15,10 +16,13 @@ extension DemoFriends {
                         member(Self.maya, ["metres": 14_800.0]),
                     ]),
                 challenge(
-                    "waiting", "week", (7, 13, Self.sam),
+                    "waiting", "miles", (7, 13, Self.sam),
                     [member(Self.sam), member(Self.alexandra, state: "invited")]),
+                challenge(
+                    "together-asked", "both", (0, 6, Self.sam),
+                    [member(Self.sam, ["trained": 2, "planned": 3]), member(Self.theo, state: "invited")]),
             ],
-            "running": [workoutsRace, distanceRace],
+            "running": [workoutsRace, distanceRace, together],
             "past": [lastWeekWon, workoutsLost, duelLost],
             "trophies": trophies,
         ])
@@ -39,6 +43,14 @@ extension DemoFriends {
         challenge(
             "miles", "miles", (0, 6, Self.sam),
             [member(Self.sam, ["metres": 10_300.0]), member(Self.jo, ["metres": 8200.0])])
+    }
+
+    private var together: JSON {
+        challenge(
+            "together", "both", (0, 6, Self.jo),
+            [
+                member(Self.sam, ["trained": 2, "planned": 3]), member(Self.jo, ["trained": 1, "planned": 2]),
+            ])
     }
 
     // MARK: Finished

@@ -90,10 +90,7 @@ public struct SettingsScreen: View {
     @ViewBuilder
     private func rows(_ athlete: Athlete) -> some View {
         Section {
-            NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
-                .listRowBackground(ProfileHeaderLand(goal: athlete.goal))
-                .listRowSeparator(.hidden)
-                .navigationLinkIndicatorVisibility(.hidden)
+            ProfileHeaderRow(athlete: athlete)
             NavigationLink(value: SettingsPage.body) {
                 SettingsLabel(
                     "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass")

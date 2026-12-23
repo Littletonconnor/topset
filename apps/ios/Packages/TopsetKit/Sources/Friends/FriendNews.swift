@@ -18,16 +18,14 @@ struct FriendNews: Identifiable, Equatable {
         return workout.lifts.first(where: \.newBest) ?? workout.lifts.first
     }
 
-    /// "Push", or "3.1 mi walk".
-    var title: String? { workout.map(FriendNews.title) }
-
-    /// "Bench Press 205 × 6" for a new best, else when it was; a friend with
-    /// no workouts to show has their week.
-    func detail(now: Date = .now) -> String? {
+    /// "Push · Yesterday" or "3.1 mi walk · Today"; a friend with no workouts to show has their week.
+    func line(now: Date = .now) -> String? {
         guard let workout else { return FriendsText.week(friend.week) }
-        guard let lift, lift.newBest else { return FriendsText.day(workout.localDate, now: now) }
-        return FriendNews.best(lift)
+        return "\(FriendNews.title(workout)) · \(FriendsText.day(workout.localDate, now: now))"
     }
+
+    /// "Bench Press 205 × 6" when the workout had a new best.
+    var best: String? { lift.flatMap { $0.newBest ? FriendNews.best($0) : nil } }
 
     /// Everyone the lifter added: newest workout first, then by the server's
     /// order, how much of their plan they have done.

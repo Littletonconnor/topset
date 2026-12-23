@@ -40,7 +40,10 @@ struct FriendNewsTests {
         let best = FriendNews(friend: friend("r"), workout: workout("r", lifts: [row, bench]))
         #expect(best.lift == bench)
         #expect(FriendNews.best(bench, unit: .pounds).hasSuffix("205 lb × 6"))
-        #expect(FriendNews(friend: friend("r"), workout: nil).detail() == "2 of 4 days")
+        #expect(best.best == FriendNews.best(bench))
+        #expect(best.line()?.hasPrefix("Push · ") == true)
+        #expect(FriendNews(friend: friend("r"), workout: workout("r", lifts: [row])).best == nil)
+        #expect(FriendNews(friend: friend("r"), workout: nil).line() == "2 of 4 days")
     }
 
     @Test("whoever trained last comes first, then everyone else in the server's order")
