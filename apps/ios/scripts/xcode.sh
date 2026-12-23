@@ -623,8 +623,8 @@ PY
     case "${2:-all}" in
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
       2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
-      3) tests="FlowTourTests/testYou FlowTourTests/testGuide FlowTourTests/testStates" ;;
-      4) tests="FlowTourTests/testDeep FlowTourTests/testLooks" ;;
+      3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
+      4) tests="FlowTourTests/testGuide FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
       *) tests="FlowTourTests" ;;
