@@ -21013,8 +21013,6 @@ extension Components {
             package var icon: Components.Schemas.ExerciseIcon
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/equipment_badge`.
             package var equipmentBadge: Components.Schemas.EquipmentBadge
-            /// - Remark: Generated from `#/components/schemas/CatalogExercise/cues`.
-            package var cues: [Swift.String]
             /// Creates a new `CatalogExercise`.
             ///
             /// - Parameters:
@@ -21032,7 +21030,6 @@ extension Components {
             ///   - distanceUnit:
             ///   - icon:
             ///   - equipmentBadge:
-            ///   - cues:
             package init(
                 id: Components.Schemas.CatalogExerciseID,
                 name: Swift.String,
@@ -21047,8 +21044,7 @@ extension Components {
                 tracking: Components.Schemas.Tracking,
                 distanceUnit: Components.Schemas.DistanceUnit? = nil,
                 icon: Components.Schemas.ExerciseIcon,
-                equipmentBadge: Components.Schemas.EquipmentBadge,
-                cues: [Swift.String]
+                equipmentBadge: Components.Schemas.EquipmentBadge
             ) {
                 self.id = id
                 self.name = name
@@ -21064,7 +21060,6 @@ extension Components {
                 self.distanceUnit = distanceUnit
                 self.icon = icon
                 self.equipmentBadge = equipmentBadge
-                self.cues = cues
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -21081,7 +21076,6 @@ extension Components {
                 case distanceUnit = "distance_unit"
                 case icon
                 case equipmentBadge = "equipment_badge"
-                case cues
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -21141,10 +21135,6 @@ extension Components {
                     Components.Schemas.EquipmentBadge.self,
                     forKey: .equipmentBadge
                 )
-                self.cues = try container.decode(
-                    [Swift.String].self,
-                    forKey: .cues
-                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "name",
@@ -21159,8 +21149,7 @@ extension Components {
                     "tracking",
                     "distance_unit",
                     "icon",
-                    "equipment_badge",
-                    "cues"
+                    "equipment_badge"
                 ])
             }
         }

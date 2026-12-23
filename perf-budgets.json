@@ -52,6 +52,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/CatalogTests.swift"
     },
     {
+      "id": "lift_guide",
+      "path": "How to do it: a lift's cues and their sources",
+      "limit": 1,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten lookups of one lift's guide and its sources, after the file is read in the background at launch",
+      "reason": "It runs while the sheet or the lift's page draws, so it leaves the rest of the 8 ms tap budget for the screen.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/DesignSystemTests/LiftGuideTests.swift"
+    },
+    {
       "id": "new_exercise_guess",
       "path": "New exercise: the choices filled in from the name, for each keystroke",
       "limit": 8,
