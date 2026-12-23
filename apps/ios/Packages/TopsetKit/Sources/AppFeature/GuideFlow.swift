@@ -30,14 +30,17 @@ struct GuideFlow: View {
             Palette.bg.ignoresSafeArea()
             if let model { GuideStageView(model: model) }
         }
-        .onAppear(perform: begin)
+        .task {
+            await begin()
+            await model?.prepareRest()
+        }
     }
 
-    private func begin() {
+    private func begin() async {
         guard model == nil else { return }
         let lifter = GuideModel.Lifter(
             athlete: athlete, ai: GuideModel.connectedAI(in: context) ?? ScreenTour.guideAI, isReplaying: isReplaying)
-        guard let made = GuideModel(lifter, startingOn: start, onTurn: onTurn, onLeave: onLeave) else {
+        guard let made = await GuideModel.make(lifter, startingOn: start, onTurn: onTurn, onLeave: onLeave) else {
             return onLeave()
         }
         model = made
@@ -65,14 +68,11 @@ private struct GuideStageView: View {
         .environment(\.practice, model.practice)
         .onChange(of: model.card, initial: true) { _, card in model.practice.card = card }
         .onChange(of: model.target, initial: true) { _, target in model.practice.target = target }
-        .task(id: model.page) {
-            // A look at the page first; then its sheet, and the next page made ready.
+        .task(id: model.isReady ? model.page : nil) {
+            // A look at the page first, then its sheet.
             try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, model.isReady else { return }
             model.openSheet()
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
-            model.prepareNext()
         }
     }
 

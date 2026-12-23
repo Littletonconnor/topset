@@ -35,34 +35,43 @@ public struct PracticeStage {
     public let sync: SyncService
 
     /// Builds the scene for a lifter like `lifter`: the same name, experience
-    /// and unit. Nil when the database can't be made, and then the guide steps aside.
-    public init?(_ scene: Scene, like lifter: Athlete, at now: Date = .now) {
-        let container: ModelContainer
+    /// and unit. The database is made off the main actor and filled in short
+    /// steps, so the page on screen never waits for the next one. Nil when it
+    /// can't be made, and then the guide steps aside.
+    public static func make(_ scene: Scene, like lifter: Athlete, at now: Date = .now) async -> PracticeStage? {
         do {
-            container = try TopsetStore.makeContainer(inMemory: true)
+            return await PracticeStage(scene, like: lifter, in: try await makeContainer(), at: now)
         } catch {
             Diagnostics.report(error, area: "guide.practice")
             return nil
         }
+    }
+
+    @concurrent
+    private nonisolated static func makeContainer() async throws -> ModelContainer {
+        try TopsetStore.makeContainer(inMemory: true)
+    }
+
+    private init(_ scene: Scene, like lifter: Athlete, in container: ModelContainer, at now: Date) async {
         self.container = container
         athlete = PracticeSeed.lifter(like: lifter, in: container.mainContext)
         sync = SyncService(container: container)
         let seed = PracticeSeed(context: container.mainContext, athlete: athlete, now: now)
         switch scene {
         case .workout:
-            seed.startProgram(weeksAgo: 0)
+            await seed.startProgram(weeksAgo: 0)
             workout = seed.startToday()
         case .finished:
-            seed.startProgram(weeksAgo: 2)
+            await seed.startProgram(weeksAgo: 2)
             (workout, result) = seed.finishToday()
         case .swap:
-            seed.startProgram(weeksAgo: 2)
+            await seed.startProgram(weeksAgo: 2)
             workout = seed.startToday()
         case .friends:
-            seed.startProgram(weeksAgo: 2)
+            await seed.startProgram(weeksAgo: 2)
             seed.addFriends()
         case .draft(let author):
-            seed.startProgram(weeksAgo: 2)
+            await seed.startProgram(weeksAgo: 2)
             draftID = seed.addDraft(from: author)
         }
     }

@@ -42,8 +42,8 @@ struct PracticeSeed {
     // MARK: The program
 
     /// Starts the practice program so today is one of its days, and logs each
-    /// week before this one.
-    func startProgram(weeksAgo: Int) {
+    /// week before this one, with a frame between weeks for the page on screen.
+    func startProgram(weeksAgo: Int) async {
         let calendar = Calendar.current
         guard let start = calendar.date(byAdding: .day, value: -7 * weeksAgo, to: calendar.startOfDay(for: now)) else {
             return
@@ -52,8 +52,15 @@ struct PracticeSeed {
         for week in stride(from: weeksAgo, to: 0, by: -1) {
             guard let date = calendar.date(byAdding: .day, value: -7 * week, to: now) else { continue }
             let lighter = Double(week) * athlete.stepLb
+            await Self.frame()
             logAll(of: open(at: date, benchLb: benchLb - lighter), benchReps: 10)
         }
+    }
+
+    /// Lets the screen draw between two steps of the seeding.
+    private static func frame() async {
+        // Cancelled only as the guide closes, and then the seeding just finishes.
+        try? await Task.sleep(for: .milliseconds(16))
     }
 
     /// Today's workout, open on the bench: 135 lb or 60 kg, three sets of 10.

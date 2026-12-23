@@ -112,6 +112,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ProgramBuilder+FamiliarTests.swift"
     },
     {
+      "id": "guide_page_turn",
+      "path": "First-day guide: Next, before the next page's practice is made",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of five Next taps on a page whose practice database does not exist yet",
+      "reason": "It is a tap: the card turns in the same frame, and the practice under it is made off the main actor and in short steps.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/AppFeatureTests/GuideModelTests.swift"
+    },
+    {
       "id": "cold_launch",
       "path": "Cold launch to first frame",
       "limit": 400,
