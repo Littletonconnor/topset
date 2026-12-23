@@ -39,7 +39,10 @@ function appleOf(env: ServerEnv, now: () => Date): AppleRevoker | undefined {
 }
 
 /** Supabase sign-in and the OAuth pieces AI apps use, or dev sign-in. The env parser has checked the values. */
-function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions; removeSignIn?: SignInRemover } {
+function signInOf(
+  env: ServerEnv,
+  logger: Logger,
+): { signIn: SignIn; oauth?: OAuthOptions; removeSignIn?: SignInRemover } {
   const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key, PUBLIC_URL: publicUrl } = env;
   if (env.AUTH_MODE === "dev") {
     return { signIn: { mode: "dev" } };
@@ -49,7 +52,7 @@ function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions; remov
   }
   const issuer = `${url.replace(/\/+$/, "")}/auth/v1`;
   return {
-    signIn: { mode: "supabase", verify: supabaseVerifier({ issuer, keys: publishedKeys(issuer) }) },
+    signIn: { mode: "supabase", verify: supabaseVerifier({ issuer, keys: publishedKeys(issuer), logger }) },
     oauth: {
       publicUrl: publicUrl.replace(/\/+$/, ""),
       issuer,
@@ -71,7 +74,7 @@ export function createServer(env: ServerEnv, logger: Logger) {
   const deps = { db: database.db, now: () => new Date() };
   const app = createHttpApp({
     deps,
-    ...signInOf(env),
+    ...signInOf(env, logger),
     revokeApple: appleOf(env, deps.now),
     openaiChallenge: env.OPENAI_APPS_CHALLENGE,
     logger,

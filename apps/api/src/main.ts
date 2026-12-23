@@ -4,6 +4,7 @@ import { serve } from "@hono/node-server";
 import { readEnv } from "./config/env.ts";
 import { startCrashReporting } from "./crashReporting.ts";
 import { createLogger } from "./log.ts";
+import { startPulse } from "./processPulse.ts";
 import { createServer } from "./server.ts";
 
 const env = readEnv();
@@ -20,6 +21,7 @@ const logger = createLogger({
   forward: reporting?.forward,
 });
 const server = createServer(env, logger);
+const stopPulse = startPulse(logger);
 
 const http = serve({ fetch: server.app.fetch, port: env.PORT }, (info) => {
   logger.log("info", "listening", {
@@ -33,6 +35,7 @@ const http = serve({ fetch: server.app.fetch, port: env.PORT }, (info) => {
 /** Closes the pool, sends what crash reporting still holds, and exits. */
 async function shutdown(signal: string) {
   logger.log("info", "stopping", { signal });
+  stopPulse();
   http.close();
   let code = 0;
   try {
@@ -46,7 +49,8 @@ async function shutdown(signal: string) {
 }
 
 function onSignal(signal: string) {
-  shutdown(signal).catch(() => {
+  shutdown(signal).catch((error: unknown) => {
+    logger.log("error", "shutdown failed", { err: error });
     process.exit(1);
   });
 }

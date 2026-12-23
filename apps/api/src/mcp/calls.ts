@@ -8,6 +8,7 @@ import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import type { ToolContract } from "@topset/schema/mcp/toolContract.ts";
 import type { z } from "zod";
 import type { Logger } from "../log.ts";
+import { addInvalid, addToEvent } from "../requestEvent.ts";
 import { hasScope } from "../services/caller.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { failure, isFailure } from "../services/failures.ts";
@@ -34,10 +35,12 @@ function asResult(value: Record<string, unknown>): CallToolResult {
 
 /** A failure as the model reads it: the error JSON as text, flagged isError. */
 function asError(failed: Failure): CallToolResult {
+  addToEvent({ tool_outcome: "refused", refusal: failed.error.code });
   return { content: [{ type: "text", text: JSON.stringify(failed) }], isError: true };
 }
 
 function invalidInput(error: z.ZodError): Failure {
+  addInvalid(error);
   const issues = error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }));
   const first = issues[0];
   const where = first === undefined || first.path === "" ? "input" : first.path;
@@ -80,6 +83,7 @@ async function runLogged<T>(context: CallContext, contract: ToolContract, run: (
   try {
     return await run();
   } catch (error) {
+    addToEvent({ tool_outcome: "failed" });
     context.logger.log("error", "tool failed", { tool: contract.name, err: error });
     throw error;
   }
@@ -100,6 +104,7 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
   return {
     contract,
     call: async (context, args) => {
+      addToEvent({ tool: contract.name });
       if (!mayUse(context.caller, contract)) {
         return asError(missingScope(contract));
       }
@@ -118,7 +123,9 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
         return asError(output);
       }
       // A result that breaks the contract is a server bug: fail loudly rather than mislead the model.
-      return asResult(schemas.output.parse(output));
+      const result = await runLogged(context, contract, async () => schemas.output.parseAsync(output));
+      addToEvent({ tool_outcome: "ok" });
+      return asResult(result);
     },
   };
 }
