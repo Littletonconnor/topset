@@ -9,6 +9,10 @@ import SwiftUI
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
     @State private var search = ""
+    /// Starts a workout and opens it.
+    private let onStart: () -> Void
+    /// Brings workouts in from another app.
+    private let onImport: () -> Void
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
     /// The share card for a past workout, drawn by `AppFeature`.
@@ -17,10 +21,13 @@ public struct HistoryScreen: View {
     private let recap: (RecapPeriod) -> AnyView
 
     public init(
+        onStart: @escaping () -> Void = {}, onImport: @escaping () -> Void = {},
         onAgain: @escaping (Workout) -> Void = { _ in },
         share: @escaping (ShareMoment) -> AnyView = { _ in AnyView(EmptyView()) },
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
+        self.onStart = onStart
+        self.onImport = onImport
         self.share = share
         self.recap = recap
         self.onAgain = onAgain
@@ -42,7 +49,7 @@ public struct HistoryScreen: View {
     public var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                LiftsList(search: search)
+                LiftsList(search: search, onStart: onStart, onImport: onImport)
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s6)
             }

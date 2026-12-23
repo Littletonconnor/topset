@@ -12,10 +12,16 @@ import Training
 /// of what matches, runs and walks too.
 struct LiftsList: View {
     let search: String
+    /// Starts a workout, for a lifter with nothing here yet.
+    let onStart: () -> Void
+    /// Brings workouts in from another app.
+    let onImport: () -> Void
 
     @Environment(\.modelContext) private var context
     @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
+    /// The plates each barbell lift's best set had on each side.
+    @State private var bars: [String: [Double]] = [:]
     /// The Runs and walks row's words and bars; nil until they load.
     @State private var runs: RunsAndWalksRow.Figures?
     /// The lists, worked out only when the search or the lifts change, never on each redraw.
@@ -28,11 +34,7 @@ struct LiftsList: View {
 
     var body: some View {
         if stats.isEmpty {
-            ContentUnavailableView {
-                Label("Your lifts show here", systemImage: "dumbbell")
-            } description: {
-                Text("Each lift you log gets its own page: its est. max, your records and every workout.")
-            }
+            NoLiftsYet(onStart: onStart, onImport: onImport)
         } else {
             VStack(alignment: .leading, spacing: Space.s2) {
                 if !search.isEmpty {
@@ -63,6 +65,11 @@ struct LiftsList: View {
             .task(id: stats.map(\.lastPerformedAt)) {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
+                let best: [String: Double] = stats.reduce(into: [:]) { loads, stat in
+                    loads[stat.exerciseID] = stat.bestLoadLb
+                }
+                let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+                bars = await LiftLoad.bars(best, gym: gym)
             }
             .task(id: stats.filter { Self.isRunOrWalk($0.exerciseID) }.map(\.lastPerformedAt)) {
                 let ran = await RunQuery.load(from: context.container)
@@ -86,7 +93,8 @@ struct LiftsList: View {
             ForEach(Array(lifts.enumerated()), id: \.element.exerciseID) { index, stat in
                 if index > 0 { Divider().overlay(Palette.separator).padding(.leading, 68) }
                 NavigationLink(value: ExerciseScreen.Route(stat.exerciseID)) {
-                    LiftListRow(stat: stat, trend: trends[stat.exerciseID], showsDay: showsDay)
+                    LiftListRow(
+                        stat: stat, trend: trends[stat.exerciseID], bar: bars[stat.exerciseID], showsDay: showsDay)
                 }
                 .buttonStyle(.plain)
             }
@@ -146,87 +154,5 @@ struct LiftsList: View {
             let from = Calendar.current.date(byAdding: .day, value: -recentDays, to: latest)
         else { return [] }
         return Set(lifts.filter { $0.at > from }.map(\.id))
-    }
-}
-
-/// One lift: its drawing and name with the day you last did it, and its
-/// figure on the right, the number to read down the list. At the largest
-/// sizes the figure moves under the name.
-struct LiftListRow: View {
-    /// "332 lb" over "Est. max".
-    struct Figure: Equatable {
-        let value: String
-        let caption: String
-    }
-
-    let stat: ExerciseStats
-    let trend: LiftTrend?
-    let showsDay: Bool
-
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let large = typeSize.isAccessibilitySize
-        let figure = Self.figure(stat, trend: trend)
-        HStack(spacing: Space.s3) {
-            ExerciseIcon(stat.exerciseID, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 2)
-                if large, let figure { figureText(figure, alignment: .leading) }
-                if showsDay {
-                    Text(verbatim: Self.day(stat.lastPerformedAt, now: .now))
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-            Spacer(minLength: Space.s2)
-            if !large, let figure { figureText(figure, alignment: .trailing).fixedSize() }
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows this lift's history")
-    }
-
-    private func figureText(_ figure: Figure, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(verbatim: figure.value).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(verbatim: figure.caption).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
-    }
-
-    /// "127 lb" as "Est. max", "205 lb" as "Top set", "1:05" as "Longest hold", or "25 × 15" as "Best set".
-    static func figure(_ stat: ExerciseStats, trend: LiftTrend?) -> Figure? {
-        if let trend, let latest = trend.latest {
-            if let best = trend.best {
-                return Figure(value: best.text(latest, scale: trend.scale), caption: best.title)
-            }
-            return Figure(
-                value: loadLabel(latest, whole: true),
-                caption: trend.topSet ? String(localized: "Top set") : String(localized: "Est. max"))
-        }
-        if let best = stat.bestE1RMLb {
-            return Figure(value: loadLabel(best, whole: true), caption: String(localized: "Est. max"))
-        }
-        return stat.bestSet.map { Figure(value: $0, caption: String(localized: "Best set")) }
-    }
-
-    /// "Today", "Yesterday", the weekday within the last week ("Fri"), else
-    /// the date ("Nov 28", with the year once it isn't this one).
-    nonisolated static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
-        let start = calendar.startOfDay(for: date)
-        let today = calendar.startOfDay(for: now)
-        let days = calendar.dateComponents([.day], from: start, to: today).day ?? 0
-        switch days {
-        case ...0: return String(localized: "Today")
-        case 1: return String(localized: "Yesterday")
-        case 2...6: return date.formatted(.dateTime.weekday(.abbreviated))
-        default:
-            let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
-            return sameYear
-                ? date.formatted(.dateTime.month(.abbreviated).day())
-                : date.formatted(.dateTime.month(.abbreviated).day().year())
-        }
     }
 }

@@ -45,10 +45,11 @@ struct AppearanceChoice: View {
         case .dark: MiniScreen().environment(\.colorScheme, .dark)
         case .light: MiniScreen().environment(\.colorScheme, .light)
         case .system:
-            HStack(spacing: 0) {
-                Palette.bg.environment(\.colorScheme, .light)
-                Palette.bg.environment(\.colorScheme, .dark)
-            }
+            MiniScreen().environment(\.colorScheme, .light)
+                .overlay {
+                    MiniScreen().environment(\.colorScheme, .dark)
+                        .mask(alignment: .trailing) { Rectangle().frame(width: 42) }
+                }
         }
     }
 
@@ -67,8 +68,8 @@ struct AppearanceChoice: View {
     }
 }
 
-/// A title bar, two cards and the blue action, in whichever scheme the
-/// environment sets.
+/// Today in small: the day's lift in the landscape, by day in light and by
+/// night in dark, a card and the blue action.
 private struct MiniScreen: View {
     @Environment(\.colorScheme) private var scheme
 
@@ -76,8 +77,10 @@ private struct MiniScreen: View {
         let card = scheme == .dark ? Palette.surface2 : Palette.surface1
         VStack(alignment: .leading, spacing: 6) {
             Capsule().fill(Palette.ink).frame(width: 40, height: 8)
-            RoundedRectangle(cornerRadius: 7).fill(card).frame(height: 30)
-            RoundedRectangle(cornerRadius: 7).fill(card).frame(height: 30)
+            LiftScene("back-squat", light: scheme == .dark ? .night : .day)
+                .frame(height: 58)
+                .clipShape(.rect(cornerRadius: 7))
+            RoundedRectangle(cornerRadius: 7).fill(card).frame(height: 22)
             Spacer(minLength: 0)
             Capsule().fill(Palette.accent).frame(height: 16)
         }

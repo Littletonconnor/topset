@@ -3,7 +3,8 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// This week: workouts done against the program's plan and the seven days.
+/// This week as a bar: a plate for each day trained, bare steel for what the
+/// program still plans. Medium adds the seven days.
 /// On the Lock Screen, a ring with one arc per planned workout.
 public struct WeekWidget: Widget {
     public static let kind = "week"
@@ -12,11 +13,12 @@ public struct WeekWidget: Widget {
 
     public var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
-            WeekView(week: entry.snapshot.week, now: entry.date)
+            WeekView(week: entry.snapshot.week.current(at: entry.date), now: entry.date)
         }
         .configurationDisplayName("This week")
-        .description("Workouts done this week and the days trained.")
-        .supportedFamilies([.systemSmall, .accessoryCircular])
+        .description("A plate on the bar for each day you train.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -26,28 +28,44 @@ struct WeekView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        content.containerBackground(for: .widget) { Palette.surface1 }
-    }
-
-    @ViewBuilder private var content: some View {
         switch family {
-        case .accessoryCircular: WeekRing(week: week)
-        default: small
+        case .accessoryCircular: WeekRing(week: week).containerBackground(for: .widget) { Color.clear }
+        case .systemMedium:
+            StillPicture { bar(leading: 146) }
+                .overlay(alignment: .topLeading) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        count
+                        Spacer(minLength: 0)
+                        WeekDots(week: week, now: now).frame(width: 150)
+                    }
+                    .padding(Space.s4)
+                }
+                .containerBackground(for: .widget) { Palette.surface1 }
+        default:
+            StillPicture { bar(leading: 6) }
+                .frame(height: 104)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .overlay(alignment: .topLeading) { count.padding(Space.s4) }
+                .containerBackground(for: .widget) { Palette.surface1 }
         }
     }
 
-    private var small: some View {
+    private var count: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: "This week", accent: true)
+            WidgetLabel(text: "This week")
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: "\(week.done)").numberStyle(.lg).foregroundStyle(Palette.ink)
-                Text(verbatim: unit).font(.topsetTitle3).foregroundStyle(Palette.ink2)
+                Text(verbatim: "\(week.done)").numberStyle(.md).foregroundStyle(Palette.ink)
+                Text(verbatim: unit).font(.topsetHeadline).foregroundStyle(Palette.ink2)
             }
-            .padding(.top, Space.s1)
-            Spacer(minLength: Space.s1)
-            WeekDots(week: week, now: now)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A plate for each day trained, and bare steel for what is left.
+    private func bar(leading: CGFloat) -> some View {
+        let plates = (week.plates ?? []).map { LoadedBar.Plate(color: .blue, name: $0) }
+        return LoadedBar(
+            plates: plates, planned: WeekLoadBar.room(done: plates.count, planned: week.target), leading: leading)
     }
 
     /// "of 4" against a plan; "workouts" without one.
@@ -104,6 +122,12 @@ struct WeekRing: View {
 }
 
 #Preview("Small", as: .systemSmall) {
+    WeekWidget()
+} timeline: {
+    SnapshotEntry.sample
+}
+
+#Preview("Medium", as: .systemMedium) {
     WeekWidget()
 } timeline: {
     SnapshotEntry.sample

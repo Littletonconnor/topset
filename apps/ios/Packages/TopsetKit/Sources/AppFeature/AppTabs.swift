@@ -86,6 +86,7 @@ struct AppTabs: View {
             }
             Tab(value: AppTab.history) {
                 HistoryScreen(
+                    onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
                     onAgain: startAgain, share: { AnyView(ShareSheet(moments: [$0])) },
                     recap: { AnyView(RecapScreen(period: $0)) })
             } label: {

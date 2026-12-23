@@ -43,4 +43,18 @@ struct WidgetSnapshotBuilderTests {
         #expect(next.exercises.first?.load == loadLabel(180))
         #expect(next.week == "Week 6 of 8")
     }
+
+    @Test("the week's bar gets one plate a day, named after the day's last workout")
+    func plates() {
+        func workout(_ name: String, _ day: String, hour: Double) -> Workout {
+            let workout = Workout(name: name, startedAt: Date(timeIntervalSince1970: 1_796_000_000 + hour * 3_600))
+            workout.localDate = day
+            return workout
+        }
+        let week = [
+            workout("Squat", "2026-12-08", hour: 24), workout("Arms", "2026-12-07", hour: 5),
+            workout("Bench", "2026-12-07", hour: 1),
+        ]
+        #expect(WidgetSnapshotBuilder.plates(week) == ["Arms", "Squat"])
+    }
 }

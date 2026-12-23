@@ -75,15 +75,16 @@ extension LiveWorkoutScreen {
 
     /// The keypad's plate line for the set being typed.
     func plates(for typing: SetTyping) -> SetKeypad.Plates? {
-        let loading = typing.set.exercise.flatMap { Catalog.exercise($0.exerciseID)?.loadingType }
-        return SetKeypad.Plates(loading: loading, field: typing.field, loadLb: typing.entry.loadLb, gym: gym)
+        let exercise = typing.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }
+        return SetKeypad.Plates(
+            straightBar: exercise?.usesStraightBar ?? false, field: typing.field, loadLb: typing.entry.loadLb, gym: gym)
     }
 
-    /// What goes on each side of the bar for a set as it stands, on barbell
+    /// What goes on each side of the bar for a set as it stands, on straight-bar
     /// lifts: read while resting, before the keypad is ever opened.
     func plates(for set: WorkoutSet) -> String? {
         guard let loadLb = set.loadLb, let id = set.exercise?.exerciseID,
-            Catalog.exercise(id)?.loadingType == .barbell
+            Catalog.exercise(id)?.usesStraightBar == true
         else { return nil }
         return PlateMath.hint(loadLb: loadLb, gym: gym)
     }

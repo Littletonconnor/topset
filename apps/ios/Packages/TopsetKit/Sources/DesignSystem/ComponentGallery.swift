@@ -38,6 +38,15 @@ public enum ComponentGallery {
             Entry(id: "pill-buttons", view: AnyView(pillButtons)),
             Entry(id: "symbols", view: AnyView(symbols)),
             Entry(id: "exercise-drawings", view: AnyView(exerciseDrawings)),
+            Entry(id: "weight-bars", view: AnyView(weightBars)),
+            Entry(id: "gym-weights", view: AnyView(gymWeights)),
+            Entry(id: "lift-scenes", view: AnyView(liftScenes)),
+            Entry(id: "week-load-bars", view: AnyView(weekLoadBars)),
+            Entry(id: "block-climbs", view: AnyView(blockClimbs)),
+            Entry(id: "miles-ridges", view: AnyView(milesRidges)),
+            Entry(id: "bar-glyphs", view: AnyView(barGlyphs)),
+            Entry(id: "scene-choices", view: AnyView(sceneChoices)),
+            Entry(id: "picture-tiles", view: AnyView(pictureTiles)),
         ]
     }
 

@@ -78,127 +78,14 @@ private struct BarDrawing: View, Animatable {
     var body: some View {
         Canvas { context, size in
             let layout = BarLayout(size: size, leading: leading, slots: slots)
-            BarPainter(layout: layout, plates: plates, loaded: loaded).paint(in: context)
-        }
-    }
-}
-
-/// Draws a bar back to front: shaft and sleeve, each plate from the collar
-/// out, then the sleeve again where it comes through the last plate.
-private struct BarPainter {
-    let layout: BarLayout
-    let plates: [LoadedBar.Plate]
-    let loaded: Double
-
-    func paint(in context: GraphicsContext) {
-        let settled = min(Int(loaded), plates.count)
-        let sliding = settled < plates.count ? loaded - Double(settled) : 0
-        if settled > 0 { shadow(under: settled, in: context) }
-        bar(in: context)
-        for (place, plate) in plates.prefix(settled).enumerated() {
-            draw(plate, at: layout.middle(of: place), in: context)
-        }
-        var face = layout.face(of: settled)
-        var front = settled > 0 ? plates[settled - 1] : nil
-        if sliding > 0 {
-            var arriving = context
-            arriving.opacity = min(1, sliding * 3)
-            let away = CGFloat(1 - sliding) * 150
-            draw(plates[settled], at: layout.middle(of: settled) + away, in: arriving)
-            face = layout.face(of: settled + 1) + away
-            front = plates[settled]
-        }
-        guard let front else { return }
-        let full = settled == layout.slots
-        letter(front, on: face, in: context)
-        if !full { picture("cast", at: face, anchor: UnitPoint(x: 136 / 144, y: 12 / 272), in: context) }
-        var near = context
-        near.clip(to: sleeve(from: face))
-        bar(in: near)
-        if full { picture("collar", at: face + 17, anchor: UnitPoint(x: 62 / 132, y: 100 / 180), in: context) }
-    }
-
-    private func bar(in context: GraphicsContext) {
-        picture("bar", at: 0, anchor: UnitPoint(x: 640 / 2700, y: 235 / 343), in: context)
-    }
-
-    /// The rubber's light and shade in the plate's colour, then what it
-    /// reflects on top, then the gold band.
-    private func draw(_ plate: LoadedBar.Plate, at millimetres: CGFloat, in context: GraphicsContext) {
-        let name = "plate-\(layout.thickness)"
-        var rubber = context
-        rubber.addFilter(.colorMultiply(plate.color.fill))
-        picture("\(name)-shade", at: millimetres, in: rubber)
-        var shine = context
-        shine.blendMode = .plusLighter
-        picture("\(name)-shine", at: millimetres, in: shine)
-        if plate.gold { picture("\(name)-gold", at: millimetres, in: context) }
-    }
-
-    private func picture(
-        _ name: String, at millimetres: CGFloat, anchor: UnitPoint = .center, in context: GraphicsContext
-    ) {
-        let image = context.resolve(Image("barbell-\(name)", bundle: .module).interpolation(.high))
-        let unit = layout.scale / BarLayout.pixelsPerMillimetre
-        let width = image.size.width * unit
-        let height = image.size.height * unit
-        let point = layout.point(millimetres)
-        context.draw(
-            image,
-            in: CGRect(x: point.x - anchor.x * width, y: point.y - anchor.y * height, width: width, height: height))
-    }
-
-    /// The part of the sleeve in front of a plate's outside face.
-    private func sleeve(from face: CGFloat) -> Path {
-        let bore = Path(ellipseIn: CGRect(x: -25, y: -25, width: 50, height: 50))
-            .applying(layout.faceTransform(at: face))
-        let along = Path { path in
-            path.move(to: layout.point(face))
-            path.addLine(to: layout.point(BarLayout.sleeveEnd + 60))
-        }
-        return bore.union(along.strokedPath(StrokeStyle(lineWidth: 50 * layout.scale)))
-    }
-
-    private func shadow(under count: Int, in context: GraphicsContext) {
-        let near = layout.point(layout.face(of: count))
-        let far = layout.point(0)
-        let reach = 80 * layout.scale
-        let bottom = near.y + 222 * layout.scale
-        context.drawLayer { layer in
-            layer.addFilter(.blur(radius: 9 * layout.scale))
-            layer.fill(
-                Path(
-                    ellipseIn: CGRect(
-                        x: near.x - reach, y: bottom - 12 * layout.scale, width: far.x - near.x + 2 * reach,
-                        height: 22 * layout.scale)), with: .color(.black.opacity(0.28)))
-        }
-    }
-
-    /// The owner's name over the top of the face, and Topset's under it.
-    private func letter(_ plate: LoadedBar.Plate, on face: CGFloat, in context: GraphicsContext) {
-        var flat = context
-        flat.concatenate(layout.faceTransform(at: face))
-        flat.opacity *= 0.92
-        round(plate.letters, size: 38, ink: plate.color.ink, in: flat)
-        flat.rotate(by: .degrees(180))
-        round("TOPSET", size: 24, ink: plate.color.ink, in: flat)
-    }
-
-    /// Sets letters round a circle, centred at its top.
-    private func round(_ letters: String, size: CGFloat, ink: Color, in context: GraphicsContext) {
-        let radius: CGFloat = 122
-        let set = letters.map { letter in
-            context.resolve(
-                Text(verbatim: String(letter)).font(.system(size: size, weight: .bold)).foregroundStyle(ink))
-        }
-        let widths = set.map { $0.measure(in: CGSize(width: 200, height: 200)).width + size * 0.12 }
-        var angle: CGFloat = -widths.reduce(0, +) / 2 / radius
-        for (letter, width) in zip(set, widths) {
-            angle += width / 2 / radius
-            var turned = context
-            turned.rotate(by: .radians(Double(angle)))
-            turned.draw(letter, at: CGPoint(x: 0, y: -radius))
-            angle += width / 2 / radius
+            let thickness = layout.thickness
+            let drawn = plates.map { plate in
+                BarPlate(
+                    picture: "plate-\(thickness)", radius: BarPlate.fullSize, thickness: CGFloat(thickness),
+                    color: plate.color, letters: plate.letters, gold: plate.gold)
+            }
+            BarPainter(layout: layout, plates: drawn, loaded: loaded, clipped: plates.count == slots)
+                .paint(in: context)
         }
     }
 }

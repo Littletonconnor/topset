@@ -60,14 +60,23 @@ extension ProgramScreen {
     var recapSection: some View {
         if let recap, let headline = recap.headline {
             VStack(alignment: .leading, spacing: Space.s2) {
-                Text(verbatim: headline).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, Space.s1)
-                if !recap.rows.isEmpty {
-                    Card {
+                if !isFinished {
+                    Text(verbatim: headline).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        .padding(.horizontal, Space.s1)
+                }
+                if isFinished || !recap.rows.isEmpty {
+                    VStack(spacing: 0) {
+                        // The end of the block gets its own picture: the lifter at the top of the climb.
+                        if isFinished {
+                            LiftSceneHeader(
+                                recap.rows.first?.id ?? "overhead-press", eyebrow: headline,
+                                title: String(localized: "Top of the block"), light: .dusk)
+                        }
                         VStack(spacing: Space.s3) {
                             ForEach(recap.rows) { row in
                                 if row.id != recap.rows.first?.id { Divider() }
-                                HStack(alignment: .firstTextBaseline) {
+                                HStack(spacing: Space.s3) {
+                                    ExerciseIcon(row.id, size: 44)
                                     Text(verbatim: row.name).font(.topsetBody).foregroundStyle(Palette.ink)
                                     Spacer(minLength: Space.s3)
                                     Text(verbatim: row.text).font(.topsetBody).monospacedDigit()
@@ -76,7 +85,10 @@ extension ProgramScreen {
                                 .accessibilityElement(children: .combine)
                             }
                         }
+                        .padding(recap.rows.isEmpty ? 0 : Space.s4)
                     }
+                    .cardSurface()
+                    .clipShape(.rect(cornerRadius: Radius.xl))
                 }
                 if isActive {
                     Text("Deload week: fewer sets and lighter loads clear fatigue, so the next block starts fresh.")

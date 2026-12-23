@@ -13,16 +13,19 @@ extension ProgramScreen {
         let start = Binding(
             get: { pickedStart ?? program.calendar?.firstDay ?? .now },
             set: { pickedStart = $0 })
-        return VStack(alignment: .leading, spacing: Space.s3) {
-            Text(verbatim: countdown).font(.topsetTitle3).foregroundStyle(Palette.ink)
+        return VStack(alignment: .leading, spacing: 0) {
             if let plan = program.current?.plan {
-                WeekSegments(plan: plan, current: nil, selected: $week)
+                ProgramClimb(
+                    plan: plan, current: nil, title: countdown,
+                    detail: String(localized: "\(plan.weeks) weeks ahead"), selected: $week)
             }
             StartDateRow(
-                date: start, note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? []))
+                date: start, note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? [])
+            )
+            .padding(Space.s4)
         }
-        .padding(Space.s4)
         .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 
     /// "Week 1 starts in 2 days", or "tomorrow".

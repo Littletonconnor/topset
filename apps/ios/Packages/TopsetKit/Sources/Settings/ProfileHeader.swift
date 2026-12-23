@@ -5,11 +5,16 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The athlete's photo (or initial until they set one), name and a one-line summary at the top of You.
+/// The athlete's photo (or initial until they set one), name and a one-line summary at the top of You, in the landscape with the lifter their goal makes them.
+/// At the largest text sizes it is a plain row.
 struct ProfileHeader: View {
     let athlete: Athlete
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        let light = TrailLight(at: .now)
+        let plain = typeSize.isAccessibilitySize
         HStack(spacing: Space.s3) {
             ProfileAvatar(size: 56) {
                 Text(verbatim: initial)
@@ -22,16 +27,27 @@ struct ProfileHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName)
                     .font(.topsetTitle3)
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(plain ? Palette.ink : light.ink)
                 Text(
                     verbatim: SettingsScreen.profileSummary(
                         goal: athlete.goal, experience: athlete.experience, days: athlete.trainingDays.count)
                 )
                 .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
+                .foregroundStyle(plain ? Palette.ink2 : light.ink)
             }
+            // The lifter stands on the other side.
+            .frame(maxWidth: plain ? .infinity : 176, alignment: .leading)
         }
         .padding(.vertical, Space.s1)
+        .frame(maxWidth: .infinity, minHeight: plain ? nil : 118, alignment: plain ? .leading : .topLeading)
+        .listRowBackground(
+            Group {
+                if plain {
+                    Palette.surface1
+                } else {
+                    LiftScene(athlete.goal.liftID, light: light, across: 0.76)
+                }
+            })
     }
 
     private var initial: String {

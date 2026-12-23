@@ -74,6 +74,7 @@ extension HomeScreen {
             now: now, changes: changes ?? [])
         today = snapshot.today
         todayNote = snapshot.todayNote
+        bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         // The check-in reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)

@@ -28,9 +28,12 @@ struct GymScreen: View {
                 }
             }
             Section(label: "Equipment") {
-                ForEach(GymKit.allCases, id: \.self) { kit in
-                    Toggle(kit.title, isOn: has(kit))
-                }
+                GearGrid(
+                    GymKit.allCases, metric: unit == .kilograms, title: { $0.title },
+                    isOn: { $0.isOn(in: gym.equipment) }, onTap: { toggle($0) }
+                )
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             }
             barbellSection
             Section(label: "Dumbbells") {
@@ -66,7 +69,7 @@ struct GymScreen: View {
         .onChange(of: gym.dumbbellStepLb) { save() }
     }
 
-    /// The bar, and the plates owned in pairs as a strip of sizes to tap.
+    /// The bar, and the plates owned in pairs as the plates themselves, to tap.
     private var barbellSection: some View {
         Section {
             Picker("Bar", selection: $gym.barLb) {
@@ -75,9 +78,12 @@ struct GymScreen: View {
             .tint(Palette.ink2)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Plates").foregroundStyle(Palette.ink)
-                ToggleStrip(
-                    items: unit.plates, selected: unit.plates.filter { gym.platesLb.contains($0) },
-                    letter: { loadText($0) }, name: { String(localized: "\(loadLabel($0)) plates") }
+                PlatePicker(
+                    plates: unit.plates.map { plate in
+                        .init(
+                            loadLb: plate, stamped: unit.stamped(plate),
+                            name: String(localized: "\(loadLabel(plate)) plates"))
+                    }, selected: gym.platesLb, metric: unit == .kilograms
                 ) { plates in
                     // Sizes the strip doesn't show stay as they were.
                     let unshown = gym.platesLb.filter { !unit.plates.contains($0) }
@@ -108,14 +114,9 @@ struct GymScreen: View {
         }
     }
 
-    private func has(_ kit: GymKit) -> Binding<Bool> {
-        Binding(
-            get: { kit.isOn(in: gym.equipment) },
-            set: { on in
-                gym.equipment = kit.set(on, in: gym.equipment)
-                save()
-            }
-        )
+    private func toggle(_ kit: GymKit) {
+        gym.equipment = kit.set(!kit.isOn(in: gym.equipment), in: gym.equipment)
+        save()
     }
 
     private func save() {

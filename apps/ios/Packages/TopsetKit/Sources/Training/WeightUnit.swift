@@ -104,6 +104,9 @@ extension WeightUnit {
         inPounds(self == .pounds ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25])
     }
 
+    /// The number on a plate of `pounds`: 20, not 19.999.
+    public func stamped(_ pounds: Double) -> Double { (fromPounds(pounds) * 100).rounded() / 100 }
+
     /// Dumbbell rack steps to choose from.
     public var dumbbellSteps: [Double] { inPounds(self == .pounds ? [2.5, 5, 10] : [1, 2, 2.5, 5]) }
 
