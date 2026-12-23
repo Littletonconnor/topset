@@ -31,6 +31,9 @@ final class FirstWeekJourneyTests: XCTestCase {
             tap(app, app.buttons["Continue"], "Continue on \(step)")
             declineSystemPrompt(app)
         }
+        // Back to a primer already answered: Continue still leads on.
+        tap(app, app.navigationBars.buttons.firstMatch, "Back on Connect your AI")
+        tap(app, app.buttons["Continue"], "Continue on notifications again")
         keep(app, "connect-ai")
         tap(app, app.buttons["Not now"], "Not now on Connect your AI")
         keep(app, "import")
