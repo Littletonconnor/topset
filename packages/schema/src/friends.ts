@@ -1,4 +1,4 @@
-// Friends (RFC 0030): what one lifter reads about the lifters they added,
+// Friends: what one lifter reads about the lifters they added,
 // filtered by each friend's sharing switches. Friendship is mutual and made
 // only through a friend link. Nothing here reaches MCP.
 import { z } from "zod";

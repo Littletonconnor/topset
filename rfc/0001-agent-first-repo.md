@@ -92,6 +92,16 @@ Three product rules bound every change, whichever layer enforces them.
 
 Two further decisions cut across every layer and get their own RFCs. [RFC 0008: Instant](0008-instant.md) makes "every tap feels immediate" a property of the structure and a set of budgets that fail the build. [RFC 0009: Monorepo and codegen](0009-monorepo-and-codegen.md) keeps the two languages in one repository and generates every type that would otherwise be copied by hand from one to the other.
 
+### Verified pushes
+
+`pnpm verify` only defines done if nothing can skip it. A failure first seen in CI costs a round trip of minutes and blocks every change that builds on it, and a failing build makes the next failure more likely [[13]](#sources) [[14]](#sources). Two habits let failures through: editing after a passing run, where even a format can push a file past a lint limit, and a run that stops at its first failure and hides the rest. Git and the runner close both.
+
+- **A passing run records what it checked.** `pnpm verify` writes the git tree id of the working tree, a hash of every file's content, into the clone's git directory. A file that changed during the run means nothing is recorded, except `scripts/ratchets.json`, which `verify` itself updates.
+- **A `pre-push` hook compares.** It refuses a branch whose tip does not have the recorded tree, and says to run `pnpm verify`. `pnpm install` turns it on in every clone by pointing git's `core.hooksPath` at `scripts/hooks` [[15]](#sources). It is a git hook, not an agent hook, so it holds for every person and tool that pushes.
+- **Every step runs.** `verify` carries on after a failure, in the root steps and across packages (Turborepo's `--continue=always` [[16]](#sources)), and ends with one line per step, so one run shows all the work left.
+
+`git push --no-verify` skips the hook and is not used. CI runs `verify` again as the check of record. A run on Linux still proves only the Swift targets that build there.
+
 ## Research
 
 ### Sources
@@ -108,6 +118,10 @@ Two further decisions cut across every layer and get their own RFCs. [RFC 0008: 
 10. [Claude Code memory](https://code.claude.com/docs/en/memory). Official docs. Context files are not enforced; keep each under 200 lines.
 11. [MacPaw Research 2025, SwiftEval](https://arxiv.org/abs/2505.24324). Peer-reviewed workshop paper (FORGE at ICSE). 28 hand-written Swift problems across 44 code models; scores drop on Swift-specific features, and only 5 of 44 stay within two points of Python.
 12. [Cassano et al. 2022, MultiPL-E](https://arxiv.org/abs/2208.08227). Peer-reviewed (TSE). JavaScript and TypeScript scores are consistently high and sometimes exceed Python.
+13. [Winters, Manshreck and Wright 2020, Software Engineering at Google, chapter 23: Continuous Integration](https://abseil.io/resources/swe-book/html/ch23.html). Engineering report. The cost of a bug grows the later it is caught.
+14. [Rausch et al. 2017, An Empirical Analysis of Build Failures in the Continuous Integration Workflows of Java-Based Open-Source Software](https://flosshub.org/content/empirical-analysis-build-failures-continuous-integration-workflows-java-based-open-source-so). Peer-reviewed (MSR). 14 projects; failures follow failures. Read as abstract only.
+15. [Git, githooks: pre-push and core.hooksPath](https://git-scm.com/docs/githooks). Official docs. A non-zero exit aborts the push; `core.hooksPath` moves the hooks folder.
+16. [Turborepo, `turbo run` reference, `--continue`](https://turborepo.dev/docs/reference/run). Official docs. `always` runs every task and exits with the highest exit code.
 
 Source 11 was read through its abstract and project page; its benchmark is small and its comparison is to Python, not TypeScript, so it is used for direction only. Industry throughput figures in source 8 are self-reported and are not used.
 
@@ -122,6 +136,7 @@ Source 11 was read through its abstract and project page; its benchmark is small
 
 ## Alternatives considered
 
+- **Run `verify` inside the push hook, or before each commit.** Nothing to record. Not chosen because every push or commit would take as long as a full run, and a tree with unrelated edits would verify the wrong content.
 - **Prose-only conventions in a long `AGENTS.md`.** Cheapest to write. Rejected because nothing fails when an agent ignores it, and controlled studies found no success gain at higher cost.
 - **One rule set per language, each designed on its own.** Each side would follow its community's defaults. Rejected because a maintainer working across both would learn two philosophies, and agents moving between the two halves would carry habits across. The layers are shared; the tools differ.
 - **Rely on review for Swift and on checks only for TypeScript.** Matches how most teams split work by expertise. Rejected because the one reviewer cannot review Swift.

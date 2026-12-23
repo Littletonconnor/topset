@@ -1,7 +1,7 @@
 # apps/api
 
 The Topset API and MCP server: Hono on Node, the official MCP SDK, Drizzle
-over Postgres 17 (RFC 0012). One service layer serves the app's routes and
+over Postgres 17 (RFC 0010). One service layer serves the app's routes and
 the AI's tools, so the two can never disagree.
 
 ## Rules

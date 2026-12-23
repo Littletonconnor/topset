@@ -1,4 +1,4 @@
-// Challenges between friends (RFC 0030, parts 6 and 10): a week, a lift duel, a
+// Challenges between friends: a week, a lift duel, a
 // weekly league, a goal together, a weekly miles duel, a monthly miles goal and a 4-week miles race, their results, past challenges, the
 // trophy case and the record between two lifters. Scores are the server's;
 // the phone shows them. Nothing here reaches MCP.

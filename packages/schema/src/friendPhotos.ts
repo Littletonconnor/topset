@@ -1,4 +1,4 @@
-// Profile photos between friends (RFC 0030): the lifter's own goes up while
+// Profile photos between friends: the lifter's own goes up while
 // they show it to friends, and friends' come down. A photo's version is made
 // from its bytes, so the phone asks for one again only when it changed.
 // Nothing here reaches MCP.

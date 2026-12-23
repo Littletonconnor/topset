@@ -1,4 +1,4 @@
-// /v1/friends/month (RFC 0030, part 8): Friends in last month for the recap.
+// /v1/friends/month: Friends in last month for the recap.
 // Thin: call the service. Mounted under /v1/friends, whose middleware refuses
 // an AI's token.
 import { Hono } from "hono";

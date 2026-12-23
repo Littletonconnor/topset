@@ -1,5 +1,5 @@
-// What one lifter's training reads as on the Friends tab (RFC 0030, parts 3
-// and 4): days trained this week against days planned, each lift's level and
+// What one lifter's training reads as on the Friends tab:
+// days trained this week against days planned, each lift's level and
 // 12-week gain, and their latest workouts. Every figure compares a lifter with
 // their own plan or their own start, never with someone else's weights.
 import type { RunDay } from "@topset/training/milesScore.ts";

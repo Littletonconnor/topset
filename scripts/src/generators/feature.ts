@@ -77,7 +77,6 @@ export function planFeature(name: string, packageSwift: string): Plan {
       { path: LAYERS, replace: FEATURES_LIST, text: `${FEATURES_LIST}"${name}", ` },
     ],
     next: [
-      `Write the RFC for the ${name} target first (pnpm new:rfc ${name.toLowerCase()}-feature), and add its row to RFC 0002.`,
       `Add "${name}" to AppFeature's dependencies in Package.swift and open ${name}Screen from AppTabs.`,
       "Run pnpm format, then pnpm verify; macOS CI builds and tests the target.",
     ],

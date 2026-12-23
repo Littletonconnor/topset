@@ -46,12 +46,14 @@ jobs:
                loads go through the one load formatter, `load × reps @ RPE`, in
                anything a user reads; new code starts in the package that uses it;
                the PR description opens with `## What this changes`.
-            2. The RFCs in rfc/. A new dependency, top-level folder, Swift target or
-               `verify` step needs an agreed RFC in rfc/; flag one that arrives without.
-               Check the change against the RFC that governs it: 0002 architecture and
-               target dependencies, 0003 types, 0004 lint, 0005 tests, 0006 runtime
-               verification, 0007 prose, 0008 Instant, 0009 monorepo and codegen.
-               New RFCs follow rfc/AGENTS.md.
+            2. The RFCs in rfc/. Check the change against the RFC that covers it: 0002
+               architecture and target dependencies, 0003 types, 0004 lint, 0005 tests,
+               0006 runtime verification, 0007 prose, 0008 Instant, 0009 monorepo and
+               codegen, 0010 third-party services and dependencies, 0015 crash
+               reporting and logging, 0019 progressive disclosure, 0020 voice and tone,
+               0026 quiet and native design. A change that goes against one edits it in
+               the same pull request. A new dependency meets the test in 0010, part 11.
+               Never ask for a new RFC: one is written only when Connor asks.
             3. Instant (rfc/0008-instant.md). Use perf-budgets.json at the root if it
                exists; otherwise these budgets: cold launch ≤ 400 ms to first frame,
                logging a set ≤ 50 ms, tap handler main-thread work ≤ 8 ms, no hangs
