@@ -83,8 +83,6 @@ struct BasicsForm: View {
                     letter: { String($0.short.prefix(1)) }, name: { $0.name }
                 ) { draft.setWeekdays($0) }
                 .inFixedShape()
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
             } footer: {
                 Text(verbatim: SchedulePicker.setDaysFooter(days: draft.plan.days.count))
             }

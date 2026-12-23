@@ -75,7 +75,7 @@ struct GoalsScreen: View {
         .task { await load() }
     }
 
-    /// The lift, its goal or Topset's suggestion, and where it starts.
+    /// The lift, its goal or Topset's suggestion (blue, still to be picked), and where it starts.
     private func row(_ suggestion: GoalSuggestion) -> some View {
         HStack(spacing: Space.s3) {
             ExerciseIcon(suggestion.exerciseID, size: 32)
@@ -88,7 +88,7 @@ struct GoalsScreen: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(verbatim: Self.value(suggestion))
                     .font(.topsetBody).monospacedDigit()
-                    .foregroundStyle(suggestion.current == nil ? Palette.ink2 : Palette.ink)
+                    .foregroundStyle(suggestion.current == nil ? Palette.accentText : Palette.ink)
                 if suggestion.current == nil, suggestion.start != nil {
                     Text("Suggested").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }

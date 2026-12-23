@@ -72,7 +72,7 @@ struct FindingPicture: View {
 
     enum Shape: Equatable {
         case bars([Double])
-        case line([Double])
+        case line([Double], metric: String)
         case symbol(String)
     }
 
@@ -84,15 +84,15 @@ struct FindingPicture: View {
             return .symbol(record.kind.systemImage)
         }
         let values = figure.series.map(\.value)
-        return counted.contains(figure.metric) ? .bars(Array(values.suffix(6))) : .line(values)
+        return counted.contains(figure.metric) ? .bars(Array(values.suffix(6))) : .line(values, metric: figure.metric)
     }
 
     var body: some View {
         switch Self.shape(record) {
         case .bars(let values):
             FindingBars(values: values).frame(width: 56, height: 30)
-        case .line(let values):
-            StrengthLine(points: values).frame(width: 72, height: 32)
+        case .line(let values, let metric):
+            StrengthLine(points: values, tint: StrengthLine.tint(metric)).frame(width: 72, height: 32)
         case .symbol(let name):
             Image(systemName: name).font(.topsetSymbolRow).foregroundStyle(Palette.dataSleep)
                 .accessibilityHidden(true)

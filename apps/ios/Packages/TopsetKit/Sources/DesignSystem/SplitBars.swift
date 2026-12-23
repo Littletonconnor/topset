@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// A run's or walk's splits in one card, a bar each: the fastest whole one in
-/// gold. The finished run and a past one draw their splits with it.
+/// A run's or walk's splits in one card, a bar each, the fastest whole one
+/// full. Gold marks only a split that is the lifter's best ever. The finished run and a past one draw their splits with it.
 public struct SplitBars: View {
     /// One split, already in words.
     public struct Row {
         let label: String
         let share: Double
-        let isFastest: Bool
+        let isBest: Bool
         let time: String
         /// The split's average heart rate, "152 bpm"; nil leaves it out.
         let heartRate: String?
@@ -15,11 +15,12 @@ public struct SplitBars: View {
         /// - Parameters:
         ///   - label: "1", or "0.42 mi" for a shorter last split.
         ///   - share: how full the bar is, 0 to 1.
+        ///   - isBest: the fastest mile or km the lifter has logged.
         ///   - time: "8:12".
-        public init(label: String, share: Double, isFastest: Bool, time: String, heartRate: String? = nil) {
+        public init(label: String, share: Double, isBest: Bool, time: String, heartRate: String? = nil) {
             self.label = label
             self.share = share
-            self.isFastest = isFastest
+            self.isBest = isBest
             self.time = time
             self.heartRate = heartRate
         }
@@ -35,8 +36,8 @@ public struct SplitBars: View {
                 HStack {
                     Text("Splits").font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Spacer()
-                    if rows.contains(where: \.isFastest) {
-                        Text("Fastest in gold").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    if rows.contains(where: \.isBest) {
+                        Text("New best in gold").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -47,7 +48,7 @@ public struct SplitBars: View {
                             .overlay(alignment: .leading) {
                                 GeometryReader { proxy in
                                     Capsule()
-                                        .fill(row.isFastest ? Palette.record : Palette.accent)
+                                        .fill(row.isBest ? Palette.record : Palette.accent)
                                         .frame(width: proxy.size.width * row.share)
                                 }
                             }
@@ -67,9 +68,9 @@ public struct SplitBars: View {
 
 #Preview {
     SplitBars([
-        .init(label: "1", share: 0.9, isFastest: false, time: "9:32", heartRate: "148 bpm"),
-        .init(label: "2", share: 1, isFastest: true, time: "8:41", heartRate: "156 bpm"),
-        .init(label: "0.42 mi", share: 0.42, isFastest: false, time: "3:50", heartRate: "158 bpm"),
+        .init(label: "1", share: 0.9, isBest: false, time: "9:32", heartRate: "148 bpm"),
+        .init(label: "2", share: 1, isBest: true, time: "8:41", heartRate: "156 bpm"),
+        .init(label: "0.42 mi", share: 0.42, isBest: false, time: "3:50", heartRate: "158 bpm"),
     ])
     .padding()
     .background(Palette.bg)

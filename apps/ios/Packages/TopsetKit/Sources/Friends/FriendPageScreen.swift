@@ -57,8 +57,9 @@ struct FriendPageScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
+        // The face sits above the name, so the name leaves later than on other pages.
+        .titleOnScroll(friend?.displayName ?? "", after: 104)
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 MoreMenu {

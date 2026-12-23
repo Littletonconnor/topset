@@ -20,4 +20,15 @@ extension DayEditorScreen {
             "front-rack-carry", title: Text("This day is off the plan"),
             detail: Text("Go back to edit your other days."))
     }
+
+    /// What already changed about this day, this week only.
+    @ViewBuilder
+    var weekSection: some View {
+        if let changes = weekChanges, !changes.isEmpty {
+            Section(label: "This week only") {
+                ForEach(changes, id: \.self) { Text(verbatim: $0).font(.topsetFootnote) }
+                    .listRowBackground(Palette.surface1)
+            }
+        }
+    }
 }

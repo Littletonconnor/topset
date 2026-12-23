@@ -157,7 +157,8 @@ struct FindingChart: View {
             if FindingPicture.counted.contains(figure.metric) {
                 FindingBars(values: figure.series.map(\.value)).frame(height: 110)
             } else {
-                StrengthLine(points: figure.series.map(\.value)).frame(height: 110)
+                StrengthLine(points: figure.series.map(\.value), tint: StrengthLine.tint(figure.metric)).frame(
+                    height: 110)
             }
         }
         .padding(.vertical, Space.s1)

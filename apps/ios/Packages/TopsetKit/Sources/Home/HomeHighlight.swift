@@ -201,7 +201,7 @@ private struct HighlightRow: View {
             }
             Spacer(minLength: Space.s2)
             if highlight.points.count > 1 {
-                StrengthLine(points: highlight.points).frame(width: 72, height: 32)
+                StrengthLine(points: highlight.points, tint: Palette.statusUp).frame(width: 72, height: 32)
             } else {
                 Image(systemName: highlight.systemImage).font(.topsetSymbolRow)
                     .foregroundStyle(highlight.systemImage == "star.fill" ? Palette.record : Palette.ink)
