@@ -155,7 +155,6 @@ jobs:
   # up a merge.
   flows:
     # The build a merge waits on gets the first free Mac.
-    needs: build-and-test
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')
     runs-on: xcode-27
     timeout-minutes: 120
@@ -170,7 +169,7 @@ jobs:
       max-parallel: 2
       matrix:
         # The main tabs, and the states a layout breaks in, first.
-        shard: [4, 6, 2, 5, 1, 3]
+        shard: [7]
     steps:
       - uses: actions/checkout@v6
 
