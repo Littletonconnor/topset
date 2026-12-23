@@ -106,6 +106,7 @@ public struct ProposalReviewScreen: View {
                 actions(proposal, draft: draft)
             }
         }
+        .aboveGuideCard()
         .sheet(isPresented: $rejecting) {
             RejectSheet(authorName: proposal.authorName) { note in
                 book.reject(proposal, note: note)

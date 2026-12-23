@@ -16,11 +16,16 @@ public enum RunEvent: Sendable, Equatable {
     /// steps covered meanwhile; nil when nothing counted them.
     case reopened(metres: Double?, at: Date)
 
+    /// A treadmill's clock went on; without steps its distance goes on at the belt's pace.
+    case tick(Date)
+    /// The distance on the treadmill's own display.
+    case display(metres: Double, at: Date)
+
     public var at: Date {
         switch self {
         case .fix(let fix): fix.at
-        case .beat(_, let at), .steps(_, _, let at), .reopened(_, let at): at
-        case .pause(let at), .resume(let at): at
+        case .beat(_, let at), .steps(_, _, let at), .reopened(_, let at), .display(_, let at): at
+        case .pause(let at), .resume(let at), .tick(let at): at
         }
     }
 
@@ -37,6 +42,8 @@ public enum RunEvent: Sendable, Equatable {
         case .pause: return "p \(time)"
         case .resume: return "r \(time)"
         case .reopened(let metres, _): return "o \(time) \(Self.text(metres))"
+        case .tick: return "t \(time)"
+        case .display(let metres, _): return "d \(time) \(metres)"
         }
     }
 
@@ -63,6 +70,10 @@ public enum RunEvent: Sendable, Equatable {
         case ("p", 2): self = .pause(at)
         case ("r", 2): self = .resume(at)
         case ("o", 3): self = .reopened(metres: Self.number(parts[2]), at: at)
+        case ("t", 2): self = .tick(at)
+        case ("d", 3):
+            guard let metres = Self.number(parts[2]) else { return nil }
+            self = .display(metres: metres, at: at)
         default: return nil
         }
     }
@@ -85,6 +96,8 @@ extension RunTrack {
         case .pause(let at): pause(at: at)
         case .resume(let at): resume(at: at)
         case .reopened(let metres, let at): reopen(metres: metres, at: at)
+        case .tick(let at): keepPace(at: at)
+        case .display(let metres, let at): setTreadmill(metres: metres, at: at)
         }
     }
 }

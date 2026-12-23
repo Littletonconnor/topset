@@ -8,7 +8,7 @@ struct LiveRunReading {
     let unit: RunUnit
     let paused: Bool
     let weakSignal: Bool
-    /// A treadmill with no steps for a while: the phone isn't on the lifter.
+    /// A treadmill with no steps for a while and no pace to go on at.
     let stepsQuiet: Bool
     /// Seconds per mile (or km) over the last half minute, nil standing still.
     /// It and the averages move on every `steadyEvery` seconds, so they read calmly.
