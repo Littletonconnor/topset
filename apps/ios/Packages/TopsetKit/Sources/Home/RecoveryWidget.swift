@@ -120,7 +120,7 @@ struct GoalWidget: View {
                 }
             } else {
                 EmptyWidgetBody(
-                    sentence: "Set a target lift or bodyweight.", fix: ("Set a goal", onAdd), outline: false)
+                    sentence: "Set a target lift or body weight.", fix: ("Set a goal", onAdd), outline: false)
             }
         }
     }

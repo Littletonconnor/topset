@@ -152,11 +152,11 @@ private struct HowAIWorksScreen: View {
             Section(label: "It proposes") {
                 line("New programs, as drafts", symbol: "square.and.pencil")
                 line("Changes to a program or today's workout", symbol: "slider.horizontal.3")
-                line("Notes and progress reports", symbol: "pencil")
+                line("Notes and check-ins", symbol: "pencil")
             }
             Section(label: "It never") {
                 line("Changes or deletes a logged set", symbol: "lock")
-                line("Makes a draft live without your OK", symbol: "lock")
+                line("Makes a program live without your OK", symbol: "lock")
                 line("Sees health data you didn't share", symbol: "lock")
             }
             Section(label: "How it connects") {

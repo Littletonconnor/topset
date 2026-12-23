@@ -70,7 +70,7 @@ enum ChallengeGuide {
 
     /// A gallery card's how-you-win line. Miles together starts as a monthly group.
     static func galleryLine(_ kind: ChallengeKind) -> String {
-        kind == .milesGoal ? "One miles goal, every month." : short(kind)
+        kind == .milesGoal ? "One \(ChallengeArrival.distanceWord) goal, every month." : short(kind)
     }
 
     /// Who plays and for how long, under a gallery card: "One friend · 7 days".
@@ -94,9 +94,9 @@ enum ChallengeGuide {
         case .duel: "Start a lift duel"
         case .league: "Start a workouts race"
         case .goal: "Start workouts together"
-        case .miles: "Start a miles duel"
-        case .milesRace: "Start a miles race"
-        case .milesGoal: "Start miles together"
+        case .miles: "Start a \(ChallengeArrival.distanceWord) duel"
+        case .milesRace: "Start a \(ChallengeArrival.distanceWord) race"
+        case .milesGoal: "Start \(ChallengeArrival.distanceWord) together"
         }
     }
 

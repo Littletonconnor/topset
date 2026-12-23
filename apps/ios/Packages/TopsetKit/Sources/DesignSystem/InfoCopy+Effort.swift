@@ -57,21 +57,21 @@ extension InfoCopy {
                     String(localized: "An example"),
                     String(
                         localized:
-                            "The plan says 3 × 8–10 and you hit 10, 9 and 8. Same load next workout, chasing 10 on every set."
+                            "On 3 × 8–10 you hit 10, 9 and 8. Same load next workout, chasing 10 every set."
                     )
                 ),
                 InfoSection(
                     String(localized: "When it stalls"),
                     String(
                         localized:
-                            "Three workouts without a new estimated max is a stall. The first adds reps at the same load, or drops it if it felt harder; the second drops 5%, or 10% when 2+ reps short; the third holds and offers a swap."
+                            "Three workouts without a new estimated max is a stall. The first adds reps, or drops the load if it felt harder; the second drops 5%, or 10% when 2+ reps short; the third holds and offers a swap."
                     )
                 ),
                 InfoSection(
                     String(localized: "The other rules"),
                     String(
                         localized:
-                            "Fixed keeps loads where you set them. Let my AI adjust has your AI propose loads, with double progression after 10 quiet days."
+                            "In your first year, main barbell lifts go up once every set is in range at target effort. Fixed keeps your loads; Let my AI adjust asks your AI."
                     )
                 ),
             ],

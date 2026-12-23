@@ -16,7 +16,7 @@ const QUESTIONS = [
   ],
   [
     "What can my AI see and change?",
-    "It reads the training you allowed when you connected it. It can propose programs and changes, which wait in Topset until you accept them, and you can undo any change. It never sees your progress photos. Disconnect it any time in You › AI connections.",
+    "It reads the training you allowed when you connected it. It can propose programs and changes. Programs always wait in Topset until you accept them; one-off changes to a day do too, unless you turn on Accept small tweaks automatically. You can undo any change. It never sees your progress photos. Disconnect it any time in You › AI connections.",
   ],
   [
     "Does Topset need a signal at the gym?",
