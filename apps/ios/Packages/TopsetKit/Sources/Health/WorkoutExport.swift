@@ -65,6 +65,11 @@ struct WorkoutExport {
         let tagged = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [id])
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(tagged)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
-        return try? await query.result(for: store).first?.uuid
+        do {
+            return try await query.result(for: store).first?.uuid
+        } catch {
+            Diagnostics.report(error, area: "health.written")
+            return nil
+        }
     }
 }

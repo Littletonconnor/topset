@@ -13,6 +13,8 @@ struct LiveRunFigures<Header: View>: View {
     /// Walks and treadmills count steps; outdoor runs leave them out.
     let showsSteps: Bool
     let walking: Bool
+    /// Takes the treadmill's own distance; nil outdoors.
+    let onDistance: ((Double) -> Void)?
     let header: Header
     /// The cheers waiting on this one.
     let cheers: AnyView?
@@ -29,7 +31,11 @@ struct LiveRunFigures<Header: View>: View {
                     timeText(reading.seconds), label: nil, spoken: Text("Time"), lead: true, paused: reading.paused)
                 RunFigureLine(
                     reading.distanceText, unit: reading.unitText, label: nil, spoken: Text("Distance"),
-                    paused: reading.paused)
+                    paused: reading.paused
+                )
+                .overlay(alignment: .trailing) {
+                    if let onDistance { TreadmillFix(metres: reading.metres, onFix: onDistance) }
+                }
                 HStack(alignment: .bottom, spacing: Space.s4) {
                     paceFigure
                     RunFigureLine(

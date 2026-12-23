@@ -3,7 +3,7 @@ import SwiftUI
 import Training
 
 /// Edit, beside a treadmill's distance from steps: the treadmill's own display can
-/// replace it, and the stride learns from the difference.
+/// replace it, during the run or after, and the stride learns from the difference.
 struct TreadmillFix: View {
     let metres: Double
     let onFix: (Double) -> Void

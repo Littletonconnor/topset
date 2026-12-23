@@ -113,3 +113,31 @@ function raised(base: readonly Budget[], current: readonly Budget[]): Problem[] 
     return [{ file: BUDGETS_FILE, message }];
   });
 }
+
+/** The Swift file whose `Budget` limits the app holds real taps to, and the budget each one repeats. */
+export const FIELD_BUDGETS_FILE = "apps/ios/Packages/TopsetKit/Sources/Store/Stopwatch.swift";
+const FIELD_BUDGETS: Readonly<Record<string, string>> = {
+  logSet: "log_set",
+  openWorkout: "resume_workout",
+  hang: "hangs",
+};
+
+/** The limits the app warns at on a lifter's phone are the ones the tests hold it to. */
+export function checkFieldBudgets(budgets: readonly Budget[], swift: string): Problem[] {
+  const found = new Map(
+    [...swift.matchAll(/static let (\w+) = ([\d.]+)/g)].map(([, name = "", ms]) => [name, Number(ms)]),
+  );
+  const names = new Set([...found.keys(), ...Object.keys(FIELD_BUDGETS)]);
+  return [...names].flatMap((name) => {
+    const id = FIELD_BUDGETS[name];
+    const limit = budgets.find((budget) => budget.id === id)?.limit;
+    if (limit !== undefined && found.get(name) === limit) {
+      return [];
+    }
+    const message =
+      id === undefined
+        ? `Budget.${name} has no budget in ${BUDGETS_FILE}. Name the one it repeats in FIELD_BUDGETS.`
+        : `Budget.${name} is ${found.get(name) ?? "missing"} but "${id}" in ${BUDGETS_FILE} is ${limit ?? "missing"}. Make them match.`;
+    return [{ file: FIELD_BUDGETS_FILE, message }];
+  });
+}

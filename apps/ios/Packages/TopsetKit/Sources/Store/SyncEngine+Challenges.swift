@@ -11,7 +11,7 @@ extension SyncEngine {
         var challenges = try await api.challenges()
         let kinds: [OutboxEntry.Kind] = [.declineChallenge, .pauseChallenge, .leaveChallenge]
         let rawKinds = kinds.map(\.rawValue)
-        let entries = (try? modelContext.fetch(FetchDescriptor<OutboxEntry>())) ?? []
+        let entries = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<OutboxEntry>()) } ?? []
         let waiting = Set(entries.filter { rawKinds.contains($0.kindRaw) }.map(\.recordID))
         challenges.invites.removeAll { waiting.contains($0.id) }
         challenges.running.removeAll { waiting.contains($0.id) }
@@ -24,7 +24,10 @@ extension SyncEngine {
     private func announce(_ challenges: ChallengesRecord, old: ChallengesRecord?, seen: Set<String>) {
         let today = LocalDate.string(for: .now)
         guard let news = ChallengeArrival.news(challenges, old: old, seen: seen, today: today) else { return }
-        let notify = (try? modelContext.fetch(FetchDescriptor<Preferences>()))?.first?.notifyChallengeResults ?? true
+        let notify =
+            Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<Preferences>()) }?.first?
+            .notifyChallengeResults
+            ?? true
         AppNotifications.challengeEnded(AppNotifications.challengeResult(news), id: news.id, enabled: notify)
         Diagnostics.note("challenge result arrived", area: "friends", ["kind": .name(news.kind.rawValue)])
     }
