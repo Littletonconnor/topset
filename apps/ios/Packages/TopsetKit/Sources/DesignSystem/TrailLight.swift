@@ -54,6 +54,15 @@ public enum TrailLight: Sendable, CaseIterable {
         }
     }
 
+    /// The foot of a climb, dark enough for white week numbers.
+    var climbFoot: Color {
+        switch self {
+        case .day: Self.color(0x1F6B57)
+        case .dusk: Self.color(0x1C2A50)
+        case .night: Self.color(0x101E3E)
+        }
+    }
+
     /// The trees along the path.
     var trees: Color {
         switch self {
@@ -64,7 +73,7 @@ public enum TrailLight: Sendable, CaseIterable {
     }
 
     /// Words on the sky.
-    var ink: Color {
+    public var ink: Color {
         switch self {
         case .day: Self.color(0x0B2B3A)
         case .dusk, .night: .white

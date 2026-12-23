@@ -4,27 +4,30 @@ import Foundation
 import Store
 import SwiftUI
 
-/// A day of the selected week: its date, name, what it holds, and whether
+/// A day of the selected week: its first lift, its date, name, what it holds, and whether
 /// it is done, today, or still to come. Opens the day.
 struct ProgramDayRow: View {
     let day: ProgramDay
     let date: Date?
-    /// On any days, the day's place in the week, shown where the date would be.
+    /// On any days, the day's place in the week, in place of the date.
     var place: Int?
     let done: Bool
     /// The day as the selected week runs it: deload and that week's changes.
     let thisWeek: DayWeek
     let onOpen: () -> Void
 
+    /// The first lift, as large as three lines of words.
+    static let drawing: CGFloat = 64
+
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: Space.s3) {
-                if let date {
-                    DateTile(date: date, highlighted: isToday)
-                } else if let place {
-                    DateTile(place: place)
-                }
+                ExerciseIcon(thisWeek.running.first?.shown.exerciseID ?? "other", size: Self.drawing)
                 VStack(alignment: .leading, spacing: 2) {
+                    if let when {
+                        Text(verbatim: when).font(.topsetFootnote.weight(isToday ? .semibold : .regular))
+                            .foregroundStyle(isToday ? Palette.ink : Palette.ink2)
+                    }
                     Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
                 }
@@ -37,18 +40,23 @@ struct ProgramDayRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityValue(Text(verbatim: done ? "Done" : isToday ? "Today" : ""))
+        .accessibilityValue(Text(verbatim: done ? "Done" : ""))
     }
 
     @ViewBuilder
     private var trailing: some View {
-        // Today shows once, on its date, as Calendar marks it; the row keeps
-        // its chevron like every other day, because it opens like them.
         if done {
             DoneCheck()
         } else {
             Chevron()
         }
+    }
+
+    /// "Today", "Monday, Dec 14", or "Day 2" on any days.
+    private var when: String? {
+        if isToday { return String(localized: "Today") }
+        if let date { return date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()) }
+        return place.map { String(localized: "Day \($0)") }
     }
 
     private var isToday: Bool {

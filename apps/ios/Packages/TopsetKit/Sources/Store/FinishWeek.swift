@@ -125,6 +125,15 @@ public struct FinishWeek: Equatable, Sendable {
             isShared: FriendsBook(context: context).state().map { $0.hasFriends && $0.sharing.days } ?? false)
     }
 
+    /// The plates of any week, for its check-in.
+    @MainActor
+    public static func plates(from start: Date, through end: Date, in context: ModelContext) -> [Plate] {
+        let after = Calendar.current.date(byAdding: .day, value: 1, to: end) ?? end
+        let interval = DateInterval(start: start, end: max(start, after))
+        let workouts = (try? context.fetch(WorkoutQuery.completed(in: interval))) ?? []
+        return plates(workouts, since: start, now: .now, in: context)
+    }
+
     /// One plate a day, named after the day's last workout.
     @MainActor
     private static func plates(_ workouts: [Workout], since monday: Date, now: Date, in context: ModelContext)

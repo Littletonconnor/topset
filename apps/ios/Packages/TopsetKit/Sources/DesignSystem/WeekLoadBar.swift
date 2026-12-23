@@ -6,14 +6,17 @@ import SwiftUI
 public struct WeekLoadBar: View {
     private let plates: [LoadedBar.Plate]
     private let planned: Int?
+    private let caption: LocalizedStringKey
 
     public static let height: CGFloat = 148
 
     /// - Parameters:
     ///   - plates: this week's days trained, oldest first.
     ///   - planned: the days planned, or nil without a plan, when the bar is never full.
-    public init(plates: [LoadedBar.Plate], planned: Int?) {
+    ///   - caption: what is counted, under the count.
+    public init(plates: [LoadedBar.Plate], planned: Int?, caption: LocalizedStringKey = "this week") {
         self.plates = plates
+        self.caption = caption
         self.planned = planned
     }
 
@@ -31,7 +34,7 @@ public struct WeekLoadBar: View {
                     if let planned, planned >= plates.count {
                         Text("of \(planned)").font(.topsetHeadline)
                     }
-                    Text("this week").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(caption).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .motion(.number, value: plates.count)
                 .foregroundStyle(Palette.ink)

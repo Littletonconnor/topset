@@ -39,4 +39,26 @@ extension ComponentGallery {
         }
         .frame(height: 470)
     }
+
+    @MainActor static var weekLoadBars: some View {
+        VStack(spacing: Space.s3) {
+            WeekLoadBar(
+                plates: [.init(color: .blue, name: "Squat"), .init(color: .blue, name: "Bench", gold: true)],
+                planned: 4
+            )
+            .cardSurface()
+            WeekLoadBar(plates: [.init(color: .blue, name: "Workout")], planned: nil).cardSurface()
+        }
+    }
+
+    @MainActor static var blockClimbs: some View {
+        VStack(spacing: Space.s3) {
+            BlockClimb(weeks: 8, easy: [4, 8], current: 3, light: .day) {
+                Circle().fill(Palette.plateBlue).frame(width: 34, height: 34)
+            }
+            BlockClimb(weeks: 12, easy: [6, 12], current: nil, light: .dusk) { EmptyView() }
+            BlockClimb(weeks: 6, easy: [], current: 6, done: true, light: .night) { EmptyView() }
+        }
+        .frame(height: 700)
+    }
 }

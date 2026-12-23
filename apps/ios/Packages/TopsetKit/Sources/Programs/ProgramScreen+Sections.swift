@@ -18,16 +18,30 @@ extension ProgramScreen {
         return calendar.currentWeek()
     }
 
-    /// Week N of M with its dates and the week bar, the selected week's days, then what the week asks.
-    /// Before the first day, the start card above holds the week bar.
+    /// The block as a climb with week N of M and its dates over the sky, the selected week's days
+    /// under it on the same card, then what the week asks. A tap on the climb picks the week.
+    /// Before the first day, the start card above holds the climb.
     func weekSection(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            if !startsLater {
-                WeekProgress(
-                    plan: plan, current: currentWeek, selected: $week,
-                    dates: DateRangeText.days(from: calendar.firstDate(week: week), to: calendar.lastDate(week: week)))
+            VStack(spacing: 0) {
+                if !startsLater {
+                    ProgramClimb(
+                        plan: plan, current: currentWeek, done: isFinished,
+                        title: String(localized: "Week \(week) of \(plan.weeks)"),
+                        detail: DateRangeText.days(
+                            from: calendar.firstDate(week: week), to: calendar.lastDate(week: week)),
+                        selected: $week)
+                }
+                weekDays(plan, calendar: calendar)
             }
-            weekDays(plan, calendar: calendar)
+            .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
+            if let currentWeek, week != currentWeek {
+                Button("Back to this week") { week = currentWeek }
+                    .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
+                    .frame(minHeight: HitTarget.min)
+                    .padding(.horizontal, Space.s1)
+            }
             if let note = PlanWeek.note(plan, week: week) {
                 Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
@@ -41,7 +55,7 @@ extension ProgramScreen {
             week: week, days: plan.days, log: ProgramLog(programID: program.id, workouts: workouts))
         return VStack(spacing: 0) {
             ForEach(Array(calendar.inWeekOrder(plan.days).enumerated()), id: \.element.id) { index, day in
-                if index > 0 { Divider().padding(.leading, Space.s4 + 40 + Space.s3) }
+                if index > 0 { Divider().padding(.leading, Space.s4 + ProgramDayRow.drawing + Space.s3) }
                 ProgramDayRow(
                     day: day,
                     date: day.weekday.map { calendar.date(week: week, weekday: $0) },
@@ -54,7 +68,12 @@ extension ProgramScreen {
                 ) { openDay = day }
             }
         }
-        .cardSurface()
+    }
+
+    /// Every week of the block is over, rather than stopped part of the way.
+    var isFinished: Bool {
+        guard !isActive, let calendar = program.calendar else { return false }
+        return program.endedAt.map { calendar.week(of: $0) >= calendar.weeks } ?? true
     }
 
     /// Changes whenever the selected week's sets or loads could: another week,
