@@ -58,8 +58,10 @@ struct Pixels {
     let height: Int
     let bytes: [UInt8]
 
-    init?(png: Data) {
-        guard let image = UIImage(data: png)?.cgImage else { return nil }
+    init?(png: Data) { self.init(image: UIImage(data: png)?.cgImage) }
+
+    init?(image: CGImage?) {
+        guard let image else { return nil }
         width = image.width
         height = image.height
         var bytes = [UInt8](repeating: 0, count: width * height * 4)

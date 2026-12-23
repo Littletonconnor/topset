@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// An exercise's drawing, large, standing in a landscape in the light of the
 /// hour: what the lifter is about to do. It fills its frame, so the frame
@@ -120,43 +119,20 @@ struct LiftSceneLayout: Equatable {
 }
 
 /// How far down its square each drawing goes. The drawings leave different
-/// room under the lifter, and a lifter must stand on the ground.
+/// room under the lifter, and a lifter must stand on the ground. Measured
+/// ahead of time into `DrawingFeet.json`, because finding it means drawing the
+/// lifter once more, which held up the first look at every new lift.
+/// `LiftSceneTests` measures every drawing again and prints the table a new
+/// or changed drawing needs.
 enum DrawingFeet {
-    private static var known: [String: CGFloat] = [:]
-    private static let side = 48
+    /// The rows of the small copy each drawing was measured on.
+    nonisolated static let rows = 48
+    /// The lowest row each drawing reaches, counting from 1 at the top.
+    nonisolated static let lowest: [String: Int] = ExerciseIconMap.read("DrawingFeet")
 
-    /// From 0 at the top to 1 at the bottom, found once per drawing from a
-    /// small copy of it.
+    /// From 0 at the top to 1 at the bottom.
     static func height(of drawing: String) -> CGFloat {
-        if let height = known[drawing] { return height }
-        let height = measure(drawing) ?? 1
-        known[drawing] = height
-        return height
-    }
-
-    static func measure(_ drawing: String) -> CGFloat? {
-        guard let image = UIImage(named: "exercise-\(drawing)", in: ExerciseIconMap.bundle, with: nil) else {
-            return nil
-        }
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let square = CGRect(x: 0, y: 0, width: side, height: side)
-        let small = UIGraphicsImageRenderer(size: square.size, format: format).image { _ in image.draw(in: square) }
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        let drawn = pixels.withUnsafeMutableBytes { buffer in
-            guard let small = small.cgImage,
-                let context = CGContext(
-                    data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-            else { return false }
-            context.draw(small, in: square)
-            return true
-        }
-        guard drawn else { return nil }
-        let lowest = (0..<side).last { row in
-            (0..<side).contains { pixels[(row * side + $0) * 4 + 3] > 60 }
-        }
-        return lowest.map { CGFloat($0 + 1) / CGFloat(side) }
+        lowest[drawing].map { CGFloat($0) / CGFloat(rows) } ?? 1
     }
 }
 

@@ -53,14 +53,8 @@ private struct WeightBarDrawing: View, Animatable {
     }
 
     var body: some View {
-        Canvas { context, size in
-            let onTheWay = max(0, Double(asked) - arrived)
-            BarPainter(
-                layout: BarLayout(size: size, leading: leading, slots: 1), plates: plates,
-                loaded: max(0, Double(plates.count) - onTheWay)
-            )
-            .paint(in: context)
-        }
+        let onTheWay = max(0, Double(asked) - arrived)
+        BarPicture(plates: plates, slots: 1, leading: leading, loaded: max(0, Double(plates.count) - onTheWay))
     }
 }
 
