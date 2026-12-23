@@ -1,14 +1,34 @@
 extension Tour {
     /// The first-day guide, one start per page, then its list and a topic in
-    /// You; each again in dark mode and at the largest text size. The list
-    /// also opens its topics, once.
+    /// You; each again in dark mode and at the largest text size. After those,
+    /// what each page's tap opens, and every topic.
     static let guide: [Start] = {
         let pages = ["log", "rate", "weight", "swap", "race", "draft", "today"].map { "guide-\($0)" }
         let screens = pages + ["settings-guide", "settings-guide-topic"]
-        return screens.map { Start(name: $0, screen: $0, taps: $0 == "settings-guide") }
+        return screens.map { Start(name: $0, screen: $0, taps: false) }
             + screens.map { Start(name: "\($0)-dark", screen: $0, taps: false, appearance: "dark") }
             + screens.map {
                 Start(name: "\($0)-largest-text", screen: $0, taps: false, textSize: Launch.largestText)
             }
+            + guideTaps + topics.map { Start(name: "topic-\($0)", screen: "settings-guide-topic-\($0)", taps: false) }
     }()
+
+    /// Each page of the guide once its lifter has done what the card asks.
+    private static let guideTaps = [
+        tapped("log", ["Log set 1"]), tapped("rate", ["Add RPE"]), tapped("weight", ["Barbell Bench Press"]),
+        tapped("swap", ["More for"], name: "menu"), tapped("swap", ["More for", "Swap"]),
+        tapped("race", ["Walks and runs"]), tapped("draft", ["Accept"]),
+    ]
+
+    private static func tapped(_ page: String, _ path: [String], name: String = "tapped") -> Start {
+        Start(name: "guide-\(page)-\(name)", screen: "guide-\(page)", taps: false, path: path)
+    }
+
+    /// The ids in `GuideTopic`, in the list's order.
+    private static let topics = [
+        "log-set", "rate-set", "fix-set", "rest", "warm-up", "order", "swap", "supersets", "lock-screen", "siri",
+        "how-to", "program", "weights", "change-day", "missed-day", "undo", "find-lift", "look-back", "pinned", "body",
+        "run", "add-friend", "bar-and-trail", "cheer", "race-workouts", "race-distance", "call-off", "trophies",
+        "connect-ai", "review-draft", "offline", "import", "export", "gym", "health",
+    ]
 }

@@ -14,6 +14,13 @@ extension View {
     ) -> some View {
         modifier(PracticeRing(target: target, shape: AnyShape(shape), inside: inside))
     }
+
+    /// Keeps the end of this scroll clear of the guide's card. At the
+    /// accessibility text sizes what the guide points at starts under the
+    /// card, so `scroll` is asked to bring it into sight.
+    public func practiceScroll(to target: Practice.Target, scroll: @escaping () -> Void) -> some View {
+        modifier(PracticeScroll(target: target, scroll: scroll))
+    }
 }
 
 private struct PracticeSpotModifier: ViewModifier {
@@ -25,6 +32,28 @@ private struct PracticeSpotModifier: ViewModifier {
         content
             .onChange(of: isOpen, initial: true) { _, now in practice?.set(spot, open: now) }
             .onDisappear { practice?.set(spot, open: false) }
+    }
+}
+
+private struct PracticeScroll: ViewModifier {
+    let target: Practice.Target
+    let scroll: () -> Void
+    @Environment(\.practice) private var practice
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .aboveGuideCard()
+            .onChange(of: practice?.target, initial: true) { show() }
+            // The card's height is known only once it is drawn.
+            .onScrollGeometryChange(for: CGFloat.self, of: \.contentInsets.bottom) { was, now in
+                if now > was { show() }
+            }
+    }
+
+    private func show() {
+        guard typeSize.isAccessibilitySize, practice?.target == target else { return }
+        Motion.animate(.scroll) { scroll() }
     }
 }
 

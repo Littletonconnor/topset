@@ -68,7 +68,7 @@ struct LiftPage: View {
                 Text(exercise.name)
                     .font(.topsetTitle1)
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(2)
+                    .maxLines(2)
                     .accessibilityAddTraits(.isHeader)
                 if let pinned { Self.pinnedLine(pinned) }
             }

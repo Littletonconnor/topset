@@ -86,7 +86,15 @@ extension LiveWorkoutScreen {
             .onScrollGeometryChange(for: CGFloat.self, of: \.contentInsets.bottom) { was, now in
                 if now > was { showTypedSet(proxy) }
             }
+            // The check is at the foot of the set's card.
+            .practiceScroll(to: .logSet) {
+                if let id = firstToLog(row) { proxy.scrollTo(id, anchor: .bottom) }
+            }
         }
+    }
+
+    private func firstToLog(_ row: ExerciseRow?) -> WorkoutSet.ID? {
+        row?.entries.lazy.flatMap(\.sets).first { !$0.isLogged }?.id
     }
 
     /// Scrolls the page the least it takes to show the whole card of the set
