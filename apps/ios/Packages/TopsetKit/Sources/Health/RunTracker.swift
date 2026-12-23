@@ -13,7 +13,8 @@ import os
 /// lets Topset save workouts, and straight over Bluetooth from a strap or a
 /// Whoop broadcasting. On a treadmill the distance
 /// is the steps the phone counts times the lifter's stride, learned from the
-/// steps and GPS of their outdoor runs and walks. The session saves nothing
+/// steps and GPS of their outdoor runs and walks, and it goes on at the belt's
+/// pace while the phone feels no steps. The session saves nothing
 /// to Health: the finished run is written once, as every run is. Every reading
 /// is also written to the phone as it arrives (`RunJournalFile`), so a run the
 /// app closed on comes back with `reopen`.
@@ -37,6 +38,7 @@ public final class RunTracker {
     @ObservationIgnored private let journal: RunJournalFile
     @ObservationIgnored private let heartSession = RunHeartSession()
     @ObservationIgnored let stepCounter = StepCounter()
+    @ObservationIgnored var ticking: Task<Void, Never>?
     @ObservationIgnored private let savedHeart = SavedHeartRate()
     @ObservationIgnored private lazy var heartStrap = HeartStrap { [weak self] bpm, date in
         self?.record(.beat(bpm: bpm, at: date))
@@ -89,6 +91,7 @@ public final class RunTracker {
         stepCounter.start(from: track.startedAt) { [weak self] steps, metres, date in
             self?.record(.steps(total: steps, phoneMetres: metres, at: date))
         }
+        if treadmill { tick() }
         Diagnostics.note(
             "run tracking started", area: "health",
             ["walking": .bool(walking), "treadmill": .bool(treadmill), "reopened": .bool(reopening)])
@@ -108,10 +111,13 @@ public final class RunTracker {
     /// beats change nothing, so they aren't kept; nor is a beat already known.
     func record(_ event: RunEvent) {
         let beats = track.beats.count
+        let metres = track.metres
         track.apply(event)
         switch event {
         case .fix where track.isPaused: return
         case .beat where track.beats.count == beats: return
+        // Most ticks fall between steps and change nothing.
+        case .tick where track.metres == metres: return
         default: break
         }
         journal.append(event)
@@ -129,6 +135,8 @@ public final class RunTracker {
         stop(at: now)
         let metres = track.metres
         if !treadmill { StepCounter.learn(walking: walking, track.stretches) }
+        // A display typed along the way teaches the stride here; one typed on the summary, in `correct`.
+        learn(track.treadmillStretch())
         guard metres > 0, seconds >= 1 else {
             journal.remove()
             Diagnostics.note("run tracking ended empty", area: "health")
@@ -160,17 +168,10 @@ public final class RunTracker {
         Diagnostics.note("run tracking discarded", area: "health")
     }
 
-    /// The treadmill's display said `metres`: the stride moves toward what that
-    /// makes each step, weighted like a few minutes outside.
-    public func correct(to metres: Double, seconds: Double) {
-        guard treadmill, track.steps > 0, seconds > 0 else { return }
-        let stretch = StepStride.Stretch(
-            stepsPerMinute: Double(track.steps) / seconds * 60, metresPerStep: metres / Double(track.steps))
-        StepCounter.learn(walking: walking, [stretch], weight: 3)
-    }
-
     private func stop(at date: Date) {
         onChange = { _ in }
+        ticking?.cancel()
+        ticking = nil
         stepCounter.stop()
         savedHeart.stop()
         heartStrap.stop()

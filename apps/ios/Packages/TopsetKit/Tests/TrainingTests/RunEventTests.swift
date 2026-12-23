@@ -14,7 +14,7 @@ struct RunEventTests {
             .fix(.init(at: at, latitude: 1e-7, longitude: 0, accuracy: 5)),
             .beat(bpm: 141.5, at: at), .steps(total: 812, phoneMetres: 640.25, at: at),
             .steps(total: 0, phoneMetres: nil, at: at), .pause(at), .resume(at), .reopened(metres: 210.5, at: at),
-            .reopened(metres: nil, at: at),
+            .reopened(metres: nil, at: at), .tick(at), .display(metres: 804.672, at: at),
         ]
         for event in events { #expect(RunEvent(line: event.line) == event) }
     }

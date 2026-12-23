@@ -19,6 +19,8 @@ public struct LiveRunScreen: View {
     let onEnd: () -> Void
     /// End without keeping the run.
     let onDiscard: () -> Void
+    /// The distance on the treadmill's own display, typed mid-run; nil outdoors.
+    let onDistance: ((Double) -> Void)?
     /// Puts the run away, still tracking, to use the rest of the app; nil where it can't come back.
     let onPutAway: (() -> Void)?
     /// The week's trail with friends, given the height its panel covers; nil without friends.
@@ -33,7 +35,8 @@ public struct LiveRunScreen: View {
     public init(
         track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, zones: HeartZones,
         onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping () -> Void,
-        onDiscard: @escaping () -> Void, onPutAway: (() -> Void)? = nil, trail: ((CGFloat) -> AnyView)? = nil
+        onDiscard: @escaping () -> Void, onDistance: ((Double) -> Void)? = nil, onPutAway: (() -> Void)? = nil,
+        trail: ((CGFloat) -> AnyView)? = nil
     ) {
         self.track = track
         self.walking = walking
@@ -44,6 +47,7 @@ public struct LiveRunScreen: View {
         self.onResume = onResume
         self.onEnd = onEnd
         self.onDiscard = onDiscard
+        self.onDistance = onDistance
         self.onPutAway = onPutAway
         self.trail = trail
     }
@@ -53,7 +57,7 @@ public struct LiveRunScreen: View {
             let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
             TabView(selection: $page) {
                 LiveRunFigures(
-                    reading: reading, showsSteps: walking || treadmill, walking: walking,
+                    reading: reading, showsSteps: walking || treadmill, walking: walking, onDistance: onDistance,
                     header: header(reading)
                 )
                 .tag(LiveRunPage.figures)

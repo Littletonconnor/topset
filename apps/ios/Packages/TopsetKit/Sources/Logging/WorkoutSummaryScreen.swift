@@ -47,12 +47,15 @@ struct WorkoutSummaryScreen: View {
     /// The lift whose sheet is open.
     @State private var opened: WorkoutResult.NextTime?
 
+    /// Where the guide holds Next time: a third down, so its first lift shows at any text size.
+    private static let practiceAnchor = UnitPoint(x: 0.5, y: 0.3)
+
     var body: some View {
         ScrollViewReader { proxy in
             page
                 // The guide is about Next time, which can sit under the fold.
                 .onChange(of: week, initial: true) {
-                    if practice != nil { proxy.scrollTo(NextTimeSection.practiceID, anchor: .bottom) }
+                    if practice != nil { proxy.scrollTo(NextTimeSection.practiceID, anchor: Self.practiceAnchor) }
                 }
         }
     }
@@ -78,10 +81,12 @@ struct WorkoutSummaryScreen: View {
                     opened = $0
                 }
                 if !summary.next.isEmpty {
+                    if practice != nil {
+                        Color.clear.frame(height: 0).id(NextTimeSection.practiceID).padding(.bottom, -Space.s6)
+                    }
                     NextTimeSection(next: summary.next, isNewHere: isNewHere) { opened = $0 }
                         // The week is read after the screen opens, so the section starts over once it says.
                         .id(isNewHere)
-                    Color.clear.frame(height: 0).id(NextTimeSection.practiceID)
                 }
                 if !summary.workOn.isEmpty {
                     SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
@@ -97,6 +102,7 @@ struct WorkoutSummaryScreen: View {
             // The guide's card has the way on, so Done would only repeat it.
             if practice == nil { dock }
         }
+        .aboveGuideCard()
         .sheet(isPresented: $writingNote) {
             NoteSheet(initial: workout.note ?? "", exerciseID: workout.orderedExercises.first?.exerciseID) { text, _ in
                 WorkoutLog(context: context).saveNote(text, on: workout)
