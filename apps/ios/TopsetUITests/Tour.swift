@@ -43,12 +43,18 @@ enum Tour {
     /// The live workout and its keypad.
     static let workout = ["workout", "workout-keypad"].map { Start(name: $0, screen: $0) }
 
-    /// The Programs tab, its program, drafts, building, check-ins and change log.
-    static let programs = [
+    /// The Programs tab, its program, drafts, building, check-ins and change
+    /// log, then a ready-made program from its questions down to one lift.
+    static let programs =
+        [
         "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find", "programs-library",
         "checkin",
         "changelog",
-    ].map { Start(name: $0, screen: $0) }
+    ].map { Start(name: $0, screen: $0) } + [
+        Start(name: "ready-days", screen: "programs-find", taps: false, path: ["Muscle all over"]),
+        Start(name: "ready-program", screen: "programs-find", path: ["Muscle all over", "4 days"]),
+        Start(name: "ready-day", screen: "programs-find", path: ["Muscle all over", "4 days", "Upper A"]),
+    ]
 
     /// The History tab, a day and a lift.
     static let history = ["history", "history-calendar", "history-day", "exercise"].map { Start(name: $0, screen: $0) }
