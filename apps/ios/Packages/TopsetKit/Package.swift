@@ -74,7 +74,7 @@ let package = Package(
         .target(
             name: "DesignSystem",
             resources: [
-                .process("ExerciseIcons.xcassets"), .copy("ExerciseIconMap.json"),
+                .process("ExerciseIcons.xcassets"), .process("Barbell.xcassets"), .copy("ExerciseIconMap.json"),
                 .copy("Guides/guides.json"),
             ],
             swiftSettings: uiSettings

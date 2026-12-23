@@ -34572,6 +34572,8 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/WeekTogether`.
         package struct WeekTogether: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WeekTogether/from`.
+            package var from: Swift.String?
             /// - Remark: Generated from `#/components/schemas/WeekTogether/planned`.
             package var planned: Swift.Int
             /// - Remark: Generated from `#/components/schemas/WeekTogether/plates`.
@@ -34581,25 +34583,33 @@ extension Components {
             /// Creates a new `WeekTogether`.
             ///
             /// - Parameters:
+            ///   - from:
             ///   - planned:
             ///   - plates:
             ///   - distances:
             package init(
+                from: Swift.String? = nil,
                 planned: Swift.Int,
                 plates: [Components.Schemas.WeekPlate],
                 distances: [Components.Schemas.WeekDistance]
             ) {
+                self.from = from
                 self.planned = planned
                 self.plates = plates
                 self.distances = distances
             }
             package enum CodingKeys: String, CodingKey {
+                case from
                 case planned
                 case plates
                 case distances
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.from = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .from
+                )
                 self.planned = try container.decode(
                     Swift.Int.self,
                     forKey: .planned
@@ -34613,6 +34623,7 @@ extension Components {
                     forKey: .distances
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "from",
                     "planned",
                     "plates",
                     "distances"

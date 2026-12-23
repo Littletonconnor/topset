@@ -145,5 +145,5 @@ reaches the network, and features show no spinners. Budgets:
 
 The screen says one thing first and looks like part of the iPhone (RFC 0026).
 Titles bold, labels in sentence case, heavy only for the one big number; every
-icon an SF Symbol, with exercise drawings the only pictures of Topset's own; one
+icon an SF Symbol, with the exercise drawings and friends' bar and trail the only pictures of its own; one
 card or list row around a group, never a tile inside it. SwiftLint fails on each.

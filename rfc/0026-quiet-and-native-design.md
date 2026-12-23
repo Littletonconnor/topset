@@ -6,7 +6,7 @@ Status: Accepted (16 December 2026).
 
 A lifter glances at Topset between sets, tired, often at arm's length. The screen has to say one thing first, and it has to feel like part of the iPhone, so nothing in it needs learning. The app falls short of both today: every title is set in the heaviest weight, labels are in capitals, 109 hand-drawn icons replace the system's, and numbers sit in tiles inside cards. When everything is loud, nothing leads.
 
-This RFC makes three rules that lint enforces, in order of how much of the screen they touch. Type is quiet: titles are bold, labels are semibold or regular in sentence case, and heavy is kept for the one big number a screen is about. Interface icons are SF Symbols, Apple's icon set that is drawn to match the system font; Topset's own pictures are the exercise drawings only. A group of content has one surface: a list row or one card, never a tile inside a card. It also sets one palette that follows the phone's light or dark setting, native sizes and shapes, and info buttons on three ideas only.
+This RFC makes three rules that lint enforces, in order of how much of the screen they touch. Type is quiet: titles are bold, labels are semibold or regular in sentence case, and heavy is kept for the one big number a screen is about. Interface icons are SF Symbols, Apple's icon set that is drawn to match the system font; Topset's own pictures are the exercise drawings and the bar and trail friends share. A group of content has one surface: a list row or one card, never a tile inside a card. It also sets one palette that follows the phone's light or dark setting, native sizes and shapes, and info buttons on three ideas only.
 
 ## Problem
 
@@ -47,7 +47,7 @@ The strongest evidence for capitals is a study of reading at small sizes, where 
 
 Screens name a symbol the way SwiftUI does: `Label(_:systemImage:)`, `Button(_:systemImage:)`, `Menu(_:systemImage:)`, `ContentUnavailableView(_:systemImage:)` and `Image(systemName:)`. Topset's own components take the same `systemImage:` label. The tab bar names outline symbols and fills the selected one itself. The custom symbol set and its wrapper are gone.
 
-The exercise drawings are not interface icons. They show the movement and the muscles it trains, which no system symbol does, and they stay in `ExerciseIcons.xcassets` as image sets. This part comes second because it touches every row, button and menu, after type.
+The exercise drawings are not interface icons. They show the movement and the muscles it trains, which no system symbol does, and they stay in `ExerciseIcons.xcassets` as image sets. The bar and the trail that friends share (RFC 0030, part 2) are pictures for the same reason: they show the week, and no symbol does. This part comes second because it touches every row, button and menu, after type.
 
 ### 3. One surface per group
 

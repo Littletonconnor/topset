@@ -106,7 +106,8 @@ enum Tour {
     /// start sheet, then the same screens with one friend and nothing running.
     static let friends =
         [
-            friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley Chen"]),
+            friend("friends", ["Friends"]), friend("friends-workout", ["Friends", "Riley"]),
+            friend("friends-page", ["Friends", "Riley", "Riley’s page"]),
             friend("friends-strength", ["Friends", "Strength"]),
             friend("friends-latest", ["Friends", "Latest workouts"]),
             friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add friends"]),
@@ -119,8 +120,7 @@ enum Tour {
             ("past", "Past challenges"), ("result", "See how it went"),
         ].map { friend("challenges-\($0.0)", ["Challenges", $0.1]) }
         + [
-            Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
-            Start(name: "challenges-empty", screen: "home", seed: "first-friend", taps: false, path: ["Challenges"]),
+            Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"])
         ]
 
     /// Dark mode past the main tabs.

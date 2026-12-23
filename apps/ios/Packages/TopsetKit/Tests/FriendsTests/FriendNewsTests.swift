@@ -1,0 +1,53 @@
+import Foundation
+import Testing
+
+@testable import Contracts
+@testable import Friends
+
+@MainActor
+@Suite("A friend's row")
+struct FriendNewsTests {
+    private func workout(
+        _ athlete: String, metres: Double? = nil, lifts: [FriendLiftRecord] = [], date: String = "2026-12-20"
+    ) -> FriendWorkoutRecord {
+        FriendWorkoutRecord(
+            sessionID: "ses_\(athlete)", athleteID: athlete, displayName: "Riley Chen", name: "Push", localDate: date,
+            minutes: 50, metres: metres, lifts: lifts, cheeredBy: [], cheered: false)
+    }
+
+    private func friend(_ id: String) -> FriendRecord {
+        FriendRecord(
+            athleteID: id, displayName: "Riley Chen", me: false, friendsSince: nil,
+            week: FriendWeekRecord(trained: 2, planned: 4))
+    }
+
+    @Test("a workout goes by its name, a walk and a run by how far")
+    func titles() {
+        let walk = workout("r", metres: 4989, lifts: [.init(exerciseID: "walk", topSet: nil, newBest: false)])
+        let run = workout("r", metres: 4989, lifts: [.init(exerciseID: "outdoor-run", topSet: nil, newBest: false)])
+        #expect(FriendNews.headline(workout("r")) == "Riley trained Push")
+        #expect(FriendNews.title(workout("r")) == "Push")
+        #expect(FriendNews.headline(walk) == "Riley walked \(FriendsText.distance(4989))")
+        #expect(FriendNews.title(run) == "\(FriendsText.distance(4989)) run")
+    }
+
+    @Test("a new best leads the row, and a friend with nothing shared has their week")
+    func details() {
+        let bench = FriendLiftRecord(
+            exerciseID: "barbell-bench-press", topSet: .init(loadLb: 205, reps: 6, rpe: 8), newBest: true)
+        let row = FriendLiftRecord(exerciseID: "barbell-row", topSet: nil, newBest: false)
+        let best = FriendNews(friend: friend("r"), workout: workout("r", lifts: [row, bench]))
+        #expect(best.lift == bench)
+        #expect(FriendNews.best(bench, unit: .pounds).hasSuffix("205 lb × 6"))
+        #expect(FriendNews(friend: friend("r"), workout: nil).detail() == "2 of 4 days")
+    }
+
+    @Test("whoever trained last comes first, then everyone else in the server's order")
+    func order() {
+        let me = FriendRecord(athleteID: "me", displayName: "Sam", me: true, friendsSince: nil, week: nil)
+        let tab = FriendsTabRecord(
+            people: [me, friend("a"), friend("b"), friend("c")], latest: [workout("c"), workout("a"), workout("c")],
+            strength: [])
+        #expect(FriendNews.all(tab).map(\.id) == ["c", "a", "b"])
+    }
+}

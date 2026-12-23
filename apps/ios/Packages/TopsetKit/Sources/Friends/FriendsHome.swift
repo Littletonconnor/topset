@@ -2,9 +2,9 @@ import Contracts
 import Foundation
 import Store
 
-/// What the Friends section on Home shows, worked out once from the stored
-/// tab and challenges rather than on every redraw of Home (RFC 0008): the
-/// challenge and monthly group rows, the Friends row's line and the faces beside it.
+/// What Friends on Today shows, worked out once from the stored tab and
+/// challenges rather than on every redraw of Home (RFC 0008): the week's bar
+/// and trail, the last friend who trained, and a challenge that needs the lifter.
 struct FriendsHome: Equatable {
     /// Finished workouts before the invite card first shows: never on day one.
     static let workoutsBeforeInvite = 2
@@ -19,31 +19,40 @@ struct FriendsHome: Equatable {
     let challenges: String
     /// Invites waiting on the lifter, shown as "1 new" on the Challenges row.
     let needsYou: Int
-    let news: String
-    let faces: [CheererRecord]
+    /// Whether a challenge just ended and its result is unopened.
+    let hasResult: Bool
+    let own: OwnWeek
+    let week: FriendsWeek
+    /// Fresh cheers on the lifter's own workout, which lead the card's last line.
+    let cheers: CheersText?
+    /// The friend who trained last.
+    let latest: FriendWorkoutRecord?
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, groups: .empty, today: "")
 
+    /// Challenges get a row on Today only while one waits on the lifter.
+    var showsChallenges: Bool { needsYou > 0 || hasResult }
+
     init(
         key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, groups: ClubsRecord, today: String,
-        seen: Set<String> = []
+        seen: Set<String> = [], own: OwnWeek = OwnWeek(), sharesDays: Bool = true
     ) {
         self.key = key
         self.today = today
         self.tab = tab
+        self.own = own
+        week = FriendsWeek(tab: tab, own: own, monday: Self.monday(of: today), sharesDays: sharesDays)
         let items = ChallengeItem.groups(challenges, groups)
-        self.challenges =
-            FriendsScreen.unseen(challenges, seen: seen, today: today).map(ChallengeArrival.title)
-            ?? Self.line(items, today: today)
+        let result = FriendsScreen.unseen(challenges, seen: seen, today: today)
+        hasResult = result != nil
+        self.challenges = result.map(ChallengeArrival.title) ?? Self.line(items, today: today)
         needsYou = items.first { $0.0 == .needsYou }?.1.count ?? 0
-        // Fresh cheers on your own workout lead the Friends row until they age out.
-        let cheers = CheersText(tab, today: today)
-        news = cheers?.line ?? FriendsText.homeNews(tab)
-        faces =
-            cheers?.faces
-            ?? tab.people.filter { !$0.me }.map {
-                CheererRecord(athleteID: $0.athleteID, displayName: $0.displayName)
-            }
+        cheers = CheersText(tab, today: today)
+        latest = tab.latest.first { workout in tab.people.contains { !$0.me && $0.athleteID == workout.athleteID } }
+    }
+
+    private static func monday(of today: String) -> String {
+        LocalDate.date(from: today).map { FriendsWeek.monday(of: $0) } ?? ""
     }
 
     /// The invite card shows before the first friend, from the second

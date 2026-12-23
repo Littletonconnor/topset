@@ -9,28 +9,18 @@ extension FriendsScreen {
     /// Results this recent show once at the top of the tab; older ones only in Past challenges.
     static let freshResultDays = 14
 
-    /// A result that just ended, then challenges that are running or need an
-    /// answer, above This week: what is live comes first.
+    /// A challenge that just ended, first on the screen until it is opened.
     @ViewBuilder
-    func challengesTop(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
-        let challenges = state?.challenges ?? .empty
+    func result(_ state: FriendsState?) -> some View {
         let today = LocalDate.string(for: .now)
-        if let result = Self.unseen(challenges, seen: state?.seenResults ?? [], today: today) {
+        if let result = Self.unseen(state?.challenges ?? .empty, seen: state?.seenResults ?? [], today: today) {
             ChallengeResultCard(result: result) { revealing = ChallengeResultRoute(id: result.id) }
         }
-        let groups = state?.clubs ?? .empty
-        if !ChallengeItem.isEmpty(challenges, groups) { section(challenges, groups, today: today) }
     }
 
-    /// With nothing running, the explainer or the Start row sits below This
-    /// week, out of the way; it gives way to the first-friend card.
-    @ViewBuilder
-    func challengesBelow(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
-        let challenges = state?.challenges ?? .empty
-        let groups = state?.clubs ?? .empty
-        if ChallengeItem.isEmpty(challenges, groups) && !showsFirstFriend(state, tab: tab) {
-            section(challenges, groups, today: LocalDate.string(for: .now))
-        }
+    /// Challenges under the friends: running ones and invites, or the row that starts one.
+    func challenges(_ state: FriendsState?) -> some View {
+        section(state?.challenges ?? .empty, state?.clubs ?? .empty, today: LocalDate.string(for: .now))
     }
 
     private func section(_ challenges: ChallengesRecord, _ groups: ClubsRecord, today: String) -> some View {
@@ -38,22 +28,6 @@ extension FriendsScreen {
             challenges: challenges, groups: groups, today: today, sync: sync, onStart: { starting = ChallengeStart() },
             onAccept: accept,
             onDecline: decline, accepting: accepting)
-    }
-
-    /// "Riley's in": the lifter's only friend, before either has played.
-    @ViewBuilder
-    func firstFriend(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
-        if showsFirstFriend(state, tab: tab), let friend = tab.people.first(where: { !$0.me }) {
-            FirstFriendCard(
-                friend: friend, onDismiss: { firstFriendDone = true },
-                onChallenge: { starting = ChallengeStart(friend: friend, kind: .week) })
-        }
-    }
-
-    func showsFirstFriend(_ state: FriendsState?, tab: FriendsTabRecord) -> Bool {
-        let challenges = state?.challenges ?? .empty
-        return !firstFriendDone && tab.people.filter { !$0.me }.count == 1
-            && ChallengeRowText.isEmpty(challenges) && challenges.past.isEmpty
     }
 
     /// The newest result not yet seen, from the last two weeks.

@@ -11024,6 +11024,13 @@
       "WeekTogether": {
         "type": "object",
         "properties": {
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
           "planned": {
             "type": "integer",
             "minimum": 0,
@@ -11043,6 +11050,7 @@
           }
         },
         "required": [
+          "from",
           "planned",
           "plates",
           "distances"
@@ -11073,6 +11081,7 @@
           },
           "week": {
             "default": {
+              "from": null,
               "planned": 0,
               "plates": [],
               "distances": []

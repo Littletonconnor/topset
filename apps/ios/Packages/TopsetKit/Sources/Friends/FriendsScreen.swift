@@ -4,9 +4,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends, pushed from the Friends row on Home once the lifter has a friend:
-/// challenges, this week's days for everyone, and links to strength, the
-/// latest workouts with Cheer and past challenges. It reads the phone's copy,
+/// Friends, pushed from its card on Today once the lifter has a friend: the
+/// week's bar and trail, one row per friend with Cheer, challenges, and links
+/// to strength, the latest workouts and past challenges. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
@@ -16,11 +16,14 @@ public struct FriendsScreen: View {
     @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
     @State private var adding = false
+    /// The friend's workout open over the screen.
+    @State private var opened: FriendWorkoutRecord?
+    /// The lifter's own training this week.
+    @State private var own = OwnWeek()
     @State var accepting: String?
     @State var starting: ChallengeStart?
     /// The result whose page is open.
     @State var revealing: ChallengeResultRoute?
-    @AppStorage("friends.firstFriendCard.done") var firstFriendDone = false
     @State var refusal: String?
 
     /// - Parameters:
@@ -47,6 +50,10 @@ public struct FriendsScreen: View {
             }
         }
         .refreshable { await sync.syncNow() }
+        .onAppear { own = OwnWeek.read(in: context) }
+        .sheet(item: $opened) { workout in
+            FriendWorkoutSheet(workout: workout, week: week(states.first?.tab ?? .empty), sync: sync)
+        }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
         .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
         .sheet(item: $starting) { start in
@@ -72,14 +79,16 @@ public struct FriendsScreen: View {
                 CardButton("Add friends", systemImage: "person.badge.plus") { adding = true }
             }
         } else {
+            let week = self.week(tab)
             RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], sync: sync)
             if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
                 CheersCard(cheers: cheers) { workout in cheerBack(workout, tab: tab) }
             }
-            firstFriend(states.first, tab: tab)
-            challengesTop(states.first, tab: tab)
-            FriendsWeekSection(people: tab.people)
-            challengesBelow(states.first, tab: tab)
+            result(states.first)
+            pictures(week, tab: tab)
+            FriendNewsSection(
+                tab: tab, week: week, onOpen: { opened = $0 }, onCheer: { cheerBack($0, tab: tab) })
+            challenges(states.first)
             FriendsMoreCard(
                 tab: tab, challenges: states.first?.challenges ?? .empty, month: states.first?.month)
         }
@@ -87,7 +96,29 @@ public struct FriendsScreen: View {
 }
 
 extension FriendsScreen {
-    /// Cheers a friend's newest workout back.
+    private func week(_ tab: FriendsTabRecord) -> FriendsWeek {
+        FriendsWeek(
+            tab: tab, own: own, monday: FriendsWeek.monday(), sharesDays: states.first?.sharing.days ?? true)
+    }
+
+    @ViewBuilder
+    private func pictures(_ week: FriendsWeek, tab: FriendsTabRecord) -> some View {
+        if week.showsBar {
+            WeekBar(week: week, named: true)
+                .frame(height: 176)
+                .cardSurface()
+                .clipShape(.rect(cornerRadius: Radius.xl))
+                .accessibilityElement(children: .combine)
+        }
+        if week.showsTrail {
+            WeekTrail(week: week, people: tab.people, faceSize: 36, named: true)
+                .frame(height: 150)
+                .clipShape(.rect(cornerRadius: Radius.xl))
+                .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Cheers a friend's newest workout, or takes it back.
     func cheerBack(_ workout: FriendWorkoutRecord, tab: FriendsTabRecord) {
         guard let me = tab.people.first(where: \.me) else { return }
         FriendsBook(context: context).toggleCheer(

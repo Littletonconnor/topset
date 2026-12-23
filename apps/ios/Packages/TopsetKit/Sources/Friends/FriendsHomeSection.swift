@@ -4,11 +4,11 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends on Home, in place of a Friends tab. Before the first friend, one
+/// Friends on Today, in place of a Friends tab. Before the first friend, one
 /// invite card that ✕ hides for good (You › Friends stays); from the first
-/// friend on, a section that can't be hidden: two quiet rows, Challenges and
-/// Friends, each opening its own screen. Home stays about the lifter's own
-/// training, so the section never grows past them.
+/// friend on, one card that can't be hidden: the bar everyone loads this week,
+/// the trail everyone is on, and whoever trained last with Cheer beside them.
+/// A challenge gets a row of its own only while it waits on the lifter.
 public struct FriendsHomeSection: View {
     private let sync: SyncService
     private let onSignIn: () -> Void
@@ -17,7 +17,11 @@ public struct FriendsHomeSection: View {
     @Query private var athletes: [Athlete]
     @Query private var finished: [Workout]
     @AppStorage("friends.homeInvite.closed") private var inviteClosed = false
+    @Environment(\.modelContext) private var context
     @State private var adding = false
+    @State private var opened: FriendWorkoutRecord?
+    /// The lifter's own training this week, read when a workout is saved.
+    @State private var own = OwnWeek()
     @State private var kept = FriendsHome.empty
     /// Today's date, read once and again when the day changes, never per row.
     @State private var today = LocalDate.string(for: .now)
@@ -39,11 +43,11 @@ public struct FriendsHomeSection: View {
     private var home: FriendsHome {
         guard let state else { return .empty }
         let key = state.version
-        return kept.key == key && kept.today == today
+        return kept.key == key && kept.today == today && kept.own == own
             ? kept
             : FriendsHome(
                 key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs, today: today,
-                seen: state.seenResults)
+                seen: state.seenResults, own: own, sharesDays: state.sharing.days)
     }
 
     public var body: some View {
@@ -53,7 +57,10 @@ public struct FriendsHomeSection: View {
                 FriendsDestinations(sync: sync, onSignIn: onSignIn, sex: athletes.first?.sex, people: home.tab.people)
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
+            .sheet(item: $opened) { workout in FriendWorkoutSheet(workout: workout, week: home.week, sync: sync) }
             .onChange(of: home, initial: true) { _, now in kept = now }
+            .onChange(of: finished.first?.updatedAt, initial: true) { own = OwnWeek.read(in: context) }
+            .onChange(of: today) { own = OwnWeek.read(in: context) }
             .task {
                 for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
                     today = LocalDate.string(for: .now)
@@ -72,14 +79,18 @@ public struct FriendsHomeSection: View {
 
     private func section(_ home: FriendsHome) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            Text("Friends").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                challengesRow(home)
-                Divider().padding(.leading, 68)
-                friendsRow(home)
+            FriendsCard(home: home, onOpen: { opened = $0 }, onCheer: { cheer($0, tab: home.tab) })
+            if home.showsChallenges {
+                challengesRow(home).cardSurface()
             }
-            .cardSurface()
         }
+    }
+
+    private func cheer(_ workout: FriendWorkoutRecord, tab: FriendsTabRecord) {
+        guard let me = tab.people.first(where: \.me) else { return }
+        FriendsBook(context: context).toggleCheer(
+            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
+        sync.schedule()
     }
 
     private func challengesRow(_ home: FriendsHome) -> some View {
@@ -97,19 +108,9 @@ public struct FriendsHomeSection: View {
         }
         .buttonStyle(.plain)
     }
-
-    private func friendsRow(_ home: FriendsHome) -> some View {
-        NavigationLink(value: FriendsScreenRoute()) {
-            HomeFriendsRow(title: "Friends", detail: home.news) {
-                FaceStack(people: home.faces)
-                    .frame(width: 40, alignment: .leading)
-            }
-        }
-        .buttonStyle(.plain)
-    }
 }
 
-/// One row of the Friends section: something on the left, a title, a line
+/// The challenge row: something on the left, a title, a line
 /// under it, and a chevron.
 private struct HomeFriendsRow<Leading: View, Trailing: View>: View {
     let title: LocalizedStringKey
@@ -150,11 +151,5 @@ private struct HomeFriendsRow<Leading: View, Trailing: View>: View {
     }
 }
 
-extension HomeFriendsRow where Trailing == EmptyView {
-    init(title: LocalizedStringKey, detail: String?, @ViewBuilder leading: () -> Leading) {
-        self.init(title: title, detail: detail, leading: leading) { EmptyView() }
-    }
-}
-
-/// Friends, pushed from the Friends row on Home.
+/// Friends, pushed from its card on Today.
 struct FriendsScreenRoute: Hashable {}

@@ -1,0 +1,81 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftUI
+
+/// Friends, one row each: what they did last and Cheer beside it. A row
+/// opens that workout, or the friend's page while they have shared none.
+/// Past the first few, "All friends" opens the whole list.
+struct FriendNewsSection: View {
+    static let shown = 6
+
+    let tab: FriendsTabRecord
+    let week: FriendsWeek
+    let onOpen: (FriendWorkoutRecord) -> Void
+    let onCheer: (FriendWorkoutRecord) -> Void
+
+    @State private var cheers = 0
+
+    var body: some View {
+        let news = FriendNews.all(tab)
+        VStack(spacing: 0) {
+            ForEach(Array(news.prefix(Self.shown).enumerated()), id: \.element.id) { index, item in
+                if index > 0 { Divider().padding(.leading, 68) }
+                row(item)
+            }
+            if news.count > Self.shown {
+                Divider().padding(.leading, Space.s4)
+                SeeAllRow(title: String(localized: "All \(news.count) friends"), route: FriendsListRoute())
+            }
+        }
+        .cardSurface()
+        .cue(.lightTap, trigger: cheers)
+    }
+
+    private func row(_ item: FriendNews) -> some View {
+        SideBySide {
+            if let workout = item.workout {
+                Button {
+                    onOpen(workout)
+                } label: {
+                    words(item)
+                }
+                .buttonStyle(.plain)
+            } else {
+                NavigationLink(value: FriendPageRoute(friendID: item.id)) { words(item) }.buttonStyle(.plain)
+            }
+        } trailing: {
+            if let workout = item.workout {
+                CheerButton(workout: workout) {
+                    if !workout.cheered { cheers += 1 }
+                    onCheer(workout)
+                }
+            } else {
+                Chevron()
+            }
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s1)
+    }
+
+    private func words(_ item: FriendNews) -> some View {
+        HStack(spacing: Space.s3) {
+            FriendFace(id: item.id, name: item.friend.displayName, color: week.colors[item.id])
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.title.map { "\(item.name) · \($0)" } ?? item.name)
+                    .font(.topsetHeadline)
+                    .foregroundStyle(Palette.ink)
+                    .maxLines(1)
+                if let detail = item.detail() {
+                    HStack(spacing: Space.s1) {
+                        if item.lift?.newBest == true { NewBestMark(.star) }
+                        Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}

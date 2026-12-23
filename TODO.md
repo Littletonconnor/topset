@@ -30,12 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Pick a direction for friends and challenges** (since 23 Dec; thread
-      "Rethink friends and challenges"; [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends),
-      boards FR). A · Load the bar (recommended): friends share one barbell a
-      week and a challenge is one sentence. B · The trail: everyone's face
-      moves along one path. Or A with trails for miles. Walks and runs count
-      together in each.
 - [ ] 🙋 **Add Photos to App Privacy** (since 23 Dec) in App Store Connect
       before the next version goes to Apple: Photos or Videos, linked to the
       lifter, App Functionality only, no tracking. Friends can now see a
@@ -792,6 +786,10 @@ everything else (Connor, 21 Dec).
 - [x] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
       and "next level at" in `packages/training` with `lift-levels.json`,
       and the Swift port running the same fixture.
+- [ ] 🤖 The new Friends (Connor chose Build it, 23 Dec; canvas boards FR).
+      Built: the week's bar and trail on one Today card and one Friends
+      screen. Next: the full-screen trail, cheers that greet the next
+      workout, walk or run, and races in place of the eight challenge kinds.
 - [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
       four What friends see switches; routes to add, remove, block, report,
       cheer, and read the Friends tab and a friend's page; every read

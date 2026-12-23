@@ -111,6 +111,8 @@ export const WeekDistance = z.object({ athlete_id: AthleteID, metres: z.number()
  * and run. Someone who doesn't share their days is on neither.
  */
 export const WeekTogether = z.object({
+  /** The reader's Monday, so a phone that kept last week's copy knows it is over. Null with no friends. */
+  from: LocalDate.nullable(),
   /** Everyone's planned workouts; someone with no plan adds only what they did. */
   planned: z.number().int().min(0),
   /** In the order they went on, never more per person than they planned. */
@@ -125,7 +127,7 @@ export const FriendsTab = z.object({
   latest: z.array(FriendWorkout),
   /** The reader's own last workouts, newest first, with who cheered each. */
   mine: z.array(FriendWorkout).default([]),
-  week: WeekTogether.default({ planned: 0, plates: [], distances: [] }),
+  week: WeekTogether.default({ from: null, planned: 0, plates: [], distances: [] }),
   strength: z.array(StrengthBoard),
 });
 

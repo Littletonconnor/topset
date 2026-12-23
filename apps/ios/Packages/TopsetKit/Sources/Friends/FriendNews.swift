@@ -1,0 +1,71 @@
+import Contracts
+import Foundation
+import Store
+import Training
+
+/// One friend's row: their newest workout in a few words, or this week's
+/// days while they have shared none.
+struct FriendNews: Identifiable, Equatable {
+    let friend: FriendRecord
+    let workout: FriendWorkoutRecord?
+
+    var id: String { friend.athleteID }
+    var name: String { FriendsText.firstName(friend.displayName) }
+
+    /// The best thing in the workout: a lift with a new best, else its first lift; nil for a run or a walk.
+    var lift: FriendLiftRecord? {
+        guard let workout, workout.metres == nil else { return nil }
+        return workout.lifts.first(where: \.newBest) ?? workout.lifts.first
+    }
+
+    /// "Push", or "3.1 mi walk".
+    var title: String? { workout.map(FriendNews.title) }
+
+    /// "Bench Press 205 × 6" for a new best, else when it was; a friend with
+    /// no workouts to show has their week.
+    func detail(now: Date = .now) -> String? {
+        guard let workout else { return FriendsText.week(friend.week) }
+        guard let lift, lift.newBest else { return FriendsText.day(workout.localDate, now: now) }
+        return FriendNews.best(lift)
+    }
+
+    /// Everyone the lifter added: newest workout first, then by the server's
+    /// order, how much of their plan they have done.
+    static func all(_ tab: FriendsTabRecord) -> [FriendNews] {
+        let newest = Dictionary(tab.latest.map { ($0.athleteID, $0) }) { first, _ in first }
+        let friends = tab.people.filter { !$0.me }.map { FriendNews(friend: $0, workout: newest[$0.athleteID]) }
+        let ranked = tab.latest.map(\.athleteID)
+        return friends.enumerated().sorted { one, two in
+            let first = ranked.firstIndex(of: one.element.id) ?? ranked.count + one.offset
+            let second = ranked.firstIndex(of: two.element.id) ?? ranked.count + two.offset
+            return first < second
+        }.map(\.element)
+    }
+
+    /// "Push", "3.1 mi walk" or "3.1 mi run".
+    static func title(_ workout: FriendWorkoutRecord) -> String {
+        guard let metres = workout.metres else { return workout.name }
+        let distance = FriendsText.distance(metres)
+        return walked(workout) ? String(localized: "\(distance) walk") : String(localized: "\(distance) run")
+    }
+
+    /// "Riley trained Push", "Maya walked 3.1 mi" or "Maya ran 3.1 mi".
+    static func headline(_ workout: FriendWorkoutRecord) -> String {
+        let name = FriendsText.firstName(workout.displayName)
+        guard let metres = workout.metres else { return String(localized: "\(name) trained \(workout.name)") }
+        let distance = FriendsText.distance(metres)
+        return walked(workout)
+            ? String(localized: "\(name) walked \(distance)") : String(localized: "\(name) ran \(distance)")
+    }
+
+    /// "Bench Press 205 × 6", or the lift alone for a friend who hides weights.
+    static func best(_ lift: FriendLiftRecord, unit: WeightUnit = .current) -> String {
+        let name = Catalog.name(lift.exerciseID)
+        guard let top = lift.topSet else { return name }
+        return "\(name) \(loadLabel(top.loadLb, unit: unit)) × \(top.reps)"
+    }
+
+    private static func walked(_ workout: FriendWorkoutRecord) -> Bool {
+        workout.lifts.contains { RunExercises.isWalk($0.exerciseID) }
+    }
+}

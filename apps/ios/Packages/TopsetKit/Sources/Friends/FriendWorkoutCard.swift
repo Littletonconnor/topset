@@ -18,7 +18,7 @@ struct FriendWorkoutCard: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             ForEach(workout.lifts, id: \.exerciseID) { lift in
-                liftRow(lift)
+                FriendLiftRow(lift: lift)
             }
             footer
         }
@@ -45,7 +45,32 @@ struct FriendWorkoutCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func liftRow(_ lift: FriendLiftRecord) -> some View {
+    private var footer: some View {
+        SideBySide {
+            HStack(spacing: Space.s2) {
+                if let line = FriendsText.cheered(workout.cheeredBy, meID: meID) {
+                    FaceStack(people: workout.cheeredBy, meID: meID)
+                    Text(verbatim: line)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .maxLines(1)
+                }
+            }
+        } trailing: {
+            if let onCheer, !mine { CheerButton(workout: workout, action: onCheer) }
+        }
+        .frame(minHeight: HitTarget.min)
+        .padding(.horizontal, Space.s4)
+        .padding(.top, Space.s1)
+        .padding(.bottom, Space.s3)
+    }
+}
+
+/// One lift in a friend's workout: its drawing, a star for a new best, and the top set when they share weights.
+struct FriendLiftRow: View {
+    let lift: FriendLiftRecord
+
+    var body: some View {
         HStack(spacing: Space.s3) {
             ExerciseIcon(lift.exerciseID, size: 36)
             SideBySide {
@@ -68,33 +93,5 @@ struct FriendWorkoutCard: View {
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s1)
         .accessibilityElement(children: .combine)
-    }
-
-    private var footer: some View {
-        SideBySide {
-            HStack(spacing: Space.s2) {
-                if let line = FriendsText.cheered(workout.cheeredBy, meID: meID) {
-                    FaceStack(people: workout.cheeredBy, meID: meID)
-                    Text(verbatim: line)
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .maxLines(1)
-                }
-            }
-        } trailing: {
-            if let onCheer, !mine {
-                Button(action: onCheer) {
-                    Label(
-                        workout.cheered ? "Cheered" : "Cheer",
-                        systemImage: workout.cheered ? "hands.clap.fill" : "hands.clap")
-                }
-                .buttonStyle(PillButtonStyle(prominent: !workout.cheered))
-                .accessibilityHint(workout.cheered ? "Takes your cheer back" : "Tells them you saw it")
-            }
-        }
-        .frame(minHeight: HitTarget.min)
-        .padding(.horizontal, Space.s4)
-        .padding(.top, Space.s1)
-        .padding(.bottom, Space.s3)
     }
 }

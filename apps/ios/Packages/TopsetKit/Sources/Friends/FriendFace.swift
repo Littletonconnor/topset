@@ -12,8 +12,17 @@ struct FriendFace: View {
     let name: String
     var me = false
     var size: CGFloat = 40
+    /// Their colour on the bar and the trail: a ring round the photo, and the initial's own circle.
+    var color: PlateColor?
 
     var body: some View {
+        picture.overlay {
+            if let color { Circle().strokeBorder(color.fill, lineWidth: max(2, size / 14)) }
+        }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
         if me {
             ProfileAvatar(size: size) { initial }
         } else if let photo = photos[id] {
@@ -28,9 +37,9 @@ struct FriendFace: View {
         Text(verbatim: FriendsText.initial(name))
             .font(size < 32 ? .topsetLabel : .topsetHeadline)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(color?.ink ?? Palette.ink)
             .frame(width: size, height: size)
-            .background(Palette.fillControlStrong, in: .circle)
+            .background(color?.fill ?? Palette.fillControlStrong, in: .circle)
             .accessibilityHidden(true)
     }
 }

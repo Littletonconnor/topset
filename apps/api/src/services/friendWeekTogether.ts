@@ -35,7 +35,9 @@ export function weekTogether(people: readonly Person[]): WeekTogether {
   const plates = done
     .flatMap(({ person, workouts }) => workouts.map((head) => ({ person, head })))
     .toSorted((a, b) => startOf(a.head).localeCompare(startOf(b.head)));
+  const me = people.find((person) => person.me);
   return {
+    from: me === undefined ? null : weekStart(me.lifter.today),
     planned: done.reduce((sum, { person, workouts }) => sum + (person.lifter.planned ?? workouts.length), 0),
     plates: plates.map(({ person, head }) => ({
       athlete_id: person.lifter.id,
