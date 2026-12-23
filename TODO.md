@@ -1462,11 +1462,11 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 
 ## How to do each exercise
 
-**Done when every catalog exercise has cues from a named coach and its
-muscles shown on its Exercise screen.**
+**Done when every catalog exercise has cues, tips and its muscles shown on
+its Exercise screen.**
 
-- [x] 🤖 One to four cues in the order of the rep and what to change when it
-      goes wrong for each catalog exercise, each from a coach's own work, in
+- [x] 🤖 One to four cues in the order of the rep, then one-line tips, for
+      each catalog exercise, each from a coach's own work, in
       `packages/catalog/guides.json`.
 - [x] 🤖 Shown on the Exercise screen and from the lift's ⋯ menu
       mid-workout, with the exercise's drawing.
