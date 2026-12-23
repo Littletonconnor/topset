@@ -56,7 +56,7 @@ struct LitLifter: View {
     ) {
         var closed = context
         closed.addFilter(.alphaThreshold(min: 0.42, color: color))
-        closed.addFilter(.blur(radius: layout.figure * 0.018))
+        closed.addFilter(.blur(radius: layout.figure * 0.012))
         closed.drawLayer { $0.draw(solid, in: frame) }
     }
 
