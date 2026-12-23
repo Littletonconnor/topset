@@ -36,9 +36,10 @@ public enum DemoSeed {
         case year
         /// no-program's lifts with 12 weeks of runs and walks beside them.
         case runner
-        /// week3 with five friends, a challenge of each kind running, results
-        /// to open and two monthly groups.
+        /// week3 with seven friends, both kinds of race running, and results to open.
         case friends
+        /// friends, with everyone's workouts for the week done.
+        case fullBar = "full-bar"
         /// no-program with one friend who just joined and nothing running.
         case firstFriend = "first-friend"
         /// 13 weeks of a four-day program with nothing missed: the lifter in
@@ -59,7 +60,7 @@ public enum DemoSeed {
             name: "Sam", account: .init(email: nil, appleUserID: nil), goal: .strength, experience: .intermediate)
         athlete.setupStep = nil
         switch scenario {
-        case .week3, .kilograms, .midWorkout, .friends:
+        case .week3, .kilograms, .midWorkout, .friends, .fullBar:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
         case .firstDay:

@@ -21,14 +21,18 @@ struct DemoFriends {
     static let jo = Person(id: "ath_jo", name: "Jo Park")
     static let alexandra = Person(id: "ath_alexandra", name: "Alexandra Fitzgerald-Jones")
     static let theo = Person(id: "ath_theo", name: "Theo Lind")
-    static let everyone = [sam, riley, maya, jo, alexandra, theo]
+    static let priya = Person(id: "ath_priya", name: "Priya Nair")
+    static let ben = Person(id: "ath_ben", name: "Ben Ito")
 
     private let today: Date
     private let monday: Date
     /// The lifter's last workout on the phone, which Riley cheered.
     private let lastWorkout: String
+    /// Everyone's planned workouts are done, for the full bar's page.
+    private let barIsFull: Bool
 
-    init(now: Date, lastWorkout: String? = nil) {
+    init(now: Date, lastWorkout: String? = nil, barIsFull: Bool = false) {
+        self.barIsFull = barIsFull
         self.lastWorkout = lastWorkout ?? "ses_sam"
         today = Calendar.iso.startOfDay(for: now)
         monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? today
@@ -72,12 +76,15 @@ extension DemoFriends {
                 person(Self.sam, trained: 2, planned: 3), person(Self.riley, trained: 3, planned: 4),
                 person(Self.maya, trained: 3, planned: 3), person(Self.jo, trained: 1, planned: 2),
                 person(Self.alexandra, trained: 0, planned: 2), person(Self.theo, trained: nil, planned: nil),
+                person(Self.priya, trained: nil, planned: nil), person(Self.ben, trained: nil, planned: nil),
             ],
             "latest": [rileyWorkout, mayaWalk, joWorkout],
             "mine": [samWorkout],
             "week": weekTogether,
             "strength": [
-                board("barbell-bench-press", ["intermediate", "advanced", "beginner"], [3.1, 1.4, 6.2]),
+                board(
+                    "barbell-bench-press", ["intermediate", "advanced", "beginner", "novice", "elite"],
+                    [3.1, 1.4, 6.2, 0, 0.8]),
                 board("back-squat", ["intermediate", "intermediate", "novice"], [2.4, 0, 4.8]),
             ],
         ])
@@ -192,12 +199,14 @@ extension DemoFriends {
         ]
     }
 
-    /// Nine of the week's 14 workouts, three with a new best, and four people on the trail.
+    /// Nine of the week's 14 workouts, or all of them, and four people on the trail.
     private var weekTogether: JSON {
-        let order = [
-            (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.jo, false), (Self.maya, true),
-            (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.riley, true),
-        ]
+        let rest = [(Self.sam, true), (Self.jo, false), (Self.alexandra, false), (Self.alexandra, true)]
+        let order =
+            [
+                (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.jo, false), (Self.maya, true),
+                (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.riley, true),
+            ] + (barIsFull ? rest + [(Self.riley, false)] : [])
         let plates = order.map { person, best -> JSON in
             ["athlete_id": person.id, "local_date": ago(0), "new_best": best]
         }
@@ -217,9 +226,10 @@ extension DemoFriends {
         ]
     }
 
-    /// Sam, Riley and Maya on one lift.
+    /// The first few people on one lift: as many as there are levels.
     private func board(_ exerciseID: String, _ levels: [String], _ gains: [Double]) -> JSON {
-        let rows = zip([Self.sam, Self.riley, Self.maya], zip(levels, gains)).map { person, figures in
+        let rows = zip([Self.sam, Self.riley, Self.maya, Self.jo, Self.alexandra], zip(levels, gains)).map {
+            person, figures in
             Self.named(person).merging(["level": figures.0, "gain_pct": figures.1]) { $1 }
         }
         return ["exercise_id": exerciseID, "rows": rows]

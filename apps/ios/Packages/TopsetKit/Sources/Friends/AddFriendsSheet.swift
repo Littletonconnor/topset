@@ -39,10 +39,10 @@ public struct AddFriendsSheet: View {
                 Section {
                     ComingAlong().frame(height: 150).listRowInsets(EdgeInsets())
                 }
-                if sync.configuration == nil {
-                    signInSection
-                } else if let link {
+                if let link {
                     linkSection(link)
+                } else if sync.configuration == nil {
+                    signInSection
                 } else {
                     FriendLinkWaiting()
                 }

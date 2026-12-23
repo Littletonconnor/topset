@@ -110,7 +110,8 @@ extension FriendsScreen {
                 .frame(height: 176)
                 .cardSurface()
                 .clipShape(.rect(cornerRadius: Radius.xl))
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("\(week.done) of \(week.planned) workouts this week"))
             if let done = FullBar(week, tab: tab, monday: FriendsWeek.monday()) {
                 Button {
                     full = done

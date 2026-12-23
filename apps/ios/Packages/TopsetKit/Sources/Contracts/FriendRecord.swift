@@ -28,6 +28,12 @@ public struct FriendInviteRecord: Codable, Hashable, Sendable {
         case displayName = "display_name"
         case alreadyFriends = "already_friends"
     }
+
+    public init(athleteID: String, displayName: String, alreadyFriends: Bool) {
+        self.athleteID = athleteID
+        self.displayName = displayName
+        self.alreadyFriends = alreadyFriends
+    }
 }
 
 /// What every friend may see: GET and PUT /v1/friends/sharing.

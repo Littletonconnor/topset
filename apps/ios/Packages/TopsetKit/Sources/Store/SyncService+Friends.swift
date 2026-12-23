@@ -29,7 +29,8 @@ extension SyncService {
 
     /// Who a link belongs to, for "Add Sam as a friend?".
     public func friendInvite(code: String) async -> InviteLookup {
-        switch await friendsRequest(area: "friends.invite", { try await $0.friendInvite(code: code) }) {
+        if let staged = ScreenTour.invite { return staged }
+        return switch await friendsRequest(area: "friends.invite", { try await $0.friendInvite(code: code) }) {
         case .done(let invite): .found(invite)
         case .gone: .dead
         case .needsAccount: .needsAccount

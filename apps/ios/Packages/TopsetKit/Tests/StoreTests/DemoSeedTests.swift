@@ -108,7 +108,7 @@ struct DemoSeedTests {
         seed(.friends)
         let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
         #expect(state.hasFriends)
-        #expect(state.tab.people.count == 6)
+        #expect(state.tab.people.count == 8)
         #expect(state.challenges.running.count == 2)
         #expect(state.challenges.invites.count == 2)
         #expect(state.challenges.past.count == 3)
@@ -116,6 +116,14 @@ struct DemoSeedTests {
         #expect(state.runsTogether.asks.count == 1)
         #expect(state.month?.people.count == 4)
         #expect(try context.fetch(FetchDescriptor<FriendPageState>()).first?.page != nil)
+    }
+
+    @Test("full-bar has every planned workout done")
+    func fullBarIsFull() throws {
+        seed(.fullBar)
+        let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
+        let week = try #require(state.tab.week)
+        #expect(week.plates.count == week.planned)
     }
 
     @Test("first-friend has one friend and nothing running")

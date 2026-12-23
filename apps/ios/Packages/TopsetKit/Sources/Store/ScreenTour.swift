@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import SwiftData
 
@@ -56,6 +57,21 @@ public enum ScreenTour {
     public static func page(in prefix: String) -> String? {
         guard let current, current.hasPrefix(prefix + "-") else { return nil }
         return String(current.dropFirst(prefix.count + 1))
+    }
+
+    /// What a friend link finds when the tour opens one, with no server to
+    /// ask: `friend-invite` a person to add, `friend-invite-friends` one who is
+    /// a friend already, `friend-invite-dead` a replaced link. Nil otherwise.
+    static var invite: SyncService.InviteLookup? {
+        func riley(already: Bool) -> SyncService.InviteLookup {
+            .found(.init(athleteID: "ath_riley", displayName: "Riley Chen", alreadyFriends: already))
+        }
+        return switch current {
+        case "friend-invite": riley(already: false)
+        case "friend-invite-friends": riley(already: true)
+        case "friend-invite-dead": .dead
+        default: nil
+        }
     }
 
     /// Makes the seeded lifter match the screen: appearance follows the
