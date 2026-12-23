@@ -1,5 +1,6 @@
 import DesignSystem
 import Foundation
+import Store
 import Testing
 
 @testable import Contracts
