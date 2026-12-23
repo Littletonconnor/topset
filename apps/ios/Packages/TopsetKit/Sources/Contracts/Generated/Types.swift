@@ -358,6 +358,26 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)`.
     func uncheerWorkout(_ input: Operations.UncheerWorkout.Input) async throws -> Operations.UncheerWorkout.Output
+    /// Which friends show a photo, and each photo's version.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/photos`.
+    /// - Remark: Generated from `#/paths//v1/friends/photos/get(getFriendPhotos)`.
+    func getFriendPhotos(_ input: Operations.GetFriendPhotos.Input) async throws -> Operations.GetFriendPhotos.Output
+    /// Shows the lifter's photo to their friends. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)`.
+    func putPhoto(_ input: Operations.PutPhoto.Input) async throws -> Operations.PutPhoto.Output
+    /// Stops showing the lifter's photo, and deletes it from the server. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)`.
+    func deletePhoto(_ input: Operations.DeletePhoto.Input) async throws -> Operations.DeletePhoto.Output
+    /// One friend's photo, or the lifter's own.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/{id}/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)`.
+    func getFriendPhoto(_ input: Operations.GetFriendPhoto.Input) async throws -> Operations.GetFriendPhoto.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -1205,6 +1225,46 @@ extension APIProtocol {
         headers: Operations.UncheerWorkout.Input.Headers = .init()
     ) async throws -> Operations.UncheerWorkout.Output {
         try await uncheerWorkout(Operations.UncheerWorkout.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Which friends show a photo, and each photo's version.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/photos`.
+    /// - Remark: Generated from `#/paths//v1/friends/photos/get(getFriendPhotos)`.
+    package func getFriendPhotos(headers: Operations.GetFriendPhotos.Input.Headers = .init()) async throws -> Operations.GetFriendPhotos.Output {
+        try await getFriendPhotos(Operations.GetFriendPhotos.Input(headers: headers))
+    }
+    /// Shows the lifter's photo to their friends. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)`.
+    package func putPhoto(
+        headers: Operations.PutPhoto.Input.Headers = .init(),
+        body: Operations.PutPhoto.Input.Body
+    ) async throws -> Operations.PutPhoto.Output {
+        try await putPhoto(Operations.PutPhoto.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Stops showing the lifter's photo, and deletes it from the server. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)`.
+    package func deletePhoto(headers: Operations.DeletePhoto.Input.Headers = .init()) async throws -> Operations.DeletePhoto.Output {
+        try await deletePhoto(Operations.DeletePhoto.Input(headers: headers))
+    }
+    /// One friend's photo, or the lifter's own.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/{id}/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)`.
+    package func getFriendPhoto(
+        path: Operations.GetFriendPhoto.Input.Path,
+        headers: Operations.GetFriendPhoto.Input.Headers = .init()
+    ) async throws -> Operations.GetFriendPhoto.Output {
+        try await getFriendPhoto(Operations.GetFriendPhoto.Input(
             path: path,
             headers: headers
         ))
@@ -20580,6 +20640,953 @@ package enum Operations {
             }
         }
     }
+    /// Which friends show a photo, and each photo's version.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/photos`.
+    /// - Remark: Generated from `#/paths//v1/friends/photos/get(getFriendPhotos)`.
+    package enum GetFriendPhotos {
+        package static let id: Swift.String = "getFriendPhotos"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/photos/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendPhotos.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendPhotos.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetFriendPhotos.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.GetFriendPhotos.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photos/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photos/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FriendPhotos)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FriendPhotos {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhotos.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhotos.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The versions.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photos/get(getFriendPhotos)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetFriendPhotos.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetFriendPhotos.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photos/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photos/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhotos.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhotos.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photos/get(getFriendPhotos)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetFriendPhotos.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetFriendPhotos.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photos/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photos/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhotos.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhotos.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photos/get(getFriendPhotos)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetFriendPhotos.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetFriendPhotos.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Shows the lifter's photo to their friends. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)`.
+    package enum PutPhoto {
+        package static let id: Swift.String = "putPhoto"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutPhoto.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutPhoto.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutPhoto.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.PhotoSpec)
+            }
+            package var body: Operations.PutPhoto.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            package init(
+                headers: Operations.PutPhoto.Input.Headers = .init(),
+                body: Operations.PutPhoto.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutPhoto.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutPhoto.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutPhoto.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutPhoto.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a JPEG, or too large.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutPhoto.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutPhoto.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutPhoto.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutPhoto.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutPhoto.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutPhoto.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photo/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutPhoto.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutPhoto.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/put(putPhoto)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutPhoto.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutPhoto.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stops showing the lifter's photo, and deletes it from the server. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)`.
+    package enum DeletePhoto {
+        package static let id: Swift.String = "deletePhoto"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/photo/DELETE/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeletePhoto.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeletePhoto.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.DeletePhoto.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.DeletePhoto.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Deleted.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.DeletePhoto.Output.NoContent)
+            /// Deleted.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.DeletePhoto.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photo/DELETE/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photo/DELETE/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeletePhoto.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeletePhoto.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.DeletePhoto.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.DeletePhoto.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/photo/DELETE/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/photo/DELETE/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.DeletePhoto.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.DeletePhoto.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/photo/delete(deletePhoto)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.DeletePhoto.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.DeletePhoto.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One friend's photo, or the lifter's own.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/{id}/photo`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)`.
+    package enum GetFriendPhoto {
+        package static let id: Swift.String = "getFriendPhoto"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/path/id`.
+                package var id: Components.Schemas.AthleteID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.AthleteID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.GetFriendPhoto.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendPhoto.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendPhoto.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetFriendPhoto.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.GetFriendPhoto.Input.Path,
+                headers: Operations.GetFriendPhoto.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FriendPhoto)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FriendPhoto {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhoto.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhoto.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The photo.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetFriendPhoto.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetFriendPhoto.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhoto.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhoto.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetFriendPhoto.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetFriendPhoto.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhoto.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhoto.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetFriendPhoto.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetFriendPhoto.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/photo/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendPhoto.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendPhoto.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not friends, or they show no photo.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetFriendPhoto.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.GetFriendPhoto.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }
 extension Components {
     /// Types generated from the `#/components/headers` section of the OpenAPI document.
@@ -33701,6 +34708,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/FriendReportSpec/reason`.
             @frozen package enum ReasonPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case name = "name"
+                case photo = "photo"
                 case pretending = "pretending"
                 case spam = "spam"
                 case other = "other"
@@ -33736,6 +34744,147 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "reason"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PhotoVersion`.
+        package typealias PhotoVersion = Swift.String
+        /// - Remark: Generated from `#/components/schemas/PhotoSpec`.
+        package struct PhotoSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PhotoSpec/jpeg_base64`.
+            package var jpegBase64: OpenAPIRuntime.Base64EncodedData
+            /// Creates a new `PhotoSpec`.
+            ///
+            /// - Parameters:
+            ///   - jpegBase64:
+            package init(jpegBase64: OpenAPIRuntime.Base64EncodedData) {
+                self.jpegBase64 = jpegBase64
+            }
+            package enum CodingKeys: String, CodingKey {
+                case jpegBase64 = "jpeg_base64"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.jpegBase64 = try container.decode(
+                    OpenAPIRuntime.Base64EncodedData.self,
+                    forKey: .jpegBase64
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "jpeg_base64"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FriendPhoto`.
+        package struct FriendPhoto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FriendPhoto/version`.
+            package var version: Components.Schemas.PhotoVersion
+            /// - Remark: Generated from `#/components/schemas/FriendPhoto/jpeg_base64`.
+            package var jpegBase64: OpenAPIRuntime.Base64EncodedData
+            /// Creates a new `FriendPhoto`.
+            ///
+            /// - Parameters:
+            ///   - version:
+            ///   - jpegBase64:
+            package init(
+                version: Components.Schemas.PhotoVersion,
+                jpegBase64: OpenAPIRuntime.Base64EncodedData
+            ) {
+                self.version = version
+                self.jpegBase64 = jpegBase64
+            }
+            package enum CodingKeys: String, CodingKey {
+                case version
+                case jpegBase64 = "jpeg_base64"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.version = try container.decode(
+                    Components.Schemas.PhotoVersion.self,
+                    forKey: .version
+                )
+                self.jpegBase64 = try container.decode(
+                    OpenAPIRuntime.Base64EncodedData.self,
+                    forKey: .jpegBase64
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "version",
+                    "jpeg_base64"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FriendPhotoVersion`.
+        package struct FriendPhotoVersion: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FriendPhotoVersion/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/FriendPhotoVersion/version`.
+            package var version: Components.Schemas.PhotoVersion
+            /// Creates a new `FriendPhotoVersion`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - version:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                version: Components.Schemas.PhotoVersion
+            ) {
+                self.athleteId = athleteId
+                self.version = version
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case version
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.version = try container.decode(
+                    Components.Schemas.PhotoVersion.self,
+                    forKey: .version
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "version"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FriendPhotos`.
+        package struct FriendPhotos: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FriendPhotos/mine`.
+            package var mine: Components.Schemas.FriendPhotoVersion?
+            /// - Remark: Generated from `#/components/schemas/FriendPhotos/friends`.
+            package var friends: [Components.Schemas.FriendPhotoVersion]
+            /// Creates a new `FriendPhotos`.
+            ///
+            /// - Parameters:
+            ///   - mine:
+            ///   - friends:
+            package init(
+                mine: Components.Schemas.FriendPhotoVersion? = nil,
+                friends: [Components.Schemas.FriendPhotoVersion]
+            ) {
+                self.mine = mine
+                self.friends = friends
+            }
+            package enum CodingKeys: String, CodingKey {
+                case mine
+                case friends
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.mine = try container.decodeIfPresent(
+                    Components.Schemas.FriendPhotoVersion.self,
+                    forKey: .mine
+                )
+                self.friends = try container.decode(
+                    [Components.Schemas.FriendPhotoVersion].self,
+                    forKey: .friends
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "mine",
+                    "friends"
                 ])
             }
         }

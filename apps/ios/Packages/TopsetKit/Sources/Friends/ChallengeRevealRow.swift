@@ -26,7 +26,7 @@ struct ChallengeRevealRow: View {
                         .opacity(shown ? 1 : 0)
                         .motion(.fade, value: shown)
                 }
-                FriendFace(name: line.fullName, me: line.me, size: 32)
+                FriendFace(id: line.id, name: line.fullName, me: line.me, size: 32)
                 SideBySide {
                     Text(verbatim: line.name)
                         .font(landed && line.won ? .topsetHeadline : .topsetBody)

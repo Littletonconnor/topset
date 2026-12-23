@@ -8,6 +8,8 @@ extension EnvironmentValues {
     /// The lifter's own photo, set once at the app's root from You › Account.
     /// Nil until they pick one, and every avatar shows its symbol.
     @Entry public var profilePhoto: Image?
+    /// Photos of the friends who show theirs, by athlete id, set at the app's root.
+    @Entry public var friendPhotos: [String: Image] = [:]
 }
 
 extension Image {

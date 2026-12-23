@@ -20,7 +20,7 @@ struct FriendsHome: Equatable {
     /// Invites waiting on the lifter, shown as "1 new" on the Challenges row.
     let needsYou: Int
     let news: String
-    let faces: [String]
+    let faces: [CheererRecord]
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, groups: .empty, today: "")
 
@@ -39,7 +39,11 @@ struct FriendsHome: Equatable {
         // Fresh cheers on your own workout lead the Friends row until they age out.
         let cheers = CheersText(tab, today: today)
         news = cheers?.line ?? FriendsText.homeNews(tab)
-        faces = cheers?.faces ?? tab.people.filter { !$0.me }.map(\.displayName)
+        faces =
+            cheers?.faces
+            ?? tab.people.filter { !$0.me }.map {
+                CheererRecord(athleteID: $0.athleteID, displayName: $0.displayName)
+            }
     }
 
     /// The invite card shows before the first friend, from the second

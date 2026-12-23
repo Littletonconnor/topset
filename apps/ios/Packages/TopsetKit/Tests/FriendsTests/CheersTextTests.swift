@@ -32,7 +32,7 @@ struct CheersTextTests {
                 tab([workout("me", name: "Push day", date: "2026-12-21", cheeredBy: [alex]), theirs]),
                 today: "2026-12-21"))
         #expect(cheers.line == "Alex cheered Push day")
-        #expect(cheers.faces == ["Alex Kim"])
+        #expect(cheers.faces.map(\.displayName) == ["Alex Kim"])
         #expect(cheers.backs.first?.workout == theirs)
     }
 

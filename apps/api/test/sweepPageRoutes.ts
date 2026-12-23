@@ -15,6 +15,7 @@ export const PAGE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   "GET /terms": page("/terms"),
   "GET /support": page("/support"),
   "GET /ai": page("/ai"),
+  "GET /images/:name": page("/images/friend-link.png"),
   // No token is set in tests, so the address answers 404.
   "GET /.well-known/openai-apps-challenge": page("/.well-known/openai-apps-challenge", 404),
 };

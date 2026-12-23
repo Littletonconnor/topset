@@ -1,10 +1,13 @@
 // The columns every user row carries (rowMeta in @topset/schema): its owner,
 // who made and last changed it, a revision for sync, and a soft delete.
-import { integer, jsonb, text, timestamp } from "drizzle-orm/pg-core";
+import { customType, integer, jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import type { Actor } from "@topset/schema/attribution.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 
 export const instant = (name: string) => timestamp(name, { withTimezone: true, precision: 3, mode: "date" });
+
+/** Raw bytes. Drizzle has no column for them. */
+export const bytes = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 /** Owner and audit columns. Every table's primary key starts with athlete_id. */
 export function rowColumns() {

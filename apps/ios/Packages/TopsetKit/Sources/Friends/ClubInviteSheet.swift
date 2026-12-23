@@ -59,7 +59,7 @@ struct ClubInviteSheet: View {
         let member = byID[person.athleteID]
         if let state = ClubText.inviteState(member) {
             HStack(spacing: Space.s3) {
-                FriendFace(name: person.displayName, size: 32)
+                FriendFace(id: person.athleteID, name: person.displayName, size: 32)
                 SideBySide {
                     Text(verbatim: person.displayName).font(.topsetBody).maxLines(1)
                 } trailing: {
@@ -74,7 +74,7 @@ struct ClubInviteSheet: View {
                 if on { picked.remove(person.athleteID) } else { picked.insert(person.athleteID) }
             } label: {
                 HStack(spacing: Space.s3) {
-                    FriendFace(name: person.displayName, size: 32)
+                    FriendFace(id: person.athleteID, name: person.displayName, size: 32)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: person.displayName).font(.topsetBody).maxLines(1)
                         if let again = ClubText.askAgain(member) {

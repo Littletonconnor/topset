@@ -116,7 +116,7 @@ struct ChallengeScreen: View {
             ForEach(Array(challenge.members.enumerated()), id: \.element.id) { index, member in
                 if index > 0 { Divider().padding(.leading, 68) }
                 HStack(spacing: Space.s3) {
-                    FriendFace(name: member.displayName, me: member.me)
+                    FriendFace(id: member.athleteID, name: member.displayName, me: member.me)
                     SideBySide {
                         Text(verbatim: member.me ? "You" : member.displayName)
                             .font(member.me ? .topsetHeadline : .topsetBody)

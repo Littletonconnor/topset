@@ -1,6 +1,7 @@
 import DesignSystem
 import PhotosUI
 import Store
+import SwiftData
 import SwiftUI
 
 /// You › Account: your photo, how you signed in, sync, signing out and deleting the
@@ -19,7 +20,11 @@ struct AccountScreen: View {
     let onSignOut: () -> Void
     /// Deletes the account on the server, then everything on this phone. Nil when done.
     let onDelete: () async -> SyncService.DeleteFailure?
-    /// Kept on this iPhone only; every avatar of yours reads it.
+    /// Sends a change to who sees the photo.
+    let onPhotoChange: () -> Void
+    @Environment(\.modelContext) private var context
+    @Query private var friends: [FriendsState]
+    /// Every avatar of yours reads it.
     private let photo = ProfilePhoto.shared
     @State private var picked: PhotosPickerItem?
 
@@ -113,8 +118,11 @@ extension AccountScreen {
                 }
             }
             if hasPhoto {
+                Toggle("Show to friends", systemImage: "person.2", isOn: showsPhoto)
                 Button("Remove photo", systemImage: "trash", role: .destructive) {
                     Motion.animate(.layout) { photo.remove() }
+                    FriendsBook(context: context).photoChanged(hadPhoto: true, hasPhoto: false)
+                    onPhotoChange()
                 }
             }
         } header: {
@@ -123,7 +131,13 @@ extension AccountScreen {
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, Space.s2)
         } footer: {
-            Text("Shows beside your edits in Programs. Only on this iPhone.")
+            if !hasPhoto, showsPhoto.wrappedValue {
+                Text("Friends you add see it beside your name. You can turn that off once it’s here.")
+            } else if showsPhoto.wrappedValue {
+                Text("Friends you added see it beside your name. Your AI never does.")
+            } else {
+                Text("Only you see it, on this iPhone.")
+            }
         }
         .onChange(of: picked) { _, item in
             guard let item else { return }
@@ -134,6 +148,18 @@ extension AccountScreen {
     private func use(_ item: PhotosPickerItem) async {
         defer { picked = nil }
         guard let data = try? await item.loadTransferable(type: Data.self) else { return }
-        await photo.set(data)
+        let hadPhoto = photo.jpeg != nil
+        guard await photo.set(data) else { return }
+        FriendsBook(context: context).photoChanged(hadPhoto: hadPhoto, hasPhoto: true)
+        onPhotoChange()
+    }
+
+    private var showsPhoto: Binding<Bool> {
+        Binding(
+            get: { FriendsBook.showsPhoto(friends.first, hasPhoto: photo.jpeg != nil) },
+            set: { on in
+                FriendsBook(context: context).setShowsPhoto(on, hasPhoto: photo.jpeg != nil)
+                onPhotoChange()
+            })
     }
 }

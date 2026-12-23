@@ -88,7 +88,7 @@ struct FriendPageScreen: View {
 
     private func header(_ friend: FriendRecord) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            FriendFace(name: friend.displayName, size: 64)
+            FriendFace(id: friend.athleteID, name: friend.displayName, size: 64)
             Text(verbatim: friend.displayName)
                 .font(.topsetTitle1)
                 .foregroundStyle(Palette.ink)

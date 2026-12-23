@@ -34,7 +34,7 @@ struct RanWithAsksSection: View {
     private func row(_ ask: RanWithAskRecord) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(spacing: Space.s3) {
-                FriendFace(name: ask.fromName, size: 40)
+                FriendFace(id: ask.fromID, name: ask.fromName, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: RanWithText.ask(ask)).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text(verbatim: RanWithText.run(ask))

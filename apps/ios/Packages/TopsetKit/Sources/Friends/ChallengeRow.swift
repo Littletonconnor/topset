@@ -42,7 +42,7 @@ struct ChallengeRow: View {
         if challenge.kind == .duel, let lift = challenge.exerciseID {
             ExerciseIcon(lift, size: 40)
         } else if challenge.kind.isPair, let other = others.first {
-            FriendFace(name: other.displayName)
+            FriendFace(id: other.athleteID, name: other.displayName)
         } else {
             ChallengeGlyph(kind: challenge.kind)
         }

@@ -72,7 +72,7 @@ async function friendSince(deps: Deps, caller: Caller, other: AthleteID): Promis
 }
 
 /**
- * The first name on a live link, for the page and the Messages preview a
+ * The name on a live link, for the page and the Messages preview a
  * signed-out visitor sees: the owner sent the link to show it. null for no such
  * link.
  */

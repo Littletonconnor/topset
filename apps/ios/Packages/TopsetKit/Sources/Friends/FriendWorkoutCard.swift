@@ -28,7 +28,7 @@ struct FriendWorkoutCard: View {
 
     private var header: some View {
         HStack(spacing: Space.s3) {
-            FriendFace(name: workout.displayName, me: mine)
+            FriendFace(id: workout.athleteID, name: workout.displayName, me: mine)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(mine ? "You" : FriendsText.firstName(workout.displayName)) · \(workout.name)")
                     .font(.topsetHeadline)
@@ -74,7 +74,7 @@ struct FriendWorkoutCard: View {
         SideBySide {
             HStack(spacing: Space.s2) {
                 if let line = FriendsText.cheered(workout.cheeredBy, meID: meID) {
-                    FaceStack(names: workout.cheeredBy.map { ($0.displayName, $0.athleteID == meID) })
+                    FaceStack(people: workout.cheeredBy, meID: meID)
                     Text(verbatim: line)
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
