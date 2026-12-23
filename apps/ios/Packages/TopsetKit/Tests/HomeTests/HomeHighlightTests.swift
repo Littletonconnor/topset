@@ -86,6 +86,8 @@ extension HomeHighlightTests {
         let asked = try #require(HomeHighlight.monthChallenge(month, size: .challenging))
         #expect(asked.sentence.hasPrefix("Train 14 days in "))
         #expect(asked.detail == "0 so far · 14 to go")
+        #expect(HomeHighlight.reachedDetail(done: 9, target: 8) == "9 days, 1 past your goal")
+        #expect(HomeHighlight.reachedDetail(done: 8, target: 8) == "8 days, right on your goal")
         #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.sentence.hasPrefix("Train 16 days") == true)
         month.monthsBefore = []
         #expect(HomeHighlight.monthChallenge(month, size: .challenging) == nil)

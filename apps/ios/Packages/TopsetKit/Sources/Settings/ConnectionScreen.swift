@@ -105,12 +105,32 @@ struct ConnectionScreen: View {
 
     private var abilities: some View {
         Section {
-            SettingsLabel("Read your training", symbol: "chart.bar.doc.horizontal")
-            SettingsLabel("Propose programs and changes", symbol: "square.and.pencil")
-            SettingsLabel("Save notes and reports", symbol: "pencil")
+            ForEach(Self.abilities(connection.scopes)) { ability in
+                SettingsLabel(ability.title, symbol: ability.symbol)
+            }
         } header: {
             SectionLabel("Can")
         }
+    }
+
+    /// What the lifter allowed at sign-in, in the consent page's order. Reading
+    /// is always on; Health and findings have their own switches below.
+    static func abilities(_ scopes: [String]) -> [Ability] {
+        let granted = [
+            Ability(scope: "program:propose", title: "Propose programs and changes", symbol: "square.and.pencil"),
+            Ability(scope: "log:write", title: "Log workouts you describe", symbol: "dumbbell"),
+            Ability(scope: "notes:write", title: "Save check-ins and notes", symbol: "pencil"),
+        ]
+        return [Ability(scope: "training:read", title: "Read your training", symbol: "chart.bar.doc.horizontal")]
+            + granted.filter { scopes.contains($0.scope) }
+    }
+
+    /// One row under Can: the scope that grants it, and how it reads.
+    struct Ability: Identifiable {
+        let scope: String
+        let title: LocalizedStringKey
+        let symbol: String
+        var id: String { scope }
     }
 
     /// "Connected 2 December · last used today 07:42".

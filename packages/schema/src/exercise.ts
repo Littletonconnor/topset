@@ -38,8 +38,6 @@ const exerciseFields = {
 export const CatalogExercise = z.object({
   id: CatalogExerciseID,
   ...exerciseFields,
-  /** Two or three short form cues ("Brace, then sit down between your heels"); empty for most lifts. */
-  cues: z.array(z.string().min(1).max(80)).max(3).default([]),
 });
 
 /** An exercise as the app and API see it: catalog rows are shared and read-only; custom rows belong to one athlete. */

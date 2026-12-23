@@ -1,4 +1,5 @@
 import Foundation
+import Store
 import Training
 
 /// The words for runs and walks in History.
@@ -30,11 +31,23 @@ nonisolated struct RunningWords {
 
     /// "3 runs, 2 walks · 2 h 34 min", with only what the week holds.
     func week(_ week: RunWeek) -> String {
-        var counts: [String] = []
-        if week.runs > 0 { counts.append(count(week.runs, walks: false)) }
-        if week.walks > 0 { counts.append(count(week.walks, walks: true)) }
-        let text = counts.joined(separator: ", ")
+        let text = counts(runs: week.runs, walks: week.walks)
         return week.seconds >= 60 ? "\(text) · \(length(week.seconds))" : text
+    }
+
+    /// "2 walks · 25:08 · 22:26 /mi", "1 run, 1 walk · 48:10", or the only
+    /// one's own line. A run and a walk share no mile time.
+    func day(_ day: RunDay) -> String {
+        if let run = day.only { return detail(exerciseID: run.exerciseID, seconds: day.seconds, pace: day.pace) }
+        return line(counts(runs: day.runs, walks: day.walks), seconds: day.seconds, pace: day.pace)
+    }
+
+    /// "3 runs, 2 walks", with only what there is.
+    private func counts(runs: Int, walks: Int) -> String {
+        var counts: [String] = []
+        if runs > 0 { counts.append(count(runs, walks: false)) }
+        if walks > 0 { counts.append(count(walks, walks: true)) }
+        return counts.joined(separator: ", ")
     }
 
     /// "1 run", "3 walks".
@@ -57,7 +70,11 @@ nonisolated struct RunningWords {
 
     /// "Outdoor run · 49:47 · 9:13 /mi", leaving out a time that was not logged.
     func detail(exerciseID: String, seconds: Double?, pace: Double?) -> String {
-        var parts = [title(exerciseID)]
+        line(title(exerciseID), seconds: seconds, pace: pace)
+    }
+
+    private func line(_ what: String, seconds: Double?, pace: Double?) -> String {
+        var parts = [what]
         if let seconds { parts.append(timeText(seconds)) }
         if let pace { parts.append("\(timeText(pace)) /\(unit.rawValue)") }
         return parts.joined(separator: " · ")

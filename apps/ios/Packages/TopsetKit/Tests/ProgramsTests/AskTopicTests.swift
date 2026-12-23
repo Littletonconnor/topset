@@ -19,7 +19,7 @@ struct AskTopicTests {
             goalNote: "bigger shoulders")
         let prompt = AskTopic.newProgram.prompt(ask)
         #expect(prompt.contains("to build muscle: 4 days a week on Monday, Tuesday, Thursday and Friday"))
-        #expect(prompt.contains("75 minutes a session at most"))
+        #expect(prompt.contains("75 minutes a workout at most"))
         #expect(prompt.contains("In my words: \"bigger shoulders\"."))
         #expect(prompt.contains("Start each muscle near 12 (I'm an advanced lifter)"))
         #expect(!prompt.contains("4–6 reps"))
@@ -43,9 +43,9 @@ struct AskTopicTests {
             goal: .muscle, focus: [.chest, .sideDelts], weekdays: [.mon, .wed, .fri], sessionMinutes: 60, weeks: 8,
             exercises: .fresh)
         let prompt = AskTopic.newProgram.prompt(ProgramAsk(experience: .intermediate, block: block))
-        #expect(prompt.contains("3 days a week on Monday, Wednesday and Friday, 60 minutes a session at most"))
+        #expect(prompt.contains("3 days a week on Monday, Wednesday and Friday, 60 minutes a workout at most"))
         #expect(prompt.contains("8 weeks, 7 that build and then a deload week."))
-        #expect(prompt.contains("Bring up chest and side delts: put them first in their sessions"))
+        #expect(prompt.contains("Bring up chest and side delts: put them first in their workouts"))
         #expect(prompt.contains("a fresh set of exercises"))
         #expect(prompt.count < 2_000)
     }
@@ -56,7 +56,7 @@ struct AskTopicTests {
         #expect(prompt.contains("to get stronger: on the days a week my Topset profile sets."))
         #expect(prompt.contains("Main barbell lifts 4–6 reps"))
         #expect(prompt.contains("Start each muscle near 8 (I'm new to lifting)"))
-        #expect(!prompt.contains("minutes a session"))
+        #expect(!prompt.contains("minutes a workout"))
     }
 
     @Test("a day names the tool, the date, the day and the program, and ends where the lifter types")

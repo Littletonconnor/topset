@@ -59,6 +59,8 @@ public struct ExerciseScreen: View {
     @State var nextTime: (target: String, because: String)?
     @State var showsSessions = false
     @State var showsWeeks = false
+    /// The lift's cues, opened from the row under its name.
+    @State var showsGuide = false
     /// This week's finished workouts, for Your muscles this week.
     @Query var thisWeek: [Workout]
 
@@ -83,13 +85,12 @@ public struct ExerciseScreen: View {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header
                 if let history {
+                    if !history.sessions.isEmpty { guideRow }
                     if let nextTime {
                         NextTimeCard(target: nextTime.target, because: nextTime.because)
                     }
                     if history.sessions.isEmpty {
-                        ContentUnavailableView(
-                            "Your workouts show here", systemImage: "chart.xyaxis.line",
-                            description: Text("Log this lift once and its page starts with that workout."))
+                        firstTime
                     } else if measureBest == nil {
                         liftPage(history)
                     } else {
@@ -115,6 +116,13 @@ public struct ExerciseScreen: View {
         }
         .navigationDestination(isPresented: $showsWeeks) {
             WeeksScreen(name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
+        }
+        .sheet(isPresented: $showsGuide) {
+            if let exercise {
+                LiftGuideSheet(
+                    exerciseID: exercise.id, name: exercise.name, muscles: exercise.muscles,
+                    helpers: exercise.helperMuscles)
+            }
         }
         .onChange(of: tab) { selected = nil }
         .task(id: exerciseID) { await load() }

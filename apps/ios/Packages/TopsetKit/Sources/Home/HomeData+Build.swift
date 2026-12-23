@@ -88,7 +88,7 @@ nonisolated extension HomeData {
     private static func goals(_ goals: [LifterGoal], lifts: [String: Lift], weightLb: Double?) -> [GoalProgress] {
         goals.filter { $0.status != .removed && !$0.isBlockGoal }.map { goal in
             let current = goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weightLb : nil)
-            let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Bodyweight")
+            let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Body weight")
             return GoalProgress(
                 id: goal.id, name: name, isBodyweight: goal.exerciseID == nil, currentLb: current,
                 targetLb: goal.loadLb, reached: goal.status == .reached)

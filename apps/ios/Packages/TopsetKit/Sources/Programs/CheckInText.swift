@@ -83,7 +83,7 @@ enum CheckInText {
         case .stalled:
             return (
                 String(localized: "\(lift) stalled"),
-                String(localized: "Next time \(shown), then build back up."), nil
+                String(localized: "Next time \(shown)."), nil
             )
         case .shortWeek:
             return item.action == .addWeek

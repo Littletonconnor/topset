@@ -30,7 +30,7 @@ extension AIClient {
     /// What the check-in does each run, as the scheduled task's instructions.
     public static let homeCheckTask =
         "Run my Topset home check. Call get_home_context from the Topset connector. If nothing is due, stop. "
-        + "Otherwise follow the Topset home_check steps: post or update at most one finding on my Topset Home "
+        + "Otherwise follow the Topset home_check steps: post or update at most one finding on Today in Topset "
         + "for each item due, and only what is new and earned by my data."
 
     /// What the setup button types in, or what Copy copies.

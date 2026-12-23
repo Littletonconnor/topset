@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "0.5.0",
-    "generated": "2026-12-17",
+    "version": "0.6.0",
+    "generated": "2026-12-23",
     "count": 694,
     "vocab": {
       "movement_pattern": [
@@ -248,12 +248,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Eyes under the bar, feet flat",
-        "Squeeze your shoulder blades together and down",
-        "Touch low on the chest, press up and back"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "paused-bench-press",
@@ -281,8 +276,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "wide-grip-bench-press",
@@ -308,8 +302,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "spoto-press",
@@ -335,8 +328,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "larsen-press",
@@ -363,8 +355,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "barbell-floor-press",
@@ -389,8 +380,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "pin-press",
@@ -418,8 +408,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "incline-barbell-bench-press",
@@ -447,12 +436,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bench at 30 to 45 degrees",
-        "Lower to the top of the chest",
-        "Keep your shoulder blades pinned"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "low-incline-barbell-bench-press",
@@ -482,8 +466,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "decline-barbell-bench-press",
@@ -510,8 +493,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "reverse-grip-bench-press",
@@ -538,8 +520,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "swiss-bar-bench-press",
@@ -567,8 +548,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "cambered-bar-bench-press",
@@ -594,8 +574,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "smith-machine-bench-press",
@@ -621,8 +600,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "smith-machine-incline-bench-press",
@@ -649,8 +627,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "smith-machine-decline-bench-press",
@@ -676,8 +653,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "dumbbell-bench-press",
@@ -705,12 +681,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Dumbbells over your shoulders, palms forward",
-        "Lower until they're beside your chest",
-        "Press up and slightly in"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "incline-dumbbell-bench-press",
@@ -737,12 +708,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Bench at 30 to 45 degrees",
-        "Lower to the sides of your upper chest",
-        "Press up without clanking the bells"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "low-incline-dumbbell-press",
@@ -770,8 +736,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "decline-dumbbell-bench-press",
@@ -797,8 +762,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "neutral-grip-dumbbell-bench-press",
@@ -824,8 +788,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-squeeze-press",
@@ -852,8 +815,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-dumbbell-bench-press",
@@ -880,8 +842,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-floor-press",
@@ -906,8 +867,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "machine-chest-press",
@@ -936,12 +896,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "machine",
-      "cues": [
-        "Handles level with mid-chest",
-        "Shoulders back against the pad",
-        "Press out, then return slowly"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "incline-machine-chest-press",
@@ -967,8 +922,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "decline-machine-chest-press",
@@ -994,8 +948,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-chest-press",
@@ -1022,8 +975,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-incline-press",
@@ -1049,8 +1001,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-decline-press",
@@ -1075,8 +1026,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "standing-cable-chest-press",
@@ -1102,8 +1052,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-cable-chest-press",
@@ -1129,8 +1078,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "push-up",
@@ -1158,12 +1106,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Hands under your shoulders",
-        "Body straight from head to heels",
-        "Chest to a fist's height off the floor"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "wide-push-up",
@@ -1188,8 +1131,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "incline-push-up",
@@ -1215,8 +1157,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "decline-push-up",
@@ -1242,8 +1183,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "deficit-push-up",
@@ -1269,8 +1209,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-push-up",
@@ -1297,8 +1236,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "archer-push-up",
@@ -1321,8 +1259,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ring-push-up",
@@ -1346,8 +1283,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "chest-dip",
@@ -1374,12 +1310,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Lean forward a little",
-        "Lower until your shoulders are just below your elbows",
-        "Press up to straight arms"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-chest-dip",
@@ -1405,8 +1336,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "assisted-dip",
@@ -1432,8 +1362,7 @@
       "tracking": "assisted_reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "ring-dip",
@@ -1456,8 +1385,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "dumbbell-fly",
@@ -1485,8 +1413,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "incline-dumbbell-fly",
@@ -1512,8 +1439,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "decline-dumbbell-fly",
@@ -1538,8 +1464,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-fly",
@@ -1567,12 +1492,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "cable",
-      "cues": [
-        "Soft bend in the elbows, fixed",
-        "Hug a big tree in front of you",
-        "Stop when your hands meet"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "high-to-low-cable-fly",
@@ -1598,8 +1518,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "low-to-high-cable-fly",
@@ -1625,8 +1544,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "seated-cable-fly",
@@ -1652,8 +1570,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-cable-fly",
@@ -1677,8 +1594,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "pec-deck",
@@ -1706,12 +1622,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "machine",
-      "cues": [
-        "Seat so the handles are at chest height",
-        "Elbows slightly bent",
-        "Squeeze the handles together, open slowly"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "dumbbell-pullover",
@@ -1738,8 +1649,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "plate-svend-press",
@@ -1764,8 +1674,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "paused-incline-bench-press",
@@ -1791,8 +1700,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "close-grip-incline-bench-press",
@@ -1819,8 +1727,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "board-press",
@@ -1848,8 +1755,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "guillotine-press",
@@ -1877,8 +1783,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-low-incline-press",
@@ -1906,8 +1811,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "neutral-grip-incline-dumbbell-press",
@@ -1934,8 +1838,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-incline-dumbbell-press",
@@ -1962,8 +1865,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "alternating-dumbbell-bench-press",
@@ -1989,8 +1891,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-floor-press",
@@ -2015,8 +1916,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "landmine-chest-press",
@@ -2042,8 +1942,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "incline-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "single-arm-machine-chest-press",
@@ -2069,8 +1968,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "incline-bench-cable-fly",
@@ -2095,8 +1993,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-pec-deck",
@@ -2121,8 +2018,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "ez-bar-pullover",
@@ -2149,8 +2045,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "band-chest-press",
@@ -2176,8 +2071,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "band-chest-fly",
@@ -2202,8 +2096,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "suspension-push-up",
@@ -2230,8 +2123,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "suspension-chest-fly",
@@ -2257,8 +2149,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "fly",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "kneeling-push-up",
@@ -2284,8 +2175,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "clap-push-up",
@@ -2312,8 +2202,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "pseudo-planche-push-up",
@@ -2340,8 +2229,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "dive-bomber-push-up",
@@ -2367,8 +2255,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "single-arm-push-up",
@@ -2394,8 +2281,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "straight-bar-dip",
@@ -2421,8 +2307,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "close-grip-dumbbell-press",
@@ -2449,8 +2334,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "plate-loaded-wide-chest-press",
@@ -2476,8 +2360,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "banded-bench-press",
@@ -2506,8 +2389,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "spiderman-push-up",
@@ -2533,8 +2415,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "plank-push-up",
@@ -2562,8 +2443,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "overhead-press",
@@ -2593,12 +2473,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bar on the front of your shoulders, grip just outside",
-        "Squeeze your glutes, ribs down",
-        "Press up and move your head through"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "seated-barbell-overhead-press",
@@ -2625,8 +2500,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "push-press",
@@ -2651,12 +2525,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Dip a few inches straight down",
-        "Drive up hard with the legs",
-        "Finish the press with the arms"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "behind-the-neck-press",
@@ -2682,8 +2551,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "z-press",
@@ -2709,8 +2577,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "swiss-bar-overhead-press",
@@ -2736,8 +2603,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "smith-machine-overhead-press",
@@ -2764,8 +2630,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "seated-dumbbell-shoulder-press",
@@ -2793,12 +2658,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Back against the pad",
-        "Dumbbells at ear height, palms forward",
-        "Press up, stop short of clanking"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "standing-dumbbell-shoulder-press",
@@ -2824,8 +2684,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "arnold-press",
@@ -2851,12 +2710,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Start palms facing you at chin height",
-        "Rotate the palms forward as you press",
-        "Reverse it on the way down"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-dumbbell-shoulder-press",
@@ -2882,8 +2736,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-overhead-press",
@@ -2910,8 +2763,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "machine-shoulder-press",
@@ -2939,8 +2791,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-shoulder-press",
@@ -2966,8 +2817,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "landmine-press",
@@ -2994,12 +2844,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bar end at the shoulder",
-        "Press up and forward along the bar's path",
-        "Keep your ribs down"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "half-kneeling-landmine-press",
@@ -3025,8 +2870,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "viking-press",
@@ -3052,8 +2896,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "pike-push-up",
@@ -3078,8 +2921,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "handstand-push-up",
@@ -3106,8 +2948,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "dumbbell-lateral-raise",
@@ -3135,12 +2976,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Slight bend in the elbows",
-        "Lead with the elbows, up to shoulder height",
-        "Lower slowly, no swinging"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "seated-dumbbell-lateral-raise",
@@ -3165,8 +3001,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "lean-away-dumbbell-lateral-raise",
@@ -3189,8 +3024,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "incline-y-raise",
@@ -3217,8 +3051,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-lateral-raise",
@@ -3241,12 +3074,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": [
-        "Cable set low, behind you",
-        "Raise out to the side to shoulder height",
-        "Lower slowly against the pull"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-y-raise",
@@ -3271,8 +3099,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-lateral-raise",
@@ -3295,8 +3122,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "barbell-upright-row",
@@ -3321,8 +3147,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "ez-bar-upright-row",
@@ -3347,8 +3172,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-upright-row",
@@ -3373,8 +3197,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-upright-row",
@@ -3399,8 +3222,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "dumbbell-front-raise",
@@ -3426,8 +3248,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-front-raise",
@@ -3451,8 +3272,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "plate-front-raise",
@@ -3476,8 +3296,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "cable-front-raise",
@@ -3501,8 +3320,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "reverse-pec-deck",
@@ -3529,8 +3347,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "bent-over-dumbbell-reverse-fly",
@@ -3558,12 +3375,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Hinge forward, back flat",
-        "Raise out to the sides, elbows soft",
-        "Squeeze the backs of your shoulders"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "chest-supported-reverse-fly",
@@ -3589,8 +3401,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-reverse-fly",
@@ -3616,8 +3427,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-cable-rear-delt-fly",
@@ -3641,8 +3451,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "face-pull",
@@ -3669,12 +3478,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": [
-        "Rope at face height",
-        "Pull to your forehead, hands apart",
-        "Finish with the knuckles pointing back"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "band-pull-apart",
@@ -3698,8 +3502,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "dumbbell-rear-delt-row",
@@ -3726,8 +3529,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-push-press",
@@ -3753,8 +3555,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-push-press",
@@ -3780,8 +3581,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "double-kettlebell-press",
@@ -3808,8 +3608,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "bottoms-up-kettlebell-press",
@@ -3836,8 +3635,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "bradford-press",
@@ -3863,8 +3661,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "half-kneeling-dumbbell-press",
@@ -3890,8 +3687,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "band-overhead-press",
@@ -3917,8 +3713,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "elevated-pike-push-up",
@@ -3945,8 +3740,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "deficit-handstand-push-up",
@@ -3973,8 +3767,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "wall-walk",
@@ -4001,8 +3794,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "handstand-hold",
@@ -4030,8 +3822,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "single-arm-dumbbell-lateral-raise",
@@ -4056,8 +3847,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "lying-dumbbell-lateral-raise",
@@ -4081,8 +3871,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "behind-the-back-cable-lateral-raise",
@@ -4105,8 +3894,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "band-lateral-raise",
@@ -4130,8 +3918,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "lu-raise",
@@ -4157,8 +3944,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "smith-machine-upright-row",
@@ -4183,8 +3969,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "incline-dumbbell-front-raise",
@@ -4210,8 +3995,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "seated-bent-over-reverse-fly",
@@ -4237,8 +4021,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-reverse-pec-deck",
@@ -4263,8 +4046,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "suspension-y-raise",
@@ -4290,8 +4072,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "band-face-pull",
@@ -4317,8 +4098,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "cable-rear-delt-row",
@@ -4345,8 +4125,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "barbell-rear-delt-row",
@@ -4373,8 +4152,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "cable-external-rotation",
@@ -4398,8 +4176,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "dumbbell-external-rotation",
@@ -4423,8 +4200,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "band-external-rotation",
@@ -4448,8 +4224,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "cable-internal-rotation",
@@ -4474,8 +4249,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cuban-press",
@@ -4500,8 +4274,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-halo",
@@ -4528,8 +4301,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "standing-arnold-press",
@@ -4555,8 +4327,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-overhead-press",
@@ -4581,8 +4352,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "smith-machine-behind-the-neck-press",
@@ -4608,8 +4378,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "dumbbell-y-raise",
@@ -4635,8 +4404,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-scaption",
@@ -4662,8 +4430,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "landmine-lateral-raise",
@@ -4687,8 +4454,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "pull-up",
@@ -4716,12 +4482,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Hands just outside your shoulders",
-        "Pull until your chin clears the bar",
-        "Lower to straight arms each rep"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "wide-grip-pull-up",
@@ -4746,8 +4507,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "neutral-grip-pull-up",
@@ -4774,8 +4534,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "chin-up",
@@ -4803,12 +4562,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Palms facing you, shoulder width",
-        "Pull your chest toward the bar",
-        "Lower all the way"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-pull-up",
@@ -4834,8 +4588,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-chin-up",
@@ -4861,8 +4614,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "assisted-pull-up",
@@ -4889,8 +4641,7 @@
       "tracking": "assisted_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "band-assisted-pull-up",
@@ -4916,8 +4667,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "negative-pull-up",
@@ -4943,8 +4693,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "lat-pulldown",
@@ -4973,12 +4722,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": [
-        "Thighs locked under the pad",
-        "Pull the bar to your upper chest",
-        "Elbows down and back, return slowly"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "close-grip-lat-pulldown",
@@ -5004,8 +4748,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "neutral-grip-lat-pulldown",
@@ -5032,8 +4775,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "reverse-grip-lat-pulldown",
@@ -5059,8 +4801,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-lat-pulldown",
@@ -5086,8 +4827,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-lat-pulldown",
@@ -5112,8 +4852,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-lat-pulldown",
@@ -5140,8 +4879,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "straight-arm-pulldown",
@@ -5168,8 +4906,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-pullover",
@@ -5196,8 +4933,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-pullover",
@@ -5222,8 +4958,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "muscle-up",
@@ -5250,8 +4985,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ring-muscle-up",
@@ -5277,8 +5011,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "chest-to-bar-pull-up",
@@ -5304,8 +5037,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "kipping-pull-up",
@@ -5331,8 +5063,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "archer-pull-up",
@@ -5357,8 +5088,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "l-sit-pull-up",
@@ -5384,8 +5114,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "towel-pull-up",
@@ -5410,8 +5139,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "scapular-pull-up",
@@ -5437,8 +5165,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "rope-climb",
@@ -5465,8 +5192,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "behind-the-neck-lat-pulldown",
@@ -5492,8 +5218,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "band-lat-pulldown",
@@ -5519,8 +5244,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "band-straight-arm-pulldown",
@@ -5545,8 +5269,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "single-arm-straight-arm-pulldown",
@@ -5571,8 +5294,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "commando-pull-up",
@@ -5599,8 +5321,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "typewriter-pull-up",
@@ -5625,8 +5346,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ring-pull-up",
@@ -5651,8 +5371,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "vertical-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "barbell-row",
@@ -5683,12 +5402,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Hinge to about 45 degrees, back flat",
-        "Pull to your lower ribs",
-        "Lower under control, torso stays put"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "pendlay-row",
@@ -5715,12 +5429,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Torso near level, bar on the floor",
-        "Pull fast to the lower chest",
-        "Return the bar to the floor each rep"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "underhand-barbell-row",
@@ -5747,8 +5456,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "seal-row",
@@ -5775,8 +5483,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-row",
@@ -5802,8 +5509,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "t-bar-row",
@@ -5832,12 +5538,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Chest up, back flat",
-        "Pull the handle to your chest",
-        "Lower until your arms are straight"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "chest-supported-t-bar-row",
@@ -5864,8 +5565,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "meadows-row",
@@ -5891,8 +5591,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "single-arm-dumbbell-row",
@@ -5922,12 +5621,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Hand and knee on the bench, back flat",
-        "Pull the dumbbell to your hip",
-        "Let it hang to a full stretch"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kroc-row",
@@ -5954,8 +5648,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "chest-supported-dumbbell-row",
@@ -5984,8 +5677,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "bent-over-dumbbell-row",
@@ -6012,8 +5704,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "seated-cable-row",
@@ -6042,12 +5733,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": [
-        "Sit tall, knees soft",
-        "Pull to your belly, shoulders back",
-        "Reach forward without rounding"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "wide-grip-seated-cable-row",
@@ -6074,8 +5760,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-cable-row",
@@ -6102,8 +5787,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-row",
@@ -6131,8 +5815,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-row",
@@ -6161,8 +5844,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "inverted-row",
@@ -6190,12 +5872,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Body straight, heels down",
-        "Pull your chest to the bar",
-        "Lower to straight arms"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ring-row",
@@ -6222,8 +5899,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "dumbbell-seal-row",
@@ -6251,8 +5927,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-machine-row",
@@ -6278,8 +5953,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "single-arm-plate-loaded-row",
@@ -6306,8 +5980,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-high-row",
@@ -6335,8 +6008,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "plate-loaded-low-row",
@@ -6363,8 +6035,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "cable-high-row",
@@ -6391,8 +6062,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "kettlebell-row",
@@ -6419,8 +6089,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "gorilla-row",
@@ -6447,8 +6116,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "renegade-row",
@@ -6476,8 +6144,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "band-row",
@@ -6504,8 +6171,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "feet-elevated-inverted-row",
@@ -6533,8 +6199,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "wide-grip-barbell-row",
@@ -6561,8 +6226,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "underhand-seated-cable-row",
@@ -6588,8 +6252,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-pull",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "barbell-shrug",
@@ -6614,12 +6277,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Arms straight, bar at your thighs",
-        "Shoulders straight up to your ears",
-        "Hold a beat, lower slowly"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-shrug",
@@ -6643,12 +6301,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Dumbbells at your sides",
-        "Shoulders straight up, no rolling",
-        "Pause at the top"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "trap-bar-shrug",
@@ -6672,8 +6325,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "smith-machine-shrug",
@@ -6695,8 +6347,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "cable-shrug",
@@ -6716,8 +6367,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-shrug",
@@ -6741,8 +6391,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "behind-the-back-barbell-shrug",
@@ -6766,8 +6415,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "single-arm-dumbbell-shrug",
@@ -6791,8 +6439,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kelso-shrug",
@@ -6817,8 +6464,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "overhead-shrug",
@@ -6843,8 +6489,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "shrug",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "deadlift",
@@ -6876,12 +6521,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bar over mid-foot, shins close",
-        "Brace and pull the slack out of the bar",
-        "Push the floor away, bar stays against your legs"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "sumo-deadlift",
@@ -6911,12 +6551,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Wide stance, toes out, hands inside the knees",
-        "Knees pushed out over the toes",
-        "Chest up, push the floor apart"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "trap-bar-deadlift",
@@ -6945,12 +6580,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": [
-        "Stand in the centre of the bar",
-        "Hips a little higher than a squat",
-        "Stand up tall, push the floor away"
-      ]
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "deficit-deadlift",
@@ -6978,8 +6608,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "paused-deadlift",
@@ -7006,8 +6635,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "snatch-grip-deadlift",
@@ -7035,8 +6663,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "rack-pull",
@@ -7067,8 +6694,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "romanian-deadlift",
@@ -7096,12 +6722,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Start standing, soft knees",
-        "Push your hips back, bar slides down your thighs",
-        "Stop when your hamstrings stretch, then stand"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "stiff-leg-deadlift",
@@ -7128,8 +6749,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-romanian-deadlift",
@@ -7156,12 +6776,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Dumbbells close to your legs",
-        "Hips back, back flat",
-        "Stand up by driving the hips forward"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-stiff-leg-deadlift",
@@ -7188,8 +6803,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-leg-romanian-deadlift",
@@ -7218,8 +6832,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "smith-machine-romanian-deadlift",
@@ -7244,8 +6857,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "trap-bar-romanian-deadlift",
@@ -7270,8 +6882,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "good-morning",
@@ -7297,12 +6908,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bar on your upper back, soft knees",
-        "Hips back until your torso nears level",
-        "Back stays flat the whole way"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "safety-squat-bar-good-morning",
@@ -7328,8 +6934,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "cable-pull-through",
@@ -7356,8 +6961,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "kettlebell-swing",
@@ -7386,12 +6990,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": [
-        "Hike the bell back between your legs",
-        "Snap the hips forward to float it",
-        "Arms are ropes, the hips do the work"
-      ]
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "back-extension",
@@ -7418,12 +7017,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Pad just below the hip crease",
-        "Lower with a flat back",
-        "Rise until your body is straight, no higher"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-back-extension",
@@ -7450,8 +7044,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "glute-focused-back-extension",
@@ -7476,8 +7069,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "reverse-hyperextension",
@@ -7502,8 +7094,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "superman-hold",
@@ -7528,8 +7119,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "power-clean",
@@ -7558,8 +7148,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "hang-power-clean",
@@ -7586,8 +7175,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-deadlift",
@@ -7614,8 +7202,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-deadlift",
@@ -7642,8 +7229,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "high-handle-trap-bar-deadlift",
@@ -7671,8 +7257,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "snatch-grip-romanian-deadlift",
@@ -7701,8 +7286,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "deficit-romanian-deadlift",
@@ -7728,8 +7312,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "b-stance-romanian-deadlift",
@@ -7756,8 +7339,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-romanian-deadlift",
@@ -7782,8 +7364,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "landmine-romanian-deadlift",
@@ -7808,8 +7389,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "seated-good-morning",
@@ -7835,8 +7415,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "banded-good-morning",
@@ -7861,8 +7440,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "banded-pull-through",
@@ -7888,8 +7466,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "jefferson-curl",
@@ -7915,8 +7492,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "single-arm-kettlebell-swing",
@@ -7944,8 +7520,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "american-kettlebell-swing",
@@ -7973,8 +7548,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "kettlebell-sumo-high-pull",
@@ -8003,8 +7577,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "raise",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "machine-back-extension",
@@ -8031,8 +7604,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "ghd-back-extension",
@@ -8057,8 +7629,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "single-leg-back-extension",
@@ -8083,8 +7654,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bench-reverse-hyperextension",
@@ -8111,8 +7681,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bird-dog",
@@ -8138,8 +7707,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "kettlebell-romanian-deadlift",
@@ -8165,8 +7733,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "banded-deadlift",
@@ -8196,8 +7763,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "suitcase-deadlift",
@@ -8225,8 +7791,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "back-squat",
@@ -8257,12 +7822,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bar on your upper back, grip tight",
-        "Brace, then sit down between your heels",
-        "Knees track over your toes, stand up through mid-foot"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "low-bar-back-squat",
@@ -8290,8 +7850,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "paused-back-squat",
@@ -8318,8 +7877,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "box-squat",
@@ -8346,8 +7904,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "pin-squat",
@@ -8374,8 +7931,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "front-squat",
@@ -8403,12 +7959,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Bar on the front of your shoulders, elbows high",
-        "Sit straight down, chest up",
-        "Drive up keeping the elbows high"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "zercher-squat",
@@ -8433,8 +7984,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "overhead-squat",
@@ -8461,8 +8011,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "safety-squat-bar-squat",
@@ -8491,8 +8040,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "cambered-bar-squat",
@@ -8519,8 +8067,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "smith-machine-squat",
@@ -8545,12 +8092,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "smith",
-      "cues": [
-        "Feet slightly in front of the bar",
-        "Sit down and back under control",
-        "Drive up through mid-foot"
-      ]
+      "equipment_badge": "smith"
     },
     {
       "id": "goblet-squat",
@@ -8577,12 +8119,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Hold the weight at your chest",
-        "Elbows inside your knees at the bottom",
-        "Stand up through your whole foot"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "heel-elevated-goblet-squat",
@@ -8607,8 +8144,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "landmine-squat",
@@ -8631,8 +8167,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "hack-squat",
@@ -8658,12 +8193,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": [
-        "Feet mid-platform, shoulder width",
-        "Lower until thighs are at least parallel",
-        "Push through your whole foot"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "reverse-hack-squat",
@@ -8688,8 +8218,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "pendulum-squat",
@@ -8713,8 +8242,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "belt-squat",
@@ -8739,8 +8267,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "v-squat",
@@ -8766,8 +8293,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "leg-press",
@@ -8795,12 +8321,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": [
-        "Feet shoulder width, mid-platform",
-        "Lower until your hips start to curl",
-        "Press through your whole foot, knees soft at the top"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "single-leg-leg-press",
@@ -8825,8 +8346,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "seated-leg-press",
@@ -8851,8 +8371,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "bodyweight-squat",
@@ -8876,8 +8395,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "pistol-squat",
@@ -8903,8 +8421,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "sissy-squat",
@@ -8926,8 +8443,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-extension",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "paused-front-squat",
@@ -8954,8 +8470,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "half-squat",
@@ -8983,8 +8498,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-front-squat",
@@ -9008,8 +8522,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "dumbbell-squat",
@@ -9036,8 +8549,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-front-squat",
@@ -9062,8 +8574,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-front-squat",
@@ -9090,8 +8601,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "dumbbell-sumo-squat",
@@ -9117,8 +8627,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-hack-squat",
@@ -9144,8 +8653,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "vertical-leg-press",
@@ -9170,8 +8678,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "wall-sit",
@@ -9196,8 +8703,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "spanish-squat",
@@ -9221,8 +8727,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "shrimp-squat",
@@ -9247,8 +8752,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "skater-squat",
@@ -9273,8 +8777,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "cossack-squat",
@@ -9301,8 +8804,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "banded-back-squat",
@@ -9332,8 +8834,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "assisted-pistol-squat",
@@ -9359,8 +8860,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bulgarian-split-squat",
@@ -9390,12 +8890,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Back foot laces-down on the bench",
-        "Front foot far enough that the knee stays over the foot",
-        "Drop the back knee straight down"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-bulgarian-split-squat",
@@ -9422,8 +8917,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-bulgarian-split-squat",
@@ -9450,8 +8944,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "dumbbell-split-squat",
@@ -9477,8 +8970,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-walking-lunge",
@@ -9505,12 +8997,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Long step, torso tall",
-        "Back knee to just above the floor",
-        "Push through the front heel into the next step"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-walking-lunge",
@@ -9536,8 +9023,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-reverse-lunge",
@@ -9566,12 +9052,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Step back, not out",
-        "Lower the back knee straight down",
-        "Drive up through the front foot"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-reverse-lunge",
@@ -9597,8 +9078,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "deficit-reverse-lunge",
@@ -9621,8 +9101,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-forward-lunge",
@@ -9648,8 +9127,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "lateral-lunge",
@@ -9673,8 +9151,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "curtsy-lunge",
@@ -9698,8 +9175,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-step-up",
@@ -9726,12 +9202,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Whole foot on the box",
-        "Push through the top leg, not the bottom one",
-        "Lower under control"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-step-up",
@@ -9755,8 +9226,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "bodyweight-lunge",
@@ -9779,8 +9249,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "barbell-split-squat",
@@ -9805,8 +9274,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-split-squat",
@@ -9832,8 +9300,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "smith-machine-reverse-lunge",
@@ -9860,8 +9327,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "front-foot-elevated-split-squat",
@@ -9888,8 +9354,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "goblet-reverse-lunge",
@@ -9916,8 +9381,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "lateral-step-up",
@@ -9943,8 +9407,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "step-down",
@@ -9969,8 +9432,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bodyweight-step-up",
@@ -9996,8 +9458,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bodyweight-split-squat",
@@ -10022,8 +9483,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bodyweight-bulgarian-split-squat",
@@ -10051,8 +9511,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "overhead-walking-lunge",
@@ -10080,8 +9539,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "landmine-reverse-lunge",
@@ -10107,8 +9565,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "leg-extension",
@@ -10133,12 +9590,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-extension",
-      "equipment_badge": "machine",
-      "cues": [
-        "Knee in line with the machine's pivot",
-        "Pad just above the ankles",
-        "Straighten fully, lower slowly"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "single-leg-leg-extension",
@@ -10160,8 +9612,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-extension",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "reverse-nordic",
@@ -10185,8 +9636,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-extension",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "lying-leg-curl",
@@ -10212,12 +9662,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "machine",
-      "cues": [
-        "Knees just off the bench edge",
-        "Hips stay down on the pad",
-        "Curl all the way, lower slowly"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "seated-leg-curl",
@@ -10242,12 +9687,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "machine",
-      "cues": [
-        "Knee in line with the pivot, thigh pad snug",
-        "Curl until your heels pass under the seat",
-        "Let it back up slowly"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "standing-single-leg-curl",
@@ -10272,8 +9712,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "dumbbell-leg-curl",
@@ -10296,8 +9735,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-leg-curl",
@@ -10319,8 +9757,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "nordic-hamstring-curl",
@@ -10347,8 +9784,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "glute-ham-raise",
@@ -10375,8 +9811,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "stability-ball-leg-curl",
@@ -10401,8 +9836,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "single-leg-lying-leg-curl",
@@ -10426,8 +9860,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "single-leg-seated-leg-curl",
@@ -10451,8 +9884,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "kneeling-leg-curl",
@@ -10476,8 +9908,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "slider-leg-curl",
@@ -10502,8 +9933,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "suspension-leg-curl",
@@ -10528,8 +9958,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "terminal-knee-extension",
@@ -10552,8 +9981,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-extension",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "band-assisted-nordic-curl",
@@ -10579,8 +10007,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "leg-curl",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "barbell-hip-thrust",
@@ -10608,12 +10035,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Shoulder blades on the bench edge, bar over the hips",
-        "Chin tucked, ribs down",
-        "Drive up until hips are level, squeeze your glutes"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-hip-thrust",
@@ -10638,8 +10060,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "machine-hip-thrust",
@@ -10664,8 +10085,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "dumbbell-hip-thrust",
@@ -10690,8 +10110,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-leg-hip-thrust",
@@ -10716,8 +10135,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "barbell-glute-bridge",
@@ -10742,12 +10160,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Back on the floor, bar over the hips",
-        "Heels close to your glutes",
-        "Squeeze up until hips are level"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-glute-bridge",
@@ -10771,8 +10184,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "bodyweight-glute-bridge",
@@ -10797,8 +10209,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "single-leg-glute-bridge",
@@ -10822,8 +10233,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "cable-glute-kickback",
@@ -10849,8 +10259,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-glute-kickback",
@@ -10875,8 +10284,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "hip-abduction-machine",
@@ -10902,12 +10310,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "machine",
-      "cues": [
-        "Sit tall, back on the pad",
-        "Push the knees out under control",
-        "Return slowly, don't let the plates touch"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "cable-hip-abduction",
@@ -10930,8 +10333,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "banded-lateral-walk",
@@ -10956,8 +10358,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "hip-adduction-machine",
@@ -10981,8 +10382,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "cable-hip-adduction",
@@ -11004,8 +10404,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "copenhagen-plank",
@@ -11031,8 +10430,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "b-stance-hip-thrust",
@@ -11058,8 +10456,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "banded-hip-thrust",
@@ -11084,8 +10481,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "frog-pump",
@@ -11110,8 +10506,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "donkey-kick",
@@ -11136,8 +10531,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "band-glute-kickback",
@@ -11162,8 +10556,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "multi-hip-kickback",
@@ -11188,8 +10581,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "fire-hydrant",
@@ -11213,8 +10605,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "clamshell",
@@ -11239,8 +10630,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "side-lying-hip-abduction",
@@ -11264,8 +10654,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "seated-banded-hip-abduction",
@@ -11289,8 +10678,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "side-lying-hip-adduction",
@@ -11313,8 +10701,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "standing-cable-hip-flexion",
@@ -11339,8 +10726,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "banded-glute-bridge",
@@ -11365,8 +10751,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "kas-glute-bridge",
@@ -11392,8 +10777,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hip-thrust",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "multi-hip-abduction",
@@ -11417,8 +10801,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "multi-hip-adduction",
@@ -11441,8 +10824,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "abduction",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "standing-calf-raise",
@@ -11465,12 +10847,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "machine",
-      "cues": [
-        "Balls of the feet on the edge",
-        "Full stretch at the bottom, pause",
-        "Rise as high as you can"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "dumbbell-calf-raise",
@@ -11493,8 +10870,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "seated-calf-raise",
@@ -11517,12 +10893,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "machine",
-      "cues": [
-        "Pad snug on the lower thighs",
-        "Let the heels drop all the way",
-        "Push up to the top and hold a beat"
-      ]
+      "equipment_badge": "machine"
     },
     {
       "id": "leg-press-calf-raise",
@@ -11545,8 +10916,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "smith-machine-calf-raise",
@@ -11568,8 +10938,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "donkey-calf-raise",
@@ -11591,8 +10960,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "single-leg-dumbbell-calf-raise",
@@ -11614,8 +10982,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "bodyweight-calf-raise",
@@ -11637,8 +11004,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "tibialis-raise",
@@ -11661,8 +11027,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "barbell-calf-raise",
@@ -11684,8 +11049,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "seated-dumbbell-calf-raise",
@@ -11708,8 +11072,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "hack-squat-calf-raise",
@@ -11731,8 +11094,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "single-leg-calf-raise",
@@ -11755,8 +11117,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-tibialis-raise",
@@ -11779,8 +11140,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "calf-raise",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "barbell-curl",
@@ -11807,12 +11167,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Elbows pinned at your sides",
-        "Curl without swinging your body",
-        "Lower all the way down"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "ez-bar-curl",
@@ -11838,8 +11193,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-curl",
@@ -11868,12 +11222,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Palms forward, elbows still",
-        "Curl up, turning the pinkie up",
-        "Lower slowly to straight arms"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "seated-dumbbell-curl",
@@ -11898,8 +11247,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "incline-dumbbell-curl",
@@ -11924,12 +11272,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Bench at about 60 degrees, arms hanging",
-        "Curl without moving the elbows forward",
-        "Lower to a full stretch"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "hammer-curl",
@@ -11957,12 +11300,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Palms facing each other",
-        "Elbows still at your sides",
-        "Lower under control"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cross-body-hammer-curl",
@@ -11987,8 +11325,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "ez-bar-preacher-curl",
@@ -12014,12 +11351,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Armpits snug on the pad",
-        "Curl up, don't lift off the pad",
-        "Lower almost straight, slowly"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-preacher-curl",
@@ -12044,8 +11376,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "machine-preacher-curl",
@@ -12069,8 +11400,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "cable-curl",
@@ -12096,8 +11426,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-rope-hammer-curl",
@@ -12124,8 +11453,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "bayesian-cable-curl",
@@ -12148,8 +11476,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "high-cable-curl",
@@ -12172,8 +11499,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-preacher-curl",
@@ -12196,8 +11522,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "concentration-curl",
@@ -12222,8 +11547,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "spider-curl",
@@ -12249,8 +11573,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "drag-curl",
@@ -12272,8 +11595,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "reverse-curl",
@@ -12302,8 +11624,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-reverse-curl",
@@ -12329,8 +11650,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "zottman-curl",
@@ -12353,8 +11673,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "machine-bicep-curl",
@@ -12379,8 +11698,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "barbell-preacher-curl",
@@ -12405,8 +11723,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "incline-hammer-curl",
@@ -12432,8 +11749,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-cable-curl",
@@ -12457,8 +11773,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "lying-cable-curl",
@@ -12483,8 +11798,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-reverse-curl",
@@ -12509,8 +11823,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "band-curl",
@@ -12536,8 +11849,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "waiter-curl",
@@ -12561,8 +11873,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-21s",
@@ -12589,8 +11900,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "suspension-biceps-curl",
@@ -12615,8 +11925,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "kettlebell-curl",
@@ -12641,8 +11950,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "close-grip-bench-press",
@@ -12670,12 +11978,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Hands just inside shoulder width",
-        "Elbows close to your sides",
-        "Touch the lower chest, press straight up"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-close-grip-bench-press",
@@ -12701,8 +12004,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "jm-press",
@@ -12725,8 +12027,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "ez-bar-skull-crusher",
@@ -12754,12 +12055,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "barbell",
-      "cues": [
-        "Upper arms angled slightly back",
-        "Lower the bar behind your forehead",
-        "Only the elbows bend"
-      ]
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-skull-crusher",
@@ -12783,8 +12079,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "triceps-rope-pushdown",
@@ -12810,12 +12105,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": [
-        "Elbows pinned at your sides",
-        "Push down and pull the rope apart",
-        "Let it rise to about 90 degrees"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "triceps-bar-pushdown",
@@ -12839,8 +12129,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "reverse-grip-triceps-pushdown",
@@ -12864,8 +12153,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-cable-pushdown",
@@ -12887,8 +12175,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "overhead-cable-triceps-extension",
@@ -12914,12 +12201,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": [
-        "Face away from the cable, elbows by your ears",
-        "Straighten your arms forward and up",
-        "Let the elbows bend to a full stretch"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "single-arm-overhead-cable-extension",
@@ -12941,8 +12223,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cross-body-cable-triceps-extension",
@@ -12965,8 +12246,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "overhead-dumbbell-triceps-extension",
@@ -12990,12 +12270,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Hold one dumbbell overhead with both hands",
-        "Lower behind your head, elbows in",
-        "Straighten fully"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-overhead-dumbbell-extension",
@@ -13017,8 +12292,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "ez-bar-overhead-triceps-extension",
@@ -13040,8 +12314,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-triceps-kickback",
@@ -13065,8 +12338,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "cable-triceps-kickback",
@@ -13088,8 +12360,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-triceps-extension",
@@ -13111,8 +12382,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "seated-dip-machine",
@@ -13139,8 +12409,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "triceps-dip",
@@ -13166,8 +12435,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bench-dip",
@@ -13192,8 +12460,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "diamond-push-up",
@@ -13219,8 +12486,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "horizontal-press",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "tate-press",
@@ -13241,8 +12507,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "barbell-skull-crusher",
@@ -13266,8 +12531,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "lying-cable-triceps-extension",
@@ -13291,8 +12555,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "band-triceps-pushdown",
@@ -13315,8 +12578,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "bodyweight-skull-crusher",
@@ -13341,8 +12603,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "suspension-triceps-extension",
@@ -13367,8 +12628,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "dumbbell-jm-press",
@@ -13393,8 +12653,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "weighted-triceps-dip",
@@ -13420,8 +12679,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "overhead-band-triceps-extension",
@@ -13443,8 +12701,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "incline-skull-crusher",
@@ -13468,8 +12725,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "smith-machine-jm-press",
@@ -13494,8 +12750,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "triceps-extension",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "weighted-bench-dip",
@@ -13520,8 +12775,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "barbell-wrist-curl",
@@ -13544,8 +12798,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-wrist-curl",
@@ -13568,8 +12821,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "reverse-wrist-curl",
@@ -13593,8 +12845,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "wrist-roller",
@@ -13616,8 +12867,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "dead-hang",
@@ -13642,8 +12892,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "carry",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "plate-pinch",
@@ -13665,8 +12914,7 @@
       "tracking": "weight_time",
       "distance_unit": null,
       "icon": "carry",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "behind-the-back-wrist-curl",
@@ -13689,8 +12937,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "reverse-barbell-wrist-curl",
@@ -13713,8 +12960,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "barbell-hold",
@@ -13740,8 +12986,7 @@
       "tracking": "weight_time",
       "distance_unit": null,
       "icon": "carry",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "farmer-s-hold",
@@ -13765,8 +13010,7 @@
       "tracking": "weight_time",
       "distance_unit": null,
       "icon": "carry",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "single-arm-dead-hang",
@@ -13791,8 +13035,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "carry",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "towel-hang",
@@ -13816,8 +13059,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "carry",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "plank",
@@ -13842,12 +13084,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Elbows under your shoulders",
-        "Squeeze glutes, ribs down",
-        "Body straight, breathe"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-plank",
@@ -13871,8 +13108,7 @@
       "tracking": "weight_time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "side-plank",
@@ -13895,8 +13131,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hollow-body-hold",
@@ -13920,8 +13155,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "l-sit",
@@ -13946,8 +13180,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ab-wheel-rollout",
@@ -13974,12 +13207,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Start on your knees, ribs down",
-        "Roll out as far as you can keep your back flat",
-        "Pull back with your abs"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "dead-bug",
@@ -14003,8 +13231,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hanging-leg-raise",
@@ -14031,12 +13258,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": [
-        "Hang still, no swinging",
-        "Curl your pelvis up as the legs rise",
-        "Lower slowly"
-      ]
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hanging-knee-raise",
@@ -14061,8 +13283,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "captain-s-chair-knee-raise",
@@ -14088,8 +13309,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "toes-to-bar",
@@ -14116,8 +13336,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "lying-leg-raise",
@@ -14141,8 +13360,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "reverse-crunch",
@@ -14164,8 +13382,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "crunch",
@@ -14188,8 +13405,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bicycle-crunch",
@@ -14214,8 +13430,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "decline-sit-up",
@@ -14240,8 +13455,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "sit-up",
@@ -14264,8 +13478,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "cable-crunch",
@@ -14291,12 +13504,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": [
-        "Kneel, rope beside your head",
-        "Curl your ribs toward your hips",
-        "Hips stay still"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "machine-crunch",
@@ -14319,8 +13527,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "dragon-flag",
@@ -14344,8 +13551,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "pallof-press",
@@ -14369,12 +13575,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": [
-        "Stand side-on to the cable",
-        "Press straight out from your chest",
-        "Don't let it turn you"
-      ]
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-woodchopper",
@@ -14400,8 +13601,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "russian-twist",
@@ -14425,8 +13625,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "landmine-rotation",
@@ -14452,8 +13651,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-side-bend",
@@ -14476,8 +13674,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "stability-ball-crunch",
@@ -14499,8 +13696,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "rkc-plank",
@@ -14525,8 +13721,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "plank-shoulder-tap",
@@ -14552,8 +13747,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hollow-rock",
@@ -14577,8 +13771,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "v-up",
@@ -14603,8 +13796,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "flutter-kick",
@@ -14628,8 +13820,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "weighted-crunch",
@@ -14652,8 +13843,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "decline-crunch",
@@ -14676,8 +13866,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "cable-oblique-crunch",
@@ -14702,8 +13891,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "cable-side-bend",
@@ -14725,8 +13913,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "oblique-crunch",
@@ -14751,8 +13938,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hanging-oblique-knee-raise",
@@ -14779,8 +13965,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hanging-windshield-wiper",
@@ -14808,8 +13993,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "knees-to-elbows",
@@ -14836,8 +14020,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ghd-sit-up",
@@ -14860,8 +14043,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "kneeling-ab-wheel-rollout",
@@ -14885,8 +14067,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "standing-ab-wheel-rollout",
@@ -14911,8 +14092,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "barbell-rollout",
@@ -14937,8 +14117,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "stability-ball-rollout",
@@ -14963,8 +14142,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "stir-the-pot",
@@ -14988,8 +14166,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "stability-ball-pike",
@@ -15015,8 +14192,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "suspension-pike",
@@ -15041,8 +14217,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "suspension-knee-tuck",
@@ -15066,8 +14241,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "suspension-fallout",
@@ -15092,8 +14266,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "body-saw",
@@ -15117,8 +14290,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "half-kneeling-pallof-press",
@@ -15141,8 +14313,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "band-pallof-press",
@@ -15166,8 +14337,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "band",
-      "cues": []
+      "equipment_badge": "band"
     },
     {
       "id": "low-to-high-cable-chop",
@@ -15193,8 +14363,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "landmine-anti-rotation",
@@ -15220,8 +14389,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "medicine-ball-russian-twist",
@@ -15246,8 +14414,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "rotary-torso-machine",
@@ -15272,8 +14439,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "ab-coaster",
@@ -15298,8 +14464,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "kettlebell-windmill",
@@ -15326,8 +14491,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "turkish-get-up",
@@ -15356,8 +14520,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "bear-plank",
@@ -15383,8 +14546,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "front-lever",
@@ -15410,8 +14572,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "tuck-front-lever",
@@ -15437,8 +14598,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "front-lever-raise",
@@ -15464,8 +14624,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "back-lever",
@@ -15492,8 +14651,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "planche",
@@ -15520,8 +14678,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "tuck-planche",
@@ -15547,8 +14704,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "planche-lean",
@@ -15573,8 +14729,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "skin-the-cat",
@@ -15600,8 +14755,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ring-support-hold",
@@ -15628,8 +14782,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "dip",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "side-plank-hip-dip",
@@ -15654,8 +14807,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "heel-touch",
@@ -15680,8 +14832,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "toe-touch-crunch",
@@ -15704,8 +14855,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "standing-cable-crunch",
@@ -15729,8 +14879,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "weighted-sit-up",
@@ -15753,8 +14902,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "seated-knee-tuck",
@@ -15779,8 +14927,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hanging-l-sit",
@@ -15806,8 +14953,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "cable-rotation",
@@ -15833,8 +14979,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "farmer-s-carry",
@@ -15863,12 +15008,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "dumbbell",
-      "cues": [
-        "Stand tall, shoulders back",
-        "Short, quick steps",
-        "Grip hard, don't let the weights swing"
-      ]
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "suitcase-carry",
@@ -15894,8 +15034,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "overhead-carry",
@@ -15922,8 +15061,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "trap-bar-carry",
@@ -15951,8 +15089,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "front-rack-carry",
@@ -15979,8 +15116,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "bottoms-up-kettlebell-carry",
@@ -16007,8 +15143,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "zercher-carry",
@@ -16034,8 +15169,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "plate-neck-curl",
@@ -16059,8 +15193,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "plate-neck-extension",
@@ -16085,8 +15218,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "neck-harness-extension",
@@ -16111,8 +15243,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "neck-side-flexion",
@@ -16138,8 +15269,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "4-way-neck-machine",
@@ -16164,8 +15294,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "snatch",
@@ -16196,8 +15325,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "power-snatch",
@@ -16224,8 +15352,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "hang-snatch",
@@ -16253,8 +15380,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "hang-power-snatch",
@@ -16280,8 +15406,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "muscle-snatch",
@@ -16306,8 +15431,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "snatch-balance",
@@ -16334,8 +15458,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "snatch-pull",
@@ -16363,8 +15486,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "snatch-high-pull",
@@ -16390,8 +15512,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "squat-clean",
@@ -16421,8 +15542,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "hang-squat-clean",
@@ -16450,8 +15570,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "muscle-clean",
@@ -16476,8 +15595,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "clean-pull",
@@ -16505,8 +15623,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "clean-high-pull",
@@ -16535,8 +15652,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "clean-deadlift",
@@ -16564,8 +15680,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "clean-and-jerk",
@@ -16595,8 +15710,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "power-clean-and-jerk",
@@ -16624,8 +15738,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "clean-and-press",
@@ -16654,8 +15767,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "push-jerk",
@@ -16680,8 +15792,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "split-jerk",
@@ -16708,8 +15819,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "power-jerk",
@@ -16734,8 +15844,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "thruster",
@@ -16762,8 +15871,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "dumbbell-thruster",
@@ -16790,8 +15898,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-snatch",
@@ -16820,8 +15927,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "dumbbell-clean-and-press",
@@ -16848,8 +15954,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-clean",
@@ -16876,8 +15981,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "kettlebell-snatch",
@@ -16905,8 +16009,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "kettlebell-clean-and-press",
@@ -16933,8 +16036,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "log-press",
@@ -16962,8 +16064,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "log-clean",
@@ -16989,8 +16090,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "axle-press",
@@ -17017,8 +16117,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "axle-deadlift",
@@ -17047,8 +16146,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "axle-clean",
@@ -17076,8 +16174,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "circus-dumbbell-press",
@@ -17104,8 +16201,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "atlas-stone-load",
@@ -17135,8 +16231,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "stone-over-shoulder",
@@ -17165,8 +16260,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "sandbag-over-shoulder",
@@ -17194,8 +16288,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "sandbag-carry",
@@ -17223,8 +16316,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "sandbag-squat",
@@ -17252,8 +16344,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "tire-flip",
@@ -17281,8 +16372,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "yoke-carry",
@@ -17312,8 +16402,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "farmer-s-handle-carry",
@@ -17341,8 +16430,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "carry",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "hand-over-hand-sled-pull",
@@ -17369,8 +16457,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "horizontal-pull",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "box-jump",
@@ -17397,8 +16484,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "broad-jump",
@@ -17425,8 +16511,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "jump-squat",
@@ -17452,8 +16537,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "barbell-jump-squat",
@@ -17478,8 +16562,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "trap-bar-jump",
@@ -17507,8 +16590,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "specialty-bar",
-      "cues": []
+      "equipment_badge": "specialty-bar"
     },
     {
       "id": "depth-jump",
@@ -17535,8 +16617,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "tuck-jump",
@@ -17562,8 +16643,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "jumping-lunge",
@@ -17590,8 +16670,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "skater-jump",
@@ -17618,8 +16697,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "pogo-hop",
@@ -17645,8 +16723,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "medicine-ball-slam",
@@ -17674,8 +16751,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "medicine-ball-chest-pass",
@@ -17701,8 +16777,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "rotational-medicine-ball-throw",
@@ -17729,8 +16804,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "overhead-medicine-ball-throw",
@@ -17757,8 +16831,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "wall-ball",
@@ -17785,8 +16858,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "jump-shrug",
@@ -17812,8 +16884,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "snatch-grip-push-press",
@@ -17840,8 +16911,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "sled-push",
@@ -17867,8 +16937,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "cardio",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "sled-drag",
@@ -17895,8 +16964,7 @@
       "tracking": "weight_distance",
       "distance_unit": "short",
       "icon": "cardio",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     },
     {
       "id": "incline-treadmill-walk",
@@ -17923,8 +16991,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "treadmill-run",
@@ -17951,8 +17018,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "stair-climber",
@@ -17980,8 +17046,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "stationary-bike",
@@ -18011,8 +17076,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "assault-bike",
@@ -18039,8 +17103,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "rowing-machine",
@@ -18067,8 +17130,7 @@
       "tracking": "distance_time",
       "distance_unit": "metres",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "elliptical",
@@ -18093,8 +17155,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "jump-rope",
@@ -18119,8 +17180,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "outdoor-run",
@@ -18147,8 +17207,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "sprint",
@@ -18176,8 +17235,7 @@
       "tracking": "distance_time",
       "distance_unit": "short",
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "walk",
@@ -18203,8 +17261,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "hike",
@@ -18230,8 +17287,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ruck",
@@ -18259,8 +17315,7 @@
       "tracking": "weight_distance",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "plate",
-      "cues": []
+      "equipment_badge": "plate"
     },
     {
       "id": "outdoor-cycling",
@@ -18286,8 +17341,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "swimming",
@@ -18314,8 +17368,7 @@
       "tracking": "distance_time",
       "distance_unit": "metres",
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "ski-erg",
@@ -18343,8 +17396,7 @@
       "tracking": "distance_time",
       "distance_unit": "metres",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "recumbent-bike",
@@ -18369,8 +17421,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "burpee",
@@ -18396,8 +17447,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "mountain-climber",
@@ -18422,8 +17472,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "jumping-jack",
@@ -18448,8 +17497,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "high-knees",
@@ -18474,8 +17522,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "bear-crawl",
@@ -18501,8 +17548,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "double-under",
@@ -18527,8 +17573,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "battle-ropes",
@@ -18555,8 +17600,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "heavy-bag",
@@ -18584,8 +17628,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "shadowboxing",
@@ -18609,8 +17652,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "treadmill-walk",
@@ -18634,8 +17676,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "arc-trainer",
@@ -18660,8 +17701,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "vertical-climber",
@@ -18687,8 +17727,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "upper-body-ergometer",
@@ -18717,8 +17756,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "jacob-s-ladder",
@@ -18745,8 +17783,7 @@
       "tracking": "time",
       "distance_unit": null,
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "curved-treadmill-run",
@@ -18777,8 +17814,7 @@
       "tracking": "distance_time",
       "distance_unit": "long",
       "icon": "cardio",
-      "equipment_badge": "cardio",
-      "cues": []
+      "equipment_badge": "cardio"
     },
     {
       "id": "machine-deadlift",
@@ -18809,8 +17845,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "jammer-press",
@@ -18840,8 +17875,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "vertical-press",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "lying-machine-squat",
@@ -18868,8 +17902,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "squat",
-      "equipment_badge": "machine",
-      "cues": []
+      "equipment_badge": "machine"
     },
     {
       "id": "smith-machine-deadlift",
@@ -18897,8 +17930,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "smith-machine-good-morning",
@@ -18923,8 +17955,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "smith-machine-step-up",
@@ -18950,8 +17981,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "smith",
-      "cues": []
+      "equipment_badge": "smith"
     },
     {
       "id": "cable-wrist-curl",
@@ -18974,8 +18004,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "curl",
-      "equipment_badge": "cable",
-      "cues": []
+      "equipment_badge": "cable"
     },
     {
       "id": "dumbbell-clean",
@@ -19005,8 +18034,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "dumbbell",
-      "cues": []
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "kettlebell-thruster",
@@ -19034,8 +18062,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "kettlebell-jerk",
@@ -19063,8 +18090,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "kettlebell-clean-and-jerk",
@@ -19093,8 +18119,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "hinge",
-      "equipment_badge": "kettlebell",
-      "cues": []
+      "equipment_badge": "kettlebell"
     },
     {
       "id": "barbell-lunge",
@@ -19122,8 +18147,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "lunge",
-      "equipment_badge": "barbell",
-      "cues": []
+      "equipment_badge": "barbell"
     },
     {
       "id": "decline-leg-raise",
@@ -19148,8 +18172,7 @@
       "tracking": "reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "bodyweight",
-      "cues": []
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "sledgehammer-swing",
@@ -19179,8 +18202,7 @@
       "tracking": "weight_reps",
       "distance_unit": null,
       "icon": "core",
-      "equipment_badge": "other",
-      "cues": []
+      "equipment_badge": "other"
     }
   ]
 }

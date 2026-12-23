@@ -31,7 +31,11 @@ struct RunsAndWalksRow: View {
                 : String(localized: "Last run \(day), \(distance)")
             let week = weeks.last?.metres ?? 0
             title = week > 0 ? String(localized: "\(scale.text(week)) this week") : latest
-            detail = week > 0 ? latest : String(localized: "Distance, mile times and splits")
+            let offers =
+                scale.symbol() == .miles
+                ? String(localized: "Distance, mile times and splits")
+                : String(localized: "Distance, km times and splits")
+            detail = week > 0 ? latest : offers
             let most = weeks.map(\.metres).max() ?? 0
             bars = weeks.map { most > 0 ? $0.metres / most : 0 }
         }

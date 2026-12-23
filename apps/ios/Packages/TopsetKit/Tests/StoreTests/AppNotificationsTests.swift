@@ -29,7 +29,8 @@ struct AppNotificationsTests {
         #expect(AppNotifications.weekly(workouts: 3, sets: 42, headline: nil).title == "Your week")
         let led = AppNotifications.weekly(workouts: 3, sets: 42, headline: "Every lift moved up")
         #expect(led.title == "Every lift moved up")
-        #expect(led.body == "3 workouts, 42 working sets this week.")
+        #expect(led.body == "3 workouts, 42 sets this week.")
+        #expect(AppNotifications.weekly(workouts: 1, sets: 1, headline: nil).body == "1 workout, 1 set this week.")
     }
 }
 
