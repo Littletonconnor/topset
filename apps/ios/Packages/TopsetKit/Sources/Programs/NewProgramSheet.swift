@@ -41,6 +41,9 @@ struct NewProgramSheet: View {
     @State private var finder = ProgramFinder()
 
     var body: some View {
+        // Read here, not only in the pages' closure: SwiftUI keeps that closure, and would push a page
+        // for a draft it still thinks is missing.
+        let draft = self.draft
         NavigationStack(path: $path) {
             Group {
                 switch start {
@@ -67,14 +70,14 @@ struct NewProgramSheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .navigationDestination(for: Step.self, destination: destination)
+            .navigationDestination(for: Step.self) { destination($0, draft: draft) }
         }
         .onAppear(perform: begin)
         .interactiveDismissDisabled(start != .ask)
     }
 
     @ViewBuilder
-    private func destination(_ step: Step) -> some View {
+    private func destination(_ step: Step, draft: PlanDraft?) -> some View {
         if case .howManyDays(let want) = step {
             HowManyDaysScreen(want: want) { count in
                 find(want, days: count)

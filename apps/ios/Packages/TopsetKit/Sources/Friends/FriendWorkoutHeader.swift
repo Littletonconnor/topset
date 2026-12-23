@@ -3,38 +3,41 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The top of a friend's workout: them doing it, and their face on the picture's edge over what they did.
+/// The top of a friend's workout: them doing it, from edge to edge behind the sheet's buttons, then
+/// their face on the picture's lower corner and what they did.
 struct FriendWorkoutHeader: View {
     let shown: FriendWorkoutRecord
     let color: PlateColor?
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Their face, side to side.
+    private static let face: CGFloat = 72
 
     var body: some View {
-        VStack(spacing: Space.s2) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             let face = FriendFace(
-                id: shown.athleteID, name: shown.displayName, size: 84, color: color)
+                id: shown.athleteID, name: shown.displayName, size: Self.face, color: color)
             if typeSize.isAccessibilitySize {
-                face
+                face.padding(.horizontal, Space.s4)
             } else {
                 picture
-                    .frame(height: 220)
-                    .clipShape(.rect(cornerRadius: Radius.xl))
-                    // Their face stands on the picture's edge.
-                    .overlay(alignment: .bottom) {
-                        face.padding(Space.s1).background(Palette.bg, in: .circle).offset(y: 46)
+                    .frame(height: 300)
+                    // Their face stands on the picture's edge, at the corner the lifter leaves free.
+                    .overlay(alignment: .bottomLeading) {
+                        face.padding(Space.s1).background(Palette.bg, in: .circle)
+                            .offset(x: Space.s4 - Space.s1, y: Self.face / 2)
                     }
-                    .padding(.bottom, 46)
+                    .padding(.bottom, Self.face / 2)
             }
-            Text(verbatim: FriendNews.headline(shown))
-                .font(.topsetTitle1)
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-            Text(verbatim: FriendsText.meta(minutes: shown.minutes, localDate: shown.localDate))
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: FriendNews.headline(shown)).font(.topsetTitle1).foregroundStyle(Palette.ink)
+                Text(verbatim: FriendsText.meta(minutes: shown.minutes, localDate: shown.localDate))
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+            }
+            .padding(.horizontal, Space.s4)
         }
-        .padding(.top, Space.s2)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -49,7 +52,7 @@ struct FriendWorkoutHeader: View {
                     id: shown.athleteID, name: shown.displayName, size: 40, color: color)
             }
         } else {
-            FriendScene(workout: shown, share: 0.8)
+            FriendScene(workout: shown, across: 0.56, share: 0.68)
         }
     }
 }
@@ -61,6 +64,21 @@ struct FriendBestLift: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        Group {
+            if lift.topSet == nil {
+                // They keep their weights private: the lift itself, not a card waiting for a number.
+                FriendLiftRow(lift: lift).padding(.vertical, Space.s2)
+            } else {
+                best
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var best: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: Space.s1) {
                 if lift.newBest { NewBestMark() }
@@ -72,9 +90,5 @@ struct FriendBestLift: View {
             .padding(Space.s4)
             if !typeSize.isAccessibilitySize { FriendLiftBar(lift: lift) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
-        .accessibilityElement(children: .combine)
     }
 }

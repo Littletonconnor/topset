@@ -105,10 +105,15 @@ enum RecapText {
         }
     }
 
+    /// Everyone who won it.
+    static func won(_ kind: FriendsMonthRecord.AwardKind, in month: FriendsMonthRecord) -> [FriendsMonthRecord.Person] {
+        let ids = month.awards.filter { $0.kind == kind }.map(\.athleteID)
+        return month.people.filter { ids.contains($0.athleteID) }
+    }
+
     /// Who won, first names joined: "Ben", "Ana and Ben", "You and Ben".
     static func winners(_ kind: FriendsMonthRecord.AwardKind, in month: FriendsMonthRecord) -> String? {
-        let ids = month.awards.filter { $0.kind == kind }.map(\.athleteID)
-        let names = month.people.filter { ids.contains($0.athleteID) }.map {
+        let names = won(kind, in: month).map {
             $0.me ? "You" : FriendsText.firstName($0.displayName)
         }
         return names.isEmpty ? nil : names.formatted(.list(type: .and))
@@ -131,7 +136,9 @@ enum RecapText {
 
     /// One friend's row: "10 of 12 days · +2.1% · 3 new bests"; what they don't share is left out.
     static func row(_ person: FriendsMonthRecord.Person) -> String {
-        let days = person.days.map { days in person.planned.map { "\(days) of \($0) days" } ?? Self.days(days) }
+        let days = person.days.map { days in
+            person.planned.map { "\(days) of \($0) days" } ?? (days == 0 ? "No workouts" : Self.days(days))
+        }
         let strength = person.strengthPct.map { $0 >= 0 ? "+\(percent($0))" : "−\(percent(-$0))" }
         let bests = person.newBests.flatMap { $0 == 0 ? nil : ($0 == 1 ? "1 new best" : "\($0) new bests") }
         let parts = [days, strength, bests].compactMap { $0 }

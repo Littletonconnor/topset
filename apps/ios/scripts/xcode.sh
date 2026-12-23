@@ -618,7 +618,7 @@ PY
     ;;
   journey)
     status=0
-    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests" journey || status=$?
+    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests FindProgramTests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
     exit $status
     ;;
@@ -627,7 +627,7 @@ PY
     # split by how many screens each opens.
     case "${2:-all}" in
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
-      2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
+      2) tests="FindProgramTests FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
       4) tests="HistorySearchTests FlowTourTests/testGuide FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testFriendsWorkoutFlow FlowTourTests/testFriendsWalkFlow FlowTourTests/testDark" ;;

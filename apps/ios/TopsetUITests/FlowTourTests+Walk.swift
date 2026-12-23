@@ -10,8 +10,7 @@ extension FlowTourTests {
         walk(to: 0)
         let app = Launch.app(Launch.Options(screen: "home", seed: "friends"))
         for (step, label) in ["Friends", "Trail", "Start", "Outdoor walk"].enumerated() {
-            let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
-            guard button.waitForExistence(timeout: 6), button.isHittable else {
+            guard let button = find(label, in: app) else {
                 return camera.keep(app, "\(name)__missing-\(TourCamera.slug(label))")
             }
             button.tap()
