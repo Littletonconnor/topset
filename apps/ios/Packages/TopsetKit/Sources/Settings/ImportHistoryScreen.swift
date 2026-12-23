@@ -15,6 +15,13 @@ struct ImportHistoryScreen: View {
 
     var body: some View {
         Form {
+            let imported = batches.reduce(0) { $0 + $1.workoutCount }
+            SceneSection(
+                SceneCard(
+                    "front-rack-carry",
+                    title: imported == 0
+                        ? Text("Bring your history") : Text("^[\(imported) workout](inflect: true) brought in"),
+                    detail: Text("Your bests and next weights start where you left off.")))
             if !batches.isEmpty {
                 Section(label: "Imported") {
                     ForEach(batches) { batch in

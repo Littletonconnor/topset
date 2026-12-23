@@ -92,10 +92,9 @@ struct RunsAndWalksScreen: View {
     }
 
     private var empty: some View {
-        ContentUnavailableView(
-            "Your runs and walks show here", systemImage: "figure.run",
-            description: Text(
-                "Start one from Programs, or let the ones your watch saves to Apple Health come in."))
+        SceneCard(
+            "outdoor-run", title: Text("Your runs and walks show here"),
+            detail: Text("Start one from Programs, or let the ones your watch saves to Apple Health come in."))
     }
 
     /// What only runs, or only walks, have: the mile time one by one, and the records.

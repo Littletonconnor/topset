@@ -3,6 +3,7 @@ import PhotosUI
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// You › Account: your photo, how you signed in, sync, signing out and deleting the
 /// account. Signing out syncs first and says what would be left behind. Deleting
@@ -30,6 +31,7 @@ struct AccountScreen: View {
 
     var body: some View {
         Form {
+            scene
             photoSection
             if athlete.hasAccount {
                 accountSections
@@ -41,6 +43,16 @@ struct AccountScreen: View {
         .background(Palette.bg)
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Whose training this is, and where it is kept. The face is the same as beside your edits in Programs.
+    private var scene: some View {
+        SceneSection(
+            SceneCard(
+                athlete.goal.liftID,
+                title: athlete.displayName.isEmpty ? Text("Your account") : Text(verbatim: athlete.displayName),
+                detail: athlete.hasAccount ? Text("Syncs to your account") : Text("Only on this iPhone")
+            ) { ReviewAvatar(.you, size: 64) })
     }
 
     @ViewBuilder
@@ -125,11 +137,6 @@ extension AccountScreen {
                     onPhotoChange()
                 }
             }
-        } header: {
-            // The same circle as beside your edits in Programs, larger.
-            ReviewAvatar(.you, size: 96)
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, Space.s2)
         } footer: {
             if !hasPhoto, showsPhoto.wrappedValue {
                 Text("Friends you add see it beside your name. You can turn that off once it’s here.")

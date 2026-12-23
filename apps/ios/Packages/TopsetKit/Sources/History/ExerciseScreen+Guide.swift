@@ -34,9 +34,8 @@ extension ExerciseScreen {
             Text("Log this lift once and your max and workouts start here.")
                 .font(.topsetFootnote).foregroundStyle(Palette.ink2)
         } else {
-            ContentUnavailableView(
-                "Your workouts show here", systemImage: "chart.xyaxis.line",
-                description: Text("Log this lift once and its page starts with that workout."))
+            Text("Log this lift once and its page starts with that workout.")
+                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
     }
 }

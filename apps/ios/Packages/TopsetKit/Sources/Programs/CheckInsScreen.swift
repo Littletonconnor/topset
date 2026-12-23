@@ -18,6 +18,10 @@ struct CheckInsScreen: View {
 
     var body: some View {
         List {
+            SceneSection(
+                SceneCard(
+                    program.current?.plan.leadLift ?? "barbell-row", title: Text("How each week went"),
+                    detail: Text(verbatim: program.name)))
             Section {
                 ForEach(CheckInBuilder.weeks(of: program), id: \.self) { week in
                     Button {

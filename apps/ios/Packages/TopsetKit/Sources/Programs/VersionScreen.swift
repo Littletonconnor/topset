@@ -53,12 +53,10 @@ struct VersionScreen: View {
                         meta:
                             "\(ProgramTimeline.when(version.createdAt, now: .now, calendar: .current)) · version \(number)\(isCurrent ? " · current" : "")"
                     )
-                    Text(verbatim: number == 1 ? "Built \(version.plan.name)" : version.summary)
-                        .font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(verbatim: "\(program.name), from week \(version.effectiveFromWeek).")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    SceneCard(
+                        version.plan.leadLift ?? "back-squat",
+                        title: Text(verbatim: number == 1 ? "Built \(version.plan.name)" : version.summary),
+                        detail: Text(verbatim: "\(program.name), from week \(version.effectiveFromWeek)."))
                     if let reason = version.reason, !reason.isEmpty {
                         ReviewQuote(reason).padding(.top, Space.s2)
                     }
@@ -93,7 +91,10 @@ struct VersionScreen: View {
         }
         .sheet(isPresented: $confirming) {
             if let action = action(version) {
-                UndoSheet(title: action.sheetTitle, steps: action.steps, confirm: action.confirm) {
+                UndoSheet(
+                    lift: version.plan.leadLift ?? "back-squat", title: action.sheetTitle, steps: action.steps,
+                    confirm: action.confirm
+                ) {
                     confirming = false
                     perform(version)
                 }

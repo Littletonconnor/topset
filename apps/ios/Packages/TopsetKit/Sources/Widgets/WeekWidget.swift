@@ -4,8 +4,8 @@ import SwiftUI
 import WidgetKit
 
 /// This week as a bar: a plate for each day trained, bare steel for what the
-/// program still plans. Medium adds the seven days.
-/// On the Lock Screen, a ring with one arc per planned workout.
+/// program still plans, in the landscape at this hour. Medium adds the seven days.
+/// On the Lock Screen, one plate that fills as the week does.
 public struct WeekWidget: Widget {
     public static let kind = "week"
 
@@ -18,7 +18,6 @@ public struct WeekWidget: Widget {
         .configurationDisplayName("This week")
         .description("A plate on the bar for each day you train.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
-        .contentMarginsDisabled()
     }
 }
 
@@ -30,34 +29,30 @@ struct WeekView: View {
     var body: some View {
         switch family {
         case .accessoryCircular: WeekRing(week: week).containerBackground(for: .widget) { Color.clear }
-        case .systemMedium:
-            StillPicture { bar(leading: 146) }
-                .overlay(alignment: .topLeading) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        count
-                        Spacer(minLength: 0)
-                        WeekDots(week: week, now: now).frame(width: 150)
-                    }
-                    .padding(Space.s4)
-                }
-                .containerBackground(for: .widget) { Palette.surface1 }
         default:
-            StillPicture { bar(leading: 6) }
-                .frame(height: 104)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .overlay(alignment: .topLeading) { count.padding(Space.s4) }
-                .containerBackground(for: .widget) { Palette.surface1 }
+            BarSceneWidget(date: now) { leading in
+                bar(leading: leading)
+            } words: { ink, quiet in
+                VStack(alignment: .leading, spacing: 0) {
+                    count(ink: ink, quiet: quiet)
+                    if family == .systemMedium {
+                        Spacer(minLength: 0)
+                        WeekDots(week: week, now: now, ink: ink, quiet: quiet)
+                    }
+                }
+            }
         }
     }
 
-    private var count: some View {
+    private func count(ink: Color, quiet: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: "This week")
+            Text("This week").font(.topsetFootnote.weight(.semibold)).foregroundStyle(quiet)
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: "\(week.done)").numberStyle(.md).foregroundStyle(Palette.ink)
-                Text(verbatim: unit).font(.topsetHeadline).foregroundStyle(Palette.ink2)
+                Text(verbatim: "\(week.done)").numberStyle(.md).foregroundStyle(ink)
+                Text(verbatim: unit).font(.topsetHeadline).foregroundStyle(quiet)
             }
         }
+        .lineLimit(1)
         .accessibilityElement(children: .combine)
     }
 
@@ -74,10 +69,10 @@ struct WeekView: View {
     }
 }
 
-/// The week on the Lock Screen: one arc per planned workout, filled as each
-/// is done, with the count in the middle. Without a plan, a full ring when
-/// anything is logged. Drawn in the system tint, so done is the primary
-/// style and to-do the faint one.
+/// The week on the Lock Screen: a plate seen face on, its rim in one arc per
+/// planned workout, filled as each is done, with the count at the hub.
+/// Without a plan, a full rim when anything is logged. Drawn in the system
+/// tint, so done is the primary style and to-do the faint one.
 struct WeekRing: View {
     let week: WidgetSnapshot.Week
 
@@ -89,18 +84,19 @@ struct WeekRing: View {
             ForEach(0..<arcs, id: \.self) { index in
                 Circle()
                     .trim(from: Self.start(index, of: arcs), to: Self.end(index, of: arcs))
-                    .stroke(style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(style: StrokeStyle(lineWidth: Self.rim))
                     .rotationEffect(.degrees(-90))
                     .foregroundStyle(index < filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                     .widgetAccentable(index < filled)
             }
-            .padding(5)
+            .padding(Self.rim / 2 + 1)
+            // The lip where the rim meets the plate's face.
+            Circle().strokeBorder(.secondary, lineWidth: 1).padding(Self.rim + 3)
             VStack(spacing: -2) {
                 Text(verbatim: "\(week.done)").font(.system(.title2, design: .rounded, weight: .bold))
                 if let target = week.target {
                     Text(verbatim: "of \(target)").font(.caption2.weight(.semibold)).minimumScaleFactor(0.9)
-                        .foregroundStyle(
-                            .secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -118,7 +114,8 @@ struct WeekRing: View {
         count == 1 ? 1 : CGFloat(index + 1) / CGFloat(count) - gap / 2
     }
 
-    private static let gap: CGFloat = 0.04
+    private static let gap: CGFloat = 0.03
+    private static let rim: CGFloat = 9
 }
 
 #Preview("Small", as: .systemSmall) {

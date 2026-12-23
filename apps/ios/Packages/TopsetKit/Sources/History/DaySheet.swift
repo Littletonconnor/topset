@@ -75,6 +75,7 @@ struct DaySheet: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
+                    scene
                     lifts
                     notes
                 }
@@ -189,6 +190,19 @@ struct DaySheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+        }
+    }
+}
+
+extension DaySheet {
+    /// The day's first lift, in the light it was done in.
+    @ViewBuilder
+    fileprivate var scene: some View {
+        if let first = summary.lifts.first {
+            SceneCard(
+                first.id, title: Text("^[\(summary.lifts.count) lift](inflect: true)"),
+                detail: workouts.map(\.startedAt).min().map { Text($0, format: .dateTime.hour().minute()) },
+                size: .strip, light: TrailLight(at: workouts.map(\.startedAt).min() ?? date))
         }
     }
 }

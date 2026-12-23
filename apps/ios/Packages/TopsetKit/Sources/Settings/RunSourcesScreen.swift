@@ -20,6 +20,12 @@ struct RunSourcesScreen: View {
 
     var body: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    "outdoor-run",
+                    title: recent.first.map { Text(verbatim: $0.title) } ?? Text("Every run counts"),
+                    detail: recent.first.map { Text(verbatim: $0.detail) }
+                        ?? Text("Runs you record anywhere count here.")))
             if needsAsking {
                 Section {
                     Button("Allow Apple Health") {
@@ -48,7 +54,7 @@ struct RunSourcesScreen: View {
                     SettingsLabel(app.name, detail: app.setting, symbol: app.symbol)
                 }
             } header: {
-                SectionLabel(sources.isEmpty ? "Runs you record anywhere count here" : "Add another app")
+                SectionLabel(sources.isEmpty ? "Add an app" : "Add another app")
             } footer: {
                 Text("They count in History and move you up the trail with friends.")
             }

@@ -44,19 +44,10 @@ public struct LiftGuideSheet: View {
     }
 
     private var header: some View {
-        HStack(spacing: Space.s3) {
-            ExerciseIcon(exerciseID, size: 64)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name).font(.topsetTitle3).foregroundStyle(Palette.ink)
-                Text(verbatim: muscles).font(.subheadline).foregroundStyle(Palette.ink2)
-                if !helpers.isEmpty {
-                    Text("Also \(helpers.lowercased())").font(.subheadline).foregroundStyle(Palette.ink2)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        SceneCard(
+            exerciseID, title: Text(verbatim: name),
+            detail: Text(
+                verbatim: helpers.isEmpty ? muscles : String(localized: "\(muscles). Also \(helpers.lowercased())")))
     }
 }
 

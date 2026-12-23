@@ -56,6 +56,9 @@ public enum ExerciseMovement: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
+    /// The design system's drawing of this movement.
+    public var drawing: String { pattern.drawing }
+
     /// The design system's drawing for an exercise without one of its own,
     /// such as one the lifter made, from its icon family.
     public static func drawing(forIcon icon: String?) -> String {

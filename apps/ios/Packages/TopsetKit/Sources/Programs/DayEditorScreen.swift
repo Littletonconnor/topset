@@ -38,6 +38,7 @@ struct DayEditorScreen: View {
 
     private func content(_ day: ProgramDay) -> some View {
         List {
+            scene(day)
             nameSection
             exercisesSection(day)
             if let changes = weekChanges, !changes.isEmpty {

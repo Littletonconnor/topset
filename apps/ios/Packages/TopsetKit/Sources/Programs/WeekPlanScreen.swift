@@ -24,7 +24,7 @@ struct WeekPlanScreen: View {
                     .listRowBackground(Palette.surface1)
                 }
             } header: {
-                StepHeader(step: 2, title: "Your week")
+                StepHeader(step: 2, title: "Your week", lift: draft.plan.leadLift ?? draft.goal.liftID)
             } footer: {
                 Text(verbatim: "\(dayCount). Tap one to choose its exercises.")
             }

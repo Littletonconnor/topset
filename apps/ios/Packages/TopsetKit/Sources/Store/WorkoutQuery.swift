@@ -61,6 +61,17 @@ public enum WorkoutQuery {
         )
     }
 
+    /// How many workouts are finished, counted without reading them.
+    @MainActor
+    public static func count(in context: ModelContext) -> Int {
+        do {
+            return try context.fetchCount(completed())
+        } catch {
+            Diagnostics.report(error, area: .store)
+            return 0
+        }
+    }
+
     /// Time and working sets for a workout's logged sets.
     public static func figures(of workout: Workout) -> WorkoutFigures {
         // A running workout counts up to now; an imported one with no end time has no length.

@@ -94,18 +94,11 @@ struct DayScreen: View {
     // MARK: Parts
 
     private func header(_ thisWeek: DayWeek) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: eyebrow).font(.topsetCallout).foregroundStyle(Palette.ink2)
-            Text(verbatim: day.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                .strikethrough(thisWeek.whole == .rest, color: Palette.ink3)
-                .accessibilityAddTraits(.isHeader)
-            if let whole = thisWeek.whole {
-                Text(verbatim: Self.wholeText(whole))
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.ink2)
-                    .padding(.top, Space.s1)
-            }
-        }
+        SceneCard(
+            day.prescriptions.first?.exerciseID ?? "back-squat",
+            title: Text(verbatim: day.name).strikethrough(thisWeek.whole == .rest),
+            detail: Text(
+                verbatim: [eyebrow, thisWeek.whole.map(Self.wholeText)].compactMap(\.self).joined(separator: "\n")))
     }
 
     private func exercises(_ thisWeek: DayWeek) -> some View {

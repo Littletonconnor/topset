@@ -20,12 +20,16 @@ struct ImportPickSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if query.isEmpty {
+                    SceneSection(
+                        SceneCard(
+                            selected.flatMap { Catalog.exercise($0)?.id } ?? candidates.first?.id ?? "barbell-row",
+                            title: Text(verbatim: "“\(name)”"), detail: Text("From \(source.title)"), size: .strip))
+                }
                 Section {
                     ForEach(query.isEmpty ? candidates : Array(Catalog.search(query, in: all).prefix(40))) { exercise in
                         row(exercise, best: query.isEmpty && exercise.id == candidates.first?.id)
                     }
-                } header: {
-                    SectionLabel(verbatim: "“\(name)” from \(source.title)")
                 }
                 Section {
                     Button {

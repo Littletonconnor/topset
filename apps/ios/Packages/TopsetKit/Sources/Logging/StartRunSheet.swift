@@ -56,16 +56,19 @@ public struct StartRunSheet: View {
             dismiss()
             onStart(walking, treadmill)
         } label: {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                Image(systemName: kind.symbol).font(.title2).foregroundStyle(Palette.accentText)
-                    .frame(height: 32, alignment: .leading)
-                Text(kind.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(kind.line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                LiftScene(kind.walking ? "walk" : "outdoor-run", light: TrailLight(at: .now), across: 0.6)
+                    .frame(height: 104)
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(kind.title, systemImage: kind.symbol).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(kind.line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Space.s3)
             }
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-            .padding(Space.s3)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
             .overlay {
                 if last { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.accent, lineWidth: 2) }
             }

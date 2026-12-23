@@ -51,6 +51,10 @@ struct ExportScreen: View {
     var body: some View {
         let summary = current
         Form {
+            SceneSection(
+                SceneCard(
+                    "farmer-s-carry", title: Text("^[\(counted?.workouts ?? 0) workout](inflect: true)"),
+                    detail: Text("Every set and note, in one file you keep.")))
             formatSection
             rangeSection
             Section(label: "In this file") {

@@ -54,6 +54,10 @@ struct LimitEditorSheet: View {
 
     private var fields: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    "bodyweight-lunge", title: Text("Train around it"),
+                    detail: Text("New programs and swaps avoid lifts that load it."), size: .strip))
             Section {
                 TextField("Where", text: $area, prompt: Text("Left shoulder"))
                     .focused($focused, equals: .area)
@@ -64,7 +68,7 @@ struct LimitEditorSheet: View {
                 TextField("What to avoid", text: $note, prompt: Text("No overhead pressing"), axis: .vertical)
                     .focused($focused, equals: .note)
             } footer: {
-                Text("New programs and swaps avoid lifts that load it. Every AI you connect reads it too.")
+                Text("Every AI you connect reads it too.")
             }
             if original != nil, let onRemove {
                 Section {

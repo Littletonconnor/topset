@@ -36,7 +36,8 @@ struct TodayView: View {
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryInline:
-            Text(verbatim: state.inline(now: entry.date)).containerBackground(for: .widget) { Color.clear }
+            Label(state.inline(now: entry.date), systemImage: "dumbbell.fill")
+                .containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
             TodayRectangle(state: state, now: entry.date).containerBackground(for: .widget) { Color.clear }
         case .systemMedium:
@@ -56,9 +57,7 @@ struct TodayRectangle: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if let exerciseID {
-                ExerciseIcon(exerciseID, size: 34)
-            }
+            ExerciseIcon(state.liftID, size: 44)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: state.eyebrow(now: now)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(verbatim: state.title).font(.headline).widgetAccentable()
@@ -67,15 +66,6 @@ struct TodayRectangle: View {
             .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The lift to draw: the first of the day, or the one the next set is on.
-    private var exerciseID: String? {
-        switch state {
-        case .today(let session), .later(let session): session.exercises.first?.id
-        case .running(let running): running.exerciseID
-        default: nil
-        }
     }
 
     private var detail: String {

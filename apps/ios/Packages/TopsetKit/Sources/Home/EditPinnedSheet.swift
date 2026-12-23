@@ -20,6 +20,10 @@ struct EditPinnedSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                SceneSection(
+                    SceneCard(
+                        "front-rack-carry", title: Text("Your charts, your order"),
+                        detail: Text("Drag to reorder."), size: .strip))
                 Section("Pinned") {
                     ForEach(pinned) { item in
                         PinnedRow(title: title(item), systemImage: systemImage(item))

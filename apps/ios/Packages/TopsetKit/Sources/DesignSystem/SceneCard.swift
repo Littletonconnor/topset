@@ -1,0 +1,107 @@
+import SwiftUI
+
+/// The top of a page or a sheet: the lifter in the landscape at this hour,
+/// with the first thing the page has to say over the sky. It grows with its
+/// words. At the largest text sizes the picture goes and the words stand on
+/// a card.
+public struct SceneCard<Badge: View>: View {
+    private let exerciseID: String
+    private let title: Text
+    private let detail: Text?
+    private let size: SceneSize
+    private let light: TrailLight
+    private let badge: Badge
+
+    /// - Parameters:
+    ///   - exerciseID: the lift the page is about, or one that suits it.
+    ///   - title: the page's first fact, never its name again.
+    ///   - badge: who or what it is about, such as a face or an app's mark.
+    public init(
+        _ exerciseID: String, title: Text, detail: Text? = nil, size: SceneSize = .card,
+        light: TrailLight = .init(at: .now), @ViewBuilder badge: () -> Badge
+    ) {
+        self.exerciseID = exerciseID
+        self.title = title
+        self.detail = detail
+        self.size = size
+        self.light = light
+        self.badge = badge()
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    public var body: some View {
+        if typeSize.isAccessibilitySize {
+            words(title: Palette.ink, detail: Palette.ink2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.s4)
+                .cardSurface()
+        } else {
+            words(title: light.ink, detail: light.ink)
+                // The lifter stands on the other side.
+                .frame(maxWidth: 204, alignment: .leading)
+                .padding(Space.s4)
+                .frame(maxWidth: .infinity, minHeight: size.height, alignment: .topLeading)
+                .background { LiftScene(exerciseID, light: light, across: 0.79) }
+                .clipShape(.rect(cornerRadius: Radius.xl))
+        }
+    }
+
+    private func words(title ink: Color, detail quiet: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            badge.padding(.bottom, Space.s1)
+            title.font(size == .card ? .topsetTitle2 : .topsetHeadline).foregroundStyle(ink)
+                .accessibilityAddTraits(.isHeader)
+            detail?.font(.topsetFootnote).foregroundStyle(quiet)
+        }
+        .textCase(nil)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension SceneCard where Badge == EmptyView {
+    public init(
+        _ exerciseID: String, title: Text, detail: Text? = nil, size: SceneSize = .card,
+        light: TrailLight = .init(at: .now)
+    ) {
+        self.init(exerciseID, title: title, detail: detail, size: size, light: light) { EmptyView() }
+    }
+}
+
+/// How tall a scene is at the default text size.
+public enum SceneSize: Sendable {
+    /// The top of a page.
+    case card
+    /// The top of a sheet that opens half way or with the keyboard up.
+    case strip
+
+    var height: CGFloat { self == .card ? 132 : 88 }
+}
+
+/// A `SceneCard` as the first section of a form or a list.
+public struct SceneSection<Badge: View>: View {
+    private let card: SceneCard<Badge>
+
+    public init(_ card: SceneCard<Badge>) {
+        self.card = card
+    }
+
+    public var body: some View {
+        Section {
+            card
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        }
+    }
+}
+
+#Preview {
+    Form {
+        SceneSection(SceneCard("kettlebell-swing", title: Text("Rest 2:30"), detail: Text("On your big lifts")))
+        SceneSection(SceneCard("walk", title: Text("Log a walk"), size: .strip, light: .dusk))
+        Section { Text("The page") }
+    }
+}

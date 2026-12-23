@@ -8,11 +8,11 @@ import Training
 extension ExerciseScreen {
     /// The lift's drawing, name, what it works and how sure Topset is of it.
     var header: some View {
-        HStack(spacing: Space.s3) {
-            ExerciseIcon(exerciseID, size: 56)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SceneCard(
+                exerciseID, title: Text(verbatim: Catalog.name(exerciseID)), detail: Text(verbatim: subtitle),
+                size: .strip)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Catalog.name(exerciseID)).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
                     Badge(verbatim: words).padding(.top, Space.s1)
                 }

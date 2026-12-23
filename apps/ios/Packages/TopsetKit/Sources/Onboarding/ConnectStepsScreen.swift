@@ -59,7 +59,8 @@ struct ConnectStepsScreen: View {
         List {
             SetupTitle(
                 title: Text(verbatim: "Connect \(client.name)"),
-                subtitle: Text(verbatim: client.stepsSubtitle)
+                subtitle: Text(verbatim: client.stepsSubtitle),
+                scene: "farmer-s-carry", client: client.rawValue
             )
             addressSection
             stepsSection

@@ -114,10 +114,10 @@ public struct ExerciseScreen: View {
         .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
         .navigationDestination(isPresented: $showsSessions) {
-            SessionsScreen(name: Catalog.name(exerciseID), rows: rows)
+            SessionsScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), rows: rows)
         }
         .navigationDestination(isPresented: $showsWeeks) {
-            WeeksScreen(name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
+            WeeksScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
         }
         .sheet(isPresented: $showsGuide) {
             if let exercise {

@@ -46,7 +46,12 @@ struct FeedbackScreen: View {
         .onAppear { focused = !sent }
     }
 
+    @ViewBuilder
     private var editor: some View {
+        SceneSection(
+            SceneCard(
+                "barbell-bench-press", title: Text("Help build Topset"), detail: Text("A person reads every one."),
+                size: .strip))
         Section {
             TextField(
                 "Message", text: $text, prompt: Text("What works, what doesn't, what you'd like next"),
@@ -70,23 +75,10 @@ struct FeedbackScreen: View {
     }
 
     private var thanks: some View {
-        Section {
-            VStack(spacing: Space.s2) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.largeTitle)
-                    .foregroundStyle(Palette.statusUp)
-                    .accessibilityHidden(true)
-                Text("Thanks. It's sent.").font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text("If you're offline, it sends when you're back.")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Space.s4)
-            .listRowBackground(Color.clear)
-            .accessibilityElement(children: .combine)
-        }
+        SceneSection(
+            SceneCard(
+                "broad-jump", title: Text("Thanks. It's sent."),
+                detail: Text("If you're offline, it sends when you're back.")))
     }
 
     private func send() {

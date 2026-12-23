@@ -45,13 +45,15 @@ struct GoalSheet: View {
 
     private var form: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    suggestion.exerciseID, title: Text(verbatim: suggestion.name),
+                    detail: Text(verbatim: CheckInText.set(goal)).monospacedDigit(), size: .strip))
             Section {
                 NumberField(
                     "Weight", value: $loadLb, unit: WeightUnit.current.symbol,
                     scale: WeightUnit.current.fromPounds(1), in: 0...1500)
                 NumberField("Reps", count: $reps, in: 1...BlockGoals.maxGoalReps)
-            } header: {
-                SectionLabel(verbatim: suggestion.name)
             } footer: {
                 if let pace = CheckInText.pace(needed: suggestion.neededPerWeek(goal), own: suggestion.lbPerWeek) {
                     Text(verbatim: pace)

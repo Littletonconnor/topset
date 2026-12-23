@@ -106,7 +106,7 @@ struct BasicsForm: View {
             TextField("Name", text: $draft.plan.name, prompt: Text(verbatim: draft.suggestedName))
                 .textInputAutocapitalization(.words)
         } header: {
-            StepHeader(step: 1, title: "The basics")
+            StepHeader(step: 1, title: "The basics", lift: draft.goal.liftID)
         }
     }
 
@@ -118,18 +118,17 @@ struct BasicsForm: View {
     }
 }
 
-/// "STEP 1 OF 3" above a step's title.
+/// A builder step's title over the lifter, with "Step 1 of 3" under it.
 struct StepHeader: View {
     let step: Int
     let title: LocalizedStringKey
+    /// The program's first lift, or its goal's before it has one.
+    let lift: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            SectionLabel(verbatim: "Step \(step) of 3")
-            Text(title).font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-        }
-        .padding(.bottom, Space.s2)
-        .listRowInsets(EdgeInsets())
+        SceneCard(lift, title: Text(title), detail: Text("Step \(step) of 3"))
+            .padding(.bottom, Space.s2)
+            .listRowInsets(EdgeInsets())
     }
 }
 

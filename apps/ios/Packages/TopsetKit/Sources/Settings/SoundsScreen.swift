@@ -14,6 +14,10 @@ struct SoundsScreen: View {
 
     var body: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    "battle-ropes", title: preferences.sounds ? Text("Sounds on") : Text("Sounds off"),
+                    detail: Text("Hear and feel every set, rest and best.")))
             Section {
                 Picker("Haptics", selection: $preferences.haptics) {
                     ForEach(Preferences.Haptics.allCases, id: \.self) { level in

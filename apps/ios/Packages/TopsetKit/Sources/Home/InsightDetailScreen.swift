@@ -44,9 +44,9 @@ struct InsightDetailScreen: View {
         Section {
             VStack(alignment: .leading, spacing: Space.s2) {
                 FindingByline(author: record.author, date: record.updatedAt, now: now)
-                Text(InsightHeadline.text(record.headline, figures: record.figures)).font(.topsetTitle2)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                SceneCard(
+                    InsightSessions.exerciseID(record) ?? "barbell-row", title: Text(verbatim: record.headline),
+                    light: TrailLight(at: now))
                 if let why = record.body {
                     Text(why).font(.topsetBody).foregroundStyle(Palette.ink2)
                         .fixedSize(horizontal: false, vertical: true)

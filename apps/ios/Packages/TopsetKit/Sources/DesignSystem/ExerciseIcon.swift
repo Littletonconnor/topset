@@ -44,10 +44,11 @@ enum ExerciseIconMap {
     static var registered: [String: String] = [:]
 
     /// Every drawing the catalog uses, plus the fallback.
-    static var allDrawings: Set<String> { Set(drawings.values).union(["other"]) }
+    static let allDrawings = Set(drawings.values).union(["other"])
 
+    /// A catalog exercise's drawing, one of the lifter's own, or a drawing by its own name.
     static func drawing(for exerciseID: String) -> String {
-        drawings[exerciseID] ?? registered[exerciseID] ?? "other"
+        drawings[exerciseID] ?? registered[exerciseID] ?? (allDrawings.contains(exerciseID) ? exerciseID : "other")
     }
 
     private static func load() -> [String: String] {

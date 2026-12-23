@@ -18,6 +18,10 @@ struct TrainingScreen: View {
 
     var body: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    "barbell-bench-press", title: Text(verbatim: preferences.progression.title),
+                    detail: Text("Rest \(RestTimes.text(preferences.restCompoundSeconds)) on big lifts")))
             progressionSection
             stepsSection
             Section {

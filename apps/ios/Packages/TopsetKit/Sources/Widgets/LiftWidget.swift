@@ -42,12 +42,16 @@ struct LiftView: View {
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryCircular:
-            VStack(spacing: 0) {
-                Text(verbatim: figure).font(.system(.title3, design: .rounded, weight: .bold))
-                Text(verbatim: lift?.shortName ?? "Est. max").font(.caption2.weight(.semibold)).lineLimit(1)
-                    .minimumScaleFactor(0.9)
+            ZStack {
+                AccessoryWidgetBackground()
+                VStack(spacing: -2) {
+                    ExerciseIcon(lift?.id ?? "back-squat", size: 30)
+                    Text(verbatim: figure).font(.system(.headline, design: .rounded, weight: .bold))
+                        .minimumScaleFactor(0.8).widgetAccentable()
+                }
             }
-            .widgetAccentable()
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: "\(lift?.name ?? "One lift"), est. max \(figure)"))
             .containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
             rectangular.containerBackground(for: .widget) { Color.clear }
@@ -65,38 +69,20 @@ struct LiftView: View {
     /// The best set as it was loaded, under the estimate it gives. Medium has
     /// room for the trend too.
     private func onTheBar(_ lift: WidgetSnapshot.Lift, _ plates: [Double]) -> some View {
-        let medium = family == .systemMedium
-        let bar = StillPicture {
-            WeightBar(
-                plates: plates.map { WeightPlate($0, metric: lift.isMetric) }, leading: medium ? 146 : 6)
-        }
-        return Group {
-            if medium {
-                bar
-            } else {
-                bar.frame(height: 92).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            }
-        }
-        // Past the margins, so the bar runs off the widget's edges.
-        .padding(-Self.margin)
-        .overlay(alignment: .topLeading) {
+        BarSceneWidget(date: date) { leading in
+            WeightBar(plates: plates.map { WeightPlate($0, metric: lift.isMetric) }, leading: leading)
+        } words: { ink, quiet in
             VStack(alignment: .leading, spacing: Space.s1) {
-                summary(ink: Palette.ink, quiet: Palette.ink2)
-                if medium {
-                    if hasTrend { Sparkline(values: lift.history).frame(maxHeight: 34) }
+                summary(ink: ink, quiet: quiet)
+                if family == .systemMedium {
+                    if hasTrend { Sparkline(values: lift.history, color: ink).frame(maxHeight: 34) }
                     if let best = lift.best {
-                        Text(verbatim: "Best \(best)")
-                            .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Text(verbatim: "Best \(best)").font(.topsetFootnote.weight(.semibold)).foregroundStyle(ink)
                     }
                 }
             }
-            .frame(width: medium ? 130 : nil, alignment: .leading)
         }
-        .containerBackground(for: .widget) { Palette.surface1 }
     }
-
-    /// The system's own margin round a Home Screen widget.
-    private static let margin: CGFloat = 16
 
     private func summary(ink: Color, quiet: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -114,15 +100,14 @@ struct LiftView: View {
 
     private var rectangular: some View {
         HStack(spacing: Space.s2) {
+            ExerciseIcon(lift?.id ?? "back-squat", size: 44)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "\(lift?.shortName ?? "Lift") · Est. max").font(.caption2.weight(.bold))
                     .widgetAccentable()
                 Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .bold))
                 Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few workouts").font(.caption)
             }
-            if hasTrend, let lift {
-                Sparkline(values: lift.history)
-            }
+            .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

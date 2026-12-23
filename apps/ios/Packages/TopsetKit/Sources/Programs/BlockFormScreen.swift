@@ -14,13 +14,12 @@ struct BlockFormScreen: View {
             Section {
                 EmptyView()
             } header: {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Build it for me").font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-                    Text(
+                SceneCard(
+                    "deadlift", title: Text("Build it for me"),
+                    detail: Text(
                         "Pick the block’s goal and days. Topset sets the lifts, sets and reps from your history, then you review every one."
                     )
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
-                }
+                )
                 .listRowInsets(EdgeInsets())
             }
             BlockSection(block: $block, experience: experience)

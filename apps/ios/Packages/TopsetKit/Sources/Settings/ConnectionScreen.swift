@@ -91,16 +91,11 @@ struct ConnectionScreen: View {
     }
 
     private var header: some View {
-        Section {
-            VStack(spacing: Space.s2) {
-                AIMark(client: connection.client.rawValue, size: 64)
-                Text(verbatim: connection.displayName).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text(verbatim: Self.since(connection)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-            .accessibilityElement(children: .combine)
-        }
+        SceneSection(
+            SceneCard(
+                "barbell-row", title: Text(verbatim: connection.displayName),
+                detail: Text(verbatim: Self.since(connection))
+            ) { AIMark(client: connection.client.rawValue, size: 48) })
     }
 
     private var abilities: some View {

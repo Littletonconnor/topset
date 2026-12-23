@@ -16,8 +16,9 @@ struct RunDayScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                Text(verbatim: title).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
+                SceneCard(
+                    day.outings.first?.exerciseID ?? "walk", title: Text(verbatim: title),
+                    light: TrailLight(at: day.outings.first?.startedAt ?? day.date))
                 Card {
                     VStack(alignment: .leading, spacing: Space.s1) {
                         Text(verbatim: DistanceUnit.long.text(day.metres))

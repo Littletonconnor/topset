@@ -34,8 +34,9 @@ public struct ChangeLogScreen: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                Text("Every version of your programs, who made it, and why.")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                SceneCard(
+                    programs.first?.current?.plan.leadLift ?? "barbell-row", title: Text("Every version is kept"),
+                    detail: Text("Who made it, and why. Undo any of them."))
                 if let data {
                     if data.isEmpty { empty } else { sections(data) }
                 }

@@ -16,9 +16,8 @@ struct EmailSignInScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
-                Text("Sign in or create an account with a 6-digit code.")
-                    .font(.topsetBody)
-                    .foregroundStyle(Palette.ink2)
+                SceneCard(
+                    "kettlebell-swing", title: Text("Sign in or create an account with a 6-digit code."), size: .strip)
                 VStack(alignment: .leading, spacing: Space.s2) {
                     field
                     Text("Topset emails the code. No password needed.")
@@ -37,7 +36,7 @@ struct EmailSignInScreen: View {
         }
         .background(Palette.bg)
         .navigationTitle("Your email")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
             PrimaryButton(problem == .offline ? "Try again" : "Send code") { Task { await send() } }
                 .working(sending)

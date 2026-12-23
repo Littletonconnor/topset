@@ -36,6 +36,21 @@ public enum Muscle: String, Codable, Sendable, CaseIterable {
 /// The groups get_training_summary reports with volume_by "group", in order.
 public enum MuscleGroup: String, Codable, Sendable, CaseIterable {
     case chest, back, shoulders, quads, hamstrings, glutes, arms, calves, core
+
+    /// The lift that stands for the group in pictures.
+    public var liftID: String {
+        switch self {
+        case .chest: "barbell-bench-press"
+        case .back: "barbell-row"
+        case .shoulders: "overhead-press"
+        case .quads: "back-squat"
+        case .hamstrings: "deadlift"
+        case .glutes: "hip-thrust"
+        case .arms: "dumbbell-curl"
+        case .calves: "standing-calf-raise"
+        case .core: "plank"
+        }
+    }
 }
 
 /// What one hard set of an exercise is worth to each muscle and group.

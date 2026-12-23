@@ -39,13 +39,18 @@ struct WilksSheet: View {
 
     @ViewBuilder
     private func sections(_ wilks: WilksReading) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                Text(verbatim: WilksWidget.whole(wilks.score)).numberStyle(.xl).foregroundStyle(Palette.ink)
-                if let verdict = WilksWidget.verdict(wilks) { VerdictText(verdict: verdict) }
-                if wilks.series.count > 1 { line(wilks.series).padding(.top, Space.s2) }
+        SceneSection(
+            SceneCard(
+                "deadlift", title: Text(verbatim: WilksWidget.whole(wilks.score)).monospacedDigit(),
+                detail: Text("Squat, bench and deadlift for your body weight")))
+        if WilksWidget.verdict(wilks) != nil || wilks.series.count > 1 {
+            Section {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    if let verdict = WilksWidget.verdict(wilks) { VerdictText(verdict: verdict) }
+                    if wilks.series.count > 1 { line(wilks.series).padding(.top, Space.s2) }
+                }
+                .padding(.vertical, Space.s1)
             }
-            .padding(.vertical, Space.s1)
         }
         WilksCompare(score: wilks.score, scale: wilks.scale, age: age, year: year) { onBirthYear($0) }
         Section {
@@ -88,6 +93,10 @@ struct WilksSheet: View {
 
     @ViewBuilder
     private func needs(_ missing: WilksReading.Missing) -> some View {
+        SceneSection(
+            SceneCard(
+                "deadlift", title: Text("One score for three lifts"),
+                detail: Text("Squat, bench and deadlift for your body weight")))
         Section {
             switch missing {
             case .lifts(let names): Text(verbatim: WilksWidget.liftsSentence(names))

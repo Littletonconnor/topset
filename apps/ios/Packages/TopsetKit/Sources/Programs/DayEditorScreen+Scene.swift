@@ -1,0 +1,16 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftUI
+import Training
+
+extension DayEditorScreen {
+    /// The day's first lift and how much is in it, changing as you edit.
+    func scene(_ day: ProgramDay) -> some View {
+        SceneSection(
+            SceneCard(
+                day.prescriptions.first?.exerciseID ?? draft.goal.liftID,
+                title: Text("^[\(day.prescriptions.count) exercise](inflect: true)"),
+                detail: Text("^[\(PlanText.sets(in: day)) set](inflect: true)"), size: .strip))
+    }
+}

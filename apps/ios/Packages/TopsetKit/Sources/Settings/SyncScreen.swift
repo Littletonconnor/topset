@@ -22,17 +22,10 @@ struct SyncScreen: View {
         let items = cached ?? SyncItem.items(entries, in: context)
         let summary = Self.summary(status: status, items: items, syncedAt: syncedAt)
         Form {
-            Section {
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Text(verbatim: summary.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                    if !summary.message.isEmpty {
-                        Text(verbatim: summary.message).font(.topsetCallout).foregroundStyle(Palette.ink2)
-                    }
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: Space.s1, bottom: 0, trailing: Space.s1))
-                .accessibilityElement(children: .combine)
-            }
+            SceneSection(
+                SceneCard(
+                    "farmer-s-carry", title: Text(verbatim: summary.title),
+                    detail: summary.message.isEmpty ? nil : Text(verbatim: summary.message)))
             if !items.isEmpty {
                 Section(label: "Waiting") {
                     ForEach(items) { row($0) }

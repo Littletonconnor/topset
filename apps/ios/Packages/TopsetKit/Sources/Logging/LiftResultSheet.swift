@@ -14,9 +14,12 @@ struct LiftResultSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Card { LiftResultRow(next: next, best: best) }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.top, Space.s2)
+                VStack(spacing: Space.s4) {
+                    SceneCard(next.exerciseID, title: Text(verbatim: next.name), size: .strip)
+                    Card { LiftResultRow(next: next, best: best) }
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.top, Space.s2)
             }
             .background(Palette.bg)
             .navigationTitle(Text("Next time"))
