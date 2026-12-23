@@ -51,7 +51,7 @@ permissions:
   contents: read
 
 jobs:
-  # Temporary, on a draft that never merges: three versions of the app measured
+  # Temporary, on a draft that never merges: versions of the app measured
   # on one Mac, built optimised. Named so the retry workflow queues it again.
   measure:
     name: build-and-test (measure)
@@ -74,7 +74,7 @@ jobs:
           cp -R apps/ios/TopsetUITests perf-budgets.json apps/ios/scripts/xcode.sh "$kept/"
           sed -i '' 's/^  ARCHS=arm64$/  ARCHS=arm64 SWIFT_OPTIMIZATION_LEVEL=-O/' "$kept/xcode.sh"
           grep -c "SWIFT_OPTIMIZATION_LEVEL=-O" "$kept/xcode.sh"
-          for look in "new bc9d282" "fixed cf3dab1" "old 041d44e" "new-again bc9d282"; do
+          for look in "before cf3dab1" "drawn 23d4d83" "old 041d44e" "before-again cf3dab1" "drawn-again 23d4d83"; do
             read -r name ref <<<"$look"
             git checkout -qf "$ref"
             rm -rf apps/ios/TopsetUITests
@@ -86,6 +86,7 @@ jobs:
             apps/ios/scripts/xcode.sh perf > "$log" 2>&1 || true
             found=$(find apps/ios/build/perf -name '*.txt' 2>/dev/null || true)
             if [[ -z "$found" ]]; then echo "measure: $name printed nothing"; tail -60 "$log"; continue; fi
-            while read -r file; do echo "measure: $name $(cat "$file")"; done <<<"$found"
+            while read -r file; do sed -nE "s/^([a-z_]+: (median|worst) .*)/measure: $name \\1/p" "$file"; done <<<"$found"
+            grep -hE "^Failed to" $found | cut -c1-300 || true
             grep -E "error:" "$log" | cut -c1-300 | head -20 || true
           done
