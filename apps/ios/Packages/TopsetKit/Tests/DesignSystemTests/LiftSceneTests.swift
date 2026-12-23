@@ -11,7 +11,8 @@ struct LiftSceneTests {
     @Test("DrawingFeet.json has every drawing's lowest line, so every lifter stands on the ground")
     func feet() throws {
         let measured = try ExerciseIconMap.allDrawings.reduce(into: [String: Int]()) { rows, drawing in
-            rows[drawing] = try #require(Self.lowestRow(of: drawing), "\(drawing) has none")
+            let row: Int = try #require(Self.lowestRow(of: drawing), "\(drawing) has none")
+            rows[drawing] = row
         }
         #expect(measured.values.allSatisfy { $0 > DrawingFeet.rows / 2 && $0 <= DrawingFeet.rows })
         guard measured != DrawingFeet.lowest else { return }
