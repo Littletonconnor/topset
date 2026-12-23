@@ -1,4 +1,4 @@
-// The lifter's challenges (RFC 0030, part 6): invites, running challenges
+// The lifter's challenges: invites, running challenges
 // with scores so far, past results for a year and the trophy case. Reading
 // also freezes each week's plan once the week starts and stores any result
 // now due, so scores never wait on a scheduled job.

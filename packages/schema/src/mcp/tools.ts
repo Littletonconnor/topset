@@ -19,7 +19,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Lifter profile",
     scope: "training:read",
     description:
-      "Who the lifter is: goal, experience, schedule, injuries and limits to respect, the gym's bar, plates and equipment, and what this connection may do. Call it first in every conversation.",
+      "Who the lifter is: goal, experience, schedule, injuries and limits to respect, the gym's bar, plates and equipment, and what this connection may do. Useful before planning or changing training, since it names the limits to respect.",
     input: plan.GetAthleteInput,
     output: plan.GetAthleteOutput,
   }),
@@ -56,7 +56,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Current program",
     scope: "training:read",
     description:
-      "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. Read it before proposing any change.",
+      "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
     input: plan.GetProgramInput,
     output: plan.GetProgramOutput,
   }),
@@ -65,7 +65,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Search exercises",
     scope: "training:read",
     description:
-      "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Use the ids it returns in every other tool.",
+      "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Its ids are the ones the program and log tools take.",
     input: plan.SearchExercisesInput,
     output: plan.SearchExercisesOutput,
   }),
@@ -99,7 +99,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Propose a program",
     scope: "program:propose",
     description:
-      "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. Validate it first. One pending proposal per connection: a new one replaces your earlier pending one.",
+      "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. validate_program checks the same draft without saving it. One pending proposal per connection: a new one replaces your earlier pending one.",
     input: program.ProposeProgramInput,
     output: program.ProposeProgramOutput,
   }),
@@ -153,7 +153,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Add an exercise",
     scope: "program:propose",
     description:
-      "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. Search with search_exercises first: 1,749 lifts are already there under many names. It shows in the app's exercise list on the next sync.",
+      "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. 1,749 lifts are already in the catalog under many names, which search_exercises finds. It shows in the app's exercise list on the next sync.",
     input: program.AddExerciseInput,
     output: program.AddExerciseOutput,
   }),

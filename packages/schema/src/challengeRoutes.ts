@@ -1,4 +1,4 @@
-// The challenge routes (RFC 0030, part 6): the lifter's challenges, past
+// The challenge routes: the lifter's challenges, past
 // results and trophies, and starting, answering, pausing and leaving one.
 // Part of the ROUTES table in routes.ts. The app reads them with the
 // lifter's session; MCP never does.

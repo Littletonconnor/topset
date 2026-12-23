@@ -1,4 +1,4 @@
-// /v1/friends/challenges (RFC 0030, part 6): the lifter's challenges, and
+// /v1/friends/challenges: the lifter's challenges, and
 // starting, accepting, declining, pausing and leaving one. Thin: parse, call
 // a service. Mounted under /v1/friends, whose middleware refuses an AI's token.
 import { Hono } from "hono";

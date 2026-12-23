@@ -1,4 +1,4 @@
-// What a running challenge's board draws beyond the score (RFC 0030, part 6):
+// What a running challenge's board draws beyond the score:
 // the days each member trained in the running week or month, a lift duel's
 // gain week by week against the usual gain for each level, a league's weeks
 // won, season points and last week's top three, and a miles race's weeks won,

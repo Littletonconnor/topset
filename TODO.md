@@ -37,7 +37,7 @@ named, or tell any thread.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
-      [RFC 0027](rfc/0027-home-as-a-summary.md). On the next TestFlight
+      [RFC 0027](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0027-home-as-a-summary.md). On the next TestFlight
       build, check the week strip's lifted and planned days, Today's lifts,
       Highlights and Edit Pinned, and say what feels off.
 - [ ] 🙋 **Check the end of a rest on your phone** (since 17 Dec; thread
@@ -632,7 +632,7 @@ What the rules say:
   Topset is a non-trader today, and a trader's address and phone show on the
   App Store page in the EU.
 
-- [ ] 🤖 **RFC: Topset Pro.** One plan for the whole app, prices, how the
+- [ ] 🤖 **Plan Topset Pro.** One plan for the whole app, prices, how the
       phone and server agree on who has the plan, what stays open without
       it, and Apple's official `@apple/app-store-server-library` (a new
       dependency) against RevenueCat. Recommended: StoreKit 2 on the phone
@@ -775,7 +775,7 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 Friends on Today (the Friends tab left in PR 470, 21 Dec): who did their
 plan this week, named levels on squat, bench and deadlift, friends' workouts
 to cheer, challenges and a share card that adds the sender as a friend.
-Design: the canvas Friends page. Decision: [RFC 0030](rfc/0030-friends.md)
+Design: the canvas Friends page. Decision: [RFC 0030](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0030-friends.md)
 (Connor said build, 19 Dec). Friends are part of the one Topset Pro plan like
 everything else (Connor, 21 Dec).
 
@@ -825,7 +825,7 @@ everything else (Connor, 21 Dec).
       Review notes say how to report and block.
 - [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
       names or ids.
-- [ ] 🤖 Later: push notifications for cheers (own RFC).
+- [ ] 🤖 Later: push notifications for cheers.
 
 ## Coaching that learns you
 
@@ -833,7 +833,7 @@ Topset coaches each lifter as an individual: each lift at its own pace,
 ratings corrected, the first set setting the day, stall fixes by cause, sets
 per muscle that adapt, blocks with a purpose, swaps that keep the stimulus, a
 fit check on every program and a reason behind every number
-([RFC 0028](rfc/0028-coaching-that-learns-each-lifter.md)). Connor picked
+([RFC 0028](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0028-coaching-that-learns-each-lifter.md)). Connor picked
 **B · Block check-in** (16 Dec): loads move on their own, program changes
 wait for one check-in per block. **Done when a simulated lifter of any kind
 gets targets at their own pace, every program shows a fit check, the end of a
@@ -889,7 +889,7 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
 ## Smart progression, calibration and warm-ups
 
 Every workout pushes the lifter from the first session, with or without an AI
-([RFC 0023](rfc/0023-training-methodology.md)). **Done when a lift you have
+([RFC 0023](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0023-training-methodology.md)). **Done when a lift you have
 never logged starts light, the last warm-up asks how it felt, the first
 working set lands near its RPE target, every target shows its reason, and
 Claude reads the same rules over MCP.**
@@ -950,7 +950,7 @@ Claude reads the same rules over MCP.**
 ## Import from other apps
 
 Bring history in from MacroFactor, Strong, Hevy and Fitbod with no questions
-the file can answer ([RFC 0017](rfc/0017-history-import.md)). **Done when a
+the file can answer ([RFC 0017](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0017-history-import.md)). **Done when a
 MacroFactor export shared from the Files app opens Topset's import and lands
 with its starting numbers.**
 
@@ -1200,8 +1200,8 @@ when only a feature target changed, and Linux CI in under 2.**
 Home is a summary like Apple's Health: this week's days lifted against
 planned, Today with its lifts, Highlights Topset writes (your AI's findings
 stack above them) and charts you pin, per
-[RFC 0027](rfc/0027-home-as-a-summary.md), which replaced RFC 0016's widget
-grid; insights still follow [RFC 0016](rfc/0016-home-and-insights.md).
+[RFC 0027](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0027-home-as-a-summary.md), which replaced RFC 0016's widget
+grid; insights still follow [RFC 0016](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0016-home-and-insights.md).
 **Done when you can pin, order and remove charts on Home, and an insight
 your AI publishes from Claude shows in Highlights with numbers Topset
 checked.**
@@ -1242,7 +1242,7 @@ No app yet. **Done when Claude, connected to `mcp.gettopset.app`, writes a
 
 ### Supabase project
 
-See [RFC 0010](rfc/0010-supabase.md).
+See [RFC 0010](rfc/0010-third-party-services.md).
 
 - [x] 🙋 Create a Supabase account and a project named `topset`, in the
       region the Railway service will use (West US, North California).
@@ -1275,8 +1275,8 @@ Prove sign-in works from real AI clients before building every tool.
 - [ ] 🙋 Do the same in ChatGPT, on chatgpt.com on a computer: Plugins › + ›
       Add custom MCP server, with OAuth. On Pro, ChatGPT gets read tools only;
       check which tools it lists.
-- [ ] 🤖 If ChatGPT fails, switch to WorkOS AuthKit and write a new RFC that
-      replaces part 5 of RFC 0010. Claude signed in with Supabase Auth.
+- [ ] 🤖 If ChatGPT fails, switch to WorkOS AuthKit and update parts 4
+      and 5 of RFC 0010. Claude signed in with Supabase Auth.
 
 ### Production probe
 
@@ -1368,7 +1368,7 @@ arrives as drawn.**
 What Strong, Hevy, MacroFactor Workouts, Fitbod and Apple Fitness ship that
 Topset doesn't yet, checked against each app's App Store page on 13 Dec 2026
 and ranked for Topset (Connor agreed the order, 13 Dec). Each section's
-screens are drawn on the canvas and picked by Connor before its RFC or
+screens are drawn on the canvas and picked by Connor before its
 code (Connor, 13 Dec). Every section works fully without an AI; where an AI gains something, it's a read in MCP, never
 a new screen. Each screen change updates its canvas boards in the same work.
 Left out on purpose: a social feed, licensed exercise videos, nutrition, and
@@ -1386,7 +1386,7 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
       Stack.
 - [x] 🙋 Pick A, B or C on the canvas: A, one big next set (Connor,
       13 Dec; "we can always improve later"). The canvas keeps only A.
-- [x] 🤖 RFC for the Watch app: [RFC 0021](rfc/0021-apple-watch-app.md),
+- [x] 🤖 RFC for the Watch app: [RFC 0021](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0021-apple-watch-app.md),
       accepted by Connor 13 Dec.
 - [ ] 🤖 `WatchSync` target (RFC 0021, parts 2 and 4): the copy, the
       commands and `apply`, tested on Linux, including commands delivered
@@ -1431,7 +1431,7 @@ from before then require it when they read settings.
 
 ### Mutation testing
 
-- [ ] 🤖 RFC naming the mutation-testing tool for `packages/training`
+- [ ] 🤖 Pick the mutation-testing tool for `packages/training`
       (RFC 0005, part 6; Stryker runs with Vitest 5 if it skips its tsconfig
       step and runs in place), then `pnpm mutate`.
 
@@ -1498,7 +1498,7 @@ Every block has a goal on each main lift, written as a set (squat 260 × 5 by
 the block's end), and every week ends in one check-in: how each goal is
 going, next week's set, and up to three highlights with their next step. It
 replaces Reports, the weekly summary and the block review
-([RFC 0029](rfc/0029-block-goals-and-weekly-check-ins.md)). Connor approved
+([RFC 0029](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0029-block-goals-and-weekly-check-ins.md)). Connor approved
 the design on the canvas Programs page (18 Dec). **Done when a lifter with no
 AI sets goals at a block's start, reads a check-in each Monday, changes sets
 from it, and the last week's check-in starts the next block.**
@@ -1553,7 +1553,7 @@ seed from each commit), and two of them log that year through the server
       them.
 - [x] 🤖 Lifts trained above 12 reps and lifters who only rate RPE 6 find
       their weight: calibration reads sets up to 20 reps and RPE 6 as noisier
-      readings ([RFC 0025](rfc/0025-training-rules-from-simulated-lifters.md)).
+      readings ([RFC 0025](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0025-training-rules-from-simulated-lifters.md)).
 - [x] 🤖 A drop that rounds to a big kit step (10 to 5 lb dumbbells) holds,
       so dumbbell lifts build reps instead of cycling between two weights.
 - [x] 🤖 Stalls count against the 6 sessions before each run and restart
@@ -1577,7 +1577,7 @@ seed from each commit), and two of them log that year through the server
 ### Pounds or kilograms
 
 Lifters pick their unit in You › Units and equipment; every load reads, types
-and rounds in it ([RFC 0022](rfc/0022-weight-units.md)). **Done when switching
+and rounds in it ([RFC 0022](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0022-weight-units.md)). **Done when switching
 to Kilograms shows a 20 kg bar, kilogram plate math and kilogram loads on
 every screen, widget and export, and Claude quotes your loads in kilograms.**
 
@@ -1764,7 +1764,7 @@ reads. Done 15 Dec: every topic opens from the same kind of header everywhere.
 ### Every exercise type
 
 Planks, carries, cardio and assisted lifts log, plan, progress and chart like
-any lift, on the same set table ([RFC 0024](rfc/0024-exercise-types.md);
+any lift, on the same set table ([RFC 0024](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0024-exercise-types.md);
 canvas pick A, 14 Dec). **Done when a plank, a farmer's carry and a rower
 piece can be planned, logged and charted.**
 
@@ -1886,7 +1886,7 @@ layout is redrawn on the canvas first and then built to match.**
 ### Verified pushes
 
 A push carries only content `pnpm verify` passed on, from every clone
-([RFC 0018](rfc/0018-verified-pushes.md)).
+([RFC 0001](rfc/0001-agent-first-repo.md)).
 
 - [x] 🤖 A passing `pnpm verify` records the tree it checked; edits during the
       run, other than the ratchets file, record nothing.
@@ -2036,7 +2036,7 @@ is `mcp.gettopset.app/v1`.
 ### Railway
 
 The API runs on Railway; the database stays on Supabase. See
-[RFC 0011](rfc/0011-railway.md).
+[RFC 0010](rfc/0010-third-party-services.md).
 
 - [x] 🙋 Create a Railway account and connect it to GitHub.
 - [x] 🙋 Create a project from the `topset` repo.
@@ -2242,7 +2242,7 @@ runs on Linux (11 Dec).
 
 ### API skeleton
 
-See [RFC 0012](rfc/0012-api-stack.md).
+See [RFC 0010](rfc/0010-third-party-services.md).
 
 - [x] 🤖 `apps/api` with Hono, Drizzle and the first migration.
 - [x] 🤖 Layers: `http/` and `mcp/` call `services/`; only services touch `db/`.
@@ -2255,9 +2255,9 @@ See [RFC 0012](rfc/0012-api-stack.md).
 - [x] 🤖 Every service call scoped to the signed-in user.
 - [x] 🤖 A test that one user can never read or write another user's data.
 
-### RFC 0012
+### API stack
 
-- [x] 🤖 [0012](rfc/0012-api-stack.md): Hono 4, the MCP SDK, Drizzle with
+- [x] 🤖 [0010](rfc/0010-third-party-services.md): Hono 4, the MCP SDK, Drizzle with
       postgres.js, Postgres 17 in Docker (accepted 11 Dec).
 
 ### Repo on GitHub
@@ -2274,9 +2274,9 @@ See [RFC 0012](rfc/0012-api-stack.md).
 
 ### RFCs for decisions already made
 
-- [x] 🤖 [0010](rfc/0010-supabase.md): Supabase for Postgres, and Supabase
+- [x] 🤖 [0010](rfc/0010-third-party-services.md): Supabase for Postgres, and Supabase
       Auth as the OAuth 2.1 server with WorkOS AuthKit as fallback.
-- [x] 🤖 [0011](rfc/0011-railway.md): Railway for hosting the API.
+- [x] 🤖 [0010](rfc/0010-third-party-services.md): Railway for hosting the API.
 
 ### Repo checks
 

@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # The API's tests run against real Postgres 17, the same image as
-    # apps/api/compose.yaml (RFC 0012, part 4), from Google's Docker Hub
+    # apps/api/compose.yaml (RFC 0010, part 10), from Google's Docker Hub
     # mirror: Docker Hub refuses GitHub's shared runners at busy times (429).
     services:
       postgres:
@@ -68,7 +68,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Proves a fresh database migrates and seeds (RFC 0012, goal 3).
+      # Proves a fresh database migrates and seeds (RFC 0010, part 10).
       - run: pnpm db:reset --seed week3
 
       # check:repo compares perf-budgets.json with main's, so a budget only rises with a new reason (RFC 0008).

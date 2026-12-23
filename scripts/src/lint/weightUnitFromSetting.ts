@@ -1,4 +1,4 @@
-// Loads read in the lifter's unit (RFC 0022), so no string in shipped code
+// Loads read in the lifter's unit, so no string in shipped code
 // writes a weight unit after a number or a value ("185 lb", `${load} kg`), or
 // names one in a sentence ("Loads are in pounds."). The formatters read the
 // unit from the lifter's setting instead. Prose that teaches an AI the

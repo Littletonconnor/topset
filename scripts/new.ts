@@ -1,4 +1,4 @@
-// pnpm new:rfc <slug> | new:tool <name> | new:entity <Name> <prefix> | new:migration <slug>
+// pnpm new:tool <name> | new:entity <Name> <prefix> | new:migration <slug>
 //   | new:feature <Name> | promote <path> <Target>
 // Creates a new piece of the codebase in its one home, wired into everything
 // that must know it exists (RFC 0002, part 6), then formats what it touched.
@@ -9,7 +9,6 @@ import { fileURLToPath } from "node:url";
 import { planEntity } from "./src/generators/entity.ts";
 import { planFeature } from "./src/generators/feature.ts";
 import { planPromote } from "./src/generators/promote.ts";
-import { planRfc } from "./src/generators/rfc.ts";
 import { applyEdit } from "./src/generators/scaffold.ts";
 import type { Plan } from "./src/generators/scaffold.ts";
 import { SCHEMA_TOOLS, planTool } from "./src/generators/tool.ts";
@@ -17,7 +16,7 @@ import { SCHEMA_TOOLS, planTool } from "./src/generators/tool.ts";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const USAGE =
-  "Usage: pnpm new:rfc <slug> | new:tool <name> | new:entity <Name> <prefix> | new:migration <slug> | new:feature <Name> | promote <path> <Target>";
+  "Usage: pnpm new:tool <name> | new:entity <Name> <prefix> | new:migration <slug> | new:feature <Name> | promote <path> <Target>";
 
 function run(command: string, args: readonly string[], cwd = root): void {
   const result = spawnSync(command, args, { cwd, stdio: "inherit" });
@@ -28,13 +27,6 @@ function run(command: string, args: readonly string[], cwd = root): void {
 
 function plan(kind: string, args: readonly string[]): Plan {
   const [first = "", second = ""] = args;
-  if (kind === "rfc") {
-    return planRfc(
-      first,
-      readdirSync(join(root, "rfc")).map((file) => `rfc/${file}`),
-      read("rfc/TEMPLATE.md"),
-    );
-  }
   if (kind === "entity") {
     return planEntity(first, second, read("packages/schema/src/ids.ts"));
   }

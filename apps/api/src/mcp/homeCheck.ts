@@ -1,5 +1,5 @@
-// The home_check prompt and the topset://insight-templates resource (RFC
-// 0016, parts 5 and 6). The prompt is what the lifter's AI app runs once a
+// The home_check prompt and the topset://insight-templates resource.
+// The prompt is what the lifter's AI app runs once a
 // day on its own schedule; Topset decides what is due, so the same words
 // serve every cadence, and a run with nothing due ends after one read.
 import { KIND_OF_TEMPLATE } from "@topset/schema/insight.ts";

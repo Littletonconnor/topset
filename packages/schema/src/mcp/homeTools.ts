@@ -9,7 +9,7 @@ export const HOME_TOOLS: readonly ToolContract[] = [
     title: "Home",
     scope: "training:read",
     description:
-      "Call before posting to Home. What is due (from the lifter's cadences; empty means end the run), the lifter's stage, the widgets they keep, active insights from every AI, what they did to yours since you last asked, dismissed topics you must not post about, goals and limits left.",
+      "What Home holds before a post: what is due (from the lifter's cadences; empty means end the run), the lifter's stage, the widgets they keep, active insights from every AI, what they did to yours since you last asked, dismissed topics you must not post about, goals and limits left.",
     input: home.GetHomeContextInput,
     output: home.GetHomeContextOutput,
   }),
