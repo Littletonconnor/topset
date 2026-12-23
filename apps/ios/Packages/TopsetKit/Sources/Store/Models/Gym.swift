@@ -23,10 +23,45 @@ extension Gym {
         createdAt = date
     }
 
+    /// Everything the gym has, as the catalog names it. What the equipment
+    /// screen shows and changes, and what programs and swaps check. Setting it
+    /// marks the list as picked, so it stands exactly as the lifter left it;
+    /// until then it holds what setup's answers stand for.
+    public var kit: Set<String> {
+        get { GymGear.full(equipmentRaw, items: EquipmentList.items) }
+        set { equipmentRaw = newValue.union([GymGear.picked]).sorted() }
+    }
+
+    /// The part of the kit setup asks about. Setting it on a gym whose list
+    /// was picked changes only what goes with each answer that changed.
     public var equipment: Set<GymEquipment> {
         get { Set(equipmentRaw.compactMap(GymEquipment.init(rawValue:))) }
-        set { equipmentRaw = newValue.map(\.rawValue).sorted() }
+        set {
+            guard equipmentRaw.contains(GymGear.picked) else {
+                equipmentRaw = newValue.map(\.rawValue).sorted()
+                return
+            }
+            let old = equipment
+            kit = GymGear.changing(
+                kit, adding: Set(newValue.subtracting(old).map(\.rawValue)),
+                removing: Set(old.subtracting(newValue).map(\.rawValue)), items: EquipmentList.items)
+        }
     }
+
+    /// The most own equipment one gym keeps, and the longest name, as the server allows.
+    static let ownLimit = (count: 50, characters: 60)
+
+    /// Adds equipment the list doesn't have. A blank name, or one already
+    /// there in any case, changes nothing.
+    public func addOwnEquipment(_ name: String) {
+        let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.ownLimit.characters))
+        let known = ownEquipment.contains { $0.localizedCaseInsensitiveCompare(name) == .orderedSame }
+        guard !name.isEmpty, !known, ownEquipment.count < Self.ownLimit.count else { return }
+        ownEquipment.append(name)
+    }
+
+    /// A commercial gym's kit, for a lifter who hasn't set theirs up.
+    static let commercialKit = GymGear.full(GymType.commercial.equipment.map(\.rawValue), items: EquipmentList.items)
 
     /// Commercial when it has cables or machines, else Home: what the gym's
     /// row in Units and equipment says.

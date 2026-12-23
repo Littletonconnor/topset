@@ -18,7 +18,8 @@ public enum ProgramBuilder {
         public var weekdays: [Weekday]
         /// Minutes a session may take; nil for no limit.
         public var sessionMinutes: Int?
-        public var equipment: Set<GymEquipment>
+        /// Everything the gym has, as the catalog names it (`Gym.kit`).
+        public var kit: Set<String>
         /// Rest between sets, compound and isolation, from Settings.
         public var rest: (compound: Int, isolation: Int)
         /// Muscles to bring up: first in their sessions, more sets a week.
@@ -32,13 +33,13 @@ public enum ProgramBuilder {
 
         public init(
             goal: Goal, experience: Experience, weekdays: [Weekday], sessionMinutes: Int?,
-            equipment: Set<GymEquipment>, rest: (compound: Int, isolation: Int) = (150, 90)
+            kit: Set<String>, rest: (compound: Int, isolation: Int) = (150, 90)
         ) {
             self.goal = goal
             self.experience = experience
             self.weekdays = weekdays
             self.sessionMinutes = sessionMinutes
-            self.equipment = equipment
+            self.kit = kit
             self.rest = rest
         }
     }
@@ -64,7 +65,7 @@ public enum ProgramBuilder {
             for role in template.roles {
                 guard
                     let exercise = pick(
-                        role, equipment: input.equipment, familiar: input.familiar, avoid: input.avoid),
+                        role, kit: input.kit, familiar: input.familiar, avoid: input.avoid),
                     !slots.contains(where: { $0.1.id == exercise.id })
                 else { continue }
                 slots.append((role, exercise))
@@ -116,25 +117,8 @@ public enum ProgramBuilder {
     }
 
     /// Every piece of equipment the exercise needs is in the gym.
-    static func canLoad(_ exercise: CatalogExercise, with equipment: Set<GymEquipment>) -> Bool {
-        missingEquipment(exercise, with: equipment).isEmpty
-    }
-
-    /// What the exercise needs that the gym lacks, as the catalog names it: ["cable"].
-    static func missingEquipment(_ exercise: CatalogExercise, with equipment: Set<GymEquipment>) -> [String] {
-        exercise.equipment.filter { need in
-            !has(need, in: equipment)
-        }
-    }
-
-    private static func has(_ need: String, in equipment: Set<GymEquipment>) -> Bool {
-        switch need {
-        case "bodyweight", "box": true
-        case "incline_bench": equipment.contains(.bench)
-        case "rope_attachment": equipment.contains(.cable)
-        case "plate_loaded_machine": equipment.contains(.machine)
-        default: GymEquipment(rawValue: need).map(equipment.contains) ?? false
-        }
+    static func canLoad(_ exercise: CatalogExercise, with kit: Set<String>) -> Bool {
+        GymGear.missing(exercise.equipment, owned: kit).isEmpty
     }
 
     /// Reps by kind of lift: barbell compounds 6–10 (4–6 for strength), other
@@ -220,7 +204,7 @@ extension ProgramBuilder.Input {
             experience: athlete?.experience ?? .intermediate,
             weekdays: days.isEmpty ? BlockChoices.defaultWeekdays : days,
             sessionMinutes: athlete?.sessionMinutes,
-            equipment: athlete?.defaultGym?.equipment ?? Set(GymEquipment.allCases),
+            kit: athlete?.defaultGym?.kit ?? Gym.commercialKit,
             rest: (
                 athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90
             ))

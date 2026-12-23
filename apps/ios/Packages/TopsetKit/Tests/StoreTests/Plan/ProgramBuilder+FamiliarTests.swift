@@ -34,7 +34,7 @@ struct ProgramBuilderFamiliarTests {
         try container.mainContext.save()
         var input = ProgramBuilder.Input(
             goal: .muscle, experience: .intermediate, weekdays: [.mon, .tue, .wed, .fri, .sat], sessionMinutes: 60,
-            equipment: Set(GymEquipment.allCases))
+            kit: Gym.commercialKit)
         input.focus = [.chest, .sideDelts]
         let plan = try #require(await ProgramBuilder.plan(in: container, input: input, keepLifts: true))
         let ids = plan.days.flatMap(\.prescriptions).map(\.exerciseID)

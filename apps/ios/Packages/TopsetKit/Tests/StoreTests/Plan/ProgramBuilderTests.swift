@@ -7,11 +7,11 @@ import Training
 @Suite("Build it for me")
 struct ProgramBuilderTests {
     func input(
-        days: [Weekday], minutes: Int? = nil, equipment: Set<GymEquipment> = Set(GymEquipment.allCases),
+        days: [Weekday], minutes: Int? = nil, kit: Set<String> = Gym.commercialKit,
         experience: Experience = .intermediate
     ) -> ProgramBuilder.Input {
         ProgramBuilder.Input(
-            goal: .muscle, experience: experience, weekdays: days, sessionMinutes: minutes, equipment: equipment)
+            goal: .muscle, experience: experience, weekdays: days, sessionMinutes: minutes, kit: kit)
     }
 
     @Test("the split follows the days: full body, upper/lower, upper/lower and full body, push/pull/legs")
@@ -42,8 +42,8 @@ struct ProgramBuilderTests {
 
     @Test("a home gym with dumbbells and a bench gets exercises it can load")
     func homeGym() throws {
-        let gym: Set<GymEquipment> = [.dumbbell, .bench]
-        let plan = try #require(ProgramBuilder.build(input(days: [.mon, .thu], equipment: gym)))
+        let gym: Set<String> = ["dumbbell", "bench", "incline_bench"]
+        let plan = try #require(ProgramBuilder.build(input(days: [.mon, .thu], kit: gym)))
         for slot in plan.days.flatMap(\.prescriptions) {
             let exercise = try #require(Catalog.exercise(slot.exerciseID))
             #expect(ProgramBuilder.canLoad(exercise, with: gym), "\(slot.exerciseID)")

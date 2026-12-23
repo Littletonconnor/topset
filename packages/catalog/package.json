@@ -2,8 +2,9 @@
   "name": "@topset/catalog",
   "version": "0.2.0",
   "private": true,
-  "description": "The 694-exercise seed catalog. build.py is the source; exercises.json and exercises.csv are generated from it. guides.json, how to do each lift, is written by hand.",
+  "description": "The 1,749-exercise seed catalog. build.py is the source; exercises.json and exercises.csv are generated from it. guides.json, how to do each lift, is written by hand.",
   "exports": {
+    "./equipment.json": "./equipment.json",
     "./exercises.json": "./exercises.json",
     "./guides.json": "./guides.json"
   },

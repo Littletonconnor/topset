@@ -12,21 +12,22 @@ extension ProgramFit {
         public var lifter: Lifter
         /// The default gym's name, or nil when none is set up.
         public var gymName: String?
-        public var equipment: Set<GymEquipment>
+        /// Everything the gym has (`Gym.kit`).
+        public var kit: Set<String>
         /// The plan's lifts the lifter has logged before.
         public var logged: Set<String>
 
-        public init(lifter: Lifter, gymName: String?, equipment: Set<GymEquipment> = [], logged: Set<String> = []) {
+        public init(lifter: Lifter, gymName: String?, kit: Set<String> = [], logged: Set<String> = []) {
             self.lifter = lifter
             self.gymName = gymName
-            self.equipment = equipment
+            self.kit = kit
             self.logged = logged
         }
     }
 
     /// The fit check for `plan` against `context`.
     public init(plan: ProgramSpec, context: Context) {
-        let equipment = context.gymName == nil ? nil : context.equipment
+        let kit = context.gymName == nil ? nil : context.kit
         let days = plan.days.map { day in
             Day(
                 name: day.name, weekday: day.weekday?.rawValue,
@@ -37,8 +38,7 @@ extension ProgramFit {
                             id: exercise.id, name: exercise.name, sets: item.sets,
                             movementPattern: exercise.movementPattern, primaryMuscles: exercise.primaryMuscles,
                             secondaryMuscles: exercise.secondaryMuscles,
-                            missingEquipment: equipment.map { ProgramBuilder.missingEquipment(exercise, with: $0) }
-                                ?? [])
+                            missingEquipment: kit.map { GymGear.missing(exercise.equipment, owned: $0) } ?? [])
                     }
                 })
         }
@@ -62,7 +62,7 @@ extension ProgramFit {
         descriptor.propertiesToFetch = [\.exerciseID]
         let logged = Set(((try? modelContext.fetch(descriptor)) ?? []).map(\.exerciseID))
         let gym = athlete?.defaultGym
-        return Context(lifter: lifter, gymName: gym?.name, equipment: gym?.equipment ?? [], logged: logged)
+        return Context(lifter: lifter, gymName: gym?.name, kit: gym?.kit ?? [], logged: logged)
     }
 
     /// The fit check for `plan`, from the lifter and gym on this phone. Call it

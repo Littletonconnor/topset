@@ -131,5 +131,6 @@ extension Gym {
         dumbbellStepLb = record.dumbbells.stepLb
         machineStepLb = record.machineStepLb
         equipmentRaw = record.equipment
+        ownEquipment = record.ownEquipment ?? []
     }
 }

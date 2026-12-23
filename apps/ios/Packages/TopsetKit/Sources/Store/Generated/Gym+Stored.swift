@@ -25,6 +25,8 @@ public final class Gym {
     public var machineStepLb: Double = 5
     /// `equipment`
     var equipmentRaw: [String] = []
+    /// `own_equipment`
+    public var ownEquipment: [String] = []
 
     // On the phone only.
     public var athlete: Athlete? = nil

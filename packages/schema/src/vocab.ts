@@ -73,54 +73,6 @@ export const Muscle = z.enum([
   "upper_chest",
 ]);
 
-export const Equipment = z.enum([
-  "ab_wheel",
-  "atlas_stone",
-  "axle_bar",
-  "band",
-  "barbell",
-  "battle_rope",
-  "bench",
-  "bodyweight",
-  "box",
-  "cable",
-  "cambered_bar",
-  "cardio_machine",
-  "climbing_rope",
-  "decline_bench",
-  "dip_bars",
-  "dip_belt",
-  "dumbbell",
-  "ez_bar",
-  "farmers_handles",
-  "ghd",
-  "incline_bench",
-  "kettlebell",
-  "landmine",
-  "log_bar",
-  "machine",
-  "medicine_ball",
-  "neck_harness",
-  "plate",
-  "plate_loaded_machine",
-  "preacher_bench",
-  "pullup_bar",
-  "rings",
-  "roman_chair",
-  "rope_attachment",
-  "safety_squat_bar",
-  "sandbag",
-  "sled",
-  "smith_machine",
-  "squat_rack",
-  "stability_ball",
-  "suspension_trainer",
-  "swiss_bar",
-  "tire",
-  "trap_bar",
-  "yoke",
-]);
-
 /** Picks the weight step. */
 export const LoadingType = z.enum(["barbell", "dumbbell", "machine", "cable", "bodyweight", "time"]);
 
@@ -193,7 +145,6 @@ export const MuscleGroup = z.enum([
 
 export type MovementPattern = z.infer<typeof MovementPattern>;
 export type Muscle = z.infer<typeof Muscle>;
-export type Equipment = z.infer<typeof Equipment>;
 export type LoadingType = z.infer<typeof LoadingType>;
 export type Tracking = z.infer<typeof Tracking>;
 export type DistanceUnit = z.infer<typeof DistanceUnit>;

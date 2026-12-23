@@ -13,17 +13,17 @@ extension ProgramBuilder {
             guard !input.avoid.isEmpty else { return self }
             return Template(
                 name: name,
-                roles: roles.filter { ProgramBuilder.pick($0, equipment: input.equipment, avoid: input.avoid) != nil })
+                roles: roles.filter { ProgramBuilder.pick($0, kit: input.kit, avoid: input.avoid) != nil })
         }
     }
 
     /// The first candidate the gym can load that keeps to the lifter's limits,
     /// one they already log before the rest. Nil when none does.
     static func pick(
-        _ role: Role, equipment: Set<GymEquipment>, familiar: Set<String> = [], avoid: Set<String> = []
+        _ role: Role, kit: Set<String>, familiar: Set<String> = [], avoid: Set<String> = []
     ) -> CatalogExercise? {
         let loadable = role.candidates.compactMap { Catalog.exercise($0) }.filter { exercise in
-            canLoad(exercise, with: equipment) && !(exercise.movementPattern.map(avoid.contains) ?? false)
+            canLoad(exercise, with: kit) && !(exercise.movementPattern.map(avoid.contains) ?? false)
         }
         return loadable.first { familiar.contains($0.id) } ?? loadable.first
     }

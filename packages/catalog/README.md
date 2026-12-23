@@ -1,6 +1,6 @@
-# Exercise catalog (seed v0.3.0)
+# Exercise catalog (seed v0.7.0)
 
-694 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`. `guides.json` holds how to do each lift and is written by hand.
+1,749 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`. `guides.json` holds how to do each lift and `equipment.json` every piece of equipment a gym can have; both are written by hand.
 
 ## What's covered
 
@@ -50,6 +50,14 @@ Static stretching is left out on purpose: every logged set counts toward a muscl
 - Write it in Topset's words, never the coach's sentences: what to do in bold, then why it works in one or two short sentences.
 - Skip what every gym poster says. A cue earns its place by changing the rep.
 - A new exercise in `build.py` needs a line in `lifts`; `packages/schema/test/liftGuide.test.ts` fails without one.
+
+## Equipment
+
+`equipment.json` is the list a lifter ticks on their gym's equipment screen: 145 pieces in 12 groups, each with a name and other names people search for (`also`). Every value an exercise uses in `equipment` is on it, except `bodyweight`; a test in `packages/schema` checks both ways.
+
+- An exercise's first item is the thing that is loaded, kept general (`machine`, `plate_loaded_machine`, `cardio_machine`), and the exact machine follows it (`leg_press_machine`). Owning the exact machine is enough.
+- Setup asks about ten things (`asked`). `with` names the answer that covers an item, `rare` marks what most gyms don't have, and `home` what a home gym has too. `packages/training/src/gymGear.ts` turns those answers into a full list.
+- A saved list with `bodyweight` in it was picked from this one, so it stands as it is.
 
 ## Choices worth knowing
 

@@ -6,8 +6,10 @@ import { RPE_VALUES } from "@topset/schema/primitives.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { Target } from "@topset/schema/target.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
-import type { Equipment, Tracking } from "@topset/schema/vocab.ts";
-import { exerciseById, gymCanLoad, suggestExercises } from "./catalog.ts";
+import type { Equipment } from "@topset/schema/equipment.ts";
+import type { Tracking } from "@topset/schema/vocab.ts";
+import { missingGear } from "@topset/training/gymGear.ts";
+import { exerciseById, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
 import { styleMismatch } from "./styleMismatch.ts";
 
@@ -164,13 +166,14 @@ export function equipmentWarnings(days: readonly ProgramDay[], equipment: readon
   if (equipment === null) {
     return [];
   }
+  const owned = new Set(equipment);
   return days.flatMap((day, i) =>
     day.prescriptions.flatMap((item, j) => {
       const exercise = exerciseById(item.exercise_id);
-      if (exercise === undefined || gymCanLoad(exercise, equipment)) {
+      const missing = exercise === undefined ? [] : missingGear(exercise.equipment, owned);
+      if (exercise === undefined || missing.length === 0) {
         return [];
       }
-      const missing = exercise.equipment.filter((need) => need !== "bodyweight" && !equipment.includes(need));
       const needs = missing.map((need) => need.replaceAll("_", " ")).join(", ");
       return [
         {
