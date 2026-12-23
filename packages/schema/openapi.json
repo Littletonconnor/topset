@@ -3583,6 +3583,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "The lifter's profile isn't on the server yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3617,6 +3627,16 @@
           },
           "403": {
             "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The lifter's profile isn't on the server yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3740,7 +3760,7 @@
             }
           },
           "404": {
-            "description": "No such link, or it was replaced.",
+            "description": "No such link, it was replaced, or the lifter's profile isn't on the server yet.",
             "content": {
               "application/json": {
                 "schema": {

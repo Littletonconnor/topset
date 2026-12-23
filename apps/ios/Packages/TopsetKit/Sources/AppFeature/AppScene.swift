@@ -66,6 +66,7 @@ public struct AppScene: Scene {
         Catalog.warm()
         ReadyProgram.warm()
         LiftGuide.warm()
+        ExerciseIcon.warm()
         let catalogMs = watch.lap()
         // The three sounds render off the main thread, and rest notifications
         // play the app's own chime from Library/Sounds; both off the launch path.

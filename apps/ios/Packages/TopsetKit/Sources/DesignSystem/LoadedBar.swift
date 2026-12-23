@@ -76,17 +76,13 @@ private struct BarDrawing: View, Animatable {
     }
 
     var body: some View {
-        Canvas { context, size in
-            let layout = BarLayout(size: size, leading: leading, slots: slots)
-            let thickness = layout.thickness
-            let drawn = plates.map { plate in
+        let thickness = BarLayout.thickness(slots: slots)
+        BarPicture(
+            plates: plates.map { plate in
                 BarPlate(
                     picture: "plate-\(thickness)", radius: BarPlate.fullSize, thickness: CGFloat(thickness),
                     color: plate.color, letters: plate.letters, gold: plate.gold)
-            }
-            BarPainter(layout: layout, plates: drawn, loaded: loaded, clipped: plates.count == slots)
-                .paint(in: context)
-        }
+            }, slots: slots, leading: leading, loaded: loaded, clipped: plates.count == slots)
     }
 }
 

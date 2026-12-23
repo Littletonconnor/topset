@@ -4,41 +4,40 @@ import SwiftUI
 /// out, then the sleeve again where it comes through the last plate.
 struct BarPainter {
     let layout: BarLayout
-    /// From the collar out.
     let plates: [BarPlate]
-    /// How many are on, with a part of one while it slides.
-    let loaded: Double
-    /// The clip goes on once the last plate is.
     var clipped = false
 
-    func paint(in context: GraphicsContext) {
-        let settled = min(Int(loaded), plates.count)
-        let sliding = settled < plates.count ? loaded - Double(settled) : 0
+    /// The bar with `settled` plates on. With another arriving, that one is
+    /// the front of the bar, and `paintArriving` draws it.
+    func paintResting(_ settled: Int, isLoading: Bool, in context: GraphicsContext) {
         if settled > 0 { shadow(under: settled, in: context) }
         bar(in: context)
         for (place, plate) in plates.prefix(settled).enumerated() {
             draw(plate, at: middle(of: place), in: context)
             // A smaller plate outside it leaves its rim in sight, and the letters on it.
-            if place < settled - 1 || sliding > 0, isInSight(place) {
+            if place < settled - 1 || isLoading, isInSight(place) {
                 letter(plate, on: face(of: place + 1), in: context)
             }
         }
-        var face = self.face(of: settled)
-        var front = settled > 0 ? plates[settled - 1] : nil
-        if sliding > 0 {
-            var arriving = context
-            arriving.opacity = min(1, sliding * 3)
-            let away = CGFloat(1 - sliding) * 150
-            draw(plates[settled], at: middle(of: settled) + away, in: arriving)
-            face = self.face(of: settled + 1) + away
-            front = plates[settled]
-        }
-        guard let front else { return }
-        let full = clipped && settled == plates.count
-        letter(front, on: face, in: context)
+        guard !isLoading, settled > 0 else { return }
+        front(plates[settled - 1], on: face(of: settled), full: clipped && settled == plates.count, in: context)
+    }
+
+    /// The plate for this place, `sliding` of the way on from the end of the sleeve.
+    func paintArriving(_ place: Int, sliding: Double, in context: GraphicsContext) {
+        var arriving = context
+        arriving.opacity = min(1, sliding * 3)
+        let away = CGFloat(1 - sliding) * 150
+        draw(plates[place], at: middle(of: place) + away, in: arriving)
+        front(plates[place], on: face(of: place + 1) + away, full: false, in: context)
+    }
+
+    /// What is in front of the outermost plate: its letters, and the sleeve through it.
+    private func front(_ plate: BarPlate, on face: CGFloat, full: Bool, in context: GraphicsContext) {
+        letter(plate, on: face, in: context)
         if !full {
             var shaded = context
-            shaded.clip(to: disc(front.radius - 5, on: face))
+            shaded.clip(to: disc(plate.radius - 5, on: face))
             picture("cast", at: face, anchor: UnitPoint(x: 136 / 144, y: 12 / 272), in: shaded)
         }
         var near = context

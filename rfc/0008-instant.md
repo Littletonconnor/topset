@@ -67,6 +67,7 @@ A lint rule bans `ProgressView`, SwiftUI's spinner and progress bar, in feature 
 
 - **Done ahead of time.** Next targets are computed when a workout finishes. e1RM and personal records are computed as each set is logged. History and charts read stored per-session statistics, not raw sets.
 - **Heavy work off the main thread.** Sync merges, imports and chart aggregation run in a background actor with its own database context (a `@ModelActor`), and pass results back as identifiers or plain values ([RFC 0003](0003-types.md)). The main actor is for drawing and handling touches [[5]](#sources).
+- **Pictures are measured ahead and redraw only what moves.** Anything a picture needs to know about its drawing, such as where a lifter's feet are, is a table in the bundle, never found by drawing it on the phone. When one part moves, such as a plate sliding onto the bar, the parts at rest are a layer of their own that stays as drawn.
 - **Cheap view bodies.** A `body` reads prepared values; it does not format dates, sort arrays or create formatters. Apple's instrument flags bodies over 500 microseconds [[7]](#sources).
 - **Feedback in the same frame.** The haptic, the check mark and the rest timer start together, from the same state change. Animations never block input.
 

@@ -25,9 +25,11 @@ struct BarLayout: Equatable {
     var scale: CGFloat { size.height / 505 }
 
     /// The thickest plate that still leaves room for every workout.
-    var thickness: Int {
-        let share = Self.room / CGFloat(max(slots, 1))
-        return Self.thicknesses.last { CGFloat($0) <= share } ?? Self.thicknesses[0]
+    var thickness: Int { Self.thickness(slots: slots) }
+
+    static func thickness(slots: Int) -> Int {
+        let share = room / CGFloat(max(slots, 1))
+        return thicknesses.last { CGFloat($0) <= share } ?? thicknesses[0]
     }
 
     /// The point `millimetres` out along the middle of the bar.
