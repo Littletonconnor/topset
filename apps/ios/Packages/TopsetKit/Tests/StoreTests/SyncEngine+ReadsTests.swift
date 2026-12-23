@@ -54,8 +54,9 @@ private final class FriendlyServer: HTTPTransport {
         try await Task.sleep(for: .milliseconds(50))
         seen.withLock { $0.waiting -= 1 }
         let answer = Self.answers[path]
-        let response = HTTPURLResponse(
-            url: url, statusCode: answer == nil ? 500 : 200, httpVersion: nil, headerFields: nil)
+        // A write is stored with nothing to say.
+        let status = answer.map { $0.isEmpty ? 204 : 200 } ?? 500
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
         guard let response else { throw APIError.notHTTP }
         return (Data((answer ?? "").utf8), response)
     }
@@ -149,6 +150,7 @@ struct SyncEngineReadsTests {
         #expect(server.reads(of: "link") == 0)
 
         _ = await engine.drain(using: api, athleteID: AthleteID(), now: .now.addingTimeInterval(1))
+        #expect(await !engine.waiting(.putProfile))
         #expect(server.reads(of: "link") == 1)
     }
 }
