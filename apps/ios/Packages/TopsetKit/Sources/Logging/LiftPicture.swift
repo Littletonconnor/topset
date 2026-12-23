@@ -22,7 +22,8 @@ struct LiftPicture: View {
 
     var body: some View {
         if let set, let id = set.exercise?.exerciseID, !typeSize.isAccessibilitySize {
-            picture(id, LiftLoad(Catalog.exercise(id), loadLb: set.loadLb, gym: gym))
+            LoadedLift(exerciseID: id, loadLb: set.loadLb, gym: gym, isBest: isBest)
+                .equatable()
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
                 .background(Palette.surface1)
@@ -31,10 +32,19 @@ struct LiftPicture: View {
                 .accessibilityHidden(true)
         }
     }
+}
 
-    @ViewBuilder
-    private func picture(_ id: String, _ load: LiftLoad) -> some View {
-        switch load {
+/// The picture itself, from plain values, so the plates are worked out again
+/// only when the lift or its weight changes, never on the screen's other redraws.
+private struct LoadedLift: View, Equatable {
+    let exerciseID: String
+    let loadLb: Double?
+    let gym: GymInput
+    let isBest: Bool
+
+    var body: some View {
+        let id = exerciseID
+        switch LiftLoad(Catalog.exercise(id), loadLb: loadLb, gym: gym) {
         case .lifter:
             LiftScene(id, light: TrailLight(at: .now), across: 0.5)
         case .bar(let plates):

@@ -65,7 +65,9 @@ struct LiftsList: View {
             .task(id: stats.map(\.lastPerformedAt)) {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
-                let best = stats.reduce(into: [:]) { loads, stat in loads[stat.exerciseID] = stat.bestLoadLb }
+                let best: [String: Double] = stats.reduce(into: [:]) { loads, stat in
+                    loads[stat.exerciseID] = stat.bestLoadLb
+                }
                 let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
                 bars = await LiftLoad.bars(best, gym: gym)
             }

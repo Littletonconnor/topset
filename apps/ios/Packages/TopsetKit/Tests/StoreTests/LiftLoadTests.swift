@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import Training
 
@@ -51,5 +52,28 @@ struct LiftLoadTests {
     func bars() async {
         let loads = ["barbell-bench-press": 185.0, "pull-up": 25, "barbell-row": 186]
         #expect(await LiftLoad.bars(loads, gym: pounds) == ["barbell-bench-press": [45, 25]])
+    }
+
+    @Test("the plates are worked out within their budget")
+    func budget() throws {
+        let clock = ContinuousClock()
+        let times = (0..<10).map { _ in
+            clock.measure { _ = visual("barbell-bench-press", 585) }
+        }
+        // The fastest: the shared runner pausing the test only adds to a run.
+        let fastest = try #require(times.min())
+        let limit = try Self.limit("lift_picture")
+        #expect(fastest < .milliseconds(limit), "lift_picture took \(fastest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func limit(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/LiftLoadTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        return try #require(budgets.first { $0["id"] as? String == id }?["limit"] as? Int)
     }
 }

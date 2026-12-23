@@ -42,6 +42,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/LoggingTests/HeartMonitorTests.swift"
     },
     {
+      "id": "lift_picture",
+      "path": "Log a set: the plates for the picture above the sets worked out",
+      "limit": 2,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten 585 lb bars worked out for a gym with every plate, the most plates a straight bar holds",
+      "reason": "It runs once when the lift or its weight changes, inside the tap that changed it; 2 ms leaves the rest of the 8 ms frame for drawing.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/LiftLoadTests.swift"
+    },
+    {
       "id": "exercise_search",
       "path": "Search exercises: results for each keystroke over the whole catalog",
       "limit": 8,
