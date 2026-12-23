@@ -15,7 +15,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <p>In this policy, "Topset", "we" and "us" mean the developer named as the seller on Topset's App Store page.</p>
 
 <h2>Without an account</h2>
-<p>You can use Topset without signing in. Then everything you log stays on your iPhone, and only crash and error reports (below) leave it. Signing in later syncs what you logged so far.</p>
+<p>You can use Topset without signing in. Then everything you log stays on your iPhone, and only crash, error and usage reports (below) leave it, marked with a random number for that install. Signing in later syncs what you logged so far.</p>
 
 <h2>What Topset keeps</h2>
 <ul>
@@ -25,7 +25,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability and body weight. Topset also saves your finished workouts, body weight and measurements to Health.</li>
 <li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and check-ins they send to Topset.</li>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
-<li><b>Crash and error reports:</b> what went wrong in the app or on the server, how long things took, the app version and iPhone model. They never include your email, your name, your training or your Health readings, and they aren't linked to your account.</li>
+<li><b>Crash, error and usage reports:</b> what went wrong in the app or on the server, how long things took, which screens and features were used, the app version and iPhone model. Once you sign in they carry the account number Topset made for you, so we can find what went wrong when you write to us. They never include your email, your name, your training or your Health readings.</li>
 </ul>
 <p>Your profile photo is optional. While Profile photo is on in What friends see, Topset keeps a small copy on its server and shows it only to friends you added. Turn that off, or remove the photo, and the copy is deleted.</p>
 <p>Progress photos stay on your iPhone and never sync. Neither kind of photo goes in an export, and no AI can see them.</p>
@@ -34,9 +34,10 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <ul>
 <li>To run the app: save and sync your training, work out your next weights, records and weekly sets, and show your progress.</li>
 <li>To give your connected AI what you allowed it to read.</li>
-<li>To answer your feedback and fix what breaks.</li>
+<li>To answer your feedback, and find and fix what breaks or runs slowly.</li>
+<li>To count how many people use Topset and which parts they use.</li>
 </ul>
-<p>Nothing else. Topset has no advertising, no analytics that follow you, and no data brokers.</p>
+<p>Nothing else. Topset has no advertising, no tracking across other apps or websites, and no data brokers.</p>
 
 <h2>Apple Health</h2>
 <p>Health readings are used only to show your recovery and training in Topset and, if you allow it, to share with an AI you connect. They are never used for advertising or marketing, never sold, never stored in iCloud by Topset, and never shared with anyone else. You can stop sharing any time in the Health app or in iPhone Settings.</p>
@@ -49,7 +50,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Supabase</b> stores the database and handles sign-in.</li>
 <li><b>Railway</b> runs Topset's server.</li>
 <li><b>Resend</b> sends the sign-in code emails.</li>
-<li><b>Sentry</b> receives crash and error reports.</li>
+<li><b>Sentry</b> receives crash, error and usage reports, with your account number once you sign in.</li>
 <li><b>Apple</b> provides Sign in with Apple, Apple Health, the App Store and TestFlight.</li>
 </ul>
 <p>Each handles your data only to provide its part of Topset, under its contract with us. We share data with others only if the law requires it.</p>
@@ -61,7 +62,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <ul>
 <li>Your account and training: until you delete them.</li>
 <li>Deleted accounts: removed from the database right away; copies in its backups expire within 30 days.</li>
-<li>Crash and error reports: up to 90 days.</li>
+<li>Crash, error and usage reports: up to 90 days, also after you delete your account.</li>
 <li>Topset's own server logs record which page was asked for and how long it took, never your IP address or training, and are kept up to 30 days.</li>
 </ul>
 
