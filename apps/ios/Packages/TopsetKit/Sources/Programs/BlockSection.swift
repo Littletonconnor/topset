@@ -6,8 +6,7 @@ import SwiftUI
 import Training
 
 /// Your block: what a new block is for, as native menus filled in from the
-/// profile. Ask your AI and Build it for me show the same rows, so a lifter
-/// with no AI gets the same targeted block from Topset's own rules.
+/// profile. The prompt for the lifter's AI is written from them.
 struct BlockSection: View {
     @Binding var block: BlockChoices
     let experience: Experience
@@ -20,7 +19,7 @@ struct BlockSection: View {
                 Text("General fitness").tag(Goal.general)
             }
             .listRowBackground(Palette.surface1)
-            focusMenu
+            FocusMenu(block: $block)
             ToggleStrip(
                 items: Weekday.allCases, selected: block.weekdays, minimum: 1,
                 letter: { String($0.short.prefix(1)) }, name: { $0.name }
@@ -48,24 +47,6 @@ struct BlockSection: View {
         }
         .pickerStyle(.menu)
         .cue(.selection, trigger: block)
-    }
-
-    /// Up to two muscles, each a checkmark in one menu.
-    private var focusMenu: some View {
-        LabeledContent("Bring up") {
-            Menu {
-                ForEach(BlockChoices.Focus.allCases) { muscle in
-                    Toggle(
-                        muscle.name,
-                        isOn: Binding(get: { block.focus.contains(muscle) }, set: { _ in block.toggle(muscle) })
-                    )
-                    .disabled(!block.focus.contains(muscle) && block.focus.count >= BlockChoices.maxFocus)
-                }
-            } label: {
-                Text(verbatim: block.focusText ?? String(localized: "Nothing in particular"))
-            }
-        }
-        .listRowBackground(Palette.surface1)
     }
 
     /// What the choices add up to: the sets each muscle starts at, and the deload.

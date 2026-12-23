@@ -1,5 +1,5 @@
 // The muscles a block brings up: the fit check looks for their weekly sets
-// and their place in each day, and Build it for me gives them both.
+// and their place in each day.
 import { z } from "zod";
 import { Muscle } from "./vocab.ts";
 

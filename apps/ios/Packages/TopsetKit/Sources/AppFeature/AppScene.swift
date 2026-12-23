@@ -64,6 +64,7 @@ public struct AppScene: Scene {
         runs.reopen()
         let activityMs = watch.lap()
         Catalog.warm()
+        ReadyProgram.warm()
         LiftGuide.warm()
         let catalogMs = watch.lap()
         // The three sounds render off the main thread, and rest notifications

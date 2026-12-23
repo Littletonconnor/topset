@@ -37,7 +37,7 @@ extension ProgramFit {
                             id: exercise.id, name: exercise.name, sets: item.sets,
                             movementPattern: exercise.movementPattern, primaryMuscles: exercise.primaryMuscles,
                             secondaryMuscles: exercise.secondaryMuscles,
-                            missingEquipment: equipment.map { ProgramBuilder.missingEquipment(exercise, with: $0) }
+                            missingEquipment: equipment.map { GymFit.missingEquipment(exercise, with: $0) }
                                 ?? [])
                     }
                 })

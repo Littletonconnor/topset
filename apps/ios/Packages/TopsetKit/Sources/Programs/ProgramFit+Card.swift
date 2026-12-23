@@ -3,7 +3,9 @@ import Training
 
 extension ProgramFit {
     /// The rows as the review's fit check draws them.
-    var cardRows: [FitCheckCard.Row] {
-        rows.map { FitCheckCard.Row($0.title, detail: $0.detail, status: $0.status.rawValue, fix: $0.fix) }
-    }
+    var cardRows: [FitCheckCard.Row] { rows.map(\.card) }
+}
+
+extension ProgramFit.Row {
+    var card: FitCheckCard.Row { FitCheckCard.Row(title, detail: detail, status: status.rawValue, fix: fix) }
 }
