@@ -19,7 +19,10 @@ const ESCAPES: Readonly<Record<string, string>> = {
 
 const escaped = (text: string): string => text.replaceAll(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
 
-/** Topset's number in the App Store. Safari shows its own Open or View bar for it once the app is there. */
+/**
+ * Topset's Apple ID, from App Store Connect › App Information. It is Topset's from the day the app was registered;
+ * Safari shows its own Open or View bar for it once the app is on the App Store, and nothing before.
+ */
 const APP_STORE_ID = "6846258646";
 
 const STYLE = `main{max-width:420px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;justify-content:center}
