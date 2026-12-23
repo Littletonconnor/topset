@@ -3,6 +3,7 @@ import Contracts
 import Foundation
 import SwiftData
 import Testing
+import Training
 import os
 
 @testable import Store
@@ -115,5 +116,18 @@ struct SyncEngineReadsTests {
         await engine.makeAllDue(now: now)
         _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(1))
         #expect(server.reads(of: "ath_alex") == 2)
+    }
+
+    @Test("the friend link waits for the lifter's profile, which setup makes after sign-in")
+    func linkWaitsForProfile() async throws {
+        let engine = SyncEngine(modelContainer: container)
+        _ = await engine.drain(using: api, athleteID: AthleteID())
+        #expect(server.reads(of: "friends") == 1)
+        #expect(server.reads(of: "link") == 0)
+
+        Profile(context: container.mainContext).create(
+            name: "Sam", account: .none, goal: .muscle, experience: .new)
+        _ = await engine.drain(using: api, athleteID: AthleteID())
+        #expect(server.reads(of: "link") == 1)
     }
 }
