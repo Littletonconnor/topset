@@ -1,4 +1,4 @@
-// The Ran with routes (RFC 0030, part 10): asks waiting on the lifter and who
+// The Ran with routes: asks waiting on the lifter and who
 // they ran with, naming friends on a run, answering an ask and removing a
 // link. Part of the ROUTES table in routes.ts. The app reads them with the
 // lifter's session; MCP never does.

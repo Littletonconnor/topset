@@ -1,4 +1,4 @@
-// Answering a friend's Ran with ask (RFC 0030, part 10). No leaves the
+// Answering a friend's Ran with ask. No leaves the
 // friend's run as it is. Yes links the caller's own run that started within
 // 30 minutes, or adds one to their log: the same distance and time, a plain
 // run with no heart rate or splits.

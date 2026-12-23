@@ -1,4 +1,4 @@
-// Challenge scoring (RFC 0030, part 6). Plan points for showing up as
+// Challenge scoring. Plan points for showing up as
 // planned, a lift duel's gain paced by level, who won, a season's points, the
 // trophies a result earns and the record between two lifters. The server runs
 // it; the phone shows the result. New bests score nothing: an honest RPE and a

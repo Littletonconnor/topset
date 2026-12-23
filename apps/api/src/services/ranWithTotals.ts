@@ -1,5 +1,5 @@
 // Runs together this month between the reader and one friend, for the
-// friend's page (RFC 0030, part 10): the runs both said yes to, and the
+// friend's page: the runs both said yes to, and the
 // reader's distance on them.
 import { and, eq, or } from "drizzle-orm";
 import type { AthleteID, SessionID } from "@topset/schema/ids.ts";

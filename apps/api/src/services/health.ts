@@ -1,4 +1,4 @@
-// Whether the database answers, for GET /healthz (RFC 0011, part 2).
+// Whether the database answers, for GET /healthz (RFC 0010, part 6).
 import { sql } from "drizzle-orm";
 import type { Deps } from "./caller.ts";
 

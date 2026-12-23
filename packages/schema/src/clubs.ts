@@ -1,4 +1,4 @@
-// Running clubs (RFC 0030, part 10): a named group of up to 30 people with a
+// Running clubs: a named group of up to 30 people with a
 // monthly miles goal, run together and never ranked. Members who aren't
 // friends read by first name and initial. Distances are the server's; the
 // phone shows them. Nothing here reaches MCP.

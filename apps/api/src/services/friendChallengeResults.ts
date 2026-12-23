@@ -1,4 +1,4 @@
-// Results (RFC 0030, part 6): each period's scores, stored once when it is
+// Results: each period's scores, stored once when it is
 // due and never changed, so a workout edited later changes History and not
 // the result. Trophies and the record between two lifters read stored rows.
 import { and, eq, inArray } from "drizzle-orm";

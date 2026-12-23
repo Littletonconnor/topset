@@ -1,5 +1,5 @@
 // A rematch repeats a finished challenge: the same kind, the same people and,
-// in a duel, the same lift (RFC 0030, part 6). Winning one against the person
+// in a duel, the same lift. Winning one against the person
 // who won the first earns "Rematch won", so a start naming any other challenge
 // as its first is refused.
 import { and, eq } from "drizzle-orm";

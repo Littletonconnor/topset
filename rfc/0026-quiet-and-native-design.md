@@ -47,7 +47,7 @@ The strongest evidence for capitals is a study of reading at small sizes, where 
 
 Screens name a symbol the way SwiftUI does: `Label(_:systemImage:)`, `Button(_:systemImage:)`, `Menu(_:systemImage:)`, `ContentUnavailableView(_:systemImage:)` and `Image(systemName:)`. Topset's own components take the same `systemImage:` label. The tab bar names outline symbols and fills the selected one itself. The custom symbol set and its wrapper are gone.
 
-The exercise drawings are not interface icons. They show the movement and the muscles it trains, which no system symbol does, and they stay in `ExerciseIcons.xcassets` as image sets. Three kinds of picture are allowed for the same reason, and each has one job. The lifter, an exercise drawing standing in a landscape lit by the hour, is what you will do. The weight (a bar with its plates, a dumbbell, a kettlebell, a stack with its pin) is how heavy, or in a week's bar (RFC 0030, part 2) how much of the week is done. The land (the trail friends share, a block as a climb, miles as a ridge) is time and distance.
+The exercise drawings are not interface icons. They show the movement and the muscles it trains, which no system symbol does, and they stay in `ExerciseIcons.xcassets` as image sets. Three kinds of picture are allowed for the same reason, and each has one job. The lifter, an exercise drawing standing in a landscape lit by the hour, is what you will do. The weight (a bar with its plates, a dumbbell, a kettlebell, a stack with its pin) is how heavy, or in a week's bar how much of the week is done. The land (the trail friends share, a block as a climb, miles as a ridge) is time and distance.
 
 A picture earns its place by changing with the data: a decoration that looks the same every day is not one. It says the first thing on its screen, so there is one to a screen, large, at the top of its card. It carries its own colours, the same in light and dark mode, because a 45 lb plate is blue in any light; that blue is the plate's, not a sign that it can be tapped. Words say everything a picture does, so VoiceOver skips it, and it folds away while the lifter types and at the largest text sizes. Numbers on it are true: a plate the gym doesn't own is never drawn, and where a machine's stack can't be known only the lifter's own number is printed. This part comes second because it touches every row, button and menu, after type.
 
@@ -70,7 +70,7 @@ Colour says what can be tapped (blue), what is a record (gold) and the state of 
 
 ### 6. Few explanations, clear labels
 
-An info button (ⓘ) beside a header is a promise that the idea needs explaining. Repeated across a screen, the small circles become a pattern the eye learns to skip. Info buttons stay on the three ideas a new lifter cannot guess from a label: RPE, how a new lift finds its weight, and weekly sets per muscle. Every other header says enough in its own words. This narrows [RFC 0019](0019-progressive-disclosure.md), which put one on nine topics; the info sheets themselves are unchanged.
+A header says enough in its own words. Info buttons stay on the three ideas a new lifter cannot guess from a label, because small circles repeated across a screen become a pattern the eye learns to skip. [RFC 0019](0019-progressive-disclosure.md), part 5, names the three and says what their sheets hold.
 
 ## Research
 
