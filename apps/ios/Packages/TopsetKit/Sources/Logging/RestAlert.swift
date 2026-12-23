@@ -44,6 +44,9 @@ enum RestAlert {
             if await center.notificationSettings().authorizationStatus == .notDetermined {
                 _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
             }
+            // With notifications off, iOS 27 answers a request with an error. The
+            // lifter chose that, so nothing is scheduled.
+            guard allowed(await center.notificationSettings().authorizationStatus) else { return }
             // Timed from now, after any prompt, so the wait for an answer doesn't
             // push the sound past the rest's end.
             guard mine == generation, let seconds = interval(until: endsAt, now: .now) else { return }
@@ -60,6 +63,15 @@ enum RestAlert {
     /// Whether the lifter wants the end of a rest to sound: Sound when rest ends.
     static func wanted(by athlete: Athlete?) -> Bool {
         athlete?.preferences?.notifyRestDone ?? true
+    }
+
+    /// Whether iOS takes a notification from Topset: not once the lifter has turned them off.
+    static func allowed(_ status: UNAuthorizationStatus) -> Bool {
+        switch status {
+        case .authorized, .provisional, .ephemeral: true
+        case .denied, .notDetermined: false
+        @unknown default: false
+        }
     }
 
     /// "Bench Press, set 3 of 4: 185 × 8."

@@ -65,20 +65,32 @@ async function importKeys(source: unknown): Promise<Map<string, webcrypto.Crypto
   return new Map(imported);
 }
 
-/** The project's keys, cached; refetched when a token names an unknown key, at most once a minute. */
+/**
+ * The project's keys, cached; refetched when a token names an unknown key, at
+ * most once a minute. Requests that arrive during a fetch wait for it: an app
+ * opening just after a deploy sends several at once, and each needs the keys.
+ */
 function keyCache(source: KeySource, now: () => number, logger: Logger) {
   let keys = new Map<string, webcrypto.CryptoKey>();
   let fetchedAt = Number.NEGATIVE_INFINITY;
+  let fetching: Promise<void> | null = null;
+  // If Supabase can't be reached, keep the keys already known: the token is refused, not a server error.
+  const refetch = async (): Promise<void> => {
+    try {
+      keys = await importKeys(await source());
+    } catch (error) {
+      logger.log("error", "sign-in keys not fetched", { err: error });
+    } finally {
+      fetching = null;
+    }
+  };
   return async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
-    if (!keys.has(kid) && now() - fetchedAt >= REFETCH_AFTER_MS) {
-      fetchedAt = now();
-      // If Supabase can't be reached, keep the keys already known: the token is refused, not a server error.
-      keys = await source()
-        .then(importKeys)
-        .catch((error: unknown) => {
-          logger.log("error", "sign-in keys not fetched", { err: error });
-          return keys;
-        });
+    if (!keys.has(kid)) {
+      if (fetching === null && now() - fetchedAt >= REFETCH_AFTER_MS) {
+        fetchedAt = now();
+        fetching = refetch();
+      }
+      await fetching;
     }
     return keys.get(kid);
   };
