@@ -89,7 +89,7 @@ The upload needs `SENTRY_AUTH_TOKEN`, an organization token stored as a GitHub A
 
 `Store` cannot import the SDK, which only `AppFeature` links, so `AppFeature` installs a sink into `Diagnostics` at launch. The sink sends each issue as an error event whose fingerprint (the key Sentry groups events by) is its area, kind and code, so one defect is one Sentry issue however often it happens.
 
-A failure the code can carry on from, such as a read that falls back to an empty list, is written `Diagnostics.attempt(try …)`. It answers nil like `try?` and reports the error, with the file as its area. A record from the server the app cannot read is left out of the list and reported by count.
+A failure the code can carry on from, such as a read that falls back to an empty list, is written `Diagnostics.attempt { try … }`. It answers nil like `try?` and reports the error, with the file as its area. A record from the server the app cannot read is left out of the list and reported by count.
 
 Performance tracing is on for every session: the SDK times app start and records slow and frozen frames [[11]](#sources). Network spans stay off, for the reason in part 5.
 
