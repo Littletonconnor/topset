@@ -24,46 +24,57 @@ struct ProgramFinderTests {
     }
 
     @Test("a new lifter gets First Full Body, with what they asked for named as next")
-    func newLifter() {
+    func newLifter() async {
         let finder = ProgramFinder()
-        #expect(finder.find(.upper, athlete: athlete(.new, days: [.mon, .wed, .fri])))
+        #expect(await finder.find(.upper, athlete: athlete(.new, days: [.mon, .wed, .fri])))
         #expect(finder.ready?.plan.name == "First Full Body")
         #expect(finder.after == "Bigger Upper Body")
-        #expect(finder.find(.upper, athlete: athlete(.intermediate, days: [.mon, .wed, .fri])))
+        #expect(await finder.find(.upper, athlete: athlete(.intermediate, days: [.mon, .wed, .fri])))
         #expect(finder.after == nil)
     }
 
     @Test("less time plans two days; another program from the list gets the whole week back")
-    func change() throws {
+    func change() async throws {
         let finder = ProgramFinder()
         let lifter = athlete(.intermediate, days: [.mon, .tue, .thu, .fri])
-        #expect(finder.find(.lessTime, athlete: lifter))
+        #expect(await finder.find(.lessTime, athlete: lifter))
         #expect(finder.ready?.plan.days.count == 2)
         let muscle = try #require(ReadyProgram.asked(.muscle))
-        #expect(finder.change(to: muscle, athlete: lifter))
+        #expect(await finder.change(to: muscle, athlete: lifter))
         #expect(finder.ready?.plan.days.map(\.weekday) == [.mon, .tue, .thu, .fri])
     }
 
     @Test("days answered here plan the usual ones")
-    func answeredDays() {
+    func answeredDays() async {
         let finder = ProgramFinder()
-        #expect(finder.find(.muscle, days: 3, athlete: nil))
+        #expect(await finder.find(.muscle, days: 3, athlete: nil))
         #expect(finder.ready?.plan.days.map(\.weekday) == [.mon, .wed, .fri])
     }
 
     @Test("focus and length are kept when another program is picked")
-    func adjust() throws {
+    func adjust() async throws {
         let finder = ProgramFinder()
         let lifter = athlete(.intermediate, days: [.mon, .tue, .thu, .fri])
-        #expect(finder.find(.muscle, athlete: lifter))
+        #expect(await finder.find(.muscle, athlete: lifter))
         var block = finder.block
         block.toggle(.calves)
         block.weeks = 5
-        #expect(finder.adjust(block))
+        #expect(await finder.adjust(block))
         #expect(finder.ready?.plan.focus == ["calves"])
         let upper = try #require(ReadyProgram.asked(.upper))
-        #expect(finder.change(to: upper, athlete: lifter))
+        #expect(await finder.change(to: upper, athlete: lifter))
         #expect(finder.ready?.plan.focus == ["calves"])
         #expect(finder.ready?.plan.weeks == 5)
+    }
+
+    @Test("two answers tapped before the first is ready open one program, the last")
+    func lastTapCounts() async {
+        let finder = ProgramFinder()
+        let lifter = athlete(.intermediate, days: [.mon, .tue, .thu, .fri])
+        let first = Task.immediate { await finder.find(.muscle, athlete: lifter) }
+        let last = Task.immediate { await finder.find(.upper, athlete: lifter) }
+        #expect(await !first.value)
+        #expect(await last.value)
+        #expect(finder.ready?.program.id == ReadyProgram.asked(.upper)?.id)
     }
 }
