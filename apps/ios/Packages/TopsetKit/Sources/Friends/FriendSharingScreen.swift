@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What friends see: five switches, the same for every friend. Weights
+/// What friends see: your card as they see it, over five switches, the same for every friend. Weights
 /// start off, so a friend sees levels and gains but not the loads behind them.
 /// A switch saves on the phone at once and syncs behind it.
 struct FriendSharingScreen: View {
@@ -12,12 +12,20 @@ struct FriendSharingScreen: View {
 
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
+    @Query private var athletes: [Athlete]
+    @State private var days = 0
     private let photo = ProfilePhoto.shared
 
     private var sharing: FriendSharingRecord { states.first?.sharing ?? .defaults }
 
     var body: some View {
         Form {
+            Section("Your card") {
+                SharingPreview(
+                    tab: states.first?.tab ?? .empty, sharing: sharing,
+                    showsPhoto: FriendsBook.showsPhoto(states.first, hasPhoto: photo.jpeg != nil),
+                    name: athletes.first?.displayName ?? "", days: days)
+            }
             Section {
                 photoToggle
                 toggle("Days trained", detail: "Your week in their Friends", \.days)
@@ -32,6 +40,7 @@ struct FriendSharingScreen: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
+        .onAppear { days = OwnWeek.read(in: context).days.count }
         .navigationTitle("What friends see")
         .navigationBarTitleDisplayMode(.inline)
     }

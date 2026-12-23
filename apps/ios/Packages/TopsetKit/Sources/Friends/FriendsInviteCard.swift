@@ -1,13 +1,22 @@
 import DesignSystem
 import SwiftUI
 
-/// Home's invite card before the first friend: what friends add, one
+/// Home's invite card before the first friend: you on the trail with a place open, what friends add, one
 /// tinted button, since Today's one solid blue is Start, and ✕, which hides it for good. You › Friends stays for later.
 struct FriendsInviteCard: View {
     let onInvite: () -> Void
     let onClose: () -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ComingAlong(faceSize: 40).frame(height: 130)
+            words.padding(Space.s4)
+        }
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+    }
+
+    private var words: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .top, spacing: Space.s3) {
                 Label("Train with friends", systemImage: "person.2")
@@ -24,13 +33,11 @@ struct FriendsInviteCard: View {
                     .padding(.trailing, -Space.s3)
             }
             Text(
-                "See each other’s week, cheer new bests and start a challenge: a duel with one friend or a group goal."
+                "Load one bar together, see how far each of you walks and runs, and race for the week."
             )
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
             CardButton("Invite a friend", .tinted, systemImage: "person.badge.plus", action: onInvite)
         }
-        .padding(Space.s4)
-        .cardSurface()
     }
 }

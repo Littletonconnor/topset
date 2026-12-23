@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One friend's workout, said once: who and what, the best set of the day,
-/// and one big Cheer. The other lifts wait behind a row, and the friend's
+/// One friend's workout, said once: them doing it, who and what, the best set
+/// of the day on its bar, and one big Cheer. The other lifts wait behind a row, and the friend's
 /// own page is one tap away.
 struct FriendWorkoutSheet: View {
     /// The workout as it was when tapped; the stored copy, once cheered, replaces it.
@@ -28,9 +28,9 @@ struct FriendWorkoutSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Space.s5) {
-                    header(shown)
+                    FriendWorkoutHeader(shown: shown, color: week.colors[shown.athleteID])
                     if let news = news(shown), let lift = news.lift {
-                        best(lift)
+                        FriendBestLift(lift: lift)
                         others(shown.lifts.filter { $0 != lift })
                     }
                 }
@@ -61,38 +61,6 @@ struct FriendWorkoutSheet: View {
 
     private func news(_ shown: FriendWorkoutRecord) -> FriendNews? {
         tab.people.first { $0.athleteID == shown.athleteID }.map { FriendNews(friend: $0, workout: shown) }
-    }
-
-    private func header(_ shown: FriendWorkoutRecord) -> some View {
-        VStack(spacing: Space.s2) {
-            FriendFace(
-                id: shown.athleteID, name: shown.displayName, size: 96, color: week.colors[shown.athleteID])
-            Text(verbatim: FriendNews.headline(shown))
-                .font(.topsetTitle1)
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-            Text(verbatim: FriendsText.meta(minutes: shown.minutes, localDate: shown.localDate))
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-        }
-        .padding(.top, Space.s2)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func best(_ lift: FriendLiftRecord) -> some View {
-        Card {
-            HStack(spacing: Space.s4) {
-                ExerciseIcon(lift.exerciseID, size: 64)
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    if lift.newBest { NewBestMark() }
-                    Text(verbatim: Catalog.name(lift.exerciseID)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    if let top = lift.topSet {
-                        Text(verbatim: FriendsText.topSet(top)).numberStyle(.md).foregroundStyle(Palette.ink)
-                    }
-                }
-            }
-            .accessibilityElement(children: .combine)
-        }
     }
 
     @ViewBuilder

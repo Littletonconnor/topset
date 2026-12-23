@@ -17,10 +17,13 @@ struct LatestScreen: View {
 
     var body: some View {
         let me = tab.people.first { $0.me }
+        let colors = FriendsWeek.colors(tab.people)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.s3) {
                 ForEach(tab.latest) { workout in
-                    FriendWorkoutCard(workout: workout, meID: me?.athleteID) { cheer(workout, me: me) }
+                    FriendWorkoutCard(workout: workout, meID: me?.athleteID, color: colors[workout.athleteID]) {
+                        cheer(workout, me: me)
+                    }
                 }
             }
             .padding(.horizontal, Space.s4)

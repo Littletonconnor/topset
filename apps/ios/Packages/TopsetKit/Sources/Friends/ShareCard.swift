@@ -2,7 +2,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The image a lifter shares: one moment on flat blue or black, white type,
+/// The image a lifter shares: one moment in the landscape, or on flat blue or black, white type,
 /// their name top left and the Stack mark top right. A new best and a
 /// challenge's result are one big number beside the lift's drawing; a workout,
 /// a month and a year name themselves and list their lifts. Drawn on the phone at a fixed text size,
@@ -16,20 +16,21 @@ struct ShareCard: View {
     }
 
     enum Backdrop: String, CaseIterable, Identifiable, Sendable {
-        case blue, black
+        case sunset, night, blue, black
         var id: Self { self }
+        var isLand: Bool { self == .sunset || self == .night }
     }
 
     let moment: ShareMoment
     let name: String
     var size: Size = .square
-    var backdrop: Backdrop = .blue
+    var backdrop: Backdrop = .sunset
     var weights = true
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            (backdrop == .blue ? Palette.accent : Palette.bg)
-            if let exerciseID = moment.exerciseID, !moment.isList {
+            ShareBackdrop(backdrop: backdrop, exerciseID: moment.isList ? nil : moment.exerciseID, size: size)
+            if let exerciseID = moment.exerciseID, !moment.isList, !backdrop.isLand {
                 ExerciseIcon(exerciseID, size: size == .square ? 140 : 240)
                     .frame(
                         maxWidth: .infinity, maxHeight: .infinity, alignment: size == .square ? .topTrailing : .center
@@ -47,8 +48,10 @@ struct ShareCard: View {
                 if moment.isList {
                     ShareCardList(moment: moment, size: size, weights: weights)
                 } else {
+                    // Over the sky in the landscape, clear of the lifter.
+                    if backdrop.isLand { words.padding(.top, Space.s4) }
                     Spacer(minLength: 0)
-                    words
+                    if !backdrop.isLand { words }
                 }
             }
             .padding(Space.s5)

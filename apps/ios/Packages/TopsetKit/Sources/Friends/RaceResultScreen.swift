@@ -40,7 +40,11 @@ public struct RaceResultScreen: View {
     public var body: some View {
         NavigationStack {
             Group {
-                if let result { page(result) } else { missing }
+                if let result {
+                    page(result)
+                } else {
+                    RaceResultMissing(older: states.first?.challenges.past.first { $0.id == resultID })
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close, action: close) }
@@ -60,17 +64,6 @@ public struct RaceResultScreen: View {
             ready = true
         }
         .cue(trigger: ready) { _, _ in result?.outcome == .won ? .challengeWon : nil }
-    }
-
-    /// A notification can open before the sync that brings its result, and an
-    /// older kind of challenge has no page.
-    private var missing: some View {
-        let older = states.first?.challenges.past.first { $0.id == resultID }
-        return ContentUnavailableView(
-            older.map { LocalizedStringKey(ChallengeText.outcome($0)) } ?? "Result on its way",
-            systemImage: "flag.checkered",
-            description: Text(
-                verbatim: older.map(ChallengeText.what) ?? String(localized: "It shows here once Topset syncs.")))
     }
 
     private func page(_ result: RaceResult) -> some View {
@@ -151,9 +144,8 @@ public struct RaceResultScreen: View {
 
     private func read() {
         guard let state = states.first else { return }
-        let week = FriendsWeek(tab: state.tab, own: OwnWeek(), monday: FriendsWeek.monday())
         result = state.challenges.past.first { $0.id == resultID }
-            .flatMap { RaceResult($0, past: state.challenges.past, week: week) }
+            .flatMap { RaceResult($0, past: state.challenges.past, colors: FriendsWeek.colors(state.tab.people)) }
         canRace = state.tab.people.contains { $0.athleteID == result?.friend.id }
     }
 

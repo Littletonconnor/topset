@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Add friends: your link as a QR code to scan in person, Share for
-/// Messages, and Copy. Messages shows the link's preview, and tapping it
+/// Add friends: you on the trail with a place open beside you, your link as a
+/// QR code to scan in person, Share for Messages, and Copy. Messages shows the link's preview, and tapping it
 /// opens Topset at "Add Sam as a friend?". Opens from Home, Friends and
 /// You › Friends.
 /// Once there are friends, they're listed here too, each opening their page.
@@ -36,12 +36,15 @@ public struct AddFriendsSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                if sync.configuration == nil {
-                    signInSection
-                } else if let link {
+                Section {
+                    ComingAlong().frame(height: 150).listRowInsets(EdgeInsets())
+                }
+                if let link {
                     linkSection(link)
+                } else if sync.configuration == nil {
+                    signInSection
                 } else {
-                    waitingSection
+                    FriendLinkWaiting()
                 }
                 if !friends.isEmpty { friendsSection }
                 Section {
@@ -84,12 +87,13 @@ public struct AddFriendsSheet: View {
     }
 
     private var friendsSection: some View {
-        Section("Your friends") {
+        let colors = FriendsWeek.colors(states.first?.tab.people ?? [])
+        return Section("Your friends") {
             ForEach(friends) { person in
                 NavigationLink {
                     FriendPageScreen(friendID: person.athleteID, sync: sync)
                 } label: {
-                    FriendListRow(person: person)
+                    FriendListRow(person: person, color: colors[person.athleteID])
                 }
             }
         }
@@ -138,23 +142,6 @@ public struct AddFriendsSheet: View {
         code = (url, image)
     }
 
-    private var waitingSection: some View {
-        Section {
-            VStack(spacing: Space.s3) {
-                Image(systemName: "qrcode")
-                    .font(.topsetSymbolEmpty)
-                    .foregroundStyle(Palette.ink3)
-                    .accessibilityHidden(true)
-                Text("Your link and QR code appear here once you’re online.")
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Space.s5)
-        }
-    }
-
     private var signInSection: some View {
         Section {
             VStack(alignment: .leading, spacing: Space.s3) {
@@ -170,6 +157,26 @@ public struct AddFriendsSheet: View {
                 }
             }
             .padding(.vertical, Space.s2)
+        }
+    }
+}
+
+/// Before the link has come down: where it will be.
+private struct FriendLinkWaiting: View {
+    var body: some View {
+        Section {
+            VStack(spacing: Space.s3) {
+                Image(systemName: "qrcode")
+                    .font(.topsetSymbolEmpty)
+                    .foregroundStyle(Palette.ink3)
+                    .accessibilityHidden(true)
+                Text("Your link and QR code appear here once you’re online.")
+                    .font(.topsetCallout)
+                    .foregroundStyle(Palette.ink2)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Space.s5)
         }
     }
 }
