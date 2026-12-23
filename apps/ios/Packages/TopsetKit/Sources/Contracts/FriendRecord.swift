@@ -109,7 +109,7 @@ public struct FriendLiftRecord: Codable, Hashable, Sendable {
     /// The best est. max on this lift in the last 6 months.
     public var newBest: Bool
 
-    public init(exerciseID: String, topSet: TopSet?, newBest: Bool) {
+    public init(exerciseID: String, topSet: TopSet? = nil, newBest: Bool) {
         self.exerciseID = exerciseID
         self.topSet = topSet
         self.newBest = newBest
