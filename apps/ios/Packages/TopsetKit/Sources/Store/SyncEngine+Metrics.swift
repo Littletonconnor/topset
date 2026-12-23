@@ -10,7 +10,7 @@ extension SyncEngine {
     /// lands. A day that changed while its batch was out stays unsent, so its
     /// newer value goes next time.
     func sendMetrics(using api: TopsetAPI) async throws {
-        let unsent = Diagnostics.attempt(try modelContext.fetch(MetricQuery.unsent())) ?? []
+        let unsent = Diagnostics.attempt { try modelContext.fetch(MetricQuery.unsent()) } ?? []
         for (provider, rows) in Dictionary(grouping: unsent, by: \.provider).sorted(by: { $0.key < $1.key }) {
             var start = 0
             while start < rows.count {
@@ -30,7 +30,7 @@ extension SyncEngine {
         let fresh = ModelContext(modelContainer)
         let ids = Array(sent.keys)
         let descriptor = FetchDescriptor<BodyMetric>(predicate: #Predicate { ids.contains($0.externalID) })
-        let rows = Diagnostics.attempt(try fresh.fetch(descriptor)) ?? []
+        let rows = Diagnostics.attempt { try fresh.fetch(descriptor) } ?? []
         let now = Date.now
         for row in rows where sent[row.externalID] == row.updatedAt {
             row.sentAt = now

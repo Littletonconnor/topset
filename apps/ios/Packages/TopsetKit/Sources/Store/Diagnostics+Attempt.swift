@@ -7,10 +7,10 @@ extension Diagnostics {
     /// that never fail on a healthy phone, where a plain `try?` would show the
     /// lifter an empty screen and tell nobody.
     ///
-    ///     let workouts = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+    ///     let workouts = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
     @discardableResult
     public static func attempt<Answer>(
-        _ work: @autoclosure () throws -> Answer, file: StaticString = #fileID
+        _ work: () throws -> Answer, file: StaticString = #fileID
     ) -> Answer? {
         do {
             return try work()

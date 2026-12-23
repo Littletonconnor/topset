@@ -70,7 +70,7 @@ const DROPPED =
   /\btry\?\s+(?:await\s+)?(?:[\w.]|\([^()\n]*\))*\.(?:fetch|fetchCount|save|encode|decode|applying|result|delete)\(/gu;
 
 const DROPPED_MESSAGE =
-  "try? drops this failure: write Diagnostics.attempt(try ...), which gives nil the same way and reports the error.";
+  "try? drops this failure: write Diagnostics.attempt { try ... }, which gives nil the same way and reports the error.";
 
 function droppedProblems(file: string, text: string): Problem[] {
   return [...text.matchAll(DROPPED)].map((match) => ({

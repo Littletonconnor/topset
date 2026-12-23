@@ -64,19 +64,22 @@ extension Athlete {
 
     public var limits: [TrainingLimit] {
         get {
-            limitsData.flatMap { Diagnostics.attempt(try JSONDecoder().decode([TrainingLimit].self, from: $0)) } ?? []
+            limitsData.flatMap { data in
+                Diagnostics.attempt { try JSONDecoder().decode([TrainingLimit].self, from: data) }
+            } ?? []
         }
-        set { limitsData = newValue.isEmpty ? nil : Diagnostics.attempt(try JSONEncoder().encode(newValue)) }
+        set { limitsData = newValue.isEmpty ? nil : Diagnostics.attempt { try JSONEncoder().encode(newValue) } }
     }
 
     /// Notes pinned to exercises, by exercise id: "Seat 4, pin 6" shows under
     /// that lift's name every time it comes up, in any workout.
     public var exerciseNotes: [String: String] {
         get {
-            exerciseNotesData.flatMap { Diagnostics.attempt(try JSONDecoder().decode([String: String].self, from: $0)) }
-                ?? [:]
+            exerciseNotesData.flatMap { data in
+                Diagnostics.attempt { try JSONDecoder().decode([String: String].self, from: data) }
+            } ?? [:]
         }
-        set { exerciseNotesData = newValue.isEmpty ? nil : Diagnostics.attempt(try JSONEncoder().encode(newValue)) }
+        set { exerciseNotesData = newValue.isEmpty ? nil : Diagnostics.attempt { try JSONEncoder().encode(newValue) } }
     }
 
     /// The note pinned to one exercise, or nil. Setting blank text unpins it.

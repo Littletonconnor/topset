@@ -70,7 +70,7 @@ extension SyncEngine {
     private func rejectionNote(_ proposalID: String) -> String? {
         var descriptor = FetchDescriptor<Proposal>(predicate: #Predicate { $0.id == proposalID })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try modelContext.fetch(descriptor))?.first?.decisionNote
+        return Diagnostics.attempt { try modelContext.fetch(descriptor) }?.first?.decisionNote
     }
 
     /// The change-log line a decision wrote: the AI's draft taking effect, or
@@ -78,11 +78,12 @@ extension SyncEngine {
     /// lines that go with the program.
     private func decisionEntry(for proposalID: String, accepted: Bool) -> ChangeEntry? {
         let log =
-            Diagnostics.attempt(
+            Diagnostics.attempt {
                 try modelContext.fetch(
                     FetchDescriptor<ChangeEntry>(
                         predicate: #Predicate { $0.proposalID == proposalID },
-                        sortBy: [SortDescriptor(\.at, order: .reverse)]))) ?? []
+                        sortBy: [SortDescriptor(\.at, order: .reverse)]))
+            } ?? []
         let actions: Set<ChangeEntry.Action> =
             accepted ? [.programCreated, .versionCreated, .adjustmentAccepted] : [.proposalRejected]
         return log.first { actions.contains($0.action) && $0.revertedAt == nil }
@@ -93,6 +94,6 @@ extension SyncEngine {
         guard let programID = entry.programID, let number = entry.afterVersion else { return nil }
         let descriptor = FetchDescriptor<ProgramVersion>(
             predicate: #Predicate { $0.program?.id == programID && $0.number == number })
-        return Diagnostics.attempt(try modelContext.fetch(descriptor))?.first
+        return Diagnostics.attempt { try modelContext.fetch(descriptor) }?.first
     }
 }

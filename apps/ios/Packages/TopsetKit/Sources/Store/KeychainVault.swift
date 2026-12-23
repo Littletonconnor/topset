@@ -30,11 +30,11 @@ public struct KeychainVault: SessionVault {
         guard SecItemCopyMatching(search as CFDictionary, &item) == errSecSuccess, let data = item as? Data else {
             return nil
         }
-        return Diagnostics.attempt(try JSONDecoder().decode(AuthSession.self, from: data))
+        return Diagnostics.attempt { try JSONDecoder().decode(AuthSession.self, from: data) }
     }
 
     public func save(_ session: AuthSession) {
-        guard let data = Diagnostics.attempt(try JSONEncoder().encode(session)) else { return }
+        guard let data = Diagnostics.attempt({ try JSONEncoder().encode(session) }) else { return }
         SecItemDelete(query as CFDictionary)
         var item = query
         item[kSecValueData as String] = data

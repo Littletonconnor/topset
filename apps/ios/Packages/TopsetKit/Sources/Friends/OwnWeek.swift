@@ -14,7 +14,7 @@ struct OwnWeek: Equatable {
 
     static func read(in context: ModelContext, now: Date = .now) -> OwnWeek {
         let interval = WeekDays(containing: now).interval
-        let workouts = Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: interval))) ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
         let lifted = workouts.filter { workout in
             workout.exercises.contains {
                 !RunExercises.isRun($0.exerciseID) && !RunExercises.isWalk($0.exerciseID)

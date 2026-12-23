@@ -18,7 +18,7 @@ extension SavedReport {
         periodTo = record.period.to
         periodLabel = record.period.label
         headline = record.sections.headline
-        liftsData = Diagnostics.attempt(try JSONEncoder().encode(record.sections.lifts))
+        liftsData = Diagnostics.attempt { try JSONEncoder().encode(record.sections.lifts) }
         volume = record.sections.volume
         recovery = record.sections.recovery
         carryForward = record.sections.carryForward
@@ -33,8 +33,9 @@ extension SavedReport {
 
     /// The AI's comment on each lift, in its order.
     public var lifts: [SavedReportRecord.Lift] {
-        liftsData.flatMap { Diagnostics.attempt(try JSONDecoder().decode([SavedReportRecord.Lift].self, from: $0)) }
-            ?? []
+        liftsData.flatMap { data in
+            Diagnostics.attempt { try JSONDecoder().decode([SavedReportRecord.Lift].self, from: data) }
+        } ?? []
     }
 
     /// "Weekly check-in" or "Block review".

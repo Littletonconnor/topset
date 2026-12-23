@@ -101,8 +101,8 @@ struct DiagnosticsTests {
         defer { Diagnostics.install(nil) }
 
         let numbers = Data("[1,2]".utf8)
-        #expect(Diagnostics.attempt(try JSONDecoder().decode([Int].self, from: numbers)) == [1, 2])
-        #expect(Diagnostics.attempt(try JSONDecoder().decode([String].self, from: numbers)) == nil)
+        #expect(Diagnostics.attempt { try JSONDecoder().decode([Int].self, from: numbers) } == [1, 2])
+        #expect(Diagnostics.attempt { try JSONDecoder().decode([String].self, from: numbers) } == nil)
 
         let issues = received.issues.withLock { $0.filter { $0.kind == "DecodingError" } }
         #expect(issues.map(\.area) == ["diagnostics-tests"])

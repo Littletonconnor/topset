@@ -87,6 +87,6 @@ public enum ScreenTour {
         guard current != nil, let athlete = Profile(context: context).current() else { return }
         Profile(context: context).preferences(of: athlete).appearance = appearance ?? .system
         athlete.setupStep = page(in: "setup").flatMap(SetupStep.init(rawValue:))
-        Diagnostics.attempt(try context.save())
+        Diagnostics.attempt { try context.save() }
     }
 }

@@ -40,12 +40,13 @@ extension SyncEngine {
     /// running ones only when `resuming`, as a restore does. Saves once.
     func write(_ records: [SessionRecord], resuming: Bool, now: Date) -> (restored: Int, touched: Set<String>) {
         let ids = records.map(\.id.rawValue)
-        let onPhone = Diagnostics.attempt(
-            try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { ids.contains($0.id) })))
+        let onPhone = Diagnostics.attempt {
+            try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { ids.contains($0.id) }))
+        }
         let known = Set((onPhone ?? []).map(\.id)).union(pendingRecordIDs(.deleteSession))
         let running = Workout.Status.inProgress.rawValue
         let runningHere = FetchDescriptor<Workout>(predicate: #Predicate { $0.statusRaw == running })
-        var canResume = (Diagnostics.attempt(try modelContext.fetchCount(runningHere)) ?? 1) < 1
+        var canResume = (Diagnostics.attempt { try modelContext.fetchCount(runningHere) } ?? 1) < 1
         var count = 0
         var touched: Set<String> = []
         // Newest first, so the workout that comes back running is the latest one.

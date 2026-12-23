@@ -19,7 +19,7 @@ public enum TodayStart: Equatable {
         guard let program = book.activeProgram() else { return .empty }
         // Two weeks reach back past the start of any program week.
         let twoWeeks = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)
-        let recent = Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: twoWeeks))) ?? []
+        let recent = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: twoWeeks)) } ?? []
         let changes = book.datedChanges(in: program, from: now, to: now)
         let today = HomeToday.resolve(
             program: program.current?.plan, calendar: program.calendar,

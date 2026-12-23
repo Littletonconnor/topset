@@ -119,7 +119,7 @@ struct MonthView: View {
         let month = grid.interval.start
         guard !workouts.isEmpty, Calendar.iso.component(.month, from: month) == 12 else { return false }
         let earlier = DateInterval(start: RecapPeriod.year(of: month).start, end: month)
-        return (Diagnostics.attempt(try context.fetchCount(WorkoutQuery.completed(in: earlier))) ?? 0) > 0
+        return (Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed(in: earlier)) } ?? 0) > 0
     }
 
     /// The running program's days from today to the month's end; none for a

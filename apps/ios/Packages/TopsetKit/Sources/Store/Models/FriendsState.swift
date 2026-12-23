@@ -52,18 +52,19 @@ public final class FriendsState {
 
     init(at date: Date) {
         id = Self.rowID
-        tabData = Diagnostics.attempt(try WireFormat.encoder().encode(FriendsTabRecord.empty)) ?? Data("{}".utf8)
+        tabData = Diagnostics.attempt { try WireFormat.encoder().encode(FriendsTabRecord.empty) } ?? Data("{}".utf8)
         hasFriends = false
         updatedAt = date
     }
 
     public var tab: FriendsTabRecord {
-        Diagnostics.attempt(try WireFormat.decoder().decode(FriendsTabRecord.self, from: tabData)) ?? .empty
+        Diagnostics.attempt { try WireFormat.decoder().decode(FriendsTabRecord.self, from: tabData) } ?? .empty
     }
 
     public var sharing: FriendSharingRecord {
-        sharingData.flatMap { Diagnostics.attempt(try WireFormat.decoder().decode(FriendSharingRecord.self, from: $0)) }
-            ?? .defaults
+        sharingData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(FriendSharingRecord.self, from: data) }
+        } ?? .defaults
     }
 
     public var link: FriendLinkRecord? {
@@ -72,49 +73,56 @@ public final class FriendsState {
     }
 
     func apply(_ tab: FriendsTabRecord, at date: Date) {
-        tabData = Diagnostics.attempt(try WireFormat.encoder().encode(tab)) ?? tabData
+        tabData = Diagnostics.attempt { try WireFormat.encoder().encode(tab) } ?? tabData
         hasFriends = tab.people.contains { !$0.me }
         updatedAt = date
         version &+= 1
     }
 
     public var challenges: ChallengesRecord {
-        challengesData.flatMap { Diagnostics.attempt(try WireFormat.decoder().decode(ChallengesRecord.self, from: $0)) }
-            ?? .empty
+        challengesData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(ChallengesRecord.self, from: data) }
+        } ?? .empty
     }
 
     public var clubs: ClubsRecord {
-        clubsData.flatMap { Diagnostics.attempt(try WireFormat.decoder().decode(ClubsRecord.self, from: $0)) } ?? .empty
+        clubsData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(ClubsRecord.self, from: data) }
+        } ?? .empty
     }
 
     func apply(_ clubs: ClubsRecord) {
-        clubsData = Diagnostics.attempt(try WireFormat.encoder().encode(clubs)) ?? clubsData
+        clubsData = Diagnostics.attempt { try WireFormat.encoder().encode(clubs) } ?? clubsData
         version &+= 1
     }
 
     /// Ran with asks waiting on the lifter, and who they ran with.
     public var runsTogether: RunsTogetherRecord {
-        runsData.flatMap { Diagnostics.attempt(try WireFormat.decoder().decode(RunsTogetherRecord.self, from: $0)) }
-            ?? .empty
+        runsData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(RunsTogetherRecord.self, from: data) }
+        } ?? .empty
     }
 
     /// Friends in last month, for the month recap.
     public var month: FriendsMonthRecord? {
-        monthData.flatMap { Diagnostics.attempt(try WireFormat.decoder().decode(FriendsMonthRecord.self, from: $0)) }
+        monthData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(FriendsMonthRecord.self, from: data) }
+        }
     }
 
     func apply(_ month: FriendsMonthRecord?) {
-        monthData = month.flatMap { Diagnostics.attempt(try WireFormat.encoder().encode($0)) }
+        monthData = month.flatMap { value in Diagnostics.attempt { try WireFormat.encoder().encode(value) } }
     }
 
     func apply(_ runs: RunsTogetherRecord) {
-        runsData = Diagnostics.attempt(try WireFormat.encoder().encode(runs)) ?? runsData
+        runsData = Diagnostics.attempt { try WireFormat.encoder().encode(runs) } ?? runsData
     }
 
     /// Result ids already shown at the top of the tab.
     public var seenResults: Set<String> {
-        seenResultsData.flatMap { Diagnostics.attempt(try WireFormat.decoder().decode(Set<String>.self, from: $0)) }
-            ?? []
+        seenResultsData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(Set<String>.self, from: data) }
+        } ?? []
     }
 
     /// Stores invites and running challenges soonest ending first, so the
@@ -123,17 +131,17 @@ public final class FriendsState {
         var sorted = challenges
         sorted.invites.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
         sorted.running.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
-        challengesData = Diagnostics.attempt(try WireFormat.encoder().encode(sorted)) ?? challengesData
+        challengesData = Diagnostics.attempt { try WireFormat.encoder().encode(sorted) } ?? challengesData
         version &+= 1
     }
 
     func markSeen(_ ids: Set<String>) {
-        seenResultsData = Diagnostics.attempt(try WireFormat.encoder().encode(seenResults.union(ids)))
+        seenResultsData = Diagnostics.attempt { try WireFormat.encoder().encode(seenResults.union(ids)) }
         version &+= 1
     }
 
     func apply(_ sharing: FriendSharingRecord) {
-        sharingData = Diagnostics.attempt(try WireFormat.encoder().encode(sharing))
+        sharingData = Diagnostics.attempt { try WireFormat.encoder().encode(sharing) }
     }
 
     func apply(_ link: FriendLinkRecord) {
@@ -153,16 +161,16 @@ public final class FriendPageState {
 
     init(_ page: FriendPageRecord, at date: Date) {
         id = page.friend.athleteID
-        pageData = Diagnostics.attempt(try WireFormat.encoder().encode(page)) ?? Data()
+        pageData = Diagnostics.attempt { try WireFormat.encoder().encode(page) } ?? Data()
         updatedAt = date
     }
 
     public var page: FriendPageRecord? {
-        Diagnostics.attempt(try WireFormat.decoder().decode(FriendPageRecord.self, from: pageData))
+        Diagnostics.attempt { try WireFormat.decoder().decode(FriendPageRecord.self, from: pageData) }
     }
 
     func apply(_ page: FriendPageRecord, at date: Date) {
-        pageData = Diagnostics.attempt(try WireFormat.encoder().encode(page)) ?? pageData
+        pageData = Diagnostics.attempt { try WireFormat.encoder().encode(page) } ?? pageData
         updatedAt = date
     }
 }

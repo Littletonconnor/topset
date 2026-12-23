@@ -25,7 +25,7 @@ extension Profile {
         preferences.stepCableLb = unit.nearest(preferences.stepCableLb, in: steps)
         for gym in athlete.gyms { gym.convert(to: unit) }
         // Each lift's line about its next load was written in the old unit; its next workout writes a new one.
-        for stats in Diagnostics.attempt(try context.fetch(FetchDescriptor<ExerciseStats>())) ?? [] {
+        for stats in Diagnostics.attempt({ try context.fetch(FetchDescriptor<ExerciseStats>()) }) ?? [] {
             stats.because = ""
         }
         // The screens follow the saved preference (RootView), so this stays a plain write.

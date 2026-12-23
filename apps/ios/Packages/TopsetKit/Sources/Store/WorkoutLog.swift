@@ -23,7 +23,7 @@ public struct WorkoutLog {
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     /// Starts a workout, or returns the one already running: there is only ever one.

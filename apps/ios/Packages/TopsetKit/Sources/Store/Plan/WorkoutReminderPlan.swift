@@ -110,7 +110,7 @@ extension ProgramBook {
         guard let days = program.current?.plan.days, let calendar = program.calendar else { return nil }
         // Two weeks reach back past the start of any program week.
         let span = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)
-        let recent = (Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: span))) ?? []).map {
+        let recent = (Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: span)) } ?? []).map {
             LoggedDay($0)
         }
         let ahead = now.addingTimeInterval(Double(WorkoutReminderPlan.daysAhead) * 86_400)

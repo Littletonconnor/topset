@@ -37,19 +37,19 @@ public struct ProgramBook {
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     func findProgram(_ id: String) -> Program? {
         var descriptor = FetchDescriptor<Program>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     func findProposal(_ id: String) -> Proposal? {
         var descriptor = FetchDescriptor<Proposal>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     /// The plan before and after a draft, for its review screen. `before` is
@@ -63,7 +63,7 @@ public struct ProgramBook {
             return (nil, keyed)
         case .programChange(let change):
             let before = activeProgram()?.current?.plan
-            return (before, before.flatMap { Diagnostics.attempt(try $0.applying(change.changes)) })
+            return (before, before.flatMap { version in Diagnostics.attempt { try version.applying(change.changes) } })
         case .sessionAdjustment:
             return (nil, nil)
         }

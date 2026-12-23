@@ -38,6 +38,6 @@ extension ProgramBook {
     private func proposal(id: String) -> Proposal? {
         var descriptor = FetchDescriptor<Proposal>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 }

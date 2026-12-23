@@ -10,7 +10,7 @@ public enum ExerciseHistoryQuery {
     public static func load(_ exerciseID: String, from container: ModelContainer) async -> ExerciseHistory {
         let context = ModelContext(container)
         let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
-        let rows = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let rows = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         let exercise = Catalog.exercise(exerciseID)
         let traits =
             exercise?.traits

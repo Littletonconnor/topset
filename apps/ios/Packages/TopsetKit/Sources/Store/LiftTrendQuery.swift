@@ -11,7 +11,7 @@ public enum LiftTrendQuery {
     public static func load(since start: Date, from container: ModelContainer) async -> [String: LiftTrend] {
         let context = ModelContext(container)
         let interval = DateInterval(start: start, end: .distantFuture)
-        let workouts = Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: interval))) ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
         let rows = workouts.flatMap { workout in
             workout.orderedExercises.compactMap { exercise -> LiftTrend.Entry? in
                 let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)

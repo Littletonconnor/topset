@@ -28,7 +28,7 @@ extension AppTabs {
         } else if screen == "connect" {
             sheet = .connectAI
         } else if screen == "review",
-            let draft = Diagnostics.attempt(try context.fetch(ProgramQuery.pendingProposals()))?.first
+            let draft = Diagnostics.attempt({ try context.fetch(ProgramQuery.pendingProposals()) })?.first
         {
             sheet = .review(draft.id)
         }

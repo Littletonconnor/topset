@@ -7,14 +7,14 @@ public enum ExerciseStatsQuery {
     public static func stats(for exerciseID: String, in context: ModelContext) -> ExerciseStats? {
         var descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.exerciseID == exerciseID })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     /// Each exercise's stats by id, in one fetch; exercises never logged are left out.
     static func stats(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: ExerciseStats] {
         let ids = Array(exerciseIDs)
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
-        let stats = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let stats = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return Dictionary(stats.map { ($0.exerciseID, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -24,7 +24,7 @@ public enum ExerciseStatsQuery {
     public static func nextLoads(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: Double] {
         let ids = Array(exerciseIDs)
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
-        let stats = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let stats = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return Dictionary(
             stats.compactMap { stat in stat.nextLoadLb.map { (stat.exerciseID, $0) } },
             uniquingKeysWith: { first, _ in first })
@@ -36,7 +36,7 @@ public enum ExerciseStatsQuery {
     public static func bestE1RMs(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: Double] {
         let ids = Array(exerciseIDs)
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
-        let stats = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let stats = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return Dictionary(
             stats.compactMap { stat in stat.bestE1RMLb.map { (stat.exerciseID, $0) } },
             uniquingKeysWith: { first, _ in first })
@@ -53,7 +53,7 @@ public enum ExerciseStatsQuery {
     public static func decisions(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: Decided] {
         let ids = Array(exerciseIDs)
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
-        let stats = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let stats = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return Dictionary(
             stats.map { ($0.exerciseID, Decided(because: $0.because, decision: $0.decision)) },
             uniquingKeysWith: { first, _ in first })
@@ -66,7 +66,7 @@ public enum ExerciseStatsQuery {
         let ids = Array(exerciseIDs)
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
         let today = LocalDate.string(for: date)
-        let back = (Diagnostics.attempt(try context.fetch(descriptor)) ?? []).filter {
+        let back = (Diagnostics.attempt { try context.fetch(descriptor) } ?? []).filter {
             SessionStart.isBack(last: LocalDate.string(for: $0.lastPerformedAt), today: today)
         }
         return Set(back.map(\.exerciseID))
@@ -104,7 +104,7 @@ public enum ExerciseStatsQuery {
             },
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         if limit < Int.max { descriptor.fetchLimit = limit }
-        let workouts = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         let entries = workouts.flatMap { workout in
             workout.orderedExercises.filter { $0.exerciseID == exerciseID }
         }

@@ -123,7 +123,7 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
 - A caught failure that should never happen calls `Diagnostics.report(error,
   area:)`; a fetch, save, encode or decode the code can carry on without is
-  `Diagnostics.attempt(try …)`, which reports and answers nil. A step a person
+  `Diagnostics.attempt { try … }`, which reports and answers nil. A step a person
   would describe (a sync ran) calls `Diagnostics.note`; one the lifter waits
   for calls `Diagnostics.timing` with its budget. Messages are fixed phrases,
   values go in typed attributes: counts, durations and code-defined names,

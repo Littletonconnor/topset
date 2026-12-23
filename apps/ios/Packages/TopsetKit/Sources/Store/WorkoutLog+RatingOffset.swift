@@ -31,7 +31,7 @@ enum RatingOffsetScan {
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
         descriptor.fetchLimit = limit
         descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
-        let sets = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
+        let sets = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         // One lift in one workout is one session: read its lift and day once,
         // not once a set. A discarded workout is deleted with its sets.
         var sessions: [ObjectIdentifier: (lift: String, day: String, sets: [RatingOffset.Set])] = [:]

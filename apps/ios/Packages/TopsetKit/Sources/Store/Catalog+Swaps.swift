@@ -25,7 +25,8 @@ public struct SwapFit: Sendable {
         let athlete = Profile(context: context).current()
         let gym = athlete?.defaultGym?.kit
         let limits = athlete?.limits ?? []
-        let logged = Diagnostics.attempt(try context.fetch(FetchDescriptor<ExerciseStats>()))?.map(\.exerciseID) ?? []
+        let logged =
+            Diagnostics.attempt { try context.fetch(FetchDescriptor<ExerciseStats>()) }?.map(\.exerciseID) ?? []
         return SwapFit(
             equipment: gym.map { Array($0) },
             avoidPatterns: Swaps.avoidedPatterns(limits.map { ($0.area, $0.note) }),

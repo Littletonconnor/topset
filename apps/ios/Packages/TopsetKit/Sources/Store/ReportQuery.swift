@@ -29,15 +29,15 @@ public enum ReportQuery {
     public static func markSeen(_ report: SavedReport, in context: ModelContext, at date: Date = .now) {
         guard report.seenAt == nil else { return }
         report.seenAt = date
-        Diagnostics.attempt(try context.save())
+        Diagnostics.attempt { try context.save() }
     }
 
     /// Finished weeks, newest first, with each week's AI check-in when there is one.
     @MainActor
     public static func weeks(in context: ModelContext, now: Date = .now) -> [WeekReport] {
-        let workouts = (Diagnostics.attempt(try context.fetch(WorkoutQuery.completed())) ?? [])
+        let workouts = (Diagnostics.attempt { try context.fetch(WorkoutQuery.completed()) } ?? [])
             .map { (startedAt: $0.startedAt, figures: WorkoutQuery.figures(of: $0)) }
-        let checkIns = (Diagnostics.attempt(try context.fetch(all())) ?? []).filter { $0.kind == .weekly }
+        let checkIns = (Diagnostics.attempt { try context.fetch(all()) } ?? []).filter { $0.kind == .weekly }
             .map { (id: $0.id, from: $0.periodFrom, headline: $0.headline) }
         return WeekReport.weeks(workouts: workouts, checkIns: checkIns, now: now)
     }
@@ -58,7 +58,7 @@ public enum ReportQuery {
             let end = calendar.date(byAdding: .day, value: 1, to: last)
         else { return [] }
         let workouts =
-            (Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: DateInterval(start: start, end: end))))
+            (Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: DateInterval(start: start, end: end))) }
             ?? [])
             .map { (startedAt: $0.startedAt, figures: WorkoutQuery.figures(of: $0)) }
         return WeekReport.weeks(workouts: workouts, checkIns: [], now: now).filter { $0.id <= to }

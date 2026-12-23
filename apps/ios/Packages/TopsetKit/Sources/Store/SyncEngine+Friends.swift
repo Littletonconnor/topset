@@ -52,7 +52,7 @@ extension SyncEngine {
             state.apply(try await api.friendLink())
         }
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
-        let pages = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? []
+        let pages = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<FriendPageState>()) } ?? []
         for page in pages where !friendIDs.contains(page.id) { modelContext.delete(page) }
         if let pulledFriendDetailsAt, now.timeIntervalSince(pulledFriendDetailsAt) < Self.friendDetailsInterval {
             return
@@ -102,7 +102,7 @@ extension SyncEngine {
     private func storedPage(_ id: String) -> FriendPageState? {
         var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try modelContext.fetch(descriptor))?.first
+        return Diagnostics.attempt { try modelContext.fetch(descriptor) }?.first
     }
 
     /// Last month's awards, best effort: a failed read keeps the last copy
@@ -157,7 +157,7 @@ extension SyncEngine {
         let id = FriendsState.rowID
         var descriptor = FetchDescriptor<FriendsState>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        if let found = Diagnostics.attempt(try modelContext.fetch(descriptor))?.first { return found }
+        if let found = Diagnostics.attempt({ try modelContext.fetch(descriptor) })?.first { return found }
         let made = FriendsState(at: .now)
         modelContext.insert(made)
         return made
@@ -166,6 +166,6 @@ extension SyncEngine {
     func waiting(_ kind: OutboxEntry.Kind) -> Bool {
         let raw = kind.rawValue
         let predicate = #Predicate<OutboxEntry> { $0.kindRaw == raw }
-        return (Diagnostics.attempt(try modelContext.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0) > 0
+        return (Diagnostics.attempt { try modelContext.fetchCount(FetchDescriptor(predicate: predicate)) } ?? 0) > 0
     }
 }

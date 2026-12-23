@@ -59,7 +59,7 @@ describe("checkSwiftDiagnostics on reads and notes", () => {
       "let b = try? WireFormat.decoder().decode(Plan.self, from: data)",
       "let c = try? await query.result(for: store)",
       "try? await Task.sleep(for: .seconds(1))",
-      "let d = Diagnostics.attempt(try context.fetch(descriptor)) ?? []",
+      "let d = Diagnostics.attempt { try context.fetch(descriptor) } ?? []",
     ].join("\n");
     expect(check(text).map((message) => message.slice(0, 13))).toEqual([
       "line 1: try? ",

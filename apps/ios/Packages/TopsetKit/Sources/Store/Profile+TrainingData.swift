@@ -9,7 +9,7 @@ extension Profile {
         for model in Self.trainingModels {
             deleteAll(model)
         }
-        let queued = Diagnostics.attempt(try context.fetch(FetchDescriptor<OutboxEntry>())) ?? []
+        let queued = Diagnostics.attempt { try context.fetch(FetchDescriptor<OutboxEntry>()) } ?? []
         for entry in queued where !Self.accountSends.contains(entry.kind) {
             context.delete(entry)
         }

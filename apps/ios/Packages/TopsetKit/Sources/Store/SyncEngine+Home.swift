@@ -33,8 +33,9 @@ extension SyncEngine {
     func pullHome(using api: TopsetAPI, now: Date) async throws {
         let list = try await api.insights()
         let unsent = Set(
-            (Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<HomeInsightEvent>())) ?? []).map(\.insightID))
-        let local = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<HomeInsight>())) ?? []
+            (Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<HomeInsightEvent>()) } ?? []).map(\.insightID)
+        )
+        let local = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<HomeInsight>()) } ?? []
         let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
         for record in list.insights {
             if let existing = byID[record.id.rawValue] {
@@ -48,7 +49,7 @@ extension SyncEngine {
         for insight in local where !live.contains(insight.id) && !unsent.contains(insight.id) {
             modelContext.delete(insight)
         }
-        Diagnostics.attempt(try modelContext.delete(model: InsightBlock.self))
+        Diagnostics.attempt { try modelContext.delete(model: InsightBlock.self) }
         for record in list.suppressions { modelContext.insert(InsightBlock(record)) }
         try await pullLayoutAndGoals(using: api, now: now)
         save()
@@ -58,7 +59,7 @@ extension SyncEngine {
         if fetchOne(HomeLayoutState.self, id: HomeLayoutState.rowID) == nil, let record = try await api.homeLayout() {
             modelContext.insert(HomeLayoutState(record: record, at: now))
         }
-        let known = Set((Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<LifterGoal>())) ?? []).map(\.id))
+        let known = Set((Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<LifterGoal>()) } ?? []).map(\.id))
         for record in try await api.goals() where !known.contains(record.id.rawValue) {
             modelContext.insert(LifterGoal(record, at: now))
         }

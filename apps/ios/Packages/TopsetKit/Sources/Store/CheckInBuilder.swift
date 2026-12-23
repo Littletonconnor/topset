@@ -54,7 +54,7 @@ public struct CheckInBuilder {
     func program(_ id: String) -> Program? {
         var descriptor = FetchDescriptor<Program>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return Diagnostics.attempt(try context.fetch(descriptor))?.first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     /// The check-in Today offers: in a block's last week, that week's, which
@@ -143,7 +143,7 @@ public struct CheckInBuilder {
     /// Hard sets logged between two dates, on the program or not: a set rated RPE 7 or harder, or unrated.
     private func hardSets(from start: Date, to end: Date) -> Double {
         let window = DateInterval(start: start, end: max(start, end))
-        return (Diagnostics.attempt(try context.fetch(WorkoutQuery.sets(in: window))) ?? [])
+        return (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: window)) } ?? [])
             .filter { set in
                 set.isLogged && set.exercise?.workout?.status == .completed
                     && !Self.isRunOrWalk(set.exercise?.exerciseID ?? "")
@@ -160,7 +160,7 @@ public struct CheckInBuilder {
             predicate: #Predicate { $0.kindRaw == weekly && $0.periodFrom >= from && $0.periodFrom <= to },
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         descriptor.fetchLimit = 1
-        return (Diagnostics.attempt(try context.fetch(descriptor))?.first).map { ($0.id, $0.headline) }
+        return (Diagnostics.attempt { try context.fetch(descriptor) }?.first).map { ($0.id, $0.headline) }
     }
 }
 
