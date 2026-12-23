@@ -4,7 +4,7 @@
     {
       "name": "get_athlete",
       "title": "Lifter profile",
-      "description": "Who the lifter is: goal, experience, schedule, injuries and limits to respect, the gym's bar, plates and equipment, and what this connection may do. Call it first in every conversation.",
+      "description": "Who the lifter is: goal, experience, schedule, injuries and limits to respect, the gym's bar, plates and equipment, and what this connection may do. Useful before planning or changing training, since it names the limits to respect.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -2975,7 +2975,7 @@
     {
       "name": "get_program",
       "title": "Current program",
-      "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. Read it before proposing any change.",
+      "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -4070,7 +4070,7 @@
     {
       "name": "search_exercises",
       "title": "Search exercises",
-      "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Use the ids it returns in every other tool.",
+      "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Its ids are the ones the program and log tools take.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -6177,7 +6177,7 @@
     {
       "name": "propose_program",
       "title": "Propose a program",
-      "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. Validate it first. One pending proposal per connection: a new one replaces your earlier pending one.",
+      "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. validate_program checks the same draft without saving it. One pending proposal per connection: a new one replaces your earlier pending one.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {
@@ -10408,7 +10408,7 @@
     {
       "name": "add_exercise",
       "title": "Add an exercise",
-      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. Search with search_exercises first: 1,749 lifts are already there under many names. It shows in the app's exercise list on the next sync.",
+      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. 1,749 lifts are already in the catalog under many names, which search_exercises finds. It shows in the app's exercise list on the next sync.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {
@@ -11059,7 +11059,7 @@
     {
       "name": "get_home_context",
       "title": "Home",
-      "description": "Call before posting to Home. What is due (from the lifter's cadences; empty means end the run), the lifter's stage, the widgets they keep, active insights from every AI, what they did to yours since you last asked, dismissed topics you must not post about, goals and limits left.",
+      "description": "What Home holds before a post: what is due (from the lifter's cadences; empty means end the run), the lifter's stage, the widgets they keep, active insights from every AI, what they did to yours since you last asked, dismissed topics you must not post about, goals and limits left.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {

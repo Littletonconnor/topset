@@ -1,4 +1,4 @@
-// What a finished challenge reads as (RFC 0030, part 6): each stored result
+// What a finished challenge reads as: each stored result
 // with every member's score, newest first for a year, and how each member is
 // named: friends by name, league and goal members who aren't friends by
 // first name and initial, and anyone in a broken-up pair as a former friend.

@@ -1,4 +1,4 @@
-// Challenges between friends (RFC 0030, parts 6 and 10). The challenge row belongs to
+// Challenges between friends. The challenge row belongs to
 // whoever started it; each member owns their own membership, frozen weekly
 // plans and stored results, so a result outlives the challenge and every
 // other member's account. Row-level security with no policies keeps all of

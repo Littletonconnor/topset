@@ -1,4 +1,4 @@
-// The Friends routes (RFC 0030): the lifter's friend link, adding through
+// The Friends routes: the lifter's friend link, adding through
 // someone else's, the Friends tab and a friend's page, cheers, the sharing
 // switches, and remove, block and report. Part of the ROUTES table in
 // routes.ts. The app reads them with the lifter's session; MCP never does.
