@@ -1,6 +1,7 @@
 // The errors and schedule warnings validate_program reports for one program:
-// unknown exercises, equipment the gym lacks, prescriptions that don't fit the
-// exercise's tracking, and dates and deloads outside the program.
+// unknown exercises, prescriptions that don't fit the exercise's tracking, and
+// dates and deloads outside the program. Equipment the gym doesn't list only
+// warns: the lifter knows what they train on better than a list does.
 import { RPE_VALUES } from "@topset/schema/primitives.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { Target } from "@topset/schema/target.ts";
@@ -77,25 +78,12 @@ function unknown(item: Prescription, path: string): Finding {
   };
 }
 
-function missingEquipment(exercise: Row, path: string, equipment: readonly Equipment[] | null): Finding | null {
-  if (equipment === null || gymCanLoad(exercise, equipment)) {
-    return null;
-  }
-  const missing = exercise.equipment.filter((item) => item !== "bodyweight" && !equipment.includes(item));
-  const needs = missing.map((item) => item.replaceAll("_", " ")).join(", ");
-  return { code: "missing_equipment", path, message: `${exercise.name} needs ${needs}, which your gym doesn't list.` };
-}
-
-function prescriptionErrors(item: Prescription, path: string, equipment: readonly Equipment[] | null): Finding[] {
+function prescriptionErrors(item: Prescription, path: string): Finding[] {
   const exercise = exerciseById(item.exercise_id);
   if (exercise === undefined) {
     return [unknown(item, path)];
   }
   const found: Finding[] = [];
-  const gym = missingEquipment(exercise, path, equipment);
-  if (gym !== null) {
-    found.push(gym);
-  }
   for (const rule of RULES) {
     const hit = rule(item, exercise);
     if (hit !== null) {
@@ -112,8 +100,6 @@ function prescriptionErrors(item: Prescription, path: string, equipment: readonl
 export interface CheckContext {
   /** The athlete's local date today. */
   readonly today: string;
-  /** The default gym's equipment, or null when no gym is set up. */
-  readonly equipment: readonly Equipment[] | null;
 }
 
 function dateErrors(spec: ProgramSpec, today: string): Finding[] {
@@ -138,9 +124,7 @@ function dateErrors(spec: ProgramSpec, today: string): Finding[] {
 
 export function programErrors(spec: ProgramSpec, days: readonly ProgramDay[], context: CheckContext): Finding[] {
   const perSlot = days.flatMap((day, i) =>
-    day.prescriptions.flatMap((item, j) =>
-      prescriptionErrors(item, `days[${i}].prescriptions[${j}]`, context.equipment),
-    ),
+    day.prescriptions.flatMap((item, j) => prescriptionErrors(item, `days[${i}].prescriptions[${j}]`)),
   );
   return [...dateErrors(spec, context.today), ...perSlot];
 }
@@ -173,4 +157,28 @@ export function scheduleWarnings(days: readonly ProgramDay[], schedule: readonly
     });
   }
   return found;
+}
+
+/** Lifts that need something the default gym doesn't list. */
+export function equipmentWarnings(days: readonly ProgramDay[], equipment: readonly Equipment[] | null): Finding[] {
+  if (equipment === null) {
+    return [];
+  }
+  return days.flatMap((day, i) =>
+    day.prescriptions.flatMap((item, j) => {
+      const exercise = exerciseById(item.exercise_id);
+      if (exercise === undefined || gymCanLoad(exercise, equipment)) {
+        return [];
+      }
+      const missing = exercise.equipment.filter((need) => need !== "bodyweight" && !equipment.includes(need));
+      const needs = missing.map((need) => need.replaceAll("_", " ")).join(", ");
+      return [
+        {
+          code: "missing_equipment",
+          path: `days[${i}].prescriptions[${j}]`,
+          message: `${exercise.name} needs ${needs}, which your gym doesn't list.`,
+        },
+      ];
+    }),
+  );
 }
