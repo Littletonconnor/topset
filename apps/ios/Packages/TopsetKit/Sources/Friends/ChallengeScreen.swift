@@ -49,8 +49,8 @@ struct ChallengeScreen: View {
                 .padding(.bottom, Space.s6)
             }
         }
+        .titleOnScroll(challenge.map { ChallengeText.title($0.kind, exerciseID: $0.exerciseID) } ?? "")
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if let challenge {

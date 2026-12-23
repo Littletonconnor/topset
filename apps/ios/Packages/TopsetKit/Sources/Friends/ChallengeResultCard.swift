@@ -8,6 +8,8 @@ import SwiftUI
 /// for the page, which plays the days in and lands who won.
 struct ChallengeResultCard: View {
     let result: ChallengeResultRecord
+    /// False when something above it already holds the page's solid blue button.
+    var leads = true
     let onOpen: () -> Void
 
     var body: some View {
@@ -29,7 +31,7 @@ struct ChallengeResultCard: View {
                             .foregroundStyle(Palette.ink2)
                     }
                 }
-                CardButton("See how it went", .filled, action: onOpen)
+                CardButton("See how it went", leads ? .filled : .tinted, action: onOpen)
             }
         }
     }

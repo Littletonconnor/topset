@@ -70,24 +70,30 @@ struct AppTabs: View {
                 HomeScreen(
                     restoredSoFar: sync.restoredSoFar,
                     friends: { AnyView(FriendsHomeSection(sync: sync) { sheet = .signIn }) },
-                    onRoute: { openFromHome($0) })
+                    onRoute: { openFromHome($0) }
+                )
+                .pageWidth()
             } label: {
                 AppTab.home.label
             }
             Tab(value: AppTab.programs) {
                 ProgramsScreen(newProgram: $programStart, onRoute: open)
+                    .pageWidth()
             } label: {
                 AppTab.programs.label
             }
             Tab(value: AppTab.history) {
                 HistoryScreen(
                     onAgain: startAgain, share: { AnyView(ShareSheet(moments: [$0])) },
-                    recap: { AnyView(RecapScreen(period: $0)) })
+                    recap: { AnyView(RecapScreen(period: $0)) }
+                )
+                .pageWidth()
             } label: {
                 AppTab.history.label
             }
             Tab(value: AppTab.you) {
                 SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
+                    .pageWidth()
             } label: {
                 AppTab.you.label
             }
@@ -104,6 +110,7 @@ struct AppTabs: View {
         .modifier(LiveRunCover(runs: runs, shown: $runShown))
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
+                .pageWidth()
                 .zoomFrom(zoomSource)
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
