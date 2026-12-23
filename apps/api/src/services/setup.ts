@@ -4,6 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Gym, Settings } from "@topset/schema/athlete.ts";
 import { gyms, settings } from "../db/settings.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { fullKit } from "./gymKit.ts";
 
 export type GymSetup = Pick<Gym, "name" | "bar_lb" | "plates_lb" | "dumbbells" | "machine_step_lb" | "equipment">;
 export type SettingsSetup = Pick<
@@ -81,7 +82,7 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
             plates_lb: gym.platesLb,
             dumbbells: gym.dumbbells,
             machine_step_lb: gym.machineStepLb,
-            equipment: gym.equipment,
+            equipment: [...fullKit(gym.equipment)],
           },
     settings:
       row === undefined
