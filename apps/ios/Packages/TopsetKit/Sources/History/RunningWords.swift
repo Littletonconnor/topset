@@ -1,4 +1,5 @@
 import Foundation
+import Store
 import Training
 
 /// The words for runs and walks in History.

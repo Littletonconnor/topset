@@ -17,8 +17,11 @@ struct RunListRow: View {
     /// The distance a full bar stands for.
     private let longest: Double
     private let detail: String
+    /// A whole day's row, which starts with a weekday rather than a time.
+    private let isDay: Bool
 
-    @ScaledMetric(relativeTo: .footnote) private var whenWidth: CGFloat
+    @ScaledMetric(relativeTo: .footnote) private var dayWidth: CGFloat = 34
+    @ScaledMetric(relativeTo: .footnote) private var timeWidth: CGFloat = 58
     @ScaledMetric(relativeTo: .body) private var distanceWidth: CGFloat = 74
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -30,7 +33,7 @@ struct RunListRow: View {
         walkMetres = day.walkMetres
         self.longest = longest
         detail = words.day(day)
-        _whenWidth = ScaledMetric(wrappedValue: 34, relativeTo: .footnote)
+        isDay = true
     }
 
     /// One run or walk of a day.
@@ -41,7 +44,7 @@ struct RunListRow: View {
         walkMetres = run.isWalk ? run.metres : 0
         self.longest = longest
         detail = words.detail(exerciseID: run.exerciseID, seconds: run.seconds, pace: run.pace(words.unit))
-        _whenWidth = ScaledMetric(wrappedValue: 58, relativeTo: .footnote)
+        isDay = false
     }
 
     var body: some View {
@@ -50,7 +53,7 @@ struct RunListRow: View {
                 Text(verbatim: when)
                     .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                     .lineLimit(1)
-                    .frame(width: whenWidth, alignment: .leading)
+                    .frame(width: isDay ? dayWidth : timeWidth, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: Space.s1) {
                 HStack(spacing: Space.s2) {

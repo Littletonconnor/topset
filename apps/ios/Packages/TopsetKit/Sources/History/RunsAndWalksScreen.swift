@@ -60,7 +60,7 @@ struct RunsAndWalksScreen: View {
             RunScreen(run: run, records: records(run))
         }
         .navigationDestination(item: $openedDay) { day in
-            RunDayScreen(day: day) { records($0) }
+            RunDayScreen(day: day, records: { records($0) })
         }
         .task { await load() }
     }
