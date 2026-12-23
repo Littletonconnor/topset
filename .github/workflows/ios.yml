@@ -55,7 +55,8 @@ jobs:
   # on one Mac, built optimised. Named so the retry workflow queues it again.
   measure:
     name: build-and-test (measure)
-    if: github.event_name == 'pull_request'
+    # Paused so main gets the free Mac first.
+    if: false
     runs-on: xcode-27
     timeout-minutes: 240
     steps:
