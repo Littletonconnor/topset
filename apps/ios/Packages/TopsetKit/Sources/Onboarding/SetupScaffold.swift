@@ -7,6 +7,8 @@ import SwiftUI
 struct SetupScaffold<Content: View>: View {
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey
+    /// The lift that suits the step, in the landscape behind its title.
+    var scene: String?
     let primary: LocalizedStringKey
     var footnote: LocalizedStringKey?
     var secondary: LocalizedStringKey?
@@ -17,7 +19,7 @@ struct SetupScaffold<Content: View>: View {
 
     var body: some View {
         Form {
-            SetupTitle(title: Text(title), subtitle: Text(subtitle))
+            SetupTitle(title: Text(title), subtitle: Text(subtitle), scene: scene)
             content
         }
         .scrollContentBackground(.hidden)

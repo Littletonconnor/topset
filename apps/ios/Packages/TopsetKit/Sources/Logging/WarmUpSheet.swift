@@ -22,11 +22,15 @@ struct WarmUpSheet: View {
         "Warm-ups are logged and show in History. Sets per muscle and progression count working sets only."
 
     private var warmUps: [WorkoutSet] { exercise.orderedSets.filter { $0.type == .warmup } }
-    private var isBarbell: Bool { Catalog.exercise(exercise.exerciseID)?.loadingType == .barbell }
+    private var isBarbell: Bool { Catalog.exercise(exercise.exerciseID)?.usesStraightBar == true }
 
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        exercise.exerciseID, title: Text(verbatim: exercise.name),
+                        detail: Text("Build up to your first set."), size: .strip))
                 if !warmUps.isEmpty {
                     Section {
                         ForEach(warmUps) { set in row(set) }

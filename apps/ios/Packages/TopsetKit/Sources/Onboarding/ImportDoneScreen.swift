@@ -10,23 +10,13 @@ struct ImportDoneScreen: View {
 
     var body: some View {
         Form {
-            Section {
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.topsetLargeTitle)
-                        .imageScale(.large)
-                        .foregroundStyle(Palette.accentText)
-                        .accessibilityHidden(true)
-                    Text("\(done.summary.workouts) workouts are in")
-                        .font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                    Text(
+            SceneSection(
+                SceneCard(
+                    done.starting.first?.exerciseID ?? "clean-and-jerk",
+                    title: Text("\(done.summary.workouts) workouts are in"),
+                    detail: Text(
                         "\(done.summary.monthSpan), from \(done.source.title). Next targets now start from these numbers."
-                    )
-                    .font(.topsetBody).foregroundStyle(Palette.ink2)
-                }
-                .listRowBackground(Color.clear)
-                .padding(.top, Space.s6)
-            }
+                    )))
             if !done.starting.isEmpty {
                 Section {
                     ForEach(done.starting) { ImportStartingRow(number: $0, showsSet: false) }

@@ -49,12 +49,7 @@ struct YourGymForm: Equatable {
         }
     }
 
-    func binding(for kit: GymKit, in form: Binding<YourGymForm>) -> Binding<Bool> {
-        Binding(
-            get: { kit.isOn(in: form.wrappedValue.equipment) },
-            set: { on in form.wrappedValue.equipment = kit.set(on, in: form.wrappedValue.equipment) }
-        )
-    }
+    mutating func toggle(_ kit: GymKit) { equipment = kit.set(!kit.isOn(in: equipment), in: equipment) }
 
     func write(to gym: Gym) {
         gym.equipment = equipment

@@ -111,8 +111,8 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   cards offer the same menu on long press. SwiftLint fails on any other ⋯ or
   "More" button.
 - Type is quiet: titles bold, labels semibold or regular in sentence case, heavy only in the `xl` and
-  `hero` number styles. Icons are SF Symbols (`systemImage:`, `Image(systemName:)`); exercise drawings are
-  the only images of Topset's own. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
+  `hero` number styles. Icons are SF Symbols (`systemImage:`, `Image(systemName:)`); pictures of
+  Topset's own (`LiftScene`, `WeightBar`, `GymWeight`, `LoadedBar`, the trail) each show the lifter's data, one to a screen. A new page or sheet without one opens with `SceneCard` (`SceneSection` in a form): the lift it is about and its first fact, never its title again. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - Motion comes from the `Motion` tokens through `.motion(_:value:)`,
   `Motion.animate` or `.motionTransition`, which apply Reduce Motion

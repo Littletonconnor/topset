@@ -20,6 +20,10 @@ struct EditPinnedSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                SceneSection(
+                    SceneCard(
+                        "front-rack-carry", title: Text("Your charts, your order"),
+                        detail: Text("Drag to reorder."), size: .strip))
                 Section("Pinned") {
                     ForEach(pinned) { item in
                         PinnedRow(title: title(item), systemImage: systemImage(item))
@@ -158,6 +162,10 @@ struct GoalSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        exerciseID ?? "bodyweight-squat", title: Text("Give yourself a number"),
+                        detail: Text("Today shows how close you are."), size: .strip))
                 Picker("Target", selection: $exerciseID) {
                     Text("Body weight").tag(String?.none)
                     ForEach(lifts, id: \.exerciseID) { lift in Text(lift.name).tag(Optional(lift.exerciseID)) }

@@ -10,12 +10,15 @@ extension AskAIScreen {
     /// The title and what the sheet is for, over the first section. Over the
     /// Ask in list it ends with that list's label.
     func titleHeader(_ choice: AskAIChoice, label: LocalizedStringKey? = nil) -> some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            Text(verbatim: choice.selected == nil ? String(localized: "Connect your AI first") : topic.title)
-                .font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-            Text(verbatim: Self.intro(choice, topic: topic))
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
-                .padding(.bottom, Space.s2)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SceneCard(
+                topic.liftID,
+                title: Text(
+                    verbatim: choice.selected == nil ? String(localized: "Connect your AI first") : topic.title),
+                detail: Text(verbatim: Self.intro(choice, topic: topic))
+            ) {
+                if let client = choice.selected { AIMark(client: client.rawValue, size: 40) }
+            }
             if let label { SectionLabel(label) }
         }
         .listRowInsets(EdgeInsets())

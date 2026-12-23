@@ -88,8 +88,10 @@ public struct FriendsBook {
     private func drop(_ friendID: String, at date: Date) {
         if let state = state() {
             var tab = state.tab
+            let planned = tab.people.first { $0.athleteID == friendID }?.week?.planned
             tab.people.removeAll { $0.athleteID == friendID }
             tab.latest.removeAll { $0.athleteID == friendID }
+            tab.week = tab.week?.without(friendID, planned: planned)
             tab.strength = tab.strength.map { board in
                 var kept = board
                 kept.rows.removeAll { $0.athleteID == friendID }

@@ -19,6 +19,7 @@ struct NotificationsPrimerScreen: View {
         SetupScaffold(
             title: "Reminders and drafts",
             subtitle: "Choose each one later in You › Notifications.",
+            scene: "box-jump",
             primary: "Continue",
             footnote: "iOS asks next.",
             onPrimary: allow

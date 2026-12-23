@@ -25,8 +25,11 @@ struct DemoFriends {
 
     private let today: Date
     private let monday: Date
+    /// The lifter's last workout on the phone, which Riley cheered.
+    private let lastWorkout: String
 
-    init(now: Date) {
+    init(now: Date, lastWorkout: String? = nil) {
+        self.lastWorkout = lastWorkout ?? "ses_sam"
         today = Calendar.iso.startOfDay(for: now)
         monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? today
     }
@@ -42,22 +45,10 @@ struct DemoFriends {
     /// "2026-12-14", `days` after this week's Monday.
     func day(_ days: Int) -> String { Self.text(Self.date(days, after: monday)) }
 
-    /// The days trained this week, 0 for Monday, leaving out any still to come.
-    func trained(_ days: [Int]) -> [String] {
-        days.filter { Self.date($0, after: monday) <= today }.map(day)
-    }
-
     /// "2026-12", `offset` months from this one.
     func month(_ offset: Int) -> String {
         let start = Calendar.iso.dateInterval(of: .month, for: today)?.start ?? today
         return String(Self.text(Calendar.iso.date(byAdding: .month, value: offset, to: start) ?? start).prefix(7))
-    }
-
-    /// The first and last days of this month.
-    var monthEnds: (first: String, last: String) {
-        let start = Calendar.iso.dateInterval(of: .month, for: today)?.start ?? today
-        let next = Calendar.iso.date(byAdding: .month, value: 1, to: start) ?? start
-        return (Self.text(start), Self.text(Self.date(-1, after: next)))
     }
 
     /// `days` before today.
@@ -73,15 +64,18 @@ struct DemoFriends {
 extension DemoFriends {
     // MARK: Friends
 
-    /// Everyone's week, two workouts with cheers and two strength boards.
+    /// Everyone's week with its bar and trail, a workout from each of three
+    /// friends, the lifter's own with its cheer, and two strength boards.
     var tab: FriendsTabRecord? {
         read([
             "people": [
-                person(Self.sam, trained: 1, planned: 4), person(Self.riley, trained: 2, planned: 4),
-                person(Self.maya, trained: 1, planned: 3), person(Self.jo, trained: 2, planned: 2),
-                person(Self.alexandra, trained: 0, planned: 5), person(Self.theo, trained: nil, planned: nil),
+                person(Self.sam, trained: 2, planned: 3), person(Self.riley, trained: 3, planned: 4),
+                person(Self.maya, trained: 3, planned: 3), person(Self.jo, trained: 1, planned: 2),
+                person(Self.alexandra, trained: 0, planned: 2), person(Self.theo, trained: nil, planned: nil),
             ],
-            "latest": [rileyWorkout, samWorkout],
+            "latest": [rileyWorkout, mayaWalk, joWorkout],
+            "mine": [samWorkout],
+            "week": weekTogether,
             "strength": [
                 board("barbell-bench-press", ["intermediate", "advanced", "beginner"], [3.1, 1.4, 6.2]),
                 board("back-squat", ["intermediate", "intermediate", "novice"], [2.4, 0, 4.8]),
@@ -93,7 +87,13 @@ extension DemoFriends {
     var firstFriendTab: FriendsTabRecord? {
         read([
             "people": [person(Self.sam, trained: 1, planned: 3), person(Self.riley, trained: 1, planned: 4)],
-            "latest": [], "strength": [],
+            "latest": [], "mine": [], "strength": [],
+            "week": [
+                "from": day(0), "planned": 7, "distances": [JSON](),
+                "plates": [Self.sam, Self.riley].map { person -> JSON in
+                    ["athlete_id": person.id, "local_date": ago(0), "new_best": false]
+                },
+            ] as JSON,
         ])
     }
 
@@ -175,9 +175,42 @@ extension DemoFriends {
         ]
     }
 
+    private var mayaWalk: JSON {
+        [
+            "session_id": "ses_maya", "athlete_id": Self.maya.id, "display_name": Self.maya.name, "name": "Walk",
+            "local_date": ago(1), "minutes": 56, "metres": 4989, "cheered": true,
+            "cheered_by": [["athlete_id": Self.sam.id, "display_name": Self.sam.name]],
+            "lifts": [["exercise_id": "walk", "new_best": false]],
+        ]
+    }
+
+    private var joWorkout: JSON {
+        [
+            "session_id": "ses_jo", "athlete_id": Self.jo.id, "display_name": Self.jo.name, "name": "Upper",
+            "local_date": ago(2), "minutes": 49, "cheered": false, "cheered_by": [],
+            "lifts": [["exercise_id": "barbell-row", "new_best": false]],
+        ]
+    }
+
+    /// Nine of the week's 14 workouts, three with a new best, and four people on the trail.
+    private var weekTogether: JSON {
+        let order = [
+            (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.jo, false), (Self.maya, true),
+            (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.riley, true),
+        ]
+        let plates = order.map { person, best -> JSON in
+            ["athlete_id": person.id, "local_date": ago(0), "new_best": best]
+        }
+        let distances = [(Self.maya, 14_800.0), (Self.sam, 10_300.0), (Self.jo, 8200.0), (Self.riley, 3700.0)]
+        return [
+            "from": day(0), "planned": 14, "plates": plates,
+            "distances": distances.map { person, metres -> JSON in ["athlete_id": person.id, "metres": metres] },
+        ]
+    }
+
     private var samWorkout: JSON {
         [
-            "session_id": "ses_sam", "athlete_id": Self.sam.id, "display_name": Self.sam.name, "name": "Upper",
+            "session_id": lastWorkout, "athlete_id": Self.sam.id, "display_name": Self.sam.name, "name": "Upper",
             "local_date": ago(1), "minutes": 58, "cheered": false,
             "cheered_by": [["athlete_id": Self.riley.id, "display_name": Self.riley.name]],
             "lifts": [["exercise_id": "barbell-bench-press", "new_best": true]],

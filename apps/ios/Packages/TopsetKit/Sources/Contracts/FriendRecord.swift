@@ -129,6 +129,9 @@ public struct FriendWorkoutRecord: Codable, Hashable, Sendable, Identifiable {
     /// "2026-12-18".
     public var localDate: String
     public var minutes: Int?
+    /// How far a run or a walk went; nil for a workout with a lift in it, and
+    /// in a copy saved before the trail.
+    public var metres: Double?
     public var lifts: [FriendLiftRecord]
     public var cheeredBy: [CheererRecord]
     /// The reader cheered it.
@@ -137,7 +140,7 @@ public struct FriendWorkoutRecord: Codable, Hashable, Sendable, Identifiable {
     public var id: String { "\(athleteID):\(sessionID)" }
 
     enum CodingKeys: String, CodingKey {
-        case name, minutes, lifts, cheered
+        case name, minutes, metres, lifts, cheered
         case sessionID = "session_id"
         case athleteID = "athlete_id"
         case displayName = "display_name"
@@ -181,14 +184,25 @@ public struct StrengthBoardRecord: Codable, Hashable, Sendable, Identifiable {
 public struct FriendsTabRecord: Codable, Hashable, Sendable {
     /// The reader first; empty with no friends.
     public var people: [FriendRecord]
+    /// Friends' workouts, newest first.
     public var latest: [FriendWorkoutRecord]
+    /// The reader's own newest workouts, with who cheered them; nil in a copy
+    /// saved before the server sent them.
+    public var mine: [FriendWorkoutRecord]?
+    /// The bar and the trail everyone shares; nil in a copy saved before them.
+    public var week: WeekTogetherRecord?
     public var strength: [StrengthBoardRecord]
 
     public static let empty = FriendsTabRecord(people: [], latest: [], strength: [])
 
-    public init(people: [FriendRecord], latest: [FriendWorkoutRecord], strength: [StrengthBoardRecord]) {
+    public init(
+        people: [FriendRecord], latest: [FriendWorkoutRecord], mine: [FriendWorkoutRecord]? = nil,
+        week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord]
+    ) {
         self.people = people
         self.latest = latest
+        self.mine = mine
+        self.week = week
         self.strength = strength
     }
 }

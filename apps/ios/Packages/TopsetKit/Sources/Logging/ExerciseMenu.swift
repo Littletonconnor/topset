@@ -90,6 +90,7 @@ extension ExerciseMenu {
 /// Explains only, so it has a close button and no Done.
 struct ExplainSheet: View {
     let title: LocalizedStringKey
+    let lift: WorkoutExercise
     let parts: [WhyThisWeight.Part]
     @Environment(\.dismiss) private var dismiss
 
@@ -97,6 +98,7 @@ struct ExplainSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
+                    SceneCard(lift.exerciseID, title: Text(verbatim: lift.name), size: .strip)
                     ForEach(parts, id: \.self) { part in
                         explained(part)
                     }

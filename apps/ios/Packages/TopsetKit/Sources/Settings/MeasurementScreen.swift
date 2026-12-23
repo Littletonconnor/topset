@@ -22,6 +22,12 @@ struct MeasurementScreen: View {
     var body: some View {
         let days = BodyQuery.days(kind, in: rows)
         Form {
+            SceneSection(
+                SceneCard(
+                    "bodyweight-squat", title: Text("Logged on ^[\(days.count) day](inflect: true)"),
+                    detail: days.last.map {
+                        Text("Since \($0.measuredAt, format: .dateTime.day().month(.wide).year())")
+                    }))
             if let trend = BodyQuery.trend(days), let newest = days.first {
                 Section {
                     VStack(alignment: .leading, spacing: Space.s4) {

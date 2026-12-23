@@ -28,12 +28,10 @@ struct RunAgainSheet: View {
                         }
                     }
                 } header: {
-                    VStack(alignment: .leading, spacing: Space.s1) {
-                        Text(verbatim: "Run \(program.name) again").font(.topsetTitle2).foregroundStyle(Palette.ink)
-                            .textCase(nil)
-                        Text("Same days and exercises, from week 1.").font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2).textCase(nil)
-                    }
+                    SceneCard(
+                        program.current?.plan.leadLift ?? "back-squat", title: Text("Run \(program.name) again"),
+                        detail: Text("Same days and exercises, from week 1."), size: .strip
+                    )
                     .padding(.bottom, Space.s2)
                     .listRowInsets(EdgeInsets())
                 }

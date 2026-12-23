@@ -15,25 +15,16 @@ struct AboutScreen: View {
 
     var body: some View {
         Form {
-            Section {
-                VStack(spacing: 10) {
-                    StackMark(size: 48)
-                        .frame(width: 84, height: 84)
-                        .background(Palette.bg, in: .rect(cornerRadius: Radius.xl, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
-                                .strokeBorder(Palette.fillControlStrong, lineWidth: 1)
-                        }
+            SceneSection(
+                SceneCard(
+                    "deadlift", title: Text("Log the set. Know what's next."),
+                    detail: Text(verbatim: "Topset \(version)")
+                ) {
+                    StackMark(size: 32)
+                        .frame(width: 56, height: 56)
+                        .background(Palette.bg, in: .rect(cornerRadius: Radius.md, style: .continuous))
                         .environment(\.colorScheme, .dark)
-                        .padding(.bottom, Space.s1)
-                    Text(verbatim: "Topset").font(.topsetTitle2).foregroundStyle(Palette.ink)
-                    Text("Log the set. Know what's next.").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    Text(verbatim: "Version \(version)").font(.caption).monospacedDigit().foregroundStyle(Palette.ink2)
-                }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-                .accessibilityElement(children: .combine)
-            }
+                })
             Section {
                 NavigationLink {
                     HowAIWorksScreen()
@@ -117,6 +108,10 @@ private struct AcknowledgementsScreen: View {
 
     var body: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    "clean-and-jerk", title: Text("Lifted by others too"),
+                    detail: Text("The open source work Topset is built on.")))
             Section {
                 ForEach(packages, id: \.name) { package in
                     LabeledContent(package.name, value: package.licence)
@@ -134,13 +129,10 @@ private struct AcknowledgementsScreen: View {
 private struct HowAIWorksScreen: View {
     var body: some View {
         Form {
-            Section {
-            } footer: {
-                Text(
-                    "The AI you already use connects to Topset to read your training and propose changes. You decide what goes live."
-                )
-                .font(.topsetFootnote)
-            }
+            SceneSection(
+                SceneCard(
+                    "barbell-row", title: Text("You decide what goes live"),
+                    detail: Text("The AI you already use reads your training and proposes changes.")))
             Section(label: "It reads") {
                 line("Workouts, sets and notes", symbol: "list.bullet")
                 line("Programs and their versions", symbol: "chart.bar.doc.horizontal")

@@ -6,7 +6,7 @@ import Training
 
 /// What the workout showed, right after Finish, light enough to read in a
 /// glance: the date with the workout count, time, sets and lifts under the
-/// title, the one big moment (new bests, a milestone or the biggest gain on
+/// title, the week's bar taking this workout's plate (the one shared with friends when there is one), the one big moment (new bests, a milestone or the biggest gain on
 /// last time), the week this workout fed as Home draws it with the workout
 /// that comes next, the challenges it moved, what went well today in green,
 /// every lift's next weight, and what to work on in orange. Every lift's sets, why
@@ -50,8 +50,12 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
+                links.content(.friendsBar) { _ in }
+                if let week, showsOwnBar(week) { OwnBarAfterWorkout(week: week) }
                 if let moment = summary.moment { SummaryMoment(moment: moment) }
-                if let week = summary.week { SummaryWeek(week: week) }
+                if let week = summary.week {
+                    SummaryWeek(week: week, showsCount: !(self.week.map(showsOwnBar) ?? false))
+                }
                 if let deload {
                     DeloadOfferCard(
                         headline: deload.headline, detail: deload.detail,
@@ -79,7 +83,8 @@ struct WorkoutSummaryScreen: View {
         .navigationBarBackButtonHidden()
         .safeAreaBar(edge: .bottom) { dock }
         .sheet(isPresented: $writingNote) {
-            NoteSheet(initial: workout.note ?? "") { text, _ in WorkoutLog(context: context).saveNote(text, on: workout)
+            NoteSheet(initial: workout.note ?? "", exerciseID: workout.orderedExercises.first?.exerciseID) { text, _ in
+                WorkoutLog(context: context).saveNote(text, on: workout)
             }
         }
         .sheet(isPresented: $sharing) { links.content(.share(shareMoments)) { _ in } }
@@ -92,6 +97,9 @@ struct WorkoutSummaryScreen: View {
         .cueOnAppear(.workoutDone)
         .onAppear { deload = result.earlyDeload }
     }
+
+    /// The lifter's own bar, unless their plate went on the one they share.
+    private func showsOwnBar(_ week: FinishWeek) -> Bool { !week.isShared && week.plates.last?.isToday == true }
 
     private var shareMoments: [ShareMoment] {
         let bests = Set(result.bests.map(\.exerciseID))

@@ -1,0 +1,136 @@
+import SwiftUI
+
+/// The pictures: bars, the other weights and the lifter in the landscape.
+extension ComponentGallery {
+    @MainActor static var weightBars: some View {
+        let loads: [WeightBar] = [
+            WeightBar(plates: []),
+            WeightBar(plates: [45, 45, 25, 10, 5, 2.5].map { WeightPlate($0, metric: false) }),
+            WeightBar(plates: [35, 10].map { WeightPlate($0, metric: false) }),
+            WeightBar(plates: [25, 20, 15, 10, 5, 2.5, 1.25].map { WeightPlate($0, metric: true) }, gold: true),
+        ]
+        return VStack(spacing: 0) {
+            ForEach(loads.indices, id: \.self) { loads[$0].frame(height: 148) }
+        }
+        .cardSurface()
+    }
+
+    @MainActor static var gymWeights: some View {
+        VStack(spacing: Space.s4) {
+            HStack {
+                GymWeight(.dumbbell, label: "55")
+                GymWeight(.dumbbell, label: "102.5")
+            }
+            HStack {
+                GymWeight(.kettlebell, label: "24")
+                GymWeight(.stack, label: "50", share: 0.3)
+                GymWeight(.stack, label: "142.5", share: 1)
+            }
+        }
+        .frame(height: 300)
+        .cardSurface()
+    }
+
+    @MainActor static var liftScenes: some View {
+        VStack(spacing: Space.s3) {
+            LiftScene("pull-up", light: .day)
+            LiftScene("push-up", light: .dusk)
+            LiftScene("plank", light: .night, across: 0.7)
+        }
+        .frame(height: 470)
+    }
+
+    @MainActor static var sceneCards: some View {
+        VStack(spacing: Space.s3) {
+            SceneCard(
+                "deadlift", title: Text("Double progression"), detail: Text("Rest 2:30 on big lifts"), light: .day)
+            SceneCard("walk", title: Text("Every mile counts"), size: .strip, light: .dusk)
+            SceneCard("barbell-row", title: Text("Claude"), detail: Text("Connected in December"), light: .night) {
+                AIMark(client: "claude", size: 40)
+            }
+        }
+    }
+
+    @MainActor static var weekLoadBars: some View {
+        VStack(spacing: Space.s3) {
+            WeekLoadBar(
+                plates: [.init(color: .blue, name: "Squat"), .init(color: .blue, name: "Bench", gold: true)],
+                planned: 4
+            )
+            .cardSurface()
+            WeekLoadBar(plates: [.init(color: .blue, name: "Workout")], planned: nil).cardSurface()
+        }
+    }
+
+    @MainActor static var blockClimbs: some View {
+        VStack(spacing: Space.s3) {
+            BlockClimb(weeks: 8, easy: [4, 8], current: 3, light: .day) {
+                Circle().fill(Palette.plateBlue).frame(width: 34, height: 34)
+            }
+            BlockClimb(weeks: 12, easy: [6, 12], current: nil, light: .dusk) { EmptyView() }
+            BlockClimb(weeks: 6, easy: [], current: 6, done: true, light: .night) { EmptyView() }
+        }
+        .frame(height: 700)
+    }
+
+    @MainActor static var milesRidges: some View {
+        VStack(spacing: Space.s3) {
+            MilesRidge(
+                weeks: [3, 5, 5.5, 4, 7, 8, 7, 0, 8.4, 9, 10, 12.6],
+                months: [.init(week: 1, name: "Oct"), .init(week: 5, name: "Nov")], light: .dusk, onTap: { _ in }
+            ) { Circle().fill(Palette.plateBlue).frame(width: 34, height: 34) }
+            MilesRidge(weeks: [0, 0, 6, 2], months: [], light: .day, onTap: { _ in }) {
+                Circle().fill(Palette.plateBlue).frame(width: 34, height: 34)
+            }
+        }
+        .frame(height: 560)
+    }
+
+    @MainActor static var outingStrips: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            OutingStrip(share: 1, isWalk: false, light: .day)
+            OutingStrip(share: 0.6, isWalk: true, light: .dusk)
+            OutingStrip(share: 0.05, isWalk: true, light: .night)
+        }
+        .padding(Space.s4)
+        .cardSurface()
+    }
+
+    @MainActor static var barGlyphs: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            BarGlyph(plates: [])
+            BarGlyph(plates: [45, 25, 2.5].map { WeightPlate($0, metric: false) })
+            BarGlyph(plates: [45, 45, 45, 10, 5].map { WeightPlate($0, metric: false) })
+            BarGlyph(plates: [25, 20, 15, 10, 5, 2.5].map { WeightPlate($0, metric: true) })
+        }
+        .padding(Space.s4)
+        .cardSurface()
+    }
+
+    @MainActor static var sceneChoices: some View {
+        VStack(spacing: Space.s3) {
+            SceneChoice(
+                "Strength", detail: "Lift heavier on the big compound lifts", exerciseID: "deadlift",
+                isSelected: true, light: .day
+            ) {}
+            SceneChoice(
+                "Muscle", detail: "Build muscle with more hard sets", exerciseID: "dumbbell-curl",
+                isSelected: false, light: .night
+            ) {}
+        }
+    }
+
+    @MainActor static var pictureTiles: some View {
+        VStack(spacing: Space.s3) {
+            GearGrid(
+                GearPicture.allCases, metric: false, title: { $0.rawValue }, isOn: { $0 != .pullupBar },
+                onTap: { _ in })
+            PlatePicker(
+                plates: [45, 35, 25, 10, 5, 2.5].map { .init(loadLb: $0, stamped: $0, name: "") },
+                selected: [45, 25, 10, 5, 2.5], metric: false
+            ) { _ in }
+            .padding(Space.s4)
+            .cardSurface()
+        }
+    }
+}

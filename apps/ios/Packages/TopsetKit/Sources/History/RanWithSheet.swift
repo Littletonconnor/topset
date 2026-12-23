@@ -29,6 +29,11 @@ struct RanWithSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        run.exerciseID, title: Text("Better together"),
+                        detail: Text(run.startedAt, format: .dateTime.weekday(.wide).hour().minute()), size: .strip,
+                        light: TrailLight(at: run.startedAt)))
                 Section {
                     ForEach(ordered) { person in
                         Toggle(isOn: binding(person.athleteID)) {

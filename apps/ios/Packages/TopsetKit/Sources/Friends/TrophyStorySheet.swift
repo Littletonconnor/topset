@@ -11,7 +11,7 @@ struct TrophyStorySheet: View {
     let sync: SyncService
     @Environment(\.dismiss) private var dismiss
     @State private var story: TrophyStoryText
-    @State private var revealing: ChallengeResultRoute?
+    @State private var revealing: RaceResultRoute?
     /// The trophy bounces once as the sheet opens.
     @State private var bounced = false
     private let kind: TrophyKind
@@ -44,7 +44,7 @@ struct TrophyStorySheet: View {
                     Section {
                         ForEach(story.wins) { win in
                             Button {
-                                revealing = ChallengeResultRoute(id: win.id)
+                                revealing = RaceResultRoute(id: win.id)
                             } label: {
                                 row(win)
                             }
@@ -61,7 +61,7 @@ struct TrophyStorySheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
+            .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         }
         .presentationDetents([.medium, .large])
         .onAppear { bounced = true }

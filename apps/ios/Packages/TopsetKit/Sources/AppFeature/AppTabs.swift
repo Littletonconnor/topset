@@ -69,7 +69,12 @@ struct AppTabs: View {
             Tab(value: AppTab.home) {
                 HomeScreen(
                     restoredSoFar: sync.restoredSoFar,
-                    friends: { AnyView(FriendsHomeSection(sync: sync) { sheet = .signIn }) },
+                    friends: {
+                        AnyView(
+                            FriendsHomeSection(
+                                sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) })
+                        )
+                    },
                     onRoute: { openFromHome($0) }
                 )
                 .pageWidth()
@@ -84,6 +89,7 @@ struct AppTabs: View {
             }
             Tab(value: AppTab.history) {
                 HistoryScreen(
+                    onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
                     onAgain: startAgain, share: { AnyView(ShareSheet(moments: [$0])) },
                     recap: { AnyView(RecapScreen(period: $0)) }
                 )

@@ -6,9 +6,10 @@ import SwiftUI
 import WidgetKit
 
 /// The run or walk being tracked, on the Lock Screen and in the Dynamic
-/// Island. The live screen's order, read in a glance mid-stride: time largest,
-/// then distance, mile time and heart rate, with one round Pause or Resume.
-/// End stays in the app. Always dark, like the workout's.
+/// Island: a runner on the same land as the trail, in the light of the hour.
+/// Three lines, read in a glance mid-stride: the distance, the time largest,
+/// then the mile time and heart rate, with one round Pause or Resume. End
+/// stays in the app.
 public struct RunLiveActivity: Widget {
     public init() {}
 
@@ -17,7 +18,6 @@ public struct RunLiveActivity: Widget {
             RunLockScreenView(run: context.attributes, state: context.state, stale: context.isStale)
                 .activityBackgroundTint(Palette.bg)
                 .activitySystemActionForegroundColor(Palette.ink)
-                .environment(\.colorScheme, .dark)
                 .widgetURL(DeepLink.run.url)
         } dynamicIsland: { context in
             island(context.attributes, context.state, stale: context.isStale)
@@ -29,49 +29,102 @@ public struct RunLiveActivity: Widget {
     ) -> DynamicIsland {
         DynamicIsland {
             DynamicIslandExpandedRegion(.leading) {
-                Image(systemName: run.symbol).font(.topsetTitle3).foregroundStyle(Palette.accentText)
-                    .padding(.leading, Space.s1)
-                    .accessibilityLabel(Text(verbatim: run.title))
+                RunStatus(run: run, state: state, stale: stale).padding(.leading, Space.s1)
             }
             DynamicIslandExpandedRegion(.trailing) {
-                RunStatus(run: run, state: state, stale: stale).padding(.trailing, Space.s1)
+                RunClock(state: state, font: .expandedTimer, alignment: .trailing)
             }
             DynamicIslandExpandedRegion(.bottom) {
-                RunLiveBody(state: state, stale: stale, clock: .expandedTimer)
+                IslandScene(exerciseID: run.sceneID) {
+                    Text(verbatim: state.distanceText).font(.liveFigure).lineLimit(1)
+                    RunPace(state: state, stale: stale)
+                } action: {
+                    PauseCircle(paused: state.isPaused)
+                }
             }
         } compactLeading: {
-            Image(systemName: state.isPaused ? "pause.fill" : run.symbol)
-                .foregroundStyle(state.isPaused ? Palette.paused : Palette.accentText)
-                .accessibilityLabel(state.isPaused ? Text("Paused") : Text(verbatim: run.title))
+            RunMark(run: run, isPaused: state.isPaused)
         } compactTrailing: {
             RunClock(state: state, font: .compactNumber, alignment: .trailing).frame(maxWidth: 56)
         } minimal: {
-            Image(systemName: state.isPaused ? "pause.fill" : run.symbol)
-                .foregroundStyle(state.isPaused ? Palette.paused : Palette.accentText)
-                .accessibilityLabel(state.isPaused ? Text("Paused") : Text(verbatim: run.title))
+            RunMark(run: run, isPaused: state.isPaused)
         }
         .widgetURL(DeepLink.run.url)
         .keylineTint(Palette.accentText)
     }
 }
 
-/// The Lock Screen banner: what it is, then the figures.
+/// The runner, or a yellow pause sign once paused.
+struct RunMark: View {
+    let run: RunActivityAttributes
+    let isPaused: Bool
+
+    var body: some View {
+        if isPaused {
+            Image(systemName: "pause.fill").foregroundStyle(Palette.paused).accessibilityLabel(Text("Paused"))
+        } else {
+            ExerciseIcon(run.sceneID, size: 24)
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: run.title))
+        }
+    }
+}
+
+/// The Lock Screen banner: three lines, the runner and the button.
 struct RunLockScreenView: View {
     let run: RunActivityAttributes
     let state: RunActivityAttributes.ContentState
     let stale: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            HStack(spacing: Space.s1) {
-                Image(systemName: run.symbol).foregroundStyle(Palette.accentText).accessibilityHidden(true)
-                RunStatus(run: run, state: state, stale: stale)
+        LiveScene(exerciseID: run.sceneID) {
+            VStack(alignment: .leading, spacing: 0) {
+                if state.isPaused || stale {
+                    RunStatus(run: run, state: state, stale: stale)
+                } else {
+                    Text(verbatim: state.distanceText).font(.topsetCallout.weight(.semibold))
+                        .accessibilityLabel(Text("Distance"))
+                        .accessibilityValue(Text(verbatim: state.distanceText))
+                }
+                RunClock(state: state, font: .liveTimer, alignment: .leading)
+                RunPace(state: state, stale: stale, leadsWithDistance: state.isPaused || stale)
             }
-            .font(.topsetFootnote.weight(.semibold))
-            RunLiveBody(state: state, stale: stale, clock: .liveTimer)
+        } action: {
+            PauseCircle(paused: state.isPaused)
         }
-        .padding(14)
     }
+}
+
+/// "8:31 a mile · 148 bpm", with the distance first where it has no line of its own.
+struct RunPace: View {
+    let state: RunActivityAttributes.ContentState
+    let stale: Bool
+    var leadsWithDistance = false
+
+    var body: some View {
+        Text(verbatim: state.paceLine(leadsWithDistance: leadsWithDistance))
+            .font(.topsetCallout.weight(.semibold)).monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .opacity(stale && !state.isPaused ? 0.6 : 1)
+    }
+}
+
+nonisolated extension RunActivityAttributes.ContentState {
+    /// "2.71 mi".
+    var distanceText: String { "\(distance) \(unit)" }
+
+    /// The figures that are known, in one line.
+    func paceLine(leadsWithDistance: Bool) -> String {
+        let pace = self.pace.map { unit == "mi" ? String(localized: "\($0) a mile") : String(localized: "\($0) a km") }
+        return [leadsWithDistance ? distanceText : nil, pace, bpm.map { "\($0) bpm" }]
+            .compactMap(\.self).joined(separator: " · ")
+    }
+}
+
+nonisolated extension RunActivityAttributes {
+    /// The drawing of who is out there.
+    var sceneID: String { walking ? "walk" : "run" }
 }
 
 /// "Outdoor run", "Paused", or what to do when its figures have stopped moving.
@@ -87,47 +140,12 @@ struct RunStatus: View {
             } else if stale {
                 Text("Open Topset to catch up").foregroundStyle(Palette.attention)
             } else {
-                Text(verbatim: run.title).foregroundStyle(Palette.ink2)
+                Text(verbatim: run.title)
             }
         }
-        .font(.topsetFootnote.weight(.semibold))
+        .font(.topsetCallout.weight(.semibold))
         .lineLimit(1)
-    }
-}
-
-/// The time beside its button, and the other figures under it.
-struct RunLiveBody: View {
-    let state: RunActivityAttributes.ContentState
-    let stale: Bool
-    let clock: Font
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            HStack(spacing: Space.s3) {
-                RunClock(state: state, font: clock, alignment: .leading)
-                PauseCircle(paused: state.isPaused)
-            }
-            HStack(alignment: .top, spacing: Space.s5) {
-                figure(state.distance, label: Text(verbatim: state.unit), spoken: Text("Distance"))
-                figure(state.pace ?? "–:––", label: Text(verbatim: state.paceLabel))
-                if let bpm = state.bpm {
-                    figure("\(bpm)", label: Text(verbatim: "bpm"), spoken: Text("Heart rate"), color: Palette.dataHRV)
-                }
-                Spacer(minLength: 0)
-            }
-            .opacity(stale && !state.isPaused ? 0.5 : 1)
-        }
-    }
-
-    private func figure(_ value: String, label: Text, spoken: Text? = nil, color: Color = Palette.ink) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: value).font(.liveFigure).foregroundStyle(color)
-            label.font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
-        .lineLimit(1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken ?? label)
-        .accessibilityValue(spoken == nil ? Text(verbatim: value) : Text("\(value) \(label)"))
+        .minimumScaleFactor(0.75)
     }
 }
 
@@ -140,9 +158,9 @@ struct RunClock: View {
     var body: some View {
         Group {
             if let pausedAt = state.pausedAt {
-                Text(verbatim: pausedAt).foregroundStyle(Palette.ink2)
+                Text(verbatim: pausedAt).opacity(0.7)
             } else {
-                Text(timerInterval: state.clock, countsDown: false).foregroundStyle(Palette.ink)
+                Text(timerInterval: state.clock, countsDown: false)
             }
         }
         .font(font)
@@ -153,7 +171,7 @@ struct RunClock: View {
     }
 }
 
-/// Pause in the system yellow, Resume in blue, coloured as in the app.
+/// Pause on the system yellow, Resume in blue: solid, because the land is behind them.
 struct PauseCircle: View {
     let paused: Bool
 
@@ -164,12 +182,12 @@ struct PauseCircle: View {
     private func button(_ intent: some AppIntent) -> some View {
         Button(intent: intent) {
             Image(systemName: paused ? "play.fill" : "pause.fill")
-                .font(.system(size: 20, weight: .bold))
-                .frame(width: 50, height: 50)
+                .font(.system(size: 18, weight: .bold))
+                .frame(width: HitTarget.min, height: HitTarget.min)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(paused ? Palette.onAccent : Palette.paused)
-        .background(paused ? Palette.accent : Palette.paused.opacity(0.2), in: .circle)
+        .foregroundStyle(paused ? Palette.onAccent : .black)
+        .background(paused ? Palette.accent : Color.yellow, in: .circle)
         .accessibilityLabel(paused ? Text("Resume") : Text("Pause"))
     }
 }

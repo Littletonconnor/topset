@@ -42,6 +42,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/LoggingTests/HeartMonitorTests.swift"
     },
     {
+      "id": "lift_picture",
+      "path": "Log a set: the plates for the picture above the sets worked out",
+      "limit": 2,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten 585 lb bars worked out for a gym with every plate, the most plates a straight bar holds",
+      "reason": "It runs once when the lift or its weight changes, inside the tap that changed it; 2 ms leaves the rest of the 8 ms frame for drawing.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/LiftLoadTests.swift"
+    },
+    {
       "id": "exercise_search",
       "path": "Search exercises: results for each keystroke over the whole catalog",
       "limit": 8,
@@ -190,6 +200,16 @@
       "measuredBy": "the fastest of twenty reads with three years of workouts in the store, after one untimed warm-up read",
       "reason": "It runs once, after Workout complete's first frame is on screen, never in the Finish tap. Two frames, like opening a report: the week's discs fill in before a lifter reads them.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/FinishWeekTests.swift"
+    },
+    {
+      "id": "own_week",
+      "path": "Today and Friends: the lifter's own plates and distance this week",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty reads with 80 workouts in the store and four lifts and four walks this week, after one untimed warm-up read",
+      "reason": "It runs on the main thread as Today or Friends appears and when a workout is saved, so it has to fit the 8 ms a tap allows.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/FriendsTests/OwnWeekTests.swift"
     },
     {
       "id": "resume_workout",

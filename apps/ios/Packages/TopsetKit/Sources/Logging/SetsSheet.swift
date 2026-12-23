@@ -54,6 +54,7 @@ struct SetsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(SceneCard(exercise.exerciseID, title: Text(verbatim: exercise.name), size: .strip))
                 styleSection
                 settingsSection
                 liftSection

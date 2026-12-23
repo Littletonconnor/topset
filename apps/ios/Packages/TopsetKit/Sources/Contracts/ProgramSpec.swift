@@ -241,6 +241,9 @@ public struct ProgramSpec: Hashable, Sendable {
     public var focus: [String]
     public var days: [ProgramDay]
 
+    /// The program's first lift, which stands for it in pictures; nil before it has one.
+    public var leadLift: String? { days.lazy.flatMap(\.prescriptions).first?.exerciseID }
+
     public init(
         name: String,
         goal: String,

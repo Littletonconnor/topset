@@ -6,14 +6,12 @@ import SwiftUI
 struct ImportProblemView: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
-    let systemImage: String
     let onDone: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: systemImage)
-        } description: {
-            Text(detail)
+        ScrollView {
+            SceneCard("step-up", title: Text(title), detail: Text(detail))
+                .padding(.horizontal, Space.s4)
         }
         .safeAreaBar(edge: .bottom) {
             Button("Done", action: onDone)

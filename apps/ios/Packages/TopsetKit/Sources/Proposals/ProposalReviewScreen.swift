@@ -34,7 +34,9 @@ public struct ProposalReviewScreen: View {
                 if let proposal = proposals.first, let record = proposal.record {
                     content(proposal, record: record)
                 } else {
-                    ContentUnavailableView("Draft not found", systemImage: "doc.questionmark")
+                    EmptyPage(
+                        "front-rack-carry", title: Text("This draft was withdrawn"),
+                        detail: Text("Your program is as you left it, in Programs."))
                 }
             }
             .background(Palette.bg)
@@ -60,7 +62,8 @@ public struct ProposalReviewScreen: View {
             running: book.activeProgram()?.current?.plan)
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                header(proposal, record: record, draft: draft)
+                header(
+                    proposal, record: record, draft: draft, lead: (preview.after ?? preview.before)?.leadLift)
                 if draft.isStale {
                     ReviewNotice(
                         .error, title: String(localized: "This draft is out of date"),
@@ -112,19 +115,14 @@ public struct ProposalReviewScreen: View {
         }
     }
 
-    private func header(_ proposal: Proposal, record: ProposalRecord, draft: DraftReview) -> some View {
+    private func header(
+        _ proposal: Proposal, record: ProposalRecord, draft: DraftReview, lead: String?
+    ) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             ReviewAuthor(.ai(proposal.authorName), name: proposal.authorName, meta: draft.when)
-            Text(verbatim: draft.title)
-                .font(.topsetLargeTitle)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            if let subtitle = draft.subtitle {
-                Text(verbatim: subtitle)
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            SceneCard(
+                lead ?? "back-squat", title: Text(verbatim: draft.title),
+                detail: draft.subtitle.map { Text(verbatim: $0) })
             if !record.reason.isEmpty {
                 if case .newProgram = record.payload {
                     // A new program's reason is its overview, not a reply to anything.

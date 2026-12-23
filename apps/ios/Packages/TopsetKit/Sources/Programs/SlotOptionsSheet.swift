@@ -102,6 +102,8 @@ struct SlotOptionsSheet: View {
 
     private var optionsList: some View {
         List {
+            SceneSection(
+                SceneCard(prescription.exerciseID, title: Text(verbatim: PlanText.line(prescription)), size: .strip))
             if confirming {
                 confirmation
             } else {

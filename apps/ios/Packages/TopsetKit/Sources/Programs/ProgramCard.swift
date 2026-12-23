@@ -14,24 +14,24 @@ struct ProgramCard: View {
 
     var body: some View {
         let plan = program.current?.plan
-        return Card(.hero) {
-            VStack(alignment: .leading, spacing: Space.s3) {
+        return VStack(alignment: .leading, spacing: 0) {
+            if let plan, let calendar = program.calendar {
+                ProgramClimb(
+                    plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil, title: program.name,
+                    detail: "\(Self.eyebrow(calendar)) · \(meta)")
+                if let next { nextRow(next) }
+            } else {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    if let calendar = program.calendar {
-                        SectionLabel(verbatim: Self.eyebrow(calendar))
-                    }
                     Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
                     Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
-                if let plan, let calendar = program.calendar {
-                    WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
-                    if let next {
-                        Divider().overlay(Palette.separator)
-                        nextRow(next, plan: plan)
-                    }
-                }
+                .padding(Space.s5)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+        .accessibilityElement(children: .combine)
     }
 
     /// "5 days a week", or "5 a week, any days".
@@ -42,24 +42,21 @@ struct ProgramCard: View {
             ? "\(days) a week, any days" : "\(days) day\(days == 1 ? "" : "s") a week"
     }
 
-    private func nextRow(_ next: Next, plan: ProgramSpec) -> some View {
+    private func nextRow(_ next: Next) -> some View {
         let count = next.day.prescriptions.count
         let minutes = PlanText.minutes(next.day, defaultRest: { Catalog.defaultRest($0) })
         return HStack(spacing: Space.s3) {
-            if ProgramCalendar.runsOnAnyDays(plan.days) {
-                DateTile(
-                    place: ProgramCalendar.position(of: next.day, in: plan.days),
-                    highlighted: Calendar.current.isDateInToday(next.date))
-            } else {
-                DateTile(date: next.date, highlighted: Calendar.current.isDateInToday(next.date))
-            }
+            if let first = next.day.prescriptions.first { ExerciseIcon(first.exerciseID, size: 64) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: next.label).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: "\(count) exercise\(count == 1 ? "" : "s") · ~\(minutes) min")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: 0)
+            Chevron()
         }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
     }
 
     struct Next: Equatable {

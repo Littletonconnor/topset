@@ -87,15 +87,11 @@ struct FriendsTextTests {
         #expect(FriendsText.latestDetail(nil) == nil)
     }
 
-    @Test("Home's Friends row reads the newest workout, else how many friends")
-    func homeNews() throws {
-        let people = """
-            [{"athlete_id": "me", "display_name": "Sam", "me": true},
-             {"athlete_id": "r", "display_name": "Riley Park", "me": false}]
-            """
-        let tab = try JSONDecoder().decode(
-            FriendsTabRecord.self, from: Data(#"{"people": \#(people), "latest": [], "strength": []}"#.utf8))
-        #expect(FriendsText.homeNews(tab) == "1 friend")
-        #expect(FriendsText.homeNews(.empty) == "0 friends")
+    @Test("a distance reads to the tenth, and whole once it is long")
+    func distance() {
+        #expect(FriendsText.distance(4989, unit: .pounds) == "3.1 mi")
+        #expect(FriendsText.distance(37_000, unit: .pounds) == "23 mi")
+        #expect(FriendsText.distance(0, unit: .pounds) == "0 mi")
+        #expect(FriendsText.distance(5000, unit: .kilograms) == "5 km")
     }
 }

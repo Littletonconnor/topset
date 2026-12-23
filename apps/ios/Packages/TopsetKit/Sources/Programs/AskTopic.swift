@@ -22,6 +22,18 @@ public enum AskTopic: Hashable, Identifiable {
 
     public var id: Self { self }
 
+    /// The lift that stands for the ask in pictures: its own, or one that suits it.
+    var liftID: String {
+        switch self {
+        case .exercise(_, _, _, let exerciseID): exerciseID
+        case .newProgram: "clean-and-jerk"
+        case .session: "kettlebell-swing"
+        case .program: "deadlift"
+        case .day: "back-squat"
+        case .checkIn: "barbell-row"
+        }
+    }
+
     /// The live workout's day, or one exercise in it, that day only.
     public static func workout(_ plan: WorkoutPlan, exerciseID: String?) -> AskTopic {
         guard let exerciseID else {

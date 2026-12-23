@@ -21,6 +21,10 @@ struct ImportNamesScreen: View {
 
     var body: some View {
         Form {
+            SceneSection(
+                SceneCard(
+                    checks.lazy.compactMap { $0.guess?.id }.first ?? "barbell-row", title: Text("Same lift, one name"),
+                    detail: Text("So each lift keeps all its history."), size: .strip))
             if !checks.isEmpty {
                 Section {
                     ForEach(checks) { check in

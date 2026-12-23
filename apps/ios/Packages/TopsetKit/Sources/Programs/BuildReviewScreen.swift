@@ -99,12 +99,10 @@ struct BuildReviewScreen: View {
             }
             .padding(.vertical, Space.s1)
         } header: {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                SectionLabel(verbatim: label)
-                Text(verbatim: plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink).textCase(nil)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
-            }
+            SceneCard(
+                plan.leadLift ?? draft.goal.liftID, title: Text(verbatim: plan.name),
+                detail: Text(verbatim: "\(label)\n\(subtitle)")
+            )
             .padding(.bottom, Space.s3)
             .listRowInsets(EdgeInsets())
         }

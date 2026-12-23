@@ -10,6 +10,9 @@ struct WeekDots: View {
     let week: WidgetSnapshot.Week
     let now: Date
     var size: CGFloat = 16
+    /// Today's letter and rings, and the other days', for what is behind them.
+    var ink = Palette.ink
+    var quiet = Palette.ink2
 
     var body: some View {
         HStack(spacing: 0) {
@@ -18,7 +21,7 @@ struct WeekDots: View {
                     if let letter = Self.letter(index, of: week) {
                         Text(verbatim: letter)
                             .font(.topsetMicro)
-                            .foregroundStyle(index == Self.todayIndex(week, now: now) ? Palette.ink : Palette.ink2)
+                            .foregroundStyle(index == Self.todayIndex(week, now: now) ? ink : quiet)
                     }
                     dot(index)
                 }
@@ -40,9 +43,9 @@ struct WeekDots: View {
                     .font(.system(size: size * 0.5, weight: .bold))
                     .foregroundStyle(Palette.onAccent)
             } else if planned {
-                Circle().strokeBorder(isToday ? Palette.ink : Palette.ink3, lineWidth: isToday ? 2 : 1.5)
+                Circle().strokeBorder(isToday ? ink : quiet.opacity(0.7), lineWidth: isToday ? 2 : 1.5)
             } else {
-                Circle().fill(Palette.fillControlStrong).padding(size * 0.3)
+                Circle().fill(quiet.opacity(0.35)).padding(size * 0.3)
             }
         }
         .frame(width: size, height: size)

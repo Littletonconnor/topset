@@ -36,13 +36,20 @@ public enum WidgetSnapshotBuilder {
                 trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) },
                 planned: program.map { planned($0, on: week.days.map(\.date)) } ?? [],
                 start: week.interval.start,
-                next: next.map { nextText($0, today: today, calendar: calendar) }
+                next: next.map { nextText($0, today: today, calendar: calendar) },
+                plates: plates(thisWeek)
             ),
             lifts: lifts,
             running: (try? context.fetch(WorkoutQuery.inProgress()))?.first.map(running),
             doneToday: thisWeek.filter { $0.localDate == today }.max { $0.startedAt < $1.startedAt }.map(done),
             finishedProgram: program.flatMap { finished($0, now: now) }
         )
+    }
+
+    /// One plate a day, named after the day's last workout.
+    static func plates(_ workouts: [Workout]) -> [String] {
+        let byDay = Dictionary(grouping: workouts, by: \.localDate)
+        return byDay.keys.sorted().compactMap { day in byDay[day]?.max { $0.startedAt < $1.startedAt }?.name }
     }
 
     /// Today's planned day unless it is done this program week, else the next

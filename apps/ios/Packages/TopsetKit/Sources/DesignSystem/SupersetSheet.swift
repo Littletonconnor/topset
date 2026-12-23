@@ -70,6 +70,11 @@ public struct SupersetSheet<AllExercises: View>: View {
     public var body: some View {
         NavigationStack {
             List {
+                SceneSection(
+                    SceneCard(
+                        lifts.last?.exerciseID ?? "other",
+                        title: Text(verbatim: lifts.map(\.name).formatted(.list(type: .and))),
+                        detail: Text("Back to back, then rest."), size: .strip))
                 liftsSection
                 addSection
                 restSection

@@ -30,12 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Pick a direction for friends and challenges** (since 23 Dec; thread
-      "Rethink friends and challenges"; [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends),
-      boards FR). A · Load the bar (recommended): friends share one barbell a
-      week and a challenge is one sentence. B · The trail: everyone's face
-      moves along one path. Or A with trails for miles. Walks and runs count
-      together in each.
 - [ ] 🙋 **Add Photos to App Privacy** (since 23 Dec) in App Store Connect
       before the next version goes to Apple: Photos or Videos, linked to the
       lifter, App Functionality only, no tracking. Friends can now see a
@@ -97,18 +91,14 @@ On the next TestFlight build.
       Health allowed again (it now asks for workouts, distance and heart
       rate), check that a run your watch or running app saved shows on
       History › Outdoor Run with its mile time and splits.
-- [ ] 🙋 **Running with friends**: with a friend on Topset, start a miles
-      duel from Challenge, make a club in Friends › Running clubs, and on a
-      run's page tap Add who you ran with; check the friend sees the invite or
-      the "ran with you?" ask on their Friends tab.
-- [ ] 🙋 **Club states**: in a club, open Invite friends (each friend shows
-      In, Waiting or Not now), set the month's goal with Easy, Challenging or
-      Stretch and the number pad, rename the club, then delete it from ⋯; a
-      friend's Friends tab should show the invite with Accept and Not now.
-- [ ] 🙋 **Strava runs in clubs** (since 20 Dec; thread "Design running clubs
+- [ ] 🙋 **Races** (since 23 Dec): with a friend on Topset, tap Start beside
+      Races on Friends, race on walks and runs, and check they get it above
+      the friends card on Today. On a run's page tap Add who you ran with;
+      they see the "ran with you?" ask on Friends.
+- [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
       and mileage challenges"): in Strava, go to You › Settings › Applications,
       Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it
-      should appear in History "· Strava" and in your club's miles without
+      should appear in History "· Strava" and on the friends' trail without
       opening Topset. You › Runs from your apps lists Strava. If
       the TestFlight upload fails on signing, enable HealthKit Background
       Delivery on the app id at developer.apple.com.
@@ -765,8 +755,6 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 - [x] Every running club state: invites you can read at a glance, each
       member's miles and last run, delete, rename, clubs that close when
       nobody runs (CB.1 to CB.8), and the goal sheet (GO.A).
-- [ ] Club notifications (an invite, a friend joining, the goal reached, a
-      club about to close), once Topset sends push notifications.
 - [ ] Runs from Strava and other apps through Apple Health in the background,
       the same run from two apps counted once (RI.A).
 
@@ -792,6 +780,11 @@ everything else (Connor, 21 Dec).
 - [x] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
       and "next level at" in `packages/training` with `lift-levels.json`,
       and the Swift port running the same fixture.
+- [x] 🤖 The new Friends (Connor chose Build it, 23 Dec; canvas boards FR).
+      Built: the week's bar and trail on one Today card and one Friends
+      screen, the trail full screen, cheers that greet the next workout, walk
+      or run, the full bar's page, and races on workouts or on walks and
+      runs in place of the eight challenge kinds.
 - [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
       four What friends see switches; routes to add, remove, block, report,
       cheer, and read the Friends tab and a friend's page; every read

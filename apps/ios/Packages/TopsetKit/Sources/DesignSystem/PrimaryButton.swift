@@ -80,7 +80,6 @@ public struct PrimaryButton: View {
 /// device, such as Send to my computer: the share sheet, in the same solid
 /// blue as `PrimaryButton`.
 public struct PrimaryShareLink: View {
-    @Environment(\.gymSized) private var gymSized
     private let title: LocalizedStringKey
     private let item: String
 
@@ -90,17 +89,42 @@ public struct PrimaryShareLink: View {
     }
 
     public var body: some View {
-        ShareLink(item: item) {
-            Text(title)
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.onAccent)
-                .maxLines(2)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, Space.s3)
-                .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.primary : HitTarget.button)
-        }
-        .buttonStyle(SolidAccentStyle())
+        ShareLink(item: item) { ShareLabel(title: title) }.buttonStyle(SolidAccentStyle())
+    }
+}
+
+/// `PrimaryShareLink` for a picture, drawn when the share sheet asks for it.
+public struct PrimaryPictureShareLink<Picture: Transferable>: View {
+    private let title: LocalizedStringKey
+    private let picture: Picture
+    private let named: LocalizedStringKey
+
+    /// - Parameter named: what the share sheet calls the picture.
+    public init(_ title: LocalizedStringKey, picture: Picture, named: LocalizedStringKey) {
+        self.title = title
+        self.picture = picture
+        self.named = named
+    }
+
+    public var body: some View {
+        ShareLink(item: picture, preview: SharePreview(Text(named))) { ShareLabel(title: title) }
+            .buttonStyle(SolidAccentStyle())
+    }
+}
+
+private struct ShareLabel: View {
+    @Environment(\.gymSized) private var gymSized
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.topsetHeadline)
+            .foregroundStyle(Palette.onAccent)
+            .maxLines(2)
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, Space.s3)
+            .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.primary : HitTarget.button)
     }
 }
 

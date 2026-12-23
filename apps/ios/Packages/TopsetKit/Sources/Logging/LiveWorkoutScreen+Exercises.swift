@@ -161,6 +161,7 @@ extension LiveWorkoutScreen {
             hold: hold,
             newBestBand: newBestBand,
             plates: { set in plates(for: set) },
+            gym: gym,
             best: { exercise in
                 exercise.liveBest(
                     previousBestLb: priorBests[exercise.exerciseID],

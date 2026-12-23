@@ -21,7 +21,9 @@ nonisolated struct LiftProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectLiftIntent, in context: Context) async -> Timeline<LiftEntry> {
-        Timeline(entries: [entry(for: configuration.lift?.id, at: .now)], policy: .never)
+        Timeline(
+            entries: SnapshotProvider.moments(from: .now).map { entry(for: configuration.lift?.id, at: $0) },
+            policy: .after(SnapshotProvider.nextDay(after: .now)))
     }
 
     private func entry(for id: String?, at date: Date) -> LiftEntry {

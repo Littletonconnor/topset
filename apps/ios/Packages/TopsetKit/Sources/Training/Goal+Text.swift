@@ -9,6 +9,15 @@ extension Goal {
         }
     }
 
+    /// The catalog exercise that stands for it in a picture.
+    public var liftID: String {
+        switch self {
+        case .strength: "deadlift"
+        case .muscle: "dumbbell-curl"
+        case .general: "kettlebell-swing"
+        }
+    }
+
     public var detail: String {
         switch self {
         case .strength: "Lift heavier on the big compound lifts"

@@ -104,15 +104,15 @@ struct DemoSeedTests {
     }
 
     @Test("friends reads every record the friends screens show")
-    func friendsHaveChallenges() throws {
+    func friendsHaveRaces() throws {
         seed(.friends)
         let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
         #expect(state.hasFriends)
         #expect(state.tab.people.count == 6)
-        #expect(state.challenges.running.count == 7)
+        #expect(state.challenges.running.count == 2)
         #expect(state.challenges.invites.count == 2)
         #expect(state.challenges.past.count == 3)
-        #expect(state.clubs.clubs.count == 2)
+        #expect(state.clubs.clubs.isEmpty)
         #expect(state.runsTogether.asks.count == 1)
         #expect(state.month?.people.count == 4)
         #expect(try context.fetch(FetchDescriptor<FriendPageState>()).first?.page != nil)

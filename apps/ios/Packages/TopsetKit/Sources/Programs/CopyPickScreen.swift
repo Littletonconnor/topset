@@ -14,6 +14,10 @@ struct CopyPickScreen: View {
 
     var body: some View {
         List {
+            SceneSection(
+                SceneCard(
+                    ordered.first?.current?.plan.leadLift ?? "back-squat", title: Text("Pick one to start from"),
+                    detail: Text("Edit it before it starts.")))
             Section {
                 ForEach(ordered) { program in
                     Button {
@@ -30,11 +34,6 @@ struct CopyPickScreen: View {
                     }
                     .listRowBackground(Palette.surface1)
                 }
-            } header: {
-                Text("Pick one to start from. Edit it before it starts.")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
-                    .padding(.bottom, Space.s2)
-                    .listRowInsets(EdgeInsets())
             }
         }
         .listStyle(.insetGrouped)

@@ -41,6 +41,7 @@ public struct NewExerciseForm: View {
     private let usualMuscle: @MainActor (String) -> String?
     private let usualTracking: @MainActor (_ equipment: String, _ current: String) -> String
     private let guess: @MainActor (String) -> Values?
+    private let drawing: @MainActor (Values) -> String
     private let onAdd: @MainActor (String, Values) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -54,11 +55,13 @@ public struct NewExerciseForm: View {
     ///   - usualMuscle: the main muscle a movement implies, picked when the lifter changes the movement.
     ///   - usualTracking: the way of logging after the lifter changes the equipment.
     ///   - guess: the choices that fit a name, or nil to keep the current ones.
+    ///   - drawing: the lifter doing the movement picked.
     public init(
         name: String, movements: [Choice], muscles: [Choice], equipment: [Choice], trackings: [Choice],
         defaults: Values, usualMuscle: @escaping @MainActor (String) -> String?,
         usualTracking: @escaping @MainActor (_ equipment: String, _ current: String) -> String,
-        guess: @escaping @MainActor (String) -> Values?, onAdd: @escaping @MainActor (String, Values) -> Void
+        guess: @escaping @MainActor (String) -> Values?, drawing: @escaping @MainActor (Values) -> String,
+        onAdd: @escaping @MainActor (String, Values) -> Void
     ) {
         self.movements = movements
         self.muscles = muscles
@@ -67,6 +70,7 @@ public struct NewExerciseForm: View {
         self.usualMuscle = usualMuscle
         self.usualTracking = usualTracking
         self.guess = guess
+        self.drawing = drawing
         self.onAdd = onAdd
         _name = State(initialValue: name)
         _values = State(initialValue: guess(name) ?? defaults)
@@ -75,6 +79,12 @@ public struct NewExerciseForm: View {
     public var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        drawing(values),
+                        title: Text(verbatim: name.isEmpty ? String(localized: "Your own lift") : name),
+                        detail: Text(verbatim: movements.first { $0.id == values.movement }?.title ?? ""),
+                        size: .strip))
                 Section {
                     TextField("Name", text: $name, prompt: Text("Belt squat"))
                         .focused($naming)

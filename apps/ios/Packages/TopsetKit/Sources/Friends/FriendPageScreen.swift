@@ -7,7 +7,7 @@ import SwiftUI
 /// A friend's page: how long you've been friends, the lifts you both log with each
 /// level side by side, and their recent workouts with Cheer. Opens from the
 /// last copy on the phone and reads a fresh one behind it. The ⋯ menu holds
-/// Remove friend, Block and Report. Challenge starts a game with them, and
+/// Remove friend, Block and Report. Race starts one with them, and
 /// the header carries your record against them over a case of their trophies.
 struct FriendPageScreen: View {
     let friendID: String
@@ -19,7 +19,7 @@ struct FriendPageScreen: View {
     @Query private var states: [FriendsState]
     @State private var asking: FriendAction?
     @State private var cheers = 0
-    @State private var challenging = false
+    @State private var racing = false
 
     init(friendID: String, sync: SyncService) {
         self.friendID = friendID
@@ -37,9 +37,8 @@ struct FriendPageScreen: View {
             VStack(alignment: .leading, spacing: Space.s5) {
                 if let friend { header(friend) }
                 if let friend, friend.athleteID != me?.athleteID {
-                    CardButton("Challenge \(FriendsText.firstName(friend.displayName))", systemImage: "flag.2.crossed")
-                    {
-                        challenging = true
+                    CardButton("Race \(FriendsText.firstName(friend.displayName))", systemImage: "flag.checkered") {
+                        racing = true
                     }
                 }
                 if let page {
@@ -75,12 +74,8 @@ struct FriendPageScreen: View {
                 act(action, reason: reason)
             }
         )
-        .sheet(isPresented: $challenging) {
-            if let friend {
-                ChallengeStartSheet(
-                    start: ChallengeStart(friend: friend, lifts: page?.lifts.map(\.exerciseID) ?? []), tab: tab,
-                    sync: sync)
-            }
+        .sheet(isPresented: $racing) {
+            RaceStartSheet(start: RaceStart(friendID: friendID), sync: sync)
         }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }

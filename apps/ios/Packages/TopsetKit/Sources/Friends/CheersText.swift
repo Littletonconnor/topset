@@ -30,7 +30,7 @@ struct CheersText: Equatable {
         else { return nil }
         let since = LocalDate.string(for: cutoff, calendar: calendar)
         guard
-            let mine = tab.latest.first(where: { $0.athleteID == meID && $0.localDate >= since }),
+            let mine = (tab.mine ?? tab.latest).first(where: { $0.athleteID == meID && $0.localDate >= since }),
             let cheered = FriendsText.cheered(mine.cheeredBy.filter { $0.athleteID != meID }, meID: meID)
         else { return nil }
         let cheerers = mine.cheeredBy.filter { $0.athleteID != meID }

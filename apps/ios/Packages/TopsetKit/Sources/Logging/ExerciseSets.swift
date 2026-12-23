@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The lift's sets under its name: the note, then every set folded to a
+/// The lift's sets under its name: the note, the lift's picture, then every set folded to a
 /// line but one, which opens into a card. That one is the set the keypad
 /// types into, else the next set to do; once none is left they're
 /// all lines. Then Add set. Its own view, so only the open lift queries
@@ -39,6 +39,12 @@ struct ExerciseSets: View {
                     .padding(.horizontal, Space.s1)
                     .padding(.bottom, Space.s1)
             }
+            if actions.typing == nil {
+                LiftPicture(
+                    set: open ?? sets.last, gym: actions.gym, isBest: actions.newBestBand == exercise.id
+                )
+                .padding(.bottom, Space.s1)
+            }
             ForEach(sets) { set in
                 let label = WorkoutProgress.label(of: set, in: sets)
                 if set.id == open?.id {
@@ -66,6 +72,7 @@ struct ExerciseSets: View {
             }
             AddSetLine(title: "Add set", action: actions.addSet)
         }
+        .motion(.tap, value: actions.typing == nil)
     }
 
     /// A logged or later set as one line, with the new-best band under the

@@ -12,12 +12,14 @@ struct UnitsScreen: View {
     @Environment(\.modelContext) private var context
     /// The athlete's gyms, oldest first, ordered by the database rather than on each render.
     @Query(sort: \Gym.createdAt) private var gyms: [Gym]
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var naming = false
     @State private var newName = ""
 
     var body: some View {
         Form {
             Section {
+                if !typeSize.isAccessibilitySize { bar }
                 Picker("Units", selection: units) {
                     ForEach(WeightUnit.allCases, id: \.self) { Text(Self.title($0)).tag($0) }
                 }
@@ -41,6 +43,18 @@ struct UnitsScreen: View {
         } message: {
             Text("It starts with a home gym's usual equipment. Change it next.")
         }
+    }
+
+    /// The bar in the unit picked, with the plates that unit's gyms have:
+    /// changing it swaps them.
+    private var bar: some View {
+        let metric = units.wrappedValue == .kilograms
+        return WeightBar(
+            plates: (metric ? [20, 10, 5] : [45, 25, 10]).map { WeightPlate($0, metric: metric) }, leading: Space.s5
+        )
+        .frame(height: 148)
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
     }
 
     /// The lifter's unit; choosing one converts their gyms and steps at once.

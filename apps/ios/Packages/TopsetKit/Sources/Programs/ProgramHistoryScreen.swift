@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftUI
@@ -9,9 +10,14 @@ struct ProgramHistoryScreen: View {
 
     var body: some View {
         ScrollView {
-            TimelineCard(program: program, rows: ProgramTimeline(program: program, entries: entries).rows) { _ in }
-                .padding(.horizontal, Space.s5)
-                .padding(.vertical, Space.s4)
+            VStack(spacing: Space.s4) {
+                SceneCard(
+                    program.current?.plan.leadLift ?? "barbell-row",
+                    title: Text("^[\(program.versions.count) version](inflect: true)"))
+                TimelineCard(program: program, rows: ProgramTimeline(program: program, entries: entries).rows) { _ in }
+            }
+            .padding(.horizontal, Space.s5)
+            .padding(.vertical, Space.s4)
         }
         .background(Palette.bg)
         .navigationTitle(Text(verbatim: program.name))

@@ -77,6 +77,11 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         return columns(LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false))
     }
 
+    /// Loaded on the gym's straight bar, so the bar's weight is known and the
+    /// plates for each side can be worked out. An EZ bar, a trap bar or a
+    /// landmine loads like a barbell but weighs something else.
+    public var usesStraightBar: Bool { loadingType == .barbell && equipment.first == "barbell" }
+
     public var traits: ExerciseTraits {
         ExerciseTraits(tracking: tracking, loadingType: loadingType, laterality: laterality)
     }

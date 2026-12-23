@@ -27,76 +27,46 @@ struct FriendsHomeTests {
             invitedBy: invitedMe ? "r" : "me", canPause: false, members: [me, friend])
     }
 
-    private func group(_ state: ClubRecord.State, id: String = "clb_1") -> ClubRecord {
-        ClubRecord(
-            id: id, name: "Dawn milers", state: state, invitedBy: state == .invited ? "Ana Ruiz" : nil,
-            canEditGoal: false, month: "2026-12", goalM: 40_000, metres: 12_000, members: [], months: [])
-    }
-
-    @Test("a monthly group sits with the challenges: an invite needs you, a joined one runs to its month's end")
-    func groups() {
-        let running = challenge("run", state: .running, invitedMe: false)
-        let challenges = ChallengesRecord(invites: [], running: [running], past: [], trophies: [])
-        let groups = ClubsRecord(clubs: [group(.joined), group(.invited, id: "clb_2")])
-        #expect(ChallengeItem.ordered(challenges, groups).map(\.id) == ["clb_2", "run", "clb_1"])
-        #expect(!ChallengeItem.isEmpty(.empty, groups))
-        #expect(ChallengeItem.isEmpty(.empty, .empty))
-    }
-
-    @Test("Home's Challenges row counts what's running and names the soonest; invites show as new")
-    func rows() throws {
+    private func tab() throws -> FriendsTabRecord {
         let people = """
             [{"athlete_id": "me", "display_name": "Sam", "me": true},
              {"athlete_id": "r", "display_name": "Riley Park", "me": false}]
             """
-        let tab = try JSONDecoder().decode(
+        return try JSONDecoder().decode(
             FriendsTabRecord.self, from: Data(#"{"people": \#(people), "latest": [], "strength": []}"#.utf8))
-        let challenges = ChallengesRecord(
-            invites: [
-                challenge("sent", state: .invited, invitedMe: false),
-                challenge("mine", state: .invited, invitedMe: true),
-            ],
-            running: [challenge("run", state: .running, invitedMe: false)], past: [], trophies: [])
-        let home = FriendsHome(
-            key: 1, tab: tab, challenges: challenges, groups: ClubsRecord(clubs: [group(.joined)]), today: "2026-12-17")
-        #expect(home.challenges == "2 running · Workouts duel with Riley · 3 days left")
-        #expect(home.needsYou == 1)
-        #expect(home.faces.map(\.displayName) == ["Riley Park"])
-        #expect(home.news == "1 friend")
-
-        let one = FriendsHome(
-            key: 2, tab: tab, challenges: ChallengesRecord(invites: [], running: [running()], past: [], trophies: []),
-            groups: .empty, today: "2026-12-20")
-        #expect(one.challenges == "Workouts duel with Riley · Ends today")
-        let invited = FriendsHome(
-            key: 3, tab: tab,
-            challenges: ChallengesRecord(
-                invites: [challenge("mine", state: .invited, invitedMe: true)], running: [], past: [], trophies: []),
-            groups: .empty, today: "2026-12-17")
-        #expect(invited.challenges == "1 invite waiting")
-        let none = FriendsHome(key: 4, tab: tab, challenges: .empty, groups: .empty, today: "2026-12-17")
-        #expect(none.challenges == "A duel with one friend, or a group")
-        #expect(none.needsYou == 0)
     }
 
-    private func running() -> ChallengeRecord { challenge("run", state: .running, invitedMe: false) }
-}
+    @Test("a friend asking to race is on Today; a race sent or running stays on Friends")
+    func invites() throws {
+        let home = FriendsHome(
+            key: 1, tab: try tab(),
+            challenges: ChallengesRecord(
+                invites: [
+                    challenge("sent", state: .invited, invitedMe: false),
+                    challenge("mine", state: .invited, invitedMe: true),
+                ],
+                running: [challenge("run", state: .running, invitedMe: false)], past: [], trophies: []),
+            today: "2026-12-17")
+        #expect(home.invites.map(\.id) == ["mine"])
+        #expect(home.result == nil)
+    }
 
-extension FriendsHomeTests {
-    @Test("a result that just came in leads the Challenges row until it is opened")
-    func resultIn() {
-        let result = ChallengeResultRecord(
-            challengeID: "chl_1", kind: .week, exerciseID: nil, from: "2026-12-14", to: "2026-12-20", outcome: .won,
+    private func result(_ kind: ChallengeResultRecord.Kind) -> ChallengeResultRecord {
+        ChallengeResultRecord(
+            challengeID: "chl_1", kind: kind, exerciseID: nil, from: "2026-12-14", to: "2026-12-20", outcome: .won,
             trophies: [],
             members: [
                 ResultMemberRecord(athleteID: "ath_me", displayName: "Sam", me: true, score: 300, outcome: .won),
                 ResultMemberRecord(athleteID: "ath_r", displayName: "Riley Park", me: false, score: 0, outcome: .lost),
             ])
-        let challenges = ChallengesRecord(invites: [], running: [], past: [result], trophies: [])
-        let fresh = FriendsHome(key: 5, tab: .empty, challenges: challenges, groups: .empty, today: "2026-12-21")
-        #expect(fresh.challenges == "Your workouts duel with Riley is in")
-        let opened = FriendsHome(
-            key: 6, tab: .empty, challenges: challenges, groups: .empty, today: "2026-12-21", seen: [result.id])
-        #expect(opened.challenges == "A duel with one friend, or a group")
+    }
+
+    @Test("a race's result waits on Today until it is opened or two weeks old; other kinds only in Past races")
+    func resultIn() {
+        let won = result(.week)
+        let challenges = ChallengesRecord(invites: [], running: [], past: [result(.goal), won], trophies: [])
+        #expect(FriendsHome.unseen(challenges, seen: [], today: "2026-12-21") == won)
+        #expect(FriendsHome.unseen(challenges, seen: [won.id], today: "2026-12-21") == nil)
+        #expect(FriendsHome.unseen(challenges, seen: [], today: "2027-01-10") == nil)
     }
 }

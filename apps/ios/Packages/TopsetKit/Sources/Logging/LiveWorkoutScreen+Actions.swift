@@ -204,8 +204,8 @@ extension LiveWorkoutScreen {
             )
         case .sets(let exercise):
             setsSheet(exercise)
-        case .why(_, let parts):
-            ExplainSheet(title: "Why this weight", parts: parts)
+        case .why(let exercise, let parts):
+            ExplainSheet(title: "Why this weight", lift: exercise, parts: parts)
         case .howTo(let exercise):
             LiftGuideSheet(
                 exerciseID: exercise.id, name: exercise.name, muscles: exercise.muscles,

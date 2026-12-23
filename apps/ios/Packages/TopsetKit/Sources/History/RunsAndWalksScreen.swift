@@ -6,8 +6,8 @@ import SwiftUI
 import Training
 
 /// Runs and walks, the page every run and walk leads to: the distance each
-/// week as bars, then each day's total under its week, with a bar as long as its
-/// distance. A day leads to its run or walk, or to all of them when it has more. The filter shows only runs or only walks, and adds what each has
+/// week as a ridge, then each day's total under its week, with a stretch of land as
+/// long as its distance. A day leads to its run or walk, or to all of them when it has more. The filter shows only runs or only walks, and adds what each has
 /// of its own: the mile time one by one and the records. They load off the
 /// main thread; the page draws at once.
 struct RunsAndWalksScreen: View {
@@ -32,7 +32,7 @@ struct RunsAndWalksScreen: View {
                         if page.weeks.isEmpty {
                             empty
                         } else {
-                            miles(page) { monday in
+                            MilesCard(page: page, words: words) { monday in
                                 guard let week = page.week(tapped: monday) else { return }
                                 Motion.animate(.scroll) { proxy.scrollTo(week, anchor: .top) }
                             }
@@ -92,42 +92,9 @@ struct RunsAndWalksScreen: View {
     }
 
     private var empty: some View {
-        ContentUnavailableView(
-            "Your runs and walks show here", systemImage: "figure.run",
-            description: Text(
-                "Start one from Programs, or let the ones your watch saves to Apple Health come in."))
-    }
-
-    /// This week's distance as the one big number, over the last 12 weeks.
-    private func miles(_ page: RunsAndWalksPage, onTap: @escaping (String) -> Void) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("This week").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    Text(verbatim: scale.text(page.thisWeek?.metres ?? 0))
-                        .numberStyle(.hero).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    if let week = page.thisWeek, week.metres > 0 {
-                        Text(verbatim: words.week(week)).font(.topsetCallout).foregroundStyle(Palette.ink2)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                if page.chart.contains(where: { $0.metres > 0 }) {
-                    MilesChart(weeks: page.chart, onTap: onTap)
-                    HStack(spacing: Space.s4) {
-                        if page.chart.contains(where: { $0.runs > 0 }) { key("Runs", Palette.dataRun) }
-                        if page.chart.contains(where: { $0.walks > 0 }) { key("Walks", Palette.dataWalk) }
-                    }
-                }
-            }
-        }
-    }
-
-    private func key(_ title: LocalizedStringKey, _ color: Color) -> some View {
-        HStack(spacing: Space.s1) {
-            Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(title).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
+        SceneCard(
+            "outdoor-run", title: Text("Your runs and walks show here"),
+            detail: Text("Start one from Programs, or let the ones your watch saves to Apple Health come in."))
     }
 
     /// What only runs, or only walks, have: the mile time one by one, and the records.

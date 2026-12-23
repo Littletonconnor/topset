@@ -20,6 +20,14 @@ struct CatalogExerciseTests {
         #expect(try #require(Catalog.exercise("barbell-bench-press")).typeLabel == nil)
     }
 
+    @Test("only a straight bar's weight is known, so only its plates can be worked out")
+    func straightBar() throws {
+        #expect(try #require(Catalog.exercise("barbell-bench-press")).usesStraightBar)
+        for id in ["ez-bar-curl", "trap-bar-deadlift", "landmine-press", "dumbbell-bench-press"] {
+            #expect(try !#require(Catalog.exercise(id)).usesStraightBar)
+        }
+    }
+
     @Test("a carry reads in yards, a rower in metres")
     func distanceScale() throws {
         #expect(try #require(Catalog.exercise("farmer-s-carry")).distanceUnit == .short)

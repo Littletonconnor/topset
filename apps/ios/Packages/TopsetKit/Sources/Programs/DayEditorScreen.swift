@@ -34,20 +34,16 @@ struct DayEditorScreen: View {
         if let day = draft.day(dayKey) {
             content(day)
         } else {
-            ContentUnavailableView("Day removed", systemImage: "calendar.badge.minus")
+            removed
         }
     }
 
     private func content(_ day: ProgramDay) -> some View {
         List {
+            scene(day)
             nameSection
             exercisesSection(day)
-            if let changes = weekChanges, !changes.isEmpty {
-                Section(label: "This week only") {
-                    ForEach(changes, id: \.self) { Text(verbatim: $0).font(.topsetFootnote) }
-                        .listRowBackground(Palette.surface1)
-                }
-            }
+            weekSection
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

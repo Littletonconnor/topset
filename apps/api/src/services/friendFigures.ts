@@ -30,6 +30,10 @@ export interface WorkoutHead {
   readonly name: string;
   readonly localDate: string;
   readonly minutes: number | null;
+  /** When it started, to order workouts across lifters; null when only its day is known. */
+  readonly startedAt: Date | null;
+  /** Metres covered in a workout of only runs and walks; null for one with a lift in it. */
+  readonly outingMetres: number | null;
 }
 
 /** What the tab reads about a lifter beyond their training. */
@@ -50,6 +54,10 @@ export interface Lifter {
   readonly prs: ReadonlyMap<string, readonly string[]>;
   /** Distinct days with a finished workout, oldest first. */
   readonly days: readonly string[];
+  /** The days with a lift in them: a day of only runs and walks isn't one. */
+  readonly liftDays: readonly string[];
+  /** Each finished run's and walk's day and distance, oldest first. */
+  readonly moved: readonly RunDay[];
   /** Each finished run's day and distance, oldest first. */
   readonly runs: readonly RunDay[];
   readonly planned: number | null;

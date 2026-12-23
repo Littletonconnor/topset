@@ -14,16 +14,17 @@ struct EmptyWorkoutView: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
 
     var body: some View {
-        ContentUnavailableView {
-            Label("Empty workout", systemImage: "dumbbell")
-        } description: {
-            Text("Each exercise shows last time and fills in today’s numbers.")
-        } actions: {
+        VStack(spacing: Space.s4) {
+            SceneCard(
+                "barbell-bench-press", title: Text("What’s first?"),
+                detail: Text("Each exercise shows last time and fills in today’s numbers."))
             if let onAsk, !connections.isEmpty {
                 Button("Or ask your AI for today’s workout", action: onAsk)
                     .font(.topsetCallout)
                     .foregroundStyle(Palette.accentText)
+                    .frame(minHeight: HitTarget.min)
             }
         }
+        .padding(Space.s4)
     }
 }

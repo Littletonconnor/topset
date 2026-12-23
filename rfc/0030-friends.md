@@ -52,7 +52,17 @@ This part comes first because every other part depends on it, and a mistake here
 
 Most lifters may never add anyone, and a feature they never use should cost them nothing. Friends has no tab: the tab bar is always Today, Programs, History and You. A Friends tab that appeared with the first friend added a fifth destination that most of the app never needed, and it read as clutter.
 
-Friends lives on Today, between Highlights and Pinned. Before the first friend, Today shows one invite card ("Train with friends", Invite a friend) from the lifter's second finished workout, never on day one. Its ✕ hides it for good; adding friends stays in You › Friends. From the first friendship, from either side, the card becomes the Friends section, which can't be hidden the way a pinned chart can: two quiet rows, like Settings. Challenges says how many are running and names the one ending soonest ("2 running · Workouts duel with Riley · 3 days left"), with a grey "1 new" while an invite waits on the lifter; it opens Challenges, where invites are answered, running ones and those waiting on a friend are listed, + starts one, and Past challenges sits last. Friends shows friends' faces and the newest workout. (Changed 2026-12-21: the section first showed up to two challenge rows with scores and Accept; Connor chose the two quiet rows so Home stays about the lifter's own training.) Tapping Friends pushes the Friends screen (challenges, this week, strength, latest workouts, past challenges, recaps) onto Today's stack. When the last friendship ends, the section goes and the invite card returns unless it was closed.
+Friends lives on Today, between Highlights and Pinned. Before the first friend, Today shows one invite card ("Train with friends", Invite a friend) from the lifter's second finished workout, never on day one. Its ✕ hides it for good; adding friends stays in You › Friends. From the first friendship, from either side, the card becomes one Friends card, which can't be hidden the way a pinned chart can.
+
+**The bar.** Everyone's planned workouts this week are one barbell. Each one finished is a plate in that person's colour, the newest facing out with their name, with a gold band for a new best. Bare steel is what is left, the clip goes on when every workout is done, and the bar is empty again each Monday. It counts days lifted, never more than a person planned, so nobody fills it by overtraining and a 3-day lifter's plate is worth a 5-day lifter's. Support from a group did not raise attendance in the trial above and comparison did, so the plates carry names and colours: the bar is shared, and whose plate is missing is plain.
+
+**The trail.** Walks and runs count the same, and each person's face is as far along one path as they have gone since Monday. The path runs to the horizon and has no destination. Its light follows the time of day. Tapping it opens the trail full screen, with the lifter's distance, who is next ahead and next behind, and Start; someone who was behind on the last look and is ahead now is named first, because that is the one change worth going out for. A finished run or walk shows the lifter's face moving up the trail and the two gaps it changed.
+
+When every planned workout is done, the bar opens a page of its own until Monday: the full bar with its clip on, workouts, distance and new bests, who put the last plate on, who went furthest, and Share. A workout's summary shows the bar with the lifter's plate sliding on.
+
+A group that only lifts sees no trail, and one that only walks sees no bar. The person who trained last has a line under the pictures with Cheer beside it; cheers on the lifter's own workout come before it. A friend asking to race, or a race result they haven't opened, comes above the card. A plate and a walk show from the phone's own data the moment they are saved, before the server has them. Someone who hides their days trained is on neither picture. The server sends the week as `week` in GET /v1/friends, with its Monday, so a copy kept over the weekend starts Monday empty. (Changed 2026-12-23: Connor found the two quiet rows of 2026-12-21 hidden and hard to follow, and chose the bar and the trail together.)
+
+Tapping the pictures pushes the Friends screen (the same two, larger, one row for each friend with Cheer, races, strength, latest workouts, past races, recaps) onto Today's stack. A friend's row opens that workout: who, the best set of the day, and Cheer. When the last friendship ends, the section goes and the invite card returns unless it was closed.
 
 Before a first friend there are three other ways in, all on screens that already exist. One is Share on the workout summary and on a new best. Another is the You › Friends row holding the link, the QR code and the switches. The third is a link someone sent. The parts that need no friends reach everyone on screens they already use: a Level row on each lift page with the weight for the next level, a level-up moment on the workout summary, and the month recap. Beyond the one invite card there is no badge and no repeated prompt.
 
@@ -82,9 +92,20 @@ The estimated max that earns a level is the best from working sets of 10 reps or
 
 Cheer is one tap on a friend's workout, or a double tap on the card. A cheer records who cheered which workout, and each workout card shows the faces of the friends who cheered it. Cheers have no text. After a cheer, a Messages button opens a conversation with that friend for anything more, so Topset hosts no comments.
 
+A cheer waits for the friend's next workout, walk or run. It is a banner over the first set ("Sam and Jo cheered") that leaves once the set is logged, or a flag at the first mile or kilometre of a walk or a run, with a tap as they pass it. The row just cheered says so. Once the friend has trained, Today tells the one who cheered: "Riley trained with your cheer". Both are worked out on the phone from the workouts and cheers it already has, so nothing is sent or stored for them. (Added 2026-12-23: Connor found it unclear what a cheer does.)
+
 Cheers on the reader's own workout from the last two days come back to them: Home's Friends row reads "Alex and Sam cheered Push day" with their faces, and the top of the Friends screen lists who cheered, each with Cheer back on that friend's newest workout.
 
-### 6. Challenges
+### 6. Races and challenges
+
+**Races replace every kind of challenge in the app.** Added 2026-12-23. Connor found eight kinds of challenge confusing and asked for something simple enough to need no explaining. A race is between the lifter and one friend, and there are two:
+
+- **Workouts**: two bars, each as long as that person's own plan. The fullest on Sunday wins, and two full bars tie. It is the week below, shown as days of a plan instead of points.
+- **Walks and runs**: two faces on one trail. The furthest on Sunday wins, and a mile walked counts the same as a mile run. It is the miles duel of part 10 without "Even it out".
+
+Starting one is a single sheet: tap a face, tap what to race on, send. Each picture shows where the two stand this week, because a race over this week counts everything since Monday; next week is the other choice. The invite sits above the friends card on Today with "I'm in" and "Not now". A race has a row on Friends that says where the lifter stands and a page with the two bars or the trail. Its result page says who won, by how much and how many times they have now, and starts the same race again in one tap. "Call it off" ends a race for both with no result.
+
+One-lift races, leagues, goals for a group and running clubs can no longer be started from the app. The server keeps them, so an older version of the app still works, and one that is still running shows as a plain row with its name, the days left and Leave until it ends. Their results stay in Past races, and their trophies in the case. The rest of this part, and clubs in part 10, describe what the server keeps.
 
 One Challenge button on a friend's page opens four kinds. Two people can run at most one of each kind at a time. Each challenge can start now, with each plan cut to the days that remain, or on Monday.
 
@@ -147,6 +168,8 @@ On the 1st, the lifter's own month (days trained against the month before, days 
 
 ### 9. Where the code lives
 
+The bar and the trail are drawn in `DesignSystem` (`LoadedBar`, `TrailStrip`). The bar is a stack of still pictures rendered once from a 3D model, one for each part and plate thickness, tinted and moved into place, because a live 3D scene on Today would cost power and start-up time for a picture that changes a few times a day.
+
 A new Swift target (a module compiled on its own, like one package in a pnpm workspace), `Friends`, holds Today's Friends section, the Friends screen, a friend's page, adding, challenges and the share card. It depends on `DesignSystem`, `Store` and `Training`, and its screens read from `Store` (RFC 0002). Friend data is cached in the phone's database so Friends opens instantly (RFC 0008). The API gets `/v1/friends/*` routes over a `friends` service, plus tables for links, friendships, blocks, reports, cheers, challenges, challenge members and frozen plans, and the four switches in settings. The levels live in `packages/training`, with fixtures that the Swift port also runs. Challenge scoring lives there too, run only by the server: the phone shows stored results and the server's scores, so it has no port. Challenges add tables for challenges, members, frozen plans and results; trophies and the record are read from results.
 
 ### 10. Runs with friends
@@ -205,7 +228,7 @@ The thresholds in sources 6 and 7 come from users' self-reported lifts, not meas
 
 **A single strength score (one number for the big three).** One number is easy to chase. It needs all three lifts, though, and it hides which lift moved. Per-lift levels work for a lifter who only benches.
 
-**A Friends tab that appears with the first friend.** This was built first. It kept the tab bar at four for lifters with no friends, but for everyone else it added a fifth destination for a feature they open a few times a week, and a tab that comes and goes is unusual on iOS. A section on Today puts the running game where the lifter already looks every day, in at most three rows.
+**A Friends tab that appears with the first friend.** This was built first. It kept the tab bar at four for lifters with no friends, but for everyone else it added a fifth destination for a feature they open a few times a week, and a tab that comes and goes is unusual on iOS. A card on Today puts the week with friends where the lifter already looks every day.
 
 **An always-on fifth tab.** A fixed tab is easier to find and to explain, which is why some fitness apps keep their sharing tab permanently. It costs every lifter who never adds anyone a tab and an empty state for good.
 

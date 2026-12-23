@@ -116,11 +116,15 @@ struct SessionRows: View {
 
 /// Every session of a lift, from "All 13 workouts".
 struct SessionsScreen: View {
+    let exerciseID: String
     let name: String
     let rows: [SessionRows.Row]
 
     var body: some View {
         ScrollView {
+            SceneCard(exerciseID, title: Text("^[\(rows.count) workout](inflect: true)"), size: .strip)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
             SessionRows(rows: rows)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
