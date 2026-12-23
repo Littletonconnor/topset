@@ -1,7 +1,6 @@
 import Contracts
 import DesignSystem
 import Store
-import SwiftData
 import SwiftUI
 
 /// Races on Friends: one row each with where the lifter stands, and Start.
@@ -11,10 +10,10 @@ struct RacesSection: View {
     let races: [Race]
     let older: [ChallengeRecord]
     let groups: [ClubRecord]
+    /// Each person's colour by athlete id.
+    let colors: [String: PlateColor]
     let sync: SyncService
     let onStart: () -> Void
-
-    @Environment(\.modelContext) private var context
 
     var body: some View {
         let today = LocalDate.string(for: .now)
@@ -33,18 +32,17 @@ struct RacesSection: View {
                             .buttonStyle(.plain)
                     }
                     ForEach(older) { challenge in
-                        if !races.isEmpty || challenge.id != older.first?.id { Divider().padding(.leading, Space.s4) }
-                        EndingRow(
-                            title: ChallengeRowText.title(challenge),
-                            detail: ChallengeText.timing(
-                                startsOn: challenge.startsOn, endsOn: challenge.endsOn, today: today)
-                        ) { leave(challenge) }
+                        if !races.isEmpty || challenge.id != older.first?.id { Divider().padding(.leading, 68) }
+                        NavigationLink(value: OlderChallengeRoute(challengeID: challenge.id)) {
+                            OlderChallengeRow(challenge: challenge, colors: colors, today: today)
+                        }
+                        .buttonStyle(.plain)
                     }
                     ForEach(groups) { group in
                         if !races.isEmpty || !older.isEmpty || group.id != groups.first?.id {
                             Divider().padding(.leading, Space.s4)
                         }
-                        EndingRow(title: group.name, detail: String(localized: "Every month")) {
+                        EndingRow(title: group.name, detail: ChallengeRowText.group(group)) {
                             Task { _ = await sync.leaveClub(group.id) }
                         }
                     }
@@ -83,22 +81,25 @@ struct RacesSection: View {
     }
 
     private func row(_ race: Race, today: String) -> some View {
-        HStack(spacing: Space.s3) {
-            RaceFace(side: race.friend)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(race.friend.firstName) · \(RaceText.name(race.kind))")
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-                    .maxLines(1)
-                Text(verbatim: RaceText.detail(race, today: today))
-                    .font(.topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .maxLines(1)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(spacing: Space.s3) {
+                RaceFace(side: race.friend)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "\(race.friend.firstName) · \(RaceText.name(race.kind))")
+                        .font(.topsetHeadline)
+                        .foregroundStyle(Palette.ink)
+                    Text(verbatim: RaceText.detail(race, today: today))
+                        .font(.topsetFootnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                }
+                .maxLines(2)
+                Spacer(minLength: Space.s2)
+                if race.kind == .workouts { RaceGlance(race: race) }
+                Chevron()
             }
-            Spacer(minLength: Space.s2)
-            RaceGlance(race: race)
-            Chevron()
+            // Under the words, as wide as the card, so neither they nor a face is cut off.
+            if race.kind == .distance { RaceGlance(race: race) }
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s2)
@@ -106,22 +107,9 @@ struct RacesSection: View {
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
-
-    /// Two people's challenge ends for both; a group's goes on without the lifter.
-    private func leave(_ challenge: ChallengeRecord) {
-        let book = ChallengesBook(context: context)
-        if challenge.state == .invited {
-            book.decline(challenge.id)
-        } else if challenge.kind.isPair {
-            book.pause(challenge.id)
-        } else {
-            book.leave(challenge.id)
-        }
-        sync.schedule()
-    }
 }
 
-/// A challenge from before races: its name, when it ends, and a way out.
+/// A running club from before races: its name, how it is going, and a way out.
 private struct EndingRow: View {
     let title: String
     let detail: String

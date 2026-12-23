@@ -16,7 +16,7 @@ struct FriendsRow: View {
             HStack {
                 SettingsLabel("Friends", verbatimDetail: Self.summary(states.first), symbol: "person.2")
                 Spacer(minLength: 0)
-                Chevron()
+                Chevron.likeLinks
             }
             .contentShape(.rect)
         }

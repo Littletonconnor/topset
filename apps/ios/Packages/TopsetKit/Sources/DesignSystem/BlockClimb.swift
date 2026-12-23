@@ -43,10 +43,13 @@ public struct BlockClimb<Marker: View>: View {
                 .accessibilityHidden(true)
                 if let current, !done {
                     let point = shape.point(Double(current - 1))
-                    TrailPin { marker }
-                        .fixedSize()
-                        .position(x: point.x, y: point.y - 28)
-                        .accessibilityHidden(true)
+                    let across = TrailPin<Marker>.across(point.x, faceSize: 34, width: proxy.size.width)
+                    TrailPin(
+                        light: light, faceSize: 34, mine: true, sunOnRight: point.x < proxy.size.width * 0.8,
+                        lean: point.x - across
+                    ) { marker }
+                    .position(TrailPin<Marker>.middle(tip: CGPoint(x: across, y: point.y - 3), faceSize: 34))
+                    .accessibilityHidden(true)
                 }
                 HStack(spacing: 0) {
                     ForEach(1...weeks, id: \.self) { week in number(week) }

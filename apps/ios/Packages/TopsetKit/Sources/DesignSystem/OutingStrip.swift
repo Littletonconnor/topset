@@ -21,12 +21,9 @@ public struct OutingStrip: View {
         GeometryReader { proxy in
             let width = Self.width(share: share, room: proxy.size.width)
             let lifter = 1 - Self.height / 2 / width
-            // The shortest strip has no sky to spare for a sun.
-            LiftScene(
-                isWalk ? "walk" : "run", light: light, across: lifter, sunAcross: width > 110 ? lifter - 0.38 : -1
-            )
-            .frame(width: width)
-            .clipShape(.rect(cornerRadius: Radius.md))
+            LiftScene(isWalk ? "walk" : "run", light: light, across: lifter)
+                .frame(width: width)
+                .clipShape(.rect(cornerRadius: Radius.md))
         }
         .frame(height: Self.height)
         .accessibilityHidden(true)

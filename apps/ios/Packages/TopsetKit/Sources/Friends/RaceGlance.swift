@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// A race small enough for its row: a line of plates each, or the two faces
-/// on a stretch of trail. The words beside it say the same to VoiceOver.
+/// A race small enough for its row: a line of plates each beside the words,
+/// or the two faces on a stretch of trail under them. The words beside it say the same to VoiceOver.
 struct RaceGlance: View {
     let race: Race
 
@@ -18,8 +18,8 @@ struct RaceGlance: View {
                     }
                 }
             case .distance:
-                RacePicture(kind: .distance, sides: [race.me, race.friend], faceSize: 18)
-                    .frame(width: 104, height: 52)
+                RacePicture(kind: .distance, sides: [race.me, race.friend], faceSize: 26)
+                    .frame(height: 72)
                     .clipShape(.rect(cornerRadius: Radius.md))
             }
         }

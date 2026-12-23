@@ -325,6 +325,9 @@ Live Activities only for a running workout.
 - [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
       Lift, AI draft, History; 1320 × 2868, no alpha) in the project files
       under `app-store/screenshots-real/`, replacing the canvas-drawn set.
+- [ ] 🤖 **New App Store screenshots** (since 23 Dec): the five on the store
+      page show the app before its new look. Take them again with the App
+      Store photos workflow once the look has settled.
 - [x] 🤖 **App Review notes say where the AI consent is** (board 0.20).
 - [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one
       1024 PNG, so iOS 26 makes its own dark, tinted and clear looks. The
@@ -790,8 +793,8 @@ everything else (Connor, 21 Dec).
       and the Swift port running the same fixture.
 - [x] 🤖 The new Friends (Connor chose Build it, 23 Dec; canvas boards FR).
       Built: the week's bar and trail on one Today card and one Friends
-      screen, the trail full screen, cheers that greet the next workout, walk
-      or run, the full bar's page, and races on workouts or on walks and
+      screen, the trail full screen, cheers that greet the next workout,
+      the full bar's page, and races on workouts or on walks and
       runs in place of the eight challenge kinds.
 - [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
       four What friends see switches; routes to add, remove, block, report,

@@ -13,20 +13,22 @@ struct LiveRunFigures<Header: View>: View {
     /// Walks and treadmills count steps; outdoor runs leave them out.
     let showsSteps: Bool
     let walking: Bool
+    let treadmill: Bool
     /// Takes the treadmill's own distance; nil outdoors.
     let onDistance: ((Double) -> Void)?
     let header: Header
-    /// The cheers waiting on this one.
-    let cheers: AnyView?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.bottom, Space.s2)
-                LiftScene(walking ? "walk" : "outdoor-run", light: TrailLight(at: .now), across: 0.5)
-                    .frame(height: 104)
-                    .clipShape(.rect(cornerRadius: Radius.xl))
-                    .padding(.bottom, Space.s2)
+                LiftScene(
+                    RunExercises.logged(walking: walking, treadmill: treadmill), light: TrailLight(at: .now),
+                    across: 0.5
+                )
+                .frame(height: 104)
+                .clipShape(.rect(cornerRadius: Radius.xl))
+                .padding(.bottom, Space.s2)
                 RunFigureLine(
                     timeText(reading.seconds), label: nil, spoken: Text("Time"), lead: true, paused: reading.paused)
                 RunFigureLine(
@@ -42,7 +44,6 @@ struct LiveRunFigures<Header: View>: View {
                         reading.speedText(reading.avgSpeed), unit: reading.speedUnitText, label: Text("Avg speed"),
                         paused: reading.paused)
                 }
-                cheers
                 heartLine
                 if showsSteps {
                     RunFigureLine(

@@ -27,7 +27,12 @@ extension FlowTourTests {
             if second == 12 { camera.keep(app, "\(name)__02-under-way") }
         }
         camera.keep(app, "\(name)__03-further")
-        for (label, kept) in [("Pause", "04-paused"), ("End", "05-end-asks"), ("Save", "06-saved")] {
+        app.swipeLeft()
+        camera.keep(app, "\(name)__04-trail")
+        app.swipeLeft()
+        camera.keep(app, "\(name)__05-map")
+        app.swipeRight()
+        for (label, kept) in [("Pause", "06-paused"), ("End", "07-end-asks"), ("Save", "08-saved")] {
             let button = app.buttons[label].firstMatch
             guard button.waitForExistence(timeout: 6), button.isHittable else {
                 return camera.keep(app, "\(name)__missing-\(TourCamera.slug(label))")
@@ -36,7 +41,7 @@ extension FlowTourTests {
             camera.keep(app, "\(name)__\(kept)")
         }
         app.swipeUp()
-        camera.keep(app, "\(name)__07-summary-below")
+        camera.keep(app, "\(name)__09-summary-below")
     }
 
     /// Puts the simulator `metres` north of where the walk starts.

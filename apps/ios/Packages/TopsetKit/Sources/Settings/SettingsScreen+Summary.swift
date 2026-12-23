@@ -45,9 +45,11 @@ extension SettingsScreen {
         }
     }
 
-    /// "Strength · 1–3 years · 4 days a week".
-    static func profileSummary(goal: Goal, experience: Experience, days: Int) -> String {
-        let parts = [goal.title, experience.title] + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
+    /// "Strength · 1–3 years · 4 days a week", or without the goal where a title already says it.
+    static func profileSummary(goal: Goal?, experience: Experience, days: Int) -> String {
+        let parts =
+            [goal?.title, experience.title].compactMap(\.self)
+            + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
         return parts.joined(separator: " · ")
     }
 

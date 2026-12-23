@@ -48,7 +48,9 @@ struct GoalSheet: View {
             SceneSection(
                 SceneCard(
                     suggestion.exerciseID, title: Text(verbatim: suggestion.name),
-                    detail: Text(verbatim: CheckInText.set(goal)).monospacedDigit(), size: .strip))
+                    detail: loadLb > 0
+                        ? Text(verbatim: CheckInText.set(goal)).monospacedDigit() : Text("Pick a weight and reps"),
+                    size: .strip))
             Section {
                 NumberField(
                     "Weight", value: $loadLb, unit: WeightUnit.current.symbol,

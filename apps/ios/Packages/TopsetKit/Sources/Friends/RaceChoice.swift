@@ -9,20 +9,8 @@ struct RaceChoice: View {
     let action: () -> Void
 
     var body: some View {
-        let light = TrailLight(at: .now)
-        return Button(action: action) {
-            RacePicture(kind: kind, sides: sides)
-                .padding(.top, kind == .workouts ? 44 : 0)
-                .frame(height: 170)
-                .overlay(alignment: .topLeading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: RaceText.name(kind)).font(.topsetHeadline)
-                        Text(verbatim: RaceText.rule(kind)).font(.topsetFootnote)
-                    }
-                    .modifier(OverTrail(light: kind == .distance ? light : nil))
-                    .inFixedShape()
-                    .padding(Space.s4)
-                }
+        Button(action: action) {
+            picture
                 .overlay(alignment: .topTrailing) {
                     if picked {
                         Image(systemName: "checkmark.circle.fill")
@@ -45,13 +33,31 @@ struct RaceChoice: View {
         .accessibilityLabel(Text(verbatim: "\(RaceText.name(kind)). \(RaceText.rule(kind))"))
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
     }
-}
 
-/// Ink over the trail's sky, or the card's own ink.
-private struct OverTrail: ViewModifier {
-    let light: TrailLight?
+    /// The words stand over the bars, or on the trail's sky.
+    @ViewBuilder
+    private var picture: some View {
+        switch kind {
+        case .workouts:
+            VStack(alignment: .leading, spacing: 0) {
+                words.foregroundStyle(Palette.ink)
+                RacePicture(kind: kind, sides: sides).frame(height: 118)
+            }
+        case .distance:
+            RacePicture(kind: kind, sides: sides)
+                .frame(height: 170)
+                .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
+        }
+    }
 
-    func body(content: Content) -> some View {
-        if let light { content.trailInk(light) } else { content.foregroundStyle(Palette.ink) }
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: RaceText.name(kind)).font(.topsetHeadline)
+            Text(verbatim: RaceText.rule(kind)).font(.topsetFootnote)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(Space.s4)
+        // Clear of the check on the picked one.
+        .padding(.trailing, Space.s6)
     }
 }

@@ -18,6 +18,7 @@ public struct LevelStander: Identifiable, Equatable, Sendable {
 public struct LevelHill<Face: View>: View {
     private let levels: [String]
     private let standers: [LevelStander]
+    private let me: String?
     private let light: TrailLight
     private let faceSize: CGFloat
     private let face: (LevelStander) -> Face
@@ -25,13 +26,16 @@ public struct LevelHill<Face: View>: View {
     /// - Parameters:
     ///   - levels: each level's name, lowest first.
     ///   - standers: whoever has a level, the one to stand in front first.
+    ///   - me: whose pin has the blue ring.
     ///   - faceSize: the size `face` draws itself.
     public init(
-        levels: [String], standers: [LevelStander], light: TrailLight, faceSize: CGFloat = 32,
+        levels: [String], standers: [LevelStander], me: String? = nil, light: TrailLight,
+        faceSize: CGFloat = 32,
         @ViewBuilder face: @escaping (LevelStander) -> Face
     ) {
         self.levels = levels
         self.standers = standers
+        self.me = me
         self.light = light
         self.faceSize = faceSize
         self.face = face
@@ -56,8 +60,7 @@ public struct LevelHill<Face: View>: View {
                 }
                 // The first is drawn last, so they stand in front.
                 ForEach(standers.reversed()) { stander in
-                    TrailPin { face(stander) }
-                        .fixedSize()
+                    TrailPin(light: light, faceSize: faceSize, mine: stander.id == me) { face(stander) }
                         .position(layout.place(of: stander, among: standers))
                 }
             }
@@ -87,9 +90,8 @@ struct LevelHillLayout: Equatable {
         let gap = min(faceSize * 0.8, shape.column * 1.2 / CGFloat(max(beside.count - 1, 1)))
         let aside = (CGFloat(turn) - CGFloat(beside.count - 1) / 2) * gap
         let edge = faceSize / 2 + 6
-        return CGPoint(
-            x: min(max(foot.x + aside, edge), size.width - edge),
-            y: foot.y - TrailPin<EmptyView>.height(faceSize) / 2 - 5)
+        let tip = CGPoint(x: min(max(foot.x + aside, edge), size.width - edge), y: foot.y - 3)
+        return TrailPin<EmptyView>.middle(tip: tip, faceSize: faceSize)
     }
 }
 

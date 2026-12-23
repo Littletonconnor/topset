@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import Training
 
 /// Start a run or walk: four tiles, and tapping one starts it after a 3-2-1.
 /// Nothing to type: Topset tracks the distance and time from there, from GPS
@@ -57,7 +58,7 @@ public struct StartRunSheet: View {
             onStart(walking, treadmill)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                LiftScene(kind.walking ? "walk" : "outdoor-run", light: TrailLight(at: .now), across: 0.6)
+                LiftScene(kind.exerciseID, light: TrailLight(at: .now), across: 0.6)
                     .frame(height: 104)
                 VStack(alignment: .leading, spacing: 2) {
                     Label(kind.title, systemImage: kind.symbol).font(.topsetHeadline).foregroundStyle(Palette.ink)
@@ -87,6 +88,8 @@ private struct RunKindTile: Identifiable {
     let walking: Bool
     let treadmill: Bool
     var id: String { symbol }
+    /// A treadmill's picture is in a gym.
+    var exerciseID: String { RunExercises.logged(walking: walking, treadmill: treadmill) }
 
     static let all = [
         RunKindTile(

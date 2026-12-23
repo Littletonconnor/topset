@@ -18,16 +18,14 @@ struct FriendNews: Identifiable, Equatable {
         return workout.lifts.first(where: \.newBest) ?? workout.lifts.first
     }
 
-    /// "Push", or "3.1 mi walk".
-    var title: String? { workout.map(FriendNews.title) }
-
-    /// "Bench Press 205 × 6" for a new best, else when it was; a friend with
-    /// no workouts to show has their week.
-    func detail(now: Date = .now) -> String? {
+    /// "Push · Yesterday" or "3.1 mi walk · Today"; a friend with no workouts to show has their week.
+    func line(now: Date = .now) -> String? {
         guard let workout else { return FriendsText.week(friend.week) }
-        guard let lift, lift.newBest else { return FriendsText.day(workout.localDate, now: now) }
-        return FriendNews.best(lift)
+        return "\(FriendNews.title(workout)) · \(FriendsText.day(workout.localDate, now: now))"
     }
+
+    /// "Bench Press 205 × 6" when the workout had a new best.
+    var best: String? { lift.flatMap { $0.newBest ? FriendNews.best($0) : nil } }
 
     /// Everyone the lifter added: newest workout first, then by the server's
     /// order, how much of their plan they have done.
@@ -66,17 +64,19 @@ struct FriendNews: Identifiable, Equatable {
         else { return nil }
         let since = LocalDate.string(for: cutoff)
         return tab.latest.first { workout in
+            guard workout.metres == nil, workout.localDate >= since else { return false }
             let theirs = tab.latest.filter { $0.athleteID == workout.athleteID }
-            return theirs.first == workout && workout.localDate >= since && theirs.dropFirst().first?.cheered == true
+            guard theirs.first(where: { $0.metres == nil }) == workout else { return false }
+            // Everything back to the workout before: a walk between them used no cheer up.
+            let earlier = theirs.drop { $0 != workout }.dropFirst()
+            let before = earlier.firstIndex { $0.metres == nil }.map { earlier[...$0] } ?? earlier
+            return before.contains(where: \.cheered)
         }
     }
 
-    /// "Riley trained with your cheer", "Maya walked with your cheer".
+    /// "Riley trained with your cheer".
     static func withCheer(_ workout: FriendWorkoutRecord) -> String {
-        let name = FriendsText.firstName(workout.displayName)
-        guard workout.metres != nil else { return String(localized: "\(name) trained with your cheer") }
-        return walked(workout)
-            ? String(localized: "\(name) walked with your cheer") : String(localized: "\(name) ran with your cheer")
+        String(localized: "\(FriendsText.firstName(workout.displayName)) trained with your cheer")
     }
 
     /// "Bench Press 205 × 6", or the lift alone for a friend who hides weights.

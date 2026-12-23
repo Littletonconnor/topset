@@ -36,8 +36,9 @@ extension ComponentGallery {
             LiftScene("pull-up", light: .day)
             LiftScene("push-up", light: .dusk)
             LiftScene("plank", light: .night, across: 0.7)
+            LiftScene("treadmill-run", light: .day, across: 0.6)
         }
-        .frame(height: 470)
+        .frame(height: 630)
     }
 
     @MainActor static var sceneCards: some View {
@@ -84,6 +85,34 @@ extension ComponentGallery {
             }
         }
         .frame(height: 560)
+    }
+
+    @MainActor static var trailStrips: some View {
+        VStack(spacing: Space.s3) {
+            trail([3700, 9000, 14_800], light: .day)
+            trail([4000, 12_000, 12_000, 12_000], light: .dusk)
+            trail([0, 0], light: .night)
+        }
+        .frame(height: 560)
+    }
+
+    @MainActor
+    private static func trail(_ metres: [Double], light: TrailLight) -> some View {
+        TrailStrip(
+            walkers: metres.enumerated().map { TrailWalker(id: "\($0)", metres: $1) }, me: "1", light: light,
+            faceSize: 36
+        ) { walker in
+            let colors = [Palette.plateRed, Palette.plateBlue, Palette.plateGreen, Palette.plateYellow]
+            Circle().fill(colors[(Int(walker.id) ?? 0) % colors.count]).frame(width: 36, height: 36)
+        }
+    }
+
+    @MainActor static var trailValley: some View {
+        TrailValley(
+            walkers: [3700, 10_300, 14_800, 14_800].enumerated().map { TrailWalker(id: "\($0)", metres: $1) }, me: "1",
+            light: .dusk, covered: 160
+        ) { _, size in Circle().fill(Palette.plateRed).frame(width: size, height: size) }
+        .frame(height: 760)
     }
 
     @MainActor static var outingStrips: some View {

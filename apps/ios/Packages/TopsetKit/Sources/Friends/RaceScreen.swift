@@ -94,31 +94,32 @@ struct RaceScreen: View {
     }
 
     private func bar(_ side: Race.Side) -> some View {
-        LoadedBar(plates: side.arriving(ready).plates, planned: side.planned, leading: 100)
-            .frame(height: 190)
-            .overlay(alignment: .topLeading) {
-                HStack(spacing: Space.s2) {
-                    RaceFace(side: side, size: 36)
-                    Text(verbatim: side.me ? String(localized: "You") : side.firstName).font(.topsetHeadline)
-                }
-                .foregroundStyle(Palette.ink)
-                .padding(Space.s4)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Space.s2) {
+                RaceFace(side: side, size: 36)
+                Text(verbatim: side.me ? String(localized: "You") : side.firstName)
+                    .font(.topsetHeadline)
+                    .foregroundStyle(Palette.ink)
             }
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: "\(side.done)").numberStyle(.xl).foregroundStyle(Palette.ink)
-                    Text("of \(side.planned)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            .padding([.horizontal, .top], Space.s4)
+            LoadedBar(plates: side.arriving(ready).plates, planned: side.planned, leading: 100)
+                .frame(height: 156)
+                .overlay(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: "\(side.done)").numberStyle(.xl).foregroundStyle(Palette.ink)
+                        Text("of \(side.planned)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                    .inFixedShape()
+                    .padding(.leading, Space.s4)
                 }
-                .inFixedShape()
-                .padding(Space.s4)
-            }
-            .cardSurface()
-            .clipShape(.rect(cornerRadius: Radius.xl))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-                side.me
-                    ? Text("You, \(side.done) of \(side.planned) workouts")
-                    : Text("\(side.firstName), \(side.done) of \(side.planned) workouts"))
+        }
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            side.me
+                ? Text("You, \(side.done) of \(side.planned) workouts")
+                : Text("\(side.firstName), \(side.done) of \(side.planned) workouts"))
     }
 
     private func trail(_ race: Race) -> some View {
@@ -138,14 +139,20 @@ struct RaceScreen: View {
     }
 }
 
-/// How far each of the two has been, side by side.
+/// How far each of the two has been, side by side, or one under the other in the largest text.
 struct RaceDistances: View {
     let sides: [Race.Side]
     /// A line under someone's name, by their id: "First win".
     let details: [String: String]
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .top, spacing: Space.s4) {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s3))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.s4))
+        layout {
             ForEach(sides) { side in
                 HStack(spacing: Space.s3) {
                     RaceFace(side: side)

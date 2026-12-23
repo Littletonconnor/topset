@@ -23,7 +23,7 @@ struct LiveScene<Words: View, Action: View>: View {
             .frame(maxWidth: .infinity, minHeight: 136, maxHeight: 136, alignment: .leading)
             .overlay(alignment: .bottomTrailing) { action.padding(14) }
             .background {
-                LiftScene(exerciseID, light: light, across: 0.63, share: 0.76, sunAcross: 0.8)
+                LiftScene(exerciseID, light: light, across: 0.67, share: 0.76)
                     .overlay { if light != .day { SkyShade(from: .leading) } }
             }
             .environment(\.colorScheme, light == .day ? .light : .dark)
@@ -47,7 +47,7 @@ struct IslandScene<Words: View, Action: View>: View {
         .padding(.trailing, 14)
         .frame(maxWidth: .infinity, minHeight: 76, maxHeight: 76)
         .background {
-            LiftScene(exerciseID, light: .night, across: 0.14, sunAcross: -1)
+            LiftScene(exerciseID, light: .night, across: 0.14)
                 .overlay { SkyShade(from: .trailing) }
         }
         .clipShape(.rect(cornerRadius: 26, style: .continuous))

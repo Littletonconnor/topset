@@ -28,7 +28,8 @@ struct ClimbShape: Equatable {
         if week <= 0 {
             share = max(0, first + week * 0.4)
         } else if week >= Double(weeks.count - 1) {
-            share = last
+            // The last week is a summit: the land falls away past it.
+            share = max(0, last - (week - Double(weeks.count - 1)) * 0.3)
         } else {
             let index = Int(week)
             let along = week - Double(index)

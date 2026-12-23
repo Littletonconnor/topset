@@ -24,27 +24,18 @@ struct CheerWaitingTests {
 
     @Test("names who cheered and which workout")
     func names() throws {
-        let cheers = try #require(CheerWaiting(tab([riley, jo]), last: "ses_1"))
+        let cheers = try #require(CheerWaiting(tab([riley, jo]), since: ["ses_1"]))
         #expect(cheers.title == "Riley and Jo cheered")
         #expect(cheers.detail == "Your last workout, Push")
-        let walk = try #require(CheerWaiting(tab([jo], metres: 3000, lift: "walk"), last: "ses_1"))
+        let walk = try #require(CheerWaiting(tab([jo], metres: 3000, lift: "walk"), since: ["ses_1"]))
         #expect(walk.detail == "Your last walk")
     }
 
-    @Test("greets one workout: with another finished since, or no cheers, it says nothing")
+    @Test("greets one workout, and a walk since uses none up")
     func once() {
-        #expect(CheerWaiting(tab([riley]), last: "ses_2") == nil)
-        #expect(CheerWaiting(tab([riley]), last: nil) == nil)
-        #expect(CheerWaiting(tab([]), last: "ses_1") == nil)
-    }
-
-    @Test("stands at the first mile, then says who it was from")
-    func flag() throws {
-        let place = FriendsText.distance(CheerWaiting.flagAt)
-        let one = try #require(CheerWaiting(tab([riley]), last: "ses_1"))
-        #expect(one.line(after: 0) == "Riley’s cheer is at \(place)")
-        #expect(one.line(after: CheerWaiting.flagAt) == "Riley cheered")
-        let two = try #require(CheerWaiting(tab([riley, jo]), last: "ses_1"))
-        #expect(two.line(after: 10) == "Cheers from Riley and Jo are at \(place)")
+        #expect(CheerWaiting(tab([riley]), since: ["ses_2"]) == nil)
+        #expect(CheerWaiting(tab([riley]), since: []) == nil)
+        #expect(CheerWaiting(tab([]), since: ["ses_1"]) == nil)
+        #expect(CheerWaiting(tab([riley]), since: ["ses_walk", "ses_1"])?.title == "Riley cheered")
     }
 }

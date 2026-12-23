@@ -38,26 +38,30 @@ struct FriendNewsSection: View {
     }
 
     private func row(_ item: FriendNews) -> some View {
-        SideBySide {
+        Group {
             if let workout = item.workout {
-                Button {
-                    onOpen(workout)
-                } label: {
-                    words(item)
+                SideBySide {
+                    Button {
+                        onOpen(workout)
+                    } label: {
+                        words(item)
+                    }
+                    .buttonStyle(.plain)
+                } trailing: {
+                    CheerButton(workout: workout) {
+                        if !workout.cheered { cheers += 1 }
+                        Motion.animate(.layout) { cheered = workout.cheered ? nil : item.id }
+                        onCheer(workout)
+                    }
+                }
+            } else {
+                NavigationLink(value: FriendPageRoute(friendID: item.id)) {
+                    HStack(spacing: Space.s2) {
+                        words(item)
+                        Chevron()
+                    }
                 }
                 .buttonStyle(.plain)
-            } else {
-                NavigationLink(value: FriendPageRoute(friendID: item.id)) { words(item) }.buttonStyle(.plain)
-            }
-        } trailing: {
-            if let workout = item.workout {
-                CheerButton(workout: workout) {
-                    if !workout.cheered { cheers += 1 }
-                    Motion.animate(.layout) { cheered = workout.cheered ? nil : item.id }
-                    onCheer(workout)
-                }
-            } else {
-                Chevron()
             }
         }
         .padding(.horizontal, Space.s4)
@@ -68,16 +72,19 @@ struct FriendNewsSection: View {
         HStack(spacing: Space.s3) {
             FriendFace(id: item.id, name: item.friend.displayName, color: week.colors[item.id])
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.title.map { "\(item.name) · \($0)" } ?? item.name)
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-                    .maxLines(1)
-                if let detail = item.detail() {
-                    HStack(spacing: Space.s1) {
-                        if item.lift?.newBest == true { NewBestMark(.star) }
-                        Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
+                Text(verbatim: item.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
+                Group {
+                    if let line = item.line() { Text(verbatim: line) }
+                    if let best = item.best {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                            NewBestMark(.star)
+                            Text(verbatim: best)
+                        }
                     }
                 }
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .maxLines(2)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
@@ -86,12 +93,12 @@ struct FriendNewsSection: View {
     }
 }
 
-/// "Waiting for Riley’s next workout, walk or run", under a row just cheered.
+/// Where a cheer goes, under a row just cheered.
 private struct CheerWaitsLine: View {
     let name: String
 
     var body: some View {
-        Label("Waiting for \(name)’s next workout, walk or run", systemImage: "hands.clap.fill")
+        Label("\(name) sees it on Today, and before their next workout", systemImage: "hands.clap.fill")
             .font(.topsetFootnote)
             .foregroundStyle(Palette.onAccentTint)
             .padding(Space.s3)

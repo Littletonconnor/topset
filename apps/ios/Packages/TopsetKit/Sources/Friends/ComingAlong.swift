@@ -26,7 +26,7 @@ struct ComingAlong: View {
             TrailStrip(
                 walkers: [
                     TrailWalker(id: Self.me, metres: 1300), TrailWalker(id: Self.next, metres: arrived ? 2500 : 4000),
-                ], light: TrailLight(at: .now), faceSize: faceSize
+                ], me: Self.me, light: TrailLight(at: .now), faceSize: faceSize
             ) { walker in
                 if walker.id == Self.me {
                     FriendFace(

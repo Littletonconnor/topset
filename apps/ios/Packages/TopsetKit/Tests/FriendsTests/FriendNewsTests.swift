@@ -40,7 +40,10 @@ struct FriendNewsTests {
         let best = FriendNews(friend: friend("r"), workout: workout("r", lifts: [row, bench]))
         #expect(best.lift == bench)
         #expect(FriendNews.best(bench, unit: .pounds).hasSuffix("205 lb × 6"))
-        #expect(FriendNews(friend: friend("r"), workout: nil).detail() == "2 of 4 days")
+        #expect(best.best == FriendNews.best(bench))
+        #expect(best.line()?.hasPrefix("Push · ") == true)
+        #expect(FriendNews(friend: friend("r"), workout: workout("r", lifts: [row])).best == nil)
+        #expect(FriendNews(friend: friend("r"), workout: nil).line() == "2 of 4 days")
     }
 
     @Test("whoever trained last comes first, then everyone else in the server's order")
@@ -64,6 +67,12 @@ struct FriendNewsTests {
         #expect(FriendNews.landed(tab(true), today: "2026-12-21") == next)
         #expect(FriendNews.landed(tab(true), today: "2026-12-22") == nil)
         #expect(FriendNews.landed(tab(false), today: "2026-12-21") == nil)
+        let walk = workout("r", metres: 3000, date: "2026-12-19")
+        var walked = tab(true)
+        walked.latest = [next, walk, before]
+        #expect(FriendNews.landed(walked, today: "2026-12-21") == next)
+        walked.latest = [walk, before]
+        #expect(FriendNews.landed(walked, today: "2026-12-20") == nil)
         #expect(FriendNews.withCheer(next) == "Riley trained with your cheer")
     }
 }

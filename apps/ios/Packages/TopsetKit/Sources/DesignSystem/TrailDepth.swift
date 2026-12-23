@@ -18,6 +18,9 @@ struct TrailDepth: Equatable {
     /// How far into the picture a distance is: 0 at your feet, 1 at the horizon.
     func depth(_ metres: Double) -> CGFloat { CGFloat(metres / span) * 0.86 }
 
+    /// Where the path leaves the bottom of the picture, behind you: it never stops short of the edge.
+    var edge: CGFloat { -((size.height - horizon) / max(foot - horizon, 1) - 1) / 1.6 - 0.05 }
+
     /// How large things are at a depth, from 1 at your feet.
     func scale(_ depth: CGFloat) -> CGFloat { 0.13 + 0.87 * pow(max(0, 1 - depth), 1.25) }
 

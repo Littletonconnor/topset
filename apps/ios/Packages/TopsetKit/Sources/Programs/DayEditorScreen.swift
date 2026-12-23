@@ -137,7 +137,7 @@ struct DayEditorScreen: View {
                     .listRowBackground(Palette.surface1)
             }
         } header: {
-            SectionLabel(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
+            SectionLabel("Exercises")
         }
     }
 
@@ -173,7 +173,7 @@ struct DayEditorScreen: View {
 
 /// An exercise's usual rest, its ⋯, and the sheet a press and hold opens.
 extension DayEditorScreen {
-    fileprivate func rest(_ exerciseID: String) -> Int { Catalog.defaultRest(exerciseID) }
+    func rest(_ exerciseID: String) -> Int { Catalog.defaultRest(exerciseID) }
 
     fileprivate func menu(_ prescription: Prescription, in day: ProgramDay) -> some View {
         let joins = prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty

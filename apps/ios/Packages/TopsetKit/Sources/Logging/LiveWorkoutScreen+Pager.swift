@@ -43,6 +43,9 @@ extension LiveWorkoutScreen {
         }
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.hidden)
+        // A display with its clock at the side leaves room there, and a scroll
+        // view draws into it: the next lift must not show behind the clock.
+        .clipShape(BetweenSides())
         .scrollPosition(id: $pageID)
         .onChange(of: shown, initial: true) { _, id in follow(id, in: rows) }
         .onChange(of: pageID) { _, id in
@@ -103,5 +106,12 @@ extension LiveWorkoutScreen {
         } else {
             pageID = id
         }
+    }
+}
+
+/// Clips at the sides only, so a page still scrolls under the bars above and below it.
+nonisolated private struct BetweenSides: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(rect.insetBy(dx: 0, dy: -rect.height))
     }
 }
