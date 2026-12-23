@@ -4,7 +4,7 @@
 import * as Sentry from "@sentry/node";
 import type { Breadcrumb, ErrorEvent, ExhaustiveDataCollection } from "@sentry/node";
 import type { Fields, Forward, Level } from "./log.ts";
-import { RequestIssue } from "./requestEvent.ts";
+import { RequestIssue, requestAccount } from "./requestEvent.ts";
 import { scrubText } from "./scrub.ts";
 
 export interface CrashReportingOptions {
@@ -21,7 +21,7 @@ export interface CrashReporting {
   readonly close: (ms: number) => Promise<void>;
 }
 
-/** Nothing about the lifter, the request or the machine's memory leaves the process. */
+/** Nothing the SDK finds by itself about the lifter, the request or the machine's memory leaves the process. */
 const NOTHING_COLLECTED = {
   userInfo: false,
   cookies: false,
@@ -39,14 +39,16 @@ const NOTHING_COLLECTED = {
 } satisfies ExhaustiveDataCollection;
 
 /**
- * The event as sent: no request (its path carries record ids), no user, and
- * nothing an exception's message quotes, its causes' included.
+ * The event as sent: no request (its path carries record ids), nothing of the
+ * user but their account id, and nothing an exception's message quotes, its
+ * causes' included.
  */
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   const values = event.exception?.values?.map((exception) =>
     exception.value === undefined ? exception : { ...exception, value: scrubText(exception.value) },
   );
-  const { request: _request, user: _user, ...rest } = event;
+  const { request: _request, user, ...others } = event;
+  const rest = user?.id === undefined ? others : { ...others, user: { id: user.id } };
   return values === undefined ? rest : { ...rest, exception: { ...event.exception, values } };
 }
 
@@ -124,6 +126,10 @@ function report(line: ReportedLine): void {
   }
   Sentry.withScope((scope) => {
     const code = causeCode(err);
+    const account = requestAccount();
+    if (account !== null) {
+      scope.setUser({ id: account });
+    }
     scope.setLevel(level === "warn" ? "warning" : "error");
     scope.setTags({ ...attributes, msg, ...(code === null ? {} : { cause_code: code }) });
     if (err instanceof RequestIssue) {
@@ -135,7 +141,8 @@ function report(line: ReportedLine): void {
 
 function forward(level: Level, msg: string, fields: Fields): void {
   const attributes = attributesOf(fields);
-  SEND[level](msg, attributes);
+  const account = requestAccount();
+  SEND[level](msg, account === null ? attributes : { ...attributes, "user.id": account });
   if ((level === "error" || level === "warn") && fields.err instanceof Error) {
     report({ level, msg, err: fields.err, attributes });
   }

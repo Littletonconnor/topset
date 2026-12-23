@@ -10,8 +10,8 @@ import Store
 /// frames show up as they happen.
 ///
 /// Reports carry the stack, device model, iOS version and build, and nothing
-/// about the lifter: no account, no IP address, no screenshots, no network
-/// requests and no training data.
+/// about the lifter but their account id, once they sign in: no name, email or
+/// IP address, no screenshots, no network requests and no training data.
 enum CrashReporting {
     /// The Sentry project's client key, shared with the widget extension.
     static let dsn = CrashReportingKey.dsn
@@ -61,6 +61,10 @@ enum CrashReporting {
                 if note.isStep { SentrySDK.addBreadcrumb(breadcrumb(for: note)) }
             }
         },
+        account: { id in
+            // Without an account the SDK goes back to the random number it made for this install.
+            queue.async { SentrySDK.setUser(id.map { User(userId: $0) }) }
+        },
         crash: { SentrySDK.crash() }
     )
 
@@ -108,7 +112,7 @@ enum CrashReporting {
         let options = Options()
         options.dsn = dsn
         options.environment = environment
-        // Nothing that identifies the lifter: no IP address or user, and no
+        // The SDK adds nothing about the lifter by itself: no IP address, and no
         // pictures of a screen that shows their training.
         options.sendDefaultPii = false
         options.attachScreenshot = false

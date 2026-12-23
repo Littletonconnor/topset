@@ -44,15 +44,16 @@ describe("causeCode", () => {
 });
 
 describe("scrubEvent", () => {
-  it("drops the request and the user, and scrubs every exception", () => {
+  it("drops the request, keeps only the account id, and scrubs every exception", () => {
     const event: ErrorEvent = {
       type: undefined,
       request: { url: "https://mcp.gettopset.app/v1/sessions/ses_01", method: "GET" },
-      user: { id: "ath_01" },
+      user: { id: "ath_01", email: "a@b.co", ip_address: "203.0.113.2" },
       exception: { values: [{ type: "Error", value: "Failed query: select\nparams: 225" }, { type: "PostgresError" }] },
     };
     expect(scrubEvent(event)).toEqual({
       type: undefined,
+      user: { id: "ath_01" },
       exception: {
         values: [{ type: "Error", value: "Failed query: select params: [dropped]" }, { type: "PostgresError" }],
       },

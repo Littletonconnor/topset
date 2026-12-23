@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { addInvalid, addToEvent, addedToEvent, countQuery, inRequest, requestRef } from "./requestEvent.ts";
+import {
+  addInvalid,
+  addToEvent,
+  addedToEvent,
+  countQuery,
+  inRequest,
+  requestAccount,
+  requestRef,
+  setAccount,
+} from "./requestEvent.ts";
 
 const REF = "3f1f9a52-8c1f-4b55-9f7c-2f5f0c7f1a11";
 
@@ -28,6 +37,8 @@ describe("a request's event", () => {
   });
 
   it("does nothing outside a request", () => {
+    setAccount("ath_1");
+    expect(requestAccount()).toBeNull();
     addToEvent({ caller: "app" });
     expect(addedToEvent()).toEqual({});
     expect(requestRef()).toBeUndefined();
@@ -54,5 +65,15 @@ describe("a request's event", () => {
       return addedToEvent();
     });
     expect(fields).toEqual({ invalid_at: "{}", invalid_rule: "invalid_type" });
+  });
+});
+
+describe("whose request it is", () => {
+  it("remembers whose request it is, apart from what the log line says", () => {
+    const seen = inRequest(REF, () => {
+      setAccount("ath_1");
+      return { account: requestAccount(), fields: addedToEvent() };
+    });
+    expect(seen).toEqual({ account: "ath_1", fields: {} });
   });
 });
