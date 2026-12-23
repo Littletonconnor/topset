@@ -12,6 +12,7 @@ import type { Database } from "../db/client.ts";
 import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
 import { feedback } from "../db/feedback.ts";
+import { profilePhotos } from "../db/profilePhotos.ts";
 import { cheers, friendBlocks, friendLinks, friendReports, friendSharing, friendships } from "../db/friends.ts";
 import { goals, homeLayouts, insightEvents, insights, suppressions } from "../db/home.ts";
 import { idempotencyKeys } from "../db/idempotency.ts";
@@ -78,6 +79,7 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   friendReports,
   friendLinks,
   friendSharing,
+  profilePhotos,
   homeLayouts,
   dataSources,
   feedback,

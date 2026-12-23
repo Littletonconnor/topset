@@ -30,11 +30,25 @@ public final class FriendsState {
     var runsData: Data?
     /// `FriendsMonthRecord` as JSON; nil before the first read, or without friends.
     var monthData: Data?
+    /// A `PhotoChoice` raw value.
+    private var photoChoiceRaw: String = "undecided"
     /// Goes up by one whenever the tab, the challenges or the monthly groups
     /// are written, so a screen can keep what it worked out from them until then.
     public private(set) var version: Int = 0
 
     public static let rowID = "friends"
+
+    /// Whether friends see the lifter's profile photo.
+    public enum PhotoChoice: String, Sendable {
+        /// No photo picked yet, or one from before friends could see it.
+        case undecided
+        case shown, hidden
+    }
+
+    public internal(set) var photoChoice: PhotoChoice {
+        get { PhotoChoice(rawValue: photoChoiceRaw) ?? .undecided }
+        set { photoChoiceRaw = newValue.rawValue }
+    }
 
     init(at date: Date) {
         id = Self.rowID

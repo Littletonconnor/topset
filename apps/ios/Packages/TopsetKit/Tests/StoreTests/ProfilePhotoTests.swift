@@ -51,6 +51,19 @@ struct ProfilePhotoTests {
         photo.remove()
     }
 
+    @Test("a photo from the lifter's other phone is kept byte for byte, under the server's version")
+    func adopts() async throws {
+        let picked = try Self.png(width: 400, height: 400)
+        let small = try #require(ProfilePhoto.square(picked))
+        let photo = ProfilePhoto(folder: folder)
+        #expect(photo.version == nil)
+        photo.adopt(small)
+        #expect(photo.jpeg == small)
+        #expect(photo.version?.count == 16)
+        photo.adopt(Data([1, 2, 3]))
+        #expect(photo.jpeg == small)
+    }
+
     @Test("the photo's folder is left out of iCloud and computer backups")
     func excludedFromBackup() async throws {
         let photo = ProfilePhoto(folder: folder)

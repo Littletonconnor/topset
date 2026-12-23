@@ -32,6 +32,6 @@ extension Profile {
     static let accountSends: Set<OutboxEntry.Kind> = [
         .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection, .putFeedback, .putHomeLayout,
         .putFriendSharing, .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend,
-        .declineChallenge, .pauseChallenge, .leaveChallenge,
+        .declineChallenge, .pauseChallenge, .leaveChallenge, .putPhoto, .deletePhoto,
     ]
 }

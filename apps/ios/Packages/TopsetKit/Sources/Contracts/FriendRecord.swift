@@ -234,7 +234,7 @@ public struct RunsTogetherCount: Codable, Hashable, Sendable {
 /// PUT /v1/friends/{id}/report's body.
 public struct FriendReportRecord: Codable, Hashable, Sendable {
     public enum Reason: String, Codable, Sendable, CaseIterable {
-        case name, pretending, spam, other
+        case name, photo, pretending, spam, other
     }
 
     /// "frp_" and a ULID, made on the phone so a resend stores nothing new.

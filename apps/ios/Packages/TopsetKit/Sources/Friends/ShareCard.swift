@@ -39,7 +39,7 @@ struct ShareCard: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Space.s2) {
-                    FriendFace(name: name, me: true, size: 28)
+                    FriendFace(id: "me", name: name, me: true, size: 28)
                     Text(verbatim: name).font(.topsetHeadline)
                     Spacer(minLength: 0)
                     StackBars(size: 22, tint: Palette.onAccent)

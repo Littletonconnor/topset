@@ -61,7 +61,7 @@ struct FriendsHomeTests {
             key: 1, tab: tab, challenges: challenges, groups: ClubsRecord(clubs: [group(.joined)]), today: "2026-12-17")
         #expect(home.challenges == "2 running · Workouts duel with Riley · 3 days left")
         #expect(home.needsYou == 1)
-        #expect(home.faces == ["Riley Park"])
+        #expect(home.faces.map(\.displayName) == ["Riley Park"])
         #expect(home.news == "1 friend")
 
         let one = FriendsHome(

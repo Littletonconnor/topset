@@ -1,11 +1,13 @@
 // The page behind a friend link, mcp.gettopset.app/f/<code>, for when the
 // app has not claimed the link: on a computer, or before Topset is installed.
-// Its title is also what Messages shows in the link's preview.
+// Its title and picture are also what Messages shows in the link's preview.
 import { Hono } from "hono";
 import { FriendCode } from "@topset/schema/friends.ts";
 import { friendLinkOwner } from "../services/friendLinks.ts";
+import { APP_ORIGIN } from "../services/openLink.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
-import { linkPage } from "./pageStyle.ts";
+import { FRIEND_LINK_IMAGE_PATH } from "./pageImages.ts";
+import { linkPage, page, STACK } from "./pageStyle.ts";
 
 const ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
@@ -17,16 +19,48 @@ const ESCAPES: Readonly<Record<string, string>> = {
 
 const escaped = (text: string): string => text.replaceAll(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
 
-/** "Add Sam as a friend?", with a button into the app. */
+/**
+ * Topset's Apple ID, from App Store Connect › App Information. It is Topset's from the day the app was registered;
+ * Safari shows its own Open or View bar for it once the app is on the App Store, and nothing before.
+ */
+const APP_STORE_ID = "6846258646";
+
+const STYLE = `main{max-width:420px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;justify-content:center}
+.mark{margin-bottom:24px}h1{margin-bottom:24px}dl{margin:0 0 24px;background:var(--card);border-radius:24px;padding:4px 20px}
+dl>div{padding:14px 0}dl>div+div{border-top:1px solid var(--line)}dt{font-weight:600}dd{margin:0;color:var(--ink2);font-size:15px}
+.note{font-size:15px;margin:20px 0 0}`;
+
+/** What two friends get, in the order they will meet it. */
+const TOGETHER = [
+  ["See each other’s week", "Days trained against your own plans"],
+  ["Cheer a workout", "One tap when your friend finishes"],
+  ["Set a challenge", "Race or team up on workouts or miles"],
+];
+
+/** "Sam Lee" to "Sam", with a capital, for a page and a preview that greet a friend. */
+export function firstName(name: string): string {
+  const [first = ""] = name.trim().split(/\s+/);
+  return first.charAt(0).toUpperCase() + first.slice(1);
+}
+
+function previewTags(title: string, code: string): string {
+  return [
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:site_name" content="Topset">`,
+    `<meta property="og:description" content="See each other’s week, cheer workouts and set challenges.">`,
+    `<meta property="og:image" content="${APP_ORIGIN}${FRIEND_LINK_IMAGE_PATH}">`,
+    `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${APP_ORIGIN}/f/${code}">`,
+  ].join("");
+}
+
+/** "Train with Sam on Topset": what the two get, a button into the app, and what to do without it. */
 export function friendLinkPage(name: string, code: string): string {
-  const title = `Add ${escaped(name)} as a friend?`;
-  return linkPage({
-    title,
-    text: "See each other's workouts and set challenges in Topset, the strength training log for iPhone.",
-    button: { label: "Open in Topset", href: `topset://friends/${code}` },
-    note: "On a computer, or new to Topset? Open this link on your iPhone once Topset is on it.",
-    head: `<meta property="og:title" content="${title}"><meta property="og:site_name" content="Topset"><meta property="og:description" content="Train together on Topset.">`,
-  });
+  const title = `Train with ${escaped(firstName(name))} on Topset`;
+  const rows = TOGETHER.map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("");
+  const body = `<main>${STACK}<h1>${title}</h1><dl>${rows}</dl><a class="go" href="topset://friends/${code}">Open in Topset</a><p class="note">New to Topset? Put it on your iPhone, then open this link again to add ${escaped(firstName(name))}. You each choose what the other sees.</p></main>`;
+  return page({ title, style: STYLE, head: previewTags(title, code), body });
 }
 
 /** For a link its owner has replaced, or one that was cut short. */

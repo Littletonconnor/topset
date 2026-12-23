@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What friends see: four switches, the same for every friend. Weights
+/// What friends see: five switches, the same for every friend. Weights
 /// start off, so a friend sees levels and gains but not the loads behind them.
 /// A switch saves on the phone at once and syncs behind it.
 struct FriendSharingScreen: View {
@@ -12,12 +12,14 @@ struct FriendSharingScreen: View {
 
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
+    private let photo = ProfilePhoto.shared
 
     private var sharing: FriendSharingRecord { states.first?.sharing ?? .defaults }
 
     var body: some View {
         Form {
             Section {
+                photoToggle
                 toggle("Days trained", detail: "Your week in their Friends", \.days)
                 toggle("Workouts", detail: "What you trained, for them to cheer", \.workouts)
                 toggle("Strength", detail: "Your level and gain on each lift", \.strength)
@@ -38,12 +40,33 @@ struct FriendSharingScreen: View {
         _ title: LocalizedStringKey, detail: LocalizedStringKey, _ key: WritableKeyPath<FriendSharingRecord, Bool>
     ) -> some View {
         Toggle(isOn: binding(key)) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.topsetBody).foregroundStyle(Palette.ink)
-                Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
+            label(title, detail: detail)
         }
         .frame(minHeight: HitTarget.min)
+    }
+
+    private var photoToggle: some View {
+        let hasPhoto = photo.jpeg != nil
+        return Toggle(
+            isOn: Binding(
+                get: { FriendsBook.showsPhoto(states.first, hasPhoto: hasPhoto) },
+                set: { on in
+                    FriendsBook(context: context).setShowsPhoto(on, hasPhoto: hasPhoto)
+                    sync.schedule()
+                })
+        ) {
+            label(
+                "Profile photo", detail: hasPhoto ? "Beside your name" : "Beside your name, once you add one in Account"
+            )
+        }
+        .frame(minHeight: HitTarget.min)
+    }
+
+    private func label(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.topsetBody).foregroundStyle(Palette.ink)
+            Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        }
     }
 
     private func binding(_ key: WritableKeyPath<FriendSharingRecord, Bool>) -> Binding<Bool> {

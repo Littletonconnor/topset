@@ -14,7 +14,7 @@ struct FirstFriendCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .top, spacing: Space.s3) {
-                FriendFace(name: friend.displayName, size: 40)
+                FriendFace(id: friend.athleteID, name: friend.displayName, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(name)’s in").font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text("You’ll see each other’s week, new bests and workouts here.")

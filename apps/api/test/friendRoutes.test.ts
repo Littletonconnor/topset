@@ -55,13 +55,18 @@ describe("the routes", () => {
 
   it("show a friend link's page with the owner's name, escaped, and no page for a dead link", async () => {
     const ben = await lifter("Ben");
-    await deps().db.update(athletes).set({ displayName: `Ben <b>"B"</b>` }).where(eq(athletes.id, ben.athleteId));
+    await deps().db.update(athletes).set({ displayName: `<b>Ben</b> "B" Lee` }).where(eq(athletes.id, ben.athleteId));
     const { code } = await getFriendLink(deps(), ben);
     const page = await fetch(`${served.url}/f/${code}`);
     expect(page.status).toBe(200);
     const html = await page.text();
-    expect(html).toContain("Add Ben &lt;b&gt;&quot;B&quot;&lt;/b&gt; as a friend?");
+    expect(html).toContain("<h1>Train with &lt;b&gt;Ben&lt;/b&gt; on Topset</h1>");
     expect(html).toContain(`href="topset://friends/${code}"`);
+    expect(html).not.toContain("Lee");
+    const [, image = ""] = /og:image" content="https:\/\/mcp\.gettopset\.app([^"]+)"/.exec(html) ?? [];
+    const picture = await fetch(`${served.url}${image}`);
+    expect([picture.status, picture.headers.get("content-type")]).toEqual([200, "image/png"]);
+    expect((await fetch(`${served.url}/images/other.png`)).status).toBe(404);
     const expired = await fetch(`${served.url}/f/0000000000`);
     expect(expired.status).toBe(404);
     expect(await expired.text()).toContain("<h1>This friend link has expired</h1>");
