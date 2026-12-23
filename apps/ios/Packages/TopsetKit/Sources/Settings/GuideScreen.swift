@@ -56,6 +56,7 @@ struct GuideScreen: View {
                 Image(systemName: "play.fill")
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.onAccent)
+                    .inFixedShape()
                     .frame(width: HitTarget.min, height: HitTarget.min)
                     .background(Palette.accent, in: .circle)
                     .accessibilityHidden(true)

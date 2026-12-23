@@ -20,15 +20,17 @@ struct GuideRowsCard: View {
     private func content(_ row: GuideRow) -> some View {
         HStack(spacing: Space.s3) {
             lead(row.lead)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: String(localized: row.title))
-                    .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink)
-                if let detail = row.detail {
-                    Text(verbatim: String(localized: detail)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: String(localized: row.title))
+                        .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink)
+                    if let detail = row.detail {
+                        Text(verbatim: String(localized: detail)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
                 }
+            } trailing: {
+                trail(row.trail)
             }
-            Spacer(minLength: 0)
-            trail(row.trail)
         }
         .frame(minHeight: HitTarget.min)
         .padding(.horizontal, Space.s4)

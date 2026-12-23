@@ -21,33 +21,16 @@ struct SetLine: View {
     let actions: SetActions
 
     @Environment(\.effortScale) private var effort
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: Space.s3) {
             SetBadge(label: label)
-            Button {
-                actions.edit(set, set.isLogged ? Self.firstField(columns) : .weight)
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Text(verbatim: columns.figure(of: set.input))
-                        .foregroundStyle(set.isLogged ? Palette.ink : Palette.ink2)
-                    if set.type != .warmup, let rpe = set.rpe {
-                        Text(verbatim: effort.rated(rpe)).foregroundStyle(Palette.ink2)
-                    }
-                }
-                .font(.topsetBody.weight(.medium)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.7)
-                // "Add RPE" sits right after the set, where a logged RPE goes.
-                .frame(maxWidth: asksRPE ? nil : .infinity, minHeight: HitTarget.min, alignment: .leading)
-                .contentShape(.rect)
+            words {
+                figure
+                if asksRPE { askButton }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(accessibilityText))
-            .accessibilityHint(Text("Edit set"))
-            if asksRPE {
-                askButton
-                Spacer(minLength: 0)
-            }
+            if asksRPE { Spacer(minLength: 0) }
             if isBest {
                 NewBestMark().motionTransition(.pop(.trailing))
             }
@@ -75,6 +58,35 @@ struct SetLine: View {
         if set.isLogged { parts.append(String(localized: "logged")) }
         if isBest { parts.append(String(localized: "new best")) }
         return parts.joined(separator: ", ")
+    }
+
+    /// The set and "Add RPE" side by side, or stacked where large text has no room for both on one line.
+    private var words: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: Space.s3))
+    }
+
+    /// The weight and reps, and the RPE once there is one; a tap changes them.
+    private var figure: some View {
+        Button {
+            actions.edit(set, set.isLogged ? Self.firstField(columns) : .weight)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Text(verbatim: columns.figure(of: set.input))
+                    .foregroundStyle(set.isLogged ? Palette.ink : Palette.ink2)
+                if set.type != .warmup, let rpe = set.rpe {
+                    Text(verbatim: effort.rated(rpe)).foregroundStyle(Palette.ink2)
+                }
+            }
+            .font(.topsetBody.weight(.medium)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.7)
+            // "Add RPE" sits right after the set, where a logged RPE goes.
+            .frame(maxWidth: asksRPE ? nil : .infinity, minHeight: HitTarget.min, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(accessibilityText))
+        .accessibilityHint(Text("Edit set"))
     }
 
     private var askButton: some View {

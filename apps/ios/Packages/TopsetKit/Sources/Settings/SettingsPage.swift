@@ -41,7 +41,12 @@ enum SettingsPage: Hashable {
             "guide": .guide, "guide-topic": .topic("missed-day"),
             "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
         ]
-        guard let page = pages[name] else { return nil }
-        self = page
+        if let page = pages[name] {
+            self = page
+        } else if name.hasPrefix("guide-topic-") {
+            self = .topic(String(name.dropFirst("guide-topic-".count)))
+        } else {
+            return nil
+        }
     }
 }

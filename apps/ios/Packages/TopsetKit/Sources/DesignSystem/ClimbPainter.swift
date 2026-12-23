@@ -123,7 +123,7 @@ struct RockPainter {
         guard let first = line.first, let end = line.last else { return }
         let height = size.height
         let land = LandPainter.shape(
-            [CGPoint(x: first.x, y: height)] + line + [CGPoint(x: end.x, y: height)])
+            [CGPoint(x: first.x, y: height + 4)] + line + [CGPoint(x: end.x, y: height + 4)])
         context.fill(
             land, with: down([light.near.shade.mix(with: light.near.lit, by: 0.12), light.ground], from: 0.45))
         var rock = context
