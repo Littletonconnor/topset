@@ -49,7 +49,9 @@ struct FindingRowTests {
 
     @Test("a lift's est. max draws a line; a finding with no series shows its kind's symbol")
     func lineOrSymbol() throws {
-        #expect(FindingPicture.shape(try record(metric: "e1rm", series: [300, 310])) == .line([300, 310]))
+        #expect(
+            FindingPicture.shape(try record(metric: "e1rm", series: [300, 310]))
+                == .line([300, 310], metric: "e1rm"))
         #expect(FindingPicture.shape(try record(kind: "win", series: [])) == .symbol("checkmark.seal.fill"))
     }
 

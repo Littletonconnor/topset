@@ -74,7 +74,8 @@ enum ChallengeRowText {
     private static let monthNames = Calendar.current.standaloneMonthSymbols
 
     /// The score in words, then the time: "You 240 · Riley 180 · 3 days left", "Sent · waiting for Riley".
-    static func detail(_ challenge: ChallengeRecord, today: String) -> String {
+    /// Beside the graphic, which shows the score, the time alone.
+    static func detail(_ challenge: ChallengeRecord, today: String, besideGraphic: Bool = false) -> String {
         let timing = ChallengeText.timing(startsOn: challenge.startsOn, endsOn: challenge.endsOn, today: today)
         switch group(challenge) {
         case .needsYou: return "\(ChallengeGuide.length(challenge.kind)) · \(timing)"
@@ -85,7 +86,7 @@ enum ChallengeRowText {
                 : "Sent · waiting for \(waiting.count) friends"
         case .running: break
         }
-        guard let score = score(challenge) else { return timing }
+        guard !besideGraphic, let score = score(challenge) else { return timing }
         return "\(score) · \(timing)"
     }
 
@@ -151,9 +152,23 @@ enum ChallengeRowText {
             default: member.score ?? 0
             }
         }
+        // Both have their own plan to finish, so each bar fills with their own days.
+        if challenge.kind == .both { return (share(me), share(other)) }
         let top = max(value(me), value(other))
         guard top > 0 else { return (0, 0) }
         return (value(me) / top, value(other) / top)
+    }
+
+    /// The part of their planned days a member trained, 0 to 1.
+    private static func share(_ member: ChallengeMemberRecord) -> Double {
+        guard let planned = member.planned, planned > 0 else { return 0 }
+        return min(1, Double(member.trained ?? 0) / Double(planned))
+    }
+
+    /// Whether the score can be drawn: not in a race, nor before anyone has scored.
+    static func hasGraphic(_ challenge: ChallengeRecord) -> Bool {
+        if let bars = bars(challenge) { return max(bars.mine, bars.theirs) > 0 }
+        return (fill(challenge) ?? 0) > 0
     }
 
     /// One bar for a goal together or a miles goal: the share reached, 0 to 1.

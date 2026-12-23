@@ -142,7 +142,8 @@ extension WorkoutSummaryText {
 
     /// Every lift's next weight, in one place: up, down, then the ones that
     /// repeat. Sorted by how the weight moves from today's, so a lift that a
-    /// deload made lighter reads as going back up, never as staying the same.
+    /// deload made lighter reads as going back up, never as staying the same. A
+    /// lift only warmed up for is left out, as it is from the lift count.
     struct NextTimes: Equatable {
         var up: [WorkoutResult.NextTime] = []
         var down: [WorkoutResult.NextTime] = []
@@ -151,7 +152,7 @@ extension WorkoutSummaryText {
         var note: String?
 
         init(_ result: WorkoutResult) {
-            for next in result.nextTimes {
+            for next in result.nextTimes where WorkoutSummaryText.trained(next) {
                 switch (next.decision, WorkoutSummaryText.change(next)) {
                 case (.addLoad, _), (.hold, .up), (.addReps, .up): up.append(next)
                 case (.drop, _), (.deload, _), (_, .down): down.append(next)
@@ -186,8 +187,13 @@ extension WorkoutSummaryText {
     /// "1 lift", "5 lifts": those with a working set. One only warmed up
     /// for adds no sets to the line, so it adds no lift either.
     static func liftCount(_ result: WorkoutResult) -> String {
-        let lifts = result.nextTimes.count { next in next.sets.contains { $0.type.isWork } }
+        let lifts = result.nextTimes.count(where: trained)
         return lifts == 1 ? "1 lift" : "\(lifts) lifts"
+    }
+
+    /// Whether the lift had a working set, rather than only a warm-up.
+    static func trained(_ next: WorkoutResult.NextTime) -> Bool {
+        next.sets.contains { $0.type.isWork }
     }
 
     /// Fewer sets than planned, or a set under the low end of its reps.

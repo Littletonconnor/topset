@@ -36,7 +36,8 @@
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
 #                                  design canvas (FlowTourTests), into
-#                                  build/flows; a shard runs a sixth of it
+#                                  build/flows; a shard runs a sixth of it, and
+#                                  `duo` the main screens on a wide display
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
@@ -98,6 +99,7 @@ print(ids[0] if ids else "")
 ' "$pattern")
   if [[ -z "$simulator_id" ]]; then
     echo "ios: no simulator named like \"$pattern\" found. Install an iOS runtime in Xcode › Settings › Components." >&2
+    xcrun simctl list devicetypes | grep -i iphone >&2 || true
     exit 1
   fi
   destination="platform=iOS Simulator,arch=arm64,id=$simulator_id"
@@ -627,6 +629,8 @@ PY
       4) tests="FlowTourTests/testGuide FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
+      # On an iPhone Duo's open display: CI picks it with $SIMULATOR.
+      duo) tests="FlowTourTests/testWide" ;;
       *) tests="FlowTourTests" ;;
     esac
     status=0

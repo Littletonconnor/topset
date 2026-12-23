@@ -26,7 +26,7 @@ const codes = (style: Record<string, unknown>): string[] => {
     ...style,
   };
   const day = ProgramDay.parse({ day_key: "d", name: "Day 1", weekday: null, prescriptions: [prescription] });
-  return programErrors(spec, [day], { today: "2026-12-19", equipment: null }).map((f) => `${f.code} ${f.path}`);
+  return programErrors(spec, [day], { today: "2026-12-19" }).map((f) => `${f.code} ${f.path}`);
 };
 
 describe("set style settings", () => {

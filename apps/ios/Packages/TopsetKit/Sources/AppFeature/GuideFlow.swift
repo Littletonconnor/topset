@@ -28,7 +28,7 @@ struct GuideFlow: View {
     var body: some View {
         ZStack {
             Palette.bg.ignoresSafeArea()
-            if let model { GuideStageView(model: model) }
+            if let model { GuideStageView(model: model).pageWidth() }
         }
         .task {
             await begin()

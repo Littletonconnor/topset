@@ -61,9 +61,10 @@ describe("the lifter's own exercises", () => {
     expect(exercises.length).toBeGreaterThan(300);
   });
 
-  it("are named in get_program, and in its caveat", async () => {
+  it("are named in get_program and get a next target like any other lift", async () => {
     const { days, caveats } = okOf(await mcpAs(database.deps, claude).call("get_program"), GetProgramOutput);
     expect(days[0]?.slots[0]?.exercise).toEqual({ id: beltSquat.id, name: "Belt Squat" });
-    expect(caveats).toContain("No next targets for exercises outside the catalog: Belt Squat.");
+    expect(days[0]?.slots[0]?.next).not.toBeNull();
+    expect(caveats).toEqual([]);
   });
 });
