@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Someone's week small enough for a list row: a plate on edge for each day
-/// planned, in their colour once it is done. It says nothing to VoiceOver:
+/// planned, in their colour once it is done and a short stub until then, so
+/// a white plate still reads as done. It says nothing to VoiceOver:
 /// the days written beside it do.
 public struct PlateCount: View {
     private let done: Int
@@ -22,10 +23,14 @@ public struct PlateCount: View {
             ForEach(0..<planned, id: \.self) { place in
                 RoundedRectangle(cornerRadius: 2)
                     .fill(place < done ? color.fill : Palette.track)
-                    .overlay { RoundedRectangle(cornerRadius: 2).strokeBorder(Palette.ink3, lineWidth: 0.5) }
-                    .frame(width: 6, height: 20)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 2)
+                            .strokeBorder(place < done ? Palette.ink2 : .clear, lineWidth: 0.5)
+                    }
+                    .frame(width: 6, height: place < done ? 20 : 8)
             }
         }
+        .frame(height: 20)
         .accessibilityHidden(true)
     }
 }

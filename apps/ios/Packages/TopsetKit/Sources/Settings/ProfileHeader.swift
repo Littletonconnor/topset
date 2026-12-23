@@ -40,17 +40,41 @@ struct ProfileHeader: View {
         }
         .padding(.vertical, Space.s1)
         .frame(maxWidth: .infinity, minHeight: plain ? nil : 118, alignment: plain ? .leading : .topLeading)
-        .listRowBackground(
-            Group {
-                if plain {
-                    Palette.surface1
-                } else {
-                    LiftScene(athlete.goal.liftID, light: light, across: 0.76)
-                }
-            })
+        // The list's own is grey, which the land hides.
+        .overlay(alignment: .trailing) {
+            if plain { Chevron.likeLinks } else { Chevron(on: light) }
+        }
     }
 
     private var initial: String {
         athlete.displayName.first.map { String($0).uppercased() } ?? "T"
+    }
+}
+
+/// The header as You's first row, opening the profile.
+struct ProfileHeaderRow: View {
+    let athlete: Athlete
+
+    var body: some View {
+        NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
+            .listRowBackground(ProfileHeaderLand(goal: athlete.goal))
+            .listRowSeparator(.hidden)
+            .navigationLinkIndicatorVisibility(.hidden)
+    }
+}
+
+/// The land behind the header. A list takes a row's background only from the
+/// row itself, never from inside its link, so the list sets this one.
+struct ProfileHeaderLand: View {
+    let goal: Goal
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            Palette.surface1
+        } else {
+            LiftScene(goal.liftID, light: .init(at: .now), across: 0.76)
+        }
     }
 }

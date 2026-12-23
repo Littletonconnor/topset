@@ -29,7 +29,8 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "cheer", symbol: "hands.clap", lift: "clean-and-jerk", title: "Cheer a friend on",
-                text: "Your cheer greets their next workout, walk or run. When they train, Today tells you.",
+                text:
+                    "They see your cheer on Today, and again before the first set of their next workout. When they train, Today tells you.",
                 place: "Today › Friends",
                 picture: .rows([
                     GuideRow(

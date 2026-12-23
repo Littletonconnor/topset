@@ -190,6 +190,6 @@ extension ProfileScreen {
                 athlete.goal.liftID, title: Text(verbatim: athlete.goal.title),
                 detail: Text(
                     verbatim: SettingsScreen.profileSummary(
-                        goal: athlete.goal, experience: athlete.experience, days: athlete.trainingDays.count))))
+                        goal: nil, experience: athlete.experience, days: athlete.trainingDays.count))))
     }
 }

@@ -37,4 +37,27 @@ struct ChallengeRowTextTests {
                 == "12-week race with Ben and 1 more")
         #expect(ChallengeRowText.title(challenge("e", .goal, members: two)) == "Workouts together in December")
     }
+
+    @Test("a row says who hasn't answered, and only a running one says how long is left")
+    func answers() {
+        let mine = member("Ana", me: true)
+        let sent = challenge(
+            "a", .both, state: .invited, members: [mine, member("Justin Lee") { $0.state = .invited }])
+        #expect(ChallengeRowText.stage(sent) == .waiting(["Justin"]))
+        #expect(ChallengeRowText.detail(sent, today: "2026-12-16") == "Waiting for Justin")
+        #expect(ChallengeRowText.line(sent.members[1], kind: .both) == "Hasn’t answered yet")
+        let asked = challenge(
+            "b", .both, state: .invited,
+            members: [member("Justin Lee"), member("Ana", me: true) { $0.state = .invited }])
+        #expect(ChallengeRowText.detail(asked, today: "2026-12-16") == "Justin asked you")
+        let on = challenge(
+            "c", .both,
+            members: [
+                member("Ana", me: true) { ($0.trained, $0.planned) = (2, 3) },
+                member("Justin Lee") { ($0.trained, $0.planned) = (1, 3) },
+            ])
+        #expect(ChallengeRowText.detail(on, today: "2026-12-16") == "3 workouts to go together · 4 days left")
+        #expect(ChallengeRowText.line(on.members[1], kind: .both) == "1 of 3 workouts")
+        #expect(ChallengeRowText.detail(challenge("d", .duel, members: [mine]), today: "2026-12-16") == "4 days left")
+    }
 }

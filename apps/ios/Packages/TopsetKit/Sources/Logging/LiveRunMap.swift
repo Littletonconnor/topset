@@ -3,12 +3,11 @@ import MapKit
 import SwiftUI
 import Training
 
-/// The third page, outdoors only: the route so far on an Apple map, following
-/// you, with distance, mile time and time in a glass bar. The map doesn't pan,
-/// so a sideways swipe always changes page. The route stays on the phone.
+/// Behind the third page, outdoors only: the route so far on an Apple map,
+/// following you, over the whole screen. The map doesn't pan, so a sideways
+/// swipe always changes page. The route stays on the phone.
 struct LiveRunMap: View {
     let track: RunTrack
-    let reading: LiveRunReading
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
 
     var body: some View {
@@ -31,10 +30,14 @@ struct LiveRunMap: View {
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
-        .overlay(alignment: .bottom) { bar }
     }
+}
 
-    private var bar: some View {
+/// The third page: distance, mile time and time in a glass bar over the map.
+struct LiveRunMapBar: View {
+    let reading: LiveRunReading
+
+    var body: some View {
         let mile = reading.unit == .mi
         return HStack {
             figure("\(reading.distanceText) \(reading.unitText)", label: Text("Distance"))
@@ -49,7 +52,8 @@ struct LiveRunMap: View {
         .padding(.vertical, Space.s3)
         .glassEffect(.regular, in: .rect(cornerRadius: Radius.xl))
         .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s8 + Space.s4)
+        .padding(.bottom, Space.s3)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 
     private func figure(_ value: String, label: Text) -> some View {

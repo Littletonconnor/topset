@@ -5,13 +5,18 @@ import SwiftUI
 import Training
 
 extension DayEditorScreen {
-    /// The day's first lift and how much is in it, changing as you edit.
+    /// The day's first lift and how much is in it and how long it takes, changing as you edit.
     func scene(_ day: ProgramDay) -> some View {
         SceneSection(
             SceneCard(
                 day.prescriptions.first?.exerciseID ?? draft.goal.liftID,
                 title: Text("^[\(day.prescriptions.count) exercise](inflect: true)"),
-                detail: Text("^[\(PlanText.sets(in: day)) set](inflect: true)"), size: .strip))
+                detail: day.prescriptions.isEmpty
+                    ? Text("Add the first one below")
+                    : Text(
+                        "^[\(PlanText.sets(in: day)) set](inflect: true) · ~\(PlanText.minutes(day, defaultRest: rest)) min"
+                    ),
+                size: .strip))
     }
 
     /// Shown when the day was taken out from under its open editor.

@@ -16,8 +16,6 @@ struct LiveRunFigures<Header: View>: View {
     /// Takes the treadmill's own distance; nil outdoors.
     let onDistance: ((Double) -> Void)?
     let header: Header
-    /// The cheers waiting on this one.
-    let cheers: AnyView?
 
     var body: some View {
         ScrollView {
@@ -42,7 +40,6 @@ struct LiveRunFigures<Header: View>: View {
                         reading.speedText(reading.avgSpeed), unit: reading.speedUnitText, label: Text("Avg speed"),
                         paused: reading.paused)
                 }
-                cheers
                 heartLine
                 if showsSteps {
                     RunFigureLine(

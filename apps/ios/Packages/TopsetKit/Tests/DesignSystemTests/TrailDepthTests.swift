@@ -21,6 +21,13 @@ struct TrailDepthTests {
         #expect(trail.point(0).y == 690)
     }
 
+    @Test(
+        "the path runs off the bottom of the picture, however tall the panel over it", arguments: [420, 560, 690, 860])
+    func edge(foot: CGFloat) {
+        let trail = TrailDepth(size: CGSize(width: 402, height: 874), horizon: 290, foot: foot, furthest: 5000)
+        #expect(trail.point(trail.edge).y >= 874)
+    }
+
     @Test("a face far ahead is still big enough to know")
     func faces() {
         #expect(trail(5000).face(50, at: 0.86) >= 32)

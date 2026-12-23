@@ -29,6 +29,7 @@ struct WeekBar: View {
                     Text(label)
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
+                        .minimumScaleFactor(0.7)
                 }
                 .motion(.number, value: done)
                 .foregroundStyle(Palette.ink)

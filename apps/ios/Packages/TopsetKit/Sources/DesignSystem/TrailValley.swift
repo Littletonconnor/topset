@@ -10,13 +10,12 @@ public struct TrailValley<Face: View>: View {
     private let me: String?
     private let light: TrailLight
     private let covered: CGFloat
-    /// A cheer waiting up the trail: whose it is, and where.
-    private let flag: TrailWalker?
     private let face: (TrailWalker, CGFloat) -> Face
+    @State private var memo = TrailCrowdMemo<TrailDepth>()
 
     /// - Parameter face: a person's round picture, drawn at the size it is given.
     public init(
-        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat, flag: TrailWalker? = nil,
+        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat,
         @ViewBuilder face: @escaping (TrailWalker, CGFloat) -> Face
     ) {
         // The furthest is drawn first, so nearer faces stand in front.
@@ -24,7 +23,6 @@ public struct TrailValley<Face: View>: View {
         self.me = me
         self.light = light
         self.covered = covered
-        self.flag = flag
         self.face = face
     }
 
@@ -34,51 +32,22 @@ public struct TrailValley<Face: View>: View {
             let trail = TrailDepth(
                 size: size, horizon: size.height * 0.33, foot: max(size.height - covered + 20, size.height * 0.5),
                 furthest: walkers.first?.metres ?? 0)
+            let crowd = memo.crowd(walkers, on: trail) {
+                TrailCrowd(walkers, width: size.width) { metres in
+                    let depth = trail.depth(metres)
+                    return .init(tip: trail.point(depth), face: trail.face(50, at: depth))
+                }
+            }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     ValleyPainter(trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres)
                         .paint(in: context)
                 }
-                if let flag {
-                    let depth = trail.depth(flag.metres)
-                    let point = trail.point(depth)
-                    TrailFlag { face(flag, 28) }
-                        .position(
-                            x: point.x + TrailFlag<Face>.size.width / 2, y: point.y - TrailFlag<Face>.size.height / 2)
-                }
-                ForEach(walkers) { walker in
-                    let depth = trail.depth(walker.metres)
-                    let size = trail.face(50, at: depth)
-                    let point = trail.point(depth)
-                    TrailPin { face(walker, size) }
-                        .fixedSize()
-                        .position(x: point.x, y: point.y - TrailPin<Face>.height(size) / 2)
-                }
+                TrailFaces(walkers: walkers, crowd: crowd, face: face)
             }
         }
         .motion(.layout, value: walkers)
         .accessibilityHidden(true)
-    }
-}
-
-/// A friend's cheer on the trail: their face on a flag, its pole standing on the path.
-private struct TrailFlag<Face: View>: View {
-    static var size: CGSize { CGSize(width: 46, height: 62) }
-
-    @ViewBuilder let face: Face
-
-    var body: some View {
-        face
-            .padding(3)
-            .frame(width: 42)
-            .background(
-                Palette.accent,
-                in: .rect(topLeadingRadius: 0, bottomLeadingRadius: 0, bottomTrailingRadius: 17, topTrailingRadius: 17)
-            )
-            .padding(.leading, 4)
-            .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
-            .background(alignment: .leading) { Capsule().fill(.white).frame(width: 4) }
-            .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
     }
 }
 
@@ -145,13 +114,13 @@ private struct ValleyPainter {
     }
 
     private func path(in context: GraphicsContext) {
-        context.fill(ribbon(from: -0.3, to: 0.99, half: 21), with: .color(.white.opacity(0.38)))
+        context.fill(ribbon(from: trail.edge, to: 0.99, half: 21), with: .color(.white.opacity(0.38)))
         let lead = trail.depth(trail.furthest)
         if trail.furthest > 0 {
-            context.fill(ribbon(from: -0.3, to: lead, half: 21), with: .color(.white))
+            context.fill(ribbon(from: trail.edge, to: lead, half: 21), with: .color(.white))
         }
         if let mine, mine > 0 {
-            context.fill(ribbon(from: -0.3, to: trail.depth(mine), half: 6), with: .color(Palette.accent))
+            context.fill(ribbon(from: trail.edge, to: trail.depth(mine), half: 6), with: .color(Palette.accent))
         }
         for depth in stride(from: lead + 0.02, to: 0.985, by: 0.021) {
             let point = trail.point(depth)

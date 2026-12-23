@@ -75,7 +75,7 @@ private struct LiveRunFlow: View {
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {
-                RunCountdown { runs.begin() }
+                RunCountdown(walking: run.walking) { runs.begin() }
             }
         }
         .pageWidth()
@@ -98,8 +98,7 @@ private struct LiveRunFlow: View {
             },
             onDistance: tracker.treadmill ? { tracker.setDistance($0) } : nil,
             onPutAway: RunAccessoryBar.available ? onPutAway : nil,
-            trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil,
-            cheers: AnyView(CheerOnTheWay(metres: metres)))
+            trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil)
     }
 
     private func end() {

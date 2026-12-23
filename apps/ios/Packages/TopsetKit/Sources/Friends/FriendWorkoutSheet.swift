@@ -15,6 +15,7 @@ struct FriendWorkoutSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var states: [FriendsState]
     @State private var showsLifts = false
     @State private var racing = false
@@ -33,6 +34,8 @@ struct FriendWorkoutSheet: View {
                         FriendBestLift(lift: lift)
                         others(shown.lifts.filter { $0 != lift })
                     }
+                    // In the largest text the dock keeps only Cheer, so the workout stays in view.
+                    if typeSize.isAccessibilitySize { after(name: name) }
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
@@ -104,13 +107,19 @@ struct FriendWorkoutSheet: View {
                     cheer(shown)
                 }
             }
-            Text("It shows up when \(name) starts the next workout, walk or run.")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-            SecondaryButton("Race \(name)", systemImage: "flag.checkered") { racing = true }
+            if !typeSize.isAccessibilitySize { after(name: name) }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    /// Where a cheer goes, and Race.
+    @ViewBuilder
+    private func after(name: String) -> some View {
+        Text("It shows up when \(name) starts the next workout, walk or run.")
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.ink2)
+        SecondaryButton("Race \(name)", systemImage: "flag.checkered") { racing = true }
     }
 
     private func cheer(_ shown: FriendWorkoutRecord) {

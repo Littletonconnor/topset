@@ -25,19 +25,18 @@ public struct LiveRunScreen: View {
     let onPutAway: (() -> Void)?
     /// The week's trail with friends, given the height its panel covers; nil without friends.
     let trail: ((CGFloat) -> AnyView)?
-    /// The cheers waiting on this one; draws nothing without any.
-    let cheers: AnyView?
 
     @State private var ending = false
     @State private var page = LiveRunPage.figures
+    /// Where the trail's panel starts on the screen.
+    @State private var panelTop: CGFloat = 600
     private let unit = RunUnit(.current)
 
     public init(
         track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, zones: HeartZones,
         onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping () -> Void,
         onDiscard: @escaping () -> Void, onDistance: ((Double) -> Void)? = nil, onPutAway: (() -> Void)? = nil,
-        trail: ((CGFloat) -> AnyView)? = nil,
-        cheers: AnyView? = nil
+        trail: ((CGFloat) -> AnyView)? = nil
     ) {
         self.track = track
         self.walking = walking
@@ -51,7 +50,6 @@ public struct LiveRunScreen: View {
         self.onDistance = onDistance
         self.onPutAway = onPutAway
         self.trail = trail
-        self.cheers = cheers
     }
 
     public var body: some View {
@@ -60,20 +58,19 @@ public struct LiveRunScreen: View {
             TabView(selection: $page) {
                 LiveRunFigures(
                     reading: reading, showsSteps: walking || treadmill, walking: walking, onDistance: onDistance,
-                    header: header(reading), cheers: cheers
+                    header: header(reading)
                 )
                 .tag(LiveRunPage.figures)
-                if let trail {
-                    LiveRunTrail(reading: reading, cheers: cheers, trail: trail).tag(LiveRunPage.trail)
+                if trail != nil {
+                    LiveRunTrail(reading: reading, top: $panelTop).tag(LiveRunPage.trail)
                 }
                 if !treadmill {
-                    LiveRunMap(track: track, reading: reading).tag(LiveRunPage.map)
+                    LiveRunMapBar(reading: reading).tag(LiveRunPage.map)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: treadmill && trail == nil ? .never : .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .interactive))
+            .tabViewStyle(.page(indexDisplayMode: .never))
         }
-        .background(Palette.bg)
+        .background { scenery.motion(.fade, value: page).ignoresSafeArea() }
         .safeAreaBar(edge: .bottom) { dock }
         .cue(.lightTap, trigger: track.wholeSplits)
         .confirmationDialog(endTitle, isPresented: $ending, titleVisibility: .visible) {
@@ -115,20 +112,55 @@ public struct LiveRunScreen: View {
         return reading.weakSignal ? "Weak GPS" : nil
     }
 
+    /// What the page stands on, behind the status bar and the buttons too, so no picture ends in a line across the screen.
+    private var scenery: some View {
+        ZStack {
+            Palette.bg
+            switch page {
+            case .figures: EmptyView()
+            case .trail:
+                if let trail {
+                    GeometryReader { proxy in
+                        trail(max(180, proxy.frame(in: .global).maxY - panelTop))
+                    }
+                    .clearStatusBar(on: TrailLight(at: .now))
+                    .motionTransition(.fade)
+                }
+            case .map: LiveRunMap(track: track).motionTransition(.fade)
+            }
+        }
+    }
+
+    private var pages: [LiveRunPage] {
+        [.figures] + (trail == nil ? [] : [.trail]) + (treadmill ? [] : [.map])
+    }
+
     private var dock: some View {
-        HStack(spacing: Space.s2) {
+        VStack(spacing: Space.s3) {
+            if pages.count > 1 {
+                PageDots(count: pages.count, page: pages.firstIndex(of: page) ?? 0, onPicture: page == .trail) {
+                    page = pages[$0]
+                }
+            }
+            buttons
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.bottom, Space.s2)
+    }
+
+    private var buttons: some View {
+        let solid = page != .figures
+        return HStack(spacing: Space.s2) {
             // Coloured as Apple's Workout app: Pause yellow, End red, Resume the one blue action.
             if track.isPaused {
-                TintedButton("End", systemImage: "stop.fill", tint: Palette.alert, role: .destructive) {
+                TintedButton("End", systemImage: "stop.fill", tint: Palette.alert, solid: solid, role: .destructive) {
                     ending = true
                 }
                 PrimaryButton("Resume", systemImage: "play.fill", action: onResume)
             } else {
-                TintedButton("Pause", systemImage: "pause.fill", tint: Palette.paused, action: onPause)
+                TintedButton("Pause", systemImage: "pause.fill", tint: Palette.paused, solid: solid, action: onPause)
             }
         }
-        .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s2)
     }
 
     private var title: String {
