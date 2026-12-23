@@ -50,7 +50,8 @@ struct FriendsMoreCard: View {
         let colors = FriendsWeek.colors(tab.people)
         let shown = people.prefix(3)
         return TrailStrip(
-            walkers: shown.enumerated().map { TrailWalker(id: $1.id, metres: 1000 + Double($0) * 1500) }, light: light,
+            walkers: shown.enumerated().map { TrailWalker(id: $1.id, metres: 1000 + Double($0) * 1500) },
+            me: shown.first(where: \.me)?.id, light: light,
             faceSize: 30, underWords: true
         ) { walker in
             if let person = shown.first(where: { $0.id == walker.id }) {

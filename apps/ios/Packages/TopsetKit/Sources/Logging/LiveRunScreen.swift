@@ -57,7 +57,8 @@ public struct LiveRunScreen: View {
             let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
             TabView(selection: $page) {
                 LiveRunFigures(
-                    reading: reading, showsSteps: walking || treadmill, walking: walking, onDistance: onDistance,
+                    reading: reading, showsSteps: walking || treadmill, walking: walking, treadmill: treadmill,
+                    onDistance: onDistance,
                     header: header(reading)
                 )
                 .tag(LiveRunPage.figures)

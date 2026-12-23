@@ -31,7 +31,10 @@ struct StrengthHill: View {
                 .padding([.horizontal, .top], Space.s4)
                 .accessibilityAddTraits(.isHeader)
         } else {
-            LevelHill(levels: Self.levels, standers: Self.standers(people), light: light) { stander in
+            LevelHill(
+                levels: Self.levels, standers: Self.standers(people), me: people.first(where: \.me)?.id, light: light
+            ) {
+                stander in
                 if let person = people.first(where: { $0.id == stander.id }) {
                     FriendFace(id: person.id, name: person.name, me: person.me, size: 32, color: person.color)
                 }

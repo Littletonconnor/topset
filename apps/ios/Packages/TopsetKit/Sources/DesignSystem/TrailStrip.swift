@@ -11,12 +11,13 @@ public struct TrailWalker: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The week's trail from the side: hills in the light of the hour, and
-/// everyone's face as far along as they have walked and run since Monday.
-/// The words over it are the caller's, set in `TrailLight`'s ink. It says
-/// nothing to VoiceOver: the words beside it do.
+/// The week's trail from the side: a path over a hill in the light of the
+/// hour, and everyone's face as far along as they have walked and run since
+/// Monday. The words over it are the caller's, set in `TrailLight`'s ink. It
+/// says nothing to VoiceOver: the words beside it do.
 public struct TrailStrip<Face: View>: View {
     private let walkers: [TrailWalker]
+    private let me: String?
     private let light: TrailLight
     private let faceSize: CGFloat
     private let underWords: Bool
@@ -24,15 +25,17 @@ public struct TrailStrip<Face: View>: View {
     @State private var memo = TrailCrowdMemo<TrailShape>()
 
     /// - Parameters:
+    ///   - me: whose pin has the blue ring, and whose stretch of the path is blue.
     ///   - faceSize: the size `face` draws itself.
-    ///   - underWords: keeps the sky for two lines of words: lower hills, and the sun behind them.
+    ///   - underWords: keeps the sky for two lines of words: a lower hill, and the plate behind it.
     ///   - face: a person's round picture.
     public init(
-        walkers: [TrailWalker], light: TrailLight, faceSize: CGFloat, underWords: Bool = false,
+        walkers: [TrailWalker], me: String? = nil, light: TrailLight, faceSize: CGFloat, underWords: Bool = false,
         @ViewBuilder face: @escaping (TrailWalker) -> Face
     ) {
         // The furthest is drawn first, so nearer faces stand in front.
         self.walkers = walkers.sorted { ($0.metres, $0.id) > ($1.metres, $1.id) }
+        self.me = me
         self.light = light
         self.faceSize = faceSize
         self.underWords = underWords
@@ -47,12 +50,18 @@ public struct TrailStrip<Face: View>: View {
             let crowd = memo.crowd(walkers, on: shape) {
                 TrailCrowd(walkers, width: shape.size.width) { metres in
                     let across = shape.across(metres)
-                    return .init(tip: CGPoint(x: across, y: shape.path(at: across) - 2), face: faceSize)
+                    return .init(tip: CGPoint(x: across, y: shape.path(at: across) - 1), face: faceSize)
                 }
             }
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in TrailPainter(shape: shape, light: light).paint(in: context) }
-                TrailFaces(walkers: walkers, crowd: crowd) { walker, _ in face(walker) }
+                Canvas { context, _ in
+                    TrailPainter(shape: shape, light: light, mine: walkers.first { $0.id == me }?.metres)
+                        .paint(in: context)
+                }
+                .clipped()
+                TrailFaces(walkers: walkers, crowd: crowd, me: me, light: light, sun: shape.sun.midX) { walker, _ in
+                    face(walker)
+                }
             }
         }
         .motion(.layout, value: walkers)
@@ -64,78 +73,39 @@ public struct TrailStrip<Face: View>: View {
 private struct TrailPainter {
     let shape: TrailShape
     let light: TrailLight
+    /// How far the lifter has been.
+    let mine: Double?
 
     private var width: CGFloat { shape.size.width }
-    private var height: CGFloat { shape.size.height }
+
+    private static let mountains = [Peak(0.1, 0.52, 0.5, 0.5), Peak(0.4, 0.5, 0.5, 0.55), Peak(1.02, 0.5, 0.5, 0.5)]
 
     func paint(in context: GraphicsContext) {
-        sky(in: context)
-        for index in 0..<2 {
-            context.fill(ground { shape.ridge(index, at: $0) }, with: .color(light.hills[index]))
-        }
-        context.fill(ground { shape.path(at: $0) + 4 }, with: .color(light.hills[2]))
-        trees(in: context)
+        let painter = LandPainter(size: shape.size, light: light, sun: shape.sun)
+        painter.sky(in: context)
+        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: shape.size.height, seed: 21), in: context)
+        let hill = stride(from: -4, through: width + 8, by: 4).map { CGPoint(x: $0, y: shape.path(at: $0)) }
+        RockPainter(size: shape.size, light: light, sun: shape.sun.midX, planes: 9).paint(under: hill, in: context)
         path(in: context)
+        painter.grain(in: context)
     }
 
-    private func sky(in context: GraphicsContext) {
-        context.fill(
-            Path(CGRect(origin: .zero, size: shape.size)),
-            with: .linearGradient(
-                Gradient(colors: light.sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: height)))
-        if light == .night {
-            let stars: [(CGFloat, CGFloat)] = [(0.33, 0.09), (0.45, 0.2), (0.58, 0.08), (0.7, 0.16), (0.52, 0.32)]
-            for (x, y) in stars {
-                let star = CGRect(x: width * x, y: height * y, width: 2.4, height: 2.4)
-                context.fill(Path(ellipseIn: star), with: .color(.white.opacity(0.75)))
-            }
-        }
-        let radius = height * 0.09
-        let sun = CGRect(x: width * 0.9 - radius, y: height * shape.sun - radius, width: radius * 2, height: radius * 2)
-        context.fill(Path(ellipseIn: sun), with: .color(light.sun))
-    }
-
-    /// Everything under a line across the picture.
-    private func ground(_ line: (CGFloat) -> CGFloat) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: 0, y: height))
-            for x in stride(from: 0, through: width + 8, by: 6) { path.addLine(to: CGPoint(x: x, y: line(x))) }
-            path.addLine(to: CGPoint(x: width + 8, y: height))
-            path.closeSubpath()
-        }
-    }
-
-    private func trees(in context: GraphicsContext) {
-        let planted: [(CGFloat, CGFloat)] = [(0.07, 0.8), (0.3, 0.6), (0.47, 1), (0.66, 0.7), (0.93, 0.9)]
-        for (place, size) in planted {
-            let x = width * place
-            let y = shape.path(at: x) + height * 0.17
-            let unit = size * height / 190
-            let tree = Path { path in
-                path.move(to: CGPoint(x: x, y: y - 20 * unit))
-                path.addLine(to: CGPoint(x: x + 8 * unit, y: y))
-                path.addLine(to: CGPoint(x: x - 8 * unit, y: y))
-                path.closeSubpath()
-            }
-            context.fill(tree, with: .color(light.hills[1]))
-        }
-    }
-
-    /// Solid as far as anyone has been, dotted beyond.
+    /// Solid as far as anyone has been, dotted beyond, with the lifter's own stretch in blue.
     private func path(in context: GraphicsContext) {
-        let ahead = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [1, 8])
-        context.stroke(line(to: width + 10), with: .color(.white), style: ahead)
+        let furthest = shape.furthest > 0 ? shape.across(shape.furthest) : -6
+        let ahead = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 7.6])
+        context.stroke(line(from: furthest, to: width + 10), with: .color(.white), style: ahead)
         guard shape.furthest > 0 else { return }
-        let walked = StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)
-        context.stroke(line(to: shape.across(shape.furthest)), with: .color(.white), style: walked)
+        let round = { (line: CGFloat) in StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round) }
+        let walked = line(from: -6, to: furthest)
+        context.stroke(walked.offsetBy(dx: 0, dy: 2), with: .color(light.shadow.opacity(0.35)), style: round(6))
+        context.stroke(walked, with: .color(.white), style: round(6))
+        guard let mine, mine > 0 else { return }
+        context.stroke(line(from: -6, to: shape.across(mine)), with: .color(Palette.accent), style: round(2.6))
     }
 
-    private func line(to end: CGFloat) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: -6, y: shape.path(at: -6)))
-            for x in stride(from: 0, to: end, by: 5) { path.addLine(to: CGPoint(x: x, y: shape.path(at: x))) }
-            path.addLine(to: CGPoint(x: end, y: shape.path(at: end)))
-        }
+    private func line(from start: CGFloat, to end: CGFloat) -> Path {
+        LandPainter.along(from: start, to: end) { shape.path(at: $0) }
     }
 }
 
@@ -151,7 +121,7 @@ extension View {
                 walkers: [
                     .init(id: "a", metres: 3700), .init(id: "b", metres: 14_800), .init(id: "c", metres: 14_800),
                 ],
-                light: light, faceSize: 36
+                me: "b", light: light, faceSize: 36
             ) { _ in Circle().fill(Palette.plateRed).frame(width: 36, height: 36) }
             .frame(height: 150)
         }

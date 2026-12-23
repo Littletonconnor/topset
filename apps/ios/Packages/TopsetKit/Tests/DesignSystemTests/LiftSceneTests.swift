@@ -44,15 +44,15 @@ struct LiftSceneTests {
         #expect(place.height > -layout.figure * 0.03)
     }
 
-    @Test("the sun is never behind the lifter", arguments: [0.3, 0.5, 0.7])
+    @Test("the plate stands behind the lifter, whole and as tall as they are", arguments: [0.3, 0.5, 0.7])
     func sun(across: CGFloat) {
         let layout = LiftSceneLayout(size: CGSize(width: 370, height: 148), across: across)
-        let lifter = layout.size.width * across
-        #expect(layout.sun.minX > lifter + layout.figure / 2 || layout.sun.maxX < lifter - layout.figure / 2)
-        #expect(layout.sun.minX > 0 && layout.sun.maxX < layout.size.width)
+        #expect(abs(layout.sun.midX - layout.size.width * across) < 0.001)
+        #expect(layout.sun.width >= layout.figure * 0.9)
+        #expect(layout.sun.minY > 0 && layout.sun.minX > 0 && layout.sun.maxX < layout.size.width)
     }
 
-    @Test("a card's sun is clear of its words", arguments: [88, 132])
+    @Test("a card's plate is clear of its words", arguments: [88, 132])
     func words(height: CGFloat) {
         let layout = LiftSceneLayout(size: CGSize(width: 358, height: height), across: 0.79)
         #expect(layout.sun.minX > 220 && layout.sun.maxX < layout.size.width)

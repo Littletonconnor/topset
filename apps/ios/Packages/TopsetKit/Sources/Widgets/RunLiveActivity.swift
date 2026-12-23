@@ -124,7 +124,7 @@ nonisolated extension RunActivityAttributes.ContentState {
 
 nonisolated extension RunActivityAttributes {
     /// The drawing of who is out there.
-    var sceneID: String { walking ? "walk" : "run" }
+    var sceneID: String { (treadmill ? "treadmill-" : "") + (walking ? "walk" : "run") }
 }
 
 /// "Outdoor run", "Paused", or what to do when its figures have stopped moving.

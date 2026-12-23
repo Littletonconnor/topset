@@ -46,10 +46,9 @@ public struct MilesRidge<Marker: View>: View {
                     ClimbPainter(shape: shape, light: light, reached: Double(weeks.count - 2), flagged: false)
                         .paint(in: context)
                 }
-                TrailPin { marker }
-                    .fixedSize()
-                    // A narrow last week keeps the face inside the picture.
-                    .position(x: min(end.x, proxy.size.width - 24), y: end.y - 28)
+                let across = TrailPin<Marker>.across(end.x, faceSize: 34, width: proxy.size.width)
+                TrailPin(light: light, faceSize: 34, mine: true, sunOnRight: false, lean: end.x - across) { marker }
+                    .position(TrailPin<Marker>.middle(tip: CGPoint(x: across, y: end.y - 3), faceSize: 34))
                 ForEach(months, id: \.week) { month in
                     Text(verbatim: month.name)
                         .font(.topsetFootnote.weight(.medium))

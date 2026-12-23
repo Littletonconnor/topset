@@ -17,7 +17,8 @@ struct RacePicture: View {
             }
         case .distance:
             TrailStrip(
-                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.metres) }, light: TrailLight(at: .now),
+                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.metres) },
+                me: sides.first(where: \.me)?.id, light: TrailLight(at: .now),
                 faceSize: faceSize
             ) { walker in
                 if let side = sides.first(where: { $0.id == walker.id }) { RaceFace(side: side, size: faceSize) }
