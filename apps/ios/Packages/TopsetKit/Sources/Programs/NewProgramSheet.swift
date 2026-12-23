@@ -76,8 +76,8 @@ struct NewProgramSheet: View {
     @ViewBuilder
     private func destination(_ step: Step) -> some View {
         if case .howManyDays(let want) = step {
-            HowManyDaysScreen { count in
-                if finder.find(want, days: count, athlete: athletes.first) { showReady() }
+            HowManyDaysScreen(want: want) { count in
+                find(want, days: count)
             }
         } else if let draft {
             switch step {
@@ -177,33 +177,37 @@ extension NewProgramSheet {
     private func answer(_ want: ReadyPrograms.Want) {
         if finder.needsDays(want, athlete: athletes.first) {
             path.append(.howManyDays(want))
-        } else if finder.find(want, athlete: athletes.first) {
-            showReady()
+        } else {
+            find(want)
+        }
+    }
+
+    private func find(_ want: ReadyPrograms.Want, days: Int? = nil) {
+        Task {
+            guard await finder.find(want, days: days, athlete: athletes.first) else { return }
+            draftReady()
+            path.append(.ready)
         }
     }
 
     /// Another program picked from the library takes this one's place.
     private func change(to program: ReadyPrograms.Program) {
-        guard finder.change(to: program, athlete: athletes.first) else { return }
-        draftReady()
-        path.removeLast()
+        Task {
+            guard await finder.change(to: program, athlete: athletes.first) else { return }
+            draftReady()
+            // Back may have been tapped while it was fitted.
+            if path.last == .readyLibrary { path.removeLast() }
+        }
     }
 
     /// Muscles to bring up fit the program again; a new length only moves the deload.
     private func adjust(_ block: BlockChoices) {
-        let refits = block.focus != finder.block.focus
-        guard finder.adjust(block) else { return }
-        if refits {
+        draft?.plan.weeks = block.weeks
+        draft?.plan.deload = PlanDeload(weeks: [block.weeks])
+        Task.immediate {
+            guard await finder.adjust(block), finder.ready?.plan.focus != draft?.plan.focus else { return }
             draftReady()
-        } else {
-            draft?.plan.weeks = block.weeks
-            draft?.plan.deload = PlanDeload(weeks: [block.weeks])
         }
-    }
-
-    private func showReady() {
-        draftReady()
-        path.append(.ready)
     }
 
     private func draftReady() {

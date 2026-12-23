@@ -97,6 +97,19 @@ public struct ReadyProgram: Hashable, Sendable {
         return ReadyProgram(program: program, plan: plan)
     }
 
+    /// The one program for the lifter's answers, picked and fitted off the main
+    /// actor so the tap that asks for it never waits.
+    @concurrent
+    public static func find(_ want: ReadyPrograms.Want, for input: Input) async -> ReadyProgram? {
+        make(want, for: input)
+    }
+
+    /// `program` fitted to the lifter off the main actor.
+    @concurrent
+    public static func fit(_ program: ReadyPrograms.Program, for input: Input) async -> ReadyProgram? {
+        make(program, for: input)
+    }
+
     /// Week 1 stops 3 reps short on big lifts and 2 on small ones; the weekly
     /// build takes it from there. Weights are found in the first workout.
     private static func prescription(_ lift: ReadyPrograms.Lift) -> Prescription {

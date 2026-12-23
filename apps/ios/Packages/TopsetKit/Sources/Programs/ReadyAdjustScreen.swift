@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// Focus and length: muscles to bring up and how long the block runs, for a
 /// lifter who wants more say than the two questions give. No AI needed.
@@ -9,6 +10,11 @@ struct ReadyAdjustScreen: View {
 
     var body: some View {
         List {
+            SceneSection(
+                SceneCard(
+                    block.focus.first?.group.liftID ?? block.goal.liftID,
+                    title: Text(verbatim: block.focusText ?? String(localized: "Everything together")),
+                    detail: Text("\(block.weeks) weeks, the last one easy")))
             Section {
                 FocusMenu(block: $block)
             } footer: {

@@ -16,7 +16,8 @@ struct FirstProgramScreen: View {
         List {
             SetupTitle(
                 title: Text("Your first program"),
-                subtitle: Text("You review every program before it starts.")
+                subtitle: Text("You review every program before it starts."),
+                scene: "deadlift"
             )
             Section {
                 OptionRow(

@@ -16,6 +16,10 @@ struct ReadyDayScreen: View {
     var body: some View {
         if let day = draft.day(dayKey) {
             List {
+                SceneSection(
+                    SceneCard(
+                        day.prescriptions.first?.exerciseID ?? "back-squat", title: Text(verbatim: day.name),
+                        detail: Text(verbatim: Self.line(day))))
                 Section {
                     ForEach(day.prescriptions) { slot in
                         Button {
@@ -27,15 +31,6 @@ struct ReadyDayScreen: View {
                         .accessibilityHint(Text("Opens its swaps"))
                         .listRowBackground(Palette.surface1)
                     }
-                } header: {
-                    VStack(alignment: .leading, spacing: Space.s1) {
-                        Text(verbatim: day.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(verbatim: Self.line(day)).font(.topsetCallout).foregroundStyle(Palette.ink2)
-                    }
-                    .textCase(nil)
-                    .padding(.bottom, Space.s3)
-                    .listRowInsets(EdgeInsets())
                 } footer: {
                     Text("Tap a lift to swap it.")
                 }
@@ -43,7 +38,7 @@ struct ReadyDayScreen: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .titleOnScroll(day.name, after: 72)
+            .titleOnScroll(day.name, after: 48)
             .sheet(item: $opened) { slot in
                 ReadyLiftSheet(
                     prescription: slot, swaps: ReadyProgram.swaps(for: slot.exerciseID, in: day, input: input)
