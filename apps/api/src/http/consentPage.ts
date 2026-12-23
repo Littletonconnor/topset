@@ -16,7 +16,7 @@ export interface ConsentPageConfig {
 /** Optional grants, in the order the page lists them. training:read is always granted. Health starts unticked. */
 const CHOICES = [
   ["health:read", "Read your Apple Health data", "Sleep, resting heart rate and HRV. Off unless you tick it."],
-  ["program:propose", "Draft programs and changes", "You accept or reject every draft in the app."],
+  ["program:propose", "Draft programs and changes", "Programs always wait for you to accept in the app."],
   ["log:write", "Log workouts you describe", "Each one shows who logged it, and you can undo it."],
   ["notes:write", "Save check-ins and notes", "Weekly check-ins and block reviews, kept in Topset."],
   ["home:write", "Post findings to Today", "Short findings on the Today tab. You can pin, dismiss or silence any."],

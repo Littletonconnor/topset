@@ -80,9 +80,14 @@ struct HomeHighlight: Identifiable, Equatable {
             sentence: challenge.reached
                 ? "\(month)’s challenge done" : "Train \(challenge.target) days in \(month)",
             detail: challenge.reached
-                ? "\(challenge.done) days so far, \(challenge.target) asked"
+                ? reachedDetail(done: challenge.done, target: challenge.target)
                 : "\(challenge.done) so far · \(left) to go",
             points: [], route: .history)
+    }
+
+    /// "9 days, 1 past your goal", or "8 days, right on your goal".
+    static func reachedDetail(done: Int, target: Int) -> String {
+        done > target ? "\(done) days, \(done - target) past your goal" : "\(done) days, right on your goal"
     }
 }
 

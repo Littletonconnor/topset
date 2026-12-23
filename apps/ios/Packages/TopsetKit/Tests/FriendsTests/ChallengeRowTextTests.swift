@@ -1,4 +1,5 @@
 import Foundation
+import Store
 import Testing
 
 @testable import Contracts
@@ -126,8 +127,9 @@ struct ChallengeGuideTests {
         #expect(ChallengeGuide.galleryDetail(.week) == "One friend · 7 days")
         #expect(ChallengeGuide.galleryDetail(.league) == "Up to 12 people · 12 weeks")
         #expect(ChallengeGuide.galleryDetail(.milesGoal) == "A group · every month")
-        #expect(ChallengeGuide.galleryLine(.milesGoal) == "One miles goal, every month.")
+        #expect(ChallengeGuide.galleryLine(.milesGoal) == "One \(ChallengeArrival.distanceWord) goal, every month.")
         #expect(ChallengeGuide.startTitle(.goal) == "Start workouts together")
+        #expect(ChallengeGuide.startTitle(.miles) == "Start a \(ChallengeArrival.distanceWord) duel")
         for kind in ChallengeGuide.gallery { #expect(ChallengeGuide.startTitle(kind).hasPrefix("Start ")) }
     }
 
