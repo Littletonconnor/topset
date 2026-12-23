@@ -60,7 +60,13 @@ public nonisolated struct LiftGuide: Sendable, Equatable {
         let lifts: [String: String]
     }
 
-    /// Read the first time a guide is asked for, so it costs launch nothing.
+    /// Reads every guide now, on a background task, so opening one never
+    /// waits for the file.
+    public static func warm() {
+        Task.detached(priority: .utility) { _ = file.lifts.count }
+    }
+
+    /// Read once, by `warm` at launch or by the first guide asked for.
     static let file = load()
 
     private static func load() -> File {
