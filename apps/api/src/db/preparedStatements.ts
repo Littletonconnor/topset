@@ -7,18 +7,46 @@
 // postgres.js replaces a connection within the hour, so none holds many.
 // A migration that changes a column's type makes the kept statement fail once,
 // and postgres.js prepares it again and retries before anyone sees the error.
+// The same place times every query, for the request's one log line.
 import type postgres from "postgres";
+import { countQuery } from "../requestEvent.ts";
 
 type Callback = (...args: readonly unknown[]) => unknown;
 
 const isFunction = (value: unknown): value is Callback => typeof value === "function";
 const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
 
+/**
+ * A query that counts its time on the request that awaits it. postgres.js
+ * sends a query when it is first awaited, so the clock starts there.
+ */
+function timed(query: unknown): unknown {
+  if (!isObject(query) || !("then" in query) || !isFunction(query.then)) {
+    return query;
+  }
+  const { then } = query;
+  const settle = (started: number, callback: unknown): unknown =>
+    isFunction(callback)
+      ? (value: unknown) => {
+          countQuery(performance.now() - started);
+          return callback(value);
+        }
+      : callback;
+  Object.defineProperty(query, "then", {
+    configurable: true,
+    value: (onDone: unknown, onFailed: unknown) => {
+      const started = performance.now();
+      return Reflect.apply(then, query, [settle(started, onDone), settle(started, onFailed)]);
+    },
+  });
+  return query;
+}
+
 /** An `unsafe` that names its statement whatever options Drizzle passes. */
 const prepared =
   (owner: object, unsafe: Callback): Callback =>
   (query, parameters, options) =>
-    Reflect.apply(unsafe, owner, [query, parameters, { ...(isObject(options) ? options : {}), prepare: true }]);
+    timed(Reflect.apply(unsafe, owner, [query, parameters, { ...(isObject(options) ? options : {}), prepare: true }]));
 
 /** `begin` or `savepoint`, so the client it hands its callback prepares too. */
 const scoped =

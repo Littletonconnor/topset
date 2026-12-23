@@ -4,6 +4,9 @@
 // yet, at most once a minute, so a rotated key is picked up within a minute.
 import { webcrypto } from "node:crypto";
 import { z } from "zod";
+import { silentLogger } from "../log.ts";
+import type { Logger } from "../log.ts";
+import { addToEvent } from "../requestEvent.ts";
 
 /** What the API reads from a verified token. */
 export interface TokenClaims {
@@ -63,7 +66,7 @@ async function importKeys(source: unknown): Promise<Map<string, webcrypto.Crypto
 }
 
 /** The project's keys, cached; refetched when a token names an unknown key, at most once a minute. */
-function keyCache(source: KeySource, now: () => number) {
+function keyCache(source: KeySource, now: () => number, logger: Logger) {
   let keys = new Map<string, webcrypto.CryptoKey>();
   let fetchedAt = Number.NEGATIVE_INFINITY;
   return async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
@@ -72,7 +75,10 @@ function keyCache(source: KeySource, now: () => number) {
       // If Supabase can't be reached, keep the keys already known: the token is refused, not a server error.
       keys = await source()
         .then(importKeys)
-        .catch(() => keys);
+        .catch((error: unknown) => {
+          logger.log("error", "sign-in keys not fetched", { err: error });
+          return keys;
+        });
     }
     return keys.get(kid);
   };
@@ -84,10 +90,12 @@ function decode(token: string, issuer: string, now: number) {
   const header = Header.safeParse(part(head));
   const claims = Claims.safeParse(part(body));
   if (extra !== undefined || signature === undefined || !header.success || !claims.success) {
+    addToEvent({ sign_in_refusal: "malformed" });
     return null;
   }
   const { iss, exp, sub, client_id: clientId, email } = claims.data;
   if (iss !== issuer || exp <= now) {
+    addToEvent({ sign_in_refusal: iss === issuer ? "expired" : "wrong_issuer" });
     return null;
   }
   return {
@@ -104,12 +112,14 @@ export interface VerifierOptions {
   readonly keys: KeySource;
   /** Seconds since the epoch. Tests pin it. */
   readonly now?: () => number;
+  /** Told when the keys can't be fetched: until they can, every token signed with a new key is refused. */
+  readonly logger?: Logger;
 }
 
 /** Verifies Supabase access tokens: ES256 signature, issuer, expiry, a signed-in user. Anything else is null. */
 export function supabaseVerifier(options: VerifierOptions): TokenVerifier {
   const now = options.now ?? (() => Date.now() / 1000);
-  const keyFor = keyCache(options.keys, () => now() * 1000);
+  const keyFor = keyCache(options.keys, () => now() * 1000, options.logger ?? silentLogger);
   return async (token) => {
     const decoded = decode(token, options.issuer, now());
     if (decoded === null) {
@@ -119,6 +129,10 @@ export function supabaseVerifier(options: VerifierOptions): TokenVerifier {
     const valid =
       key !== undefined &&
       (await webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, decoded.signature, decoded.signed));
-    return valid ? decoded.claims : null;
+    if (!valid) {
+      addToEvent({ sign_in_refusal: key === undefined ? "unknown_signer" : "bad_signature" });
+      return null;
+    }
+    return decoded.claims;
   };
 }

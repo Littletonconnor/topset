@@ -1,0 +1,265 @@
+# Training formulas
+
+How Topset works out each number it shows, and why. The code is in [`src/`](src), and worked examples are in [`fixtures/`](fixtures).
+
+A few words used throughout:
+
+- **RPE** is how hard a set felt, from 6 to 10. It says how many reps were left: 10 is none, 9 is one, 8 is two, 7 is three, and 6 is four or more.
+- **RIR** is reps in reserve, the number left: `10 − RPE`.
+- **Estimated max** (e1RM in the code) is the most a lifter could lift once.
+- A **step** is the smallest weight increase the gym allows for that lift, 5 lb by default on a barbell.
+- An **isolation** lift works one joint, such as a curl. A **compound** lift works several, such as a squat.
+- A **deload** is a planned lighter week. By default it is 10% lighter with one set fewer.
+
+## Estimated max
+
+`e1RM = load × (1 + (reps + RIR) / 30)`
+
+This is the Epley formula with one change: it counts the reps left as well as the reps done. 185 × 8 @ 8 means the lifter could have done 10, so it counts as 10 reps to failure: 185 × (1 + 10/30) = 247.
+
+- **No RPE:** the set is read as taken to failure, and the result is marked `rpe_assumed`.
+- **A true single:** one rep at RPE 10 is its own max. Plain Epley would add 3.3%.
+- **Not estimated:** warm-ups, sets with no reps or no load, and sets where reps + RIR is over 12, because long sets predict a max poorly.
+- **Bodyweight lifts:** body weight counts. Added load is added to it, and assistance is taken away.
+- **A session's estimate** is its best set, not an average.
+
+## Hard sets and volume
+
+A **hard set** is a working set at RPE 7 or harder, or with no RPE. Warm-ups never count. Each mini set of a rest-pause or myo-rep set, and each drop of a drop set, counts as half a set.
+
+**Volume** is hard sets per muscle per week. A lift gives one set to each main muscle and half a set to each muscle that helps. The 25 muscles roll up into nine groups, and a group takes its best muscle from each set, not the sum. An incline press trains the chest and the upper chest, and counts as one chest set.
+
+When left and right are logged as separate rows, each row is half a set.
+
+**Tonnage** is load × reps over every set but warm-ups. The **top set** is the heaviest one, and a tie goes to more reps.
+
+### Weekly ranges
+
+Reports compare each group with a typical range for building muscle:
+
+| Group                              | Hard sets a week |
+| ---------------------------------- | ---------------- |
+| Chest, back, quads, hamstrings     | 10–20            |
+| Shoulders (three heads together)   | 16–52            |
+| Arms (biceps and triceps together) | 16–36            |
+| Calves                             | 8–16             |
+| Glutes, core                       | 0–20             |
+
+Glutes and core start at zero because squats, hinges and presses already train them. A count within one set of either end is shown as near the edge.
+
+## Loads
+
+Every suggested load is one the gym can make.
+
+- **Barbells:** the bar plus pairs of the plates the gym has. 185 needs a 45 and a 25 on each side.
+- **Dumbbells:** the rack's steps, up to the heaviest pair.
+- **Machines and cables:** the stack's step.
+
+A tie rounds down, because a weight that is slightly light costs less than a missed rep.
+
+## Progression
+
+When a workout finishes, `nextTarget` decides the next load for each exercise and gives a reason of at most 80 characters, such as "Hit 8, 8, 8. Adding 5 lb." A program uses one of three rules.
+
+- **Double progression**, the default: add reps up to the top of a range, then add weight and start again at the bottom.
+- **Fixed:** the weight stays where the lifter or an accepted draft put it.
+- **AI adjusts:** the lifter's AI sets the weight. The default rule takes over when the AI has been quiet for 10 days, has never been in touch, or the lift is still finding its weight, so training never waits on an AI.
+
+Some prescriptions name a percentage of the estimated max, or an RPE alone. Those follow the latest estimate instead.
+
+### Double progression
+
+| What happened                                                      | What comes next                                                                                                 |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Every set reached the top of the range, at or under the target RPE | Add a step                                                                                                      |
+| Every set reached the top, but harder than the target              | Hold the weight. Drop it only when three rated sessions at it each read 2 or more points too hard               |
+| Reps landed inside the range                                       | Hold the weight and add reps                                                                                    |
+| Reps fell under the range                                          | Hold. After two in a row at this weight, apply the program's miss rule: hold (the default), drop 5% or drop 10% |
+| Fewer sets than planned                                            | Hold, with no penalty                                                                                           |
+
+Refinements:
+
+- **Trusted ratings.** RPE takes practice. Until a lift has four sessions with a set at RPE 9 or harder, a rating within 2 points of the target counts as on target.
+- **Two steps at once.** With trusted ratings, a lift adds two steps when its recent sessions at this weight left 2 or more points of room. A lift climbing fast enough to cover two steps between sessions also takes both.
+- **Too hard inside the range.** With trusted ratings, a typical session 2 or more points too hard drops the weight 4% a point, at most 20%.
+- **Limits.** A weight rises at most 5% a session, or 10% while the lift is still settling. One step is always allowed.
+- **Big steps.** When a step is over 10% of the weight, as from 20 to 25 lb dumbbells, every set first goes 2 reps past the top of the range, or 4 if the heavier weight was missed before.
+- **Long sets.** Sets of more than 15 reps are judged by reps alone.
+- **Top set and back-offs.** Only the top set is judged.
+- **New lifters.** On a barbell compound, every set inside the range at or under the target RPE earns a step.
+- **Assisted lifts.** Progress means taking assistance away.
+
+A drop that would not change the weight, or would cut far more than intended because the next weight down is so much lighter, becomes a hold.
+
+After a deload, the lift goes on to the weight its last session before the deload had earned, or back to the weight it was at.
+
+### Stalls
+
+A lift has stalled when three sessions in a row bring no estimate above the best of the six before them. The count starts over after a break of more than two weeks.
+
+1. **First stall:** keep building reps. If the same set has become at least 1 RPE harder, drop the weight now.
+2. **Second stall:** drop 5%, or 10% when reps are 2 or more short of the range.
+3. **From the third:** hold, and suggest a different lift for the next block. If reps are under the range, drop again, at most once every three sessions.
+
+Assisted lifts do not follow these steps. When any lift misses its range three times with no reps gained and a stall cannot lower the weight, Topset gives an assisted lift 5–10% more help, moves to the next weight down when the best set was 3 or more reps short, or suggests an easier variation.
+
+### Lifts without a load
+
+- **Bodyweight lifts** add reps. Once every set runs 5 or more past the top of the range, Topset suggests adding weight.
+- **Holds** climb 5 seconds a session, then add load if they carry any.
+- **Carries** climb half the distance range at a time, then add load.
+- **Cardio** repeats the farthest distance and aims to beat its time.
+
+### Pace
+
+A lift's pace is how fast its estimate climbs, in percent a week. It is the median slope between every pair of its last 10 sessions since a break of more than two weeks. With few sessions, it leans on what is usual: 1.5% a week for a new lifter, 0.5% for an intermediate and 0.25% for an advanced one, and half that for isolation lifts.
+
+## Starting a lift
+
+Calibration says how sure Topset is of a lift's strength. It is an estimate with a spread, where 0.10 means about ±10%. It is worked out from the logged sets each time and never stored.
+
+### The first guess
+
+In order of preference:
+
+1. A related lift the lifter has logged. An incline press starts at 0.85 × the bench press, and a deadlift at 1.2 × the squat (1.23 for women).
+2. Body weight. A new male lifter's bench press starts at 0.6 × body weight. Women, and lifters with no sex set, use a lower table.
+3. The lightest sensible load: the empty bar, the lightest dumbbell, one plate of a stack, or 135 lb for a lift from the floor.
+
+### Learning from sets
+
+Each session's best working set of 1–20 reps pulls the estimate toward itself. It pulls harder when the guess is unsure, and less when the set is a noisy one: isolation and dumbbell lifts, lower-body machines, 11 or more reps, or no RPE. RPE 6 is read as four reps left.
+
+New lifters tend to rate a set harder than it was, so their sets are read one rep easier, and intermediates' half a rep. This fades over their first sessions near failure and is replaced by the lifter's own rating offset, below.
+
+| State          | When                                                             |
+| -------------- | ---------------------------------------------------------------- |
+| **Finding**    | The spread is 0.20 or more                                       |
+| **Settling**   | In between                                                       |
+| **Calibrated** | The spread is 0.06 or less, from at least 3 sets over 2 sessions |
+
+The working load is `e1RM × 30 / (30 + reps + RIR)`. It uses the light end of the spread while finding and halfway to it while settling, so a first session errs light.
+
+### Swaps
+
+A lift can be swapped for another that trains the same main muscle group, is logged the same way, fits the gym and avoids the lifter's limits. Swaps are ranked by the same main muscle, the same movement, whether the lifter has done it, whether it loads the muscle at a long length, and the same kind of equipment. A related lift starts from the old one's estimate.
+
+## Warm-ups
+
+Warm-ups follow the first working set:
+
+| Lift                                                | Warm-up sets                                                |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| Isolation                                           | 55% × 8, or none once its muscle has worked in this session |
+| Compound, 8 or more reps                            | 50% × 8, 75% × 4                                            |
+| Compound, 7 or fewer reps                           | Empty bar × 10, 40% × 5, 60% × 4, 80% × 3                   |
+| The same, at 3 or fewer reps or 270 lb over the bar | Those four, then 90% × 1                                    |
+
+Dumbbells and machines start lighter. A compound whose muscles have already worked gets one set. Loads round down, deadlifts from the floor start at 135 lb, and five sets is the most. Bodyweight and timed lifts get none.
+
+## During a workout
+
+**Set to set.** While a lift is finding its weight, a working set 2 or more points off target moves the next one 4% a point, at most 10% up or 15% down. Each rep outside the range counts as a point. A first set 3 or more reps short, or at RPE 10 and short of the range, drops the full 15%. A lift changes at most twice in a workout.
+
+**A lighter day.** When a first working set feels 2 or more points harder than expected, Topset offers 5% off the sets still to come. The lifter decides.
+
+**Reading the day.** When the first two lifts both read 5% or more under their estimates, later lifts for the same muscle groups start 5% lighter. A good day adds nothing extra.
+
+**After time away.** After more than four weeks off, the first load drops 1% for each further week, or 2% from age 65, and at most 20%.
+
+## Rating offset
+
+Some lifters rate every set too hard or too easy. The offset is one number per lifter, in reps, for how far their ratings run from the truth.
+
+A set at RPE 8 or 9 claims a number of possible reps. If a later set within four weeks, at the same weight or heavier, beats that number, the rating was at least that many reps too hard. A later set at RPE 10 at the same weight shows the exact difference, either way.
+
+The offset looks back 56 days, uses sets of 12 reps or fewer, and never passes 2 reps. It applies once it is at least one rep and well supported. Then every rating is read through it, except RPE 6 and 10. The logged rating never changes.
+
+## Programs and blocks
+
+A **block** is a run of training weeks with one purpose.
+
+### Fit check
+
+Before a program starts, it is checked against the lifter's week, in this order:
+
+1. **Days:** each falls on a day the lifter trains.
+2. **Time:** each fits their session length.
+3. **Equipment:** every lift can be done in their gym.
+4. **Limits:** no lift loads an area they need to protect.
+5. **Sets a week:** each muscle group is inside its range, with a lower minimum for new lifters and very short blocks. A strength block is never marked low.
+6. **Focus:** a muscle to bring up gets at least 10, 12 or 14 sets a week, by experience, and comes early in a day.
+7. **New lifts:** lifts never logged start light.
+
+Each problem comes with one fix where there is one. Nothing stops the lifter from starting anyway.
+
+### Ramping blocks
+
+In a ramping block, effort climbs from the first week after a deload to the last week before the next. Barbell and isolation lifts climb 1 RPE point, and other compounds climb 2. Effort stops at 9, or at 10 on isolation lifts and machines.
+
+A muscle gains one set a week for each week in which every lift training it met its target. No muscle passes 20 sets a week, and no lift passes 10.
+
+### Block goals
+
+A goal is a set to reach by the end of a block, such as 260 × 5. Goals are compared by estimated max, so 270 × 3 can reach it. Topset suggests one from the lift's pace, at least a step above where the block started. Each week the goal reads as reached, on pace, ahead, behind or flat. On pace means within 1% of a straight line from start to goal.
+
+### Block review
+
+At the end of a block, Topset proposes the next one, and each change waits for the lifter's approval.
+
+- **Purpose.** Muscle goals repeat a build block (8–12 reps at RPE 7–8). Strength goals go from build to heavy (3–6 at RPE 8–9) to a one-week test (1–5 at RPE 9). Lifters who want both alternate build and heavy.
+- **Sets.** A muscle whose lifts climbed keeps its sets. One whose lifts went flat, at under a quarter of the usual pace, gains 2 sets a week, or loses 2 if the same weights also got harder. Both stay inside the weekly range.
+- **Lifts.** A lift stalled through two or more blocks at one rep range moves to a neighboring one. A lift still stalled after a lighter restart is swapped.
+
+## Reports
+
+The server computes every figure in a weekly check-in or block review. An AI may write the words.
+
+**Weeks** start on the program's first day while one is running, and on Monday otherwise. Longer periods show weekly averages, so they read against the same ranges.
+
+**New bests.** There are four kinds: estimated max, load, reps at a load, and total tonnage in a workout. Total tonnage shows only when nothing else was new. A lift's first session sets its bests, so it is never one, and neither is a tie.
+
+**Trend** is the slope of the weekly best estimate. Under 1 lb a week either way is flat. It needs three sessions.
+
+**Flags.** These appear in weekly reports. Their stall is looser than the progression rule above:
+
+- _Stall:_ three or more sessions in the last three weeks with no new best estimate.
+- _RPE drift:_ over a lift's last three sessions, the same load × reps never felt easier and ended at least 1 point harder.
+
+**Adherence** is planned work done. A workout counts for its planned day anywhere in the same week, so moving Monday to Tuesday is not a miss. An extra workout does not make up for a missed one, and today's workout is never counted as missed.
+
+**Block change** compares a lift's first week with its last and leaves deload weeks out.
+
+**Check-in highlights** show the first three that apply:
+
+1. A goal behind for two check-ins in a row
+2. A flat muscle, with 2 more sets suggested
+3. The same weights at least 1 RPE harder across two or more lifts, with a lighter week suggested
+4. A strained muscle, with 2 fewer sets suggested
+5. A stalled lift and its next set
+6. A short week
+7. New records
+8. A goal reached with two or more weeks left
+
+## Readiness
+
+Readiness compares today's heart rate variability (HRV), resting heart rate and sleep with the lifter's own last 30 days.
+
+1. For each, take the 30-day average and its usual swing (one standard deviation, and at least 5% of the average).
+2. Measure how many swings today is from average, up to 3.
+3. Combine them. HRV counts half, and resting heart rate and sleep a quarter each. Higher HRV and more sleep help, and a higher resting heart rate hurts.
+4. The score is 75 plus 12.5 a swing, from 0 to 100.
+
+**Green** is 70 or more, **yellow** 50 to 69 and **red** under 50. A measure needs a value today and 14 days of history. Without them, there is no score.
+
+## Comparisons
+
+**Lift levels** place a lift at Beginner, Novice, Intermediate, Advanced or Elite, against lifters of the same sex, size and age. The base lines are multiples of body weight for a 180 lb man. They bend with body weight along the DOTS curve and ease from age 40 by the McCulloch multiples. A level goes up 1% past the next line and comes down 3% under its own, so a change in body weight does not make it flicker.
+
+**Wilks** scales a squat, bench press and deadlift total by body weight, using the original formula. Its percentile compares the score with raw competition lifters of the same sex and age since 2015, from [OpenPowerlifting](https://www.openpowerlifting.org)'s public-domain data.
+
+**Challenges** between friends reward consistency as well as strength:
+
+- _Training weeks:_ 300 points for training every planned day, in proportion for fewer. Extra days add nothing.
+- _Lift duels:_ the gain in estimated max against the usual gain at each lifter's level, from 2.5% a month for a beginner to 0.25% for elite.
+- _Miles duels:_ raw distance, or a percentage of each runner's usual week.

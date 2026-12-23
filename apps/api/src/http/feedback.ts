@@ -6,11 +6,12 @@ import { saveFeedback } from "../services/feedback.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { lifterOnly } from "./lifterOnly.ts";
+import { readBody } from "./readBody.ts";
 
 export function feedbackRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>().use(lifterOnly).put("/:id", async (c) => {
-    const spec = FeedbackSpec.safeParse(await c.req.json().catch(() => null));
+    const spec = await readBody(c, FeedbackSpec);
     if (!spec.success || spec.data.id !== c.req.param("id")) {
       return c.json({ error: "invalid_input", message: "Send a whole FeedbackSpec whose id matches the path." }, 400);
     }

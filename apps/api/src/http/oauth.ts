@@ -13,8 +13,7 @@ import { consentPage } from "./consentPage.ts";
 import type { HttpOptions, OAuthOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { bearerOf } from "./signIn.ts";
-
-const body = async (c: { req: { json: () => Promise<unknown> } }): Promise<unknown> => c.req.json().catch(() => null);
+import { readBody } from "./readBody.ts";
 
 const signedOut = { error: "unauthorized", message: "Sign in to Topset to connect your AI." } as const;
 
@@ -73,7 +72,7 @@ export function oauthRoutes(options: Pick<HttpOptions, "deps" | "signIn"> & { re
     if (lifter === null) {
       return c.json(signedOut, 401);
     }
-    const decision = ConsentDecision.safeParse(await body(c));
+    const decision = await readBody(c, ConsentDecision);
     if (!decision.success) {
       return c.json({ error: "invalid_input", message: "Send the authorization id, approve and scopes." }, 400);
     }

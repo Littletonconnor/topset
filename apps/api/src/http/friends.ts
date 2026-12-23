@@ -6,7 +6,13 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { FriendCode, FriendReportSpec, FriendSharing } from "@topset/schema/friends.ts";
 import { AthleteID, SessionID } from "@topset/schema/ids.ts";
-import { acceptFriendInvite, getFriendInvite, getFriendLink, replaceFriendLink } from "../services/friendLinks.ts";
+import {
+  acceptFriendInvite,
+  getFriendInvite,
+  getFriendLink,
+  needsProfile,
+  replaceFriendLink,
+} from "../services/friendLinks.ts";
 import { cheerWorkout, uncheerWorkout } from "../services/friendCheers.ts";
 import { friendPage, friendsTab } from "../services/friendReads.ts";
 import {
@@ -26,6 +32,7 @@ import { friendPhotoRoutes } from "./friendPhotos.ts";
 import { friendMonthRoutes } from "./friendMonth.ts";
 import { ranWithRoutes } from "./ranWith.ts";
 import { lifterOnly } from "./lifterOnly.ts";
+import { readBody } from "./readBody.ts";
 
 const refuse = (c: Context<HttpEnv>, refused: Failure) =>
   c.json({ error: refused.error.code, message: refused.error.message }, failureStatus(refused));
@@ -36,8 +43,14 @@ const notFound = (c: Context<HttpEnv>) =>
 function linkRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
-    .get("/link", async (c) => c.json(await getFriendLink(deps, c.get("caller"))))
-    .post("/link", async (c) => c.json(await replaceFriendLink(deps, c.get("caller"))))
+    .get("/link", async (c) => {
+      const refused = await needsProfile(deps, c.get("caller"));
+      return refused === null ? c.json(await getFriendLink(deps, c.get("caller"))) : refuse(c, refused);
+    })
+    .post("/link", async (c) => {
+      const refused = await needsProfile(deps, c.get("caller"));
+      return refused === null ? c.json(await replaceFriendLink(deps, c.get("caller"))) : refuse(c, refused);
+    })
     .get("/invites/:code", async (c) => {
       const code = FriendCode.safeParse(c.req.param("code"));
       if (!code.success) {
@@ -56,7 +69,7 @@ function linkRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .get("/sharing", async (c) => c.json(await getFriendSharing(deps, c.get("caller"))))
     .put("/sharing", async (c) => {
-      const sharing = FriendSharing.safeParse(await c.req.json().catch(() => null));
+      const sharing = await readBody(c, FriendSharing);
       if (!sharing.success) {
         return c.json(
           { error: "invalid_input", message: "Send all four switches: days, workouts, strength, weights." },
@@ -96,7 +109,7 @@ function friendRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     })
     .put("/:id/report", async (c) => {
       const id = AthleteID.safeParse(c.req.param("id"));
-      const spec = FriendReportSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, FriendReportSpec);
       if (!id.success || !spec.success) {
         return c.json({ error: "invalid_input", message: "Send a FriendReportSpec with an id and a reason." }, 400);
       }

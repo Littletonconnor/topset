@@ -1,7 +1,8 @@
 // A log line can be searched, counted and sent to crash reporting only when
 // it has one shape (RFC 0015, part 4): a level, a fixed message and an object
 // of snake_case fields that say nothing about the lifter. This checks every
-// `logger.log(...)` in the API.
+// `logger.log(...)` in the API, and every `addToEvent(...)`, which adds to a
+// request's one log line.
 import { logKeyProblem } from "../logKeys.ts";
 import { isTest, repoPath } from "./rule.ts";
 import type { Rule } from "./rule.ts";
@@ -41,6 +42,18 @@ function keyName(property: Node): string | null {
   return key.type === "Identifier" && typeof key.name === "string" ? key.name : stringLiteral(key);
 }
 
+/** `...addedToEvent()`: the request's own fields, each checked where addToEvent added it. */
+function isEventSpread(property: Node): boolean {
+  const { argument } = property;
+  return (
+    property.type === "SpreadElement" &&
+    isNode(argument) &&
+    argument.type === "CallExpression" &&
+    isNode(argument.callee) &&
+    argument.callee.name === "addedToEvent"
+  );
+}
+
 /** Problems with the fields object: spreads, computed keys and keys that fail logKeyProblem. */
 function fieldProblems(fields: unknown): [Node, string][] {
   if (!isNode(fields)) {
@@ -50,6 +63,9 @@ function fieldProblems(fields: unknown): [Node, string][] {
     return [[fields, "Pass log fields as an object literal, so each key can be checked here."]];
   }
   return fields.properties.filter(isNode).flatMap((property): [Node, string][] => {
+    if (isEventSpread(property)) {
+      return [];
+    }
     const name = property.type === "Property" ? keyName(property) : null;
     if (name === null) {
       return [[property, "Name each log field in the object literal: no spreads or computed keys."]];
@@ -57,6 +73,13 @@ function fieldProblems(fields: unknown): [Node, string][] {
     const problem = logKeyProblem(name);
     return problem === null ? [] : [[property, problem]];
   });
+}
+
+/** addToEvent takes an object literal, or a choice between two. */
+function addProblems(fields: unknown): [Node, string][] {
+  return isNode(fields) && fields.type === "ConditionalExpression"
+    ? [...fieldProblems(fields.consequent), ...fieldProblems(fields.alternate)]
+    : fieldProblems(fields);
 }
 
 function callProblems(args: readonly unknown[]): [Node, string][] {
@@ -88,6 +111,12 @@ export const logShape: Rule = {
     return {
       CallExpression(node) {
         const { callee } = node;
+        if (callee.type === "Identifier" && callee.name === "addToEvent") {
+          for (const [at, message] of addProblems(node.arguments[0])) {
+            context.report({ node: at, message });
+          }
+          return;
+        }
         if (callee.type !== "MemberExpression" || callee.property.type !== "Identifier") {
           return;
         }

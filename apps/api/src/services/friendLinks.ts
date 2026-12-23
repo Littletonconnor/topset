@@ -32,6 +32,21 @@ const noLink = (): Failure =>
     fix: "Ask your friend to send their link again.",
   });
 
+/**
+ * Why a caller can't have friends yet, or null. A lifter signs in before
+ * setup's first questions make their profile, and links and friendships
+ * belong to a profile.
+ */
+export async function needsProfile(deps: Deps, caller: Caller): Promise<Failure | null> {
+  const [row] = await deps.db.select({ id: athletes.id }).from(athletes).where(eq(athletes.id, caller.athleteId));
+  return row === undefined
+    ? failure("not_found", {
+        message: "Your profile isn't on Topset yet.",
+        fix: "Finish setting up the app, then try again.",
+      })
+    : null;
+}
+
 async function storeCode(deps: Deps, caller: Caller): Promise<FriendLink> {
   const code = newCode();
   const meta = writeMeta(caller, deps.now());
@@ -98,6 +113,10 @@ async function friendCount(deps: Deps, athleteId: AthleteID): Promise<number> {
 async function refusal(deps: Deps, caller: Caller, owner: AthleteID): Promise<Failure | null> {
   if (owner === caller.athleteId) {
     return failure("not_allowed", { message: "That's your own friend link.", fix: "Send it to a friend instead." });
+  }
+  const unready = await needsProfile(deps, caller);
+  if (unready !== null) {
+    return unready;
   }
   const [mine, theirs] = await Promise.all([friendCount(deps, caller.athleteId), friendCount(deps, owner)]);
   if (mine >= FRIENDS_MAX || theirs >= FRIENDS_MAX) {
