@@ -194,6 +194,8 @@ jobs:
   # Temporary, removed before this merges: the old look, the new look and the
   # fixes measured on one Mac, built optimised.
   measure:
+    # Named like the photo sets so the retry workflow queues it again too.
+    name: flows (measure)
     if: github.event_name == 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 120
@@ -220,6 +222,7 @@ jobs:
             cp -R "$kept/TopsetUITests" apps/ios/TopsetUITests
             cp "$kept/perf-budgets.json" perf-budgets.json
             cp "$kept/xcode.sh" apps/ios/scripts/xcode.sh
+            rm -rf apps/ios/build/perf
             apps/ios/scripts/xcode.sh perf > "$RUNNER_TEMP/$name.log" 2>&1 || true
             grep -E "error:|built" "$RUNNER_TEMP/$name.log" | grep -v "over the budget" | head -20 || true
             for file in apps/ios/build/perf/*.txt; do echo "measure: $name $(cat "$file")"; done
