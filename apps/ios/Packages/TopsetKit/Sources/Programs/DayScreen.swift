@@ -8,8 +8,8 @@ import SwiftUI
 /// One day of a program in a given week: every exercise with what that week
 /// asks for (sets × reps, weight or RPE, rest) and your AI's note. A deload
 /// week shows the lighter numbers; this week's changes show on the exercises
-/// they touch and in a card above them, each undoable. Press and hold an
-/// exercise to change it for this week or from now on, or ask your AI.
+/// they touch and in a card above them, each undoable. An exercise's ⋯, or a
+/// press and hold, changes it for this week or from now on, or asks your AI.
 struct DayScreen: View {
     /// This week's day, worked out off `body`.
     struct Resolved: Equatable {
@@ -62,12 +62,6 @@ struct DayScreen: View {
                     DayChangesCard(changes: lines) { undo($0) }
                 }
                 exercises(thisWeek)
-                if isActive {
-                    Text("Touch and hold an exercise to swap or change it.")
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .padding(.horizontal, Space.s4)
-                }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -112,16 +106,32 @@ struct DayScreen: View {
         VStack(spacing: 0) {
             ForEach(Array(thisWeek.rows.enumerated()), id: \.element.id) { index, row in
                 if index > 0 { Divider().padding(.leading, Space.s4 + 48 + Space.s3) }
-                DayExerciseRow(row: row, rest: thisWeek.whole == .rest)
-                    .contentShape(.rect)
-                    .onTapGesture { onRoute(.exercise(id: row.shown.exerciseID)) }
-                    .onLongPressGesture(minimumDuration: 0.4) { hold(row) }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { onRoute(.exercise(id: row.shown.exerciseID)) }
-                    .accessibilityAction(named: "Options") { hold(row) }
+                HStack(alignment: .top, spacing: 0) {
+                    DayExerciseRow(row: row, rest: thisWeek.whole == .rest)
+                        .contentShape(.rect)
+                        .onTapGesture { onRoute(.exercise(id: row.shown.exerciseID)) }
+                        .onLongPressGesture(minimumDuration: 0.4) { hold(row) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { onRoute(.exercise(id: row.shown.exerciseID)) }
+                        .accessibilityAction(named: "Options") { hold(row) }
+                    if isActive { menu(row) }
+                }
             }
         }
         .cardSurface()
+    }
+
+    /// The same choices as the sheet a press and hold opens.
+    private func menu(_ row: DayWeek.Row) -> some View {
+        MoreMenu("More for \(Catalog.name(row.shown.exerciseID))", placement: .inline) {
+            DaySlotMenu(
+                row: row, thisWeek: canChangeThisWeek ? week : nil, changesProgram: fromNowOn != nil, canAsk: canAsk
+            ) { perform($0, on: row) }
+        }
+        // The circle's middle sits on the middle of the exercise's name.
+        .padding(.top, Space.s1)
+        .padding(.leading, -Space.s3)
+        .padding(.trailing, Space.s2)
     }
 
     @ViewBuilder

@@ -15,11 +15,16 @@ extension FriendsScreen {
     func challengesTop(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
         let challenges = state?.challenges ?? .empty
         let today = LocalDate.string(for: .now)
-        if let result = Self.unseen(challenges, seen: state?.seenResults ?? [], today: today) {
-            ChallengeResultCard(result: result) { revealing = ChallengeResultRoute(id: result.id) }
+        let result = Self.unseen(challenges, seen: state?.seenResults ?? [], today: today)
+        if let result {
+            ChallengeResultCard(result: result, leads: !asked(state)) {
+                revealing = ChallengeResultRoute(id: result.id)
+            }
         }
         let groups = state?.clubs ?? .empty
-        if !ChallengeItem.isEmpty(challenges, groups) { section(challenges, groups, today: today) }
+        if !ChallengeItem.isEmpty(challenges, groups) {
+            section(challenges, groups, today: today, leads: result == nil && !asked(state))
+        }
     }
 
     /// With nothing running, the explainer or the Start row sits below This
@@ -29,15 +34,20 @@ extension FriendsScreen {
         let challenges = state?.challenges ?? .empty
         let groups = state?.clubs ?? .empty
         if ChallengeItem.isEmpty(challenges, groups) && !showsFirstFriend(state, tab: tab) {
-            section(challenges, groups, today: LocalDate.string(for: .now))
+            section(challenges, groups, today: LocalDate.string(for: .now), leads: false)
         }
     }
 
-    private func section(_ challenges: ChallengesRecord, _ groups: ClubsRecord, today: String) -> some View {
+    /// A friend asked "did you run with me?": it sits first, so its Yes is the page's solid blue button.
+    private func asked(_ state: FriendsState?) -> Bool { state?.runsTogether.asks.isEmpty == false }
+
+    private func section(_ challenges: ChallengesRecord, _ groups: ClubsRecord, today: String, leads: Bool)
+        -> some View
+    {
         FriendsChallengesSection(
             challenges: challenges, groups: groups, today: today, sync: sync, onStart: { starting = ChallengeStart() },
             onAccept: accept,
-            onDecline: decline, accepting: accepting)
+            onDecline: decline, accepting: accepting, leads: leads)
     }
 
     /// "Riley's in": the lifter's only friend, before either has played.
@@ -45,7 +55,7 @@ extension FriendsScreen {
     func firstFriend(_ state: FriendsState?, tab: FriendsTabRecord) -> some View {
         if showsFirstFriend(state, tab: tab), let friend = tab.people.first(where: { !$0.me }) {
             FirstFriendCard(
-                friend: friend, onDismiss: { firstFriendDone = true },
+                friend: friend, leads: !asked(state), onDismiss: { firstFriendDone = true },
                 onChallenge: { starting = ChallengeStart(friend: friend, kind: .week) })
         }
     }

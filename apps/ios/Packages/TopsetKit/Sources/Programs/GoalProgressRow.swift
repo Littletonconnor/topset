@@ -70,11 +70,7 @@ struct HighlightRow: View {
     var body: some View {
         let text = CheckInText.highlight(item)
         HStack(alignment: .top, spacing: Space.s3) {
-            Image(systemName: Self.symbol(item.kind)).font(.body.weight(.semibold))
-                .inFixedShape()
-                .foregroundStyle(item.asksForDecision ? Palette.attention : Palette.ink2)
-                .frame(width: 24)
-                .accessibilityHidden(true)
+            mark.frame(width: 24).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: text.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: text.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -90,7 +86,19 @@ struct HighlightRow: View {
         .padding(.vertical, Space.s1)
     }
 
-    static func symbol(_ kind: CheckInHighlight.Kind) -> String {
+    /// A new best keeps its gold star; anything else is a quiet symbol, orange when it asks for a decision.
+    @ViewBuilder private var mark: some View {
+        if let symbol = Self.symbol(item.kind) {
+            Image(systemName: symbol).font(.body.weight(.semibold))
+                .inFixedShape()
+                .foregroundStyle(item.asksForDecision ? Palette.attention : Palette.ink2)
+        } else {
+            NewBestMark(.star).padding(.top, Space.s1)
+        }
+    }
+
+    /// Nil for a new best, which shows as `NewBestMark`.
+    static func symbol(_ kind: CheckInHighlight.Kind) -> String? {
         switch kind {
         case .goalBehind: "arrow.down.right"
         case .muscleAdd: "plus.circle"
@@ -98,7 +106,7 @@ struct HighlightRow: View {
         case .muscleRemove: "minus.circle"
         case .stalled: "pause.circle"
         case .shortWeek: "calendar"
-        case .record: "star"
+        case .record: nil
         case .goalReachedEarly: "flag.checkered"
         }
     }
