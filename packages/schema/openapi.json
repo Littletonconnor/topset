@@ -4775,16 +4775,6 @@
           },
           "equipment_badge": {
             "$ref": "#/components/schemas/EquipmentBadge"
-          },
-          "cues": {
-            "default": [],
-            "maxItems": 3,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            }
           }
         },
         "required": [
@@ -4800,8 +4790,7 @@
           "laterality",
           "tracking",
           "icon",
-          "equipment_badge",
-          "cues"
+          "equipment_badge"
         ],
         "additionalProperties": false
       },

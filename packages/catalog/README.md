@@ -1,6 +1,6 @@
 # Exercise catalog (seed v0.3.0)
 
-694 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`.
+694 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`. `guides.json` holds how to do each lift and is written by hand.
 
 ## What's covered
 
@@ -42,6 +42,15 @@ Static stretching is left out on purpose: every logged set counts toward a muscl
 
 `meta.vocab` in the JSON lists every allowed value, and `meta.pattern_to_icon` shows how the 40 movement patterns roll up into the 22 icons.
 
+## How to do each lift
+
+`guides.json` has three parts: `sources` (a coach, the article or video, its link), `guides` (one to four cues in the order of the rep, then what to change when it goes wrong) and `lifts` (which guide each exercise uses). Lifts done the same way share a guide; one with a cue that isn't true of it gets its own.
+
+- Every cue and fix comes from a named coach's own work, or the maker's for a machine. Read the page before you write the line, and link that page.
+- Write it in Topset's words, never the coach's sentences: what to do in bold, then why it works in one or two short sentences.
+- Skip what every gym poster says. A cue earns its place by changing the rep.
+- A new exercise in `build.py` needs a line in `lifts`; `packages/schema/test/liftGuide.test.ts` fails without one.
+
 ## Choices worth knowing
 
 - Kettlebells and plates count as `dumbbell` loading (one implement, total weight); Smith machine counts as `machine`.
@@ -49,4 +58,4 @@ Static stretching is left out on purpose: every logged set counts toward a muscl
 - Neck work uses the `core` icon; hip abduction and adduction use the `abduction` icon; jumps use `squat`, throws `core` and rotator-cuff work `raise`. An exercise without its own drawing in the app shows its icon family's drawing.
 - Strongman implements, sandbags, medicine balls and tires load like a dumbbell (one implement, total weight); log and axle bars like a barbell.
 - Search reads apostrophes, hyphens and plurals loosely: "farmers carry", "pull ups" and "dips" all find their exercise.
-- Not yet included: a `variant_of` link (e.g. paused bench → bench press) for grouping progress, instructions/cues, and difficulty. All are easy to add as fields later.
+- Not yet included: a `variant_of` link (e.g. paused bench → bench press) for grouping progress, and difficulty. Both are easy to add as fields later.

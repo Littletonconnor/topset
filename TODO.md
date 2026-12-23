@@ -1395,18 +1395,6 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 - [ ] 🤖 A complication that opens today's workout.
 - [ ] 🙋 Log a workout from the Watch and check it on the phone.
 
-### How to do each exercise
-
-Every big app explains each lift, mostly with videos. Topset uses words and
-its own drawings. **Done when every catalog exercise has cues and its
-muscles shown on its Exercise screen.**
-
-- [ ] 🤖 Two to four cues and the main muscles for each catalog exercise,
-      written in `packages/catalog/build.py`.
-- [ ] 🤖 Shown on the Exercise screen and from the lift's ⋯ menu
-      mid-workout, with the exercise's drawing.
-- [ ] 🤖 On the canvas History page.
-
 ## Later
 
 ### Xcode 27
@@ -1464,6 +1452,18 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## How to do each exercise
+
+**Done when every catalog exercise has cues from a named coach and its
+muscles shown on its Exercise screen.**
+
+- [x] 🤖 One to four cues in the order of the rep and what to change when it
+      goes wrong for each catalog exercise, each from a coach's own work, in
+      `packages/catalog/guides.json`.
+- [x] 🤖 Shown on the Exercise screen and from the lift's ⋯ menu
+      mid-workout, with the exercise's drawing.
+- [x] 🤖 On the canvas Workout and History pages.
 
 ## Share a workout
 

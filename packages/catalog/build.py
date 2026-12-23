@@ -898,89 +898,9 @@ X("Barbell Lunge", "lunge", "quads,glutes", "adductors,hamstrings", "barbell", "
 X("Decline Leg Raise", "core_flexion", "abs,hip_flexors", "", "bodyweight,decline_bench", "decline bench leg raise,decline reverse crunch")
 X("Sledgehammer Swing", "core_rotation", "obliques,abs", "lats,front_delts,forearms", "tire", "sledgehammer slam,sledgehammer,tire strike,tire slam")
 
-# ---------------------------------------------------------------- FORM CUES
-# Two or three short cues for the lifts most people log, shown in the lift's
-# ⋯ menu under "How to do it". Each says what to do, in a few words.
-CUES = {
-    "barbell-bench-press": ["Eyes under the bar, feet flat", "Squeeze your shoulder blades together and down", "Touch low on the chest, press up and back"],
-    "incline-barbell-bench-press": ["Bench at 30 to 45 degrees", "Lower to the top of the chest", "Keep your shoulder blades pinned"],
-    "close-grip-bench-press": ["Hands just inside shoulder width", "Elbows close to your sides", "Touch the lower chest, press straight up"],
-    "dumbbell-bench-press": ["Dumbbells over your shoulders, palms forward", "Lower until they're beside your chest", "Press up and slightly in"],
-    "incline-dumbbell-bench-press": ["Bench at 30 to 45 degrees", "Lower to the sides of your upper chest", "Press up without clanking the bells"],
-    "machine-chest-press": ["Handles level with mid-chest", "Shoulders back against the pad", "Press out, then return slowly"],
-    "push-up": ["Hands under your shoulders", "Body straight from head to heels", "Chest to a fist's height off the floor"],
-    "chest-dip": ["Lean forward a little", "Lower until your shoulders are just below your elbows", "Press up to straight arms"],
-    "cable-fly": ["Soft bend in the elbows, fixed", "Hug a big tree in front of you", "Stop when your hands meet"],
-    "pec-deck": ["Seat so the handles are at chest height", "Elbows slightly bent", "Squeeze the handles together, open slowly"],
-    "back-squat": ["Bar on your upper back, grip tight", "Brace, then sit down between your heels", "Knees track over your toes, stand up through mid-foot"],
-    "front-squat": ["Bar on the front of your shoulders, elbows high", "Sit straight down, chest up", "Drive up keeping the elbows high"],
-    "goblet-squat": ["Hold the weight at your chest", "Elbows inside your knees at the bottom", "Stand up through your whole foot"],
-    "hack-squat": ["Feet mid-platform, shoulder width", "Lower until thighs are at least parallel", "Push through your whole foot"],
-    "smith-machine-squat": ["Feet slightly in front of the bar", "Sit down and back under control", "Drive up through mid-foot"],
-    "leg-press": ["Feet shoulder width, mid-platform", "Lower until your hips start to curl", "Press through your whole foot, knees soft at the top"],
-    "bulgarian-split-squat": ["Back foot laces-down on the bench", "Front foot far enough that the knee stays over the foot", "Drop the back knee straight down"],
-    "dumbbell-walking-lunge": ["Long step, torso tall", "Back knee to just above the floor", "Push through the front heel into the next step"],
-    "dumbbell-reverse-lunge": ["Step back, not out", "Lower the back knee straight down", "Drive up through the front foot"],
-    "dumbbell-step-up": ["Whole foot on the box", "Push through the top leg, not the bottom one", "Lower under control"],
-    "deadlift": ["Bar over mid-foot, shins close", "Brace and pull the slack out of the bar", "Push the floor away, bar stays against your legs"],
-    "sumo-deadlift": ["Wide stance, toes out, hands inside the knees", "Knees pushed out over the toes", "Chest up, push the floor apart"],
-    "trap-bar-deadlift": ["Stand in the centre of the bar", "Hips a little higher than a squat", "Stand up tall, push the floor away"],
-    "romanian-deadlift": ["Start standing, soft knees", "Push your hips back, bar slides down your thighs", "Stop when your hamstrings stretch, then stand"],
-    "dumbbell-romanian-deadlift": ["Dumbbells close to your legs", "Hips back, back flat", "Stand up by driving the hips forward"],
-    "good-morning": ["Bar on your upper back, soft knees", "Hips back until your torso nears level", "Back stays flat the whole way"],
-    "barbell-hip-thrust": ["Shoulder blades on the bench edge, bar over the hips", "Chin tucked, ribs down", "Drive up until hips are level, squeeze your glutes"],
-    "barbell-glute-bridge": ["Back on the floor, bar over the hips", "Heels close to your glutes", "Squeeze up until hips are level"],
-    "back-extension": ["Pad just below the hip crease", "Lower with a flat back", "Rise until your body is straight, no higher"],
-    "kettlebell-swing": ["Hike the bell back between your legs", "Snap the hips forward to float it", "Arms are ropes, the hips do the work"],
-    "leg-extension": ["Knee in line with the machine's pivot", "Pad just above the ankles", "Straighten fully, lower slowly"],
-    "lying-leg-curl": ["Knees just off the bench edge", "Hips stay down on the pad", "Curl all the way, lower slowly"],
-    "seated-leg-curl": ["Knee in line with the pivot, thigh pad snug", "Curl until your heels pass under the seat", "Let it back up slowly"],
-    "standing-calf-raise": ["Balls of the feet on the edge", "Full stretch at the bottom, pause", "Rise as high as you can"],
-    "seated-calf-raise": ["Pad snug on the lower thighs", "Let the heels drop all the way", "Push up to the top and hold a beat"],
-    "hip-abduction-machine": ["Sit tall, back on the pad", "Push the knees out under control", "Return slowly, don't let the plates touch"],
-    "overhead-press": ["Bar on the front of your shoulders, grip just outside", "Squeeze your glutes, ribs down", "Press up and move your head through"],
-    "push-press": ["Dip a few inches straight down", "Drive up hard with the legs", "Finish the press with the arms"],
-    "seated-dumbbell-shoulder-press": ["Back against the pad", "Dumbbells at ear height, palms forward", "Press up, stop short of clanking"],
-    "arnold-press": ["Start palms facing you at chin height", "Rotate the palms forward as you press", "Reverse it on the way down"],
-    "landmine-press": ["Bar end at the shoulder", "Press up and forward along the bar's path", "Keep your ribs down"],
-    "dumbbell-lateral-raise": ["Slight bend in the elbows", "Lead with the elbows, up to shoulder height", "Lower slowly, no swinging"],
-    "cable-lateral-raise": ["Cable set low, behind you", "Raise out to the side to shoulder height", "Lower slowly against the pull"],
-    "bent-over-dumbbell-reverse-fly": ["Hinge forward, back flat", "Raise out to the sides, elbows soft", "Squeeze the backs of your shoulders"],
-    "face-pull": ["Rope at face height", "Pull to your forehead, hands apart", "Finish with the knuckles pointing back"],
-    "barbell-row": ["Hinge to about 45 degrees, back flat", "Pull to your lower ribs", "Lower under control, torso stays put"],
-    "pendlay-row": ["Torso near level, bar on the floor", "Pull fast to the lower chest", "Return the bar to the floor each rep"],
-    "t-bar-row": ["Chest up, back flat", "Pull the handle to your chest", "Lower until your arms are straight"],
-    "single-arm-dumbbell-row": ["Hand and knee on the bench, back flat", "Pull the dumbbell to your hip", "Let it hang to a full stretch"],
-    "seated-cable-row": ["Sit tall, knees soft", "Pull to your belly, shoulders back", "Reach forward without rounding"],
-    "inverted-row": ["Body straight, heels down", "Pull your chest to the bar", "Lower to straight arms"],
-    "lat-pulldown": ["Thighs locked under the pad", "Pull the bar to your upper chest", "Elbows down and back, return slowly"],
-    "pull-up": ["Hands just outside your shoulders", "Pull until your chin clears the bar", "Lower to straight arms each rep"],
-    "chin-up": ["Palms facing you, shoulder width", "Pull your chest toward the bar", "Lower all the way"],
-    "barbell-shrug": ["Arms straight, bar at your thighs", "Shoulders straight up to your ears", "Hold a beat, lower slowly"],
-    "dumbbell-shrug": ["Dumbbells at your sides", "Shoulders straight up, no rolling", "Pause at the top"],
-    "barbell-curl": ["Elbows pinned at your sides", "Curl without swinging your body", "Lower all the way down"],
-    "dumbbell-curl": ["Palms forward, elbows still", "Curl up, turning the pinkie up", "Lower slowly to straight arms"],
-    "hammer-curl": ["Palms facing each other", "Elbows still at your sides", "Lower under control"],
-    "incline-dumbbell-curl": ["Bench at about 60 degrees, arms hanging", "Curl without moving the elbows forward", "Lower to a full stretch"],
-    "ez-bar-preacher-curl": ["Armpits snug on the pad", "Curl up, don't lift off the pad", "Lower almost straight, slowly"],
-    "triceps-rope-pushdown": ["Elbows pinned at your sides", "Push down and pull the rope apart", "Let it rise to about 90 degrees"],
-    "ez-bar-skull-crusher": ["Upper arms angled slightly back", "Lower the bar behind your forehead", "Only the elbows bend"],
-    "overhead-cable-triceps-extension": ["Face away from the cable, elbows by your ears", "Straighten your arms forward and up", "Let the elbows bend to a full stretch"],
-    "overhead-dumbbell-triceps-extension": ["Hold one dumbbell overhead with both hands", "Lower behind your head, elbows in", "Straighten fully"],
-    "plank": ["Elbows under your shoulders", "Squeeze glutes, ribs down", "Body straight, breathe"],
-    "hanging-leg-raise": ["Hang still, no swinging", "Curl your pelvis up as the legs rise", "Lower slowly"],
-    "cable-crunch": ["Kneel, rope beside your head", "Curl your ribs toward your hips", "Hips stay still"],
-    "ab-wheel-rollout": ["Start on your knees, ribs down", "Roll out as far as you can keep your back flat", "Pull back with your abs"],
-    "pallof-press": ["Stand side-on to the cable", "Press straight out from your chest", "Don't let it turn you"],
-    "farmer-s-carry": ["Stand tall, shoulders back", "Short, quick steps", "Grip hard, don't let the weights swing"],
-}
-
 # ---------------------------------------------------------------- VALIDATE + WRITE
 errs = []
 ids = Counter(r["id"] for r in rows)
-errs += [f"cues for unknown id {i}" for i in CUES if i not in ids]
-for r in rows:
-    r["cues"] = CUES.get(r["id"], [])
 errs += [f"duplicate id {i}" for i, n in ids.items() if n > 1]
 alias_owner = {}
 for r in rows:
@@ -997,8 +917,8 @@ if errs:
     sys.exit("\n".join(errs))
 
 meta = {
-    "version": "0.5.0",
-    "generated": "2026-12-17",
+    "version": "0.6.0",
+    "generated": "2026-12-23",
     "count": len(rows),
     "vocab": {
         "movement_pattern": sorted(PATTERNS), "muscles": sorted(MUSCLES),

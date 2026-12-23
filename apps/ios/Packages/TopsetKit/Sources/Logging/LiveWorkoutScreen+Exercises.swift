@@ -60,7 +60,7 @@ extension LiveWorkoutScreen {
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             style: SetsSheet.name(of: item.scheme),
             hasWhy: why != nil,
-            hasCues: !cues(of: item).isEmpty,
+            hasCues: guided(item) != nil,
             actions: menuActions(item, why: why ?? [])
         )
         exerciseRow(entry, menu: menu)
@@ -85,9 +85,9 @@ extension LiveWorkoutScreen {
         }
     }
 
-    /// The lift's form cues from the catalog, empty for most lifts.
-    func cues(of exercise: WorkoutExercise) -> [String] {
-        Catalog.exercise(exercise.exerciseID)?.formCues ?? []
+    /// The lift as the catalog has it, when it has a guide: every lift but the lifter's own.
+    func guided(_ exercise: WorkoutExercise) -> CatalogExercise? {
+        exercise.exerciseID.hasPrefix("cx_") ? nil : Catalog.exercise(exercise.exerciseID)
     }
 
     /// Whether the lift takes a weight, so warm-ups make sense.
@@ -196,7 +196,7 @@ extension LiveWorkoutScreen {
     func menuActions(_ exercise: WorkoutExercise, why: [WhyThisWeight.Part]) -> ExerciseMenu.Actions {
         ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
-            howTo: { sheet = .howTo(exercise, cues(of: exercise)) },
+            howTo: { if let lift = guided(exercise) { sheet = .howTo(lift) } },
             why: { sheet = .why(exercise, why) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },

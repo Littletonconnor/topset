@@ -6,7 +6,7 @@ import Training
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
 /// and its long press, kept short and flat, with no menu inside it and no
 /// label long enough to wrap: History, Note and Swap in a labelled row on
-/// top; How to do it, when the catalog has form cues for the lift, and Why
+/// top; How to do it, on every lift but the lifter's own, and Why
 /// this weight, when Topset has a reason for today's load; Sets…, which
 /// names today's set style and opens the Sets sheet (style, warm-up,
 /// superset, added weight), and Edit in program; then Remove, whose question also offers to skip the rest when
@@ -16,7 +16,7 @@ import Training
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
-        /// Opens the lift's form cues.
+        /// Opens the lift's cues from expert coaches.
         let howTo: () -> Void
         /// Opens why today's load is what it is.
         let why: () -> Void
@@ -37,7 +37,7 @@ struct ExerciseMenu: View {
     let style: String
     /// Whether Topset can say why today's load is what it is.
     var hasWhy = false
-    /// Whether the catalog has form cues for the lift.
+    /// Whether the lift has cues from expert coaches.
     var hasCues = false
     let actions: Actions
 
@@ -85,35 +85,20 @@ extension ExerciseMenu {
     }
 }
 
-/// A few parts that explain, from the lift's ⋯ menu. Why this weight: a
-/// titled part for each thing behind today's load, each with what it means
-/// and what to do. How to do it: the lift's form cues, one line each.
+/// Why this weight, from the lift's ⋯ menu: a titled part for each thing
+/// behind today's load, each with what it means and what to do.
 /// Explains only, so it has a close button and no Done.
 struct ExplainSheet: View {
     let title: LocalizedStringKey
     let parts: [WhyThisWeight.Part]
     @Environment(\.dismiss) private var dismiss
 
-    init(title: LocalizedStringKey, parts: [WhyThisWeight.Part]) {
-        self.title = title
-        self.parts = parts
-    }
-
-    /// Plain lines with no titles, such as form cues.
-    init(title: LocalizedStringKey, lines: [String]) {
-        self.init(title: title, parts: lines.map { WhyThisWeight.Part(title: $0) })
-    }
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
                     ForEach(parts, id: \.self) { part in
-                        if part.reason == nil, part.detail == nil {
-                            Text(verbatim: part.title).font(.topsetBody).foregroundStyle(Palette.ink)
-                        } else {
-                            explained(part)
-                        }
+                        explained(part)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
