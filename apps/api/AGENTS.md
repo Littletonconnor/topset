@@ -40,7 +40,11 @@ the AI's tools, so the two can never disagree.
 - Log with the logger in `src/log.ts`, never `console`. Scripts may print.
   Every line reaches Sentry when `SENTRY_DSN` is set (`src/crashReporting.ts`,
   the only file that imports `@sentry/node`); an `error` line with `err`
-  becomes a Sentry issue. Write the log with the code, not later: a new route
+  becomes a Sentry issue that alerts, and a `warn` line with `err` one that
+  waits to be burned down. Each request ends in one `request` line: say what
+  you learn about it with `addToEvent({ ... })` (`src/requestEvent.ts`), never
+  in a second line, and read bodies with `readBody`, which records the field
+  that was refused. Write the log with the code, not later: a new route
   or tool that can fail unexpectedly lets the error throw (the app's onError
   and `bind` log it), and a catch that binds an error rethrows or logs it.
   The lint rules `log-shape` and `caught-errors` enforce it: the message is a

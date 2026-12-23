@@ -2,8 +2,10 @@
 // that imports the SDK: everything else logs through src/log.ts, whose lines
 // reach Sentry through the forward this returns. Without a DSN nothing starts.
 import * as Sentry from "@sentry/node";
-import type { ErrorEvent, ExhaustiveDataCollection } from "@sentry/node";
+import type { Breadcrumb, ErrorEvent, ExhaustiveDataCollection } from "@sentry/node";
 import type { Fields, Forward, Level } from "./log.ts";
+import { RequestIssue } from "./requestEvent.ts";
+import { scrubText } from "./scrub.ts";
 
 export interface CrashReportingOptions {
   readonly dsn: string | undefined;
@@ -13,7 +15,7 @@ export interface CrashReportingOptions {
 }
 
 export interface CrashReporting {
-  /** Hands one log line to Sentry: as a log, and as an issue when it carries an error. */
+  /** Hands one log line to Sentry: as a log, and as an issue when a warn or error line carries an error. */
   readonly forward: Forward;
   /** Sends what is queued, then stops. Waits at most `ms`. */
   readonly close: (ms: number) => Promise<void>;
@@ -36,24 +38,21 @@ const NOTHING_COLLECTED = {
   frameContextLines: 5,
 } satisfies ExhaustiveDataCollection;
 
-/** Drizzle's query errors end with the query's bound values: loads, reps, ids. */
-const QUERY_PARAMS = /\s*params:[\s\S]*$/u;
-
-/** An exception's message without the values a failed query carried. */
-export function scrubMessage(message: string): string {
-  return message.replace(QUERY_PARAMS, " params: [dropped]");
-}
-
 /**
  * The event as sent: no request (its path carries record ids), no user, and
- * no query values in any exception's message, its causes' included.
+ * nothing an exception's message quotes, its causes' included.
  */
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   const values = event.exception?.values?.map((exception) =>
-    exception.value === undefined ? exception : { ...exception, value: scrubMessage(exception.value) },
+    exception.value === undefined ? exception : { ...exception, value: scrubText(exception.value) },
   );
   const { request: _request, user: _user, ...rest } = event;
   return values === undefined ? rest : { ...rest, exception: { ...event.exception, values } };
+}
+
+/** Outgoing calls name the lifter's account in their address, and console lines can hold anything: neither is a step worth keeping. */
+export function keepBreadcrumb(crumb: Breadcrumb): Breadcrumb | null {
+  return crumb.category === "http" || crumb.category === "fetch" || crumb.category === "console" ? null : crumb;
 }
 
 type Attribute = string | number | boolean;
@@ -64,7 +63,14 @@ export function attributesOf(fields: Fields): Record<string, Attribute> {
     if (value instanceof Error) {
       return [[`${key}_name`, value.name]];
     }
-    return typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? [[key, value]] : [];
+    // Random, made for one request: the one UUID that is about nobody.
+    if (key === "request_ref" && typeof value === "string") {
+      return [[key, value]];
+    }
+    if (typeof value === "string") {
+      return [[key, scrubText(value)]];
+    }
+    return typeof value === "number" || typeof value === "boolean" ? [[key, value]] : [];
   });
   return Object.fromEntries(entries);
 }
@@ -76,15 +82,62 @@ const SEND: Readonly<Record<Level, (message: string, attributes: Record<string, 
   error: Sentry.logger.error,
 };
 
+/** Issues one kind of failure may send an hour. Every one is still a log line; past this the quota matters more. */
+const ISSUES_PER_HOUR = 20;
+const HOUR_MS = 3_600_000;
+
+/** Lets each kind of issue through a fixed number of times an hour, so an outage can't spend the month's quota. */
+export function issueThrottle(now: () => number, perHour = ISSUES_PER_HOUR): (kind: string) => boolean {
+  const sent = new Map<string, { since: number; count: number }>();
+  return (kind) => {
+    const at = now();
+    const last = sent.get(kind);
+    const window = last === undefined || at - last.since >= HOUR_MS ? { since: at, count: 0 } : last;
+    sent.set(kind, { since: window.since, count: window.count + 1 });
+    return window.count < perHour;
+  };
+}
+
+const mayReport = issueThrottle(() => performance.now());
+
+/** The database's own code for what went wrong (23505, a unique clash), from whichever error in the chain has one. */
+export function causeCode(error: Error): string | null {
+  if ("code" in error && typeof error.code === "string") {
+    return error.code;
+  }
+  return error.cause instanceof Error ? causeCode(error.cause) : null;
+}
+
+interface ReportedLine {
+  readonly level: "error" | "warn";
+  readonly msg: string;
+  readonly err: Error;
+  readonly attributes: Readonly<Record<string, Attribute>>;
+}
+
+/** Sends the line's error as an issue: "error" lines alert, "warn" lines wait to be burned down. */
+function report(line: ReportedLine): void {
+  const { level, msg, err, attributes } = line;
+  const grouping = err instanceof RequestIssue ? err.grouping : [err.name, String(attributes.route ?? attributes.tool)];
+  if (!mayReport([msg, ...grouping].join(" "))) {
+    return;
+  }
+  Sentry.withScope((scope) => {
+    const code = causeCode(err);
+    scope.setLevel(level === "warn" ? "warning" : "error");
+    scope.setTags({ ...attributes, msg, ...(code === null ? {} : { cause_code: code }) });
+    if (err instanceof RequestIssue) {
+      scope.setFingerprint([msg, ...err.grouping]);
+    }
+    Sentry.captureException(err);
+  });
+}
+
 function forward(level: Level, msg: string, fields: Fields): void {
   const attributes = attributesOf(fields);
   SEND[level](msg, attributes);
-  if (level === "error" && fields.err instanceof Error) {
-    const { err } = fields;
-    Sentry.withScope((scope) => {
-      scope.setTags({ ...attributes, msg });
-      Sentry.captureException(err);
-    });
+  if ((level === "error" || level === "warn") && fields.err instanceof Error) {
+    report({ level, msg, err: fields.err, attributes });
   }
 }
 
@@ -101,6 +154,7 @@ export function startCrashReporting(options: CrashReportingOptions): CrashReport
     // Request timing is in the request logs; no spans, so no traced URLs.
     tracesSampleRate: 0,
     beforeSend: scrubEvent,
+    beforeBreadcrumb: keepBreadcrumb,
   });
   return {
     forward,

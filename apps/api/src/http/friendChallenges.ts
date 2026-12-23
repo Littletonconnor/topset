@@ -18,6 +18,7 @@ import { startChallenge } from "../services/friendChallengeStart.ts";
 import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { readBody } from "./readBody.ts";
 
 type Answer = (deps: Deps, caller: Caller, id: ChallengeID) => Promise<Failure | null>;
 
@@ -46,7 +47,7 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
     .get("/challenges", async (c) => c.json(await getChallenges(deps, c.get("caller"))))
     .put("/challenges/:challengeId", async (c) => {
       const id = ChallengeID.safeParse(c.req.param("challengeId"));
-      const spec = ChallengeSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, ChallengeSpec);
       if (!id.success || !spec.success || spec.data.id !== id.data) {
         return c.json({ error: "invalid_input", message: "Send a ChallengeSpec whose id matches the path." }, 400);
       }

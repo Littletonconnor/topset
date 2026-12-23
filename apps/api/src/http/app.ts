@@ -4,8 +4,7 @@
 // App links (/open/*) and the file that lets the iPhone app claim them.
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { routePath } from "hono/route";
-import { databaseIsUp } from "../services/health.ts";
+import { pingDatabase } from "../services/health.ts";
 import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -23,30 +22,31 @@ import { supportRoutes } from "./supportPage.ts";
 import { termsRoutes } from "./termsPage.ts";
 import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
 import { reportRoutes } from "./reports.ts";
+import { requestLog, routeOf } from "./requestLog.ts";
 import { REQUEST_LIMITS, requestLimiter } from "./requestLimits.ts";
 import { exerciseRoutes, programRoutes } from "./programs.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
 
-/**
- * The route that answered, as registered (/v1/sessions/:id): never the path
- * itself, which carries record ids.
- */
-function routeOf(c: Context<HttpEnv>): string {
-  return routePath(c, -1);
+/** Whether the server and its database are up, for Railway's checks. */
+function healthCheck({ deps, logger }: Pick<HttpOptions, "deps" | "logger">) {
+  return async (c: Context<HttpEnv>) => {
+    try {
+      await pingDatabase(deps);
+      return c.json({ ok: true });
+    } catch (error) {
+      logger.log("error", "database unreachable", { err: error });
+      return c.json({ ok: false, database: "unreachable" }, 503);
+    }
+  };
 }
 
 export function createHttpApp(options: HttpOptions) {
   const { deps, logger } = options;
   const app = new Hono<HttpEnv>();
 
-  app.use(async (c, next) => {
-    const started = performance.now();
-    await next();
-    const ms = Math.round((performance.now() - started) * 10) / 10;
-    logger.log("info", "request", { method: c.req.method, route: routeOf(c), status: c.res.status, ms });
-  });
+  app.use(requestLog(logger));
 
   app.onError((err, c) => {
     logger.log("error", "unhandled", { method: c.req.method, route: routeOf(c), err });
@@ -58,9 +58,7 @@ export function createHttpApp(options: HttpOptions) {
   const limiter = requestLimiter(options.limits ?? REQUEST_LIMITS, deps.now, logger);
   app.use(limiter.body, limiter.anonymous);
 
-  app.get("/healthz", async (c) =>
-    (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),
-  );
+  app.get("/healthz", healthCheck(options));
 
   app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", pageImageRoutes());
   app.route("/", privacyRoutes()).route("/", termsRoutes());

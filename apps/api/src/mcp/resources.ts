@@ -15,6 +15,7 @@ import {
   RESOURCES,
 } from "@topset/schema/mcp/resources.ts";
 import type { ResourceContract } from "@topset/schema/mcp/resources.ts";
+import { addToEvent } from "../requestEvent.ts";
 import { hasScope } from "../services/caller.ts";
 import { searchCatalog } from "../services/catalog.ts";
 import type { Searchable } from "../services/catalog.ts";
@@ -25,6 +26,19 @@ import type { CallContext } from "./calls.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { insightTemplates } from "./homeCheck.ts";
 import { METHODOLOGY } from "./methodology.ts";
+
+/** Reads a resource; a throw that isn't a refusal is a server bug, logged before MCP turns it into an error reply. */
+async function readLogged(context: CallContext, resource: ResourceContract, read: Read): Promise<string> {
+  addToEvent({ resource: resource.name });
+  try {
+    return await read(context);
+  } catch (error) {
+    if (!(error instanceof McpError)) {
+      context.logger.log("error", "resource failed", { resource: resource.name, err: error });
+    }
+    throw error;
+  }
+}
 
 type Read = (context: CallContext) => Promise<string> | string;
 
@@ -85,7 +99,9 @@ function register(server: McpServer, context: CallContext, resource: ResourceCon
     resource.name,
     uri,
     { title, description, mimeType, annotations },
-    async (): Promise<ReadResourceResult> => ({ contents: [{ uri, mimeType, text: await read(context) }] }),
+    async (): Promise<ReadResourceResult> => ({
+      contents: [{ uri, mimeType, text: await readLogged(context, resource, read) }],
+    }),
   );
 }
 

@@ -12,6 +12,7 @@ import { askRanWith, getRunsTogether, removeRanWith, runNearby } from "../servic
 import { answerRanWith } from "../services/ranWithAnswer.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { readBody } from "./readBody.ts";
 
 const refuse = (c: Context<HttpEnv>, refused: Failure) =>
   c.json({ error: refused.error.code, message: refused.error.message }, failureStatus(refused));
@@ -33,7 +34,7 @@ export function ranWithRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .put("/runs/:sessionId/with", async (c) => {
       const id = SessionID.safeParse(c.req.param("sessionId"));
-      const spec = RanWithSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, RanWithSpec);
       if (!id.success || !spec.success) {
         return c.json({ error: "invalid_input", message: "Send a RanWithSpec: 1 to 10 friend ids." }, 400);
       }
@@ -42,7 +43,7 @@ export function ranWithRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .post("/runs/asks/:askId/answer", async (c) => {
       const id = RanWithID.safeParse(c.req.param("askId"));
-      const answer = RanWithAnswer.safeParse(await c.req.json().catch(() => null));
+      const answer = await readBody(c, RanWithAnswer);
       if (!id.success || !answer.success) {
         return c.json({ error: "invalid_input", message: "Send a RanWithAnswer: yes true or false." }, 400);
       }

@@ -8,6 +8,7 @@ import { measuredSession } from "../services/setMeasures.ts";
 import { earlierSessionDate, getSession, listSessions } from "../services/sessions.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { readBody } from "./readBody.ts";
 
 export function sessionRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
   const { deps, logger } = options;
@@ -30,8 +31,7 @@ export function sessionRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
       return session === null ? c.json({ error: "not_found" }, 404) : c.json(session);
     })
     .put("/:id", async (c) => {
-      const body: unknown = await c.req.json().catch(() => null);
-      const session = Session.safeParse(body);
+      const session = await readBody(c, Session);
       if (!session.success || session.data.id !== c.req.param("id")) {
         return c.json({ error: "invalid_input", message: "Send a whole Session whose id matches the path." }, 400);
       }

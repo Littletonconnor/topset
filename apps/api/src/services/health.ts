@@ -2,11 +2,7 @@
 import { sql } from "drizzle-orm";
 import type { Deps } from "./caller.ts";
 
-export async function databaseIsUp(deps: Deps): Promise<boolean> {
-  try {
-    await deps.db.execute(sql`select 1`);
-    return true;
-  } catch {
-    return false;
-  }
+/** Asks the database for nothing. Throws what stopped it from answering. */
+export async function pingDatabase(deps: Deps): Promise<void> {
+  await deps.db.execute(sql`select 1`);
 }

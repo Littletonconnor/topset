@@ -12,8 +12,7 @@ import { liftSuppression, recordInsightEvent } from "../services/insightEvents.t
 import { activeSuppressions, liveInsights, toInsight } from "../services/insightRows.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { lifterOnly } from "./lifterOnly.ts";
-
-const body = async (c: { req: { json: () => Promise<unknown> } }): Promise<unknown> => c.req.json().catch(() => null);
+import { readBody } from "./readBody.ts";
 
 export function homeRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
@@ -24,7 +23,7 @@ export function homeRoutes(options: Pick<HttpOptions, "deps">) {
       return layout === null ? c.json({ error: "not_found" }, 404) : c.json(layout);
     })
     .put("/layout", async (c) => {
-      const spec = HomeLayoutSpec.safeParse(await body(c));
+      const spec = await readBody(c, HomeLayoutSpec);
       if (!spec.success) {
         return c.json({ error: "invalid_input", message: "Send a whole HomeLayoutSpec." }, 400);
       }
@@ -39,7 +38,7 @@ export function goalRoutes(options: Pick<HttpOptions, "deps">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json({ goals: await listGoals(deps, c.get("caller")) }))
     .put("/:id", async (c) => {
-      const spec = LifterGoalSpec.safeParse(await body(c));
+      const spec = await readBody(c, LifterGoalSpec);
       if (!spec.success || spec.data.id !== c.req.param("id")) {
         return c.json(
           { error: "invalid_input", message: "Send a whole LifterGoalSpec whose id matches the path." },
@@ -62,7 +61,7 @@ export function insightRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .post("/:id/events", async (c) => {
       const id = InsightID.safeParse(c.req.param("id"));
-      const event = InsightEventSpec.safeParse(await body(c));
+      const event = await readBody(c, InsightEventSpec);
       if (!id.success || !event.success) {
         return c.json({ error: "invalid_input", message: "Send a whole InsightEventSpec." }, 400);
       }

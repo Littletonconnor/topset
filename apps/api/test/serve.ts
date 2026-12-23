@@ -57,6 +57,7 @@ export async function serveApp(
       devSignIn: signIn.mode === "dev",
       readsPerMinute: options.readsPerMinute ?? ROOMY_READS,
       developers: options.developers ?? [],
+      logger,
     }),
   });
   // Middleware takes (c, next); an endpoint takes (c).

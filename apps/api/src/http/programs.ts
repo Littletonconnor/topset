@@ -11,6 +11,7 @@ import { saveProgram } from "../services/programUpload.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { lifterOnly } from "./lifterOnly.ts";
+import { readBody } from "./readBody.ts";
 
 export function programRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
@@ -18,7 +19,7 @@ export function programRoutes(options: Pick<HttpOptions, "deps">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json({ programs: await listPrograms(deps, c.get("caller")) }))
     .put("/:id", async (c) => {
-      const upload = ProgramUpload.safeParse(await c.req.json().catch(() => null));
+      const upload = await readBody(c, ProgramUpload);
       if (!upload.success || upload.data.id !== c.req.param("id")) {
         return c.json(
           { error: "invalid_input", message: "Send a whole ProgramUpload whose id matches the path." },
@@ -44,7 +45,7 @@ export function exerciseRoutes(options: Pick<HttpOptions, "deps">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json({ exercises: await listCustomExercises(deps, c.get("caller")) }))
     .put("/:id", async (c) => {
-      const spec = CustomExerciseSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, CustomExerciseSpec);
       if (!spec.success || spec.data.id !== c.req.param("id")) {
         return c.json(
           { error: "invalid_input", message: "Send a whole custom exercise whose id matches the path." },

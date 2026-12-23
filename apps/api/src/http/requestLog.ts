@@ -1,0 +1,95 @@
+// The one line every request ends in (src/requestEvent.ts), and the issues a
+// request can raise without anything throwing: it was slow, or the app sent
+// what the contract refuses.
+import { randomUUID } from "node:crypto";
+import type { Context, MiddlewareHandler } from "hono";
+import { routePath } from "hono/route";
+import type { Logger } from "../log.ts";
+import { RequestIssue, addToEvent, addedToEvent, inRequest, requestRef, tenths } from "../requestEvent.ts";
+import type { HttpEnv } from "./context.ts";
+
+/** The phone names its request here, so its failure and this server's line can be read together. */
+export const REQUEST_REF_HEADER = "X-Topset-Request";
+
+/** A reply this late is worth an issue: every budget in perf-budgets.json is under half of it. */
+export const SLOW_MS = 1000;
+
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
+/** The iPhone app's own User-Agent: Topset/568.1 CFNetwork/... */
+const APP_AGENT = /^Topset\/(\d+(?:\.\d+)*) /u;
+const CODE = /^[a-z][a-z_]*$/u;
+
+/**
+ * The route that answered, as registered (/v1/sessions/:id): never the path
+ * itself, which carries record ids.
+ */
+export function routeOf(c: Context<HttpEnv>): string {
+  return routePath(c, -1);
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+/** The code a refusal's body names: {error: "not_found"}, {error: {code: "scope_missing"}} or MCP's numeric one. */
+export async function refusalOf(response: Response): Promise<string | null> {
+  if (response.status < 400 || response.headers.get("content-type")?.startsWith("application/json") !== true) {
+    return null;
+  }
+  const body: unknown = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  const error = isObject(body) ? body.error : null;
+  const code = isObject(error) ? error.code : error;
+  if (typeof code === "number") {
+    return `rpc_${Math.abs(code)}`;
+  }
+  return typeof code === "string" && CODE.test(code) ? code : null;
+}
+
+interface Answered {
+  readonly method: string;
+  readonly route: string;
+  readonly status: number;
+  readonly ms: number;
+}
+
+/** Issues for a request that answered, but not as it should have. */
+function raiseIssues(logger: Logger, answered: Answered): void {
+  const { method, route, status, ms } = answered;
+  const { caller, invalid_at: at = "id", invalid_rule: rule = "mismatch" } = addedToEvent();
+  if (ms >= SLOW_MS) {
+    logger.log("warn", "request slow", { method, route, ms, err: new RequestIssue("Slow request", [method, route]) });
+  }
+  if (status === 400 && caller === "app") {
+    const err = new RequestIssue("The app sent what the contract refuses", [method, route, `${at}`, `${rule}`]);
+    logger.log("warn", "app request refused", { method, route, err });
+  }
+}
+
+export function requestLog(logger: Logger): MiddlewareHandler<HttpEnv> {
+  return async (c, next) => {
+    const sent = c.req.header(REQUEST_REF_HEADER);
+    await inRequest(sent !== undefined && UUID.test(sent) ? sent.toLowerCase() : randomUUID(), async () => {
+      const started = performance.now();
+      await next();
+      const ms = tenths(performance.now() - started);
+      const { method } = c.req;
+      const route = routeOf(c);
+      const { status } = c.res;
+      c.header(REQUEST_REF_HEADER, requestRef());
+      const refusal = await refusalOf(c.res);
+      if (refusal !== null) {
+        addToEvent({ refusal });
+      }
+      const build = APP_AGENT.exec(c.req.header("user-agent") ?? "")?.[1];
+      if (build !== undefined) {
+        addToEvent({ app_build: build });
+      }
+      // Railway asks twice a minute whether the server is up. Only a slow or failed answer is news.
+      if (route !== "/healthz" || status !== 200 || ms >= SLOW_MS) {
+        logger.log("info", "request", { method, route, status, ms, ...addedToEvent() });
+      }
+      raiseIssues(logger, { method, route, status, ms });
+    });
+  };
+}
