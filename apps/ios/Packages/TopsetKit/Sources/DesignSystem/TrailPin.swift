@@ -34,12 +34,11 @@ struct PinOutline: Equatable {
 
     var path: Path {
         let (left, right) = (foot(towards: -1), foot(towards: 1))
-        let neck = middle + radius * 1.55
         let aside = radius * Self.turn * 0.72
         return Path { path in
             path.move(to: tip)
             path.addCurve(
-                to: left.point, control1: CGPoint(x: tip.x - radius * 0.1, y: neck),
+                to: left.point, control1: CGPoint(x: tip.x - radius * 0.1, y: tip.y),
                 control2: CGPoint(x: max(left.point.x, tip.x - aside), y: left.point.y + radius * 0.05 * left.round))
             path.addArc(
                 center: CGPoint(x: first, y: middle), radius: radius,
@@ -51,7 +50,7 @@ struct PinOutline: Equatable {
             path.addCurve(
                 to: tip,
                 control1: CGPoint(x: min(right.point.x, tip.x + aside), y: right.point.y + radius * 0.05 * right.round),
-                control2: CGPoint(x: tip.x + radius * 0.1, y: neck))
+                control2: CGPoint(x: tip.x + radius * 0.1, y: tip.y))
             path.closeSubpath()
         }
     }
@@ -65,7 +64,7 @@ struct PinOutline: Equatable {
         let reach = radius * 0.62
         let end = side < 0 ? first : last
         let beyond = (tip.x + side * reach - end) * side
-        let round = min(max(beyond / reach, 0), 1)
+        let round = min(max(beyond / reach, 0), 1.9)
         let angle = Self.turn * round
         let x = beyond > 0 ? end + side * radius * sin(angle) : tip.x + side * reach
         return (CGPoint(x: x, y: middle + radius * cos(angle)), angle, round)
@@ -134,7 +133,8 @@ struct TrailPin<Face: View>: View {
     }
 
     var body: some View {
-        let outline = PinOutline(tip: CGPoint(x: lean, y: 0), first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
+        let outline = PinOutline(
+            tip: CGPoint(x: lean, y: 0), first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
         PinBody(outline: outline, light: light, sunOnRight: sunOnRight)
             .overlay(alignment: .top) { face.pinRing(mine: mine).fixedSize().padding(.top, PinOutline.ring) }
     }
