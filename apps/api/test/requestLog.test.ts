@@ -89,6 +89,12 @@ describe("what the app sends that the contract refuses", () => {
     expect(typeof requests()[0]?.invalid_at).toBe("string");
   });
 
+  it("claims no field when something other than the body was refused", async () => {
+    await fetch(`${served.url}/v1/sessions?from=yesterday&to=today`, { headers: auth });
+    const issue = lines.find((line) => line.msg === "app request refused");
+    expect(String(issue?.fields.err)).toContain("GET /v1/sessions unspecified invalid_input");
+  });
+
   it("says when the body isn't JSON at all", async () => {
     await send("/v1/metrics", "{");
     expect(requests()[0]).toMatchObject({ status: 400, json_unreadable: true });

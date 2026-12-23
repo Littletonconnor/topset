@@ -56,7 +56,8 @@ interface Answered {
 /** Issues for a request that answered, but not as it should have. */
 function raiseIssues(logger: Logger, answered: Answered): void {
   const { method, route, status, ms } = answered;
-  const { caller, invalid_at: at = "id", invalid_rule: rule = "mismatch" } = addedToEvent();
+  // A route that checked something other than its body (a date in the address, an id that doesn't match) names no field.
+  const { caller, refusal = "none", invalid_at: at = "unspecified", invalid_rule: rule = refusal } = addedToEvent();
   if (ms >= SLOW_MS) {
     logger.log("warn", "request slow", { method, route, ms, err: new RequestIssue("Slow request", [method, route]) });
   }
