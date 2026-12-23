@@ -106,7 +106,9 @@ On the next TestFlight build.
       clubs and mileage challenges"): do one outdoor walk of 10 minutes or
       more, then a treadmill walk with the phone in a pocket; distance, mile
       time and speed should climb live. Compare with the treadmill's display
-      and use Edit beside the distance if it's off. Also tap the
+      and use Edit beside the distance if it's off, mid-walk too. Since 23 Dec:
+      set the phone down on the treadmill for two minutes and the distance
+      should keep climbing at your pace. Also tap the
       chevron during a run and check the bar above the tab bar. Since the
       21 Dec fix: distance moves within the first few seconds; heart rate
       shows its red trace beating (AirPods Pro 3 or a strap live, a Watch or
