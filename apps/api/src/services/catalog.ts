@@ -2,8 +2,10 @@
 // aliases word by word, so "ohp", "incline press", "rdl" and "dips" all find
 // their lift, and reads another app's name for the same lift ("Skullcrusher
 // (EZ Bar)", "rope overhead extensions") through the shared name index.
+import { AsyncLocalStorage } from "node:async_hooks";
 import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
 import { CatalogExercise } from "@topset/schema/exercise.ts";
+import type { ExerciseID } from "@topset/schema/ids.ts";
 import type { Equipment, MovementPattern, Muscle } from "@topset/schema/vocab.ts";
 import { EXACT, NameIndex } from "@topset/training/exerciseNameIndex.ts";
 import { nameWords } from "@topset/training/exerciseNames.ts";
@@ -13,7 +15,8 @@ import { z } from "zod";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 
-export type CatalogRow = z.infer<typeof CatalogExercise>;
+/** A lift as the training rules read it: a catalog row, or one of the lifter's own. */
+export type CatalogRow = Omit<z.infer<typeof CatalogExercise>, "id"> & { readonly id: ExerciseID };
 
 let loaded: {
   rows: readonly CatalogRow[];
@@ -36,10 +39,24 @@ function catalog() {
   return loaded;
 }
 
-export const exerciseById = (id: string): CatalogRow | undefined => catalog().byId.get(id);
+/** The lifter's own exercises for the call being answered. AsyncLocalStorage keeps each request's to itself. */
+const own = new AsyncLocalStorage<{ byId: ReadonlyMap<string, CatalogRow>; math: Catalog }>();
 
-/** The catalog in the shape packages/training reads. */
-export const trainingCatalog = (): Catalog => catalog().math;
+/** Runs `work` with these exercises known next to the catalog, so a program or a log can name them. */
+export function withOwnExercises<T>(rows: readonly CatalogRow[], work: () => T): T {
+  if (rows.length === 0) {
+    return work();
+  }
+  const math = new Map([...catalog().math, ...indexCatalog(rows)]);
+  return own.run({ byId: new Map(rows.map((row) => [row.id, row])), math }, work);
+}
+
+/** The lift under this id: the catalog's, else one of the lifter's own in a call that loaded them. */
+export const exerciseById = (id: string): CatalogRow | undefined =>
+  catalog().byId.get(id) ?? own.getStore()?.byId.get(id);
+
+/** Every known lift in the shape packages/training reads. */
+export const trainingCatalog = (): Catalog => own.getStore()?.math ?? catalog().math;
 
 export interface CatalogFilters {
   readonly query?: string | undefined;

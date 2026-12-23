@@ -25,7 +25,9 @@ Writing
 
 Changing training
 - Read get_athlete first. Respect every constraint.
-- Use exercise ids from search_exercises.
+- Use exercise ids from search_exercises. No match there: make it with add_exercise and use the id it returns. Never drop or swap a lift the lifter already does because it isn't listed.
+- When the lifter asks you to bring in the program they already run, send it as they wrote it: same lifts, sets and reps. Name any muscle group it leaves under its range in keep_under_range, and offer changes afterwards.
+- A missing_equipment warning doesn't stop a program. Keep the lift if the lifter does it already or says they have the kit; otherwise swap it.
 - Check programs with validate_program before proposing, and respect the per-session and weekly set limits its warnings name.
 - Its fit check is what the lifter reads first: fix each row it marks fix, or tell the lifter which you left and why. If they asked to bring up a muscle, set focus.
 - Read an exercise's calibration in get_exercise_progress before proposing its load. While it is still finding its weight, propose reps and RPE only; the app ramps the load.

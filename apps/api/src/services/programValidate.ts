@@ -8,7 +8,7 @@ import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { plural } from "./display.ts";
-import { programErrors, scheduleWarnings } from "./programChecks.ts";
+import { equipmentWarnings, programErrors, scheduleWarnings } from "./programChecks.ts";
 import { constraintChecks } from "./programConstraints.ts";
 import { methodologyWarnings } from "./programMethodology.ts";
 import { countNewLifts, fitOf } from "./programFit.ts";
@@ -68,7 +68,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
   const equipment = defaulted.includes("gym") ? null : gym.equipment;
   const errors = [
     ...normalized.errors,
-    ...programErrors(spec, normalized.days, { today: inputs.today, equipment }),
+    ...programErrors(spec, normalized.days, { today: inputs.today }),
     ...noteFindings(spec),
   ];
   const stats = programStats(normalized.days, {
@@ -89,6 +89,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
       inputs.athlete.schedule.session_minutes,
       under.map((row) => row.group),
     ),
+    ...equipmentWarnings(normalized.days, equipment),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
     ...methodologyWarnings(spec, normalized.days, inputs.athlete.experience),
   ];
