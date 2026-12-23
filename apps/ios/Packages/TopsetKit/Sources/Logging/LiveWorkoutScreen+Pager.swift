@@ -110,7 +110,7 @@ extension LiveWorkoutScreen {
 }
 
 /// Clips at the sides only, so a page still scrolls under the bars above and below it.
-private struct BetweenSides: Shape {
+nonisolated private struct BetweenSides: Shape {
     func path(in rect: CGRect) -> Path {
         Path(rect.insetBy(dx: 0, dy: -rect.height))
     }
