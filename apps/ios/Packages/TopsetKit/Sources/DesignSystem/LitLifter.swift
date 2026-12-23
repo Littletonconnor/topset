@@ -67,12 +67,12 @@ struct LitLifter: View {
     ) {
         let width = max(1, layout.figure / 66)
         let away = frame.offsetBy(dx: width, dy: width * 0.75)
-        context.drawLayer { layer in
-            layer.draw(edge, in: frame)
-            layer.blendMode = .destinationOut
-            fill(solid, in: away, color: .black, layer)
-            layer.draw(solid, in: away)
+        var lit = context
+        lit.clipToLayer(options: .inverse) { covered in
+            fill(solid, in: away, color: .black, covered)
+            covered.draw(solid, in: away)
         }
+        lit.draw(edge, in: frame)
     }
 }
 

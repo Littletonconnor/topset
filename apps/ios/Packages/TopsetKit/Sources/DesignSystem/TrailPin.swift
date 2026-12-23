@@ -33,32 +33,42 @@ struct PinOutline: Equatable {
     var middle: CGFloat { tip.y - radius * 1.42 }
 
     var path: Path {
-        let shared = last - first > 0.5
-        // Where the round end turns into the tail.
-        let turn: CGFloat = 0.42
-        let aside = radius * sin(turn)
-        let bottom = shared ? middle + radius : middle + radius * cos(turn)
-        let left = CGPoint(x: shared ? first : first - aside, y: bottom)
-        let right = CGPoint(x: shared ? last : last + aside, y: bottom)
+        let (left, right) = (foot(towards: -1), foot(towards: 1))
         let neck = middle + radius * 1.55
-        let hip = middle + radius * (cos(turn) + 0.05)
+        let aside = radius * Self.turn * 0.72
         return Path { path in
             path.move(to: tip)
             path.addCurve(
-                to: left, control1: CGPoint(x: tip.x - radius * 0.1, y: neck),
-                control2: CGPoint(x: max(left.x, tip.x - aside * 0.75), y: hip))
-            let start = Angle.radians(.pi / 2 + (shared ? 0 : turn))
+                to: left.point, control1: CGPoint(x: tip.x - radius * 0.1, y: neck),
+                control2: CGPoint(x: max(left.point.x, tip.x - aside), y: left.point.y + radius * 0.05 * left.round))
             path.addArc(
-                center: CGPoint(x: first, y: middle), radius: radius, startAngle: start, endAngle: .degrees(270),
-                clockwise: false)
+                center: CGPoint(x: first, y: middle), radius: radius,
+                startAngle: .radians(.pi / 2 + left.angle), endAngle: .degrees(270), clockwise: false)
             path.addArc(
                 center: CGPoint(x: last, y: middle), radius: radius, startAngle: .degrees(270),
-                endAngle: .radians(.pi * 2.5 - (shared ? 0 : turn)), clockwise: false)
+                endAngle: .radians(.pi * 2.5 - right.angle), clockwise: false)
+            path.addLine(to: right.point)
             path.addCurve(
-                to: tip, control1: CGPoint(x: min(right.x, tip.x + aside * 0.75), y: hip),
+                to: tip,
+                control1: CGPoint(x: min(right.point.x, tip.x + aside), y: right.point.y + radius * 0.05 * right.round),
                 control2: CGPoint(x: tip.x + radius * 0.1, y: neck))
             path.closeSubpath()
         }
+    }
+
+    /// How far round its end a pin turns before its side leaves for the point.
+    private static let turn: CGFloat = 0.42
+
+    /// Where one side of the point meets the faces' outline: on the flat
+    /// bottom between two faces, or round the end when the point is close to it.
+    private func foot(towards side: CGFloat) -> (point: CGPoint, angle: CGFloat, round: CGFloat) {
+        let reach = radius * 0.62
+        let end = side < 0 ? first : last
+        let beyond = (tip.x + side * reach - end) * side
+        let round = min(max(beyond / reach, 0), 1)
+        let angle = Self.turn * round
+        let x = beyond > 0 ? end + side * radius * sin(angle) : tip.x + side * reach
+        return (CGPoint(x: x, y: middle + radius * cos(angle)), angle, round)
     }
 
     /// White, a little darker on the side away from the plate, with its shadow
@@ -108,6 +118,8 @@ struct TrailPin<Face: View>: View {
     /// The lifter's own pin has a blue ring.
     var mine = false
     var sunOnRight = true
+    /// How far the point is to the right of the face's middle, when the picture's edge keeps the face in.
+    var lean: CGFloat = 0
     @ViewBuilder let face: Face
 
     /// Where the pin's middle goes for its point to touch `tip`.
@@ -115,8 +127,14 @@ struct TrailPin<Face: View>: View {
         CGPoint(x: tip.x, y: tip.y - PinOutline.height(face: faceSize) / 2)
     }
 
+    /// How far across the face's middle goes so that the whole pin is in a picture this wide.
+    static func across(_ tip: CGFloat, faceSize: CGFloat, width: CGFloat) -> CGFloat {
+        let edge = PinOutline.radius(face: faceSize) + 3
+        return max(edge, min(tip, width - edge))
+    }
+
     var body: some View {
-        let outline = PinOutline(tip: .zero, first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
+        let outline = PinOutline(tip: CGPoint(x: lean, y: 0), first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
         PinBody(outline: outline, light: light, sunOnRight: sunOnRight)
             .overlay(alignment: .top) { face.pinRing(mine: mine).fixedSize().padding(.top, PinOutline.ring) }
     }

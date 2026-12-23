@@ -58,6 +58,7 @@ public struct TrailStrip<Face: View>: View {
                     TrailPainter(shape: shape, light: light, mine: walkers.first { $0.id == me }?.metres)
                         .paint(in: context)
                 }
+                .clipped()
                 TrailFaces(walkers: walkers, crowd: crowd, me: me, light: light, sun: shape.sun.midX) { walker, _ in
                     face(walker)
                 }

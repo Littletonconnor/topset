@@ -43,6 +43,7 @@ public struct TrailValley<Face: View>: View {
                     ValleyPainter(trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres)
                         .paint(in: context)
                 }
+                .clipped()
                 TrailFaces(
                     walkers: walkers, crowd: crowd, me: me, light: light, sun: ValleyPainter.sun(over: trail).midX,
                     face: face)

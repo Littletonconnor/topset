@@ -57,6 +57,8 @@ public struct RunTrack: Sendable {
     /// The last pedometer reading, to take the next one's steps from.
     var lastStep: StepMark?
     var lastStepAt: Date?
+    /// On a treadmill, the belt's pace: it carries the distance over gaps in the steps.
+    var belt = TreadmillGround()
     /// Steps and GPS metres building up to the next outdoor stretch.
     var window = StepWindow()
     /// Outdoor stretches with good GPS, to learn the stride from.
@@ -104,6 +106,7 @@ public struct RunTrack: Sendable {
         // Steps taken while paused stay out: the next reading counts from here.
         let now = offset(date)
         lastStep?.at = now
+        belt.filled = 0
     }
 
     /// Adds a GPS fix. Ignored while paused, when unsure, out of order, or
@@ -153,6 +156,22 @@ public struct RunTrack: Sendable {
         metres += sample.metres
         samples.append(sample)
         covered.append(metres)
+    }
+
+    /// Stretches or shrinks everything covered so far to `total` metres, and times the miles again.
+    mutating func rescale(to total: Double) {
+        guard metres > 0 else { return }
+        let ratio = total / metres
+        let before = samples
+        (metres, samples, covered) = (0, [], [])
+        lastSplitSeconds = nil
+        splitsDone = 0
+        splitStartedAt = 0
+        splitBoundary = unitMetres
+        for var sample in before {
+            sample.metres *= ratio
+            add(sample)
+        }
     }
 
     /// Moves the last whole split on when a sample crosses a mile (or km),

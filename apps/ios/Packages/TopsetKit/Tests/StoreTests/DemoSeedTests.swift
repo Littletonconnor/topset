@@ -109,7 +109,7 @@ struct DemoSeedTests {
         let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
         #expect(state.hasFriends)
         #expect(state.tab.people.count == 8)
-        #expect(state.challenges.running.count == 2)
+        #expect(state.challenges.running.count == 3)
         #expect(state.challenges.invites.count == 2)
         #expect(state.challenges.past.count == 3)
         #expect(state.clubs.clubs.isEmpty)

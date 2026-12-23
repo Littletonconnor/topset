@@ -28,6 +28,10 @@ extension RunTrack {
     /// for nothing.
     public mutating func add(steps total: Int, phoneMetres: Double?, at date: Date) {
         guard date >= startedAt else { return }
+        if let stride {
+            addTreadmill(steps: total, phoneMetres: phoneMetres, stride: stride, at: date)
+            return
+        }
         let now = StepMark(steps: total, at: offset(date), phoneMetres: phoneMetres, trackMetres: metres)
         // Totals count from the start, so the first reading's steps count too.
         let last = lastStep ?? StepMark(steps: 0, at: 0, phoneMetres: 0, trackMetres: 0)
@@ -43,12 +47,7 @@ extension RunTrack {
         }
         steps += taken
         lastStepAt = date
-        let cadence = Double(taken) / span * 60
-        if let stride {
-            let ground = stepMetres(taken, cadence, stride, phone: phoneGain(last, now))
-            add(RunSplitter.Distance(start: last.at, end: now.at, metres: ground))
-            lastStep = StepMark(steps: total, at: now.at, phoneMetres: phoneMetres, trackMetres: metres)
-        } else if skipsStretch {
+        if skipsStretch {
             skipsStretch = false
             window = StepWindow()
             lastStep = now
@@ -56,19 +55,6 @@ extension RunTrack {
             learnStretch(taken: taken, span: span, metres: metres - last.trackMetres, at: date)
             lastStep = now
         }
-    }
-
-    /// The phone's own distance until the lifter's stride is learned outdoors,
-    /// then the learned stride at this cadence.
-    private func stepMetres(_ taken: Int, _ cadence: Double, _ stride: StepStride, phone: Double?) -> Double {
-        if !stride.isLearned, let phone { return phone }
-        return Double(taken) * stride.metresPerStep(at: cadence)
-    }
-
-    /// The phone's own distance between two readings, when it gave one.
-    private func phoneGain(_ last: StepMark, _ now: StepMark) -> Double? {
-        guard let before = last.phoneMetres, let after = now.phoneMetres, after > before else { return nil }
-        return after - before
     }
 
     /// Outside, keeps each 30 seconds of steps with good GPS as a stretch.
@@ -86,9 +72,9 @@ extension RunTrack {
         window = StepWindow()
     }
 
-    /// On a treadmill, no steps for a while: the phone is likely off the lifter.
+    /// On a treadmill, no steps for a while and no pace to go on at: the distance has stopped.
     public func stepsQuiet(at date: Date) -> Bool {
-        guard stride != nil, !isPaused else { return false }
+        guard stride != nil, !isPaused, !keepsPace(at: date) else { return false }
         return date.timeIntervalSince(lastStepAt ?? startedAt) > Self.quietAfter
     }
 }

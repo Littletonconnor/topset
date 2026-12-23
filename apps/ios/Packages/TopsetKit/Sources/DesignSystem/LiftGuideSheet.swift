@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// How to do it, from a lift's ⋯ mid-workout or its own page: the lift's
-/// drawing and muscles, then its cues. Opens at half height so the workout
+/// drawing and muscles, then its cues and tips. Opens at half height so the workout
 /// stays in view. Explains only, so it has a close button and no Done.
 public struct LiftGuideSheet: View {
     private let exerciseID: String
@@ -31,6 +31,8 @@ public struct LiftGuideSheet: View {
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
+            // Solid under the title and ✕, so the lift's name never blurs behind them.
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .navigationTitle("How to do it")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

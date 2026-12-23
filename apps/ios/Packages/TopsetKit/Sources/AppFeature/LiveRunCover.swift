@@ -96,6 +96,7 @@ private struct LiveRunFlow: View {
                 runs.discard()
                 onClose()
             },
+            onDistance: tracker.treadmill ? { tracker.setDistance($0) } : nil,
             onPutAway: RunAccessoryBar.available ? onPutAway : nil,
             trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil)
     }
@@ -113,7 +114,7 @@ private struct LiveRunFlow: View {
     /// The treadmill's display replaces the distance from steps, and the stride learns from it.
     private func fix(to metres: Double) {
         guard var entry = run.saved, let set = run.workout?.orderedExercises.first?.orderedSets.first else { return }
-        run.tracker?.correct(to: metres, seconds: entry.seconds)
+        run.tracker?.correct(to: metres)
         WorkoutLog(context: context).measure(set, durationS: set.durationS, distanceM: metres)
         entry.metres = metres
         run.saved = entry

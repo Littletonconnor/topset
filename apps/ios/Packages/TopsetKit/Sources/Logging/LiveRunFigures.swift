@@ -14,6 +14,8 @@ struct LiveRunFigures<Header: View>: View {
     let showsSteps: Bool
     let walking: Bool
     let treadmill: Bool
+    /// Takes the treadmill's own distance; nil outdoors.
+    let onDistance: ((Double) -> Void)?
     let header: Header
 
     var body: some View {
@@ -31,7 +33,11 @@ struct LiveRunFigures<Header: View>: View {
                     timeText(reading.seconds), label: nil, spoken: Text("Time"), lead: true, paused: reading.paused)
                 RunFigureLine(
                     reading.distanceText, unit: reading.unitText, label: nil, spoken: Text("Distance"),
-                    paused: reading.paused)
+                    paused: reading.paused
+                )
+                .overlay(alignment: .trailing) {
+                    if let onDistance { TreadmillFix(metres: reading.metres, onFix: onDistance) }
+                }
                 HStack(alignment: .bottom, spacing: Space.s4) {
                     paceFigure
                     RunFigureLine(
