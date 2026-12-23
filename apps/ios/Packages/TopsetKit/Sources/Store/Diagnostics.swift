@@ -1,4 +1,5 @@
 import APIClient
+import Contracts
 import Foundation
 import Synchronization
 
@@ -85,15 +86,18 @@ public enum Diagnostics {
     public struct Sink: Sendable {
         public var issue: @Sendable (Issue) -> Void
         public var note: @Sendable (Note) -> Void
+        /// Told whose reports the next ones are: the account id, or nil without an account.
+        public var account: (@Sendable (String?) -> Void)?
         /// Ends the app on purpose, so a tester can see a crash arrive in the report.
         public var crash: (@Sendable () -> Void)?
 
         public init(
             issue: @escaping @Sendable (Issue) -> Void, note: @escaping @Sendable (Note) -> Void,
-            crash: (@Sendable () -> Void)? = nil
+            account: (@Sendable (String?) -> Void)? = nil, crash: (@Sendable () -> Void)? = nil
         ) {
             self.issue = issue
             self.note = note
+            self.account = account
             self.crash = crash
         }
     }
@@ -128,6 +132,13 @@ public enum Diagnostics {
     /// Sends every later issue and note to `sink`; nil stops reporting.
     public static func install(_ sink: Sink?) {
         state.withLock { $0 = State(sink: sink) }
+    }
+
+    /// Marks what is sent from here on with the lifter's account id, so one
+    /// search finds everything that failed for them. The id is the only thing
+    /// about them that is sent; nil, without an account, sends none.
+    static func identify(_ account: AthleteID?) {
+        state.withLock { $0.sink }?.account?(account?.rawValue)
     }
 
     /// Hands `error` to the sink unless it was already sent: as an issue, or

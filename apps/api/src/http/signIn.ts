@@ -6,7 +6,7 @@
 // requests count against their own limit.
 import { createMiddleware } from "hono/factory";
 import { callerForToken } from "../services/auth.ts";
-import { addToEvent } from "../requestEvent.ts";
+import { addToEvent, setAccount } from "../requestEvent.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import type { Limiter } from "./requestLimits.ts";
 
@@ -39,6 +39,7 @@ export function signIn(options: Pick<HttpOptions, "deps" | "signIn" | "oauth"> &
       c.header("WWW-Authenticate", challenge);
       return c.json({ error: "unauthorized", message: "Sign in to Topset to use this." }, 401);
     }
+    setAccount(caller.athleteId);
     addToEvent(
       caller.connection === null ? { caller: "app" } : { caller: "ai", ai: caller.connection.client ?? "other" },
     );
