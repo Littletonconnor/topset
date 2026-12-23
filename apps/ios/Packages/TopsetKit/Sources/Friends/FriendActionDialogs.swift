@@ -61,6 +61,7 @@ struct FriendActionDialogs: ViewModifier {
     static func title(_ reason: FriendReportRecord.Reason) -> LocalizedStringKey {
         switch reason {
         case .name: "Their name is offensive"
+        case .photo: "Their photo is offensive"
         case .pretending: "They’re pretending to be someone"
         case .spam: "Spam"
         case .other: "Something else"

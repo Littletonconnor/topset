@@ -30,6 +30,16 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Pick a direction for friends and challenges** (since 23 Dec; thread
+      "Rethink friends and challenges"; [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends),
+      boards FR). A · Load the bar (recommended): friends share one barbell a
+      week and a challenge is one sentence. B · The trail: everyone's face
+      moves along one path. Or A with trails for miles. Walks and runs count
+      together in each.
+- [ ] 🙋 **Add Photos to App Privacy** (since 23 Dec) in App Store Connect
+      before the next version goes to Apple: Photos or Videos, linked to the
+      lifter, App Functionality only, no tracking. Friends can now see a
+      lifter's profile photo.
 - [ ] 🙋 **Redo the GHD sit-up drawing in ChatGPT** (since 17 Dec; thread
       "Fill gaps in the exercise catalog"). The round 2 drawing shows a back
       extension, face down. Redo batch 2 drawing 1 from
@@ -793,8 +803,10 @@ everything else (Connor, 21 Dec).
       filtered by the friend's switches; tests for non-friends and blocks.
 - [x] 🤖 Lint: no MCP tool imports the friends services (`no-restricted-imports` on `src/mcp/`).
 - [x] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
-- [ ] 🤖 The `/f/*` page gets an App Store button once Topset's App Store
-      id is live.
+- [ ] 🤖 The `/f/*` page gets an App Store button once Topset is on the App
+      Store. Until then Safari's own bar appears by itself on that day.
+- [x] 🤖 Friend link preview and page, and friends' profile photos with a
+      Show to friends switch (23 Dec).
 - [ ] 🤖 Levels on the server keep the level shown last time (the 1% up,
       3% down hold) once the app stores it.
 - [x] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
@@ -823,8 +835,7 @@ everything else (Connor, 21 Dec).
       Review notes say how to report and block.
 - [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
       names or ids.
-- [ ] 🤖 Later: push notifications for cheers (own RFC); profile photos to
-      friends (storage + consent switch).
+- [ ] 🤖 Later: push notifications for cheers (own RFC).
 
 ## Coaching that learns you
 

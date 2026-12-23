@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import ImageIO
 import Observation
@@ -5,8 +6,9 @@ import UniformTypeIdentifiers
 import os
 
 /// The lifter's own photo, shown in a circle wherever their avatar appears.
-/// One small JPEG in the app's own folder on this iPhone: never synced, never
-/// exported, never shown to an AI. Until one is set, the person symbol stays.
+/// One small JPEG in the app's own folder on this iPhone: sent to Topset only
+/// while friends see it (`FriendsBook.setShowsPhoto`), never exported, never
+/// shown to an AI. Until one is set, the person symbol stays.
 /// One copy for the whole app, so Account's picker and every avatar agree.
 @MainActor
 @Observable
@@ -18,6 +20,12 @@ public final class ProfilePhoto {
 
     /// The saved JPEG, or nil while the symbol shows.
     public private(set) var jpeg: Data?
+    /// The same version the server gives these bytes; nil with no photo.
+    var version: String? {
+        jpeg.map { SHA256.hash(data: $0).prefix(8).map { String(format: "%02x", $0) }.joined() }
+    }
+    /// There is a photo, but the app started while the phone was locked and can't read it yet.
+    var isLocked: Bool { jpeg == nil && FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) }
     let folder: URL
     private var file: URL { folder.appending(path: "avatar.jpg") }
 
@@ -37,6 +45,22 @@ public final class ProfilePhoto {
             Self.log.error("Could not read a picked profile photo")
             return false
         }
+        return save(small)
+    }
+
+    /// Reads a photo the phone was locked for when the app started.
+    func readIfLocked() {
+        if isLocked { jpeg = try? Data(contentsOf: file) }
+    }
+
+    /// Keeps the photo picked on the lifter's other phone, byte for byte.
+    func adopt(_ jpeg: Data) {
+        guard Self.square(jpeg) != nil else { return }
+        save(jpeg)
+    }
+
+    @discardableResult
+    private func save(_ small: Data) -> Bool {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             excludeFromBackup()

@@ -16,6 +16,7 @@ import { friendsRoutes } from "./friends.ts";
 import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
+import { pageImageRoutes } from "./pageImages.ts";
 import { privacyRoutes } from "./privacyPage.ts";
 import { supportRoutes } from "./supportPage.ts";
 import { termsRoutes } from "./termsPage.ts";
@@ -60,7 +61,7 @@ export function createHttpApp(options: HttpOptions) {
     (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),
   );
 
-  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options));
+  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", pageImageRoutes());
   app.route("/", privacyRoutes());
   app.route("/", termsRoutes());
   app.route("/", supportRoutes());

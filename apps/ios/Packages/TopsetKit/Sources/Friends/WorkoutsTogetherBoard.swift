@@ -103,7 +103,7 @@ struct TrainedTodayRow: View {
     var body: some View {
         NavigationLink(value: FriendsMoreRoute.latest) {
             HStack(spacing: Space.s3) {
-                FaceStack(names: people.map { (name: $0.displayName, me: false) })
+                FaceStack(people: people.map { CheererRecord(athleteID: $0.athleteID, displayName: $0.displayName) })
                 SideBySide {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Trained today").font(.topsetBody).foregroundStyle(Palette.ink)

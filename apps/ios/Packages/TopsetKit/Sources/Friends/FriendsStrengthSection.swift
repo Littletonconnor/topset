@@ -69,7 +69,7 @@ struct StrengthRow: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            FriendFace(name: row.displayName, me: row.me, size: 32)
+            FriendFace(id: row.athleteID, name: row.displayName, me: row.me, size: 32)
             SideBySide {
                 Text(verbatim: row.me ? "You" : FriendsText.firstName(row.displayName))
                     .font(row.me ? .topsetHeadline : .topsetBody)

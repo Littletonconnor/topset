@@ -4284,6 +4284,202 @@
           }
         ]
       }
+    },
+    "/v1/friends/photos": {
+      "get": {
+        "operationId": "getFriendPhotos",
+        "summary": "Which friends show a photo, and each photo's version.",
+        "responses": {
+          "200": {
+            "description": "The versions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendPhotos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/photo": {
+      "put": {
+        "operationId": "putPhoto",
+        "summary": "Shows the lifter's photo to their friends. Idempotent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a JPEG, or too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deletePhoto",
+        "summary": "Stops showing the lifter's photo, and deletes it from the server. Idempotent.",
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}/photo": {
+      "get": {
+        "operationId": "getFriendPhoto",
+        "summary": "One friend's photo, or the lifter's own.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendPhoto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not friends, or they show no photo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -10906,6 +11102,7 @@
             "type": "string",
             "enum": [
               "name",
+              "photo",
               "pretending",
               "spam",
               "other"
@@ -10915,6 +11112,79 @@
         "required": [
           "id",
           "reason"
+        ],
+        "additionalProperties": false
+      },
+      "PhotoVersion": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{16}$"
+      },
+      "PhotoSpec": {
+        "type": "object",
+        "properties": {
+          "jpeg_base64": {
+            "type": "string",
+            "maxLength": 266668,
+            "format": "base64",
+            "contentEncoding": "base64",
+            "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+          }
+        },
+        "required": [
+          "jpeg_base64"
+        ],
+        "additionalProperties": false
+      },
+      "FriendPhoto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/PhotoVersion"
+          },
+          "jpeg_base64": {
+            "type": "string",
+            "format": "base64",
+            "contentEncoding": "base64",
+            "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+          }
+        },
+        "required": [
+          "version",
+          "jpeg_base64"
+        ],
+        "additionalProperties": false
+      },
+      "FriendPhotoVersion": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "version": {
+            "$ref": "#/components/schemas/PhotoVersion"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "FriendPhotos": {
+        "type": "object",
+        "properties": {
+          "mine": {
+            "$ref": "#/components/schemas/FriendPhotoVersion"
+          },
+          "friends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendPhotoVersion"
+            }
+          }
+        },
+        "required": [
+          "friends"
         ],
         "additionalProperties": false
       },

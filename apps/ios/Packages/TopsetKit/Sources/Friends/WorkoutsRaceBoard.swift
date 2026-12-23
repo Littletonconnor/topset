@@ -97,7 +97,7 @@ struct LastWeekPodium: View {
                         .monospacedDigit()
                         .foregroundStyle(place.place == 1 ? Palette.ink : Palette.ink2)
                         .frame(minWidth: 16)
-                    FriendFace(name: place.displayName, me: place.me, size: 28)
+                    FriendFace(id: place.athleteID, name: place.displayName, me: place.me, size: 28)
                     SideBySide {
                         Text(verbatim: place.me ? String(localized: "You") : place.displayName)
                             .font(place.me ? .topsetHeadline : .topsetBody)

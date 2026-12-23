@@ -3,6 +3,7 @@
 // dark follow the device. Plain HTML and CSS; no page here needs a script.
 import { brandMarks } from "./brandMarks.ts";
 import type { BrandMark } from "./brandMarks.ts";
+import { ICON_PATH } from "./pageImages.ts";
 
 /** The app's palette, type and shapes (packages/tokens), for every page. */
 const BASE = `:root{color-scheme:dark light;--bg:#000;--card:#1C1C1E;--ink:#fff;--ink2:rgba(235,235,245,.62);--line:rgba(255,255,255,.12);--fill:rgba(255,255,255,.1);--accent:#0071E3;--on:#fff;--link:#409CFF;--alert:#FF6961}
@@ -37,7 +38,7 @@ export interface PageParts {
 /** A whole page in the shared look. */
 export function page({ title, style, body, head = "" }: PageParts): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>${head}<style>${BASE}
+<title>${title}</title><link rel="icon" href="${ICON_PATH}"><link rel="apple-touch-icon" href="${ICON_PATH}">${head}<style>${BASE}
 ${style}</style></head><body>${body}</body></html>`;
 }
 
