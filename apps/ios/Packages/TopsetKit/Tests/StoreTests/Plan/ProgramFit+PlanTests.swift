@@ -22,7 +22,7 @@ struct ProgramFitPlanTests {
     @Test("reads the catalog, the gym and the lifter's limits and logged lifts")
     func rows() throws {
         let context = ProgramFit.Context(
-            lifter: lifter, gymName: "Home gym", equipment: [.barbell, .dumbbell], logged: ["overhead-press"])
+            lifter: lifter, gymName: "Home gym", kit: ["barbell", "dumbbell"], logged: ["overhead-press"])
         let fit = ProgramFit(plan: plan(), context: context)
         let kit = try #require(fit.rows.first { $0.check == .kit })
         #expect(kit.status == .fix)

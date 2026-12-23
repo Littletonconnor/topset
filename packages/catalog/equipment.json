@@ -1,0 +1,848 @@
+{
+  "sections": [
+    {
+      "title": "Bars and plates",
+      "items": [
+        {
+          "id": "barbell",
+          "name": "Barbell",
+          "asked": true,
+          "also": ["Olympic bar"]
+        },
+        {
+          "id": "plate",
+          "name": "Weight plates",
+          "with": "barbell",
+          "home": true,
+          "also": ["Bumper plates"]
+        },
+        {
+          "id": "ez_bar",
+          "name": "EZ curl bar",
+          "with": "barbell",
+          "also": ["Easy bar", "Curl bar"]
+        },
+        {
+          "id": "trap_bar",
+          "name": "Trap bar",
+          "with": "barbell",
+          "also": ["Hex bar"]
+        },
+        {
+          "id": "safety_squat_bar",
+          "name": "Safety squat bar",
+          "with": "barbell",
+          "also": ["SSB", "Yoke bar"]
+        },
+        {
+          "id": "swiss_bar",
+          "name": "Swiss bar",
+          "rare": true,
+          "also": ["Football bar", "Multi-grip bar", "Neutral grip bar"]
+        },
+        {
+          "id": "cambered_bar",
+          "name": "Cambered bar",
+          "rare": true
+        },
+        {
+          "id": "axle_bar",
+          "name": "Axle bar",
+          "rare": true,
+          "also": ["Fat bar", "Thick bar"]
+        },
+        {
+          "id": "landmine",
+          "name": "Landmine",
+          "with": "barbell",
+          "also": ["T-bar"]
+        },
+        {
+          "id": "chains",
+          "name": "Lifting chains",
+          "rare": true
+        },
+        {
+          "id": "loading_pin",
+          "name": "Loading pin",
+          "rare": true
+        }
+      ]
+    },
+    {
+      "title": "Dumbbells and other weights",
+      "items": [
+        {
+          "id": "dumbbell",
+          "name": "Dumbbells",
+          "asked": true
+        },
+        {
+          "id": "kettlebell",
+          "name": "Kettlebells",
+          "asked": true,
+          "also": ["KB"]
+        },
+        {
+          "id": "medicine_ball",
+          "name": "Medicine ball",
+          "also": ["Med ball", "Wall ball"]
+        },
+        {
+          "id": "slam_ball",
+          "name": "Slam ball"
+        },
+        {
+          "id": "sandbag",
+          "name": "Sandbag"
+        },
+        {
+          "id": "weight_vest",
+          "name": "Weight vest",
+          "rare": true,
+          "also": ["Weighted vest", "Plate carrier"]
+        },
+        {
+          "id": "clubbell",
+          "name": "Steel or Indian clubs",
+          "rare": true,
+          "also": ["Clubbell"]
+        },
+        {
+          "id": "macebell",
+          "name": "Steel mace",
+          "rare": true
+        }
+      ]
+    },
+    {
+      "title": "Racks and benches",
+      "items": [
+        {
+          "id": "squat_rack",
+          "name": "Squat rack",
+          "asked": true,
+          "also": ["Power rack", "Squat stand", "Half rack", "Cage"]
+        },
+        {
+          "id": "smith_machine",
+          "name": "Smith machine",
+          "asked": true
+        },
+        {
+          "id": "bench",
+          "name": "Flat bench",
+          "asked": true
+        },
+        {
+          "id": "incline_bench",
+          "name": "Incline bench",
+          "with": "bench",
+          "home": true,
+          "also": ["Adjustable bench"]
+        },
+        {
+          "id": "decline_bench",
+          "name": "Decline bench",
+          "with": "bench"
+        },
+        {
+          "id": "preacher_bench",
+          "name": "Preacher bench",
+          "with": "bench",
+          "also": ["Preacher curl"]
+        },
+        {
+          "id": "roman_chair",
+          "name": "Back extension bench",
+          "also": ["Roman chair", "Hyperextension", "45 degree"]
+        },
+        {
+          "id": "ghd",
+          "name": "GHD",
+          "also": ["Glute ham developer", "GHR", "Glute ham raise"]
+        },
+        {
+          "id": "nordic_bench",
+          "name": "Nordic bench",
+          "rare": true
+        },
+        {
+          "id": "sissy_squat_bench",
+          "name": "Sissy squat bench",
+          "rare": true
+        },
+        {
+          "id": "box",
+          "name": "Plyo box or step",
+          "home": true,
+          "also": ["Plyometric box", "Step-up"]
+        },
+        {
+          "id": "slant_board",
+          "name": "Slant board",
+          "rare": true
+        }
+      ]
+    },
+    {
+      "title": "Cables and attachments",
+      "items": [
+        {
+          "id": "cable",
+          "name": "Cable machine",
+          "asked": true,
+          "also": ["Functional trainer", "Cable crossover", "Pulley"]
+        },
+        {
+          "id": "lat_pulldown",
+          "name": "Lat pulldown station",
+          "with": "cable",
+          "also": ["Lat tower"]
+        },
+        {
+          "id": "seated_row_station",
+          "name": "Seated row station",
+          "with": "cable"
+        },
+        {
+          "id": "rope_attachment",
+          "name": "Rope attachment",
+          "with": "cable",
+          "also": ["Triceps rope", "Tricep rope"]
+        },
+        {
+          "id": "cable_bar",
+          "name": "Bar attachments",
+          "with": "cable",
+          "also": ["Straight bar", "V-bar", "Lat bar", "Curl attachment"]
+        },
+        {
+          "id": "close_grip_handle",
+          "name": "Close-grip handle",
+          "with": "cable",
+          "also": ["V-handle", "D-handle", "Stirrup", "Row handle"]
+        },
+        {
+          "id": "ankle_strap",
+          "name": "Ankle strap",
+          "with": "cable",
+          "also": ["Ankle cuff"]
+        }
+      ]
+    },
+    {
+      "title": "Chest, shoulder and arm machines",
+      "items": [
+        {
+          "id": "machine",
+          "name": "Other weight-stack machines",
+          "asked": true,
+          "also": ["Selectorized", "Pin loaded"]
+        },
+        {
+          "id": "plate_loaded_machine",
+          "name": "Other plate-loaded machines",
+          "with": "machine",
+          "also": ["Hammer Strength", "Leverage"]
+        },
+        {
+          "id": "chest_press_machine",
+          "name": "Chest press",
+          "with": "machine"
+        },
+        {
+          "id": "incline_press_machine",
+          "name": "Incline chest press",
+          "with": "machine"
+        },
+        {
+          "id": "decline_press_machine",
+          "name": "Decline chest press",
+          "with": "machine"
+        },
+        {
+          "id": "pec_deck",
+          "name": "Pec deck and rear delt fly",
+          "with": "machine",
+          "also": ["Pec fly", "Chest fly", "Butterfly", "Reverse fly"]
+        },
+        {
+          "id": "shoulder_press_machine",
+          "name": "Shoulder press",
+          "with": "machine"
+        },
+        {
+          "id": "lateral_raise_machine",
+          "name": "Lateral raise",
+          "with": "machine"
+        },
+        {
+          "id": "dip_machine",
+          "name": "Seated dip",
+          "with": "machine",
+          "also": ["Triceps dip"]
+        },
+        {
+          "id": "assisted_dip_machine",
+          "name": "Assisted pull-up and dip",
+          "with": "machine",
+          "also": ["Gravitron", "Assisted chin-up"]
+        },
+        {
+          "id": "biceps_curl_machine",
+          "name": "Biceps curl",
+          "with": "machine"
+        },
+        {
+          "id": "preacher_curl_machine",
+          "name": "Preacher curl",
+          "with": "machine"
+        },
+        {
+          "id": "triceps_extension_machine",
+          "name": "Triceps extension",
+          "with": "machine"
+        },
+        {
+          "id": "jammer_machine",
+          "name": "Jammer",
+          "rare": true,
+          "also": ["Jammer arms", "Ground base"]
+        },
+        {
+          "id": "wrist_curl_machine",
+          "name": "Wrist curl or gripper",
+          "rare": true
+        }
+      ]
+    },
+    {
+      "title": "Back machines",
+      "items": [
+        {
+          "id": "row_machine",
+          "name": "Seated row",
+          "with": "machine"
+        },
+        {
+          "id": "high_row_machine",
+          "name": "High row",
+          "with": "machine"
+        },
+        {
+          "id": "low_row_machine",
+          "name": "Low row",
+          "with": "machine"
+        },
+        {
+          "id": "t_bar_row_machine",
+          "name": "Chest-supported T-bar row",
+          "with": "machine",
+          "also": ["T-bar"]
+        },
+        {
+          "id": "pulldown_machine",
+          "name": "Pulldown",
+          "with": "machine"
+        },
+        {
+          "id": "pullover_machine",
+          "name": "Pullover",
+          "with": "machine"
+        },
+        {
+          "id": "shrug_machine",
+          "name": "Shrug",
+          "with": "machine"
+        },
+        {
+          "id": "back_extension_machine",
+          "name": "Back extension",
+          "with": "machine"
+        },
+        {
+          "id": "reverse_hyper_machine",
+          "name": "Reverse hyper",
+          "with": "machine",
+          "also": ["Reverse hyperextension"]
+        },
+        {
+          "id": "deadlift_machine",
+          "name": "Deadlift",
+          "rare": true,
+          "also": ["Shrug deadlift"]
+        }
+      ]
+    },
+    {
+      "title": "Leg and glute machines",
+      "items": [
+        {
+          "id": "leg_press_machine",
+          "name": "Leg press",
+          "with": "machine",
+          "also": ["Sled press", "45 degree leg press"]
+        },
+        {
+          "id": "hack_squat_machine",
+          "name": "Hack squat",
+          "with": "machine",
+          "also": ["Hack slide"]
+        },
+        {
+          "id": "pendulum_squat_machine",
+          "name": "Pendulum squat",
+          "with": "machine"
+        },
+        {
+          "id": "v_squat_machine",
+          "name": "V-squat",
+          "with": "machine",
+          "also": ["Super squat", "Squat press"]
+        },
+        {
+          "id": "belt_squat_machine",
+          "name": "Belt squat",
+          "with": "machine"
+        },
+        {
+          "id": "leg_extension_machine",
+          "name": "Leg extension",
+          "with": "machine",
+          "also": ["Quad extension"]
+        },
+        {
+          "id": "seated_leg_curl_machine",
+          "name": "Seated leg curl",
+          "with": "machine",
+          "also": ["Hamstring curl"]
+        },
+        {
+          "id": "lying_leg_curl_machine",
+          "name": "Lying leg curl",
+          "with": "machine",
+          "also": ["Hamstring curl", "Prone leg curl"]
+        },
+        {
+          "id": "standing_leg_curl_machine",
+          "name": "Standing or kneeling leg curl",
+          "with": "machine",
+          "also": ["Hamstring curl"]
+        },
+        {
+          "id": "hip_thrust_machine",
+          "name": "Hip thrust",
+          "with": "machine",
+          "also": ["Glute drive", "Booty builder"]
+        },
+        {
+          "id": "glute_kickback_machine",
+          "name": "Glute kickback",
+          "with": "machine",
+          "also": ["Donkey kick"]
+        },
+        {
+          "id": "hip_abduction_machine",
+          "name": "Hip abduction",
+          "with": "machine",
+          "also": ["Outer thigh"]
+        },
+        {
+          "id": "hip_adduction_machine",
+          "name": "Hip adduction",
+          "with": "machine",
+          "also": ["Inner thigh"]
+        },
+        {
+          "id": "multi_hip_machine",
+          "name": "Multi-hip",
+          "with": "machine"
+        },
+        {
+          "id": "standing_calf_machine",
+          "name": "Standing calf raise",
+          "with": "machine",
+          "also": ["Donkey calf"]
+        },
+        {
+          "id": "seated_calf_machine",
+          "name": "Seated calf raise",
+          "with": "machine"
+        },
+        {
+          "id": "tibialis_trainer",
+          "name": "Tibialis raise",
+          "with": "machine",
+          "also": ["Tib bar"]
+        }
+      ]
+    },
+    {
+      "title": "Core and neck",
+      "items": [
+        {
+          "id": "captains_chair",
+          "name": "Captain’s chair",
+          "also": ["Knee raise", "Vertical knee raise", "Leg raise tower", "Power tower"]
+        },
+        {
+          "id": "ab_crunch_machine",
+          "name": "Ab crunch machine",
+          "with": "machine"
+        },
+        {
+          "id": "rotary_torso_machine",
+          "name": "Rotary torso machine",
+          "with": "machine",
+          "also": ["Torso rotation", "Oblique"]
+        },
+        {
+          "id": "ab_coaster",
+          "name": "Ab coaster",
+          "rare": true
+        },
+        {
+          "id": "ab_wheel",
+          "name": "Ab wheel",
+          "also": ["Ab roller"]
+        },
+        {
+          "id": "ab_straps",
+          "name": "Hanging ab straps"
+        },
+        {
+          "id": "ab_mat",
+          "name": "Ab mat"
+        },
+        {
+          "id": "neck_machine",
+          "name": "Neck machine",
+          "rare": true
+        },
+        {
+          "id": "neck_harness",
+          "name": "Neck harness",
+          "rare": true
+        }
+      ]
+    },
+    {
+      "title": "Cardio machines",
+      "items": [
+        {
+          "id": "cardio_machine",
+          "name": "Other cardio machines",
+          "with": "machine"
+        },
+        {
+          "id": "treadmill",
+          "name": "Treadmill",
+          "with": "machine"
+        },
+        {
+          "id": "curved_treadmill",
+          "name": "Curved treadmill",
+          "with": "machine"
+        },
+        {
+          "id": "exercise_bike",
+          "name": "Upright bike",
+          "with": "machine",
+          "also": ["Stationary bike"]
+        },
+        {
+          "id": "recumbent_bike",
+          "name": "Recumbent bike",
+          "with": "machine"
+        },
+        {
+          "id": "spin_bike",
+          "name": "Spin bike",
+          "with": "machine",
+          "also": ["Peloton", "Indoor cycle"]
+        },
+        {
+          "id": "air_bike",
+          "name": "Air bike",
+          "with": "machine",
+          "also": ["Assault bike", "Fan bike", "Echo bike"]
+        },
+        {
+          "id": "rowing_machine",
+          "name": "Rowing machine",
+          "with": "machine",
+          "also": ["Rower", "Erg", "Concept2"]
+        },
+        {
+          "id": "ski_erg",
+          "name": "Ski erg",
+          "with": "machine"
+        },
+        {
+          "id": "elliptical",
+          "name": "Elliptical",
+          "with": "machine",
+          "also": ["Cross trainer"]
+        },
+        {
+          "id": "arc_trainer",
+          "name": "Arc trainer",
+          "with": "machine"
+        },
+        {
+          "id": "stair_climber",
+          "name": "Stair climber",
+          "with": "machine",
+          "also": ["Stairmaster", "Stepmill", "Stepper"]
+        },
+        {
+          "id": "vertical_climber",
+          "name": "Vertical climber",
+          "rare": true,
+          "also": ["VersaClimber"]
+        },
+        {
+          "id": "jacobs_ladder",
+          "name": "Jacob’s ladder",
+          "rare": true
+        },
+        {
+          "id": "arm_bike",
+          "name": "Arm bike",
+          "rare": true,
+          "also": ["Arm ergometer", "UBE"]
+        },
+        {
+          "id": "recumbent_stepper",
+          "name": "Recumbent stepper",
+          "rare": true,
+          "also": ["NuStep"]
+        }
+      ]
+    },
+    {
+      "title": "Bodyweight",
+      "items": [
+        {
+          "id": "pullup_bar",
+          "name": "Pull-up bar",
+          "asked": true,
+          "also": ["Chin-up bar"]
+        },
+        {
+          "id": "dip_bars",
+          "name": "Dip bars",
+          "also": ["Dip station", "Parallel bars"]
+        },
+        {
+          "id": "dip_belt",
+          "name": "Dip belt",
+          "also": ["Weight belt"]
+        },
+        {
+          "id": "rings",
+          "name": "Gymnastic rings",
+          "rare": true,
+          "also": ["Rings"]
+        },
+        {
+          "id": "suspension_trainer",
+          "name": "Suspension trainer",
+          "also": ["TRX"]
+        },
+        {
+          "id": "parallettes",
+          "name": "Parallettes",
+          "rare": true,
+          "also": ["Push-up handles"]
+        },
+        {
+          "id": "climbing_rope",
+          "name": "Climbing rope",
+          "rare": true
+        },
+        {
+          "id": "pegboard",
+          "name": "Pegboard",
+          "rare": true
+        },
+        {
+          "id": "hangboard",
+          "name": "Hangboard",
+          "rare": true,
+          "also": ["Fingerboard"]
+        }
+      ]
+    },
+    {
+      "title": "Bands, balls and small kit",
+      "items": [
+        {
+          "id": "band",
+          "name": "Resistance bands",
+          "asked": true,
+          "also": ["Therapy band", "Tube"]
+        },
+        {
+          "id": "mini_band",
+          "name": "Mini bands",
+          "also": ["Hip band", "Booty band", "Loop"]
+        },
+        {
+          "id": "stability_ball",
+          "name": "Stability ball",
+          "also": ["Swiss ball", "Exercise ball", "Physio ball"]
+        },
+        {
+          "id": "bosu_ball",
+          "name": "Bosu ball"
+        },
+        {
+          "id": "sliders",
+          "name": "Sliders",
+          "also": ["Gliders", "Furniture sliders"]
+        },
+        {
+          "id": "jump_rope",
+          "name": "Jump rope",
+          "also": ["Skipping rope"]
+        },
+        {
+          "id": "grip_trainer",
+          "name": "Grip trainer",
+          "rare": true,
+          "also": ["Hand gripper", "Pinch block"]
+        },
+        {
+          "id": "wrist_roller",
+          "name": "Wrist roller",
+          "rare": true
+        },
+        {
+          "id": "towel",
+          "name": "Towel"
+        },
+        {
+          "id": "aerobic_step",
+          "name": "Aerobic step"
+        },
+        {
+          "id": "trampoline",
+          "name": "Mini trampoline",
+          "rare": true,
+          "also": ["Rebounder"]
+        }
+      ]
+    },
+    {
+      "title": "Conditioning and strongman",
+      "items": [
+        {
+          "id": "sled",
+          "name": "Sled",
+          "also": ["Prowler"]
+        },
+        {
+          "id": "battle_rope",
+          "name": "Battle ropes",
+          "also": ["Battling ropes"]
+        },
+        {
+          "id": "heavy_bag",
+          "name": "Heavy bag",
+          "rare": true,
+          "also": ["Punching bag"]
+        },
+        {
+          "id": "boxing_pads",
+          "name": "Boxing pads",
+          "rare": true
+        },
+        {
+          "id": "harness",
+          "name": "Harness or tow belt",
+          "rare": true
+        },
+        {
+          "id": "tire",
+          "name": "Tire",
+          "rare": true
+        },
+        {
+          "id": "sledgehammer",
+          "name": "Sledgehammer",
+          "rare": true
+        },
+        {
+          "id": "log_bar",
+          "name": "Log",
+          "rare": true
+        },
+        {
+          "id": "yoke",
+          "name": "Yoke",
+          "rare": true
+        },
+        {
+          "id": "farmers_handles",
+          "name": "Farmer’s handles",
+          "rare": true,
+          "also": ["Farmer's walk"]
+        },
+        {
+          "id": "carry_frame",
+          "name": "Carry frame",
+          "rare": true
+        },
+        {
+          "id": "atlas_stone",
+          "name": "Atlas stones",
+          "rare": true,
+          "also": ["Strongman stones"]
+        },
+        {
+          "id": "keg",
+          "name": "Keg",
+          "rare": true
+        },
+        {
+          "id": "strongman_wheel",
+          "name": "Conan’s wheel",
+          "rare": true
+        },
+        {
+          "id": "bucket",
+          "name": "Bucket",
+          "rare": true
+        },
+        {
+          "id": "agility_ladder",
+          "name": "Agility ladder",
+          "rare": true
+        },
+        {
+          "id": "cones",
+          "name": "Cones",
+          "rare": true
+        },
+        {
+          "id": "hurdle",
+          "name": "Hurdles",
+          "rare": true
+        },
+        {
+          "id": "slide_board",
+          "name": "Slide board",
+          "rare": true
+        },
+        {
+          "id": "bicycle",
+          "name": "Bicycle",
+          "rare": true,
+          "also": ["Road bike"]
+        }
+      ]
+    }
+  ]
+}

@@ -21734,54 +21734,6 @@ extension Components {
             case long = "long"
             case metres = "metres"
         }
-        /// - Remark: Generated from `#/components/schemas/Equipment`.
-        @frozen package enum Equipment: String, Codable, Hashable, Sendable, CaseIterable {
-            case abWheel = "ab_wheel"
-            case atlasStone = "atlas_stone"
-            case axleBar = "axle_bar"
-            case band = "band"
-            case barbell = "barbell"
-            case battleRope = "battle_rope"
-            case bench = "bench"
-            case bodyweight = "bodyweight"
-            case box = "box"
-            case cable = "cable"
-            case camberedBar = "cambered_bar"
-            case cardioMachine = "cardio_machine"
-            case climbingRope = "climbing_rope"
-            case declineBench = "decline_bench"
-            case dipBars = "dip_bars"
-            case dipBelt = "dip_belt"
-            case dumbbell = "dumbbell"
-            case ezBar = "ez_bar"
-            case farmersHandles = "farmers_handles"
-            case ghd = "ghd"
-            case inclineBench = "incline_bench"
-            case kettlebell = "kettlebell"
-            case landmine = "landmine"
-            case logBar = "log_bar"
-            case machine = "machine"
-            case medicineBall = "medicine_ball"
-            case neckHarness = "neck_harness"
-            case plate = "plate"
-            case plateLoadedMachine = "plate_loaded_machine"
-            case preacherBench = "preacher_bench"
-            case pullupBar = "pullup_bar"
-            case rings = "rings"
-            case romanChair = "roman_chair"
-            case ropeAttachment = "rope_attachment"
-            case safetySquatBar = "safety_squat_bar"
-            case sandbag = "sandbag"
-            case sled = "sled"
-            case smithMachine = "smith_machine"
-            case squatRack = "squat_rack"
-            case stabilityBall = "stability_ball"
-            case suspensionTrainer = "suspension_trainer"
-            case swissBar = "swiss_bar"
-            case tire = "tire"
-            case trapBar = "trap_bar"
-            case yoke = "yoke"
-        }
         /// - Remark: Generated from `#/components/schemas/EquipmentBadge`.
         @frozen package enum EquipmentBadge: String, Codable, Hashable, Sendable, CaseIterable {
             case band = "band"
@@ -21994,8 +21946,159 @@ extension Components {
             package var primaryMuscles: [Components.Schemas.Muscle]
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/secondary_muscles`.
             package var secondaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CatalogExercise/EquipmentPayload`.
+            @frozen package enum EquipmentPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case abCoaster = "ab_coaster"
+                case abCrunchMachine = "ab_crunch_machine"
+                case abMat = "ab_mat"
+                case abStraps = "ab_straps"
+                case abWheel = "ab_wheel"
+                case aerobicStep = "aerobic_step"
+                case agilityLadder = "agility_ladder"
+                case airBike = "air_bike"
+                case ankleStrap = "ankle_strap"
+                case arcTrainer = "arc_trainer"
+                case armBike = "arm_bike"
+                case assistedDipMachine = "assisted_dip_machine"
+                case atlasStone = "atlas_stone"
+                case axleBar = "axle_bar"
+                case backExtensionMachine = "back_extension_machine"
+                case band = "band"
+                case barbell = "barbell"
+                case battleRope = "battle_rope"
+                case beltSquatMachine = "belt_squat_machine"
+                case bench = "bench"
+                case bicepsCurlMachine = "biceps_curl_machine"
+                case bicycle = "bicycle"
+                case bodyweight = "bodyweight"
+                case bosuBall = "bosu_ball"
+                case box = "box"
+                case boxingPads = "boxing_pads"
+                case bucket = "bucket"
+                case cable = "cable"
+                case cableBar = "cable_bar"
+                case camberedBar = "cambered_bar"
+                case captainsChair = "captains_chair"
+                case cardioMachine = "cardio_machine"
+                case carryFrame = "carry_frame"
+                case chains = "chains"
+                case chestPressMachine = "chest_press_machine"
+                case climbingRope = "climbing_rope"
+                case closeGripHandle = "close_grip_handle"
+                case clubbell = "clubbell"
+                case cones = "cones"
+                case curvedTreadmill = "curved_treadmill"
+                case deadliftMachine = "deadlift_machine"
+                case declineBench = "decline_bench"
+                case declinePressMachine = "decline_press_machine"
+                case dipBars = "dip_bars"
+                case dipBelt = "dip_belt"
+                case dipMachine = "dip_machine"
+                case dumbbell = "dumbbell"
+                case elliptical = "elliptical"
+                case exerciseBike = "exercise_bike"
+                case ezBar = "ez_bar"
+                case farmersHandles = "farmers_handles"
+                case ghd = "ghd"
+                case gluteKickbackMachine = "glute_kickback_machine"
+                case gripTrainer = "grip_trainer"
+                case hackSquatMachine = "hack_squat_machine"
+                case hangboard = "hangboard"
+                case harness = "harness"
+                case heavyBag = "heavy_bag"
+                case highRowMachine = "high_row_machine"
+                case hipAbductionMachine = "hip_abduction_machine"
+                case hipAdductionMachine = "hip_adduction_machine"
+                case hipThrustMachine = "hip_thrust_machine"
+                case hurdle = "hurdle"
+                case inclineBench = "incline_bench"
+                case inclinePressMachine = "incline_press_machine"
+                case jacobsLadder = "jacobs_ladder"
+                case jammerMachine = "jammer_machine"
+                case jumpRope = "jump_rope"
+                case keg = "keg"
+                case kettlebell = "kettlebell"
+                case landmine = "landmine"
+                case latPulldown = "lat_pulldown"
+                case lateralRaiseMachine = "lateral_raise_machine"
+                case legExtensionMachine = "leg_extension_machine"
+                case legPressMachine = "leg_press_machine"
+                case loadingPin = "loading_pin"
+                case logBar = "log_bar"
+                case lowRowMachine = "low_row_machine"
+                case lyingLegCurlMachine = "lying_leg_curl_machine"
+                case macebell = "macebell"
+                case machine = "machine"
+                case medicineBall = "medicine_ball"
+                case miniBand = "mini_band"
+                case multiHipMachine = "multi_hip_machine"
+                case neckHarness = "neck_harness"
+                case neckMachine = "neck_machine"
+                case nordicBench = "nordic_bench"
+                case parallettes = "parallettes"
+                case pecDeck = "pec_deck"
+                case pegboard = "pegboard"
+                case pendulumSquatMachine = "pendulum_squat_machine"
+                case plate = "plate"
+                case plateLoadedMachine = "plate_loaded_machine"
+                case preacherBench = "preacher_bench"
+                case preacherCurlMachine = "preacher_curl_machine"
+                case pulldownMachine = "pulldown_machine"
+                case pulloverMachine = "pullover_machine"
+                case pullupBar = "pullup_bar"
+                case recumbentBike = "recumbent_bike"
+                case recumbentStepper = "recumbent_stepper"
+                case reverseHyperMachine = "reverse_hyper_machine"
+                case rings = "rings"
+                case romanChair = "roman_chair"
+                case ropeAttachment = "rope_attachment"
+                case rotaryTorsoMachine = "rotary_torso_machine"
+                case rowMachine = "row_machine"
+                case rowingMachine = "rowing_machine"
+                case safetySquatBar = "safety_squat_bar"
+                case sandbag = "sandbag"
+                case seatedCalfMachine = "seated_calf_machine"
+                case seatedLegCurlMachine = "seated_leg_curl_machine"
+                case seatedRowStation = "seated_row_station"
+                case shoulderPressMachine = "shoulder_press_machine"
+                case shrugMachine = "shrug_machine"
+                case sissySquatBench = "sissy_squat_bench"
+                case skiErg = "ski_erg"
+                case slamBall = "slam_ball"
+                case slantBoard = "slant_board"
+                case sled = "sled"
+                case sledgehammer = "sledgehammer"
+                case slideBoard = "slide_board"
+                case sliders = "sliders"
+                case smithMachine = "smith_machine"
+                case spinBike = "spin_bike"
+                case squatRack = "squat_rack"
+                case stabilityBall = "stability_ball"
+                case stairClimber = "stair_climber"
+                case standingCalfMachine = "standing_calf_machine"
+                case standingLegCurlMachine = "standing_leg_curl_machine"
+                case strongmanWheel = "strongman_wheel"
+                case suspensionTrainer = "suspension_trainer"
+                case swissBar = "swiss_bar"
+                case tBarRowMachine = "t_bar_row_machine"
+                case tibialisTrainer = "tibialis_trainer"
+                case tire = "tire"
+                case towel = "towel"
+                case trampoline = "trampoline"
+                case trapBar = "trap_bar"
+                case treadmill = "treadmill"
+                case tricepsExtensionMachine = "triceps_extension_machine"
+                case vSquatMachine = "v_squat_machine"
+                case verticalClimber = "vertical_climber"
+                case weightVest = "weight_vest"
+                case wristCurlMachine = "wrist_curl_machine"
+                case wristRoller = "wrist_roller"
+                case yoke = "yoke"
+            }
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/equipment`.
-            package var equipment: [Components.Schemas.Equipment]
+            package typealias EquipmentPayload = [Components.Schemas.CatalogExercise.EquipmentPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/CatalogExercise/equipment`.
+            package var equipment: Components.Schemas.CatalogExercise.EquipmentPayload
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/loading_type`.
             package var loadingType: Components.Schemas.LoadingType
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/mechanic`.
@@ -22044,7 +22147,7 @@ extension Components {
                 movementPattern: Components.Schemas.MovementPattern,
                 primaryMuscles: [Components.Schemas.Muscle],
                 secondaryMuscles: [Components.Schemas.Muscle],
-                equipment: [Components.Schemas.Equipment],
+                equipment: Components.Schemas.CatalogExercise.EquipmentPayload,
                 loadingType: Components.Schemas.LoadingType,
                 mechanic: Components.Schemas.CatalogExercise.MechanicPayload,
                 laterality: Components.Schemas.CatalogExercise.LateralityPayload,
@@ -22111,7 +22214,7 @@ extension Components {
                     forKey: .secondaryMuscles
                 )
                 self.equipment = try container.decode(
-                    [Components.Schemas.Equipment].self,
+                    Components.Schemas.CatalogExercise.EquipmentPayload.self,
                     forKey: .equipment
                 )
                 self.loadingType = try container.decode(
@@ -22183,8 +22286,159 @@ extension Components {
             package var primaryMuscles: [Components.Schemas.Muscle]
             /// - Remark: Generated from `#/components/schemas/Exercise/secondary_muscles`.
             package var secondaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/Exercise/EquipmentPayload`.
+            @frozen package enum EquipmentPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case abCoaster = "ab_coaster"
+                case abCrunchMachine = "ab_crunch_machine"
+                case abMat = "ab_mat"
+                case abStraps = "ab_straps"
+                case abWheel = "ab_wheel"
+                case aerobicStep = "aerobic_step"
+                case agilityLadder = "agility_ladder"
+                case airBike = "air_bike"
+                case ankleStrap = "ankle_strap"
+                case arcTrainer = "arc_trainer"
+                case armBike = "arm_bike"
+                case assistedDipMachine = "assisted_dip_machine"
+                case atlasStone = "atlas_stone"
+                case axleBar = "axle_bar"
+                case backExtensionMachine = "back_extension_machine"
+                case band = "band"
+                case barbell = "barbell"
+                case battleRope = "battle_rope"
+                case beltSquatMachine = "belt_squat_machine"
+                case bench = "bench"
+                case bicepsCurlMachine = "biceps_curl_machine"
+                case bicycle = "bicycle"
+                case bodyweight = "bodyweight"
+                case bosuBall = "bosu_ball"
+                case box = "box"
+                case boxingPads = "boxing_pads"
+                case bucket = "bucket"
+                case cable = "cable"
+                case cableBar = "cable_bar"
+                case camberedBar = "cambered_bar"
+                case captainsChair = "captains_chair"
+                case cardioMachine = "cardio_machine"
+                case carryFrame = "carry_frame"
+                case chains = "chains"
+                case chestPressMachine = "chest_press_machine"
+                case climbingRope = "climbing_rope"
+                case closeGripHandle = "close_grip_handle"
+                case clubbell = "clubbell"
+                case cones = "cones"
+                case curvedTreadmill = "curved_treadmill"
+                case deadliftMachine = "deadlift_machine"
+                case declineBench = "decline_bench"
+                case declinePressMachine = "decline_press_machine"
+                case dipBars = "dip_bars"
+                case dipBelt = "dip_belt"
+                case dipMachine = "dip_machine"
+                case dumbbell = "dumbbell"
+                case elliptical = "elliptical"
+                case exerciseBike = "exercise_bike"
+                case ezBar = "ez_bar"
+                case farmersHandles = "farmers_handles"
+                case ghd = "ghd"
+                case gluteKickbackMachine = "glute_kickback_machine"
+                case gripTrainer = "grip_trainer"
+                case hackSquatMachine = "hack_squat_machine"
+                case hangboard = "hangboard"
+                case harness = "harness"
+                case heavyBag = "heavy_bag"
+                case highRowMachine = "high_row_machine"
+                case hipAbductionMachine = "hip_abduction_machine"
+                case hipAdductionMachine = "hip_adduction_machine"
+                case hipThrustMachine = "hip_thrust_machine"
+                case hurdle = "hurdle"
+                case inclineBench = "incline_bench"
+                case inclinePressMachine = "incline_press_machine"
+                case jacobsLadder = "jacobs_ladder"
+                case jammerMachine = "jammer_machine"
+                case jumpRope = "jump_rope"
+                case keg = "keg"
+                case kettlebell = "kettlebell"
+                case landmine = "landmine"
+                case latPulldown = "lat_pulldown"
+                case lateralRaiseMachine = "lateral_raise_machine"
+                case legExtensionMachine = "leg_extension_machine"
+                case legPressMachine = "leg_press_machine"
+                case loadingPin = "loading_pin"
+                case logBar = "log_bar"
+                case lowRowMachine = "low_row_machine"
+                case lyingLegCurlMachine = "lying_leg_curl_machine"
+                case macebell = "macebell"
+                case machine = "machine"
+                case medicineBall = "medicine_ball"
+                case miniBand = "mini_band"
+                case multiHipMachine = "multi_hip_machine"
+                case neckHarness = "neck_harness"
+                case neckMachine = "neck_machine"
+                case nordicBench = "nordic_bench"
+                case parallettes = "parallettes"
+                case pecDeck = "pec_deck"
+                case pegboard = "pegboard"
+                case pendulumSquatMachine = "pendulum_squat_machine"
+                case plate = "plate"
+                case plateLoadedMachine = "plate_loaded_machine"
+                case preacherBench = "preacher_bench"
+                case preacherCurlMachine = "preacher_curl_machine"
+                case pulldownMachine = "pulldown_machine"
+                case pulloverMachine = "pullover_machine"
+                case pullupBar = "pullup_bar"
+                case recumbentBike = "recumbent_bike"
+                case recumbentStepper = "recumbent_stepper"
+                case reverseHyperMachine = "reverse_hyper_machine"
+                case rings = "rings"
+                case romanChair = "roman_chair"
+                case ropeAttachment = "rope_attachment"
+                case rotaryTorsoMachine = "rotary_torso_machine"
+                case rowMachine = "row_machine"
+                case rowingMachine = "rowing_machine"
+                case safetySquatBar = "safety_squat_bar"
+                case sandbag = "sandbag"
+                case seatedCalfMachine = "seated_calf_machine"
+                case seatedLegCurlMachine = "seated_leg_curl_machine"
+                case seatedRowStation = "seated_row_station"
+                case shoulderPressMachine = "shoulder_press_machine"
+                case shrugMachine = "shrug_machine"
+                case sissySquatBench = "sissy_squat_bench"
+                case skiErg = "ski_erg"
+                case slamBall = "slam_ball"
+                case slantBoard = "slant_board"
+                case sled = "sled"
+                case sledgehammer = "sledgehammer"
+                case slideBoard = "slide_board"
+                case sliders = "sliders"
+                case smithMachine = "smith_machine"
+                case spinBike = "spin_bike"
+                case squatRack = "squat_rack"
+                case stabilityBall = "stability_ball"
+                case stairClimber = "stair_climber"
+                case standingCalfMachine = "standing_calf_machine"
+                case standingLegCurlMachine = "standing_leg_curl_machine"
+                case strongmanWheel = "strongman_wheel"
+                case suspensionTrainer = "suspension_trainer"
+                case swissBar = "swiss_bar"
+                case tBarRowMachine = "t_bar_row_machine"
+                case tibialisTrainer = "tibialis_trainer"
+                case tire = "tire"
+                case towel = "towel"
+                case trampoline = "trampoline"
+                case trapBar = "trap_bar"
+                case treadmill = "treadmill"
+                case tricepsExtensionMachine = "triceps_extension_machine"
+                case vSquatMachine = "v_squat_machine"
+                case verticalClimber = "vertical_climber"
+                case weightVest = "weight_vest"
+                case wristCurlMachine = "wrist_curl_machine"
+                case wristRoller = "wrist_roller"
+                case yoke = "yoke"
+            }
             /// - Remark: Generated from `#/components/schemas/Exercise/equipment`.
-            package var equipment: [Components.Schemas.Equipment]
+            package typealias EquipmentPayload = [Components.Schemas.Exercise.EquipmentPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/Exercise/equipment`.
+            package var equipment: Components.Schemas.Exercise.EquipmentPayload
             /// - Remark: Generated from `#/components/schemas/Exercise/loading_type`.
             package var loadingType: Components.Schemas.LoadingType
             /// - Remark: Generated from `#/components/schemas/Exercise/mechanic`.
@@ -22246,7 +22500,7 @@ extension Components {
                 movementPattern: Components.Schemas.MovementPattern,
                 primaryMuscles: [Components.Schemas.Muscle],
                 secondaryMuscles: [Components.Schemas.Muscle],
-                equipment: [Components.Schemas.Equipment],
+                equipment: Components.Schemas.Exercise.EquipmentPayload,
                 loadingType: Components.Schemas.LoadingType,
                 mechanic: Components.Schemas.Exercise.MechanicPayload,
                 laterality: Components.Schemas.Exercise.LateralityPayload,
@@ -22334,7 +22588,7 @@ extension Components {
                     forKey: .secondaryMuscles
                 )
                 self.equipment = try container.decode(
-                    [Components.Schemas.Equipment].self,
+                    Components.Schemas.Exercise.EquipmentPayload.self,
                     forKey: .equipment
                 )
                 self.loadingType = try container.decode(
@@ -22414,8 +22668,159 @@ extension Components {
             package var primaryMuscles: [Components.Schemas.Muscle]
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/secondary_muscles`.
             package var secondaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/EquipmentPayload`.
+            @frozen package enum EquipmentPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case abCoaster = "ab_coaster"
+                case abCrunchMachine = "ab_crunch_machine"
+                case abMat = "ab_mat"
+                case abStraps = "ab_straps"
+                case abWheel = "ab_wheel"
+                case aerobicStep = "aerobic_step"
+                case agilityLadder = "agility_ladder"
+                case airBike = "air_bike"
+                case ankleStrap = "ankle_strap"
+                case arcTrainer = "arc_trainer"
+                case armBike = "arm_bike"
+                case assistedDipMachine = "assisted_dip_machine"
+                case atlasStone = "atlas_stone"
+                case axleBar = "axle_bar"
+                case backExtensionMachine = "back_extension_machine"
+                case band = "band"
+                case barbell = "barbell"
+                case battleRope = "battle_rope"
+                case beltSquatMachine = "belt_squat_machine"
+                case bench = "bench"
+                case bicepsCurlMachine = "biceps_curl_machine"
+                case bicycle = "bicycle"
+                case bodyweight = "bodyweight"
+                case bosuBall = "bosu_ball"
+                case box = "box"
+                case boxingPads = "boxing_pads"
+                case bucket = "bucket"
+                case cable = "cable"
+                case cableBar = "cable_bar"
+                case camberedBar = "cambered_bar"
+                case captainsChair = "captains_chair"
+                case cardioMachine = "cardio_machine"
+                case carryFrame = "carry_frame"
+                case chains = "chains"
+                case chestPressMachine = "chest_press_machine"
+                case climbingRope = "climbing_rope"
+                case closeGripHandle = "close_grip_handle"
+                case clubbell = "clubbell"
+                case cones = "cones"
+                case curvedTreadmill = "curved_treadmill"
+                case deadliftMachine = "deadlift_machine"
+                case declineBench = "decline_bench"
+                case declinePressMachine = "decline_press_machine"
+                case dipBars = "dip_bars"
+                case dipBelt = "dip_belt"
+                case dipMachine = "dip_machine"
+                case dumbbell = "dumbbell"
+                case elliptical = "elliptical"
+                case exerciseBike = "exercise_bike"
+                case ezBar = "ez_bar"
+                case farmersHandles = "farmers_handles"
+                case ghd = "ghd"
+                case gluteKickbackMachine = "glute_kickback_machine"
+                case gripTrainer = "grip_trainer"
+                case hackSquatMachine = "hack_squat_machine"
+                case hangboard = "hangboard"
+                case harness = "harness"
+                case heavyBag = "heavy_bag"
+                case highRowMachine = "high_row_machine"
+                case hipAbductionMachine = "hip_abduction_machine"
+                case hipAdductionMachine = "hip_adduction_machine"
+                case hipThrustMachine = "hip_thrust_machine"
+                case hurdle = "hurdle"
+                case inclineBench = "incline_bench"
+                case inclinePressMachine = "incline_press_machine"
+                case jacobsLadder = "jacobs_ladder"
+                case jammerMachine = "jammer_machine"
+                case jumpRope = "jump_rope"
+                case keg = "keg"
+                case kettlebell = "kettlebell"
+                case landmine = "landmine"
+                case latPulldown = "lat_pulldown"
+                case lateralRaiseMachine = "lateral_raise_machine"
+                case legExtensionMachine = "leg_extension_machine"
+                case legPressMachine = "leg_press_machine"
+                case loadingPin = "loading_pin"
+                case logBar = "log_bar"
+                case lowRowMachine = "low_row_machine"
+                case lyingLegCurlMachine = "lying_leg_curl_machine"
+                case macebell = "macebell"
+                case machine = "machine"
+                case medicineBall = "medicine_ball"
+                case miniBand = "mini_band"
+                case multiHipMachine = "multi_hip_machine"
+                case neckHarness = "neck_harness"
+                case neckMachine = "neck_machine"
+                case nordicBench = "nordic_bench"
+                case parallettes = "parallettes"
+                case pecDeck = "pec_deck"
+                case pegboard = "pegboard"
+                case pendulumSquatMachine = "pendulum_squat_machine"
+                case plate = "plate"
+                case plateLoadedMachine = "plate_loaded_machine"
+                case preacherBench = "preacher_bench"
+                case preacherCurlMachine = "preacher_curl_machine"
+                case pulldownMachine = "pulldown_machine"
+                case pulloverMachine = "pullover_machine"
+                case pullupBar = "pullup_bar"
+                case recumbentBike = "recumbent_bike"
+                case recumbentStepper = "recumbent_stepper"
+                case reverseHyperMachine = "reverse_hyper_machine"
+                case rings = "rings"
+                case romanChair = "roman_chair"
+                case ropeAttachment = "rope_attachment"
+                case rotaryTorsoMachine = "rotary_torso_machine"
+                case rowMachine = "row_machine"
+                case rowingMachine = "rowing_machine"
+                case safetySquatBar = "safety_squat_bar"
+                case sandbag = "sandbag"
+                case seatedCalfMachine = "seated_calf_machine"
+                case seatedLegCurlMachine = "seated_leg_curl_machine"
+                case seatedRowStation = "seated_row_station"
+                case shoulderPressMachine = "shoulder_press_machine"
+                case shrugMachine = "shrug_machine"
+                case sissySquatBench = "sissy_squat_bench"
+                case skiErg = "ski_erg"
+                case slamBall = "slam_ball"
+                case slantBoard = "slant_board"
+                case sled = "sled"
+                case sledgehammer = "sledgehammer"
+                case slideBoard = "slide_board"
+                case sliders = "sliders"
+                case smithMachine = "smith_machine"
+                case spinBike = "spin_bike"
+                case squatRack = "squat_rack"
+                case stabilityBall = "stability_ball"
+                case stairClimber = "stair_climber"
+                case standingCalfMachine = "standing_calf_machine"
+                case standingLegCurlMachine = "standing_leg_curl_machine"
+                case strongmanWheel = "strongman_wheel"
+                case suspensionTrainer = "suspension_trainer"
+                case swissBar = "swiss_bar"
+                case tBarRowMachine = "t_bar_row_machine"
+                case tibialisTrainer = "tibialis_trainer"
+                case tire = "tire"
+                case towel = "towel"
+                case trampoline = "trampoline"
+                case trapBar = "trap_bar"
+                case treadmill = "treadmill"
+                case tricepsExtensionMachine = "triceps_extension_machine"
+                case vSquatMachine = "v_squat_machine"
+                case verticalClimber = "vertical_climber"
+                case weightVest = "weight_vest"
+                case wristCurlMachine = "wrist_curl_machine"
+                case wristRoller = "wrist_roller"
+                case yoke = "yoke"
+            }
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/equipment`.
-            package var equipment: [Components.Schemas.Equipment]
+            package typealias EquipmentPayload = [Components.Schemas.CustomExerciseSpec.EquipmentPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/equipment`.
+            package var equipment: Components.Schemas.CustomExerciseSpec.EquipmentPayload
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/loading_type`.
             package var loadingType: Components.Schemas.LoadingType
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/mechanic`.
@@ -22464,7 +22869,7 @@ extension Components {
                 movementPattern: Components.Schemas.MovementPattern,
                 primaryMuscles: [Components.Schemas.Muscle],
                 secondaryMuscles: [Components.Schemas.Muscle],
-                equipment: [Components.Schemas.Equipment],
+                equipment: Components.Schemas.CustomExerciseSpec.EquipmentPayload,
                 loadingType: Components.Schemas.LoadingType,
                 mechanic: Components.Schemas.CustomExerciseSpec.MechanicPayload,
                 laterality: Components.Schemas.CustomExerciseSpec.LateralityPayload,
@@ -22531,7 +22936,7 @@ extension Components {
                     forKey: .secondaryMuscles
                 )
                 self.equipment = try container.decode(
-                    [Components.Schemas.Equipment].self,
+                    Components.Schemas.CustomExerciseSpec.EquipmentPayload.self,
                     forKey: .equipment
                 )
                 self.loadingType = try container.decode(
@@ -22594,8 +22999,159 @@ extension Components {
             package var primaryMuscles: [Components.Schemas.Muscle]
             /// - Remark: Generated from `#/components/schemas/CustomExercise/secondary_muscles`.
             package var secondaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/EquipmentPayload`.
+            @frozen package enum EquipmentPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case abCoaster = "ab_coaster"
+                case abCrunchMachine = "ab_crunch_machine"
+                case abMat = "ab_mat"
+                case abStraps = "ab_straps"
+                case abWheel = "ab_wheel"
+                case aerobicStep = "aerobic_step"
+                case agilityLadder = "agility_ladder"
+                case airBike = "air_bike"
+                case ankleStrap = "ankle_strap"
+                case arcTrainer = "arc_trainer"
+                case armBike = "arm_bike"
+                case assistedDipMachine = "assisted_dip_machine"
+                case atlasStone = "atlas_stone"
+                case axleBar = "axle_bar"
+                case backExtensionMachine = "back_extension_machine"
+                case band = "band"
+                case barbell = "barbell"
+                case battleRope = "battle_rope"
+                case beltSquatMachine = "belt_squat_machine"
+                case bench = "bench"
+                case bicepsCurlMachine = "biceps_curl_machine"
+                case bicycle = "bicycle"
+                case bodyweight = "bodyweight"
+                case bosuBall = "bosu_ball"
+                case box = "box"
+                case boxingPads = "boxing_pads"
+                case bucket = "bucket"
+                case cable = "cable"
+                case cableBar = "cable_bar"
+                case camberedBar = "cambered_bar"
+                case captainsChair = "captains_chair"
+                case cardioMachine = "cardio_machine"
+                case carryFrame = "carry_frame"
+                case chains = "chains"
+                case chestPressMachine = "chest_press_machine"
+                case climbingRope = "climbing_rope"
+                case closeGripHandle = "close_grip_handle"
+                case clubbell = "clubbell"
+                case cones = "cones"
+                case curvedTreadmill = "curved_treadmill"
+                case deadliftMachine = "deadlift_machine"
+                case declineBench = "decline_bench"
+                case declinePressMachine = "decline_press_machine"
+                case dipBars = "dip_bars"
+                case dipBelt = "dip_belt"
+                case dipMachine = "dip_machine"
+                case dumbbell = "dumbbell"
+                case elliptical = "elliptical"
+                case exerciseBike = "exercise_bike"
+                case ezBar = "ez_bar"
+                case farmersHandles = "farmers_handles"
+                case ghd = "ghd"
+                case gluteKickbackMachine = "glute_kickback_machine"
+                case gripTrainer = "grip_trainer"
+                case hackSquatMachine = "hack_squat_machine"
+                case hangboard = "hangboard"
+                case harness = "harness"
+                case heavyBag = "heavy_bag"
+                case highRowMachine = "high_row_machine"
+                case hipAbductionMachine = "hip_abduction_machine"
+                case hipAdductionMachine = "hip_adduction_machine"
+                case hipThrustMachine = "hip_thrust_machine"
+                case hurdle = "hurdle"
+                case inclineBench = "incline_bench"
+                case inclinePressMachine = "incline_press_machine"
+                case jacobsLadder = "jacobs_ladder"
+                case jammerMachine = "jammer_machine"
+                case jumpRope = "jump_rope"
+                case keg = "keg"
+                case kettlebell = "kettlebell"
+                case landmine = "landmine"
+                case latPulldown = "lat_pulldown"
+                case lateralRaiseMachine = "lateral_raise_machine"
+                case legExtensionMachine = "leg_extension_machine"
+                case legPressMachine = "leg_press_machine"
+                case loadingPin = "loading_pin"
+                case logBar = "log_bar"
+                case lowRowMachine = "low_row_machine"
+                case lyingLegCurlMachine = "lying_leg_curl_machine"
+                case macebell = "macebell"
+                case machine = "machine"
+                case medicineBall = "medicine_ball"
+                case miniBand = "mini_band"
+                case multiHipMachine = "multi_hip_machine"
+                case neckHarness = "neck_harness"
+                case neckMachine = "neck_machine"
+                case nordicBench = "nordic_bench"
+                case parallettes = "parallettes"
+                case pecDeck = "pec_deck"
+                case pegboard = "pegboard"
+                case pendulumSquatMachine = "pendulum_squat_machine"
+                case plate = "plate"
+                case plateLoadedMachine = "plate_loaded_machine"
+                case preacherBench = "preacher_bench"
+                case preacherCurlMachine = "preacher_curl_machine"
+                case pulldownMachine = "pulldown_machine"
+                case pulloverMachine = "pullover_machine"
+                case pullupBar = "pullup_bar"
+                case recumbentBike = "recumbent_bike"
+                case recumbentStepper = "recumbent_stepper"
+                case reverseHyperMachine = "reverse_hyper_machine"
+                case rings = "rings"
+                case romanChair = "roman_chair"
+                case ropeAttachment = "rope_attachment"
+                case rotaryTorsoMachine = "rotary_torso_machine"
+                case rowMachine = "row_machine"
+                case rowingMachine = "rowing_machine"
+                case safetySquatBar = "safety_squat_bar"
+                case sandbag = "sandbag"
+                case seatedCalfMachine = "seated_calf_machine"
+                case seatedLegCurlMachine = "seated_leg_curl_machine"
+                case seatedRowStation = "seated_row_station"
+                case shoulderPressMachine = "shoulder_press_machine"
+                case shrugMachine = "shrug_machine"
+                case sissySquatBench = "sissy_squat_bench"
+                case skiErg = "ski_erg"
+                case slamBall = "slam_ball"
+                case slantBoard = "slant_board"
+                case sled = "sled"
+                case sledgehammer = "sledgehammer"
+                case slideBoard = "slide_board"
+                case sliders = "sliders"
+                case smithMachine = "smith_machine"
+                case spinBike = "spin_bike"
+                case squatRack = "squat_rack"
+                case stabilityBall = "stability_ball"
+                case stairClimber = "stair_climber"
+                case standingCalfMachine = "standing_calf_machine"
+                case standingLegCurlMachine = "standing_leg_curl_machine"
+                case strongmanWheel = "strongman_wheel"
+                case suspensionTrainer = "suspension_trainer"
+                case swissBar = "swiss_bar"
+                case tBarRowMachine = "t_bar_row_machine"
+                case tibialisTrainer = "tibialis_trainer"
+                case tire = "tire"
+                case towel = "towel"
+                case trampoline = "trampoline"
+                case trapBar = "trap_bar"
+                case treadmill = "treadmill"
+                case tricepsExtensionMachine = "triceps_extension_machine"
+                case vSquatMachine = "v_squat_machine"
+                case verticalClimber = "vertical_climber"
+                case weightVest = "weight_vest"
+                case wristCurlMachine = "wrist_curl_machine"
+                case wristRoller = "wrist_roller"
+                case yoke = "yoke"
+            }
             /// - Remark: Generated from `#/components/schemas/CustomExercise/equipment`.
-            package var equipment: [Components.Schemas.Equipment]
+            package typealias EquipmentPayload = [Components.Schemas.CustomExercise.EquipmentPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/equipment`.
+            package var equipment: Components.Schemas.CustomExercise.EquipmentPayload
             /// - Remark: Generated from `#/components/schemas/CustomExercise/loading_type`.
             package var loadingType: Components.Schemas.LoadingType
             /// - Remark: Generated from `#/components/schemas/CustomExercise/mechanic`.
@@ -22665,7 +23221,7 @@ extension Components {
                 movementPattern: Components.Schemas.MovementPattern,
                 primaryMuscles: [Components.Schemas.Muscle],
                 secondaryMuscles: [Components.Schemas.Muscle],
-                equipment: [Components.Schemas.Equipment],
+                equipment: Components.Schemas.CustomExercise.EquipmentPayload,
                 loadingType: Components.Schemas.LoadingType,
                 mechanic: Components.Schemas.CustomExercise.MechanicPayload,
                 laterality: Components.Schemas.CustomExercise.LateralityPayload,
@@ -22753,7 +23309,7 @@ extension Components {
                     forKey: .secondaryMuscles
                 )
                 self.equipment = try container.decode(
-                    [Components.Schemas.Equipment].self,
+                    Components.Schemas.CustomExercise.EquipmentPayload.self,
                     forKey: .equipment
                 )
                 self.loadingType = try container.decode(
@@ -23731,8 +24287,161 @@ extension Components {
             package var dumbbells: Components.Schemas.Gym.DumbbellsPayload
             /// - Remark: Generated from `#/components/schemas/Gym/machine_step_lb`.
             package var machineStepLb: Components.Schemas.Lb
+            /// - Remark: Generated from `#/components/schemas/Gym/EquipmentPayload`.
+            @frozen package enum EquipmentPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case abCoaster = "ab_coaster"
+                case abCrunchMachine = "ab_crunch_machine"
+                case abMat = "ab_mat"
+                case abStraps = "ab_straps"
+                case abWheel = "ab_wheel"
+                case aerobicStep = "aerobic_step"
+                case agilityLadder = "agility_ladder"
+                case airBike = "air_bike"
+                case ankleStrap = "ankle_strap"
+                case arcTrainer = "arc_trainer"
+                case armBike = "arm_bike"
+                case assistedDipMachine = "assisted_dip_machine"
+                case atlasStone = "atlas_stone"
+                case axleBar = "axle_bar"
+                case backExtensionMachine = "back_extension_machine"
+                case band = "band"
+                case barbell = "barbell"
+                case battleRope = "battle_rope"
+                case beltSquatMachine = "belt_squat_machine"
+                case bench = "bench"
+                case bicepsCurlMachine = "biceps_curl_machine"
+                case bicycle = "bicycle"
+                case bodyweight = "bodyweight"
+                case bosuBall = "bosu_ball"
+                case box = "box"
+                case boxingPads = "boxing_pads"
+                case bucket = "bucket"
+                case cable = "cable"
+                case cableBar = "cable_bar"
+                case camberedBar = "cambered_bar"
+                case captainsChair = "captains_chair"
+                case cardioMachine = "cardio_machine"
+                case carryFrame = "carry_frame"
+                case chains = "chains"
+                case chestPressMachine = "chest_press_machine"
+                case climbingRope = "climbing_rope"
+                case closeGripHandle = "close_grip_handle"
+                case clubbell = "clubbell"
+                case cones = "cones"
+                case curvedTreadmill = "curved_treadmill"
+                case deadliftMachine = "deadlift_machine"
+                case declineBench = "decline_bench"
+                case declinePressMachine = "decline_press_machine"
+                case dipBars = "dip_bars"
+                case dipBelt = "dip_belt"
+                case dipMachine = "dip_machine"
+                case dumbbell = "dumbbell"
+                case elliptical = "elliptical"
+                case exerciseBike = "exercise_bike"
+                case ezBar = "ez_bar"
+                case farmersHandles = "farmers_handles"
+                case ghd = "ghd"
+                case gluteKickbackMachine = "glute_kickback_machine"
+                case gripTrainer = "grip_trainer"
+                case hackSquatMachine = "hack_squat_machine"
+                case hangboard = "hangboard"
+                case harness = "harness"
+                case heavyBag = "heavy_bag"
+                case highRowMachine = "high_row_machine"
+                case hipAbductionMachine = "hip_abduction_machine"
+                case hipAdductionMachine = "hip_adduction_machine"
+                case hipThrustMachine = "hip_thrust_machine"
+                case hurdle = "hurdle"
+                case inclineBench = "incline_bench"
+                case inclinePressMachine = "incline_press_machine"
+                case jacobsLadder = "jacobs_ladder"
+                case jammerMachine = "jammer_machine"
+                case jumpRope = "jump_rope"
+                case keg = "keg"
+                case kettlebell = "kettlebell"
+                case landmine = "landmine"
+                case latPulldown = "lat_pulldown"
+                case lateralRaiseMachine = "lateral_raise_machine"
+                case legExtensionMachine = "leg_extension_machine"
+                case legPressMachine = "leg_press_machine"
+                case loadingPin = "loading_pin"
+                case logBar = "log_bar"
+                case lowRowMachine = "low_row_machine"
+                case lyingLegCurlMachine = "lying_leg_curl_machine"
+                case macebell = "macebell"
+                case machine = "machine"
+                case medicineBall = "medicine_ball"
+                case miniBand = "mini_band"
+                case multiHipMachine = "multi_hip_machine"
+                case neckHarness = "neck_harness"
+                case neckMachine = "neck_machine"
+                case nordicBench = "nordic_bench"
+                case parallettes = "parallettes"
+                case pecDeck = "pec_deck"
+                case pegboard = "pegboard"
+                case pendulumSquatMachine = "pendulum_squat_machine"
+                case plate = "plate"
+                case plateLoadedMachine = "plate_loaded_machine"
+                case preacherBench = "preacher_bench"
+                case preacherCurlMachine = "preacher_curl_machine"
+                case pulldownMachine = "pulldown_machine"
+                case pulloverMachine = "pullover_machine"
+                case pullupBar = "pullup_bar"
+                case recumbentBike = "recumbent_bike"
+                case recumbentStepper = "recumbent_stepper"
+                case reverseHyperMachine = "reverse_hyper_machine"
+                case rings = "rings"
+                case romanChair = "roman_chair"
+                case ropeAttachment = "rope_attachment"
+                case rotaryTorsoMachine = "rotary_torso_machine"
+                case rowMachine = "row_machine"
+                case rowingMachine = "rowing_machine"
+                case safetySquatBar = "safety_squat_bar"
+                case sandbag = "sandbag"
+                case seatedCalfMachine = "seated_calf_machine"
+                case seatedLegCurlMachine = "seated_leg_curl_machine"
+                case seatedRowStation = "seated_row_station"
+                case shoulderPressMachine = "shoulder_press_machine"
+                case shrugMachine = "shrug_machine"
+                case sissySquatBench = "sissy_squat_bench"
+                case skiErg = "ski_erg"
+                case slamBall = "slam_ball"
+                case slantBoard = "slant_board"
+                case sled = "sled"
+                case sledgehammer = "sledgehammer"
+                case slideBoard = "slide_board"
+                case sliders = "sliders"
+                case smithMachine = "smith_machine"
+                case spinBike = "spin_bike"
+                case squatRack = "squat_rack"
+                case stabilityBall = "stability_ball"
+                case stairClimber = "stair_climber"
+                case standingCalfMachine = "standing_calf_machine"
+                case standingLegCurlMachine = "standing_leg_curl_machine"
+                case strongmanWheel = "strongman_wheel"
+                case suspensionTrainer = "suspension_trainer"
+                case swissBar = "swiss_bar"
+                case tBarRowMachine = "t_bar_row_machine"
+                case tibialisTrainer = "tibialis_trainer"
+                case tire = "tire"
+                case towel = "towel"
+                case trampoline = "trampoline"
+                case trapBar = "trap_bar"
+                case treadmill = "treadmill"
+                case tricepsExtensionMachine = "triceps_extension_machine"
+                case vSquatMachine = "v_squat_machine"
+                case verticalClimber = "vertical_climber"
+                case weightVest = "weight_vest"
+                case wristCurlMachine = "wrist_curl_machine"
+                case wristRoller = "wrist_roller"
+                case yoke = "yoke"
+            }
             /// - Remark: Generated from `#/components/schemas/Gym/equipment`.
-            package var equipment: [Components.Schemas.Equipment]
+            package typealias EquipmentPayload = [Components.Schemas.Gym.EquipmentPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/Gym/equipment`.
+            package var equipment: Components.Schemas.Gym.EquipmentPayload
+            /// - Remark: Generated from `#/components/schemas/Gym/own_equipment`.
+            package var ownEquipment: [Swift.String]?
             /// Creates a new `Gym`.
             ///
             /// - Parameters:
@@ -23751,6 +24460,7 @@ extension Components {
             ///   - dumbbells:
             ///   - machineStepLb:
             ///   - equipment:
+            ///   - ownEquipment:
             package init(
                 id: Components.Schemas.GymID,
                 athleteId: Components.Schemas.AthleteID,
@@ -23766,7 +24476,8 @@ extension Components {
                 platesLb: [Components.Schemas.Lb],
                 dumbbells: Components.Schemas.Gym.DumbbellsPayload,
                 machineStepLb: Components.Schemas.Lb,
-                equipment: [Components.Schemas.Equipment]
+                equipment: Components.Schemas.Gym.EquipmentPayload,
+                ownEquipment: [Swift.String]? = nil
             ) {
                 self.id = id
                 self.athleteId = athleteId
@@ -23783,6 +24494,7 @@ extension Components {
                 self.dumbbells = dumbbells
                 self.machineStepLb = machineStepLb
                 self.equipment = equipment
+                self.ownEquipment = ownEquipment
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -23800,6 +24512,7 @@ extension Components {
                 case dumbbells
                 case machineStepLb = "machine_step_lb"
                 case equipment
+                case ownEquipment = "own_equipment"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -23860,8 +24573,12 @@ extension Components {
                     forKey: .machineStepLb
                 )
                 self.equipment = try container.decode(
-                    [Components.Schemas.Equipment].self,
+                    Components.Schemas.Gym.EquipmentPayload.self,
                     forKey: .equipment
+                )
+                self.ownEquipment = try container.decodeIfPresent(
+                    [Swift.String].self,
+                    forKey: .ownEquipment
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
@@ -23878,7 +24595,8 @@ extension Components {
                     "plates_lb",
                     "dumbbells",
                     "machine_step_lb",
-                    "equipment"
+                    "equipment",
+                    "own_equipment"
                 ])
             }
         }
@@ -24409,8 +25127,161 @@ extension Components {
             package var dumbbells: Components.Schemas.GymSpec.DumbbellsPayload
             /// - Remark: Generated from `#/components/schemas/GymSpec/machine_step_lb`.
             package var machineStepLb: Components.Schemas.Lb
+            /// - Remark: Generated from `#/components/schemas/GymSpec/EquipmentPayload`.
+            @frozen package enum EquipmentPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case abCoaster = "ab_coaster"
+                case abCrunchMachine = "ab_crunch_machine"
+                case abMat = "ab_mat"
+                case abStraps = "ab_straps"
+                case abWheel = "ab_wheel"
+                case aerobicStep = "aerobic_step"
+                case agilityLadder = "agility_ladder"
+                case airBike = "air_bike"
+                case ankleStrap = "ankle_strap"
+                case arcTrainer = "arc_trainer"
+                case armBike = "arm_bike"
+                case assistedDipMachine = "assisted_dip_machine"
+                case atlasStone = "atlas_stone"
+                case axleBar = "axle_bar"
+                case backExtensionMachine = "back_extension_machine"
+                case band = "band"
+                case barbell = "barbell"
+                case battleRope = "battle_rope"
+                case beltSquatMachine = "belt_squat_machine"
+                case bench = "bench"
+                case bicepsCurlMachine = "biceps_curl_machine"
+                case bicycle = "bicycle"
+                case bodyweight = "bodyweight"
+                case bosuBall = "bosu_ball"
+                case box = "box"
+                case boxingPads = "boxing_pads"
+                case bucket = "bucket"
+                case cable = "cable"
+                case cableBar = "cable_bar"
+                case camberedBar = "cambered_bar"
+                case captainsChair = "captains_chair"
+                case cardioMachine = "cardio_machine"
+                case carryFrame = "carry_frame"
+                case chains = "chains"
+                case chestPressMachine = "chest_press_machine"
+                case climbingRope = "climbing_rope"
+                case closeGripHandle = "close_grip_handle"
+                case clubbell = "clubbell"
+                case cones = "cones"
+                case curvedTreadmill = "curved_treadmill"
+                case deadliftMachine = "deadlift_machine"
+                case declineBench = "decline_bench"
+                case declinePressMachine = "decline_press_machine"
+                case dipBars = "dip_bars"
+                case dipBelt = "dip_belt"
+                case dipMachine = "dip_machine"
+                case dumbbell = "dumbbell"
+                case elliptical = "elliptical"
+                case exerciseBike = "exercise_bike"
+                case ezBar = "ez_bar"
+                case farmersHandles = "farmers_handles"
+                case ghd = "ghd"
+                case gluteKickbackMachine = "glute_kickback_machine"
+                case gripTrainer = "grip_trainer"
+                case hackSquatMachine = "hack_squat_machine"
+                case hangboard = "hangboard"
+                case harness = "harness"
+                case heavyBag = "heavy_bag"
+                case highRowMachine = "high_row_machine"
+                case hipAbductionMachine = "hip_abduction_machine"
+                case hipAdductionMachine = "hip_adduction_machine"
+                case hipThrustMachine = "hip_thrust_machine"
+                case hurdle = "hurdle"
+                case inclineBench = "incline_bench"
+                case inclinePressMachine = "incline_press_machine"
+                case jacobsLadder = "jacobs_ladder"
+                case jammerMachine = "jammer_machine"
+                case jumpRope = "jump_rope"
+                case keg = "keg"
+                case kettlebell = "kettlebell"
+                case landmine = "landmine"
+                case latPulldown = "lat_pulldown"
+                case lateralRaiseMachine = "lateral_raise_machine"
+                case legExtensionMachine = "leg_extension_machine"
+                case legPressMachine = "leg_press_machine"
+                case loadingPin = "loading_pin"
+                case logBar = "log_bar"
+                case lowRowMachine = "low_row_machine"
+                case lyingLegCurlMachine = "lying_leg_curl_machine"
+                case macebell = "macebell"
+                case machine = "machine"
+                case medicineBall = "medicine_ball"
+                case miniBand = "mini_band"
+                case multiHipMachine = "multi_hip_machine"
+                case neckHarness = "neck_harness"
+                case neckMachine = "neck_machine"
+                case nordicBench = "nordic_bench"
+                case parallettes = "parallettes"
+                case pecDeck = "pec_deck"
+                case pegboard = "pegboard"
+                case pendulumSquatMachine = "pendulum_squat_machine"
+                case plate = "plate"
+                case plateLoadedMachine = "plate_loaded_machine"
+                case preacherBench = "preacher_bench"
+                case preacherCurlMachine = "preacher_curl_machine"
+                case pulldownMachine = "pulldown_machine"
+                case pulloverMachine = "pullover_machine"
+                case pullupBar = "pullup_bar"
+                case recumbentBike = "recumbent_bike"
+                case recumbentStepper = "recumbent_stepper"
+                case reverseHyperMachine = "reverse_hyper_machine"
+                case rings = "rings"
+                case romanChair = "roman_chair"
+                case ropeAttachment = "rope_attachment"
+                case rotaryTorsoMachine = "rotary_torso_machine"
+                case rowMachine = "row_machine"
+                case rowingMachine = "rowing_machine"
+                case safetySquatBar = "safety_squat_bar"
+                case sandbag = "sandbag"
+                case seatedCalfMachine = "seated_calf_machine"
+                case seatedLegCurlMachine = "seated_leg_curl_machine"
+                case seatedRowStation = "seated_row_station"
+                case shoulderPressMachine = "shoulder_press_machine"
+                case shrugMachine = "shrug_machine"
+                case sissySquatBench = "sissy_squat_bench"
+                case skiErg = "ski_erg"
+                case slamBall = "slam_ball"
+                case slantBoard = "slant_board"
+                case sled = "sled"
+                case sledgehammer = "sledgehammer"
+                case slideBoard = "slide_board"
+                case sliders = "sliders"
+                case smithMachine = "smith_machine"
+                case spinBike = "spin_bike"
+                case squatRack = "squat_rack"
+                case stabilityBall = "stability_ball"
+                case stairClimber = "stair_climber"
+                case standingCalfMachine = "standing_calf_machine"
+                case standingLegCurlMachine = "standing_leg_curl_machine"
+                case strongmanWheel = "strongman_wheel"
+                case suspensionTrainer = "suspension_trainer"
+                case swissBar = "swiss_bar"
+                case tBarRowMachine = "t_bar_row_machine"
+                case tibialisTrainer = "tibialis_trainer"
+                case tire = "tire"
+                case towel = "towel"
+                case trampoline = "trampoline"
+                case trapBar = "trap_bar"
+                case treadmill = "treadmill"
+                case tricepsExtensionMachine = "triceps_extension_machine"
+                case vSquatMachine = "v_squat_machine"
+                case verticalClimber = "vertical_climber"
+                case weightVest = "weight_vest"
+                case wristCurlMachine = "wrist_curl_machine"
+                case wristRoller = "wrist_roller"
+                case yoke = "yoke"
+            }
             /// - Remark: Generated from `#/components/schemas/GymSpec/equipment`.
-            package var equipment: [Components.Schemas.Equipment]
+            package typealias EquipmentPayload = [Components.Schemas.GymSpec.EquipmentPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/GymSpec/equipment`.
+            package var equipment: Components.Schemas.GymSpec.EquipmentPayload
+            /// - Remark: Generated from `#/components/schemas/GymSpec/own_equipment`.
+            package var ownEquipment: [Swift.String]?
             /// Creates a new `GymSpec`.
             ///
             /// - Parameters:
@@ -24422,6 +25293,7 @@ extension Components {
             ///   - dumbbells:
             ///   - machineStepLb:
             ///   - equipment:
+            ///   - ownEquipment:
             package init(
                 id: Components.Schemas.GymID,
                 name: Swift.String,
@@ -24430,7 +25302,8 @@ extension Components {
                 platesLb: [Components.Schemas.Lb],
                 dumbbells: Components.Schemas.GymSpec.DumbbellsPayload,
                 machineStepLb: Components.Schemas.Lb,
-                equipment: [Components.Schemas.Equipment]
+                equipment: Components.Schemas.GymSpec.EquipmentPayload,
+                ownEquipment: [Swift.String]? = nil
             ) {
                 self.id = id
                 self.name = name
@@ -24440,6 +25313,7 @@ extension Components {
                 self.dumbbells = dumbbells
                 self.machineStepLb = machineStepLb
                 self.equipment = equipment
+                self.ownEquipment = ownEquipment
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -24450,6 +25324,7 @@ extension Components {
                 case dumbbells
                 case machineStepLb = "machine_step_lb"
                 case equipment
+                case ownEquipment = "own_equipment"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -24482,8 +25357,12 @@ extension Components {
                     forKey: .machineStepLb
                 )
                 self.equipment = try container.decode(
-                    [Components.Schemas.Equipment].self,
+                    Components.Schemas.GymSpec.EquipmentPayload.self,
                     forKey: .equipment
+                )
+                self.ownEquipment = try container.decodeIfPresent(
+                    [Swift.String].self,
+                    forKey: .ownEquipment
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
@@ -24493,7 +25372,8 @@ extension Components {
                     "plates_lb",
                     "dumbbells",
                     "machine_step_lb",
-                    "equipment"
+                    "equipment",
+                    "own_equipment"
                 ])
             }
         }

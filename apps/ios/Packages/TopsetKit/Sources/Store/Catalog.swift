@@ -3,10 +3,10 @@ import Synchronization
 import Training
 import os
 
-/// The seed catalog of 694 exercises, read once from the package's resources,
+/// The seed catalog of 1,749 exercises, read once from the package's resources,
 /// and the lifter's own exercises, registered as they load or are made.
 ///
-/// The first read decodes about 390 KB of JSON, a few milliseconds, so the app
+/// The first read decodes about 1 MB of JSON, a few milliseconds, so the app
 /// warms it off the main thread at launch (`Catalog.warm()`); after that every
 /// lookup is a dictionary read.
 public enum Catalog {
@@ -91,25 +91,33 @@ public enum Catalog {
         return Array(tiers.joined())
     }
 
-    /// The first result `search` would give for each query, in one pass over
-    /// the catalog: several queries for the cost of one search.
-    public static func bestMatches(for queries: [String]) -> [CatalogExercise?] {
-        let wanted = queries.map(SearchKey.Query.init)
-        var best: [(tier: Int, exercise: CatalogExercise)?] = Array(repeating: nil, count: queries.count)
-        for (exercise, key) in zip(all, orderedKeys) {
-            for (index, query) in wanted.enumerated() {
-                guard let query, let tier = key.tier(for: query), tier < best[index]?.tier ?? SearchKey.tiers else {
-                    continue
-                }
-                best[index] = (tier, exercise)
+    /// The first result `search` gives for the earliest query that finds
+    /// anything, in one pass over the catalog: several queries for less than
+    /// the cost of one search each.
+    public static func bestMatch(forFirstOf queries: [String]) -> CatalogExercise? {
+        var wanted = queries.compactMap(SearchKey.Query.init)
+        var best: (row: Int, tier: Int)?
+        // Rows are kept by position: copying an exercise for each one costs more than comparing its words.
+        for (row, initials) in orderedInitials.enumerated() {
+            for (index, query) in wanted.enumerated() where query.initials & ~initials == 0 {
+                guard let tier = orderedKeys[row].tier(for: query) else { continue }
+                guard index < wanted.count - 1 || tier < best?.tier ?? SearchKey.tiers else { continue }
+                // Queries after one that has matched can't win, so the rest of the pass skips them.
+                best = (row, tier)
+                wanted.removeSubrange((index + 1)...)
+                break
             }
         }
-        return best.map { $0?.exercise }
+        return best.map { all[$0.row] }
     }
 
     /// Each catalog exercise's words, split once so a keystroke only compares,
-    /// in the catalog's order: a search walks them without hashing 694 ids.
+    /// in the catalog's order: a search walks them without hashing 1,749 ids.
     private static let orderedKeys: [SearchKey] = all.map(SearchKey.init)
+
+    /// The first letters in each key, on their own: most rows are ruled out
+    /// by these alone, without reading the key.
+    private static let orderedInitials: [UInt64] = orderedKeys.map(\.initials)
 
     /// The same keys by id, for searching a list other than the whole catalog.
     private static let searchKeys: [String: SearchKey] = Dictionary(

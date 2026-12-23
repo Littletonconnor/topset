@@ -1,0 +1,50 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "overhead-carry-light.svg"
+    },
+    {
+      "idiom": "universal",
+      "filename": "overhead-carry-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "overhead-carry-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "overhead-carry-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
+  }
+}

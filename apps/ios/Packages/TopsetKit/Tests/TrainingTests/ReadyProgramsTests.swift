@@ -22,6 +22,14 @@ private struct CatalogFile: Decodable {
     let exercises: [CatalogRow]
 }
 
+private struct EquipmentFile: Decodable {
+    let sections: [Section]
+
+    struct Section: Decodable {
+        let items: [GymGear.Item]
+    }
+}
+
 @Suite("Ready-made programs")
 struct ReadyProgramsTests {
     static func read<File: Decodable>(_ name: String) throws -> File {
@@ -33,11 +41,14 @@ struct ReadyProgramsTests {
 
     let ready: ReadyPrograms
     private let rows: [String: CatalogRow]
+    private let items: [GymGear.Item]
 
     init() throws {
         ready = try Self.read("programs")
         let file: CatalogFile = try Self.read("exercises")
         rows = Dictionary(uniqueKeysWithValues: file.exercises.map { ($0.id, $0) })
+        let equipment: EquipmentFile = try Self.read("equipment")
+        items = equipment.sections.flatMap(\.items)
     }
 
     static let everything: Set<String> = [
@@ -62,14 +73,12 @@ struct ReadyProgramsTests {
     }
 
     func lifter(_ gym: Set<String>, new: Bool, avoid: Set<String> = []) -> ReadyPrograms.Lifter {
-        let same = ["incline_bench": "bench", "rope_attachment": "cable", "plate_loaded_machine": "machine"]
+        let kit = GymGear.full(Array(gym), items: items)
         return ReadyPrograms.Lifter(
             experience: new ? .new : .intermediate, exercise: exercise,
             canDo: { [rows] id in
                 guard let row = rows[id], !avoid.contains(row.movementPattern) else { return false }
-                return row.equipment.allSatisfy {
-                    $0 == "bodyweight" || $0 == "box" || gym.contains(same[$0] ?? $0)
-                }
+                return GymGear.missing(row.equipment, owned: kit).isEmpty
             })
     }
 

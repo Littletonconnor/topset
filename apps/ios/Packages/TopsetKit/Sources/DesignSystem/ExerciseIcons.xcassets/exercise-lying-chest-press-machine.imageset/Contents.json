@@ -1,0 +1,50 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "lying-chest-press-machine-light.svg"
+    },
+    {
+      "idiom": "universal",
+      "filename": "lying-chest-press-machine-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "lying-chest-press-machine-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "lying-chest-press-machine-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
+  }
+}

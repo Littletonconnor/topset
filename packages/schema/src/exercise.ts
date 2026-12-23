@@ -2,16 +2,8 @@
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
 import { AthleteID, CatalogExerciseID, CustomExerciseID, ExerciseID } from "./ids.ts";
-import {
-  DistanceUnit,
-  Equipment,
-  EquipmentBadge,
-  ExerciseIcon,
-  LoadingType,
-  MovementPattern,
-  Muscle,
-  Tracking,
-} from "./vocab.ts";
+import { Equipment } from "./equipment.ts";
+import { DistanceUnit, EquipmentBadge, ExerciseIcon, LoadingType, MovementPattern, Muscle, Tracking } from "./vocab.ts";
 
 const exerciseFields = {
   name: z.string().min(1).max(80),

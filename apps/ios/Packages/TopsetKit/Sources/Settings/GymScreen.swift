@@ -31,6 +31,11 @@ struct GymScreen: View {
                 ForEach(GymKit.allCases, id: \.self) { kit in
                     Toggle(kit.title, isOn: has(kit))
                 }
+                NavigationLink {
+                    GymEquipmentScreen(gym: gym)
+                } label: {
+                    LabeledContent("All equipment", value: Self.equipmentSummary(gym))
+                }
             }
             barbellSection
             Section(label: "Dumbbells") {
@@ -122,6 +127,13 @@ struct GymScreen: View {
         let profile = Profile(context: context)
         if stepsFollow, gym.isDefault { profile.useGymSteps(for: athlete) }
         profile.save()
+    }
+
+    /// "118 of 145", and what the lifter added: "118 of 145 + 2 of your own".
+    static func equipmentSummary(_ gym: Gym) -> String {
+        let listed = String(localized: "\(EquipmentList.owned(in: gym.kit)) of \(EquipmentList.count)")
+        let own = gym.ownEquipment.count
+        return own == 0 ? listed : String(localized: "\(listed) + \(own) of your own")
     }
 
     /// "Commercial · up to 100 lb dumbbells".

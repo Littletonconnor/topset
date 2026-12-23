@@ -5,9 +5,9 @@ import Training
 
 @Suite("Catalog")
 struct CatalogTests {
-    @Test("all 694 exercises load from the bundled catalog")
+    @Test("all 1,749 exercises load from the bundled catalog")
     func loads() {
-        #expect(Catalog.all.count == 694)
+        #expect(Catalog.all.count == 1749)
         #expect(Catalog.exercise("barbell-bench-press")?.name == "Barbell Bench Press")
     }
 
@@ -69,6 +69,16 @@ struct CatalogTests {
         }
         let slowest = try #require(times.max())
         #expect(slowest < .milliseconds(limit), "exercise_search took \(slowest), budget \(limit) ms")
+    }
+
+    @Test("a search of the equipment list stays inside the same budget")
+    func equipmentSearchBudget() throws {
+        let limit = try Self.budget("exercise_search")
+        _ = EquipmentList.search("warm")
+        let clock = ContinuousClock()
+        let fastest = try #require(
+            (0..<5).map { _ in clock.measure { _ = EquipmentList.search("press machine") } }.min())
+        #expect(fastest < .milliseconds(limit), "the equipment search took \(fastest), budget \(limit) ms")
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.

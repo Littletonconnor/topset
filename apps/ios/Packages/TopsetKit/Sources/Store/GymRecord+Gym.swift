@@ -16,7 +16,8 @@ extension GymRecord {
                 minLb: gym.dumbbellMinLb, maxLb: max(gym.dumbbellMinLb, gym.dumbbellMaxLb),
                 stepLb: max(0.5, gym.dumbbellStepLb)),
             machineStepLb: max(0.5, gym.machineStepLb),
-            equipment: gym.equipmentRaw.sorted()
+            equipment: gym.equipmentRaw.sorted(),
+            ownEquipment: gym.ownEquipment
         )
     }
 }

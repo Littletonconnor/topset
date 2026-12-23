@@ -2,7 +2,8 @@
 // them the same way; the catalog itself ships in @topset/catalog, not here.
 import { foreignKey, jsonb, primaryKey, text } from "drizzle-orm/pg-core";
 import type { CustomExerciseID } from "@topset/schema/ids.ts";
-import type { Equipment, Muscle } from "@topset/schema/vocab.ts";
+import type { Equipment } from "@topset/schema/equipment.ts";
+import type { Muscle } from "@topset/schema/vocab.ts";
 import type { CustomExerciseSpec } from "@topset/schema/exercise.ts";
 import { athletes } from "./athletes.ts";
 import { rowColumns } from "./columns.ts";

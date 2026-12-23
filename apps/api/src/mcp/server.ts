@@ -111,18 +111,14 @@ async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions)
 
 export function mcpHandler(deps: Deps, options: McpOptions = {}) {
   return async (request: Request, signedIn: Caller): Promise<Response> => {
-    // The unit and the lifter's own exercises are the athlete's, whichever connection asks, so the reads run at once.
-    const [caller, unit, ownExercises] = await Promise.all([
-      connectionCaller(deps, signedIn, options),
-      lifterUnits(deps, signedIn),
-      listCustomExercises(deps, signedIn),
-    ]);
+    const caller = await connectionCaller(deps, signedIn, options);
     if (caller === null) {
       return Response.json(
         { error: "forbidden", message: "Connect an AI to Topset to use its tools." },
         { status: 403 },
       );
     }
+    const [unit, ownExercises] = await Promise.all([lifterUnits(deps, caller), listCustomExercises(deps, caller)]);
     const server = buildServer({
       deps,
       caller,

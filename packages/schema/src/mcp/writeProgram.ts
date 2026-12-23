@@ -6,7 +6,8 @@ import { ProgramChange, SessionAdjustment } from "../changes.ts";
 import { CatalogExerciseID, CustomExerciseID, ProposalID } from "../ids.ts";
 import { Instant, Reason } from "../primitives.ts";
 import { ProgramSpec } from "../program.ts";
-import { Equipment, LoadingType, MovementPattern, Muscle, MuscleGroup, Tracking } from "../vocab.ts";
+import { Equipment } from "../equipment.ts";
+import { LoadingType, MovementPattern, Muscle, MuscleGroup, Tracking } from "../vocab.ts";
 import { ProposalRef, writeInput, writeResult } from "./envelope.ts";
 
 /** Groups the lifter asked to keep under their weekly band; every other group must reach it. */

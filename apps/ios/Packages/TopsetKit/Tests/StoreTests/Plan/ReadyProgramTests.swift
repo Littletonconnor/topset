@@ -13,7 +13,13 @@ struct ReadyProgramTests {
         days: [Weekday], minutes: Int? = nil, equipment: Set<GymEquipment> = Set(GymEquipment.allCases),
         experience: Experience = .intermediate
     ) -> ReadyProgram.Input {
-        ReadyProgram.Input(experience: experience, weekdays: days, sessionMinutes: minutes, equipment: equipment)
+        ReadyProgram.Input(
+            experience: experience, weekdays: days, sessionMinutes: minutes, kit: kit(equipment))
+    }
+
+    /// All a gym has when its short list says `equipment`.
+    func kit(_ equipment: Set<GymEquipment>) -> Set<String> {
+        GymGear.full(equipment.map(\.rawValue), items: EquipmentList.items)
     }
 
     @Test("every answer opens its own program on the lifter's days, and a new lifter starts with First Full Body")
@@ -70,7 +76,7 @@ struct ReadyProgramTests {
             let plan = try #require(ReadyProgram.make(want, for: input(days: four, equipment: gym))).plan
             for slot in plan.days.flatMap(\.prescriptions) {
                 let exercise = try #require(Catalog.exercise(slot.exerciseID))
-                #expect(GymFit.canLoad(exercise, with: gym), "\(slot.exerciseID)")
+                #expect(GymGear.missing(exercise.equipment, owned: kit(gym)).isEmpty, "\(slot.exerciseID)")
             }
         }
     }

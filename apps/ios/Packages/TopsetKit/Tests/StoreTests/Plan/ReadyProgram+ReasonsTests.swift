@@ -22,7 +22,7 @@ struct ReadyProgramReasonsTests {
         let ready = try #require(ReadyProgram.make(.muscle, for: input))
         #expect(ready.reasons(for: ready.plan, input: input).last?.title == "Every lift is in your gym")
         var bare = input
-        bare.equipment = []
+        bare.kit = []
         #expect(ready.reasons(for: ready.plan, input: bare).last?.title != "Every lift is in your gym")
     }
 
