@@ -26,6 +26,7 @@ private final class FriendlyServer: HTTPTransport {
     private static let alex =
         #"{"athlete_id":"ath_alex","display_name":"Alex","me":false,"friends_since":null,"week":null}"#
     private static let answers = [
+        "me": "",
         "friends": #"{"people":[\#(alex)],"latest":[],"strength":[]}"#,
         "ath_alex": #"{"friend":\#(alex),"last_month_days":4,"lifts":[],"workouts":[]}"#,
         "link": #"{"code":"abc","url":"https://mcp.gettopset.app/f/abc"}"#,
@@ -143,7 +144,11 @@ struct SyncEngineReadsTests {
 
         Profile(context: container.mainContext).create(
             name: "Sam", account: .none, goal: .muscle, experience: .new)
-        _ = await engine.drain(using: api, athleteID: AthleteID())
+        // A pass from before the profile is due leaves it on the phone, so the server has none to link.
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: .now.addingTimeInterval(-60))
+        #expect(server.reads(of: "link") == 0)
+
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: .now.addingTimeInterval(1))
         #expect(server.reads(of: "link") == 1)
     }
 }

@@ -47,8 +47,11 @@ extension SyncEngine {
         let tab = try await api.friends()
         state.apply(tab, at: now)
         try await pullChallenges(into: state, using: api)
-        // The server makes the link on a profile, which goes up once setup's first questions are answered.
-        if state.linkCode == nil, try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0 {
+        // The server makes the link on a profile, which goes up once setup's first questions are answered;
+        // one still waiting to go up may not be there yet.
+        if state.linkCode == nil, !waiting(.putProfile),
+            try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0
+        {
             state.apply(try await api.friendLink())
         }
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
