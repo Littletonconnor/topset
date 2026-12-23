@@ -31,7 +31,7 @@ struct FriendListRow: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            FriendFace(name: person.displayName, size: 32)
+            FriendFace(id: person.athleteID, name: person.displayName, size: 32)
             SideBySide {
                 Text(verbatim: person.displayName)
                     .font(.topsetBody)

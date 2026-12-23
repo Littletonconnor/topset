@@ -101,7 +101,7 @@ public struct FriendsHomeSection: View {
     private func friendsRow(_ home: FriendsHome) -> some View {
         NavigationLink(value: FriendsScreenRoute()) {
             HomeFriendsRow(title: "Friends", detail: home.news) {
-                FaceStack(names: home.faces.map { (name: $0, me: false) })
+                FaceStack(people: home.faces)
                     .frame(width: 40, alignment: .leading)
             }
         }

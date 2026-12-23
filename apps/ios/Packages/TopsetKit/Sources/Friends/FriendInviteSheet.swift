@@ -59,7 +59,7 @@ public struct FriendInviteSheet: View {
                 detail: "Their week and workouts show under Friends on Today.")
             PrimaryButton("Open Friends") { done() }
         case .found(let invite):
-            FriendFace(name: invite.displayName, size: 64)
+            FriendFace(id: invite.athleteID, name: invite.displayName, size: 64)
             message(nil, title: "Add \(invite.displayName) as a friend?", detail: Self.detail)
             if failed {
                 Text("Couldn’t add them just now. Check your connection and try again.")

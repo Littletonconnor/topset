@@ -73,8 +73,9 @@ struct RootView: View {
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
         // Every haptic and sound reads You › Sounds and haptics from here.
         .environment(\.cueSettings, CueSettings(athletes.first?.preferences))
-        // Every avatar of the lifter's reads their photo from here.
+        // Every avatar, the lifter's and their friends', reads its photo from here.
         .profilePhoto()
+        .friendPhotos()
         .onAppear { PerfProbe.mark("first_frame") }
         // Every load on screen reads the lifter's unit from here.
         .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in

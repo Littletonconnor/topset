@@ -144,6 +144,14 @@ enum Route: Sendable {
     case cheerWorkout(id: String, sessionId: String)
     /// Takes a cheer back. Idempotent.
     case uncheerWorkout(id: String, sessionId: String)
+    /// Which friends show a photo, and each photo's version.
+    case getFriendPhotos
+    /// Shows the lifter's photo to their friends. Idempotent.
+    case putPhoto
+    /// Stops showing the lifter's photo, and deletes it from the server. Idempotent.
+    case deletePhoto
+    /// One friend's photo, or the lifter's own.
+    case getFriendPhoto(id: String)
 
     /// The HTTP method.
     var method: String {
@@ -219,6 +227,10 @@ enum Route: Sendable {
         case .reportFriend: "PUT"
         case .cheerWorkout: "PUT"
         case .uncheerWorkout: "DELETE"
+        case .getFriendPhotos: "GET"
+        case .putPhoto: "PUT"
+        case .deletePhoto: "DELETE"
+        case .getFriendPhoto: "GET"
         }
     }
 
@@ -296,6 +308,10 @@ enum Route: Sendable {
         case .reportFriend(let id): "v1/friends/\(id)/report"
         case .cheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
         case .uncheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
+        case .getFriendPhotos: "v1/friends/photos"
+        case .putPhoto: "v1/friends/photo"
+        case .deletePhoto: "v1/friends/photo"
+        case .getFriendPhoto(let id): "v1/friends/\(id)/photo"
         }
     }
 
@@ -373,6 +389,10 @@ enum Route: Sendable {
         case .reportFriend: [204]
         case .cheerWorkout: [204]
         case .uncheerWorkout: [204]
+        case .getFriendPhotos: [200]
+        case .putPhoto: [204]
+        case .deletePhoto: [204]
+        case .getFriendPhoto: [200]
         }
     }
 }

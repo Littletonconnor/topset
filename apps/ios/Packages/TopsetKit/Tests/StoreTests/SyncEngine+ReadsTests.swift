@@ -33,6 +33,8 @@ private final class FriendlyServer: HTTPTransport {
         "challenges": #"{"invites":[],"running":[],"past":[],"trophies":[]}"#,
         "clubs": #"{"clubs":[]}"#,
         "runs": #"{"asks":[],"links":[]}"#,
+        "photos": #"{"mine":null,"friends":[{"athlete_id":"ath_alex","version":"0011223344556677"}]}"#,
+        "photo": #"{"version":"0011223344556677","jpeg_base64":"/9j/"}"#,
         "month": #"{"month":"2026-11","people":[],"awards":[]}"#,
     ]
 
@@ -105,6 +107,20 @@ struct SyncEngineReadsTests {
 
         _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(301))
         #expect(server.reads(of: "ath_alex") == 2)
+    }
+
+    @Test("a friend's photo comes down once, and again only when it changes")
+    func friendPhotos() async throws {
+        let engine = SyncEngine(modelContainer: container)
+        let now = Date.now
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now)
+        let photo = try #require(try ModelContext(container).fetch(FetchDescriptor<FriendPhotoState>()).first)
+        #expect(photo.id == "ath_alex")
+        #expect(photo.jpeg == Data([0xFF, 0xD8, 0xFF]))
+
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(301))
+        #expect(server.reads(of: "photos") == 2)
+        #expect(server.reads(of: "photo") == 1)
     }
 
     @Test("Sync now reads friends' pages again however recently they were read")

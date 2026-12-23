@@ -106,7 +106,7 @@ public enum DemoSeed {
     }
 
     /// 12 weeks of runs and walks up to today: an outdoor run that grows on
-    /// Saturdays, a shorter one on Tuesdays and a treadmill walk most
+    /// Saturdays, a shorter one on Tuesdays and two treadmill walks most
     /// Thursdays, with one week off. Each mile run is a split.
     private static func logRuns(in context: ModelContext, at now: Date) {
         let log = WorkoutLog(context: context)
@@ -119,9 +119,11 @@ public enum DemoSeed {
             ]
             if !week.isMultiple(of: 3) {
                 outings.append(RunnerOuting(id: RunExercises.treadmillWalk, day: 3, miles: 1.5, mile: 1080))
+                outings.append(
+                    RunnerOuting(id: RunExercises.treadmillWalk, day: 3, miles: 0.6, mile: 1140, hour: 8))
             }
             for outing in outings {
-                let offset = DateComponents(day: (week - 11) * 7 + outing.day, hour: 18)
+                let offset = DateComponents(day: (week - 11) * 7 + outing.day, hour: outing.hour)
                 guard let start = Calendar.iso.date(byAdding: offset, to: monday), start < now else { continue }
                 log.logRun(
                     RunEntry(
@@ -133,12 +135,13 @@ public enum DemoSeed {
     }
 
     /// One of runner's runs or walks: the exercise, the day after Monday, how
-    /// far, and the seconds each mile takes.
+    /// far, the seconds each mile takes and the hour it starts.
     private struct RunnerOuting {
         let id: String
         let day: Int
         let miles: Double
         let mile: Double
+        var hour = 18
     }
 
     /// Whole miles as splits that speed up a little, then what is left over.

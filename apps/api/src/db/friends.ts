@@ -64,7 +64,7 @@ export const friendReports = topset
       id: text("id").$type<FriendReportID>().notNull(),
       ...rowColumns(),
       reportedId: text("reported_id").$type<AthleteID>().notNull(),
-      reason: text("reason", { enum: ["name", "pretending", "spam", "other"] }).notNull(),
+      reason: text("reason", { enum: ["name", "photo", "pretending", "spam", "other"] }).notNull(),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

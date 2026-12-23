@@ -84,7 +84,7 @@ public struct FriendsBook {
         commit("friends.report")
     }
 
-    /// Takes the friend off the phone's copy: the tab, their workouts and their page.
+    /// Takes the friend off the phone's copy: the tab, their workouts, their page and their photo.
     private func drop(_ friendID: String, at date: Date) {
         if let state = state() {
             var tab = state.tab
@@ -98,6 +98,7 @@ public struct FriendsBook {
             state.apply(tab, at: date)
         }
         if let page = pageState(of: friendID) { context.delete(page) }
+        try? context.delete(model: FriendPhotoState.self, where: #Predicate { $0.id == friendID })
     }
 
     private func pageState(of friendID: String) -> FriendPageState? {
@@ -106,7 +107,7 @@ public struct FriendsBook {
         return try? context.fetch(descriptor).first
     }
 
-    private func insertState(at date: Date) -> FriendsState {
+    func insertState(at date: Date) -> FriendsState {
         let made = FriendsState(at: date)
         context.insert(made)
         return made

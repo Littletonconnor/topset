@@ -1,10 +1,14 @@
+import Contracts
 import DesignSystem
 import SwiftUI
 
-/// A person on the Friends screens: their initial on a grey circle, or the
-/// reader's own photo once they set one. Names are the only thing a friend
-/// shows of themselves, so there are no friend photos to load.
+/// A person on the Friends screens: their photo while they show it to
+/// friends, and until then their initial on a grey circle. Someone in the same
+/// challenge who isn't a friend shows an initial.
 struct FriendFace: View {
+    @Environment(\.friendPhotos) private var photos
+    /// Their athlete id.
+    let id: String
     let name: String
     var me = false
     var size: CGFloat = 40
@@ -12,6 +16,9 @@ struct FriendFace: View {
     var body: some View {
         if me {
             ProfileAvatar(size: size) { initial }
+        } else if let photo = photos[id] {
+            photo.resizable().scaledToFill().frame(width: size, height: size).clipShape(.circle)
+                .accessibilityHidden(true)
         } else {
             initial
         }
@@ -30,12 +37,13 @@ struct FriendFace: View {
 
 /// Up to three faces, overlapped, for who cheered a workout.
 struct FaceStack: View {
-    let names: [(name: String, me: Bool)]
+    let people: [CheererRecord]
+    var meID: String?
 
     var body: some View {
         HStack(spacing: -7) {
-            ForEach(Array(names.prefix(3).enumerated()), id: \.offset) { _, person in
-                FriendFace(name: person.name, me: person.me, size: 22)
+            ForEach(people.prefix(3), id: \.athleteID) { person in
+                FriendFace(id: person.athleteID, name: person.displayName, me: person.athleteID == meID, size: 22)
                     .overlay(Circle().stroke(Palette.surface1, lineWidth: 2))
             }
         }

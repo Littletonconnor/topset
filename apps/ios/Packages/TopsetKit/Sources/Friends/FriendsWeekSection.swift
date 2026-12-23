@@ -47,7 +47,7 @@ struct FriendsWeekSection: View {
 
     private func row(_ person: FriendRecord) -> some View {
         HStack(spacing: Space.s3) {
-            FriendFace(name: person.displayName, me: person.me)
+            FriendFace(id: person.athleteID, name: person.displayName, me: person.me)
             SideBySide {
                 Text(verbatim: person.me ? "You" : person.displayName)
                     .font(person.me ? .topsetHeadline : .topsetBody)
