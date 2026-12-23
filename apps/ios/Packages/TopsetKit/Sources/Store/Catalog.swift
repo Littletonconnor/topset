@@ -91,20 +91,24 @@ public enum Catalog {
         return Array(tiers.joined())
     }
 
-    /// The first result `search` would give for each query, in one pass over
-    /// the catalog: several queries for the cost of one search.
-    public static func bestMatches(for queries: [String]) -> [CatalogExercise?] {
-        let wanted = queries.map(SearchKey.Query.init)
-        var best: [(tier: Int, exercise: CatalogExercise)?] = Array(repeating: nil, count: queries.count)
-        for (exercise, key) in zip(all, orderedKeys) {
+    /// The first result `search` gives for the earliest query that finds
+    /// anything, in one pass over the catalog: several queries for less than
+    /// the cost of one search each.
+    public static func bestMatch(forFirstOf queries: [String]) -> CatalogExercise? {
+        var wanted = queries.compactMap(SearchKey.Query.init)
+        var best: (row: Int, tier: Int)?
+        // Rows are kept by position: copying an exercise for each one costs more than comparing its words.
+        for (row, key) in orderedKeys.enumerated() {
             for (index, query) in wanted.enumerated() {
-                guard let query, let tier = key.tier(for: query), tier < best[index]?.tier ?? SearchKey.tiers else {
-                    continue
-                }
-                best[index] = (tier, exercise)
+                guard let tier = key.tier(for: query) else { continue }
+                guard index < wanted.count - 1 || tier < best?.tier ?? SearchKey.tiers else { continue }
+                // Queries after one that has matched can't win, so the rest of the pass skips them.
+                best = (row, tier)
+                wanted.removeSubrange((index + 1)...)
+                break
             }
         }
-        return best.map { $0?.exercise }
+        return best.map { all[$0.row] }
     }
 
     /// Each catalog exercise's words, split once so a keystroke only compares,

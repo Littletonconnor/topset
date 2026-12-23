@@ -1,9 +1,10 @@
 import Contracts
 import Foundation
-import Store
 import SwiftData
 import Testing
 import Training
+
+@testable import Store
 
 @MainActor
 @Suite("Build it for me: the lifts you already log")
