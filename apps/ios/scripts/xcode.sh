@@ -466,7 +466,7 @@ case "${1:-}" in
     seeded=(
       setup-week setup-gym setup-progression setup-health setup-notifications
       setup-connect_ai setup-import setup-first_program
-      home programs programs-program review programs-build programs-ask reports
+      home programs programs-program review programs-build programs-ask programs-find reports
       changelog history history-calendar history-day exercise
       you settings-profile settings-units settings-training settings-connections
       settings-health settings-notifications settings-appearance settings-data
@@ -627,7 +627,7 @@ PY
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
       2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
-      4) tests="HistorySearchTests FlowTourTests/testDeep FlowTourTests/testLooks" ;;
+      4) tests="HistorySearchTests FlowTourTests/testGuide FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
       # On an iPhone Duo's open display: CI picks it with $SIMULATOR.

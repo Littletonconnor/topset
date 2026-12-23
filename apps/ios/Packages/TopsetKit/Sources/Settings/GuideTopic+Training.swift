@@ -1,0 +1,105 @@
+import Foundation
+import Training
+
+/// The plan, and what comes of following it.
+extension GuideTopic {
+    static var plan: [GuideTopic] {
+        [
+            GuideTopic(
+                id: "program", symbol: "list.bullet.rectangle", title: "Get a program",
+                text:
+                    "Say what you want most and get a finished program, with a reason for every lift. Or write your own.",
+                place: "Programs › +",
+                picture: .rows([
+                    GuideRow(lead: .symbol("wand.and.stars"), title: "Find my program"),
+                    GuideRow(lead: .symbol("square.and.pencil"), title: "Build it yourself"),
+                    GuideRow(lead: .symbol("doc.on.doc"), title: "Copy a program"),
+                ])),
+            GuideTopic(
+                id: "weights", symbol: "chart.line.uptrend.xyaxis", title: "How weights go up",
+                text:
+                    "Reach the top of the rep range on every set and the weight goes up next time. In your first year, finishing every rep is enough on the big barbell lifts.",
+                place: "⋯ › Why this weight",
+                picture: .rows([
+                    GuideRow(
+                        title: "Today", detail: "10, 10 and 10 reps",
+                        trail: .value(GuidePicture.load(lb: 135, kg: 60))),
+                    GuideRow(
+                        title: "Next time", detail: "8–10 reps",
+                        trail: .value(GuidePicture.load(lb: 140, kg: 62.5))),
+                ])),
+            GuideTopic(
+                id: "change-day", symbol: "calendar", title: "Change one day",
+                text: "Edit a day for this week only, or for every week.",
+                place: "Programs › the day",
+                picture: .rows([
+                    GuideRow(
+                        lead: .lift("barbell-bench-press"), title: "Bench Press", detail: "3 × 8–10"),
+                    GuideRow(lead: .symbol("calendar"), title: "This week only"),
+                    GuideRow(lead: .symbol("repeat"), title: "Every week"),
+                ])),
+            GuideTopic(
+                id: "missed-day", symbol: "calendar.badge.clock", title: "Missed a day",
+                question: "Missed a day?",
+                text:
+                    "Your plan doesn't shift, so the rest of the week stays put. To make the day up, open it and start it on any day you like.",
+                place: "Programs › the day › Start",
+                picture: .rows([
+                    GuideRow(lead: .day("Mon"), title: "Bench", detail: "Done", trail: .check),
+                    GuideRow(lead: .day("Wed"), title: "Squat", detail: "Missed", trail: .button("Start")),
+                    GuideRow(lead: .day("Fri"), title: "Deadlift", detail: "Planned"),
+                ])),
+            GuideTopic(
+                id: "undo", symbol: "arrow.uturn.backward", title: "Undo a change",
+                text: "Every edit is kept as a version, whether you made it or your AI did. Undo any of them.",
+                place: "Programs › Change log",
+                picture: .rows([
+                    GuideRow(title: "Bench Press, 3 to 4 sets", detail: "You, today", trail: .button("Undo")),
+                    GuideRow(title: "Squat moved to Thursday", detail: "You, Monday", trail: .button("Undo")),
+                ])),
+        ]
+    }
+
+    static var progress: [GuideTopic] {
+        [
+            GuideTopic(
+                id: "find-lift", symbol: "magnifyingglass", title: "Find a lift",
+                text: "Search by name to see your last workout, your records and your est. max for that lift.",
+                place: "History",
+                picture: .rows([
+                    GuideRow(
+                        lead: .lift("barbell-bench-press"), title: "Bench Press", detail: "Est. max",
+                        trail: .value(GuidePicture.load(lb: 180, kg: 80))),
+                    GuideRow(
+                        lead: .lift("back-squat"), title: "Back Squat", detail: "Est. max",
+                        trail: .value(GuidePicture.load(lb: 245, kg: 110))),
+                ])),
+            GuideTopic(
+                id: "look-back", symbol: "clock.arrow.circlepath", title: "Look back at a day",
+                text: "Open the calendar and tap a day to see its sets. Do this again starts the same workout today.",
+                place: "History › Calendar", picture: .week),
+            GuideTopic(
+                id: "pinned", symbol: "pin", title: "Pin the numbers you care about",
+                text: "Choose what sits at the bottom of Today, such as est. max or sets per muscle.",
+                place: "Today › Pinned › Edit",
+                picture: .rows([
+                    GuideRow(title: "Est. max", trail: .toggle(true)),
+                    GuideRow(title: "Sets per muscle", trail: .toggle(true)),
+                    GuideRow(title: "Body weight", trail: .toggle(false)),
+                ])),
+            GuideTopic(
+                id: "body", symbol: "scalemass", title: "Track your body",
+                text:
+                    "Log weight, measurements and photos. Weight reads as an average, so one heavy morning doesn't throw it off.",
+                place: "You › Body",
+                picture: .rows([
+                    GuideRow(title: "7-day average", trail: .value(GuidePicture.load(lb: 181, kg: 82))),
+                    GuideRow(title: "This morning", trail: .value(GuidePicture.load(lb: 183, kg: 83))),
+                ])),
+            GuideTopic(
+                id: "run", symbol: "figure.run", title: "Track a run or a walk",
+                text: "Record distance, time and pace as you go.",
+                place: "Programs › Run or walk", picture: .run),
+        ]
+    }
+}

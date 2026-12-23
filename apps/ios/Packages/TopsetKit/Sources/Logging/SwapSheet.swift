@@ -85,6 +85,7 @@ struct SwapSheet: View {
                     Text("From now on").tag(true)
                 }
                 .pickerStyle(.segmented)
+                .practiceSpot(.swapFromNowOn, when: fromNowOn)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             } footer: {

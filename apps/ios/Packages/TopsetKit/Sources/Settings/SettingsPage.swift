@@ -22,6 +22,10 @@ enum SettingsPage: Hashable {
     case data
     /// What is waiting to reach the server, and Sync now.
     case sync
+    /// How to use Topset: the practice pages again, and every topic.
+    case guide
+    /// One of the guide's topics, by id.
+    case topic(String)
     case account
     case feedback
     case about
@@ -34,6 +38,7 @@ enum SettingsPage: Hashable {
             "health": .health, "run-sources": .runSources, "notifications": .notifications, "sounds": .sounds,
             "appearance": .appearance,
             "data": .data,
+            "guide": .guide, "guide-topic": .topic("missed-day"),
             "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
         ]
         guard let page = pages[name] else { return nil }

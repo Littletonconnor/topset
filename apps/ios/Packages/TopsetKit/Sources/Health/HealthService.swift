@@ -77,7 +77,14 @@ public final class HealthService {
     /// Shows Health's permission sheet, then reads at once. Returns how many days changed.
     @discardableResult
     public func requestAccess() async -> Int {
-        guard isAvailable else { return 0 }
+        guard await askForAccess() else { return 0 }
+        return await refresh()
+    }
+
+    /// Shows Health's permission sheet and returns once the lifter answers,
+    /// without reading. False when Health is missing or the request failed.
+    public func askForAccess() async -> Bool {
+        guard isAvailable else { return false }
         do {
             try await store.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes)
             defaults.set(true, forKey: Self.askedKey)
@@ -86,9 +93,9 @@ public final class HealthService {
         } catch {
             Self.log.error("Health access failed: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "health.authorize")
-            return 0
+            return false
         }
-        return await refresh()
+        return true
     }
 
     /// Reads recent days and writes unwritten workouts, if the lifter has been

@@ -48,6 +48,7 @@ public enum ScreenTour {
                 try? FileManager.default.removeItem(at: folder.appending(path: "default.store" + suffix))
             }
             try? FileManager.default.removeItem(at: folder.appending(path: "run-in-progress.txt"))
+            GuideProgress().forget()
         #endif
     }
 
@@ -57,6 +58,9 @@ public enum ScreenTour {
         guard let current, current.hasPrefix(prefix + "-") else { return nil }
         return String(current.dropFirst(prefix.count + 1))
     }
+
+    /// The AI a `guide-draft` launch names, as the seeded lifters have none connected.
+    public static var guideAI: String? { page(in: "guide") == "draft" ? "Claude" : nil }
 
     /// Makes the seeded lifter match the screen: appearance follows the
     /// launch's pinned appearance, or the simulator's, so light and dark

@@ -29,6 +29,7 @@ struct ChallengeStartSheet: View {
     let sync: SyncService
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.practice) private var practice
     @Query private var states: [FriendsState]
     @State private var who: ChallengeGuide.Who = .friend
 
@@ -45,12 +46,24 @@ struct ChallengeStartSheet: View {
                 details(kind, isRoot: true)
             } else {
                 kinds
-                    .navigationDestination(for: ChallengeKind.self) { details($0, isRoot: false) }
+                    .navigationDestination(for: ChallengeKind.self) { kind in
+                        if practice != nil, let running = running(kind) {
+                            ChallengeScreen(challengeID: running.id, sync: sync)
+                        } else {
+                            details(kind, isRoot: false)
+                        }
+                    }
                     .navigationDestination(for: MonthlyGroupPick.self) { _ in
                         MonthlyGroupForm(friends: tab.people.filter { !$0.me }, sync: sync) { dismiss() }
                     }
             }
         }
+    }
+
+    /// In the guide, picking a kind that is under way opens it: a race is
+    /// clearer seen than read about.
+    private func running(_ kind: ChallengeKind) -> ChallengeRecord? {
+        states.first?.challenges.running.first { $0.kind == kind && kind == .league }
     }
 
     private func details(_ kind: ChallengeKind, isRoot: Bool) -> some View {
@@ -67,6 +80,8 @@ struct ChallengeStartSheet: View {
                     ForEach(ChallengeGuide.Who.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .overlay { groupRing }
+                .practiceSpot(.groupSide, when: who == .group)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
@@ -96,6 +111,16 @@ struct ChallengeStartSheet: View {
                 line: ChallengeGuide.short(kind)
             ) { ChallengeGlyph(kind: kind) }
         }
+        .modifier(RaceRing(isRace: kind == .league))
+    }
+
+    /// The guide rings the switch's second half, which has no view of its own.
+    private var groupRing: some View {
+        HStack(spacing: 0) {
+            Color.clear
+            Color.clear.practiceRing(.group, inside: true)
+        }
+        .allowsHitTesting(false)
     }
 
     /// Miles together, every month: what a running club was. At the limit it
@@ -146,5 +171,21 @@ private struct StartRow<Lead: View>: View {
         Text(verbatim: name).font(.topsetBody).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
         Badge(verbatim: length)
+    }
+}
+
+/// The guide rings the workouts race's row.
+private struct RaceRing: ViewModifier {
+    let isRace: Bool
+    @Environment(\.practice) private var practice
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isRace, practice != nil {
+            content.listRowBackground(
+                Palette.surface1.practiceRing(.race, in: .rect(cornerRadius: Radius.xl), inside: true))
+        } else {
+            content
+        }
     }
 }
