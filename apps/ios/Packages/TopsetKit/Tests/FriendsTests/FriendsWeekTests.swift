@@ -46,7 +46,25 @@ struct FriendsWeekTests {
         #expect(week.planned == 10)
         #expect(week.colors["m"] == .yellow, "colours go by when a friend was added, not by the tab's order")
         #expect(week.showsBar && !week.showsTrail)
-        #expect(week.spoken == "2 of 10 workouts this week.")
+        #expect(week.spoken == "2 of 10 workouts with friends this week.")
+    }
+
+    @Test("after a workout the lifter's own count leads, and a friend's workouts are only in the total")
+    func countsMine() {
+        let shared = WeekTogetherRecord(
+            from: monday, planned: 10,
+            plates: [
+                .init(athleteID: "r", localDate: "2026-12-21"), .init(athleteID: "me", localDate: "2026-12-21"),
+                .init(athleteID: "r", localDate: "2026-12-22"),
+            ], distances: [])
+        let week = FriendsWeek(
+            tab: tab(shared), own: OwnWeek(days: ["2026-12-21", "2026-12-23"]), monday: monday)
+        #expect(week.mine.done == 2)
+        #expect(week.minePlanned == 3)
+        #expect(week.done == 4)
+        #expect(
+            week.spokenAfterWorkout
+                == "Your plate is on. You’ve done 2 of 3 workouts this week. 4 of 10 with friends.")
     }
 
     @Test("the trail has everyone who went out, and the lifter at the start")
