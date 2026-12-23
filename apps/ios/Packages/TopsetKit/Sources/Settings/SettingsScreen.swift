@@ -193,7 +193,8 @@ extension SettingsScreen {
                 // Signed in with Apple: Apple's sheet gives the code that ends its grant.
                 let appleCode = athlete.signIn == .apple ? await AppleReauthorization.code() : nil
                 return await delete(.deleteAccount, appleCode: appleCode)
-            })
+            },
+            onPhotoChange: { sync?.schedule() })
     }
 
     /// Deletes the server's copy first, then asks `AppFeature` to delete this

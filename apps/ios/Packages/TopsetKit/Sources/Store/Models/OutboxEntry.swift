@@ -38,6 +38,9 @@ public final class OutboxEntry {
         case deleteSuppression = "delete_suppression"
         /// Friends: record id "me".
         case putFriendSharing = "put_friend_sharing"
+        /// The lifter's profile photo, for friends to see, and taking it back: record id "me".
+        case putPhoto = "put_photo"
+        case deletePhoto = "delete_photo"
         /// Record id "<friend id>:<session id>".
         case cheerWorkout = "cheer_workout"
         case uncheerWorkout = "uncheer_workout"
@@ -60,7 +63,7 @@ public final class OutboxEntry {
             case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
                 .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression, .putFriendSharing,
                 .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend, .declineChallenge,
-                .pauseChallenge, .leaveChallenge:
+                .pauseChallenge, .leaveChallenge, .putPhoto, .deletePhoto:
                 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram, .deleteProgram, .deleteExercise: 2
@@ -129,6 +132,8 @@ extension OutboxEntry.Kind {
         case .deleteExercise: .putExercise
         case .uncheerWorkout: .cheerWorkout
         case .cheerWorkout: .uncheerWorkout
+        case .putPhoto: .deletePhoto
+        case .deletePhoto: .putPhoto
         default: nil
         }
     }

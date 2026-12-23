@@ -7,6 +7,7 @@ import * as challenges from "./challenges.ts";
 import * as clubs from "./clubs.ts";
 import * as friends from "./friends.ts";
 import * as friendMonth from "./friendMonth.ts";
+import * as friendPhotos from "./friendPhotos.ts";
 import * as ranWith from "./ranWith.ts";
 
 export const FRIEND_SCHEMAS = {
@@ -27,6 +28,11 @@ export const FRIEND_SCHEMAS = {
   SharedLift: friends.SharedLift,
   FriendPage: friends.FriendPage,
   FriendReportSpec: friends.FriendReportSpec,
+  PhotoVersion: friendPhotos.PhotoVersion,
+  PhotoSpec: friendPhotos.PhotoSpec,
+  FriendPhoto: friendPhotos.FriendPhoto,
+  FriendPhotoVersion: friendPhotos.FriendPhotoVersion,
+  FriendPhotos: friendPhotos.FriendPhotos,
   MonthAwardKind: friendMonth.MonthAwardKind,
   MonthPerson: friendMonth.MonthPerson,
   MonthAward: friendMonth.MonthAward,

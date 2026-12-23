@@ -22,7 +22,7 @@ struct CheersCard: View {
 
     private func row(_ back: CheersText.Back) -> some View {
         HStack(spacing: Space.s3) {
-            FriendFace(name: back.fullName, me: false, size: 32)
+            FriendFace(id: back.id, name: back.fullName, me: false, size: 32)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: back.name).font(.topsetBody).foregroundStyle(Palette.ink)
