@@ -699,20 +699,17 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls halfway",
-          "fix": "Flare sooner. A bar that goes straight up is harder on your shoulders than one that goes up and back.",
+          "tip": "Stuck halfway? Let your elbows flare sooner.",
           "source": "flare"
         },
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         },
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -744,20 +741,17 @@
           "source": "flare"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls halfway",
-          "fix": "Flare sooner. A bar that goes straight up is harder on your shoulders than one that goes up and back.",
+          "tip": "Stuck halfway? Let your elbows flare sooner.",
           "source": "flare"
         },
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         },
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -783,15 +777,13 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar moves without control",
-          "fix": "Row it down to your chest. Don’t let it drop.",
+          "tip": "Row the bar down. Don’t let it drop.",
           "source": "cbench"
         },
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         }
       ]
@@ -823,15 +815,13 @@
           "source": "flare"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         },
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -863,15 +853,13 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls halfway",
-          "fix": "Flare sooner. A bar that goes straight up is harder on your shoulders than one that goes up and back.",
+          "tip": "Stuck halfway? Let your elbows flare sooner.",
           "source": "flare"
         },
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         }
       ]
@@ -903,10 +891,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         }
       ]
@@ -938,10 +925,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -973,10 +959,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls near the top",
-          "fix": "Check your elbows. Point them at opposite walls, not forward.",
+          "tip": "Stuck near the top? Point your elbows at the walls.",
           "source": "bench"
         }
       ]
@@ -1008,10 +993,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -1043,10 +1027,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -1078,10 +1061,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -1113,15 +1095,13 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You bounce out of the bottom",
-          "fix": "Pause for a beat in the stretch, then press.",
+          "tip": "Pause for a beat at the bottom of every rep.",
           "source": "rchest"
         },
         {
-          "problem": "Your feet slide",
-          "fix": "Set them wider. They’re harder to move and you get more leg drive.",
+          "tip": "Feet sliding? Set them wider.",
           "source": "cbench"
         }
       ]
@@ -1153,10 +1133,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You bounce out of the bottom",
-          "fix": "Pause for a beat in the stretch, then press.",
+          "tip": "Pause for a beat at the bottom of every rep.",
           "source": "rchest"
         }
       ]
@@ -1182,10 +1161,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You bounce out of the bottom",
-          "fix": "Pause for a beat in the stretch, then press.",
+          "tip": "Pause for a beat at the bottom of every rep.",
           "source": "rchest"
         }
       ]
@@ -1211,10 +1189,9 @@
           "source": "rchest"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You bounce out of the bottom",
-          "fix": "Pause for a beat in the stretch, then press.",
+          "tip": "Pause for a beat at the bottom of every rep.",
           "source": "rchest"
         }
       ]
@@ -1240,7 +1217,12 @@
           "source": "cbench"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Row the weights down. Don’t let them drop.",
+          "source": "cbench"
+        }
+      ]
     },
     "squeeze": {
       "cues": [
@@ -1257,7 +1239,12 @@
           "source": "rchest"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go lighter if you can’t pause at the bottom.",
+          "source": "rchest"
+        }
+      ]
     },
     "machine-press": {
       "cues": [
@@ -1286,10 +1273,9 @@
           "source": "cbench"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your elbows go far behind you and your shoulders ache",
-          "fix": "Keep a gap between your upper arm and your ribs, and stop when your elbow is just behind your body.",
+          "tip": "Shoulders ache? Don’t let your elbows go far behind you.",
           "source": "c11"
         }
       ]
@@ -1315,7 +1301,12 @@
           "source": "clm"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Body turning? Go lighter and brace first.",
+          "source": "clm"
+        }
+      ]
     },
     "push-up": {
       "cues": [
@@ -1338,10 +1329,9 @@
           "source": "low1"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your head drops first",
-          "fix": "Make a double chin and hold it. Your neck stays in line with your back.",
+          "tip": "Make a double chin and keep it.",
           "source": "c1"
         }
       ]
@@ -1367,10 +1357,9 @@
           "source": "low1"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your head drops first",
-          "fix": "Make a double chin and hold it. Your neck stays in line with your back.",
+          "tip": "Make a double chin and keep it.",
           "source": "c1"
         }
       ]
@@ -1390,10 +1379,9 @@
           "source": "low1"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your head drops first",
-          "fix": "Make a double chin and hold it. Your neck stays in line with your back.",
+          "tip": "Make a double chin and keep it.",
           "source": "c1"
         }
       ]
@@ -1413,7 +1401,12 @@
           "source": "low2"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Lean less or tuck your knees.",
+          "source": "low2"
+        }
+      ]
     },
     "landmine-press": {
       "cues": [
@@ -1436,10 +1429,9 @@
           "source": "clm"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your body turns toward the bar",
-          "fix": "Go lighter and brace first. Resisting that turn is half the exercise.",
+          "tip": "Body turning? Go lighter and brace first.",
           "source": "clm"
         }
       ]
@@ -1465,10 +1457,9 @@
           "source": "rtri"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it all in your triceps",
-          "fix": "Lean further forward. An upright body with elbows pointing back is the triceps version.",
+          "tip": "Lean further forward to feel it in your chest.",
           "source": "isr"
         }
       ]
@@ -1494,10 +1485,9 @@
           "source": "edip"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your chest",
-          "fix": "You’re leaning. Bring your body back to vertical.",
+          "tip": "Stay upright to keep it on your triceps.",
           "source": "isr"
         }
       ]
@@ -1517,7 +1507,12 @@
           "source": "edip"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Shoulders ache? Don’t go as deep.",
+          "source": "edip"
+        }
+      ]
     },
     "ring-support": {
       "cues": [
@@ -1534,7 +1529,12 @@
           "source": "low2"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "New to rings? Start on parallel bars.",
+          "source": "low2"
+        }
+      ]
     },
     "db-fly": {
       "cues": [
@@ -1551,10 +1551,9 @@
           "source": "efly"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your shoulders ache at the bottom",
-          "fix": "Bring your arms about 15 degrees below shoulder height.",
+          "tip": "Shoulders ache? Bring your arms a little lower.",
           "source": "mfly"
         }
       ]
@@ -1574,10 +1573,9 @@
           "source": "rchest"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your shoulders ache at the bottom",
-          "fix": "Bring your arms about 15 degrees below shoulder height.",
+          "tip": "Shoulders ache? Bring your arms a little lower.",
           "source": "mfly"
         }
       ]
@@ -1603,7 +1601,12 @@
           "source": "esap"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Elbows bending? Go lighter.",
+          "source": "esap"
+        }
+      ]
     },
     "pullover": {
       "cues": [
@@ -1620,7 +1623,12 @@
           "source": "rback"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Hips jumping? Go lighter.",
+          "source": "rback"
+        }
+      ]
     },
     "overhead-press": {
       "cues": [
@@ -1649,10 +1657,9 @@
           "source": "epress"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You lean back to get it up",
-          "fix": "Take weight off. Brace the way you would before a jerk and hold that posture.",
+          "tip": "Leaning back? Take some weight off.",
           "source": "epress"
         }
       ]
@@ -1678,10 +1685,9 @@
           "source": "epress"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You lean back to get it up",
-          "fix": "Take weight off. Brace the way you would before a jerk and hold that posture.",
+          "tip": "Leaning back? Take some weight off.",
           "source": "epress"
         }
       ]
@@ -1701,10 +1707,9 @@
           "source": "epress"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You lean back to get it up",
-          "fix": "Take weight off. Brace the way you would before a jerk and hold that posture.",
+          "tip": "Leaning back? Take some weight off.",
           "source": "epress"
         }
       ]
@@ -1736,10 +1741,9 @@
           "source": "epp"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The weight goes forward",
-          "fix": "Your chest dropped in the dip. Bend only your knees.",
+          "tip": "Keep your chest up as you dip.",
           "source": "epp"
         }
       ]
@@ -1771,10 +1775,9 @@
           "source": "ejerk"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The weight ends up in front of you",
-          "fix": "Your chest tipped in the dip. Keep your trunk vertical and bend only your knees.",
+          "tip": "Keep your chest up as you dip.",
           "source": "ejerk"
         }
       ]
@@ -1794,10 +1797,9 @@
           "source": "edbp"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You lean back to get it up",
-          "fix": "Take weight off. Brace the way you would before a jerk and hold that posture.",
+          "tip": "Leaning back? Take some weight off.",
           "source": "epress"
         }
       ]
@@ -1817,7 +1819,12 @@
           "source": "rfront"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Bring it all the way down. Don’t cut it short.",
+          "source": "rfront"
+        }
+      ]
     },
     "handstand": {
       "cues": [
@@ -1834,10 +1841,9 @@
           "source": "low2"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your back arches",
-          "fix": "Open your shoulders further and pull your ribs in. A slight hollow is fine, an arch isn’t.",
+          "tip": "Back arching? Pull your ribs in.",
           "source": "low2"
         }
       ]
@@ -1857,7 +1863,12 @@
           "source": "low1"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Slow down as your head nears the floor.",
+          "source": "rfront"
+        }
+      ]
     },
     "lateral-raise": {
       "cues": [
@@ -1886,10 +1897,9 @@
           "source": "rside"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing it up",
-          "fix": "Go lighter and pause at the bottom of every rep.",
+          "tip": "Swinging? Go lighter and pause at the bottom.",
           "source": "rside"
         }
       ]
@@ -1915,7 +1925,12 @@
           "source": "rside"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Swinging? Go lighter and pause at the bottom.",
+          "source": "rside"
+        }
+      ]
     },
     "cable-lateral-raise": {
       "cues": [
@@ -1928,7 +1943,7 @@
         {
           "phase": "Set up",
           "cue": "Use a cuff if there is one",
-          "why": "Your grip stops being the limit. Nippard got two more reps.",
+          "why": "Your grip stops being the limit. You’ll get more reps.",
           "source": "nip"
         },
         {
@@ -1938,10 +1953,9 @@
           "source": "nip"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your forearm first",
-          "fix": "Swap the handle for a cuff.",
+          "tip": "Forearms tiring first? Swap the handle for a cuff.",
           "source": "nip"
         }
       ]
@@ -1967,7 +1981,12 @@
           "source": "rside"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Swinging? Go lighter and pause at the bottom.",
+          "source": "rside"
+        }
+      ]
     },
     "rear-fly": {
       "cues": [
@@ -1990,10 +2009,9 @@
           "source": "rrear"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your upper back, not your rear delts",
-          "fix": "Go lighter. Rear delts are small, and 10 to 20 clean reps beat a heavy heave.",
+          "tip": "Feel it in your upper back? Go lighter.",
           "source": "erd"
         }
       ]
@@ -2013,10 +2031,9 @@
           "source": "rrear"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your upper back, not your rear delts",
-          "fix": "Go lighter. Rear delts are small, and 10 to 20 clean reps beat a heavy heave.",
+          "tip": "Feel it in your upper back? Go lighter.",
           "source": "erd"
         }
       ]
@@ -2042,10 +2059,9 @@
           "source": "eface"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your shoulders shrug up",
-          "fix": "Pull your shoulder blades down before you bend your elbows.",
+          "tip": "Pull your shoulders down before you bend your elbows.",
           "source": "eface"
         }
       ]
@@ -2065,7 +2081,12 @@
           "source": "eface"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go slower before you use a thicker band.",
+          "source": "eface"
+        }
+      ]
     },
     "front-raise": {
       "cues": [
@@ -2088,10 +2109,9 @@
           "source": "rfront"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your back sways",
-          "fix": "Brace harder or drop the weight. Only your arms should move.",
+          "tip": "Back swaying? Go lighter.",
           "source": "efront"
         }
       ]
@@ -2117,10 +2137,9 @@
           "source": "eup"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your shoulders pinch",
-          "fix": "Stop at the height that feels good. Raise only through your pain-free range.",
+          "tip": "Shoulders pinch? Stop a little lower.",
           "source": "rside"
         }
       ]
@@ -2134,10 +2153,9 @@
           "source": "c5"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your elbow drifts",
-          "fix": "Go lighter, until your upper arm only spins.",
+          "tip": "Elbow drifting? Go lighter.",
           "source": "c5"
         }
       ]
@@ -2169,15 +2187,13 @@
           "source": "rback"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You heave the weight up",
-          "fix": "Drop it until your torso stays put. A swing takes your back out of the set.",
+          "tip": "Heaving it up? Take some weight off.",
           "source": "rback"
         },
         {
-          "problem": "Your lower back tires first",
-          "fix": "Brace before each set the way you would for a deadlift.",
+          "tip": "Brace before each set, like a deadlift.",
           "source": "ebent"
         }
       ]
@@ -2203,10 +2219,9 @@
           "source": "epend"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You heave the weight up",
-          "fix": "Drop it until your torso stays put. A swing takes your back out of the set.",
+          "tip": "Heaving it up? Take some weight off.",
           "source": "rback"
         }
       ]
@@ -2238,10 +2253,9 @@
           "source": "rback"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your chest peels off the pad",
-          "fix": "The weight is too heavy. Drop it until you stay stuck to the pad.",
+          "tip": "Chest leaving the pad? Go lighter.",
           "source": "c8"
         }
       ]
@@ -2273,10 +2287,9 @@
           "source": "rback"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You heave the weight up",
-          "fix": "Drop it until your torso stays put. A swing takes your back out of the set.",
+          "tip": "Heaving it up? Take some weight off.",
           "source": "rback"
         }
       ]
@@ -2302,15 +2315,13 @@
           "source": "rback"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You rock back and forth",
-          "fix": "Hold your hips and back nearly still, so your arms and upper back do the work.",
+          "tip": "Keep your hips and back still.",
           "source": "ecab"
         },
         {
-          "problem": "Your elbows feel stuck to your ribs",
-          "fix": "Open a small gap under your upper arm.",
+          "tip": "Leave a small gap under your arms.",
           "source": "c11"
         }
       ]
@@ -2342,10 +2353,9 @@
           "source": "rback"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You heave the weight up",
-          "fix": "Drop it until your torso stays put. A swing takes your back out of the set.",
+          "tip": "Heaving it up? Take some weight off.",
           "source": "rback"
         }
       ]
@@ -2371,10 +2381,9 @@
           "source": "low1"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your chin leads",
-          "fix": "Make a double chin and pull your chest up instead.",
+          "tip": "Lead with your chest, not your chin.",
           "source": "c1"
         }
       ]
@@ -2388,7 +2397,12 @@
           "source": "c2"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Reach all the way out before each pull.",
+          "source": "c2"
+        }
+      ]
     },
     "pull-up": {
       "cues": [
@@ -2417,10 +2431,9 @@
           "source": "isr"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You crane your neck to clear the bar",
-          "fix": "Keep your head level. If your chin can’t get there, the set is over.",
+          "tip": "Keep your head level. Don’t reach with your chin.",
           "source": "epull"
         }
       ]
@@ -2446,7 +2459,12 @@
           "source": "epull"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Lower as slowly as you can.",
+          "source": "isr"
+        }
+      ]
     },
     "kipping": {
       "cues": [
@@ -2463,10 +2481,9 @@
           "source": "epull"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You crane your neck to clear the bar",
-          "fix": "Keep your head level. If your chin can’t get there, the set is over.",
+          "tip": "Keep your head level. Don’t reach with your chin.",
           "source": "epull"
         }
       ]
@@ -2486,7 +2503,12 @@
           "source": "low1"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your elbows straight.",
+          "source": "low1"
+        }
+      ]
     },
     "muscle-up": {
       "cues": [
@@ -2509,10 +2531,9 @@
           "source": "low2"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You get stuck at the top of the pull",
-          "fix": "Pull lower, to about your chest, before you turn over.",
+          "tip": "Pull to your chest before you turn over.",
           "source": "low2"
         }
       ]
@@ -2544,10 +2565,9 @@
           "source": "rback"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing to start each rep",
-          "fix": "Brace, then pull. If you still need the swing, take a plate off.",
+          "tip": "Swinging to start? Take a plate off.",
           "source": "rback"
         }
       ]
@@ -2567,7 +2587,12 @@
           "source": "low1"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Swinging to start? Take a plate off.",
+          "source": "rback"
+        }
+      ]
     },
     "shrug": {
       "cues": [
@@ -2584,10 +2609,9 @@
           "source": "rtrap"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your chin drops and the reps get short",
-          "fix": "Take weight off. Heavy half shrugs do less than lighter full ones.",
+          "tip": "Reps getting short? Go lighter.",
           "source": "rtrap"
         }
       ]
@@ -2607,7 +2631,12 @@
           "source": "rtrap"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Reps getting short? Go lighter.",
+          "source": "rtrap"
+        }
+      ]
     },
     "barbell-curl": {
       "cues": [
@@ -2630,10 +2659,9 @@
           "source": "rbi"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing the weight up",
-          "fix": "Take some off and keep your upper arms still. Only your elbows should bend.",
+          "tip": "Swinging? Go lighter and move only your forearms.",
           "source": "ecurl"
         }
       ]
@@ -2653,10 +2681,9 @@
           "source": "rbi"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing the weight up",
-          "fix": "Take some off and keep your upper arms still. Only your elbows should bend.",
+          "tip": "Swinging? Go lighter and move only your forearms.",
           "source": "ecurl"
         }
       ]
@@ -2682,10 +2709,9 @@
           "source": "rbi"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing the weight up",
-          "fix": "Take some off and keep your upper arms still. Only your elbows should bend.",
+          "tip": "Swinging? Go lighter and move only your forearms.",
           "source": "ecurl"
         }
       ]
@@ -2705,10 +2731,9 @@
           "source": "rbi"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your shoulders roll forward",
-          "fix": "Press your back into the bench and go lighter.",
+          "tip": "Keep your back pressed into the bench.",
           "source": "einc"
         }
       ]
@@ -2734,7 +2759,12 @@
           "source": "bay"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too easy at the start? Step further forward.",
+          "source": "bay"
+        }
+      ]
     },
     "hammer-curl": {
       "cues": [
@@ -2751,10 +2781,9 @@
           "source": "rbi"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing the weight up",
-          "fix": "Take some off and keep your upper arms still. Only your elbows should bend.",
+          "tip": "Swinging? Go lighter and move only your forearms.",
           "source": "ecurl"
         }
       ]
@@ -2780,7 +2809,12 @@
           "source": "rbi"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Arms lifting off the pad? Go lighter.",
+          "source": "eprea"
+        }
+      ]
     },
     "peak-curl": {
       "cues": [
@@ -2797,7 +2831,12 @@
           "source": "rbi"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Can’t squeeze at the top? Go lighter.",
+          "source": "rbi"
+        }
+      ]
     },
     "concentration-curl": {
       "cues": [
@@ -2814,10 +2853,9 @@
           "source": "rbi"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You swing the weight up",
-          "fix": "Take some off and keep your upper arms still. Only your elbows should bend.",
+          "tip": "Swinging? Go lighter and move only your forearms.",
           "source": "ecurl"
         }
       ]
@@ -2837,7 +2875,12 @@
           "source": "rfore"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Swinging? Go lighter and move only your forearms.",
+          "source": "ecurl"
+        }
+      ]
     },
     "pushdown": {
       "cues": [
@@ -2860,10 +2903,9 @@
           "source": "epd"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It’s your only triceps exercise",
-          "fix": "Add one with your arms overhead. It grew them far more than pushdowns in a direct comparison.",
+          "tip": "Pair it with a triceps lift done overhead.",
           "source": "mtri"
         }
       ]
@@ -2889,7 +2931,12 @@
           "source": "isr"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Let your elbows move forward as you lower.",
+          "source": "isr"
+        }
+      ]
     },
     "skull-crusher": {
       "cues": [
@@ -2912,10 +2959,9 @@
           "source": "isr"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your elbows flare",
-          "fix": "Go lighter and point them at the ceiling, straight up from your shoulders.",
+          "tip": "Elbows flaring? Go lighter.",
           "source": "esk"
         }
       ]
@@ -2935,7 +2981,12 @@
           "source": "isr"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Don’t bounce. Pause at the bottom.",
+          "source": "isr"
+        }
+      ]
     },
     "kickback-tri": {
       "cues": [
@@ -2952,7 +3003,12 @@
           "source": "epd"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Can’t straighten all the way? Go lighter.",
+          "source": "rtri"
+        }
+      ]
     },
     "bodyweight-triceps": {
       "cues": [
@@ -2969,7 +3025,12 @@
           "source": "rtri"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Let your hands finish behind your head.",
+          "source": "mtri"
+        }
+      ]
     },
     "wrist-curl": {
       "cues": [
@@ -2986,7 +3047,12 @@
           "source": "rfore"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Bouncing? Go lighter and use the full range.",
+          "source": "rfore"
+        }
+      ]
     },
     "wrist-extension": {
       "cues": [
@@ -2997,7 +3063,12 @@
           "source": "rfore"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go lighter if you can’t use the full range.",
+          "source": "rfore"
+        }
+      ]
     },
     "grip-hold": {
       "cues": [
@@ -3008,7 +3079,12 @@
           "source": "ecarry"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Leaning or slumping? End the hold.",
+          "source": "ecarry"
+        }
+      ]
     },
     "dead-hang": {
       "cues": [
@@ -3019,7 +3095,12 @@
           "source": "epull"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your elbows straight and your shoulders open.",
+          "source": "epull"
+        }
+      ]
     },
     "farmer-carry": {
       "cues": [
@@ -3042,7 +3123,12 @@
           "source": "ecarry"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Slumping? Put the weight down.",
+          "source": "ecarry"
+        }
+      ]
     },
     "suitcase-carry": {
       "cues": [
@@ -3059,7 +3145,12 @@
           "source": "ecarry1"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Leaning to one side? Go lighter.",
+          "source": "ecarry1"
+        }
+      ]
     },
     "suitcase-deadlift": {
       "cues": [
@@ -3076,7 +3167,12 @@
           "source": "ecarry1"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Leaning to one side? Go lighter.",
+          "source": "ecarry1"
+        }
+      ]
     },
     "overhead-carry": {
       "cues": [
@@ -3093,7 +3189,12 @@
           "source": "ecarryo"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Elbow bending? Go lighter.",
+          "source": "ecarryo"
+        }
+      ]
     },
     "bottoms-up-carry": {
       "cues": [
@@ -3104,7 +3205,12 @@
           "source": "ecarryo"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Bell tipping? Walk slower and stay tight.",
+          "source": "ecarryo"
+        }
+      ]
     },
     "back-squat": {
       "cues": [
@@ -3133,15 +3239,13 @@
           "source": "squat"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your hips shoot up and your chest drops",
-          "fix": "Your quads are the weak link. Add front squats, leg press or hack squats.",
+          "tip": "Hips shooting up? Add front squats or leg press.",
           "source": "squat"
         },
         {
-          "problem": "You get stuck halfway",
-          "fix": "Stay patient. Keep driving your upper back into the bar and get your hips under it.",
+          "tip": "Stuck halfway? Drive your back into the bar.",
           "source": "stick"
         }
       ]
@@ -3167,10 +3271,9 @@
           "source": "squat"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You get stuck halfway",
-          "fix": "Stay patient. Keep driving your upper back into the bar and get your hips under it.",
+          "tip": "Stuck halfway? Drive your back into the bar.",
           "source": "stick"
         }
       ]
@@ -3202,10 +3305,9 @@
           "source": "efs"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You tip forward out of the bottom",
-          "fix": "Lift your elbows first. Once they drop, your upper back follows.",
+          "tip": "Tipping forward? Lift your elbows first.",
           "source": "efs"
         }
       ]
@@ -3231,7 +3333,12 @@
           "source": "goblet"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Not sure how wide to stand? Jump and see where you land.",
+          "source": "goblet"
+        }
+      ]
     },
     "front-loaded-squat": {
       "cues": [
@@ -3254,7 +3361,12 @@
           "source": "c5"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your elbows high.",
+          "source": "efs"
+        }
+      ]
     },
     "overhead-squat": {
       "cues": [
@@ -3277,7 +3389,12 @@
           "source": "eoh"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Bar moving? Don’t go as deep.",
+          "source": "eoh"
+        }
+      ]
     },
     "hack-squat": {
       "cues": [
@@ -3300,7 +3417,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Can’t control the bottom? Go lighter.",
+          "source": "rquad"
+        }
+      ]
     },
     "leg-press": {
       "cues": [
@@ -3323,7 +3445,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Lower back lifting off the pad? Stop higher.",
+          "source": "rquad"
+        }
+      ]
     },
     "free-squat": {
       "cues": [
@@ -3340,7 +3467,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go deeper before you add weight.",
+          "source": "rquad"
+        }
+      ]
     },
     "one-leg-squat": {
       "cues": [
@@ -3363,7 +3495,12 @@
           "source": "esp"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Hold a rack.",
+          "source": "esp"
+        }
+      ]
     },
     "wall-sit": {
       "cues": [
@@ -3374,7 +3511,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too easy? Sit lower before you hold longer.",
+          "source": "rquad"
+        }
+      ]
     },
     "spanish-squat": {
       "cues": [
@@ -3385,7 +3527,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go deeper before you add weight.",
+          "source": "rquad"
+        }
+      ]
     },
     "leg-extension": {
       "cues": [
@@ -3402,7 +3549,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Knees ache? Go lighter for more reps.",
+          "source": "rquad"
+        }
+      ]
     },
     "sissy-squat": {
       "cues": [
@@ -3413,7 +3565,12 @@
           "source": "rquad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go slower before you add weight.",
+          "source": "rquad"
+        }
+      ]
     },
     "bulgarian": {
       "cues": [
@@ -3442,15 +3599,13 @@
           "source": "ebulg"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your front knee caves in",
-          "fix": "Keep it over your foot. If it won’t stay, the weight is ahead of you.",
+          "tip": "Keep your front knee over your foot.",
           "source": "ebulg"
         },
         {
-          "problem": "You feel it in the front of your back hip",
-          "fix": "Shift more of your weight onto the front foot.",
+          "tip": "Put most of your weight on your front foot.",
           "source": "ebulg"
         }
       ]
@@ -3476,10 +3631,9 @@
           "source": "c2"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You wobble or fold forward",
-          "fix": "The weight is too heavy to lunge with. Drop it until your torso stays tall.",
+          "tip": "Wobbling? Go lighter until you stay tall.",
           "source": "elunge"
         }
       ]
@@ -3505,10 +3659,9 @@
           "source": "c2"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You wobble or fold forward",
-          "fix": "The weight is too heavy to lunge with. Drop it until your torso stays tall.",
+          "tip": "Wobbling? Go lighter until you stay tall.",
           "source": "elunge"
         }
       ]
@@ -3534,10 +3687,9 @@
           "source": "c2"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You wobble or fold forward",
-          "fix": "Drop the weight until your torso stays tall.",
+          "tip": "Wobbling? Go lighter until you stay tall.",
           "source": "elunge"
         }
       ]
@@ -3557,7 +3709,12 @@
           "source": "elunge"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Wobbling? Go lighter until you stay tall.",
+          "source": "elunge"
+        }
+      ]
     },
     "step-up": {
       "cues": [
@@ -3580,7 +3737,12 @@
           "source": "estep"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Pushing off the floor? Use a lower box.",
+          "source": "estep"
+        }
+      ]
     },
     "lateral-lunge": {
       "cues": [
@@ -3603,7 +3765,12 @@
           "source": "elat2"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Folding over? Don’t go as deep.",
+          "source": "elat2"
+        }
+      ]
     },
     "deadlift": {
       "cues": [
@@ -3632,20 +3799,17 @@
           "source": "dead"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your hips shoot up first",
-          "fix": "Take the slack out slowly. Build the tension, then push the floor away.",
+          "tip": "Hips shooting up? Pull tight before the bar moves.",
           "source": "dead"
         },
         {
-          "problem": "It stalls near the top",
-          "fix": "Add pull-throughs or swings, and lock out light sets hard.",
+          "tip": "Stuck near the top? Practice fast lockouts with light weight.",
           "source": "dead"
         },
         {
-          "problem": "The bar drifts away from you",
-          "fix": "Think about pulling it into your shins.",
+          "tip": "Pull the bar into your shins.",
           "source": "dead"
         }
       ]
@@ -3671,15 +3835,13 @@
           "source": "dead"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It stalls near the top",
-          "fix": "Add pull-throughs or swings, and lock out light sets hard.",
+          "tip": "Stuck near the top? Practice fast lockouts with light weight.",
           "source": "dead"
         },
         {
-          "problem": "The bar drifts away from you",
-          "fix": "Think about pulling it into your shins.",
+          "tip": "Pull the bar into your shins.",
           "source": "dead"
         }
       ]
@@ -3711,15 +3873,13 @@
           "source": "dead"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your hips shoot up first",
-          "fix": "Take the slack out slowly. Build the tension, then push the floor away.",
+          "tip": "Hips shooting up? Pull tight before the bar moves.",
           "source": "dead"
         },
         {
-          "problem": "Your knees cave in",
-          "fix": "Your stance is wider than your hips can hold. Bring your feet in a little.",
+          "tip": "Knees caving in? Bring your feet in a little.",
           "source": "dead"
         }
       ]
@@ -3751,10 +3911,9 @@
           "source": "dead"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your hips shoot up first",
-          "fix": "Take the slack out slowly. Build the tension, then push the floor away.",
+          "tip": "Hips shooting up? Pull tight before the bar moves.",
           "source": "dead"
         }
       ]
@@ -3786,15 +3945,13 @@
           "source": "rdl"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your lower back takes over",
-          "fix": "End the rep sooner. Come up the moment your back starts to round.",
+          "tip": "Stop as soon as your back starts to round.",
           "source": "rdl"
         },
         {
-          "problem": "Your hamstrings don’t feel it",
-          "fix": "Bend your knees less, then push your hips further back.",
+          "tip": "Not in your hamstrings? Bend your knees less.",
           "source": "rdl"
         }
       ]
@@ -3820,10 +3977,9 @@
           "source": "rdl"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your lower back takes over",
-          "fix": "End the rep sooner. Come up the moment your back starts to round.",
+          "tip": "Stop as soon as your back starts to round.",
           "source": "rdl"
         }
       ]
@@ -3849,15 +4005,13 @@
           "source": "rdl"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your lower back takes over",
-          "fix": "End the rep sooner. Come up the moment your back starts to round.",
+          "tip": "Stop as soon as your back starts to round.",
           "source": "rdl"
         },
         {
-          "problem": "Your hamstrings don’t feel it",
-          "fix": "Bend your knees less, then push your hips further back.",
+          "tip": "Not in your hamstrings? Bend your knees less.",
           "source": "rdl"
         }
       ]
@@ -3883,10 +4037,9 @@
           "source": "esldl"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your lower back takes over",
-          "fix": "End the rep sooner. Come up the moment your back starts to round.",
+          "tip": "Stop as soon as your back starts to round.",
           "source": "rdl"
         }
       ]
@@ -3912,7 +4065,12 @@
           "source": "egm"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back rounding? Don’t go as low.",
+          "source": "egm"
+        }
+      ]
     },
     "pull-through": {
       "cues": [
@@ -3929,10 +4087,9 @@
           "source": "kb"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your hamstrings don’t feel it",
-          "fix": "Bend your knees less, then push your hips further back.",
+          "tip": "Not in your hamstrings? Bend your knees less.",
           "source": "rdl"
         }
       ]
@@ -3958,15 +4115,13 @@
           "source": "kb"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It turns into a squat",
-          "fix": "Keep your knees back and fold at your hips.",
+          "tip": "Fold at your hips. Don’t squat it.",
           "source": "kb"
         },
         {
-          "problem": "You feel it in your lower back",
-          "fix": "Keep the bell above your knees on the backswing. Below them, your back catches it.",
+          "tip": "Keep the bell above your knees on the backswing.",
           "source": "hinge"
         }
       ]
@@ -3986,7 +4141,12 @@
           "source": "eup"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Drive with your hips before you pull.",
+          "source": "kb"
+        }
+      ]
     },
     "back-extension": {
       "cues": [
@@ -4009,7 +4169,12 @@
           "source": "ebe"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your glutes squeezed at the top.",
+          "source": "ebe"
+        }
+      ]
     },
     "glute-back-extension": {
       "cues": [
@@ -4026,7 +4191,12 @@
           "source": "ebe"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Finish with your glutes, not your back.",
+          "source": "ebe"
+        }
+      ]
     },
     "reverse-hyper": {
       "cues": [
@@ -4043,7 +4213,12 @@
           "source": "erh"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back arching? Squeeze your abs.",
+          "source": "erh"
+        }
+      ]
     },
     "superman": {
       "cues": [
@@ -4054,7 +4229,12 @@
           "source": "ebe"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Lift your head last.",
+          "source": "ebe"
+        }
+      ]
     },
     "jefferson-curl": {
       "cues": [
@@ -4071,7 +4251,12 @@
           "source": "ejef"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back sore? Skip this one.",
+          "source": "ejef"
+        }
+      ]
     },
     "hip-thrust": {
       "cues": [
@@ -4094,25 +4279,21 @@
           "source": "thrust"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your quads",
-          "fix": "Move your feet out. At the top, your shins should be vertical.",
+          "tip": "Feel it in your quads? Move your feet out.",
           "source": "thrust"
         },
         {
-          "problem": "You feel it in your hamstrings",
-          "fix": "Bring your feet in, until your shins are vertical at the top.",
+          "tip": "Feel it in your hamstrings? Bring your feet in.",
           "source": "thrust"
         },
         {
-          "problem": "Your lower back arches",
-          "fix": "Keep your ribs glued to your pelvis and look straight ahead, bottom to top.",
+          "tip": "Look straight ahead and keep your ribs down.",
           "source": "thrust"
         },
         {
-          "problem": "Your hips stop short of the top",
-          "fix": "End the set there. Your glutes work hardest at full lockout.",
+          "tip": "Can’t reach the top? End the set there.",
           "source": "thrust"
         }
       ]
@@ -4132,20 +4313,17 @@
           "source": "thrust"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your quads",
-          "fix": "Move your feet out. At the top, your shins should be vertical.",
+          "tip": "Feel it in your quads? Move your feet out.",
           "source": "thrust"
         },
         {
-          "problem": "You feel it in your hamstrings",
-          "fix": "Bring your feet in, until your shins are vertical at the top.",
+          "tip": "Feel it in your hamstrings? Bring your feet in.",
           "source": "thrust"
         },
         {
-          "problem": "Your lower back arches",
-          "fix": "Keep your ribs glued to your pelvis and look straight ahead, bottom to top.",
+          "tip": "Look straight ahead and keep your ribs down.",
           "source": "thrust"
         }
       ]
@@ -4165,10 +4343,9 @@
           "source": "thrust"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your lower back arches",
-          "fix": "Keep your ribs glued to your pelvis and look straight ahead, bottom to top.",
+          "tip": "Look straight ahead and keep your ribs down.",
           "source": "thrust"
         }
       ]
@@ -4188,20 +4365,17 @@
           "source": "thrust"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your quads",
-          "fix": "Move your feet out. At the top, your shins should be vertical.",
+          "tip": "Feel it in your quads? Move your feet out.",
           "source": "thrust"
         },
         {
-          "problem": "You feel it in your hamstrings",
-          "fix": "Bring your feet in, until your shins are vertical at the top.",
+          "tip": "Feel it in your hamstrings? Bring your feet in.",
           "source": "thrust"
         },
         {
-          "problem": "Your hips stop short of the top",
-          "fix": "End the set there. Your glutes work hardest at full lockout.",
+          "tip": "Can’t reach the top? End the set there.",
           "source": "thrust"
         }
       ]
@@ -4221,7 +4395,12 @@
           "source": "rglute"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back arching? Don’t kick as high.",
+          "source": "erh"
+        }
+      ]
     },
     "hip-abduction": {
       "cues": [
@@ -4244,7 +4423,12 @@
           "source": "eabd"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Tipping over? Don’t lift as high.",
+          "source": "eabd"
+        }
+      ]
     },
     "hip-abduction-seated": {
       "cues": [
@@ -4261,7 +4445,12 @@
           "source": "eabd"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep the band or weight tight the whole set.",
+          "source": "eabd"
+        }
+      ]
     },
     "clamshell": {
       "cues": [
@@ -4278,7 +4467,12 @@
           "source": "eclam"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Rolling back? Don’t open as wide.",
+          "source": "eclam"
+        }
+      ]
     },
     "copenhagen": {
       "cues": [
@@ -4295,10 +4489,9 @@
           "source": "ecop"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You can’t hold ten seconds",
-          "fix": "Move the bench toward your hip, or rest your bottom foot on the floor.",
+          "tip": "Too hard? Move the bench closer to your hip.",
           "source": "ecop"
         }
       ]
@@ -4324,10 +4517,9 @@
           "source": "rham"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The stack bounces",
-          "fix": "Slow the last third on the way up. Bouncing out of the stretch wastes it.",
+          "tip": "Slow down into the stretch. Don’t bounce.",
           "source": "rham"
         }
       ]
@@ -4347,10 +4539,9 @@
           "source": "rham"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The stack bounces",
-          "fix": "Slow down into the stretch. Bouncing out of it wastes the best part.",
+          "tip": "Slow down into the stretch. Don’t bounce.",
           "source": "rham"
         }
       ]
@@ -4370,7 +4561,12 @@
           "source": "enord"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Hips sinking? Squeeze your glutes.",
+          "source": "enord"
+        }
+      ]
     },
     "nordic": {
       "cues": [
@@ -4393,7 +4589,12 @@
           "source": "enord"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Push off with your hands.",
+          "source": "enord"
+        }
+      ]
     },
     "ghr": {
       "cues": [
@@ -4410,7 +4611,12 @@
           "source": "eghr"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Use your hips to help you up.",
+          "source": "eghr"
+        }
+      ]
     },
     "calf-raise": {
       "cues": [
@@ -4427,10 +4633,9 @@
           "source": "rcalf"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "They never seem to grow",
-          "fix": "Drop the weight until you can pause at the bottom of every rep.",
+          "tip": "Go light enough to pause at the bottom.",
           "source": "rcalf"
         }
       ]
@@ -4456,10 +4661,9 @@
           "source": "epl"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You can hold it for over a minute",
-          "fix": "Make it harder, not longer. Past 60 seconds you get little back.",
+          "tip": "Past a minute? Make it harder, not longer.",
           "source": "epl"
         }
       ]
@@ -4485,10 +4689,9 @@
           "source": "c1"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You can hold it for over 15 seconds",
-          "fix": "Add weight. Loaded planks work best short and hard.",
+          "tip": "Past 15 seconds? Add weight.",
           "source": "epl"
         }
       ]
@@ -4508,7 +4711,12 @@
           "source": "edb"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Hips swaying? Take smaller steps.",
+          "source": "c11"
+        }
+      ]
     },
     "side-plank": {
       "cues": [
@@ -4525,10 +4733,9 @@
           "source": "esp2"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You can hold it for over a minute",
-          "fix": "Rest a plate on your hip instead of going longer.",
+          "tip": "Past a minute? Rest a plate on your hip.",
           "source": "esp2"
         }
       ]
@@ -4542,7 +4749,12 @@
           "source": "epl"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back lifting off? Raise your legs.",
+          "source": "epl"
+        }
+      ]
     },
     "rollout": {
       "cues": [
@@ -4559,10 +4771,9 @@
           "source": "epl"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your lower back",
-          "fix": "Shorten the rep and tuck harder. Build the distance over weeks.",
+          "tip": "Feel it in your lower back? Roll out less far.",
           "source": "roll"
         }
       ]
@@ -4582,10 +4793,9 @@
           "source": "edb"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It feels easy",
-          "fix": "Straighten your legs, or hold a light weight. Then slow down.",
+          "tip": "Too easy? Straighten your legs, then slow down.",
           "source": "edb"
         }
       ]
@@ -4605,7 +4815,12 @@
           "source": "ebird"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back arching? Don’t lift as high.",
+          "source": "ebird"
+        }
+      ]
     },
     "pallof": {
       "cues": [
@@ -4622,10 +4837,9 @@
           "source": "epal"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "It pulls you round",
-          "fix": "Go lighter or step closer.",
+          "tip": "Getting pulled round? Step closer or go lighter.",
           "source": "epal"
         }
       ]
@@ -4645,10 +4859,9 @@
           "source": "ehlr"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You can’t stop swinging",
-          "fix": "Bend your knees and slow down. Straighten your legs again once it’s still.",
+          "tip": "Swinging? Bend your knees and slow down.",
           "source": "ehlr"
         }
       ]
@@ -4668,7 +4881,12 @@
           "source": "rab"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Swinging? Bend your knees and slow down.",
+          "source": "ehlr"
+        }
+      ]
     },
     "hip-flexion": {
       "cues": [
@@ -4679,7 +4897,12 @@
           "source": "ehlr"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back rounding? Don’t lift as high.",
+          "source": "ehlr"
+        }
+      ]
     },
     "crunch": {
       "cues": [
@@ -4702,7 +4925,12 @@
           "source": "rab"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Slow down before you add weight.",
+          "source": "rab"
+        }
+      ]
     },
     "side-bend": {
       "cues": [
@@ -4719,7 +4947,12 @@
           "source": "rab"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Don’t bounce at the bottom.",
+          "source": "rab"
+        }
+      ]
     },
     "twist": {
       "cues": [
@@ -4736,7 +4969,12 @@
           "source": "erus"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Bend your arms a little.",
+          "source": "erus"
+        }
+      ]
     },
     "wiper": {
       "cues": [
@@ -4753,7 +4991,12 @@
           "source": "erus"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Swinging? Bend your knees and slow down.",
+          "source": "ehlr"
+        }
+      ]
     },
     "chop": {
       "cues": [
@@ -4764,7 +5007,12 @@
           "source": "c8"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Elbows bending? Go lighter.",
+          "source": "c8"
+        }
+      ]
     },
     "get-up": {
       "cues": [
@@ -4787,7 +5035,12 @@
           "source": "etgu"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your eyes on the weight.",
+          "source": "etgu"
+        }
+      ]
     },
     "windmill": {
       "cues": [
@@ -4798,7 +5051,12 @@
           "source": "etgu"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your eyes on the weight.",
+          "source": "etgu"
+        }
+      ]
     },
     "l-sit": {
       "cues": [
@@ -4809,7 +5067,12 @@
           "source": "low1"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Sinking? Push your shoulders down.",
+          "source": "low1"
+        }
+      ]
     },
     "dragon-flag": {
       "cues": [
@@ -4826,7 +5089,12 @@
           "source": "rab"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back arching? Don’t go as low.",
+          "source": "epl"
+        }
+      ]
     },
     "front-lever": {
       "cues": [
@@ -4843,7 +5111,12 @@
           "source": "low2"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Tuck your knees.",
+          "source": "low2"
+        }
+      ]
     },
     "back-lever": {
       "cues": [
@@ -4860,7 +5133,12 @@
           "source": "low2"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Tuck your knees.",
+          "source": "low2"
+        }
+      ]
     },
     "neck": {
       "cues": [
@@ -4883,7 +5161,12 @@
           "source": "neck"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go light. Never jerk your head.",
+          "source": "neck"
+        }
+      ]
     },
     "clean": {
       "cues": [
@@ -4906,10 +5189,9 @@
           "source": "eclean"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         }
       ]
@@ -4929,10 +5211,9 @@
           "source": "eclean"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         }
       ]
@@ -4964,15 +5245,13 @@
           "source": "epc"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         },
         {
-          "problem": "Your feet jump wide to catch it",
-          "fix": "Land in your squat stance. You can sit down if you can’t stop high.",
+          "tip": "Land in your squat stance, no wider.",
           "source": "epc"
         }
       ]
@@ -4998,7 +5277,12 @@
           "source": "epress"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep it close to your body.",
+          "source": "eclean"
+        }
+      ]
     },
     "hang-power-clean": {
       "cues": [
@@ -5021,15 +5305,13 @@
           "source": "epc"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         },
         {
-          "problem": "Your feet jump wide to catch it",
-          "fix": "Land in your squat stance. You can sit down if you can’t stop high.",
+          "tip": "Land in your squat stance, no wider.",
           "source": "epc"
         }
       ]
@@ -5049,7 +5331,12 @@
           "source": "epc"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Jump it up with your legs. Don’t curl it.",
+          "source": "eclean"
+        }
+      ]
     },
     "snatch": {
       "cues": [
@@ -5072,10 +5359,9 @@
           "source": "esn"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar loops out in front",
-          "fix": "Keep it touching you until your hips are fully open.",
+          "tip": "Keep the bar touching you until your hips are open.",
           "source": "esn"
         }
       ]
@@ -5095,10 +5381,9 @@
           "source": "esn"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar loops out in front",
-          "fix": "Keep it touching you until your hips are fully open.",
+          "tip": "Keep the bar touching you until your hips are open.",
           "source": "esn"
         }
       ]
@@ -5118,7 +5403,12 @@
           "source": "eoh"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Wobbling? Hold still before you stand.",
+          "source": "eoh"
+        }
+      ]
     },
     "oly-pull": {
       "cues": [
@@ -5141,10 +5431,9 @@
           "source": "ecp"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your positions fall apart",
-          "fix": "Take weight off. A pull only helps at a weight you can move fast and well.",
+          "tip": "Go lighter. It should move fast.",
           "source": "ecp"
         }
       ]
@@ -5164,7 +5453,12 @@
           "source": "ecp"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Go lighter. It should move fast.",
+          "source": "ecp"
+        }
+      ]
     },
     "thruster": {
       "cues": [
@@ -5187,7 +5481,12 @@
           "source": "epress"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Shoulders tiring first? Drive harder with your legs.",
+          "source": "epp"
+        }
+      ]
     },
     "kb-clean": {
       "cues": [
@@ -5210,10 +5509,9 @@
           "source": "arc"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bell bangs your forearm",
-          "fix": "Your arc is too wide. Pull your elbow back sooner so it arrives softly.",
+          "tip": "Bell banging your arm? Pull your elbow back sooner.",
           "source": "arc"
         }
       ]
@@ -5239,10 +5537,9 @@
           "source": "arc"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bell bangs your forearm",
-          "fix": "Your arc is too wide. Pull your elbow back sooner so it arrives softly.",
+          "tip": "Bell banging your arm? Pull your elbow back sooner.",
           "source": "arc"
         }
       ]
@@ -5262,7 +5559,12 @@
           "source": "esn"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep it close to your body.",
+          "source": "esn"
+        }
+      ]
     },
     "box-jump": {
       "cues": [
@@ -5285,7 +5587,12 @@
           "source": "ebox"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Landing in a deep squat? Use a lower box.",
+          "source": "ebox"
+        }
+      ]
     },
     "broad-jump": {
       "cues": [
@@ -5308,7 +5615,12 @@
           "source": "ebroad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Loud landing? Bend your knees more.",
+          "source": "ebroad"
+        }
+      ]
     },
     "jump-squat": {
       "cues": [
@@ -5325,7 +5637,12 @@
           "source": "ebroad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Loud landing? Bend your knees more.",
+          "source": "ebroad"
+        }
+      ]
     },
     "depth-jump": {
       "cues": [
@@ -5348,7 +5665,12 @@
           "source": "edep"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Slow off the floor? Use a lower box.",
+          "source": "edep"
+        }
+      ]
     },
     "sled": {
       "cues": [
@@ -5371,7 +5693,12 @@
           "source": "sled"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Hips swaying? Go lighter.",
+          "source": "sled"
+        }
+      ]
     },
     "sled-drag": {
       "cues": [
@@ -5388,7 +5715,12 @@
           "source": "sled"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Hips swaying? Go lighter.",
+          "source": "sled"
+        }
+      ]
     },
     "run": {
       "cues": [
@@ -5417,10 +5749,9 @@
           "source": "run"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your feet slap or your heels dig in",
-          "fix": "You’re reaching. Bring each step back under you.",
+          "tip": "Feet slapping? Take shorter steps.",
           "source": "run"
         }
       ]
@@ -5440,7 +5771,12 @@
           "source": "run"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Reaching out front? Take shorter steps.",
+          "source": "run"
+        }
+      ]
     },
     "walk": {
       "cues": [
@@ -5457,7 +5793,12 @@
           "source": "run"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Folding at the waist? Stand tall and lean from your ankles.",
+          "source": "run"
+        }
+      ]
     },
     "row": {
       "cues": [
@@ -5486,15 +5827,13 @@
           "source": "row"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your forearms burn out",
-          "fix": "Hook the handle with your fingers instead of squeezing it.",
+          "tip": "Hook the handle with your fingers. Don’t squeeze.",
           "source": "row"
         },
         {
-          "problem": "Your lower back aches",
-          "fix": "Sit tall at the front and start with your legs. Don’t open your back first.",
+          "tip": "Push with your legs before you open your back.",
           "source": "row"
         }
       ]
@@ -5520,10 +5859,9 @@
           "source": "ski"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your arms give out first",
-          "fix": "Keep them bent near 90 degrees and let your trunk pull.",
+          "tip": "Keep your arms bent and pull with your trunk.",
           "source": "ski"
         }
       ]
@@ -5543,7 +5881,12 @@
           "source": "isr"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Come down slowly. Don’t slide.",
+          "source": "isr"
+        }
+      ]
     },
     "drag-curl": {
       "cues": [
@@ -5560,7 +5903,12 @@
           "source": "ecurl"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Leaning back? Go lighter.",
+          "source": "ecurl"
+        }
+      ]
     },
     "suspension-curl": {
       "cues": [
@@ -5577,7 +5925,12 @@
           "source": "rbi"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too tired for full reps? Finish with half reps.",
+          "source": "rbi"
+        }
+      ]
     },
     "pogo": {
       "cues": [
@@ -5588,7 +5941,12 @@
           "source": "c12"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Stay light on the balls of your feet.",
+          "source": "c12"
+        }
+      ]
     },
     "pistol": {
       "cues": [
@@ -5605,7 +5963,12 @@
           "source": "esp"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Too hard? Hold a rack.",
+          "source": "esp"
+        }
+      ]
     },
     "clean-and-jerk": {
       "cues": [
@@ -5634,10 +5997,9 @@
           "source": "ejerk"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         }
       ]
@@ -5669,15 +6031,13 @@
           "source": "ejerk"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         },
         {
-          "problem": "Your feet jump wide to catch it",
-          "fix": "Land in your squat stance. You can sit down if you can’t stop high.",
+          "tip": "Land in your squat stance, no wider.",
           "source": "epc"
         }
       ]
@@ -5697,10 +6057,9 @@
           "source": "eclean"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar swings out in front",
-          "fix": "Keep it against your legs until your hips finish.",
+          "tip": "Keep the bar against your legs.",
           "source": "eclean"
         }
       ]
@@ -5720,10 +6079,9 @@
           "source": "esn"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The bar loops out in front",
-          "fix": "Keep it touching you until your hips are fully open.",
+          "tip": "Keep the bar touching you until your hips are open.",
           "source": "esn"
         }
       ]
@@ -5755,7 +6113,12 @@
           "source": "stone"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your hands off the bottom of the stone.",
+          "source": "stone"
+        }
+      ]
     },
     "tire": {
       "cues": [
@@ -5778,10 +6141,9 @@
           "source": "tire"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You feel it in your biceps",
-          "fix": "Stop curling it. Your hips lift the tire and your arms only hold on.",
+          "tip": "Lift with your hips. Don’t curl it.",
           "source": "tire"
         }
       ]
@@ -5807,10 +6169,9 @@
           "source": "c13"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You roll over your front shoe",
-          "fix": "Your front leg is soft. Push the floor away with it as you throw.",
+          "tip": "Keep your front leg stiff as you throw.",
           "source": "c13"
         }
       ]
@@ -5824,7 +6185,12 @@
           "source": "c13"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Throw with your legs first.",
+          "source": "c13"
+        }
+      ]
     },
     "ball-slam": {
       "cues": [
@@ -5835,7 +6201,12 @@
           "source": "c12"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Reach all the way up before each slam.",
+          "source": "c12"
+        }
+      ]
     },
     "chest-pass": {
       "cues": [
@@ -5846,7 +6217,12 @@
           "source": "c11"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Keep your elbows off your ribs.",
+          "source": "c11"
+        }
+      ]
     },
     "sledgehammer": {
       "cues": [
@@ -5857,7 +6233,12 @@
           "source": "erus"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Turn your chest with every swing.",
+          "source": "erus"
+        }
+      ]
     },
     "heavy-bag": {
       "cues": [
@@ -5886,10 +6267,9 @@
           "source": "bag"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You end up leaning on the bag",
-          "fix": "Take a half step back and throw 3 to 6 punch combinations from there.",
+          "tip": "Leaning on the bag? Take a half step back.",
           "source": "bag"
         }
       ]
@@ -5915,7 +6295,12 @@
           "source": "bag"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Out of breath? Breathe out on every punch.",
+          "source": "bag"
+        }
+      ]
     },
     "swim": {
       "cues": [
@@ -5938,7 +6323,12 @@
           "source": "swim"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Legs sinking? Lower your head.",
+          "source": "swim"
+        }
+      ]
     },
     "burpee": {
       "cues": [
@@ -5961,7 +6351,12 @@
           "source": "burpee"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Hips sagging? Pause in the plank.",
+          "source": "burpee"
+        }
+      ]
     },
     "halo": {
       "cues": [
@@ -5984,7 +6379,12 @@
           "source": "halo"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Neck moving? Go lighter.",
+          "source": "halo"
+        }
+      ]
     },
     "bike": {
       "cues": [
@@ -6001,7 +6401,12 @@
           "source": "bike"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Bouncing? Pedal a little slower.",
+          "source": "bike"
+        }
+      ]
     },
     "jump-rope": {
       "cues": [
@@ -6024,7 +6429,12 @@
           "source": "rope"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Tripping? Slow down and keep a steady beat.",
+          "source": "rope"
+        }
+      ]
     },
     "double-under": {
       "cues": [
@@ -6047,7 +6457,12 @@
           "source": "rope"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Tripping? Slow down and keep a steady beat.",
+          "source": "rope"
+        }
+      ]
     },
     "jumping-jack": {
       "cues": [
@@ -6058,7 +6473,12 @@
           "source": "ebroad"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Loud landing? Bend your knees more.",
+          "source": "ebroad"
+        }
+      ]
     },
     "adduction": {
       "cues": [
@@ -6081,7 +6501,12 @@
           "source": "eadd"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Weight dropping? Go lighter.",
+          "source": "eadd"
+        }
+      ]
     },
     "stairs": {
       "cues": [
@@ -6104,7 +6529,12 @@
           "source": "fd"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Leaning on the rails? Slow the machine down.",
+          "source": "fd"
+        }
+      ]
     },
     "assault-bike": {
       "cues": [
@@ -6127,10 +6557,9 @@
           "source": "su"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You sway side to side",
-          "fix": "Brace your trunk and keep your knees over your feet. Swaying wastes the effort.",
+          "tip": "Swaying? Keep your knees over your feet.",
           "source": "su"
         }
       ]
@@ -6150,10 +6579,9 @@
           "source": "su"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your trunk twists with every turn",
-          "fix": "Brace and slow down until only your arms move.",
+          "tip": "Trunk twisting? Slow down and brace.",
           "source": "su"
         }
       ]
@@ -6179,7 +6607,12 @@
           "source": "devito"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Holding your breath? Count your strokes.",
+          "source": "devito"
+        }
+      ]
     },
     "ropes": {
       "cues": [
@@ -6202,10 +6635,9 @@
           "source": "lf"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You’re folded over at the waist",
-          "fix": "You’re leaning back against the rope’s pull. Step closer and stand tall.",
+          "tip": "Folding over? Step closer and stand tall.",
           "source": "lf"
         }
       ]
@@ -6231,7 +6663,12 @@
           "source": "fde"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Don’t lean on the console.",
+          "source": "fde"
+        }
+      ]
     },
     "ruck": {
       "cues": [
@@ -6254,7 +6691,12 @@
           "source": "ishii"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Leaning forward? Move the weight higher.",
+          "source": "ishii"
+        }
+      ]
     },
     "tibialis": {
       "cues": [
@@ -6277,7 +6719,12 @@
           "source": "mariani"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Knees bending? Stand closer to the wall.",
+          "source": "mariani"
+        }
+      ]
     },
     "wall-slide": {
       "cues": [
@@ -6294,7 +6741,12 @@
           "source": "cwall"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Back arching? Press your ribs down.",
+          "source": "cslide"
+        }
+      ]
     },
     "scap-push-up": {
       "cues": [
@@ -6311,10 +6763,9 @@
           "source": "lscap"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your elbows keep bending",
-          "fix": "Put your hands on a bench or a wall until they stay straight.",
+          "tip": "Elbows bending? Put your hands on a bench.",
           "source": "lscap"
         }
       ]
@@ -6340,10 +6791,9 @@
           "source": "cvac"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "Your ribs flare out",
-          "fix": "Pull from your belly, not your chest. Lean on a bench until it feels natural.",
+          "tip": "Pull from your belly, not your chest.",
           "source": "cvac"
         }
       ]
@@ -6363,15 +6813,13 @@
           "source": "vmace"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "The mace hits your backside",
-          "fix": "Your ribs are flaring. Pull them down and go again.",
+          "tip": "Keep your ribs down so the mace clears you.",
           "source": "vmace"
         },
         {
-          "problem": "Your shoulders creep up",
-          "fix": "Let it swing side to side behind you for 30 to 45 seconds first.",
+          "tip": "Warm up by swinging it side to side behind you.",
           "source": "vmace"
         }
       ]
@@ -6391,7 +6839,12 @@
           "source": "clay"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Shoulder rising? Go lighter.",
+          "source": "clay"
+        }
+      ]
     },
     "human-flag": {
       "cues": [
@@ -6408,15 +6861,13 @@
           "source": "aflag"
         }
       ],
-      "fixes": [
+      "tips": [
         {
-          "problem": "You drop when both legs are out",
-          "fix": "Tuck one knee and keep the other leg straight, toes pointed.",
+          "tip": "Too hard? Tuck one knee.",
           "source": "aflag"
         },
         {
-          "problem": "One side is much weaker",
-          "fix": "Train both, and give the weaker one more work.",
+          "tip": "Give your weaker side one extra set.",
           "source": "aflag"
         }
       ]
@@ -6436,7 +6887,12 @@
           "source": "dfore"
         }
       ],
-      "fixes": []
+      "tips": [
+        {
+          "tip": "Shoulder helping? Go lighter.",
+          "source": "dfore"
+        }
+      ]
     }
   },
   "lifts": {

@@ -5,22 +5,20 @@ import Testing
 
 @Suite("Lift guides")
 struct LiftGuideTests {
-    @Test("a catalog lift has cues, each with the coach it comes from")
+    @Test("a catalog lift has cues and tips")
     func bench() throws {
         let guide = try #require(LiftGuide.of("barbell-bench-press"))
         #expect((1...4).contains(guide.cues.count))
-        #expect(guide.cues.allSatisfy { !guide.coach(of: $0).isEmpty })
-        #expect(guide.fixes.allSatisfy { !guide.coach(of: $0).isEmpty })
+        #expect(guide.tips.contains("Feet sliding? Set them wider."))
     }
 
-    @Test("every lift's guide loads and links to a coach's own page once")
+    @Test("every lift's guide loads with something to do and a tip")
     func everyLift() {
         #expect(LiftGuide.file.lifts.count == 1749)
         for id in LiftGuide.file.lifts.keys {
-            let sources = LiftGuide.of(id)?.sources ?? []
-            #expect(!sources.isEmpty, "\(id)")
-            #expect(Set(sources.map(\.url)).count == sources.count, "\(id)")
-            #expect(sources.allSatisfy { $0.url.scheme == "https" }, "\(id)")
+            let guide = LiftGuide.of(id)
+            #expect(guide?.cues.isEmpty == false, "\(id)")
+            #expect(guide?.tips.isEmpty == false, "\(id)")
         }
     }
 
@@ -30,7 +28,7 @@ struct LiftGuideTests {
         _ = LiftGuide.of("barbell-bench-press")
         let clock = ContinuousClock()
         // The fastest of ten: other tests beside it only add to a run.
-        let times = (0..<10).map { _ in clock.measure { _ = LiftGuide.of("barbell-bench-press")?.sources } }
+        let times = (0..<10).map { _ in clock.measure { _ = LiftGuide.of("barbell-bench-press") } }
         let fastest = try #require(times.min())
         // The budget's reason is in perf-budgets.json.
         let limit = try Self.budget("lift_guide")

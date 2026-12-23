@@ -12,17 +12,17 @@ const Step = z.strictObject({
   source: SourceKey,
 });
 
-/** One thing that goes wrong, and what to change. */
-const Fix = z.strictObject({ problem: z.string().min(1).max(72), fix: z.string().min(1).max(160), source: SourceKey });
+/** One plain line: what to do, or what to change when something feels off. */
+const Tip = z.strictObject({ tip: z.string().min(1).max(64), source: SourceKey });
 
 /** packages/catalog/guides.json: every catalog lift points at one guide. */
 export const LiftGuides = z.strictObject({
-  /** The coach's own article or video. */
+  /** The coach's own article or video. Kept to check a line against; the app never shows it. */
   sources: z.record(
     SourceKey,
     z.strictObject({ coach: z.string().min(1), title: z.string().min(1), url: z.url({ protocol: /^https$/ }) }),
   ),
-  guides: z.record(z.string(), z.strictObject({ cues: z.array(Step).min(1).max(4), fixes: z.array(Fix).max(4) })),
+  guides: z.record(z.string(), z.strictObject({ cues: z.array(Step).min(1).max(4), tips: z.array(Tip).min(1).max(4) })),
   /** Exercise id to guide. */
   lifts: z.record(z.string(), z.string()),
 });

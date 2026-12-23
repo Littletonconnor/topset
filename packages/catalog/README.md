@@ -8,7 +8,7 @@ It is plain JSON. The API imports it, and the iPhone app ships with a copy so se
 | ---------------------------------- | ------------------------------------------------------------------ | --------------- |
 | [`exercises.json`](exercises.json) | Every exercise: name, muscles, equipment and how it is logged      | `build.py`      |
 | [`exercises.csv`](exercises.csv)   | The same exercises, for a spreadsheet                              | `build.py`      |
-| [`guides.json`](guides.json)       | Cues and fixes for each lift, each with its source                 | The file itself |
+| [`guides.json`](guides.json)       | Cues and tips for each lift, each with its source                  | The file itself |
 | [`equipment.json`](equipment.json) | 145 pieces of equipment in 12 groups                               | The file itself |
 | [`programs.json`](programs.json)   | The ready-made programs, with why each lift is there and its swaps | The file itself |
 
@@ -71,7 +71,7 @@ You need Python 3.
 
 **Add or change an exercise.** Edit its row in `build.py`, then run `pnpm gen` from the repository root and commit the result. A new exercise also needs a line under `lifts` in `guides.json`. To give an exercise a better name, change `name` and keep the old one as an alias. Never change its `id`.
 
-**Write a guide.** Each guide has one to four cues in the order of the rep, then what to change when it goes wrong. Lifts done the same way share one.
+**Write a guide.** Each guide has one to four cues in the order of the rep, then one to four tips: one plain line each, such as “Feet sliding? Set them wider.” Lifts done the same way share one.
 
 - Take each cue from a named coach's own work, or the maker's for a machine. Read the page first and link it in `sources`.
 - Write it in your own words: what to do, then why it works.
