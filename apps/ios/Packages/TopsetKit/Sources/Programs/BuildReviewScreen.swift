@@ -152,7 +152,7 @@ struct BuildReviewScreen: View {
 
     /// Who can read the program once saved: the connected AIs by name.
     static func aiFooter(_ choice: AskAIChoice) -> String {
-        let after = String(localized: "Nothing changes without your OK.")
+        let after = String(localized: "Programs always wait for you.")
         guard let names = choice.allNames else {
             return String(localized: "A connected AI can propose changes as drafts.")
                 + " " + after

@@ -19,8 +19,8 @@ extension LiveWorkoutScreen {
         case sets(WorkoutExercise)
         /// Why this weight, from the lift's ⋯: the parts to show.
         case why(WorkoutExercise, [WhyThisWeight.Part])
-        /// How to do it, from the lift's ⋯: its form cues.
-        case howTo(WorkoutExercise, [String])
+        /// How to do it, from the lift's ⋯: its cues from expert coaches.
+        case howTo(CatalogExercise)
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
         case superset(WorkoutExercise)
         case link(WorkoutLink)
@@ -36,7 +36,7 @@ extension LiveWorkoutScreen {
             case .warmUp(let exercise): "warm-up-\(exercise.id)"
             case .sets(let exercise): "sets-\(exercise.id)"
             case .why(let exercise, _): "why-\(exercise.id)"
-            case .howTo(let exercise, _): "how-to-\(exercise.id)"
+            case .howTo(let exercise): "how-to-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
             case .link(let link): "link-\(link.hashValue)"
             case .picker: "picker"
@@ -206,8 +206,10 @@ extension LiveWorkoutScreen {
             setsSheet(exercise)
         case .why(_, let parts):
             ExplainSheet(title: "Why this weight", parts: parts)
-        case .howTo(_, let cues):
-            ExplainSheet(title: "How to do it", lines: cues)
+        case .howTo(let exercise):
+            LiftGuideSheet(
+                exerciseID: exercise.id, name: exercise.name, muscles: exercise.muscles,
+                helpers: exercise.helperMuscles)
         case .rest:
             RestTimerSheet(
                 workout: workout,

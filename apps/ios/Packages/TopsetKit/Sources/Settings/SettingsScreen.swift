@@ -101,7 +101,7 @@ public struct SettingsScreen: View {
         }
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
-            row(.health, "Apple Health", detail: "Workouts, bodyweight and recovery", symbol: "heart")
+            row(.health, "Apple Health", detail: "Workouts, body weight and recovery", symbol: "heart")
             row(.runSources, "Runs from your apps", detail: "Strava, Garmin, Apple Watch", symbol: "figure.run")
         }
         Section(label: "App") {

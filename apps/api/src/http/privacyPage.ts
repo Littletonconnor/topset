@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "17 December 2026";
+const UPDATED = "22 December 2026";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -23,7 +23,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Your training:</b> workouts, sets, programs, notes, goals, limits and injuries you enter, settings, gyms and the exercises you add.</li>
 <li><b>Your body:</b> body weight and measurements you log.</li>
 <li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability and body weight. Topset also saves your finished workouts, body weight and measurements to Health.</li>
-<li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and reports they send to Topset.</li>
+<li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and check-ins they send to Topset.</li>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
 <li><b>Crash and error reports:</b> what went wrong in the app or on the server, how long things took, the app version and iPhone model. They never include your email, your name, your training or your Health readings, and they aren't linked to your account.</li>
 </ul>

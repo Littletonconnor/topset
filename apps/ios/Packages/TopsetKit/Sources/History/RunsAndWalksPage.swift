@@ -5,13 +5,13 @@ import Training
 /// Everything Runs and walks draws for one filter, worked out once per load
 /// off the main actor, so changing the filter is instant.
 nonisolated struct RunsAndWalksPage: Sendable {
-    /// A week that has a run or walk, with them newest first.
+    /// A week that has a run or walk, with its days newest first.
     struct Week: Identifiable, Sendable {
         /// The Monday, "2026-12-21".
         let id: String
         let start: Date
         let metres: Double
-        let outings: [RunSummary]
+        let days: [RunDay]
     }
 
     /// One record: what `LiftRecords.Cell` draws.
@@ -41,7 +41,7 @@ nonisolated struct RunsAndWalksPage: Sendable {
     let chart: [RunWeek]
     /// Every week with something in it, newest first.
     let weeks: [Week]
-    /// The longest one in the chart's weeks (or ever, before them): a full bar in the list.
+    /// The day with the most distance in the chart's weeks (or ever, before them): a full bar in the list.
     let longest: Double
     /// Each timed run's mile (or km) time, oldest first. Empty for All: a walk
     /// and a run don't share a mile time.
@@ -67,16 +67,17 @@ nonisolated struct RunsAndWalksPage: Sendable {
         let outings = all.filter { kind.includes(walk: $0.isWalk) }.sorted { $0.startedAt > $1.startedAt }
         count = outings.count
         chart = RunWeek.last(Self.chartWeeks, of: outings.map(\.outing), through: today)
-        weeks = Dictionary(grouping: outings) { LocalDay.weekStart($0.localDate) }
-            .map { monday, outings in
+        let days = RunDay.days(outings, unit: unit)
+        weeks = Dictionary(grouping: days) { LocalDay.weekStart($0.id) }
+            .map { monday, days in
                 Week(
                     id: monday, start: LocalDate.date(from: monday) ?? .now,
-                    metres: outings.map(\.metres).reduce(0, +), outings: outings)
+                    metres: days.map(\.metres).reduce(0, +), days: days)
             }
             .sorted { $0.id > $1.id }
         let first = chart.first?.monday ?? today
-        let recent = outings.filter { $0.localDate >= first }
-        longest = (recent.isEmpty ? outings : recent).map(\.metres).max() ?? 0
+        let recent = days.filter { $0.id >= first }
+        longest = (recent.isEmpty ? days : recent).map(\.metres).max() ?? 0
         guard kind != .all else {
             paces = []
             records = []
