@@ -50,7 +50,6 @@ struct RaceStartSheet: View {
                         RaceChoice(kind: option, sides: sides, picked: kind == option) {
                             Motion.animate(.tap) { kind = option }
                         }
-                        .practiceRing(option == .distance ? .race : nil, in: .rect(cornerRadius: Radius.xl))
                     }
                     when
                     if let refusal {
@@ -68,6 +67,7 @@ struct RaceStartSheet: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s2)
             }
+            .aboveGuideCard()
             .practiceSpot(.racePicked, when: kind == .distance)
             .navigationTitle("New race")
             .navigationBarTitleDisplayMode(.inline)
