@@ -38,7 +38,48 @@ public enum ComponentGallery {
             Entry(id: "pill-buttons", view: AnyView(pillButtons)),
             Entry(id: "symbols", view: AnyView(symbols)),
             Entry(id: "exercise-drawings", view: AnyView(exerciseDrawings)),
+            Entry(id: "weight-bars", view: AnyView(weightBars)),
+            Entry(id: "gym-weights", view: AnyView(gymWeights)),
+            Entry(id: "lift-scenes", view: AnyView(liftScenes)),
         ]
+    }
+
+    @MainActor private static var weightBars: some View {
+        let loads: [WeightBar] = [
+            WeightBar(plates: []),
+            WeightBar(plates: [45, 45, 25, 10, 5, 2.5].map { WeightPlate($0, metric: false) }),
+            WeightBar(plates: [35, 10].map { WeightPlate($0, metric: false) }),
+            WeightBar(plates: [25, 20, 15, 10, 5, 2.5, 1.25].map { WeightPlate($0, metric: true) }, gold: true),
+        ]
+        return VStack(spacing: 0) {
+            ForEach(loads.indices, id: \.self) { loads[$0].frame(height: 148) }
+        }
+        .cardSurface()
+    }
+
+    @MainActor private static var gymWeights: some View {
+        VStack(spacing: Space.s4) {
+            HStack {
+                GymWeight(.dumbbell, label: "55")
+                GymWeight(.dumbbell, label: "102.5")
+            }
+            HStack {
+                GymWeight(.kettlebell, label: "24")
+                GymWeight(.stack, label: "50", share: 0.3)
+                GymWeight(.stack, label: "142.5", share: 1)
+            }
+        }
+        .frame(height: 300)
+        .cardSurface()
+    }
+
+    @MainActor private static var liftScenes: some View {
+        VStack(spacing: Space.s3) {
+            LiftScene("pull-up", light: .day)
+            LiftScene("push-up", light: .dusk)
+            LiftScene("plank", light: .night, across: 0.7)
+        }
+        .frame(height: 470)
     }
 
     @MainActor private static var card: some View {

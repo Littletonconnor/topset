@@ -9,10 +9,10 @@ extension SetKeypad {
     struct Plates: Equatable {
         let line: String?
 
-        /// Shown for barbell lifts only, filled while the weight is typed and
+        /// Shown for straight-bar lifts only, filled while the weight is typed and
         /// the lifter's gym can make it.
-        init?(loading: LoadingType?, field: SetEntry.Field, loadLb: Double?, gym: GymInput) {
-            guard loading == .barbell else { return nil }
+        init?(straightBar: Bool, field: SetEntry.Field, loadLb: Double?, gym: GymInput) {
+            guard straightBar else { return nil }
             guard field == .weight, let loadLb else {
                 line = nil
                 return

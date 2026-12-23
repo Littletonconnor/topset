@@ -6,7 +6,7 @@ import Training
 
 /// A superset's page on the live workout: its title with the rest after each
 /// round and ⋯ for the whole superset, a line per lift with its letter and
-/// its ⋯, then the sets in the order they're done: 1A, 1B, 2A, 2B, each
+/// its ⋯, the picture of the lift you're on, then the sets in the order they're done: 1A, 1B, 2A, 2B, each
 /// folded to a line but the one you're on, which opens into a card.
 struct SupersetCard: View {
     let lifts: [WorkoutExercise]
@@ -30,6 +30,13 @@ struct SupersetCard: View {
             header
             ForEach(lifts) { lift in liftLine(lift) }
                 .padding(.bottom, Space.s1)
+            if actions.typing == nil {
+                LiftPicture(
+                    set: open ?? sets.last, gym: actions.gym,
+                    isBest: actions.newBestBand == (open ?? sets.last)?.exercise?.id
+                )
+                .padding(.bottom, Space.s1)
+            }
             ForEach(sets) { set in
                 let columns = set.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight)
                 if set.id == open?.id {
@@ -53,6 +60,7 @@ struct SupersetCard: View {
             }
             AddSetLine(title: "Add round", action: actions.addSet)
         }
+        .motion(.tap, value: actions.typing == nil)
     }
 
     /// A logged or later set as one line, with the new-best mark and band a

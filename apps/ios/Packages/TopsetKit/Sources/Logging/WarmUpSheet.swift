@@ -22,7 +22,7 @@ struct WarmUpSheet: View {
         "Warm-ups are logged and show in History. Sets per muscle and progression count working sets only."
 
     private var warmUps: [WorkoutSet] { exercise.orderedSets.filter { $0.type == .warmup } }
-    private var isBarbell: Bool { Catalog.exercise(exercise.exerciseID)?.loadingType == .barbell }
+    private var isBarbell: Bool { Catalog.exercise(exercise.exerciseID)?.usesStraightBar == true }
 
     var body: some View {
         NavigationStack {
