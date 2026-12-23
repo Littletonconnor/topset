@@ -15,13 +15,10 @@ struct ReadyLiftSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    HStack(spacing: Space.s3) {
-                        ExerciseIcon(prescription.exerciseID, size: 64)
-                        AnswerText(title: PlanText.setsAndReps(prescription), detail: Self.effort(prescription))
-                    }
-                    .listRowBackground(Palette.surface1)
-                }
+                SceneSection(
+                    SceneCard(
+                        prescription.exerciseID, title: Text(verbatim: PlanText.setsAndReps(prescription)),
+                        detail: Text(verbatim: Self.effort(prescription)), size: .strip))
                 if let why = ReadyProgram.why(prescription.exerciseID) {
                     Section(label: "Why it’s here") {
                         Text(verbatim: why).listRowBackground(Palette.surface1)

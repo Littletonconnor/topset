@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The one program the answers lead to: why it fits, the week, and one button
+/// The one program the answers lead to: its block as a climb, why it fits, the week, and one button
 /// that starts it. A day opens its lifts, each with its reason.
 struct ReadyProgramScreen: View {
     let ready: ReadyProgram
@@ -27,6 +27,14 @@ struct ReadyProgramScreen: View {
 
     var body: some View {
         List {
+            Section {
+                ProgramClimb(
+                    plan: draft.plan, current: nil, title: draft.plan.name, detail: ReadyProgram.line(draft.plan)
+                )
+                .clipShape(.rect(cornerRadius: Radius.xl))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
             whySection
             if !toFix.isEmpty {
                 Section(label: "Worth a look") {
@@ -50,7 +58,7 @@ struct ReadyProgramScreen: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .titleOnScroll(draft.plan.name, after: 72)
+        .titleOnScroll(draft.plan.name, after: 48)
         .scrollEdgeEffectStyle(.hard, for: .bottom)
         .onChange(of: draft.plan, initial: true) { check() }
         .safeAreaBar(edge: .bottom) {
@@ -74,15 +82,7 @@ struct ReadyProgramScreen: View {
                 .listRowBackground(Palette.surface1)
             }
         } header: {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: draft.plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: ReadyProgram.line(draft.plan)).font(.topsetCallout).foregroundStyle(Palette.ink2)
-                SectionLabel("Why it fits you").padding(.top, Space.s4)
-            }
-            .textCase(nil)
-            .padding(.bottom, Space.s2)
-            .listRowInsets(EdgeInsets())
+            SectionLabel("Why it fits you")
         } footer: {
             if let after { Text("After this block, \(after) is a good next step.") }
         }

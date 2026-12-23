@@ -33,6 +33,19 @@ public struct BlockChoices: Hashable, Sendable {
             }
         }
 
+        /// The muscle group it belongs to, whose lift stands for it in a picture.
+        public var group: MuscleGroup {
+            switch self {
+            case .chest: .chest
+            case .back: .back
+            case .sideDelts, .rearDelts: .shoulders
+            case .biceps, .triceps: .arms
+            case .quads: .quads
+            case .hamstrings: .hamstrings
+            case .calves: .calves
+            }
+        }
+
         /// "Side delts".
         public var name: String {
             switch self {

@@ -76,7 +76,7 @@ struct NewProgramSheet: View {
     @ViewBuilder
     private func destination(_ step: Step) -> some View {
         if case .howManyDays(let want) = step {
-            HowManyDaysScreen { count in
+            HowManyDaysScreen(want: want) { count in
                 if finder.find(want, days: count, athlete: athletes.first) { showReady() }
             }
         } else if let draft {
