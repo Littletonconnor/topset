@@ -6,8 +6,8 @@ import SwiftUI
 import Training
 
 /// Runs and walks, the page every run and walk leads to: the distance each
-/// week as bars, then every one under its week, each with a bar as long as its
-/// distance. The filter shows only runs or only walks, and adds what each has
+/// week as bars, then each day's total under its week, with a bar as long as its
+/// distance. A day leads to its run or walk, or to all of them when it has more. The filter shows only runs or only walks, and adds what each has
 /// of its own: the mile time one by one and the records. They load off the
 /// main thread; the page draws at once.
 struct RunsAndWalksScreen: View {
@@ -18,6 +18,7 @@ struct RunsAndWalksScreen: View {
     @State private var pages: [RunKind: RunsAndWalksPage]?
     @State private var kind = RunKind.all
     @State private var opened: RunSummary?
+    @State private var openedDay: RunDay?
     private let words = RunningWords()
     private let scale = DistanceUnit.long
 
@@ -56,7 +57,10 @@ struct RunsAndWalksScreen: View {
             }
         }
         .navigationDestination(item: $opened) { run in
-            RunScreen(run: run, records: pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? [])
+            RunScreen(run: run, records: records(run))
+        }
+        .navigationDestination(item: $openedDay) { day in
+            RunDayScreen(day: day) { records($0) }
         }
         .task { await load() }
     }
@@ -65,6 +69,10 @@ struct RunsAndWalksScreen: View {
         let runs = await RunQuery.load(from: context.container)
         let walks = await RunQuery.load(from: context.container, walks: true)
         pages = await RunsAndWalksPage.pages(runs + walks, unit: words.unit, today: LocalDate.string(for: .now))
+    }
+
+    private func records(_ run: RunSummary) -> [RunsAndWalksPage.Record] {
+        pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? []
     }
 
     /// The filter helps only once there is something to leave out.
@@ -146,12 +154,14 @@ struct RunsAndWalksScreen: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(Array(week.outings.enumerated()), id: \.element.id) { index, run in
-                    if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
+                ForEach(week.days) { day in
+                    if day.id != week.days.first?.id {
+                        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+                    }
                     Button {
-                        opened = run
+                        if let run = day.only { opened = run } else { openedDay = day }
                     } label: {
-                        RunListRow(run: run, share: longest > 0 ? min(1, run.metres / longest) : 0, words: words)
+                        RunListRow(day: day, longest: longest, words: words)
                     }
                     .buttonStyle(.plain)
                 }

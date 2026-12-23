@@ -28,7 +28,7 @@ struct RunsAndWalksPageTests {
         let page = RunsAndWalksPage(outings, kind: .all, unit: .mi, today: "2026-12-22")
         #expect(page.weeks.map(\.id) == ["2026-12-21", "2026-12-14", "2026-11-30"])
         #expect(page.weeks.map { ($0.metres / mile).rounded() } == [5, 1, 6])
-        #expect(page.weeks[0].outings.map(\.localDate) == ["2026-12-22", "2026-12-21"])
+        #expect(page.weeks[0].days.map(\.id) == ["2026-12-22", "2026-12-21"])
         #expect(page.chart.count == 12)
         #expect(page.thisWeek?.runs == 1)
         #expect(page.thisWeek?.walks == 1)
@@ -53,6 +53,14 @@ struct RunsAndWalksPageTests {
         let page = RunsAndWalksPage(outings + old, kind: .all, unit: .mi, today: "2026-12-22")
         #expect(page.longest == 6 * mile)
         #expect(RunsAndWalksPage(old, kind: .all, unit: .mi, today: "2026-12-22").longest == 26 * mile)
+    }
+
+    @Test("a full bar is a whole day, so two on one day count together")
+    func longestDay() {
+        let twice = [outing("2026-12-21", miles: 4), outing("2026-12-21", miles: 3, walk: true)]
+        let page = RunsAndWalksPage(outings + twice, kind: .all, unit: .mi, today: "2026-12-22")
+        #expect(page.longest == 10 * mile)
+        #expect(page.weeks[0].days.map(\.outings.count) == [1, 3])
     }
 
     @Test("a tapped week with nothing in it goes to the one before, or the oldest")
