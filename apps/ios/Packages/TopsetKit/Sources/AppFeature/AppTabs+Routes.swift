@@ -1,4 +1,5 @@
 import Home
+import Onboarding
 import Programs
 import Proposals
 import Store
@@ -58,6 +59,22 @@ extension AppTabs {
     func open(_ route: ProposalsRoute) {
         switch route {
         case .edit(let id): sheet = .editProposal(id)
+        }
+    }
+
+    /// Opens what onboarding's last step picked: the builder or Ask your AI.
+    func openHandoff() {
+        guard let handoff else { return }
+        self.handoff = nil
+        switch handoff {
+        case .buildForMe, .buildProgram:
+            selection = .programs
+            programStart = handoff == .buildForMe ? .forMe : .build
+        case .askAI:
+            selection = .programs
+            programStart = .ask
+        case .home:
+            break
         }
     }
 }
