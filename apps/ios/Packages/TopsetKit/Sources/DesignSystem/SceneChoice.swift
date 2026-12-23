@@ -35,7 +35,8 @@ public struct SceneChoice: View {
                 .cardSurface()
         } else {
             Button(action: action) {
-                LiftScene(exerciseID, light: light, across: 0.76)
+                // The corner is the check's, so the sun stands between the words and the lifter.
+                LiftScene(exerciseID, light: light, across: 0.76, sunAcross: 0.58)
                     .frame(height: Self.height)
                     .overlay(alignment: .topLeading) {
                         VStack(alignment: .leading, spacing: 2) {

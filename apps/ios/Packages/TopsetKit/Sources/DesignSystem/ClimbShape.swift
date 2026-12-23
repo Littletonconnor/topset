@@ -13,7 +13,7 @@ struct ClimbShape: Equatable {
 
     /// Where a week is across the picture: week 1 is 0.
     func across(_ week: Double) -> CGFloat {
-        guard weeks.count > 1 else { return size.width / 2 }
+        guard weeks.count > 1 else { return size.width * (0.5 + CGFloat(week)) }
         let side = column / 2
         return side + CGFloat(week) * (size.width - 2 * side) / CGFloat(weeks.count - 1)
     }
