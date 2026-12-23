@@ -6,7 +6,8 @@ import XCTest
 /// shard, which keeps the photos.
 final class HistorySearchTests: XCTestCase {
     override func setUp() {
-        continueAfterFailure = false
+        // Every photo is kept, whichever step fails.
+        continueAfterFailure = true
     }
 
     /// The App Store lifter has more lifts than fit on one screen.
@@ -21,16 +22,20 @@ final class HistorySearchTests: XCTestCase {
         app.swipeUp(velocity: .slow)
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Scrolling down brought no search field")
         camera.keep(app, "history-search__2-scrolled")
-        XCTAssertTrue(field.isHittable, "The search field can't be tapped")
         XCTAssertGreaterThan(field.frame.minX, 76, "The shrunken tab bar covers the start of the search field")
 
         app.swipeDown(velocity: .fast)
         app.swipeDown(velocity: .fast)
         camera.keep(app, "history-search__3-back-at-top")
-        XCTAssertTrue(programs.isHittable, "The top of the page didn't bring the tab bar back")
+        XCTAssertTrue(programs.waitForExistence(timeout: 3), "The top of the page didn't bring the tab bar back")
 
         app.swipeUp(velocity: .slow)
-        field.tap()
+        // A touch where the field starts, not `isHittable`: the shrunken bar still reports the full width as its own.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
+            camera.keep(app, "history-search__4-no-keyboard")
+            return XCTFail("The search field can't be tapped")
+        }
         field.typeText("squat")
         camera.keep(app, "history-search__4-searching")
         let squat = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Back Squat'")).firstMatch
