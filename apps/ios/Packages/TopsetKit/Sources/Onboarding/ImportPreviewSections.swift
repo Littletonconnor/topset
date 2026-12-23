@@ -13,6 +13,11 @@ struct ImportPreviewSections: View {
     let onCheck: () -> Void
 
     var body: some View {
+        SceneSection(
+            SceneCard(
+                preview.starting.first?.exerciseID ?? "barbell-row",
+                title: Text("^[\(preview.summary.workouts) workout](inflect: true) to bring in"),
+                detail: Text(Self.span(preview.summary)), size: .strip))
         Section {
             Label {
                 VStack(alignment: .leading, spacing: 2) {

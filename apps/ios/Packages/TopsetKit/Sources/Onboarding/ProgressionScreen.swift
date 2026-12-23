@@ -26,6 +26,7 @@ struct ProgressionScreen: View {
         SetupScaffold(
             title: "How weights go up",
             subtitle: "Topset suggests next time's weight after every workout. Pick the rule.",
+            scene: "deadlift",
             primary: "Continue",
             footnote: "Change it any time in You › Training. Each program can choose its own.",
             onSkip: onDone,

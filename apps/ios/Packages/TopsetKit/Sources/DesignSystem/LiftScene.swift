@@ -28,7 +28,7 @@ public struct LiftScene: View {
             let layout = LiftSceneLayout(size: proxy.size, across: across, share: share)
             let name = ExerciseIconMap.drawing(for: exerciseID)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in paint(layout, in: context) }
+                Landscape(light: light, layout: layout)
                 Image("exercise-\(name)", bundle: .module)
                     .resizable()
                     .interpolation(.high)
@@ -42,30 +42,6 @@ public struct LiftScene: View {
         }
         .clipped()
         .accessibilityHidden(true)
-    }
-
-    private func paint(_ layout: LiftSceneLayout, in context: GraphicsContext) {
-        let size = layout.size
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: .linearGradient(
-                Gradient(colors: light.sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: layout.ground)))
-        if light == .night {
-            for star in layout.stars { context.fill(Path(ellipseIn: star), with: .color(.white.opacity(0.75))) }
-        }
-        context.fill(Path(ellipseIn: layout.sun), with: .color(light.sun))
-        for ridge in 0..<2 {
-            context.fill(layout.below { layout.ridge(ridge, at: $0) }, with: .color(light.hills[ridge]))
-        }
-        context.fill(
-            layout.below { layout.floor(at: $0) },
-            with: .linearGradient(
-                Gradient(colors: light.ground), startPoint: CGPoint(x: 0, y: layout.ground - 10),
-                endPoint: CGPoint(x: 0, y: size.height + 10)))
-        context.drawLayer { layer in
-            layer.addFilter(.blur(radius: 3))
-            layer.fill(Path(ellipseIn: layout.shadow), with: .color(.black.opacity(0.22)))
-        }
     }
 }
 
@@ -93,7 +69,9 @@ struct LiftSceneLayout: Equatable {
     var sun: CGRect {
         let side = min(34, size.height * 0.24)
         let middle = size.width * (across > 0.45 ? across - 0.38 : across + 0.42)
-        return CGRect(x: middle - side / 2, y: size.height * 0.16, width: side, height: side)
+        // A small lifter leaves the sky to the words, so the sun rises from behind the hills.
+        let top: CGFloat = share < 0.7 ? 0.48 : 0.16
+        return CGRect(x: middle - side / 2, y: size.height * top, width: side, height: side)
     }
 
     var stars: [CGRect] {

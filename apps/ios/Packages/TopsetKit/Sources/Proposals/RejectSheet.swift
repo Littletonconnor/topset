@@ -17,14 +17,16 @@ struct RejectSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        "handstand-hold", title: Text("Your program stays as it is"),
+                        detail: Text("\(authorName) reads your reason next time."), size: .strip))
                 Section(label: "Reason") {
                     ForEach(Self.reasons, id: \.self) { item in reasonRow(item) }
                 }
                 Section {
                     TextField("Add a note for \(authorName)", text: $note, axis: .vertical)
                         .lineLimit(1...4)
-                } footer: {
-                    Text("Your program stays as it is. \(authorName) reads your reason next time.")
                 }
             }
             .scrollContentBackground(.hidden)

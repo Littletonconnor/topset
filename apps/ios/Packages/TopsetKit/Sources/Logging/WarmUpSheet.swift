@@ -27,6 +27,10 @@ struct WarmUpSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        exercise.exerciseID, title: Text(verbatim: exercise.name),
+                        detail: Text("Build up to your first set."), size: .strip))
                 if !warmUps.isEmpty {
                     Section {
                         ForEach(warmUps) { set in row(set) }

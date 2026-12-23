@@ -15,7 +15,9 @@ struct AIShareConsentScreen: View {
 
     var body: some View {
         List {
-            SetupTitle(title: Text(verbatim: title), subtitle: Text(verbatim: subtitle))
+            SetupTitle(
+                title: Text(verbatim: title), subtitle: Text(verbatim: subtitle), scene: "handstand-hold",
+                client: client.rawValue)
             Section {
                 PrimerRow(
                     "Workouts", detail: "Every set, with load, reps and RPE",

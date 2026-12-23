@@ -20,6 +20,7 @@ struct HealthPrimerScreen: View {
         SetupScaffold(
             title: "Connect Apple Health",
             subtitle: "Workouts save to Health. Sleep shows against your usual on Today.",
+            scene: "outdoor-run",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
             onPrimary: allow

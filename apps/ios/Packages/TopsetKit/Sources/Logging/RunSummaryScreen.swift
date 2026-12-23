@@ -33,15 +33,12 @@ public struct RunSummaryScreen: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: words.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(
-                        verbatim: entry.startedAt.formatted(
-                            .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute())
-                    )
-                    .font(.topsetCallout).foregroundStyle(Palette.ink2)
-                }
+                SceneCard(
+                    entry.exerciseID, title: Text(verbatim: words.title),
+                    detail: Text(
+                        entry.startedAt,
+                        format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
+                    light: TrailLight(at: entry.startedAt))
                 figures
                 if let trail { trail }
                 if let review {

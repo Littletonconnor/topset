@@ -29,6 +29,7 @@ struct NewExerciseSheet: View {
             usualMuscle: ExerciseBook.usualMuscle(of:),
             usualTracking: ExerciseBook.usualTracking(of:current:),
             guess: { ExerciseBook.guess(for: $0).map(Self.values) },
+            drawing: { ExerciseMovement(rawValue: $0.movement)?.drawing ?? "other" },
             onAdd: create
         )
     }

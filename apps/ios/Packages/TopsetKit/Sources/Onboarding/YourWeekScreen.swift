@@ -23,6 +23,7 @@ struct YourWeekScreen: View {
         SetupScaffold(
             title: "Your week",
             subtitle: "Your program is planned around this.",
+            scene: "back-squat",
             primary: "Continue",
             onSkip: onDone,
             onPrimary: save

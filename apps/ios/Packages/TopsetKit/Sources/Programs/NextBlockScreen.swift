@@ -68,11 +68,9 @@ struct NextBlockForm: View {
                         .listRowBackground(Palette.surface1)
                 }
             } header: {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Block \(checkIn.next)").font(.topsetTitle2).foregroundStyle(Palette.ink)
-                    Text(verbatim: checkIn.summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                .textCase(nil)
+                SceneCard(
+                    "trap-bar-deadlift", title: Text("Block \(checkIn.next)"), detail: Text(verbatim: checkIn.summary)
+                )
                 .padding(.bottom, Space.s2)
                 .listRowInsets(EdgeInsets())
             }

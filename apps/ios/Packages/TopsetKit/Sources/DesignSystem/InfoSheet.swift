@@ -15,9 +15,7 @@ public struct InfoSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    Text(verbatim: topic.answer)
-                        .font(.topsetBody.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
+                    SceneCard(topic.liftID, title: Text(verbatim: topic.answer), size: .strip)
                     ForEach(topic.sections, id: \.self) { section in
                         VStack(alignment: .leading, spacing: Space.s1) {
                             SectionLabel(verbatim: section.label)

@@ -96,6 +96,7 @@ struct WorkoutLockScreenView: View {
 
     var body: some View {
         LiveBody(state: state, phase: state.phase(at: .now)).padding(14)
+            .background { LiveLand() }
     }
 }
 

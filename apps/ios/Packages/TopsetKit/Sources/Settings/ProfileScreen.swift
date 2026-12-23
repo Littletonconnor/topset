@@ -17,6 +17,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         Form {
+            scene
             Section(label: "You") {
                 LabeledContent("Name") {
                     TextField("Name", text: $athlete.displayName, prompt: Text("Optional"))
@@ -178,5 +179,17 @@ extension ProfileScreen {
     static var birthYears: [Int] {
         let year = Calendar.current.component(.year, from: .now)
         return Array(stride(from: year - 13, through: year - 90, by: -1))
+    }
+}
+
+extension ProfileScreen {
+    /// The lift the lifter's goal is about.
+    fileprivate var scene: some View {
+        SceneSection(
+            SceneCard(
+                athlete.goal.liftID, title: Text(verbatim: athlete.goal.title),
+                detail: Text(
+                    verbatim: SettingsScreen.profileSummary(
+                        goal: athlete.goal, experience: athlete.experience, days: athlete.trainingDays.count))))
     }
 }

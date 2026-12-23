@@ -71,6 +71,7 @@ struct RunLockScreenView: View {
             RunLiveBody(state: state, stale: stale, clock: .liveTimer)
         }
         .padding(14)
+        .background { LiveLand() }
     }
 }
 

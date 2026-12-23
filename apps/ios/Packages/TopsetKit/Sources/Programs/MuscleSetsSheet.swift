@@ -24,6 +24,10 @@ struct MuscleSetsSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                SceneSection(
+                    SceneCard(
+                        choice.line.group.liftID, title: Text("^[\(Int(picked.rounded())) set](inflect: true) a week"),
+                        size: .strip))
                 Section {
                     ForEach(options, id: \.self) { sets in
                         option(sets)

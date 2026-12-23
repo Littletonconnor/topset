@@ -83,7 +83,8 @@ struct WorkoutSummaryScreen: View {
         .navigationBarBackButtonHidden()
         .safeAreaBar(edge: .bottom) { dock }
         .sheet(isPresented: $writingNote) {
-            NoteSheet(initial: workout.note ?? "") { text, _ in WorkoutLog(context: context).saveNote(text, on: workout)
+            NoteSheet(initial: workout.note ?? "", exerciseID: workout.orderedExercises.first?.exerciseID) { text, _ in
+                WorkoutLog(context: context).saveNote(text, on: workout)
             }
         }
         .sheet(isPresented: $sharing) { links.content(.share(shareMoments)) { _ in } }

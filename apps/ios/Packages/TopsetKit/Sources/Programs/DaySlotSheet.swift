@@ -35,6 +35,8 @@ struct DaySlotSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                SceneSection(
+                    SceneCard(row.shown.exerciseID, title: Text(verbatim: PlanText.line(row.shown)), size: .strip))
                 thisWeekSection
                 fromNowOnSection
                 Section {

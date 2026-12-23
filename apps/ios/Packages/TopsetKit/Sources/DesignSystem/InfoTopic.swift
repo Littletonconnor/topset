@@ -25,6 +25,15 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The lift its sheet opens on.
+    var liftID: String {
+        switch self {
+        case .weeklySets: "dumbbell-curl"
+        case .rpe: "back-squat"
+        case .progression: "deadlift"
+        }
+    }
+
     /// The topic as the screen names it, and the sheet's title.
     public var title: String { copy.title }
 

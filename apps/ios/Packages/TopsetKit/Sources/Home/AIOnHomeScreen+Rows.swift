@@ -32,11 +32,11 @@ extension AIOnHomeScreen {
     // MARK: Pieces
 
     func intro(_ text: String) -> some View {
-        Text(verbatim: text)
-            .font(.topsetCallout)
-            .foregroundStyle(Palette.ink2)
-            .textCase(nil)
-            .padding(.bottom, Space.s2)
+        SceneCard("clean-and-jerk", title: Text("Your AI posts to Today"), detail: Text(verbatim: text)) {
+            if let client = choice.selected { AIMark(client: client.rawValue, size: 40) }
+        }
+        .listRowInsets(EdgeInsets())
+        .padding(.bottom, Space.s2)
     }
 
     func stepRow(_ number: Int, _ title: String, _ detail: String) -> some View {

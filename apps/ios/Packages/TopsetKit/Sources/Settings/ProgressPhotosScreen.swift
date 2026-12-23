@@ -19,12 +19,11 @@ struct ProgressPhotosScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                Label(
-                    "Only on this iPhone. Photos never sync, never leave in an export, and no AI sees them.",
-                    systemImage: "lock"
-                )
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
+                SceneCard(
+                    "dumbbell-curl",
+                    title: photos.isEmpty ? Text("See the change") : Text("^[\(photos.count) photo](inflect: true)"),
+                    detail: Text(
+                        "Only on this iPhone. Photos never sync, never leave in an export, and no AI sees them."))
                 if photos.isEmpty {
                     ContentUnavailableView(
                         "Add your first photo", systemImage: "photo",
