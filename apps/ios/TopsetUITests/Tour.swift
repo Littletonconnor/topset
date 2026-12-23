@@ -102,7 +102,7 @@ enum Tour {
         Start(name: "you-runs", screen: "you", path: ["Runs from your apps"]),
     ]
 
-    /// Friends, each kind of challenge, the monthly group, results and the
+    /// Friends, both kinds of race, a result, past races and the
     /// start sheet, then the same screens with one friend and nothing running.
     static let friends =
         [
@@ -112,14 +112,10 @@ enum Tour {
             friend("friends-strength", ["Friends", "Strength"]),
             friend("friends-latest", ["Friends", "Latest workouts"]),
             friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add friends"]),
-            friend("challenges", ["Challenges"]),
+            friend("races-start", ["Friends", "Start"]), friend("races-workouts", ["Friends", "Riley · Workouts"]),
+            friend("races-distance", ["Friends", "Jo · Walks and runs"]),
+            friend("races-result", ["Your race with Jo is in"]), friend("races-past", ["Friends", "Past races"]),
         ]
-        + [
-            ("week", "Workouts duel with"), ("both", "Week together with"), ("duel", "Barbell Bench Press duel"),
-            ("race", "Workouts race with"), ("together", "Workouts together in"), ("miles", "Miles duel with"),
-            ("miles-race", "Miles race with"), ("group", "Dawn milers"), ("start", "Start a challenge"),
-            ("past", "Past challenges"), ("result", "See how it went"),
-        ].map { friend("challenges-\($0.0)", ["Challenges", $0.1]) }
         + [
             Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"])
         ]

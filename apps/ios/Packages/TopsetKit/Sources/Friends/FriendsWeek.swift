@@ -9,6 +9,12 @@ import Training
 struct FriendsWeek: Equatable {
     /// Each person's colour by athlete id: the lifter is blue, then friends in the order they were added.
     let colors: [String: PlateColor]
+    /// The week's Monday, "2026-12-21".
+    let monday: String
+    /// What each person has put on the bar.
+    let owners: [String: Loaded]
+    /// Each person's own plan this week, where they have one.
+    let plans: [String: Int]
     let planned: Int
     let plates: [LoadedBar.Plate]
     /// The newest plate: whose it is, and the day.
@@ -22,6 +28,12 @@ struct FriendsWeek: Equatable {
     let showsBar: Bool
     /// A group that only lifts has no trail.
     let showsTrail: Bool
+
+    struct Loaded: Equatable {
+        var done = 0
+        /// Plates with a new best.
+        var bests = 0
+    }
 
     static let empty = FriendsWeek(tab: .empty, own: OwnWeek(), monday: "")
 
@@ -39,6 +51,7 @@ struct FriendsWeek: Equatable {
             colors[person.athleteID] = PlateColor(place: me == nil ? place + 1 : place)
         }
         self.colors = colors
+        self.monday = monday
 
         var week = tab.week?.current(monday: monday)
         if let me, sharesDays {
@@ -51,6 +64,11 @@ struct FriendsWeek: Equatable {
                 color: colors[plate.athleteID] ?? .black,
                 name: FriendsText.firstName(names[plate.athleteID] ?? ""), gold: plate.newBest)
         }
+        owners = (week?.plates ?? []).reduce(into: [:]) { owners, plate in
+            owners[plate.athleteID, default: Loaded()].done += 1
+            if plate.newBest { owners[plate.athleteID, default: Loaded()].bests += 1 }
+        }
+        plans = tab.people.reduce(into: [:]) { $0[$1.athleteID] = $1.week?.planned }
         lastPlate = week?.plates.last
         bests = week?.plates.count(where: \.newBest) ?? 0
         var walkers = (week?.distances ?? []).map { TrailWalker(id: $0.athleteID, metres: $0.metres) }

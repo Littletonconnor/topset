@@ -45,22 +45,10 @@ struct DemoFriends {
     /// "2026-12-14", `days` after this week's Monday.
     func day(_ days: Int) -> String { Self.text(Self.date(days, after: monday)) }
 
-    /// The days trained this week, 0 for Monday, leaving out any still to come.
-    func trained(_ days: [Int]) -> [String] {
-        days.filter { Self.date($0, after: monday) <= today }.map(day)
-    }
-
     /// "2026-12", `offset` months from this one.
     func month(_ offset: Int) -> String {
         let start = Calendar.iso.dateInterval(of: .month, for: today)?.start ?? today
         return String(Self.text(Calendar.iso.date(byAdding: .month, value: offset, to: start) ?? start).prefix(7))
-    }
-
-    /// The first and last days of this month.
-    var monthEnds: (first: String, last: String) {
-        let start = Calendar.iso.dateInterval(of: .month, for: today)?.start ?? today
-        let next = Calendar.iso.date(byAdding: .month, value: 1, to: start) ?? start
-        return (Self.text(start), Self.text(Self.date(-1, after: next)))
     }
 
     /// `days` before today.

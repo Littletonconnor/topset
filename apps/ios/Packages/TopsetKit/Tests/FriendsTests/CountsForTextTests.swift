@@ -37,7 +37,7 @@ struct CountsForTextTests {
                 member("Alex", (2, 4)),
             ])
         let rows = CountsForText.rows(all([duel]), today: "2026-12-18")
-        #expect(rows == [.init(id: "a", title: "Workouts duel with Alex", detail: "You 3 of 4, Alex 2 of 4 so far")])
+        #expect(rows == [.init(id: "a", title: "Race with Alex", detail: "You 3 of 4, Alex 2 of 4 so far")])
         let counted = challenge(
             "b", .week,
             [

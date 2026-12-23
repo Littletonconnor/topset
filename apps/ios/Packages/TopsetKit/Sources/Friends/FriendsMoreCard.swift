@@ -4,7 +4,7 @@ import Store
 import SwiftUI
 
 /// Below This week, one card of links instead of long lists: lifts compared
-/// with friends, their latest workouts, the month recap and past challenges.
+/// with friends, their latest workouts, the month recap and past races.
 /// Each opens its own screen, so the tab stays one screen tall with any
 /// number of friends.
 struct FriendsMoreCard: View {
@@ -37,7 +37,7 @@ struct FriendsMoreCard: View {
             rows.append(Row(title: "\(name) recap", detail: detail, symbol: "calendar", route: .recap(start)))
         }
         if !challenges.past.isEmpty || !challenges.trophies.isEmpty {
-            rows.append(Row(title: "Past challenges", detail: nil, symbol: "trophy", route: .past))
+            rows.append(Row(title: "Past races", detail: nil, symbol: "trophy", route: .past))
         }
         return rows
     }
