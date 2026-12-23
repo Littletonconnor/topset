@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The hills, the ground and the sky at one hour, with nobody in them: what
-/// the bar stands in on a widget, and the back of a lifter's scene. It fills
-/// its frame and says nothing to VoiceOver.
+/// The mountains, the ground and the sky at one hour, with nobody in them:
+/// what the bar stands in on a widget, and the back of a lifter's scene. It
+/// fills its frame and says nothing to VoiceOver.
 public struct Landscape: View {
     private let light: TrailLight
     private let layout: LiftSceneLayout?
@@ -20,35 +20,23 @@ public struct Landscape: View {
 
     public var body: some View {
         Canvas { context, size in
-            // With nobody in it the sun is low, clear of the words over the sky.
-            paint(layout ?? LiftSceneLayout(size: size, across: 0.6, share: 0), in: context)
+            // With nobody in it the plate is low, clear of the words over the sky.
+            let low = CGRect(
+                x: size.width * 0.72 - size.height * 0.3, y: size.height * 0.3, width: size.height * 0.6,
+                height: size.height * 0.6)
+            let painter = LandPainter(size: size, light: light, sun: layout?.sun ?? low)
+            let floor = size.height * (layout?.indoors == true ? 0.8 : 0.86)
+            let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
+            painter.sky(in: context)
+            painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: floor + 4), in: context)
+            painter.mountains(.init(peaks: LandPainter.near, inks: light.near, foot: floor + 6, seed: 40), in: context)
+            context.fill(LandPainter.below(size, edge), with: .color(light.ground))
+            context.stroke(
+                LandPainter.along(from: -4, to: size.width + 4, edge), with: .color(light.edge), lineWidth: 1.4)
+            if let layout, layout.indoors { GymPainter(layout: layout, light: light).paint(in: context) }
+            painter.grain(in: context)
         }
         .accessibilityHidden(true)
-    }
-
-    private func paint(_ layout: LiftSceneLayout, in context: GraphicsContext) {
-        let size = layout.size
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: .linearGradient(
-                Gradient(colors: light.sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: layout.ground)))
-        if light == .night {
-            for star in layout.stars { context.fill(Path(ellipseIn: star), with: .color(.white.opacity(0.75))) }
-        }
-        context.fill(Path(ellipseIn: layout.sun), with: .color(light.sun))
-        for ridge in 0..<2 {
-            context.fill(layout.below { layout.ridge(ridge, at: $0) }, with: .color(light.hills[ridge]))
-        }
-        context.fill(
-            layout.below { layout.floor(at: $0) },
-            with: .linearGradient(
-                Gradient(colors: light.ground), startPoint: CGPoint(x: 0, y: layout.ground - 10),
-                endPoint: CGPoint(x: 0, y: size.height + 10)))
-        guard self.layout != nil else { return }
-        context.drawLayer { layer in
-            layer.addFilter(.blur(radius: 3))
-            layer.fill(Path(ellipseIn: layout.shadow), with: .color(.black.opacity(0.22)))
-        }
     }
 }
 

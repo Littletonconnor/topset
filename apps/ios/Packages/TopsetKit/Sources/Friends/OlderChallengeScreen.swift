@@ -152,7 +152,9 @@ struct OlderChallengePicture: View {
             case .duel:
                 LiftScene(challenge.exerciseID ?? "back-squat", light: TrailLight(at: .now))
             case .goal, .league, .miles, .milesGoal, .milesRace:
-                TrailStrip(walkers: walkers, light: TrailLight(at: .now), faceSize: 36) { walker in
+                TrailStrip(
+                    walkers: walkers, me: joined.first(where: \.me)?.id, light: TrailLight(at: .now), faceSize: 36
+                ) { walker in
                     if let member = joined.first(where: { $0.id == walker.id }) {
                         FriendFace(
                             id: member.id, name: member.displayName, me: member.me, size: 36, color: colors[member.id])

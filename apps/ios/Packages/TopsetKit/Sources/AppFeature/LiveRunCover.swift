@@ -75,7 +75,7 @@ private struct LiveRunFlow: View {
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {
-                RunCountdown(walking: run.walking) { runs.begin() }
+                RunCountdown(walking: run.walking, treadmill: run.treadmill) { runs.begin() }
             }
         }
         .pageWidth()

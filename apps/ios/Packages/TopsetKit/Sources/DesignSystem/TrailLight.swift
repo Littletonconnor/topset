@@ -21,57 +21,93 @@ public enum TrailLight: Sendable, CaseIterable {
         self.init(hour: calendar.component(.hour, from: date))
     }
 
-    /// The sky from the top down.
+    /// The sky in flat bands, from the top down.
     var sky: [Color] {
         switch self {
-        case .day: [Self.color(0xBFE1FA), Self.color(0xEAF6FD)]
-        case .dusk: [Self.color(0x27376B), Self.color(0xF2A77B)]
-        case .night: [Self.color(0x142A52), Self.color(0x4A5C92)]
+        case .day: [0x8FCBEA, 0xA9D8EC, 0xC6E5EC, 0xE4F1E6].map(Self.color)
+        case .dusk: [0x3B2A6B, 0x7A3C7E, 0xC4527A, 0xF2836B].map(Self.color)
+        case .night: [0x0B1740, 0x12265A, 0x1B3876, 0x2A5096].map(Self.color)
         }
     }
 
-    /// The sun, or the moon.
-    var sun: Color {
+    /// The sun or the moon, as a weight plate.
+    var plate: PlateInks {
         switch self {
-        case .day: Self.color(0xFFE9A8)
-        case .dusk: Self.color(0xFFD9A0)
-        case .night: Self.color(0xF7C98B)
+        case .day: PlateInks(rim: Self.color(0xFFE9A6), face: Self.color(0xF8CF6A), hub: Self.color(0xE9A93E))
+        case .dusk: PlateInks(rim: Self.color(0xFFD98C), face: Self.color(0xFFB567), hub: Self.color(0xF47F55))
+        case .night: PlateInks(rim: Self.color(0xF0F4FF), face: Self.color(0xC9D7FA), hub: Self.color(0x93ACE4))
         }
     }
 
-    /// The far hills, the near hills and the ground the trail is on.
-    var hills: [Color] {
+    /// The mountains at the back.
+    var far: LitInks {
         switch self {
-        case .day: [Self.color(0xA9D3C9), Self.color(0x79B8A6), Self.color(0x4C9A85)]
-        case .dusk: [Self.color(0x7A6A94), Self.color(0x4B5686), Self.color(0x2C3C69)]
-        case .night: [Self.color(0x2C4474), Self.color(0x213660), Self.color(0x15264A)]
+        case .day: LitInks(lit: Self.color(0x7FB7C4), shade: Self.color(0x4F8FA6))
+        case .dusk: LitInks(lit: Self.color(0xC0507A), shade: Self.color(0x7C3576))
+        case .night: LitInks(lit: Self.color(0x3C64AE), shade: Self.color(0x22417F))
         }
     }
 
-    /// The valley floor, from the horizon to your feet.
-    var ground: [Color] {
+    /// The nearer hills, and the rock a path climbs.
+    var near: LitInks {
         switch self {
-        case .day: [Self.color(0xA8D2BF), Self.color(0x3E8C76)]
-        case .dusk: [Self.color(0x5A6595), Self.color(0x1C2A50)]
-        case .night: [Self.color(0x34487C), Self.color(0x101E3E)]
+        case .day: LitInks(lit: Self.color(0x3F8E84), shade: Self.color(0x1F6468))
+        case .dusk: LitInks(lit: Self.color(0x6A2F74), shade: Self.color(0x3B2160))
+        case .night: LitInks(lit: Self.color(0x1F3D7C), shade: Self.color(0x122757))
         }
     }
 
-    /// The foot of a climb, dark enough for white week numbers.
-    var climbFoot: Color {
+    /// The ground at your feet, dark enough for white words.
+    var ground: Color {
         switch self {
-        case .day: Self.color(0x1F6B57)
-        case .dusk: Self.color(0x1C2A50)
-        case .night: Self.color(0x101E3E)
+        case .day: Self.color(0x17474F)
+        case .dusk: Self.color(0x1E1444)
+        case .night: Self.color(0x0A1536)
         }
     }
 
-    /// The trees along the path.
-    var trees: Color {
+    /// The light along the top of the ground.
+    var edge: Color {
         switch self {
-        case .day: Self.color(0x2B7561)
-        case .dusk: Self.color(0x1B2748)
-        case .night: Self.color(0x0A1530)
+        case .day: Self.color(0x7FC4AE)
+        case .dusk: Self.color(0xE8698A)
+        case .night: Self.color(0x5E88D6)
+        }
+    }
+
+    /// The lifter against the plate: dark, with the worked muscles bright.
+    var lifter: LifterInks {
+        switch self {
+        case .day: LifterInks(body: 0x22485A, kit: 0x0F2733, muscle: 0x1E86FF)
+        case .dusk: LifterInks(body: 0x3A2566, kit: 0x160E36, muscle: 0x3D9BFF)
+        case .night: LifterInks(body: 0x1C3468, kit: 0x0A1536, muscle: 0x3D9BFF)
+        }
+    }
+
+    /// The thin gaps between the lifter's parts.
+    var line: Color {
+        switch self {
+        case .day: Self.color(0x0C222D)
+        case .dusk: Self.color(0x160E36)
+        case .night: Self.color(0x081029)
+        }
+    }
+
+    /// The light the plate leaves along an edge.
+    var rim: Color {
+        switch self {
+        case .day: Self.color(0xFFF6D8)
+        case .dusk: Self.color(0xFFE0A6)
+        case .night: Self.color(0xF0F4FF)
+        }
+    }
+
+    /// What anything standing in the light casts on the ground.
+    var shadow: Color {
+        switch self {
+        case .day: Self.color(0x0B2B33)
+        case .dusk: Self.color(0x0D0826)
+        case .night: Self.color(0x040917)
         }
     }
 
@@ -83,5 +119,18 @@ public enum TrailLight: Sendable, CaseIterable {
         }
     }
 
-    private static func color(_ hex: Int) -> Color { Palette.dynamic(dark: (hex, 1), light: (hex, 1)) }
+    static func color(_ hex: Int) -> Color { Palette.dynamic(dark: (hex, 1), light: (hex, 1)) }
+}
+
+/// The three inks of the plate in the sky.
+struct PlateInks {
+    let rim: Color
+    let face: Color
+    let hub: Color
+}
+
+/// One piece of land: the side the plate lights, and the other.
+struct LitInks {
+    let lit: Color
+    let shade: Color
 }

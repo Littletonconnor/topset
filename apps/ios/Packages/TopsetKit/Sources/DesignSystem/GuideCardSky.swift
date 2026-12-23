@@ -15,30 +15,25 @@ struct GuideCardSky: View {
 
     var body: some View {
         Canvas { context, size in
-            context.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .linearGradient(
-                    Gradient(colors: Self.light.sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height * 1.5)))
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Self.light.sky[1]))
             for star in Self.stars {
                 let dot = CGRect(x: size.width * star.across, y: star.down, width: 2, height: 2)
                 context.fill(Path(ellipseIn: dot), with: .color(.white.opacity(0.6)))
             }
-            for ridge in 0..<2 {
-                context.fill(Self.ridge(ridge, size: size, hills: hills), with: .color(Self.light.hills[ridge]))
-            }
+            // The plate is off to the right: it only lights the mountains.
+            let away = CGRect(x: size.width * 1.2, y: 0, width: 0, height: 0)
+            let land = LandPainter(size: size, light: Self.light, sun: away)
+            let top = 1 - hills / max(size.height, 1)
+            let lower = 1 - hills * 0.66 / max(size.height, 1)
+            let far = [Peak(0.12, top, 0.5, 0.5), Peak(0.62, top + 0.04, 0.5, 0.5), Peak(1, top - 0.03, 0.5, 0.5)]
+            let near = [Peak(0.34, lower, 0.6, 0.6), Peak(0.84, lower, 0.6, 0.6)]
+            land.mountains(.init(peaks: far, inks: Self.light.near, foot: size.height + 4), in: context)
+            land.mountains(
+                near, inks: LitInks(lit: Self.light.near.shade, shade: Self.light.ground), foot: size.height + 4,
+                seed: 40,
+                in: context)
         }
         .accessibilityHidden(true)
-    }
-
-    /// One line of hills: 0 is the far one.
-    static func ridge(_ index: Int, size: CGSize, hills: CGFloat) -> Path {
-        let far = index == 0
-        let top = size.height - hills * (far ? 1 : 0.62)
-        let layout = LiftSceneLayout(size: size, across: 0.5)
-        return layout.below { x in
-            let turn = x / max(size.width, 1)
-            return top + hills * 0.16 * sin(turn * (far ? 6.9 : 10.4) + (far ? 0.6 : 3))
-        }
     }
 }
 
