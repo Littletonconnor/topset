@@ -72,6 +72,7 @@ extension ProgramsScreen {
     @ViewBuilder var newProgramMenu: some View {
         if current != nil {
             Menu {
+                Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
                 Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
                 if !programs.isEmpty {
                     Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
@@ -99,7 +100,7 @@ extension ProgramsScreen {
 }
 
 /// Nothing running or starting: what a program does for you, and the ways to
-/// start one: Topset builds it from your answers or your last 4 weeks, you build it, or your AI does. Logging works the same with no
+/// start one: two questions lead to a ready-made one, Topset makes it from your last 4 weeks, you build it, or your AI does. Logging works the same with no
 /// program at all.
 struct EmptyProgramCard: View {
     /// The AI Ask names, once one is connected.
@@ -110,11 +111,11 @@ struct EmptyProgramCard: View {
 
     var body: some View {
         EmptyCard(
-            systemImage: "list.bullet.rectangle", title: "Plan your training",
+            systemImage: "list.bullet.rectangle", title: "Get a program that fits",
             message:
-                "A program plans every workout’s lifts, sets and reps, then adds load as soon as your reps show you’ve earned it."
+                "Say what you want most and get a full program: every lift, set and rep, with a reason for each."
         ) {
-            CardButton("Build it for me", systemImage: "wand.and.stars") { onStart(.forMe) }
+            CardButton("Find my program", systemImage: "wand.and.stars") { onStart(.forMe) }
             if fromHistory {
                 CardButton("From your last 4 weeks", .gray, systemImage: "clock.arrow.circlepath") {
                     onStart(.fromHistory)

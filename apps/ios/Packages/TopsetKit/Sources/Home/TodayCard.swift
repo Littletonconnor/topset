@@ -103,7 +103,7 @@ struct TodayCard: View {
         case .ended:
             CardButton("Start again on Monday", systemImage: "play.fill") { onRoute(.startAgain) }
             textButtons {
-                Button("Build one for me") { onRoute(.newProgram(.forMe)) }
+                Button("Find my program") { onRoute(.newProgram(.forMe)) }
                 Button("Edit first") { onRoute(.newProgram(.copy)) }
                 Button("Write a new one") { onRoute(.newProgram(.build)) }
                 if hasAI { Button("Ask your AI", systemImage: "sparkles") { onRoute(.newProgram(.ask)) } }

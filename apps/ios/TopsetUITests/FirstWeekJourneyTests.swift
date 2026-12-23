@@ -1,8 +1,8 @@
 import XCTest
 
 /// A new lifter's first day with no AI connected, tapped through the way a
-/// person would: the two required questions, every setup step, Build it for
-/// me, the first workout with one set logged, and History showing it. It
+/// person would: the two required questions, every setup step, Find my
+/// program, the first workout with one set logged, and History showing it. It
 /// starts on About you, as sign-in needs a real account. `pnpm ios:journey`
 /// runs it; a screenshot is kept at each stop.
 final class FirstWeekJourneyTests: XCTestCase {
@@ -36,12 +36,13 @@ final class FirstWeekJourneyTests: XCTestCase {
         keep(app, "import")
         tap(app, app.buttons["Not now"], "Not now on import")
 
-        // The first program, built by Topset's own rules.
+        // The first program: one question, since setup knows the days.
         keep(app, "first-program")
-        tap(app, app.staticTexts["Build it for me"].firstMatch, "Build it for me")
-        let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Save and start'")).firstMatch
-        keep(app, "built-for-you")
-        tap(app, save, "Save and start")
+        tap(app, app.staticTexts["Find my program"].firstMatch, "Find my program")
+        tap(app, app.staticTexts["Muscle all over"].firstMatch, "Muscle all over")
+        keep(app, "ready-program")
+        let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start '")).firstMatch
+        tap(app, save, "Start on the program")
 
         // Home's Today card starts the first day, today or ahead of time.
         tap(app, app.tabBars.buttons["Today"], "the Today tab")

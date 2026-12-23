@@ -6,8 +6,7 @@ import SwiftUI
 import Training
 
 /// Your block: what a new block is for, as native menus filled in from the
-/// profile. Ask your AI and Build it for me show the same rows, so a lifter
-/// with no AI gets the same targeted block from Topset's own rules.
+/// profile. The prompt for the lifter's AI is written from them.
 struct BlockSection: View {
     @Binding var block: BlockChoices
     let experience: Experience

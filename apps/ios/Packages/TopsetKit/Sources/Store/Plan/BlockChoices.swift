@@ -2,11 +2,11 @@ import Contracts
 import Foundation
 import Training
 
-/// What a new block is for, from the Your block form on Ask your AI and
-/// Build it for me: goal, up to two muscles to bring up, the week, the session
+/// What a new block is for, from the Your block form on Ask your AI:
+/// goal, up to two muscles to bring up, the week, the session
 /// length, how many weeks and whether to keep the lifter's main lifts. Filled
-/// in from the profile; a change here shapes this block only. The same
-/// choices drive Topset's own builder and the prompt for the lifter's AI.
+/// in from the profile; a change here shapes this block only. The
+/// choices write the prompt for the lifter's AI.
 public struct BlockChoices: Hashable, Sendable {
     /// A muscle the lifter can bring up: first in its sessions, more sets a week.
     public enum Focus: String, CaseIterable, Hashable, Sendable, Identifiable {
