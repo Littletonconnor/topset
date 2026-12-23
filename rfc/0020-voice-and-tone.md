@@ -70,7 +70,7 @@ The voice is a knowledgeable training partner: calm, plain and exact. It never c
 
 - Talk to the lifter as "you". Name Topset, the AI ("Claude", or "your AI" when several or none are connected) or the thing that acts. Never "we", which leaves the reader guessing who [[5]](#sources).
 - Use the lifter's words: workout, set, program, draft, version, best. Name the AI app they use. Technical terms (MCP, e1RM) appear only where the lifter needs them, with a plain gloss on first use.
-- Pounds only, written `load × reps @ RPE`, RPE as whole numbers of reps in reserve.
+- Loads in the lifter's unit, pounds or kilograms, written `load × reps @ RPE`, RPE as whole numbers of reps in reserve.
 - Sentence case everywhere; `›` for a path in the app: "You › AI connections". "Tap", never "click".
 - No exclamation marks, emoji or interjections ("oops").
 

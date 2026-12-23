@@ -12,7 +12,7 @@ const KIT = "apps/ios/Packages/TopsetKit/";
 const BELOW_FEATURES = ["Store", "DesignSystem", "Training", "Contracts", "Activities"];
 const FEATURES = ["Home", "Logging", "Programs", "History", "Proposals", "Settings", "Onboarding", "Friends"];
 
-/** Each TopsetKit target and the targets it may import. A new target gets a row here and in RFC 0002. */
+/** Each TopsetKit target and the targets it may import. A new target gets a row here. */
 export const SWIFT_LAYERS: Readonly<Record<string, readonly string[]>> = {
   Contracts: [],
   Training: ["Contracts"],
@@ -39,7 +39,7 @@ export function checkSwiftLayers(targets: readonly SwiftTarget[]): Problem[] {
   return targets.flatMap((target) => {
     const allowed = allowedFor(target);
     if (allowed === undefined) {
-      const message = `Target ${target.name} has no row in SWIFT_LAYERS (scripts/src/layers.ts). Add one, and to RFC 0002.`;
+      const message = `Target ${target.name} has no row in SWIFT_LAYERS (scripts/src/layers.ts). Add one.`;
       return [{ file: PACKAGE_SWIFT, message }];
     }
     return target.dependencies

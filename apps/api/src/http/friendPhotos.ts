@@ -1,4 +1,4 @@
-// /v1/friends/photo and /v1/friends/photos (RFC 0030): the lifter's photo, as
+// /v1/friends/photo and /v1/friends/photos: the lifter's photo, as
 // friends see it, and friends' photos. Mounted in friends.ts, behind its check
 // that the lifter is the one asking.
 import { Hono } from "hono";

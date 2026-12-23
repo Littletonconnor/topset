@@ -61,7 +61,7 @@ Feature targets do not list `APIClient` as a dependency, so a feature that tries
 
 ### 3. No spinners in features
 
-A lint rule bans `ProgressView`, SwiftUI's spinner and progress bar, in feature targets ([RFC 0004](0004-lint.md)). Screens read local data, so there is nothing to wait for. The named exceptions are operations that genuinely depend on the network or take long by nature: signing in, exporting data, the first sync on a new device, connecting an AI client, and opening a friend's link. Signing in is one because an account cannot be created or opened offline. Opening a friend's link is one because who a link belongs to, and adding them, exist only on the server. Starting or accepting a challenge waits on the server too, for the same reason, but shows no spinner: it answers within 10 seconds or says the phone is offline (RFC 0030). Each is listed in the lint config with its reason. The exceptions share one progress mark from the design system, `StackLoader`, so the rule covers it as well as `ProgressView`.
+A lint rule bans `ProgressView`, SwiftUI's spinner and progress bar, in feature targets ([RFC 0004](0004-lint.md)). Screens read local data, so there is nothing to wait for. The named exceptions are operations that genuinely depend on the network or take long by nature: signing in, exporting data, the first sync on a new device, connecting an AI client, and opening a friend's link. Signing in is one because an account cannot be created or opened offline. Opening a friend's link is one because who a link belongs to, and adding them, exist only on the server. Starting or accepting a challenge waits on the server too, for the same reason, but shows no spinner: it answers within 10 seconds or says the phone is offline. Each is listed in the lint config with its reason. The exceptions share one progress mark from the design system, `StackLoader`, so the rule covers it as well as `ProgressView`.
 
 ### 4. Where work runs
 
@@ -186,7 +186,7 @@ Source 2 summarises older research and is secondary for the numbers it quotes; o
 
 ## Tradeoffs and risks
 
-- **Sync is the hard part.** Moving the network out of features moves its difficulty into `Store`: retries, ordering, conflicts and schema changes. That concentration is intended, and the conflict policy gets its own RFC.
+- **Sync is the hard part.** Moving the network out of features moves its difficulty into `Store`: retries, ordering, conflicts and schema changes. That concentration is intended, and no feature has a conflict policy of its own.
 - **Two copies of the data can disagree.** The server and phone can diverge while offline. Ids made on the phone and idempotent writes keep the common cases correct.
 - **Simulator numbers vary between machines.** Budgets use medians and generous margins on CI, and real-device profiling before release.
 

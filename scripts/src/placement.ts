@@ -64,7 +64,7 @@ function catchAllName(file: string): string | null {
   return bad === undefined ? null : `"${bad}" is a catch-all name. Name it after what it does.`;
 }
 
-/** apps/api/: src/ by layer, plus scripts/, test/ and Drizzle Kit's config (RFC 0012, part 5). */
+/** apps/api/: src/ by layer, plus scripts/, test/ and Drizzle Kit's config (RFC 0010, part 10). */
 function apiHome(parts: readonly string[]): string | null {
   const [src, layer = "", file] = parts;
   if (parts.length === 1 && src === "drizzle.config.ts") {

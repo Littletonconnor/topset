@@ -1,4 +1,4 @@
-// The running club routes (RFC 0030, part 10): the lifter's clubs and
+// The running club routes: the lifter's clubs and
 // invites, making one, inviting friends, answering, leaving and setting the
 // month's goal. Part of the ROUTES table in routes.ts. The app reads them
 // with the lifter's session; MCP never does.

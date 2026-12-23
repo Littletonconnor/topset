@@ -1,4 +1,4 @@
-// Friendships once made (RFC 0030, part 1): who the caller's friends are,
+// Friendships once made: who the caller's friends are,
 // what each shares, and remove, block and report. Removing is quiet and both
 // ways; a block also stops either side adding the other again, and is never
 // announced. A report goes to Topset's developer and blocks too.

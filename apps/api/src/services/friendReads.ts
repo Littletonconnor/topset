@@ -1,4 +1,4 @@
-// The Friends tab and a friend's page (RFC 0030, part 3). Each friend's
+// The Friends tab and a friend's page. Each friend's
 // figures pass through their own sharing switches here, the one place a
 // lifter's training reaches another lifter. MCP never calls this file.
 import { and, eq, inArray } from "drizzle-orm";

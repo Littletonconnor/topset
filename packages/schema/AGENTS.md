@@ -9,7 +9,7 @@ Swift types are generated from it. README.md explains how the pieces fit.
 - Field names and limits are the contract. Changing one is a contract change:
   say so in the commit, and keep old payloads parsing (RFC 0009, part 4).
 - Loads are pounds at full precision, in fields ending `_lb`, whatever unit
-  the lifter reads (`Settings.units`, RFC 0022). Distance is `distance_m`.
+  the lifter reads (`Settings.units`). Distance is `distance_m`.
   RPE is a whole number from 6 to 10, or null for not logged.
 - Ids are branded: `SessionID`, `ProgramID` and so on, prefix plus ULID.
   Exercises use the catalog slug, or `cx_` plus a ULID.

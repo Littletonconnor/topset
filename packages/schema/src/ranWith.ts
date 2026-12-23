@@ -1,4 +1,4 @@
-// Ran with a friend (RFC 0030, part 10): after a run, the runner names
+// Ran with a friend: after a run, the runner names
 // friends who ran with them; each says yes or no. A yes links the friend's own
 // run that started within 30 minutes, or adds one to their log with the same
 // distance and time. Friends see distance and time, never heart rate, splits

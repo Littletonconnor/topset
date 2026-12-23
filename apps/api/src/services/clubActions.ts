@@ -1,4 +1,4 @@
-// Making, joining and leaving running clubs (RFC 0030, part 10). A club takes
+// Making, joining and leaving running clubs. A club takes
 // up to 30 people and a lifter is in at most 3. Its maker invites their
 // friends and any member invites their own.
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
