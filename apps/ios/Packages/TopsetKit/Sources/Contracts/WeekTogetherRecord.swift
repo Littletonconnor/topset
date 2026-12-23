@@ -1,7 +1,7 @@
 import Foundation
 
 /// The week the lifter and their friends share, in GET /v1/friends: a plate
-/// on one bar for each planned workout done, and how far each has walked and
+/// on their own bar for each planned workout done, and how far each has walked and
 /// run since Monday. Someone who hides their days is on neither.
 public struct WeekTogetherRecord: Codable, Hashable, Sendable {
     /// One planned workout done.
@@ -42,7 +42,7 @@ public struct WeekTogetherRecord: Codable, Hashable, Sendable {
 
     /// The Monday it starts, "2026-12-21".
     public var from: String?
-    /// Workouts everyone's plans hold this week: how many plates fill the bar.
+    /// Workouts everyone's plans hold this week: how many plates fill every bar.
     public var planned: Int
     /// Oldest first.
     public var plates: [Plate]

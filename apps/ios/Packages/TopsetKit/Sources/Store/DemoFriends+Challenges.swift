@@ -20,7 +20,7 @@ extension DemoFriends {
                     [member(Self.sam), member(Self.alexandra, state: "invited")]),
                 challenge(
                     "together-asked", "both", (0, 6, Self.sam),
-                    [member(Self.sam, ["trained": 2, "planned": 3]), member(Self.theo, state: "invited")]),
+                    [member(Self.sam, ["trained": 2, "planned": 4]), member(Self.theo, state: "invited")]),
             ],
             "running": [workoutsRace, distanceRace, together],
             "past": [lastWeekWon, workoutsLost, duelLost],
@@ -35,7 +35,7 @@ extension DemoFriends {
         challenge(
             "week", "week", (0, 6, Self.riley),
             [
-                member(Self.sam, ["trained": 2, "planned": 3]), member(Self.riley, ["trained": 3, "planned": 4]),
+                member(Self.sam, ["trained": 2, "planned": 4]), member(Self.riley, ["trained": 3, "planned": 4]),
             ])
     }
 
@@ -49,7 +49,7 @@ extension DemoFriends {
         challenge(
             "together", "both", (0, 6, Self.jo),
             [
-                member(Self.sam, ["trained": 2, "planned": 3]), member(Self.jo, ["trained": 1, "planned": 2]),
+                member(Self.sam, ["trained": 2, "planned": 4]), member(Self.jo, ["trained": 1, "planned": 2]),
             ])
     }
 

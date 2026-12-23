@@ -1,5 +1,6 @@
 import DesignSystem
 import Foundation
+import Store
 import Testing
 
 @testable import Contracts
@@ -31,40 +32,39 @@ struct FriendsWeekTests {
             minutes: 40, metres: 4000, lifts: [], cheeredBy: [], cheered: false)
     }
 
-    @Test("a plate per workout in its owner's colour, and the lifter's newest one from the phone")
-    func plates() {
+    @Test("a bar each as long as their own plan, the lifter first with their newest plate from the phone")
+    func bars() throws {
         let week = FriendsWeek(
             tab: tab(
                 .init(
                     from: monday, planned: 10,
                     plates: [.init(athleteID: "r", localDate: "2026-12-21", newBest: true)], distances: [])),
-            own: OwnWeek(days: ["2026-12-22"]), monday: monday)
-        #expect(
-            week.plates == [
-                .init(color: .red, name: "Riley", gold: true), .init(color: .blue, name: "Sam"),
-            ])
-        #expect(week.planned == 10)
+            own: OwnWeek(days: ["2026-12-22"], names: ["2026-12-22": "Upper"]), monday: monday)
+        #expect(week.bars.map(\.id) == ["me", "r", "m"])
+        #expect(week.bars.map(\.name) == ["You", "Riley", "Maya"])
+        #expect(week.bars.map(\.count) == ["1 of 3", "1 of 4", "0 of 3"])
+        let riley = try #require(week.bar(of: "r"))
+        #expect(riley.plates == [.init(color: .red, name: "Riley", gold: true)])
+        let now = try #require(LocalDate.date(from: "2026-12-22"))
+        #expect(week.bars.first?.lastLine(now: now) == "Upper · Today")
         #expect(week.colors["m"] == .yellow, "colours go by when a friend was added, not by the tab's order")
         #expect(week.showsBar && !week.showsTrail)
-        #expect(week.spoken == "2 of 10 workouts with friends this week.")
+        #expect(week.spoken == "Workouts this week: You 1 of 3, Riley 1 of 4, Maya 0 of 3.")
     }
 
-    @Test("after a workout the lifter's own count leads, and a friend's workouts are only in the total")
-    func countsMine() {
-        let shared = WeekTogetherRecord(
-            from: monday, planned: 10,
-            plates: [
-                .init(athleteID: "r", localDate: "2026-12-21"), .init(athleteID: "me", localDate: "2026-12-21"),
-                .init(athleteID: "r", localDate: "2026-12-22"),
-            ], distances: [])
-        let week = FriendsWeek(
-            tab: tab(shared), own: OwnWeek(days: ["2026-12-21", "2026-12-23"]), monday: monday)
-        #expect(week.mine.done == 2)
-        #expect(week.minePlanned == 3)
-        #expect(week.done == 4)
-        #expect(
-            week.spokenAfterWorkout
-                == "Your plate is on. You’ve done 2 of 3 workouts this week. 4 of 10 with friends.")
+    @Test("whoever trained last is next to the lifter, and only three are read out on Today")
+    func lastFirst() {
+        var tab = tab(
+            .init(
+                from: monday, planned: 13,
+                plates: [
+                    .init(athleteID: "r", localDate: "2026-12-21"), .init(athleteID: "m", localDate: "2026-12-22"),
+                ], distances: []))
+        tab.people.append(person("t", "Theo Lind", planned: 3, since: 300))
+        let week = FriendsWeek(tab: tab, own: OwnWeek(), monday: monday)
+        #expect(week.bars.map(\.id) == ["me", "m", "r", "t"])
+        #expect(week.friends.map(\.id) == ["m", "r", "t"])
+        #expect(week.spoken == "Workouts this week: You 0 of 3, Maya 1 of 3, Riley 1 of 4.")
     }
 
     @Test("the trail has everyone who went out, and the lifter at the start")
@@ -77,7 +77,7 @@ struct FriendsWeekTests {
         #expect(week.metres == 8000)
     }
 
-    @Test("a group that walks keeps its trail on Monday, and one that only walks has no bar")
+    @Test("a group that walks keeps its trail on Monday, and one that only walks has no bars")
     func walkers() {
         let quiet = WeekTogetherRecord(from: "2026-12-14", planned: 10, plates: [], distances: [])
         #expect(FriendsWeek(tab: tab(quiet, latest: [walk()]), own: OwnWeek(), monday: monday).showsTrail)
@@ -87,13 +87,13 @@ struct FriendsWeekTests {
         #expect(!week.showsBar && week.showsTrail)
     }
 
-    @Test("a lifter who hides their days is on neither picture")
+    @Test("a lifter who hides their days has no bar and isn't on the trail")
     func hidden() {
         let shared = WeekTogetherRecord(
             from: monday, planned: 7, plates: [], distances: [.init(athleteID: "m", metres: 8000)])
         let week = FriendsWeek(
             tab: tab(shared), own: OwnWeek(days: ["2026-12-22"], metres: 900), monday: monday, sharesDays: false)
-        #expect(week.plates.isEmpty)
+        #expect(week.bar(of: "me") == nil)
         #expect(week.walkers.map(\.id) == ["m"])
     }
 

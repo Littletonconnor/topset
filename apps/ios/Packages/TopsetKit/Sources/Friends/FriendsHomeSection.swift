@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Friends on Today, in place of a Friends tab. Before the first friend, one
 /// invite card that ✕ hides for good (You › Friends stays); from the first
-/// friend on, one card that can't be hidden: the bar everyone loads this week,
+/// friend on, one card that can't be hidden: a bar each for this week,
 /// the trail everyone is on, and whoever trained last with Cheer beside them.
 /// A friend asking to race comes first, and so does a result, until answered or opened.
 public struct FriendsHomeSection: View {
@@ -60,8 +60,7 @@ public struct FriendsHomeSection: View {
         content(home)
             .modifier(
                 FriendsDestinations(
-                    sync: sync, onSignIn: onSignIn, onTrackRun: onTrackRun, sex: athletes.first?.sex,
-                    people: home.tab.people)
+                    sync: sync, onSignIn: onSignIn, onTrackRun: onTrackRun, sex: athletes.first?.sex)
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .sheet(item: $opened) { workout in FriendWorkoutSheet(workout: workout, week: home.week, sync: sync) }

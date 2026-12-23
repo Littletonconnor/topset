@@ -9,6 +9,8 @@ import Training
 struct OwnWeek: Equatable {
     /// The days they lifted, oldest first.
     var days: [String] = []
+    /// What they called the last workout of each of those days.
+    var names: [String: String] = [:]
     /// How far they walked and ran.
     var metres: Double = 0
 
@@ -19,7 +21,11 @@ struct OwnWeek: Equatable {
         let outings = [false, true].flatMap { walks in
             RunQuery.runs(in: context, walks: walks, since: interval.start)
         }
-        return OwnWeek(days: Set(lifts.map(\.localDate)).sorted(), metres: outings.map(\.metres).reduce(0, +))
+        let names: [String: String] = lifts.sorted { $0.startedAt < $1.startedAt }.reduce(into: [:]) {
+            $0[$1.localDate] = $1.name
+        }
+        return OwnWeek(
+            days: Set(lifts.map(\.localDate)).sorted(), names: names, metres: outings.map(\.metres).reduce(0, +))
     }
 
     /// Whether a workout has more in it than walking and running.

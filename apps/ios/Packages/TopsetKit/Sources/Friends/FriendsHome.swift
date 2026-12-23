@@ -3,8 +3,8 @@ import Foundation
 import Store
 
 /// What Friends on Today shows, worked out once from the stored tab and
-/// challenges rather than on every redraw of Home (RFC 0008): the week's bar
-/// and trail, the last friend who trained, a race asked for, and one just won or lost.
+/// challenges rather than on every redraw of Home (RFC 0008): everyone's
+/// bar, the trail, the last friend who trained, a race asked for, and one just won or lost.
 struct FriendsHome: Equatable {
     /// Finished workouts before the invite card first shows: never on day one.
     static let workoutsBeforeInvite = 2
@@ -25,7 +25,7 @@ struct FriendsHome: Equatable {
     let latest: FriendWorkoutRecord?
     /// `latest` is a workout the lifter's cheer was waiting for.
     let landed: Bool
-    /// Every planned workout is done: the full bar has a page of its own.
+    /// The lifter's planned workouts are done: their full bar has a page of its own.
     let full: FullBar?
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, today: "")
@@ -45,7 +45,7 @@ struct FriendsHome: Equatable {
         cheers = CheersText(tab, today: today)
         let landed = FriendNews.landed(tab, today: today)
         self.landed = landed != nil
-        full = FullBar(week, tab: tab, monday: Self.monday(of: today))
+        full = FullBar(week, monday: Self.monday(of: today))
         latest =
             landed
             ?? tab.latest.first { workout in tab.people.contains { !$0.me && $0.athleteID == workout.athleteID } }
