@@ -34,12 +34,14 @@ struct TrailScreen: View {
 
     var body: some View {
         let page = self.page
-        TrailValley(walkers: page.week.walkers, me: page.me, light: TrailLight(at: .now), covered: panelHeight) {
+        let light = TrailLight(at: .now)
+        TrailValley(walkers: page.week.walkers, me: page.me, light: light, covered: panelHeight) {
             walker, size in
             FriendFace(
                 id: walker.id, name: page.names[walker.id] ?? "", me: walker.id == page.me, size: size,
                 color: page.week.colors[walker.id])
         }
+        .clearStatusBar(on: light)
         .ignoresSafeArea()
         .overlay(alignment: .bottom) {
             panel(page.standing, tab: page.tab)
@@ -53,6 +55,12 @@ struct TrailScreen: View {
         .navigationTitle("This week")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            // In the sky's own ink: the app's is black on a night sky in light mode.
+            ToolbarItem(placement: .principal) {
+                Text("This week").font(.topsetHeadline).foregroundStyle(light.ink)
+            }
+        }
         .onAppear {
             before = Self.behind(seen, monday: FriendsWeek.monday())
             read()

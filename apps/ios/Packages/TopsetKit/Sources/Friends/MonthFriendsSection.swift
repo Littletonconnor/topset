@@ -8,6 +8,8 @@ import SwiftUI
 struct MonthFriendsSection: View {
     let record: FriendsMonthRecord
     let month: Date
+    /// Each person's colour by athlete id, the same as on the bar and the trail.
+    let colors: [String: PlateColor]
 
     private var awards: [FriendsMonthRecord.AwardKind] {
         FriendsMonthRecord.AwardKind.allCases.filter { RecapText.winners($0, in: record) != nil }
@@ -19,7 +21,7 @@ struct MonthFriendsSection: View {
             if !awards.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(awards.enumerated()), id: \.element) { index, kind in
-                        if index > 0 { Divider().padding(.leading, 76) }
+                        if index > 0 { Divider().padding(.leading, 72) }
                         award(kind)
                     }
                 }
@@ -29,7 +31,9 @@ struct MonthFriendsSection: View {
                 ForEach(Array(record.people.enumerated()), id: \.element.id) { index, person in
                     if index > 0 { Divider().padding(.leading, 68) }
                     HStack(spacing: Space.s3) {
-                        FriendFace(id: person.athleteID, name: person.displayName, me: person.me)
+                        FriendFace(
+                            id: person.athleteID, name: person.displayName, me: person.me,
+                            color: colors[person.athleteID])
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: person.me ? "You" : person.displayName)
                                 .font(person.me ? .topsetHeadline : .topsetBody)
@@ -52,27 +56,23 @@ struct MonthFriendsSection: View {
         }
     }
 
-    /// Whoever won it, with what for on a small plate at their shoulder.
-    @ViewBuilder
-    private func winner(_ kind: FriendsMonthRecord.AwardKind) -> some View {
-        let id = record.awards.first { $0.kind == kind }?.athleteID
-        if let person = record.people.first(where: { $0.athleteID == id }) {
-            FriendFace(id: person.athleteID, name: person.displayName, me: person.me, size: 48)
-                .overlay(alignment: .bottomTrailing) {
-                    TrophyPlate(RecapText.symbol(kind), color: .blue, size: 24).offset(x: 6, y: 4)
-                }
-        }
-    }
-
+    /// The award as a plate of its own, then what it is for and whoever won it.
     private func award(_ kind: FriendsMonthRecord.AwardKind) -> some View {
         HStack(spacing: Space.s3) {
-            winner(kind)
+            TrophyPlate(RecapText.symbol(kind), color: .blue, size: 44)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: RecapText.award(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    Text(verbatim: RecapText.winners(kind, in: record) ?? "")
-                        .font(.topsetHeadline)
-                        .foregroundStyle(Palette.ink)
+                    HStack(spacing: Space.s2) {
+                        ForEach(RecapText.won(kind, in: record)) { person in
+                            FriendFace(
+                                id: person.athleteID, name: person.displayName, me: person.me, size: 24,
+                                color: colors[person.athleteID])
+                        }
+                        Text(verbatim: RecapText.winners(kind, in: record) ?? "")
+                            .font(.topsetHeadline)
+                            .foregroundStyle(Palette.ink)
+                    }
                 }
             } trailing: {
                 if let figure = RecapText.winningFigure(kind, in: record) {

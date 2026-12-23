@@ -13,11 +13,14 @@ struct FriendFace: View {
     var me = false
     var size: CGFloat = 40
     /// Their colour on the bar and the trail: a ring round the photo, and the initial's own circle.
+    /// Black takes a grey ring, or it is lost on a dark card.
     var color: PlateColor?
 
     var body: some View {
         picture.overlay {
-            if let color { Circle().strokeBorder(color.fill, lineWidth: max(2, size / 14)) }
+            if let color {
+                Circle().strokeBorder(color == .black ? Palette.ink3 : color.fill, lineWidth: max(2, size / 14))
+            }
         }
     }
 

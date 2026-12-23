@@ -30,18 +30,24 @@ struct FriendWorkoutSheet: View {
             ScrollView {
                 VStack(spacing: Space.s5) {
                     FriendWorkoutHeader(shown: shown, color: week.colors[shown.athleteID])
-                    if let news = news(shown), let lift = news.lift {
-                        FriendBestLift(lift: lift)
-                        others(shown.lifts.filter { $0 != lift })
+                    Group {
+                        if let news = news(shown), let lift = news.lift {
+                            FriendBestLift(lift: lift)
+                            others(shown.lifts.filter { $0 != lift })
+                        }
+                        SecondaryButton("Race \(name)", systemImage: "flag.checkered") { racing = true }
+                        // In the largest text the dock keeps only Cheer, so the workout stays in view.
+                        if typeSize.isAccessibilitySize { cheerNote(name: name) }
                     }
-                    // In the largest text the dock keeps only Cheer, so the workout stays in view.
-                    if typeSize.isAccessibilitySize { after(name: name) }
+                    .padding(.horizontal, Space.s4)
                 }
-                .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
             }
+            // The picture runs up behind the close and page buttons, to the sheet's own corners.
+            .ignoresSafeArea(edges: typeSize.isAccessibilitySize ? [] : .top)
+            .scrollEdgeEffectHidden(for: .top)
             .background(Palette.bg)
-            .safeAreaBar(edge: .bottom) { dock(shown, name: name) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { dock(shown, name: name) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
@@ -107,19 +113,23 @@ struct FriendWorkoutSheet: View {
                     cheer(shown)
                 }
             }
-            if !typeSize.isAccessibilitySize { after(name: name) }
+            if !typeSize.isAccessibilitySize { cheerNote(name: name) }
         }
         .padding(.horizontal, Space.s4)
+        .padding(.top, Space.s3)
         .padding(.bottom, Space.s2)
+        .frame(maxWidth: .infinity)
+        // Solid, so the lifts scroll away behind it and never through the words.
+        .background(Palette.bg)
+        .overlay(alignment: .top) { Divider() }
     }
 
-    /// Where a cheer goes, and Race.
-    @ViewBuilder
-    private func after(name: String) -> some View {
-        Text("It shows up when \(name) starts the next workout, walk or run.")
+    /// Where a cheer goes.
+    private func cheerNote(name: String) -> some View {
+        Text("\(name) sees it on Today, and before their next workout")
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
-        SecondaryButton("Race \(name)", systemImage: "flag.checkered") { racing = true }
+            .multilineTextAlignment(.center)
     }
 
     private func cheer(_ shown: FriendWorkoutRecord) {

@@ -75,14 +75,20 @@ final class FlowTourTests: XCTestCase {
         Launch.settle(1.5)
         TourCamera(test: self).dismissSystemAlert()
         for name in start.path {
-            let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-            guard button.waitForExistence(timeout: 6) else { break }
-            // The largest text puts some buttons many screens down.
-            for _ in 0..<16 where !button.isHittable { scroll(app) }
+            guard let button = find(name, in: app) else { break }
             button.tap()
             Launch.settle(1)
         }
         return app
+    }
+
+    /// The button that starts with `label`, scrolled to: a list makes its rows only as they come near,
+    /// and the largest text puts some many screens down.
+    @MainActor func find(_ label: String, in app: XCUIApplication) -> XCUIElement? {
+        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        _ = button.waitForExistence(timeout: 6)
+        for _ in 0..<16 where !button.exists || !button.isHittable { scroll(app) }
+        return button.exists && button.isHittable ? button : nil
     }
 
     /// Scrolls up by half a screen and holds, so it stops where it was

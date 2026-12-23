@@ -47,10 +47,13 @@ struct FriendNews: Identifiable, Equatable {
         return walked(workout) ? String(localized: "\(distance) walk") : String(localized: "\(distance) run")
     }
 
-    /// "Riley trained Push", "Maya walked 3.1 mi" or "Maya ran 3.1 mi".
+    /// "Riley trained Push", "Riley trained" for a workout with no name of its own, "Maya walked 3.1 mi" or "Maya ran 3.1 mi".
     static func headline(_ workout: FriendWorkoutRecord) -> String {
         let name = FriendsText.firstName(workout.displayName)
-        guard let metres = workout.metres else { return String(localized: "\(name) trained \(workout.name)") }
+        guard let metres = workout.metres else {
+            return workout.name == WorkoutLog.unnamed
+                ? String(localized: "\(name) trained") : String(localized: "\(name) trained \(workout.name)")
+        }
         let distance = FriendsText.distance(metres)
         return walked(workout)
             ? String(localized: "\(name) walked \(distance)") : String(localized: "\(name) ran \(distance)")

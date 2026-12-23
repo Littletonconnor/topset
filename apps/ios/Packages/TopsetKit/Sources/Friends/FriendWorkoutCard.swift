@@ -99,7 +99,7 @@ struct FriendLiftRow: View {
                     Text(verbatim: Catalog.name(lift.exerciseID))
                         .font(.topsetBody)
                         .foregroundStyle(Palette.ink)
-                        .maxLines(1)
+                        .maxLines(2)
                     if lift.newBest { NewBestMark(.star) }
                 }
             } trailing: {
