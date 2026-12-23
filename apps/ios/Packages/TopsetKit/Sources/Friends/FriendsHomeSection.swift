@@ -8,7 +8,7 @@ import SwiftUI
 /// invite card that ✕ hides for good (You › Friends stays); from the first
 /// friend on, one card that can't be hidden: the bar everyone loads this week,
 /// the trail everyone is on, and whoever trained last with Cheer beside them.
-/// A challenge gets a row of its own only while it waits on the lifter.
+/// A friend asking to race comes first, and so does a result, until answered or opened.
 public struct FriendsHomeSection: View {
     private let sync: SyncService
     private let onSignIn: () -> Void
@@ -21,6 +21,8 @@ public struct FriendsHomeSection: View {
     @Environment(\.modelContext) private var context
     @State private var adding = false
     @State private var opened: FriendWorkoutRecord?
+    /// The race result whose page is open.
+    @State private var revealing: RaceResultRoute?
     /// The lifter's own training this week, read when a workout is saved.
     @State private var own = OwnWeek()
     @State private var kept = FriendsHome.empty
@@ -49,7 +51,7 @@ public struct FriendsHomeSection: View {
         return kept.key == key && kept.today == today && kept.own == own
             ? kept
             : FriendsHome(
-                key: key, tab: state.tab, challenges: state.challenges, groups: state.clubs, today: today,
+                key: key, tab: state.tab, challenges: state.challenges, today: today,
                 seen: state.seenResults, own: own, sharesDays: state.sharing.days)
     }
 
@@ -63,6 +65,7 @@ public struct FriendsHomeSection: View {
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .sheet(item: $opened) { workout in FriendWorkoutSheet(workout: workout, week: home.week, sync: sync) }
+            .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
             .onChange(of: home, initial: true) { _, now in kept = now }
             .onChange(of: finished.first?.updatedAt, initial: true) { own = OwnWeek.read(in: context) }
             .onChange(of: today) { own = OwnWeek.read(in: context) }
@@ -84,10 +87,16 @@ public struct FriendsHomeSection: View {
 
     private func section(_ home: FriendsHome) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            FriendsCard(home: home, onOpen: { opened = $0 }, onCheer: { cheer($0, tab: home.tab) })
-            if home.showsChallenges {
-                challengesRow(home).cardSurface()
+            ForEach(home.invites) { race in
+                RaceInviteCard(race: race, sync: sync) {
+                    ChallengesBook(context: context).decline(race.id)
+                    sync.schedule()
+                }
             }
+            if let result = home.result {
+                RaceResultRow(result: result) { revealing = RaceResultRoute(id: result.id) }
+            }
+            FriendsCard(home: home, onOpen: { opened = $0 }, onCheer: { cheer($0, tab: home.tab) })
         }
     }
 
@@ -96,63 +105,6 @@ public struct FriendsHomeSection: View {
         FriendsBook(context: context).toggleCheer(
             workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
         sync.schedule()
-    }
-
-    private func challengesRow(_ home: FriendsHome) -> some View {
-        NavigationLink(value: ChallengesListRoute()) {
-            HomeFriendsRow(title: "Challenges", detail: home.challenges) {
-                Image(systemName: "trophy")
-                    .font(.topsetBody)
-                    .inFixedShape()
-                    .foregroundStyle(Palette.accent)
-                    .frame(width: 40, height: 40)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-            } trailing: {
-                if home.needsYou > 0 { Badge(verbatim: String(localized: "\(home.needsYou) new")) }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// The challenge row: something on the left, a title, a line
-/// under it, and a chevron.
-private struct HomeFriendsRow<Leading: View, Trailing: View>: View {
-    let title: LocalizedStringKey
-    let detail: String?
-    let leading: Leading
-    let trailing: Trailing
-
-    init(
-        title: LocalizedStringKey, detail: String?, @ViewBuilder leading: () -> Leading,
-        @ViewBuilder trailing: () -> Trailing
-    ) {
-        self.title = title
-        self.detail = detail
-        self.leading = leading()
-        self.trailing = trailing()
-    }
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            leading.accessibilityHidden(true)
-            SideBySide {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.topsetBody).foregroundStyle(Palette.ink)
-                    if let detail {
-                        Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
-                    }
-                }
-            } trailing: {
-                trailing
-            }
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s2)
-        .frame(minHeight: 60)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 }
 

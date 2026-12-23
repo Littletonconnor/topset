@@ -6,7 +6,7 @@ import SwiftUI
 import Training
 
 /// You › Runs from your apps: record with Strava, Garmin, Nike Run Club or
-/// Apple Watch and the run counts here, in History, clubs and miles duels,
+/// Apple Watch and the run counts here, in History, the trail and races,
 /// through Apple Health and without opening Topset. Each app that has sent
 /// one has a switch; the others say the one setting to turn on.
 struct RunSourcesScreen: View {
@@ -50,7 +50,7 @@ struct RunSourcesScreen: View {
             } header: {
                 SectionLabel(sources.isEmpty ? "Runs you record anywhere count here" : "Add another app")
             } footer: {
-                Text("They count in History and in your \(ChallengeArrival.distanceWord) challenges.")
+                Text("They count in History and move you up the trail with friends.")
             }
             if !recent.isEmpty { lastIn }
         }

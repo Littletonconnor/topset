@@ -60,9 +60,9 @@ Friends lives on Today, between Highlights and Pinned. Before the first friend, 
 
 When every planned workout is done, the bar opens a page of its own until Monday: the full bar with its clip on, workouts, distance and new bests, who put the last plate on, who went furthest, and Share. A workout's summary shows the bar with the lifter's plate sliding on.
 
-A group that only lifts sees no trail, and one that only walks sees no bar. The person who trained last has a line under the pictures with Cheer beside it; cheers on the lifter's own workout come before it. Challenges take a row under the card only while one waits on the lifter: an invite, or a result they haven't opened. A plate and a walk show from the phone's own data the moment they are saved, before the server has them. Someone who hides their days trained is on neither picture. The server sends the week as `week` in GET /v1/friends, with its Monday, so a copy kept over the weekend starts Monday empty. (Changed 2026-12-23: Connor found the two quiet rows of 2026-12-21 hidden and hard to follow, and chose the bar and the trail together.)
+A group that only lifts sees no trail, and one that only walks sees no bar. The person who trained last has a line under the pictures with Cheer beside it; cheers on the lifter's own workout come before it. A friend asking to race, or a race result they haven't opened, comes above the card. A plate and a walk show from the phone's own data the moment they are saved, before the server has them. Someone who hides their days trained is on neither picture. The server sends the week as `week` in GET /v1/friends, with its Monday, so a copy kept over the weekend starts Monday empty. (Changed 2026-12-23: Connor found the two quiet rows of 2026-12-21 hidden and hard to follow, and chose the bar and the trail together.)
 
-Tapping the pictures pushes the Friends screen (the same two, larger, one row for each friend with Cheer, challenges, strength, latest workouts, past challenges, recaps) onto Today's stack. A friend's row opens that workout: who, the best set of the day, and Cheer. When the last friendship ends, the section goes and the invite card returns unless it was closed.
+Tapping the pictures pushes the Friends screen (the same two, larger, one row for each friend with Cheer, races, strength, latest workouts, past races, recaps) onto Today's stack. A friend's row opens that workout: who, the best set of the day, and Cheer. When the last friendship ends, the section goes and the invite card returns unless it was closed.
 
 Before a first friend there are three other ways in, all on screens that already exist. One is Share on the workout summary and on a new best. Another is the You › Friends row holding the link, the QR code and the switches. The third is a link someone sent. The parts that need no friends reach everyone on screens they already use: a Level row on each lift page with the weight for the next level, a level-up moment on the workout summary, and the month recap. Beyond the one invite card there is no badge and no repeated prompt.
 
@@ -96,7 +96,16 @@ A cheer waits for the friend's next workout, walk or run. It is a banner over th
 
 Cheers on the reader's own workout from the last two days come back to them: Home's Friends row reads "Alex and Sam cheered Push day" with their faces, and the top of the Friends screen lists who cheered, each with Cheer back on that friend's newest workout.
 
-### 6. Challenges
+### 6. Races and challenges
+
+**Races replace every kind of challenge in the app.** Added 2026-12-23. Connor found eight kinds of challenge confusing and asked for something simple enough to need no explaining. A race is between the lifter and one friend, and there are two:
+
+- **Workouts**: two bars, each as long as that person's own plan. The fullest on Sunday wins, and two full bars tie. It is the week below, shown as days of a plan instead of points.
+- **Walks and runs**: two faces on one trail. The furthest on Sunday wins, and a mile walked counts the same as a mile run. It is the miles duel of part 10 without "Even it out".
+
+Starting one is a single sheet: tap a face, tap what to race on, send. Each picture shows where the two stand this week, because a race over this week counts everything since Monday; next week is the other choice. The invite sits above the friends card on Today with "I'm in" and "Not now". A race has a row on Friends that says where the lifter stands and a page with the two bars or the trail. Its result page says who won, by how much and how many times they have now, and starts the same race again in one tap. "Call it off" ends a race for both with no result.
+
+One-lift races, leagues, goals for a group and running clubs can no longer be started from the app. The server keeps them, so an older version of the app still works, and one that is still running shows as a plain row with its name, the days left and Leave until it ends. Their results stay in Past races, and their trophies in the case. The rest of this part, and clubs in part 10, describe what the server keeps.
 
 One Challenge button on a friend's page opens four kinds. Two people can run at most one of each kind at a time. Each challenge can start now, with each plan cut to the days that remain, or on Monday.
 

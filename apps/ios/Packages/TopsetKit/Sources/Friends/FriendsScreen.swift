@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 
 /// Friends, pushed from its card on Today once the lifter has a friend: the
-/// week's bar and trail, one row per friend with Cheer, challenges, and links
-/// to strength, the latest workouts and past challenges. It reads the phone's copy,
+/// week's bar and trail, one row per friend with Cheer, races, and links
+/// to strength, the latest workouts and past races. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
@@ -22,11 +22,9 @@ public struct FriendsScreen: View {
     @State private var opened: FriendWorkoutRecord?
     /// The lifter's own training this week.
     @State private var own = OwnWeek()
-    @State var accepting: String?
-    @State var starting: ChallengeStart?
-    /// The result whose page is open.
-    @State var revealing: ChallengeResultRoute?
-    @State var refusal: String?
+    @State private var racing: RaceStart?
+    /// The race result whose page is open.
+    @State private var revealing: RaceResultRoute?
 
     /// - Parameters:
     ///   - sync: reads the tab when pulled down, and a friend's page when opened.
@@ -58,18 +56,8 @@ public struct FriendsScreen: View {
         }
         .fullScreenCover(item: $full) { FullBarScreen(full: $0) }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
-        .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
-        .sheet(item: $starting) { start in
-            ChallengeStartSheet(start: start, tab: states.first?.tab ?? .empty, sync: sync)
-        }
-        .alert(
-            "This challenge can't start",
-            isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
-        ) {
-            Button("OK") { refusal = nil }
-        } message: {
-            Text(verbatim: refusal ?? "")
-        }
+        .sheet(item: $racing) { start in RaceStartSheet(start: start, sync: sync, onSignIn: onSignIn) }
+        .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
     }
 
     @ViewBuilder
@@ -87,13 +75,29 @@ public struct FriendsScreen: View {
             if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
                 CheersCard(cheers: cheers) { workout in cheerBack(workout, tab: tab) }
             }
-            result(states.first)
+            let challenges = states.first?.challenges ?? .empty
+            let races = (challenges.invites + challenges.running).compactMap { Race($0, week: week) }
+            ForEach(races.filter { $0.stage == .asked }) { race in
+                RaceInviteCard(race: race, sync: sync) {
+                    ChallengesBook(context: context).decline(race.id)
+                    sync.schedule()
+                }
+            }
+            if let result = FriendsHome.unseen(
+                challenges, seen: states.first?.seenResults ?? [], today: LocalDate.string(for: .now))
+            {
+                RaceResultRow(result: result) { revealing = RaceResultRoute(id: result.id) }
+            }
             pictures(week, tab: tab)
             FriendNewsSection(
                 tab: tab, week: week, onOpen: { opened = $0 }, onCheer: { cheerBack($0, tab: tab) })
-            challenges(states.first)
+            RacesSection(
+                races: races.filter { $0.stage != .asked },
+                older: (challenges.running + challenges.invites).filter { Race.Kind($0.kind) == nil },
+                groups: (states.first?.clubs.clubs ?? []).filter { $0.state == .joined }, sync: sync,
+                onStart: { racing = RaceStart() })
             FriendsMoreCard(
-                tab: tab, challenges: states.first?.challenges ?? .empty, month: states.first?.month)
+                tab: tab, challenges: challenges, month: states.first?.month)
         }
     }
 }
@@ -152,7 +156,7 @@ struct FriendPageRoute: Hashable {
 }
 
 /// Every screen Friends pushes from Home: Friends itself, a friend's page, a
-/// challenge, the links under This week, the whole friend list and one lift's board.
+/// race, the links under This week, the whole friend list and one lift's board.
 struct FriendsDestinations: ViewModifier {
     let sync: SyncService
     let onSignIn: () -> Void
@@ -167,19 +171,17 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }
-            .navigationDestination(for: ChallengeRoute.self) { route in
-                ChallengeScreen(challengeID: route.challengeID, sync: sync)
+            .navigationDestination(for: RaceRoute.self) { route in
+                RaceScreen(raceID: route.raceID, sync: sync, onTrackRun: onTrackRun)
             }
-            .navigationDestination(for: ChallengesListRoute.self) { _ in ChallengesListScreen(sync: sync) }
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
                 case .latest: LatestScreen(sync: sync)
-                case .past: PastChallengesScreen(sync: sync)
+                case .past: PastRacesScreen(sync: sync)
                 case .recap(let month): RecapScreen(period: .month(of: month))
                 }
             }
-            .navigationDestination(for: ClubRoute.self) { route in ClubScreen(clubID: route.clubID, sync: sync) }
             .navigationDestination(for: FriendsListRoute.self) { _ in FriendsListScreen(people: people) }
             .navigationDestination(for: StrengthBoardRoute.self) { route in
                 StrengthBoardScreen(exerciseID: route.exerciseID)

@@ -3,8 +3,9 @@ import Contracts
 import Foundation
 import os
 
-/// The running club steps. Each waits on the server, like starting a
-/// challenge, because a club is shared with other people.
+/// Leaving a monthly group made before races, and what the Ran with steps
+/// share. Each waits on the server, like starting a race, because it is
+/// shared with other people.
 extension SyncService {
     /// How a club or Ran with step went.
     public enum StepAnswer: Equatable, Sendable {
@@ -15,44 +16,9 @@ extension SyncService {
         case offline
     }
 
-    /// Makes a club and invites friends to it.
-    public func makeClub(_ spec: ClubSpecRecord) async -> StepAnswer {
-        await clubRequest(area: "clubs.make") { _ = try await $0.makeClub(spec) }
-    }
-
-    /// Invites more of the lifter's own friends.
-    public func inviteToClub(_ id: String, friendIDs: [String]) async -> StepAnswer {
-        await clubRequest(area: "clubs.invite") { _ = try await $0.inviteToClub(id, friendIDs: friendIDs) }
-    }
-
-    /// Joins a club the lifter was invited to.
-    public func joinClub(_ id: String) async -> StepAnswer {
-        await clubRequest(area: "clubs.join") { _ = try await $0.joinClub(id) }
-    }
-
-    /// Says no to a club invite; nobody is told.
-    public func declineClub(_ id: String) async -> StepAnswer {
-        await clubRequest(area: "clubs.decline") { try await $0.declineClub(id) }
-    }
-
     /// Leaves a club; what the lifter ran this month still counts.
     public func leaveClub(_ id: String) async -> StepAnswer {
         await clubRequest(area: "clubs.leave") { try await $0.leaveClub(id) }
-    }
-
-    /// Sets this month's goal, in metres.
-    public func setClubGoal(_ id: String, metres: Double) async -> StepAnswer {
-        await clubRequest(area: "clubs.goal") { _ = try await $0.setClubGoal(id, metres: metres) }
-    }
-
-    /// Renames a club.
-    public func renameClub(_ id: String, name: String) async -> StepAnswer {
-        await clubRequest(area: "clubs.rename") { _ = try await $0.renameClub(id, name: name) }
-    }
-
-    /// Ends a club for everyone.
-    public func deleteClub(_ id: String) async -> StepAnswer {
-        await clubRequest(area: "clubs.delete") { try await $0.deleteClub(id) }
     }
 
     private func clubRequest(area: StaticString, _ call: @Sendable (TopsetAPI) async throws -> Void) async

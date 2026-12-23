@@ -17,6 +17,7 @@ struct FriendWorkoutSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
     @State private var showsLifts = false
+    @State private var racing = false
     @State private var cheers = 0
 
     private var tab: FriendsTabRecord { states.first?.tab ?? .empty }
@@ -49,6 +50,11 @@ struct FriendWorkoutSheet: View {
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }
+        }
+        .sheet(isPresented: $racing) {
+            RaceStartSheet(
+                start: RaceStart(friendID: shown.athleteID, kind: shown.metres == nil ? .workouts : .distance),
+                sync: sync)
         }
         .cue(.lightTap, trigger: cheers)
     }
@@ -133,6 +139,7 @@ struct FriendWorkoutSheet: View {
             Text("It shows up when \(name) starts the next workout, walk or run.")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
+            SecondaryButton("Race \(name)", systemImage: "flag.checkered") { racing = true }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)

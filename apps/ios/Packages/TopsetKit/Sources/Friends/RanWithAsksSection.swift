@@ -58,7 +58,7 @@ struct RanWithAsksSection: View {
     private func answer(_ ask: RanWithAskRecord, yes: Bool) {
         answering = ask.id
         Task {
-            refusal = ClubSteps.problem(await sync.answerRanWith(ask.id, yes: yes))
+            refusal = RanWithText.problem(await sync.answerRanWith(ask.id, yes: yes))
             answering = nil
         }
     }

@@ -43,7 +43,7 @@ struct NotificationsScreen: View {
                     labelled("Weekly summary", detail: "Sunday at 6 PM: workouts and sets")
                 }
                 Toggle(isOn: $preferences.notifyChallengeResults) {
-                    labelled("Challenge results", detail: "Once, when a challenge ends")
+                    labelled("Race results", detail: "Once, when a race ends")
                 }
                 Toggle(isOn: $preferences.notifyAIDrafts) {
                     labelled("Drafts to review", detail: "When your AI proposes something")

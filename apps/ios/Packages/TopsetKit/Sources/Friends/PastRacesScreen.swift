@@ -4,14 +4,14 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Past challenges: the reader's trophy case, then every result of the last
+/// Past races, and the challenges from before them: the reader's trophy case, then every result of the last
 /// year by month, newest first, with who won and everyone's score. A row
 /// opens that result's page, and a trophy its story.
-struct PastChallengesScreen: View {
+struct PastRacesScreen: View {
     let sync: SyncService
 
     @Query private var states: [FriendsState]
-    @State private var revealing: ChallengeResultRoute?
+    @State private var revealing: RaceResultRoute?
     @State private var story: TrophyCountRecord?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
@@ -40,11 +40,11 @@ struct PastChallengesScreen: View {
         }
         .background(Palette.bg)
         .onChange(of: challenges.past, initial: true) { _, past in months = Self.months(past) }
-        .sheet(item: $revealing) { route in ChallengeResultLookup(resultID: route.id, sync: sync) }
+        .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         .sheet(item: $story) { trophy in
             TrophyStorySheet(kind: trophy.kind, count: trophy.count, past: challenges.past, sync: sync)
         }
-        .navigationTitle("Past challenges")
+        .navigationTitle("Past races")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -69,7 +69,7 @@ struct PastChallengesScreen: View {
 
     private func row(_ result: ChallengeResultRecord) -> some View {
         Button {
-            revealing = ChallengeResultRoute(id: result.id)
+            revealing = RaceResultRoute(id: result.id)
         } label: {
             rowLabel(result)
         }

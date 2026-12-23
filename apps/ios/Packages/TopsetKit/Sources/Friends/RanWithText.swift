@@ -30,4 +30,14 @@ enum RanWithText {
         let runs = count.runs == 1 ? "1 run together this month" : "\(count.runs) runs together this month"
         return "\(runs) · \(ChallengeText.distance(count.metres, unit: unit))"
     }
+
+    /// Why an answer didn't go through; nil when it did.
+    static func problem(_ answer: SyncService.StepAnswer) -> String? {
+        switch answer {
+        case .done: nil
+        case .refused(let why): why
+        case .needsAccount: String(localized: "Sign in to run together.")
+        case .offline: String(localized: "Connect to the internet and try again.")
+        }
+    }
 }
