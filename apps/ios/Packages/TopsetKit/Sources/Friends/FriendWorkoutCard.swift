@@ -3,39 +3,60 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A finished workout on Friends or a friend's page: who, what, the
-/// lifts with their top sets when shared, and Cheer. The reader's own
+/// A finished workout on Friends or a friend's page: the best lift in the
+/// landscape with who and what over the sky, the lifts with their top sets when shared, and Cheer. The reader's own
 /// workouts show who cheered them, with no Cheer button.
 struct FriendWorkoutCard: View {
     let workout: FriendWorkoutRecord
     let meID: String?
+    var color: PlateColor?
     /// Nil on the reader's own workout.
     let onCheer: (() -> Void)?
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var mine: Bool { workout.athleteID == meID }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
+            top
             ForEach(workout.lifts, id: \.exerciseID) { lift in
                 FriendLiftRow(lift: lift)
             }
             footer
         }
         .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .contain)
     }
 
-    private var header: some View {
+    @ViewBuilder
+    private var top: some View {
+        if typeSize.isAccessibilitySize {
+            header(ink: Palette.ink, quiet: Palette.ink2)
+        } else {
+            let ink = TrailLight(at: .now).ink
+            FriendScene(workout: workout, across: 0.8)
+                .frame(height: 136)
+                .overlay(alignment: .topLeading) { header(ink: ink, quiet: ink).padding(.trailing, 116) }
+                .padding(.bottom, Space.s2)
+        }
+    }
+
+    private func header(ink: Color, quiet: Color) -> some View {
         HStack(spacing: Space.s3) {
-            FriendFace(id: workout.athleteID, name: workout.displayName, me: mine)
+            FriendFace(id: workout.athleteID, name: workout.displayName, me: mine, color: color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(mine ? "You" : FriendsText.firstName(workout.displayName)) · \(workout.name)")
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
+                Text(
+                    verbatim:
+                        "\(mine ? "You" : FriendsText.firstName(workout.displayName)) · \(FriendNews.title(workout))"
+                )
+                .font(.topsetHeadline)
+                .foregroundStyle(ink)
+                .maxLines(2)
                 Text(verbatim: FriendsText.meta(minutes: workout.minutes, localDate: workout.localDate))
                     .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
+                    .foregroundStyle(quiet)
             }
             Spacer(minLength: 0)
         }

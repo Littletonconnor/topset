@@ -150,9 +150,8 @@ public struct RaceResultScreen: View {
 
     private func read() {
         guard let state = states.first else { return }
-        let week = FriendsWeek(tab: state.tab, own: OwnWeek(), monday: FriendsWeek.monday())
         result = state.challenges.past.first { $0.id == resultID }
-            .flatMap { RaceResult($0, past: state.challenges.past, week: week) }
+            .flatMap { RaceResult($0, past: state.challenges.past, colors: FriendsWeek.colors(state.tab.people)) }
         canRace = state.tab.people.contains { $0.athleteID == result?.friend.id }
     }
 

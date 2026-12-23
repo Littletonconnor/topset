@@ -42,14 +42,7 @@ struct FriendsWeek: Equatable {
     ///   - sharesDays: whether friends see the lifter's days: with that off they are on neither picture.
     init(tab: FriendsTabRecord, own: OwnWeek, monday: String, sharesDays: Bool = true) {
         let me = tab.people.first(where: \.me)
-        let friends = tab.people.filter { !$0.me }
-            .sorted {
-                ($0.friendsSince ?? .distantPast, $0.athleteID) < ($1.friendsSince ?? .distantPast, $1.athleteID)
-            }
-        var colors: [String: PlateColor] = [:]
-        for (place, person) in ((me.map { [$0] } ?? []) + friends).enumerated() {
-            colors[person.athleteID] = PlateColor(place: me == nil ? place + 1 : place)
-        }
+        let colors = Self.colors(tab.people)
         self.colors = colors
         self.monday = monday
 
@@ -81,6 +74,17 @@ struct FriendsWeek: Equatable {
             walkers.append(TrailWalker(id: me.athleteID, metres: 0))
         }
         self.walkers = walkers
+    }
+
+    /// Each person's colour by athlete id, the same on every friends screen.
+    static func colors(_ people: [FriendRecord]) -> [String: PlateColor] {
+        let friends = people.filter { !$0.me }
+            .sorted {
+                ($0.friendsSince ?? .distantPast, $0.athleteID) < ($1.friendsSince ?? .distantPast, $1.athleteID)
+            }
+        var colors = people.first(where: \.me).map { [$0.athleteID: PlateColor.blue] } ?? [:]
+        for (place, friend) in friends.enumerated() { colors[friend.athleteID] = PlateColor(place: place + 1) }
+        return colors
     }
 
     var done: Int { plates.count }

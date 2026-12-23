@@ -2,8 +2,8 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// A trophy case: each kind won, with how many times. Drawn in ink like every
-/// other mark, never gold. Friends see only the trophy and its count, never
+/// A trophy case: each kind won as a plate, with how many times. In plate
+/// colours, never gold. Friends see only the trophy and its count, never
 /// who it was won against; in your own case a trophy opens its story.
 struct TrophyCase: View {
     let trophies: [TrophyCountRecord]
@@ -48,12 +48,10 @@ struct TrophyCase: View {
 
     private func tile(_ trophy: TrophyCountRecord) -> some View {
         VStack(spacing: Space.s1) {
-            Image(systemName: ChallengeText.trophySymbol(trophy.kind))
-                .font(.title2)
-                .inFixedShape()
-                .foregroundStyle(Palette.ink)
-                .frame(height: 32)
-                .accessibilityHidden(true)
+            TrophyPlate(
+                ChallengeText.trophySymbol(trophy.kind), color: ChallengeText.trophyColor(trophy.kind), size: 68
+            )
+            .padding(.bottom, Space.s1)
             Text(verbatim: ChallengeText.trophyName(trophy.kind))
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink)

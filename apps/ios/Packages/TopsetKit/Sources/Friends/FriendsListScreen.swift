@@ -13,9 +13,10 @@ struct FriendsListScreen: View {
     }
 
     var body: some View {
-        List(friends) { person in
+        let colors = FriendsWeek.colors(people)
+        return List(friends) { person in
             NavigationLink(value: FriendPageRoute(friendID: person.athleteID)) {
-                FriendListRow(person: person)
+                FriendListRow(person: person, color: colors[person.athleteID])
             }
         }
         .scrollContentBackground(.hidden)
@@ -25,28 +26,32 @@ struct FriendsListScreen: View {
     }
 }
 
-/// A friend's face, name and this week, as a plain list row.
+/// A friend's face, name and this week, with a plate for each day done, as a plain list row.
 struct FriendListRow: View {
     let person: FriendRecord
+    let color: PlateColor?
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            FriendFace(id: person.athleteID, name: person.displayName, size: 32)
+            FriendFace(id: person.athleteID, name: person.displayName, color: color)
             SideBySide {
                 Text(verbatim: person.displayName)
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
                     .maxLines(1)
             } trailing: {
-                if let week = FriendsText.week(person.week) {
-                    Text(verbatim: week)
-                        .font(.topsetFootnote)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink2)
+                if let week = person.week, let days = FriendsText.week(week) {
+                    VStack(alignment: .trailing, spacing: Space.s1) {
+                        PlateCount(done: week.trained, planned: week.planned, color: color ?? .red)
+                        Text(verbatim: days)
+                            .font(.topsetFootnote)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                    }
                 }
             }
         }
-        .frame(minHeight: HitTarget.min)
+        .frame(minHeight: 56)
         .accessibilityElement(children: .combine)
     }
 }

@@ -85,6 +85,12 @@ public struct FriendLiftRecord: Codable, Hashable, Sendable {
         public var reps: Int
         public var rpe: Int?
 
+        public init(loadLb: Double, reps: Int, rpe: Int?) {
+            self.loadLb = loadLb
+            self.reps = reps
+            self.rpe = rpe
+        }
+
         enum CodingKeys: String, CodingKey {
             case reps, rpe
             case loadLb = "load_lb"
@@ -96,6 +102,12 @@ public struct FriendLiftRecord: Codable, Hashable, Sendable {
     public var topSet: TopSet?
     /// The best est. max on this lift in the last 6 months.
     public var newBest: Bool
+
+    public init(exerciseID: String, topSet: TopSet?, newBest: Bool) {
+        self.exerciseID = exerciseID
+        self.topSet = topSet
+        self.newBest = newBest
+    }
 
     enum CodingKeys: String, CodingKey {
         case exerciseID = "exercise_id"

@@ -19,7 +19,7 @@ struct MonthFriendsSection: View {
             if !awards.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(awards.enumerated()), id: \.element) { index, kind in
-                        if index > 0 { Divider().padding(.leading, 52) }
+                        if index > 0 { Divider().padding(.leading, 76) }
                         award(kind)
                     }
                 }
@@ -52,13 +52,21 @@ struct MonthFriendsSection: View {
         }
     }
 
+    /// Whoever won it, with what for on a small plate at their shoulder.
+    @ViewBuilder
+    private func winner(_ kind: FriendsMonthRecord.AwardKind) -> some View {
+        let id = record.awards.first { $0.kind == kind }?.athleteID
+        if let person = record.people.first(where: { $0.athleteID == id }) {
+            FriendFace(id: person.athleteID, name: person.displayName, me: person.me, size: 48)
+                .overlay(alignment: .bottomTrailing) {
+                    TrophyPlate(RecapText.symbol(kind), color: .blue, size: 24).offset(x: 6, y: 4)
+                }
+        }
+    }
+
     private func award(_ kind: FriendsMonthRecord.AwardKind) -> some View {
         HStack(spacing: Space.s3) {
-            Image(systemName: RecapText.symbol(kind))
-                .inFixedShape()
-                .foregroundStyle(Palette.ink2)
-                .frame(width: 24)
-                .accessibilityHidden(true)
+            winner(kind)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: RecapText.award(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -73,8 +81,8 @@ struct MonthFriendsSection: View {
             }
         }
         .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s2)
-        .frame(minHeight: 60)
+        .padding(.vertical, Space.s3)
+        .frame(minHeight: 72)
         .accessibilityElement(children: .combine)
     }
 }

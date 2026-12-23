@@ -5,33 +5,30 @@ import SwiftData
 import SwiftUI
 
 /// Past races, and the challenges from before them: the reader's trophy case, then every result of the last
-/// year by month, newest first, with who won and everyone's score. A row
+/// year by month, newest first, each as the picture it ended with, who won and everyone's score. A row
 /// opens that result's page, and a trophy its story.
 struct PastRacesScreen: View {
     let sync: SyncService
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var states: [FriendsState]
     @State private var revealing: RaceResultRoute?
     @State private var story: TrophyCountRecord?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
+    /// The results that were races, by id; older kinds of challenge have no picture.
+    @State private var races: [String: RaceResult] = [:]
 
     private var challenges: ChallengesRecord { states.first?.challenges ?? .empty }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
+            LazyVStack(alignment: .leading, spacing: Space.s5) {
                 TrophyCase(trophies: challenges.trophies, title: "Your trophies") { story = $0 }
                 ForEach(months, id: \.month) { group in
                     VStack(alignment: .leading, spacing: Space.s3) {
                         SectionLabel(verbatim: group.month)
-                        VStack(spacing: 0) {
-                            ForEach(Array(group.results.enumerated()), id: \.element.id) { index, result in
-                                if index > 0 { Divider().padding(.leading, Space.s4) }
-                                row(result)
-                            }
-                        }
-                        .cardSurface()
+                        ForEach(group.results) { row($0) }
                     }
                 }
             }
@@ -39,7 +36,10 @@ struct PastRacesScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .onChange(of: challenges.past, initial: true) { _, past in months = Self.months(past) }
+        .onChange(of: challenges.past, initial: true) { _, past in
+            months = Self.months(past)
+            races = Self.races(past, people: states.first?.tab.people ?? [])
+        }
         .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         .sheet(item: $story) { trophy in
             TrophyStorySheet(kind: trophy.kind, count: trophy.count, past: challenges.past, sync: sync)
@@ -67,11 +67,25 @@ struct PastRacesScreen: View {
         }
     }
 
+    static func races(_ past: [ChallengeResultRecord], people: [FriendRecord]) -> [String: RaceResult] {
+        let colors = FriendsWeek.colors(people)
+        return past.reduce(into: [:]) { $0[$1.id] = RaceResult($1, past: past, colors: colors) }
+    }
+
     private func row(_ result: ChallengeResultRecord) -> some View {
         Button {
             revealing = RaceResultRoute(id: result.id)
         } label: {
-            rowLabel(result)
+            VStack(spacing: 0) {
+                if let race = races[result.id], !typeSize.isAccessibilitySize {
+                    RacePicture(kind: race.kind, sides: [race.me, race.friend], faceSize: 32)
+                        .frame(height: 118)
+                        .accessibilityHidden(true)
+                }
+                rowLabel(result)
+            }
+            .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
         }
         .buttonStyle(.plain)
     }

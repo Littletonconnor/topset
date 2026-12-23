@@ -4,7 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One finished month or year: the lifter's days against the one before, a bar
+/// One finished month or year: the lift that moved most in the landscape with the lifter's days
+/// over it, against the one before, a bar
 /// for each week or month, workouts, sets and new bests, and the lifts whose
 /// est. max moved most, all built on the phone. With friends, Friends in the
 /// month follows a month, with three awards. Share turns the recap into a card.
@@ -65,11 +66,20 @@ public struct RecapScreen: View {
     }
 
     private func summary(_ recap: TrainingRecap) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LiftSceneHeader(
+                recap.lifts.first?.exerciseID ?? "back-squat", eyebrow: String(localized: "You trained"),
+                title: RecapText.days(recap.days), light: TrailLight(at: .now))
+            figures(recap).padding(Space.s4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func figures(_ recap: TrainingRecap) -> some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Text(verbatim: RecapText.days(recap.days))
-                .font(.topsetLargeTitle)
-                .monospacedDigit()
-                .foregroundStyle(Palette.ink)
             if let versus = RecapText.versus(recap) {
                 Text(verbatim: versus).font(.topsetBody).foregroundStyle(Palette.ink)
             }
@@ -79,10 +89,6 @@ public struct RecapScreen: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: RecapText.barsSpoken(recap)))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.s4)
-        .cardSurface()
-        .accessibilityElement(children: .combine)
     }
 
     private func lifts(_ lifts: [TrainingRecap.Lift]) -> some View {
