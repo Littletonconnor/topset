@@ -5,7 +5,7 @@
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type { RunDay } from "@topset/training/milesScore.ts";
-import { isRun } from "@topset/training/runRecords.ts";
+import { isRun, isWalk } from "@topset/training/runRecords.ts";
 import { addDays, daysBetween, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { metrics } from "../db/metrics.ts";
@@ -91,12 +91,18 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
       ),
     )
     .orderBy(desc(sessions.localDate), desc(sessions.startedAt));
-  const byLifter = new Map<AthleteID, WorkoutHead[]>();
+  const byLifter = new Map<AthleteID, Omit<WorkoutHead, "outingMetres">[]>();
   for (const row of rows) {
     const heads = byLifter.get(row.athleteId) ?? [];
     byLifter.set(row.athleteId, heads);
     if (heads.length < RECENT_MAX) {
-      heads.push({ id: row.id, name: row.name, localDate: row.localDate, minutes: minutesOf(row) });
+      heads.push({
+        id: row.id,
+        name: row.name,
+        localDate: row.localDate,
+        minutes: minutesOf(row),
+        startedAt: row.startedAt,
+      });
     }
   }
   return byLifter;
@@ -117,11 +123,13 @@ export function plannedIn(plan: PlanSource, span: { from: string; to: string }):
   return plan.usualDays === 0 ? null : Math.max(1, usual);
 }
 
-/** Each run's day and distance: an Outdoor or Treadmill Run's working sets. */
-function runsOf(logged: readonly LoggedSession[]): RunDay[] {
+const isOuting = (exerciseId: string): boolean => isRun(exerciseId) || isWalk(exerciseId);
+
+/** The day and distance of each exercise `counts` picks: its working sets. */
+function runsOf(logged: readonly LoggedSession[], counts: (exerciseId: string) => boolean): RunDay[] {
   return logged.flatMap((session) =>
     session.exercises
-      .filter((entry) => isRun(entry.exercise_id))
+      .filter((entry) => counts(entry.exercise_id))
       .map((entry) => ({
         local_date: session.local_date,
         metres: entry.sets.reduce((sum, set) => sum + (set.type === "warmup" ? 0 : (set.distance_m ?? 0)), 0),
@@ -163,6 +171,12 @@ export async function loadLifters(
     const own = (loaded.get(row.id) ?? []).filter(
       (session) => session.local_date >= historyFrom && session.local_date <= today,
     );
+    const lifting = own.filter((session) => session.exercises.some((entry) => !isOuting(entry.exercise_id)));
+    const outings = new Map<string, number>(
+      own
+        .filter((session) => !lifting.includes(session))
+        .map((session) => [session.id, runsOf([session], isOuting).reduce((sum, run) => sum + run.metres, 0)]),
+    );
     const history = historyOf(own);
     const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
     return {
@@ -172,10 +186,14 @@ export async function loadLifters(
       history,
       prs: prsBySession(own, history),
       days: [...new Set(own.map((session) => session.local_date))],
-      runs: runsOf(own),
+      liftDays: [...new Set(lifting.map((session) => session.local_date))],
+      moved: runsOf(own, isOuting),
+      runs: runsOf(own, isRun),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
-      recent: (recent.get(row.id) ?? []).filter((head) => head.localDate >= latestFrom && head.localDate <= today),
+      recent: (recent.get(row.id) ?? [])
+        .filter((head) => head.localDate >= latestFrom && head.localDate <= today)
+        .map((head) => Object.assign(head, { outingMetres: outings.get(head.id) ?? null })),
     };
   });
 }

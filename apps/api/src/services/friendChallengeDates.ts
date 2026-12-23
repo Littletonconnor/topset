@@ -3,7 +3,7 @@
 // league 12 weeks scored each week and then as a season, a miles race 4 weeks
 // scored each week and then as a whole, a goal or miles goal to the month's end. A result is
 // final 12 hours after the period's last day ends for every member.
-import type { ChallengeKind } from "@topset/schema/challenges.ts";
+import type { ChallengeKind, ChallengeSpec } from "@topset/schema/challenges.ts";
 import type { ResultKind } from "@topset/training/challengeScore.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { localDate } from "./periods.ts";
@@ -23,8 +23,11 @@ export interface Period {
 
 const monthEnd = (date: string) => addDays(`${addDays(`${date.slice(0, 7)}-28`, 4).slice(0, 7)}-01`, -1);
 
-/** The first day: today, or the next Monday (the 1st of next month for a goal). */
-export function firstDay(kind: ChallengeKind, starts: "now" | "monday", today: string): string {
+/** The first day: this week's Monday, today, or the next Monday (the 1st of next month for a goal). */
+export function firstDay(kind: ChallengeKind, starts: ChallengeSpec["starts"], today: string): string {
+  if (starts === "this_week") {
+    return weekStart(today);
+  }
   if (starts === "now") {
     return today;
   }

@@ -20,8 +20,11 @@ export const ChallengeSpec = z.object({
   exercise_id: z.string().nullable(),
   /** A duel runs 4 or 8 weeks; other kinds ignore it. */
   weeks: z.union([z.literal(4), z.literal(8)]).nullable(),
-  /** Now, with each plan cut to the days left, or the next Monday (the 1st for a goal). */
-  starts: z.enum(["now", "monday"]),
+  /**
+   * This week, counting everything since Monday; now, with each plan cut to
+   * the days left; or the next Monday (the 1st for a goal).
+   */
+  starts: z.enum(["this_week", "now", "monday"]),
   /** The challenge this is a rematch of. */
   rematch_of: ChallengeID.nullable(),
   /** A miles goal's distance in metres; null suggests last month's plus 5%. Other kinds ignore it. */

@@ -18,10 +18,13 @@ import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 import { strengthOf } from "./friendStrength.ts";
 import type { Person } from "./friendStrength.ts";
+import { weekTogether } from "./friendWeekTogether.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 
 const LATEST_MAX = 30;
+/** The reader's own workouts sent back with their cheers. */
+const OWN_MAX = 5;
 
 const topSetOf = (set: Exposure["top_set"]) =>
   set === null
@@ -70,18 +73,18 @@ const shareOfPlan = (friend: Friend): number =>
   friend.week === null ? -1 : friend.week.trained / Math.max(1, friend.week.planned ?? friend.week.trained);
 
 interface Workouts {
-  /** The reader and the friends whose workouts to show. */
+  /** Whose workouts to show. */
   readonly people: readonly Person[];
   readonly limit: number;
   /** Every friend of the reader: only their cheers show. */
   readonly friendIds: readonly AthleteID[];
 }
 
-/** Friends' latest workouts, newest first, with the cheers of the reader and their friends. */
+/** Their latest workouts, newest first, with the cheers of the reader and their friends. */
 async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<FriendWorkout[]> {
   const { people, limit } = shown;
   const heads = people
-    .filter((person) => !person.me && person.shares.workouts)
+    .filter((person) => person.shares.workouts)
     .flatMap((person) => person.lifter.recent.map((head) => ({ person, head })))
     .toSorted((a, b) => b.head.localDate.localeCompare(a.head.localDate))
     .slice(0, limit);
@@ -107,6 +110,7 @@ async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<
       name: head.name,
       local_date: head.localDate,
       minutes: head.minutes,
+      metres: head.outingMetres,
       lifts,
       cheered_by: by,
       cheered: by.some((cheerer) => cheerer.athlete_id === reader),
@@ -118,14 +122,22 @@ async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<
 export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab> {
   const friendIds = await friendIdsOf(deps, caller);
   if (friendIds.length === 0) {
-    return { people: [], latest: [], strength: [] };
+    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [] };
   }
   const people = await peopleOf(deps, caller, friendIds);
   const [me, ...friends] = people.map(friendOf);
+  const own = people.filter((person) => person.me);
+  const others = people.filter((person) => !person.me);
+  const [latest, mine] = await Promise.all([
+    workoutsOf(deps, caller, { people: others, limit: LATEST_MAX, friendIds }),
+    workoutsOf(deps, caller, { people: own, limit: OWN_MAX, friendIds }),
+  ]);
   const ordered = friends.toSorted((a, b) => shareOfPlan(b) - shareOfPlan(a));
   return {
     people: me === undefined ? ordered : [me, ...ordered],
-    latest: await workoutsOf(deps, caller, { people, limit: LATEST_MAX, friendIds }),
+    latest,
+    mine,
+    week: weekTogether(people),
     strength: strengthOf(people),
   };
 }
@@ -148,7 +160,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
   }
   const month = addDays(`${friend.lifter.today.slice(0, 7)}-01`, -1).slice(0, 7);
   const [workouts, together] = await Promise.all([
-    workoutsOf(deps, caller, { people: [me, friend], limit: PAGE_WORKOUTS, friendIds }),
+    workoutsOf(deps, caller, { people: [friend], limit: PAGE_WORKOUTS, friendIds }),
     togetherThisMonth(deps, caller, { friendId, month: me.lifter.today.slice(0, 7) }),
   ]);
   const mine = liftsLogged(me.lifter);
