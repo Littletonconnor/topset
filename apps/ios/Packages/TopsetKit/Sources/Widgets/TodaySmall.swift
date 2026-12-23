@@ -1,6 +1,7 @@
 import Activities
 import DesignSystem
 import SwiftUI
+import WidgetKit
 
 /// Next workout, small: the workout and one line under it in the sky, and
 /// the lifter doing the lift that comes first or next.
