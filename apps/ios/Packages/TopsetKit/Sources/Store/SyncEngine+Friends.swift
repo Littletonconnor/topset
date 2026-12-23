@@ -166,9 +166,11 @@ extension SyncEngine {
         return made
     }
 
+    /// Whether a change of this kind is still to go up. Counted in a fresh context, because
+    /// this actor's own can still hold one that was just sent.
     func waiting(_ kind: OutboxEntry.Kind) -> Bool {
         let raw = kind.rawValue
         let predicate = #Predicate<OutboxEntry> { $0.kindRaw == raw }
-        return ((try? modelContext.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0) > 0
+        return ((try? ModelContext(modelContainer).fetchCount(FetchDescriptor(predicate: predicate))) ?? 0) > 0
     }
 }
