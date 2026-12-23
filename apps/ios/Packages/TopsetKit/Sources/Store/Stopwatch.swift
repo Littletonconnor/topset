@@ -1,7 +1,8 @@
 import Foundation
 
 /// How long, in milliseconds, what the lifter waits for may hold the main
-/// thread before it is raised as slow.
+/// thread before it is raised as slow. Each repeats a limit in
+/// `perf-budgets.json`; `pnpm check:repo` fails when the two differ.
 public enum Budget {
     /// Log a set, the write and the screen's change included.
     public static let logSet = 50.0
