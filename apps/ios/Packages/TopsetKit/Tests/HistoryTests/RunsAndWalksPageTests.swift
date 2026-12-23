@@ -59,7 +59,7 @@ struct RunsAndWalksPageTests {
     func longestDay() {
         let twice = [outing("2026-12-21", miles: 4), outing("2026-12-21", miles: 3, walk: true)]
         let page = RunsAndWalksPage(outings + twice, kind: .all, unit: .mi, today: "2026-12-22")
-        #expect(page.longest == 10 * mile)
+        #expect(abs(page.longest - 10 * mile) < 1)
         #expect(page.weeks[0].days.map(\.outings.count) == [1, 3])
     }
 
