@@ -16,6 +16,7 @@ public struct ProposalReviewScreen: View {
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
+    @Environment(\.practice) var practice
     @Query private var proposals: [Proposal]
     @State var failure: String?
     @State var decided = 0
@@ -165,7 +166,9 @@ public struct ProposalReviewScreen: View {
     private var showsFailure: Binding<Bool> {
         Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
     }
+}
 
+extension ProposalReviewScreen {
     static func text(_ error: ProgramBookError) -> String {
         switch error {
         case .notPending: "This draft was already decided, withdrawn or has expired."

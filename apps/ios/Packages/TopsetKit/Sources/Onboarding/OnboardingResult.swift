@@ -1,6 +1,7 @@
 /// Where onboarding hands over once setup is finished, from the first-program
-/// step. `AppFeature` opens it.
-public enum OnboardingResult: Hashable, Sendable {
+/// step. `AppFeature` opens it, after the guide. The raw value is kept while the
+/// guide runs, in case the app is closed on the way.
+public enum OnboardingResult: String, Hashable, Sendable {
     /// Ask what they want most and open the ready-made program for it.
     case buildForMe
     /// Open the program builder.

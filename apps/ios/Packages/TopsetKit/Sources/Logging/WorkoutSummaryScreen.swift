@@ -39,6 +39,7 @@ struct WorkoutSummaryScreen: View {
     }
 
     @Environment(\.modelContext) private var context
+    @Environment(\.practice) private var practice
     @State private var writingNote = false
     /// The early deload this workout found, until the lifter answers it.
     @State private var deload: EarlyDeload?
@@ -47,6 +48,16 @@ struct WorkoutSummaryScreen: View {
     @State private var opened: WorkoutResult.NextTime?
 
     var body: some View {
+        ScrollViewReader { proxy in
+            page
+                // The guide is about Next time, which can sit under the fold.
+                .onChange(of: week, initial: true) {
+                    if practice != nil { proxy.scrollTo(NextTimeSection.practiceID, anchor: .bottom) }
+                }
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
@@ -70,18 +81,22 @@ struct WorkoutSummaryScreen: View {
                     NextTimeSection(next: summary.next, isNewHere: isNewHere) { opened = $0 }
                         // The week is read after the screen opens, so the section starts over once it says.
                         .id(isNewHere)
+                    Color.clear.frame(height: 0).id(NextTimeSection.practiceID)
                 }
                 if !summary.workOn.isEmpty {
                     SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
                 }
-                WeeklySummaryOffer(permissions: permissions)
+                if practice == nil { WeeklySummaryOffer(permissions: permissions) }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
         .navigationBarBackButtonHidden()
-        .safeAreaBar(edge: .bottom) { dock }
+        .safeAreaBar(edge: .bottom) {
+            // The guide's card has the way on, so Done would only repeat it.
+            if practice == nil { dock }
+        }
         .sheet(isPresented: $writingNote) {
             NoteSheet(initial: workout.note ?? "", exerciseID: workout.orderedExercises.first?.exerciseID) { text, _ in
                 WorkoutLog(context: context).saveNote(text, on: workout)
@@ -92,6 +107,7 @@ struct WorkoutSummaryScreen: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Share", systemImage: "square.and.arrow.up") { sharing = true }
+                    .disabled(practice != nil)
             }
         }
         .cueOnAppear(.workoutDone)
