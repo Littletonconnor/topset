@@ -162,6 +162,10 @@ struct GoalSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                SceneSection(
+                    SceneCard(
+                        exerciseID ?? "bodyweight-squat", title: Text("Give yourself a number"),
+                        detail: Text("Today shows how close you are."), size: .strip))
                 Picker("Target", selection: $exerciseID) {
                     Text("Body weight").tag(String?.none)
                     ForEach(lifts, id: \.exerciseID) { lift in Text(lift.name).tag(Optional(lift.exerciseID)) }

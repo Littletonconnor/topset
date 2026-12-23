@@ -34,10 +34,9 @@ public struct FromNowOnSheet: View {
                 if let entry = book.saveFromNowOn([ProgramBook.update(updated)], plan: plan) { onSaved(entry) }
             }
         } else {
-            ContentUnavailableView(
-                "Not in your program",
-                systemImage: "calendar.badge.exclamationmark",
-                description: Text("This exercise isn't in the running program any more."))
+            EmptyPage(
+                "front-rack-carry", title: Text("Only in today's workout"),
+                detail: Text("To train it every week, add it to a day in Programs."))
         }
     }
 }

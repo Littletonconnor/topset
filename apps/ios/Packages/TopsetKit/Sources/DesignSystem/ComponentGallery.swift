@@ -45,6 +45,7 @@ public enum ComponentGallery {
             Entry(id: "week-load-bars", view: AnyView(weekLoadBars)),
             Entry(id: "block-climbs", view: AnyView(blockClimbs)),
             Entry(id: "miles-ridges", view: AnyView(milesRidges)),
+            Entry(id: "outing-strips", view: AnyView(outingStrips)),
             Entry(id: "bar-glyphs", view: AnyView(barGlyphs)),
             Entry(id: "scene-choices", view: AnyView(sceneChoices)),
             Entry(id: "picture-tiles", view: AnyView(pictureTiles)),

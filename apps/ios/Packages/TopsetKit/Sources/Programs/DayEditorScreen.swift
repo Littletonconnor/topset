@@ -32,7 +32,7 @@ struct DayEditorScreen: View {
         if let day = draft.day(dayKey) {
             content(day)
         } else {
-            ContentUnavailableView("Day removed", systemImage: "calendar.badge.minus")
+            removed
         }
     }
 

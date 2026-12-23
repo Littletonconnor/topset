@@ -86,6 +86,16 @@ extension ComponentGallery {
         .frame(height: 560)
     }
 
+    @MainActor static var outingStrips: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            OutingStrip(share: 1, isWalk: false, light: .day)
+            OutingStrip(share: 0.6, isWalk: true, light: .dusk)
+            OutingStrip(share: 0.05, isWalk: true, light: .night)
+        }
+        .padding(Space.s4)
+        .cardSurface()
+    }
+
     @MainActor static var barGlyphs: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             BarGlyph(plates: [])

@@ -10,22 +10,27 @@ public struct LiftScene: View {
     private let light: TrailLight
     private let across: CGFloat
     private let share: CGFloat
+    private let sunAcross: CGFloat?
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
     ///   - light: the hour the scene is in.
     ///   - across: where the lifter stands, from 0 at the leading edge to 1.
     ///   - share: how much of the height the drawing takes, less where words need the sky.
-    public init(_ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.92) {
+    ///   - sunAcross: where the sun is, when words or a button need its usual place; past the edges leaves it out.
+    public init(
+        _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.92, sunAcross: CGFloat? = nil
+    ) {
         self.exerciseID = exerciseID
         self.light = light
         self.across = across
         self.share = share
+        self.sunAcross = sunAcross
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let layout = LiftSceneLayout(size: proxy.size, across: across, share: share)
+            let layout = LiftSceneLayout(size: proxy.size, across: across, share: share, sunAcross: sunAcross)
             let name = ExerciseIconMap.drawing(for: exerciseID)
             ZStack(alignment: .topLeading) {
                 Landscape(light: light, layout: layout)
@@ -50,6 +55,7 @@ struct LiftSceneLayout: Equatable {
     let size: CGSize
     let across: CGFloat
     var share: CGFloat = 0.92
+    var sunAcross: CGFloat?
 
     /// The drawing's square side.
     var figure: CGFloat { min(size.height * share, size.width * 0.8) }
@@ -68,7 +74,7 @@ struct LiftSceneLayout: Equatable {
     /// Away from the lifter, so it never shines through them.
     var sun: CGRect {
         let side = min(34, size.height * 0.24)
-        let middle = size.width * (across > 0.45 ? across - 0.38 : across + 0.42)
+        let middle = size.width * (sunAcross ?? (across > 0.45 ? across - 0.38 : across + 0.42))
         // A small lifter leaves the sky to the words, so the sun rises from behind the hills.
         let top: CGFloat = share < 0.7 ? 0.48 : 0.16
         return CGRect(x: middle - side / 2, y: size.height * top, width: side, height: side)

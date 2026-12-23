@@ -90,6 +90,17 @@ nonisolated enum TodayState: Equatable {
         }
     }
 
+    /// The one line under the title on the Lock Screen: "6 exercises",
+    /// "Friday", "14 of 22 sets".
+    func short(now: Date, calendar: Calendar = .current) -> String {
+        switch self {
+        case .today(let session): Self.exerciseCount(session)
+        case .later(let session): WidgetText.when(session, now: now, calendar: calendar)
+        case .done: "Done today"
+        default: detail
+        }
+    }
+
     /// Lock Screen inline, beside the date: "Upper B today",
     /// "Upper B on Friday". The workout itself is in the Live Activity.
     func inline(now: Date, calendar: Calendar = .current) -> String {
@@ -103,11 +114,6 @@ nonisolated enum TodayState: Equatable {
         }
     }
 
-    /// The first exercise and its load or target: "Bench Press 185 lb".
-    static func first(_ session: WidgetSnapshot.Session) -> String? {
-        session.exercises.first.map(lift)
-    }
-
     /// "Bench Press 185 lb", or its target when no load is set.
     static func lift(_ exercise: WidgetSnapshot.Session.Exercise) -> String {
         [exercise.name, exercise.load ?? exercise.target].joined(separator: " ")
@@ -115,9 +121,13 @@ nonisolated enum TodayState: Equatable {
 
     /// "5 exercises · 45 min", without the minutes when the plan has none.
     static func size(_ session: WidgetSnapshot.Session) -> String {
-        let count = session.exercises.count
-        let exercises = count == 1 ? "1 exercise" : "\(count) exercises"
+        let exercises = exerciseCount(session)
         return session.minutes.map { "\(exercises) · \($0) min" } ?? exercises
+    }
+
+    private static func exerciseCount(_ session: WidgetSnapshot.Session) -> String {
+        let count = session.exercises.count
+        return count == 1 ? "1 exercise" : "\(count) exercises"
     }
 
     static func minutes(since start: Date, now: Date) -> Int {

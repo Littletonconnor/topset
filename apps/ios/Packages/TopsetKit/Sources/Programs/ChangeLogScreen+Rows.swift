@@ -18,9 +18,9 @@ extension ChangeLogScreen {
                 CardButton("Ask your AI", .gray, systemImage: "sparkles") { onStart(.ask) }
             }
         } else {
-            ContentUnavailableView(
-                "No versions yet", systemImage: "clock.arrow.circlepath",
-                description: Text("Every program change lands here with who made it. Undo any of them."))
+            SceneCard(
+                "front-rack-carry", title: Text("Every change, kept"),
+                detail: Text("Each program change lands here with who made it. Undo any of them."))
         }
     }
 

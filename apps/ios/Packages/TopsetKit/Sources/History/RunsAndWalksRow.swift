@@ -4,15 +4,15 @@ import Store
 import SwiftUI
 import Training
 
-/// The way into Runs and walks at the top of History: how far this week, the
-/// last one, and the last 12 weeks as small bars with this week in blue.
+/// The way into Runs and walks at the top of History: the runner or walker of
+/// the last one in the landscape, with how far this week over the sky.
 struct RunsAndWalksRow: View {
     /// What the row says, worked out once per load off the main actor.
     nonisolated struct Figures: Equatable, Sendable {
         let title: String
         let detail: String
-        /// Each week's share of the biggest one, oldest first.
-        let bars: [Double]
+        /// The last one's exercise, for the picture.
+        let exerciseID: String
 
         @concurrent
         static func of(_ outings: [RunSummary], now: Date) async -> Figures? { Figures(outings, now: now) }
@@ -36,8 +36,7 @@ struct RunsAndWalksRow: View {
                 ? String(localized: "Distance, mile times and splits")
                 : String(localized: "Distance, km times and splits")
             detail = week > 0 ? latest : offers
-            let most = weeks.map(\.metres).max() ?? 0
-            bars = weeks.map { most > 0 ? $0.metres / most : 0 }
+            exerciseID = last.exerciseID
         }
     }
 
@@ -51,40 +50,14 @@ struct RunsAndWalksRow: View {
 
     /// Nil until they load: the row keeps its place and height.
     let figures: Figures?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            Image(systemName: "figure.run")
-                .font(.topsetTitle2).foregroundStyle(Palette.dataRun)
-                .frame(width: 44, height: 44)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: figures?.title ?? " ").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: figures?.detail ?? " ").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            .monospacedDigit()
-            Spacer(minLength: Space.s2)
-            if let figures, !typeSize.isAccessibilitySize { bars(figures.bars) }
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
+        SceneCard(
+            figures?.exerciseID ?? RunExercises.outdoor, title: Text(verbatim: figures?.title ?? " "),
+            detail: Text(verbatim: figures?.detail ?? " "), size: .strip
+        )
         .contentShape(.rect)
-        .cardSurface()
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows your runs and walks")
-    }
-
-    private func bars(_ shares: [Double]) -> some View {
-        HStack(alignment: .bottom, spacing: 2) {
-            ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
-                Capsule()
-                    .fill(index == shares.count - 1 ? Palette.dataRun : Palette.fillControlStrong)
-                    .frame(width: 4, height: max(3, 28 * share))
-            }
-        }
-        .frame(height: 28, alignment: .bottom)
-        .accessibilityHidden(true)
     }
 }

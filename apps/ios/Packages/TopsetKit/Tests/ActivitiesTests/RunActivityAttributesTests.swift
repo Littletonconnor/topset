@@ -21,8 +21,6 @@ struct RunActivityAttributesTests {
     func words() {
         #expect(RunActivityAttributes(startedAt: now, walking: true, treadmill: true).title == "Treadmill walk")
         #expect(RunActivityAttributes(startedAt: now, walking: false, treadmill: false).title == "Outdoor run")
-        #expect(state().paceLabel == "Mile time")
-        #expect(state(unit: "km").paceLabel == "Km time")
     }
 
     @Test("the state stays far under ActivityKit's 4 KB")

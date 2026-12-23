@@ -35,7 +35,8 @@ struct TodayStateTests {
         #expect(state.eyebrow(now: now, calendar: calendar) == "Today")
         #expect(state.detail == "1 exercise · 45 min")
         #expect(state.inline(now: now, calendar: calendar) == "Deadlift today")
-        #expect(state.session.flatMap(TodayState.first) == "Deadlift 315 lb")
+        #expect(state.session?.exercises.first.map(TodayState.lift) == "Deadlift 315 lb")
+        #expect(state.short(now: now, calendar: calendar) == "1 exercise")
     }
 
     @Test func aLaterDayNamesTheWorkoutAndItsDay() {
@@ -43,6 +44,7 @@ struct TodayStateTests {
         #expect(state.eyebrow(now: now, calendar: calendar) == "Next · Friday")
         #expect(state.detail == "1 exercise · 45 min")
         #expect(state.inline(now: now, calendar: calendar) == "Deadlift on Friday")
+        #expect(state.short(now: now, calendar: calendar) == "Friday")
     }
 
     @Test func aRunningWorkoutComesFirst() {

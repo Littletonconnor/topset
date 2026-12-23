@@ -100,12 +100,11 @@ struct LiftView: View {
 
     private var rectangular: some View {
         HStack(spacing: Space.s2) {
-            ExerciseIcon(lift?.id ?? "back-squat", size: 44)
+            ExerciseIcon(lift?.id ?? "back-squat", size: 50)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: "\(lift?.shortName ?? "Lift") · Est. max").font(.caption2.weight(.bold))
-                    .widgetAccentable()
-                Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .bold))
-                Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few workouts").font(.caption)
+                Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .bold)).widgetAccentable()
+                Text(verbatim: lift.map { "\($0.shortName), est. max" } ?? "Log a few workouts")
+                    .font(.subheadline).foregroundStyle(.secondary).minimumScaleFactor(0.8)
             }
             .lineLimit(1)
         }

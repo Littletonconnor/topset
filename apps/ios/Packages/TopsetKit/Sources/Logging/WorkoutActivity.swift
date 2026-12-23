@@ -37,13 +37,6 @@ public enum WorkoutActivity {
         let sets = progress.entry(exercise?.id)?.sets ?? [set]
         let working = sets.filter { $0.type.isWork }
         let number = set.type.isWork ? (working.firstIndex { $0.id == set.id } ?? 0) + 1 : nil
-        let gym = set.modelContext.flatMap { Profile(context: $0).current()?.defaultGym?.input }
-        var plates: [Double]?
-        if case .bar(let sides) = LiftLoad(
-            Catalog.exercise(exercise?.exerciseID ?? ""), loadLb: set.loadLb, gym: gym ?? WeightUnit.current.standardGym
-        ) {
-            plates = sides
-        }
         return .init(
             exercise: exercise?.name ?? String(localized: "Next set"),
             exerciseID: exercise?.exerciseID ?? "",
@@ -53,8 +46,7 @@ public enum WorkoutActivity {
             target: exercise.flatMap { ExerciseReadout.target(reps: $0.repRange, rpe: $0.rpeRange, effort: effort) },
             lastTime: exercise?.lastTime,
             part: set.type.isPart ? (set.type == .drop ? .drop : .mini) : nil,
-            missing: SetCheck.missingField(set) == nil ? nil : .number,
-            plates: plates, plateSet: WeightUnit.current == .kilograms ? .kilograms : .pounds
+            missing: SetCheck.missingField(set) == nil ? nil : .number
         )
     }
 

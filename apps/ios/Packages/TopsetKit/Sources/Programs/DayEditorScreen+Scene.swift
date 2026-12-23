@@ -13,4 +13,11 @@ extension DayEditorScreen {
                 title: Text("^[\(day.prescriptions.count) exercise](inflect: true)"),
                 detail: Text("^[\(PlanText.sets(in: day)) set](inflect: true)"), size: .strip))
     }
+
+    /// Shown when the day was taken out from under its open editor.
+    var removed: some View {
+        EmptyPage(
+            "front-rack-carry", title: Text("This day is off the plan"),
+            detail: Text("Go back to edit your other days."))
+    }
 }

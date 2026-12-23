@@ -48,8 +48,8 @@ struct TodayView: View {
     }
 }
 
-/// Next workout on the Lock Screen: the first lift's drawing beside three
-/// lines, a word or two, the workout and one detail. The system draws it in
+/// Next workout on the Lock Screen: the first lift's drawing beside two
+/// lines, the workout and one detail. The system draws it in
 /// one tint, so hierarchy comes from weight and the secondary style.
 struct TodayRectangle: View {
     let state: TodayState
@@ -57,22 +57,14 @@ struct TodayRectangle: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            ExerciseIcon(state.liftID, size: 44)
+            ExerciseIcon(state.liftID, size: 50)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: state.eyebrow(now: now)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(verbatim: state.title).font(.headline).widgetAccentable()
-                Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(verbatim: state.short(now: now)).font(.subheadline).foregroundStyle(.secondary)
             }
             .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var detail: String {
-        switch state {
-        case .today(let session), .later(let session): TodayState.first(session) ?? state.detail
-        default: state.detail
-        }
     }
 }
 

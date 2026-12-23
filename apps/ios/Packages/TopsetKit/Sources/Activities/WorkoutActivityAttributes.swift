@@ -80,12 +80,6 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             return "\(next.exercise) · \(progressText)"
         }
 
-        /// "of 2:30": the length of the running rest, under its label.
-        public var restLength: String {
-            let seconds = max(restSeconds, 0)
-            return String(localized: "of \(seconds / 60):\(String(format: "%02d", seconds % 60))")
-        }
-
         /// "Set 3", or "Warm-up": the compact island once the rest is over.
         public var upNow: String {
             guard let next else { return String(localized: "Go") }
@@ -128,20 +122,10 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
         public var part: Part?
         /// What the set still needs before it can log; nil when ✓ can log it.
         public var missing: Missing?
-        /// The plates to put on each side, as stamped; nil for a lift without a bar.
-        public var plates: [Double]?
-        /// Which gym's plates those are.
-        public var plateSet: PlateSet?
 
         /// A weight, reps or time to type in the app first.
         public enum Missing: String, Codable, Hashable, Sendable {
             case number
-        }
-
-        /// A gym's plates have other sizes and colours in each unit.
-        public enum PlateSet: String, Codable, Hashable, Sendable {
-            case pounds
-            case kilograms
         }
 
         /// The kinds of set that follow a working set in rest-pause, myo-reps and drop sets.
@@ -152,8 +136,7 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
 
         public init(
             exercise: String, exerciseID: String, number: Int?, count: Int, figure: String, target: String?,
-            lastTime: String?, part: Part? = nil, missing: Missing? = nil, plates: [Double]? = nil,
-            plateSet: PlateSet? = nil
+            lastTime: String?, part: Part? = nil, missing: Missing? = nil
         ) {
             self.exercise = exercise
             self.exerciseID = exerciseID
@@ -164,8 +147,6 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             self.lastTime = lastTime
             self.part = part
             self.missing = missing
-            self.plates = plates
-            self.plateSet = plateSet
         }
 
         /// "set 2 of 3", or "warm-up".
@@ -175,17 +156,17 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             return "set \(number) of \(count)"
         }
 
+        /// "Deadlift, set 2", or "Deadlift, warm-up": the short form for the Live Activity.
+        public var label: String {
+            guard part == nil, let number else { return heading }
+            return String(localized: "\(exercise), set \(number)")
+        }
+
         /// "Deadlift · set 2 of 3".
         public var title: String { "\(exercise) · \(place)" }
 
         /// "Deadlift, set 2 of 3": the line over the figure on the Lock Screen.
         public var heading: String { "\(exercise), \(place)" }
-
-        /// "Target 3–5 reps @ 8 · Last time 305 × 5 · 5 · 4", or nil with neither.
-        public var readyLine: String? {
-            let parts = [target, lastTime.map { String(localized: "Last time \($0)") }].compactMap { $0 }
-            return parts.isEmpty ? nil : parts.joined(separator: " · ")
-        }
 
         /// "Deadlift, set 2 of 3: 315 × 5.": what the Live Activity says when a rest ends.
         public var alertBody: String { String(localized: "\(exercise), \(place): \(figure).") }
