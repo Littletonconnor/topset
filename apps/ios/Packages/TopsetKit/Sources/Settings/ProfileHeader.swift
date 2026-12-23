@@ -40,6 +40,10 @@ struct ProfileHeader: View {
         }
         .padding(.vertical, Space.s1)
         .frame(maxWidth: .infinity, minHeight: plain ? nil : 118, alignment: plain ? .leading : .topLeading)
+        // The list's own is grey, which the land hides.
+        .overlay(alignment: .trailing) {
+            if plain { Chevron.likeLinks } else { Chevron(on: light) }
+        }
     }
 
     private var initial: String {

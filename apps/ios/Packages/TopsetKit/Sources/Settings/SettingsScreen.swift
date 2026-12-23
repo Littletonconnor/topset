@@ -73,6 +73,8 @@ public struct SettingsScreen: View {
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
             .navigationTitle("You")
+            // This tab has no buttons in the bar, so a title under it leaves the bar an empty gap.
+            .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(for: SettingsPage.self) { page in
                 if let athlete = athletes.first { destination(page, athlete: athlete) }
             }
@@ -90,6 +92,8 @@ public struct SettingsScreen: View {
         Section {
             NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
                 .listRowBackground(ProfileHeaderLand(goal: athlete.goal))
+                .listRowSeparator(.hidden)
+                .navigationLinkIndicatorVisibility(.hidden)
             NavigationLink(value: SettingsPage.body) {
                 SettingsLabel(
                     "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass")
