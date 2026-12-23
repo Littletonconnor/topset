@@ -4,8 +4,10 @@ import SwiftData
 import SwiftUI
 
 /// The History tab: your runs and walks in one row once you have some, what
-/// you lifted lately, then every lift A to Z, each opening its page. Search sits under the title; the calendar button in the
-/// bar pushes the month, with the days you trained and each day's sets.
+/// you lifted lately, then every lift A to Z, each opening its page. Search
+/// comes up beside the shrunken tab bar as you scroll (`LiftSearch`); the
+/// calendar button in the bar pushes the month, with the days you trained and
+/// each day's sets.
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
     @State private var search = ""
@@ -13,6 +15,8 @@ public struct HistoryScreen: View {
     private let onStart: () -> Void
     /// Brings workouts in from another app.
     private let onImport: () -> Void
+    /// A workout or run put away above the tab bar, which rides beside it once it shrinks.
+    private let bottomTaken: Bool
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
     /// The share card for a past workout, drawn by `AppFeature`.
@@ -22,12 +26,14 @@ public struct HistoryScreen: View {
 
     public init(
         onStart: @escaping () -> Void = {}, onImport: @escaping () -> Void = {},
+        bottomTaken: Bool = false,
         onAgain: @escaping (Workout) -> Void = { _ in },
         share: @escaping (ShareMoment) -> AnyView = { _ in AnyView(EmptyView()) },
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
         self.onStart = onStart
         self.onImport = onImport
+        self.bottomTaken = bottomTaken
         self.share = share
         self.recap = recap
         self.onAgain = onAgain
@@ -55,7 +61,7 @@ public struct HistoryScreen: View {
             }
             .background(Palette.bg)
             .navigationTitle("History")
-            // Large beside the calendar button: a title under the bar opens shrunk when search is always shown.
+            // Large beside the calendar button: a title under the bar opens shrunk when search sits under it.
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -65,10 +71,7 @@ public struct HistoryScreen: View {
                     .accessibilityHint("Shows the days you trained")
                 }
             }
-            // Under the title because the tab bar would cover one at the bottom.
-            .searchable(
-                text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your lifts"
-            )
+            .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
             .navigationDestination(for: HistoryCalendar.Route.self) { _ in
                 HistoryCalendar(onAgain: onAgain, share: share)
             }
