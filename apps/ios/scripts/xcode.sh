@@ -454,7 +454,9 @@ case "${1:-}" in
     out="$PWD/build/screenshots"
     rm -rf "$out"
     mkdir -p "$out"
-    find_simulator
+    # An iPhone with one screen: simctl refuses to photograph an iPhone Duo
+    # without being told which of its two displays to use.
+    find_simulator "${SIMULATOR:-iphone \d+ pro$}"
     boot
     # A fixed status bar, so screenshots differ only when the app does.
     xcrun simctl status_bar "$simulator_id" override --time 9:41 \
