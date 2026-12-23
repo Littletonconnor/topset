@@ -50,4 +50,20 @@ struct ProgramFinderTests {
         #expect(finder.find(.muscle, days: 3, athlete: nil))
         #expect(finder.ready?.plan.days.map(\.weekday) == [.mon, .wed, .fri])
     }
+
+    @Test("focus and length are kept when another program is picked")
+    func adjust() throws {
+        let finder = ProgramFinder()
+        let lifter = athlete(.intermediate, days: [.mon, .tue, .thu, .fri])
+        #expect(finder.find(.muscle, athlete: lifter))
+        var block = finder.block
+        block.toggle(.calves)
+        block.weeks = 5
+        #expect(finder.adjust(block))
+        #expect(finder.ready?.plan.focus == ["calves"])
+        let upper = try #require(ReadyProgram.asked(.upper))
+        #expect(finder.change(to: upper, athlete: lifter))
+        #expect(finder.ready?.plan.focus == ["calves"])
+        #expect(finder.ready?.plan.weeks == 5)
+    }
 }

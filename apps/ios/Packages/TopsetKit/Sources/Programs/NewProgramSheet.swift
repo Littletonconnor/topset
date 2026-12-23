@@ -17,6 +17,7 @@ struct NewProgramSheet: View {
         /// The ready-made program the answers lead to, one of its days, and the rest of the library.
         case ready
         case readyDay(String)
+        case readyAdjust
         case readyLibrary
         case week
         case day(String)
@@ -84,6 +85,7 @@ struct NewProgramSheet: View {
             case .ready: readyScreen(draft)
             case .readyDay(let key):
                 if let input = finder.input { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
+            case .readyAdjust: ReadyAdjustScreen(block: Binding(get: { finder.block }, set: adjust))
             case .readyLibrary: ReadyLibraryScreen(shownID: finder.ready?.program.id ?? "", onPick: change)
             case .week:
                 WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }, onNext: { path.append(.review) })
@@ -102,7 +104,8 @@ struct NewProgramSheet: View {
         if let ready = finder.ready, let input = finder.input {
             ReadyProgramScreen(
                 ready: ready, draft: draft, input: input, after: finder.after,
-                onDay: { path.append(.readyDay($0)) }, onOthers: { path.append(.readyLibrary) }, onStart: save
+                onDay: { path.append(.readyDay($0)) }, onAdjust: { path.append(.readyAdjust) },
+                onOthers: { path.append(.readyLibrary) }, onStart: save
             )
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -184,6 +187,18 @@ extension NewProgramSheet {
         guard finder.change(to: program, athlete: athletes.first) else { return }
         draftReady()
         path.removeLast()
+    }
+
+    /// Muscles to bring up fit the program again; a new length only moves the deload.
+    private func adjust(_ block: BlockChoices) {
+        let refits = block.focus != finder.block.focus
+        guard finder.adjust(block) else { return }
+        if refits {
+            draftReady()
+        } else {
+            draft?.plan.weeks = block.weeks
+            draft?.plan.deload = PlanDeload(weeks: [block.weeks])
+        }
     }
 
     private func showReady() {

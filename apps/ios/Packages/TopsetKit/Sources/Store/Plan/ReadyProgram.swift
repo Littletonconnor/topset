@@ -20,6 +20,10 @@ public struct ReadyProgram: Hashable, Sendable {
         public var equipment: Set<GymEquipment>
         /// Movement patterns the lifter's limits rule out: "vertical_push" for a sore shoulder.
         public var avoid: Set<String>
+        /// Up to two muscles to bring up, when the lifter asks for them.
+        public var focus: [BlockChoices.Focus] = []
+        /// How long the block runs, its last week a deload.
+        public var weeks = BlockChoices.defaultWeeks
 
         public init(
             experience: Experience, weekdays: [Weekday], sessionMinutes: Int? = nil, gymName: String? = nil,
@@ -55,7 +59,6 @@ public struct ReadyProgram: Hashable, Sendable {
         }
     }
 
-    public static let weeks = 6
     /// The most days a week a program is planned over.
     static let maxDays = 6
 
@@ -75,17 +78,20 @@ public struct ReadyProgram: Hashable, Sendable {
     /// `program` fitted to the lifter, or nil when they have no days or nothing fits.
     public static func make(_ program: ReadyPrograms.Program, for input: Input) -> ReadyProgram? {
         guard !input.weekdays.isEmpty else { return nil }
-        let week = library.week(program, days: min(maxDays, input.weekdays.count), for: input.lifter)
+        let fitted = library.week(program, days: min(maxDays, input.weekdays.count), for: input.lifter)
+        let muscles = input.focus.flatMap(\.muscles)
+        let week = library.focused(fitted, on: muscles, goal: program.goal, for: input.lifter)
         guard !week.isEmpty else { return nil }
         let weekdays = spread(week.count, over: input.weekdays)
         let days = zip(week, weekdays).map { day, weekday in
             let planned = ProgramDay(
                 dayKey: "", name: day.name, weekday: weekday, prescriptions: day.lifts.map(prescription))
-            return trimmed(planned, to: input.sessionMinutes)
+            return trimmed(planned, to: input.sessionMinutes, keeping: Set(muscles.map(\.rawValue)))
         }
         let plan = ProgramSpec(
-            name: program.name, goal: program.goal.rawValue, weeks: weeks, deload: PlanDeload(weeks: [weeks]),
-            ramp: true, progression: .double(), days: PlanKeys.assigningKeys(days))
+            name: program.name, goal: program.goal.rawValue, weeks: input.weeks,
+            deload: PlanDeload(weeks: [input.weeks]), ramp: true, progression: .double(),
+            focus: input.focus.compactMap(\.muscles.first?.rawValue), days: PlanKeys.assigningKeys(days))
         return ReadyProgram(program: program, plan: plan)
     }
 
@@ -118,17 +124,25 @@ public struct ReadyProgram: Hashable, Sendable {
     }
 
     /// Cuts a day to the lifter's time: sets of small lifts down to 2 each,
-    /// then small lifts from the end, then sets of big lifts.
-    static func trimmed(_ day: ProgramDay, to minutes: Int?) -> ProgramDay {
+    /// then small lifts from the end, then sets of big lifts. Lifts for a
+    /// muscle being brought up give sets last and are never removed.
+    static func trimmed(_ day: ProgramDay, to minutes: Int?, keeping muscles: Set<String> = []) -> ProgramDay {
         guard let minutes, minutes > 0 else { return day }
         var day = day
-        func isSmall(_ slot: Prescription) -> Bool { Catalog.exercise(slot.exerciseID)?.mechanic == .isolation }
+        func isKept(_ slot: Prescription) -> Bool {
+            !muscles.isDisjoint(with: Catalog.exercise(slot.exerciseID)?.primaryMuscles ?? [])
+        }
+        func isSmall(_ slot: Prescription) -> Bool {
+            Catalog.exercise(slot.exerciseID)?.mechanic == .isolation && !isKept(slot)
+        }
         while PlanText.minutes(day) > minutes {
             if let index = day.prescriptions.lastIndex(where: { isSmall($0) && $0.sets > 2 }) {
                 day.prescriptions[index].sets -= 1
             } else if let index = day.prescriptions.lastIndex(where: isSmall) {
                 day.prescriptions.remove(at: index)
-            } else if let index = day.prescriptions.lastIndex(where: { $0.sets > 2 }) {
+            } else if let index = day.prescriptions.lastIndex(where: { $0.sets > 2 && !isKept($0) })
+                ?? day.prescriptions.lastIndex(where: { $0.sets > 2 })
+            {
                 day.prescriptions[index].sets -= 1
             } else {
                 break

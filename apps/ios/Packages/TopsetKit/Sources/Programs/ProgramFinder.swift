@@ -33,6 +33,24 @@ final class ProgramFinder {
         return true
     }
 
+    /// The muscles to bring up and the length, as Focus and length shows them.
+    var block: BlockChoices {
+        BlockChoices(
+            goal: ready?.program.goal ?? .general, focus: input?.focus ?? [], weekdays: input?.weekdays ?? [],
+            sessionMinutes: input?.sessionMinutes, weeks: input?.weeks ?? BlockChoices.defaultWeeks)
+    }
+
+    /// Fits the same program again with muscles to bring up or another length.
+    func adjust(_ block: BlockChoices) -> Bool {
+        guard let ready, var input else { return false }
+        input.focus = block.focus
+        input.weeks = block.weeks
+        guard let found = ReadyProgram.make(ready.program, for: input) else { return false }
+        self.input = input
+        self.ready = found
+        return true
+    }
+
     /// Fits a program picked from the list instead, to every day the lifter trains.
     func change(to program: ReadyPrograms.Program, athlete: Athlete?) -> Bool {
         guard var input else { return false }

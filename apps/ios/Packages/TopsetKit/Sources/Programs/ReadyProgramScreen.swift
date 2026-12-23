@@ -15,6 +15,7 @@ struct ReadyProgramScreen: View {
     /// The program a new lifter asked for, to do after First Full Body.
     let after: String?
     let onDay: (String) -> Void
+    let onAdjust: () -> Void
     let onOthers: () -> Void
     let onStart: (Date) -> Void
 
@@ -36,6 +37,10 @@ struct ReadyProgramScreen: View {
             }
             weekSection
             Section {
+                Button(action: onAdjust) {
+                    Label("Focus and length", systemImage: "slider.horizontal.3")
+                }
+                .listRowBackground(Palette.surface1)
                 Button(action: onOthers) {
                     Label("See other programs", systemImage: "list.bullet.rectangle")
                 }

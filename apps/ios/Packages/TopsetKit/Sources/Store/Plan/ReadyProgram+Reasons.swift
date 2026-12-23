@@ -8,7 +8,12 @@ extension ReadyProgram {
     public func reasons(for plan: ProgramSpec, input: Input) -> [ReadyPrograms.Reason] {
         var lines: [ReadyPrograms.Reason] = []
         if let volume = volumeReason(plan, input: input) { lines.append(volume) }
-        lines += program.reasons.prefix(lines.isEmpty ? 2 : 1)
+        // The program's own reasons describe its lifts and order as written.
+        if input.focus.isEmpty {
+            lines += program.reasons.prefix(lines.isEmpty ? 2 : 1)
+        } else if let focus = focusReason(input) {
+            lines.append(focus)
+        }
         if plan.days.count < min(Self.maxDays, input.weekdays.count) {
             lines.append(
                 ReadyPrograms.Reason(
@@ -22,6 +27,16 @@ extension ReadyProgram {
     /// "4 days a week · 6 weeks".
     public static func line(_ plan: ProgramSpec) -> String {
         String(localized: "\(plan.days.count) days a week · \(plan.weeks) weeks")
+    }
+
+    /// "Side delts come up": what the lifter asked to bring up, early in its workouts.
+    private func focusReason(_ input: Input) -> ReadyPrograms.Reason? {
+        let choices = BlockChoices(goal: program.goal, focus: input.focus, weekdays: input.weekdays)
+        return choices.focusText.map { names in
+            ReadyPrograms.Reason(
+                title: String(localized: "Brings up \(names.lowercased())"),
+                text: String(localized: "Trained early in the workout, while you are fresh."))
+        }
     }
 
     /// Only when every muscle is in its range on a program that trains it that much.

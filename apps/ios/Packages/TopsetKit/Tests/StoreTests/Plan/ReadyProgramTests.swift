@@ -110,6 +110,53 @@ struct ReadyProgramTests {
 }
 
 extension ReadyProgramTests {
+    @Test("a muscle to bring up passes the fit check in every program, and nothing else goes over its range")
+    func focus() throws {
+        for program in ReadyProgram.all {
+            for muscle in BlockChoices.Focus.allCases {
+                var lifter = input(days: four)
+                lifter.focus = [muscle]
+                let plan = try #require(ReadyProgram.make(program, for: lifter)).plan
+                #expect(plan.focus.count == 1)
+                let fit = ProgramFit(
+                    plan: plan,
+                    context: ProgramFit.Context(
+                        lifter: ProgramFit.Lifter(
+                            weekdays: four.map(\.rawValue), sessionMinutes: nil, experience: .intermediate),
+                        gymName: nil))
+                let row = try #require(fit.rows.first { $0.check == .focus })
+                #expect(row.status == .ok, "\(program.name), \(muscle.name): \(row.detail)")
+                let volume = try #require(fit.rows.first { $0.check == .volume })
+                #expect(!volume.detail.contains("over"), "\(program.name), \(muscle.name): \(volume.detail)")
+            }
+        }
+    }
+
+    @Test("a short workout keeps the lifts for a muscle being brought up")
+    func focusInShortWorkouts() throws {
+        var lifter = input(days: four)
+        lifter.focus = [.sideDelts]
+        let long = try #require(ReadyProgram.make(.muscle, for: lifter)).plan
+        lifter.sessionMinutes = 45
+        let short = try #require(ReadyProgram.make(.muscle, for: lifter)).plan
+        let raises = { (plan: ProgramSpec) in
+            plan.days.flatMap(\.prescriptions).filter {
+                Catalog.exercise($0.exerciseID)?.primaryMuscles.contains("side_delts") ?? false
+            }.count
+        }
+        #expect(raises(long) > 0)
+        #expect(raises(short) == raises(long))
+    }
+
+    @Test("the length picked sets the weeks and puts the deload last")
+    func length() throws {
+        var lifter = input(days: four)
+        lifter.weeks = 4
+        let plan = try #require(ReadyProgram.make(.muscle, for: lifter)).plan
+        #expect(plan.weeks == 4)
+        #expect(plan.deload?.weeks == [4])
+    }
+
     @Test("an answer opens its program inside the budget")
     func answerBudget() throws {
         let limit = try Self.budget("ready_program")

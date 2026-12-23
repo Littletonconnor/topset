@@ -17,6 +17,22 @@ public struct BlockChoices: Hashable, Sendable {
 
         public var id: String { rawValue }
 
+        /// The muscles it trains, the one a plan's `focus` names first: the
+        /// catalog splits the back into lats and upper back.
+        var muscles: [Muscle] {
+            switch self {
+            case .chest: [.chest]
+            case .back: [.lats, .upperBack]
+            case .sideDelts: [.sideDelts]
+            case .rearDelts: [.rearDelts]
+            case .biceps: [.biceps]
+            case .triceps: [.triceps]
+            case .quads: [.quads]
+            case .hamstrings: [.hamstrings]
+            case .calves: [.calves]
+            }
+        }
+
         /// "Side delts".
         public var name: String {
             switch self {
