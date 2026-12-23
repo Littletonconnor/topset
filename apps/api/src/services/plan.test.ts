@@ -46,7 +46,7 @@ describe("a program that starts on a Sunday", () => {
   });
 
   test("a start date of today is valid; one that has passed is not", () => {
-    const context = { today: "2026-12-13", equipment: null };
+    const context = { today: "2026-12-13" };
     expect(programErrors(spec("2026-12-13"), [], context)).toEqual([]);
     expect(programErrors(spec("2026-12-16"), [], context)).toEqual([]);
     expect(programErrors(spec("2026-12-12"), [], context).map((f) => f.code)).toEqual(["start_in_past"]);
