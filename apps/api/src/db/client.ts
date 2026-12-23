@@ -1,6 +1,6 @@
 // The connection pool and the Drizzle handle. One small pool per process,
 // with prepared statements on (preparedStatements.ts): the API connects through
-// Supabase's session pooler, which keeps them (RFC 0010, part 2; RFC 0012, part 3).
+// Supabase's session pooler, which keeps them (RFC 0010, parts 2 and 9).
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { athletes } from "./athletes.ts";

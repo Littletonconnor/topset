@@ -1,4 +1,4 @@
-// One member's score in one period of a challenge (RFC 0030, part 6): plan
+// One member's score in one period of a challenge: plan
 // points for a week or a league week, pace for a duel, and
 // days trained against days planned for a goal. Planned days come from the
 // week's frozen plan, or from the plan as it stands for a week not yet frozen.

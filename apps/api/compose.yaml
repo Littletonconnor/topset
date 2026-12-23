@@ -1,4 +1,4 @@
-# Local Postgres for development and tests (RFC 0012, part 4). The same major
+# Local Postgres for development and tests (RFC 0010, part 10). The same major
 # version as the Supabase project. `pnpm db:reset` starts it when it is down.
 name: topset
 

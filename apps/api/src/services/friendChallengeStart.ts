@@ -1,4 +1,4 @@
-// Starting a challenge (RFC 0030, parts 6 and 10): it invites friends and
+// Starting a challenge: it invites friends and
 // waits 3 days; two people run one of each kind at a time, a lifter is in at
 // most 3 leagues, and a duel's starts are its best max in the 12 weeks before.
 import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";

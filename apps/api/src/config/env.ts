@@ -1,4 +1,4 @@
-// The API's environment, parsed once at start (RFC 0011, part 4). A missing or
+// The API's environment, parsed once at start (RFC 0010, part 7). A missing or
 // malformed value stops the process with the variable's name, before it serves.
 import { z } from "zod";
 

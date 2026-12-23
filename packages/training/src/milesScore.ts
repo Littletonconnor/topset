@@ -1,4 +1,4 @@
-// Runs between friends (RFC 0030, part 10): a weekly miles duel, scored on
+// Runs between friends: a weekly miles duel, scored on
 // raw distance or, with "Even it out", as a percent of each runner's own
 // weekly average, and the monthly miles goal a group or a club shares. The
 // server runs it; the phone shows the result.

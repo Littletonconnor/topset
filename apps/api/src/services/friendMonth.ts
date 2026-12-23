@@ -1,4 +1,4 @@
-// Friends in the month (RFC 0030, part 8): last calendar month for the reader
+// Friends in the month: last calendar month for the reader
 // and each friend, each friend's figures through their own sharing switches,
 // and three awards. Every figure compares a lifter with their own plan or
 // their own earlier lifting. MCP never calls this file.

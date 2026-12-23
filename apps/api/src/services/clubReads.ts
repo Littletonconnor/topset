@@ -1,4 +1,4 @@
-// What a running club reads as (RFC 0030, part 10): this month's goal and
+// What a running club reads as: this month's goal and
 // distance, everyone in it with what they ran and on which days (you first,
 // then by name, never ranked), who is invited or said Not now and by whom,
 // whether it is about to close, and the last 12 finished months.

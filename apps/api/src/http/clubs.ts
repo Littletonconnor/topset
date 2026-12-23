@@ -1,4 +1,4 @@
-// /v1/friends/clubs (RFC 0030, part 10): the lifter's running clubs, and
+// /v1/friends/clubs: the lifter's running clubs, and
 // making, renaming, deleting, inviting to, joining, declining, leaving one and
 // setting its goal.
 // Thin: parse, call a service. Mounted under /v1/friends, whose middleware

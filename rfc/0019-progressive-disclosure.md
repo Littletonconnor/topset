@@ -1,6 +1,6 @@
 # RFC 0019: Progressive disclosure
 
-Status: Accepted (15 Dec 2026).
+Status: Accepted (15 Dec 2026). Narrowed to three topics, 16 Dec 2026.
 
 ## Summary
 
@@ -64,7 +64,7 @@ An info sheet is one of five ways Topset explains something, and each fits one k
 | The lifter needs                                                  | Pattern                                                              | In Topset                                        |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
 | To act now: a consequence, an error, a live value, a consent line | On screen, as a footer, a row's detail or a `Notice`                 | "Week 3 only. Next week goes back to the plan."  |
-| What a term, rule or range means, the same for every lifter       | An info sheet, opened from the ⓘ on the header that names the topic  | RPE, deload, sets per muscle                     |
+| What a term, rule or range means, the same for every lifter       | An info sheet, opened from the ⓘ on the header that names the topic  | RPE, sets per muscle                             |
 | Why one computed number is what it is, from their own data        | A popover anchored to that number, holding the lines Topset computed | Why this weight, on a lift's page in the workout |
 | A subject with its own data, controls or more than 120 words      | A screen of its own, reached by a row with a chevron                 | An exercise's history; Topset and AI in About    |
 | To confirm a loss before it happens                               | An action sheet or an alert                                          | Delete a workout                                 |
@@ -103,32 +103,22 @@ In SwiftUI the sheet is one `DesignSystem` view, `InfoSheet`, driven by an `Info
 
 ### 4. Voice
 
-A sheet uses the voice of the rest of the app: plain words, second person, loads in the lifter's unit, whole-number RPE. It reads like a coach at the rack, not a textbook: direct, specific to lifting, and in the lifter's own terms (sets, reps, RPE, the bar). In addition:
+A sheet uses the voice of the rest of the app ([RFC 0020](0020-voice-and-tone.md)), at its most like a coach at the rack and least like a textbook. Four rules belong to sheets alone:
 
 - Lead with the answer. The first sentence must stand alone.
 - Show it with the lifter's numbers. "The plan says 3 × 8–10 and you get 10, 9 and 8" teaches double progression faster than a definition of it.
 - 120 words at most, sources excluded. A topic that needs more is two topics.
-- State what the evidence shows and how strong it is, without hedging every clause. "Studies of trained lifters found…" rather than "some research may suggest…".
-- No exclamation marks, no hype, no "simply" or "just".
-- Name the lifter's choice, not an order: "Under the band is fine for a lighter block," not "Add sets."
+- State what the evidence shows and how strong it is, without hedging every clause. "Studies of trained lifters found…" rather than "some research may suggest…". Name the lifter's choice, not an order: "Under the band is fine for a lighter block," not "Add sets."
 
 ### 5. The topics
 
-From the audit in the Research section, these topics cover the explanations that repeat or that need more than a footer. Each opens from every place below and nowhere else:
+Three ideas have a sheet, because a new lifter cannot guess them from a label:
 
-| Topic                                  | Opens from                                                              |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| Sets per muscle                        | Build › Your week, Review changes                                       |
-| RPE                                    | Setup's progression step, Settings › Training, the sets-and-reps editor |
-| How weights go up (double progression) | Settings › Training, Build › the basics, Edit program                   |
-| Deload                                 | Build › the basics, Edit program                                        |
-| Estimated one-rep max                  | History's lifts list, the import preview                                |
-| Plates and rounding                    | Setup's gym step, Settings › a gym's barbell                            |
-| What your AI can do                    | An AI connection's screen                                               |
-| Versions and undo                      | The Change log, a program day's "From now on"                           |
-| How check-ins work                     | Your AI on Home                                                         |
+- **Sets per muscle**: weekly hard sets against each muscle's band.
+- **RPE**: reps in reserve, the effort scale every set can carry.
+- **How weights go up**: double progression, the other rules, and how a new lift finds its weight.
 
-A new topic is a new `InfoTopic` case, written to part 4 and to the limits its tests check, and added to this table.
+Every other header says enough in its own words. When one does not, the first fix is a better label. A new topic is a new `InfoTopic` case, written to part 4 and to the limits its tests check, and added to this list.
 
 The sets-per-muscle card is the first application. Each muscle keeps its own band, the same one the lifter's AI reads in the training summary (chest 10 to 14, hamstrings 6 to 12), shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, marks the gap to the bottom of a muscle's band with a hatched stretch and the part past its top in solid orange, adds the info button to its header, and drops its footer.
 
@@ -175,7 +165,7 @@ Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summarie
 6. The gains shrink as sets rise. A 67-study meta-regression found diminishing returns for both growth and strength, more pronounced for strength [[10]](#sources). A review of trained men proposed 12 to 20 sets as a standard recommendation and found no significant difference between 12–20 and more than 20 for quadriceps and biceps [[9]](#sources).
 7. Sources disagree on the top of the range. One trial found more growth at 30 to 45 weekly sets than at 18 to 27, with no difference in strength [[7]](#sources); another found no significant differences between 9, 18 and 27 sets [[8]](#sources). Each muscle's band is therefore where most lifters grow well, not a ceiling, and the sheet says so.
 8. Strength needs fewer sets than size: strength gains were similar across volumes in source 7, and flatten earlier in source 10. The sheet tells a lifter training for strength that under 10 can be enough.
-9. Topset has 69 section footers in `apps/ios/Packages/TopsetKit/Sources`. Seventeen explain a topic and move to the eight sheets in part 5 of the proposal. Five repeat what the screen already shows ("Tap one to choose its exercises" under rows with chevrons), duplicate another screen word for word, or describe a readiness score the app no longer has; they are cut. The other 47 are consequences, errors, live values or consent lines, and stay, shortened where they run past 25 words.
+9. Topset has 69 section footers in `apps/ios/Packages/TopsetKit/Sources`. Seventeen explain a topic, and move to the sheets in part 5 or are cut of the proposal. Five repeat what the screen already shows ("Tap one to choose its exercises" under rows with chevrons), duplicate another screen word for word, or describe a readiness score the app no longer has; they are cut. The other 47 are consequences, errors, live values or consent lines, and stay, shortened where they run past 25 words.
 10. Apple's guidance treats the More button as a disclosure tool too: one ellipsis symbol, no border in toolbars, for actions that do not need a prominent place [[11]](#sources) [[12]](#sources) [[13]](#sources). Topset had six More buttons drawn two ways: three in-card circles, each drawn by hand, and three toolbar menus labelled "More" in words, which the History day sheet header showed as a text capsule.
 
 ## Alternatives considered

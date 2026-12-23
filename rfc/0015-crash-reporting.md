@@ -1,6 +1,6 @@
-# RFC 0015: Crash reporting with Sentry
+# RFC 0015: Crash reporting and logging
 
-Status: Accepted (12 Dec 2026). Extended to the API and to log guardrails (parts 7 and 8), 12 Dec 2026.
+Status: Accepted (12 Dec 2026). Extended to the API and to log guardrails (parts 7 and 8), 12 Dec 2026. Logging standard, request event and phone timings (parts 3, 4, 6 and 7), 23 Dec 2026.
 
 ## Summary
 
@@ -9,6 +9,8 @@ A crash on a tester's phone is only fixable once someone can see where in the co
 This RFC adds Sentry's Apple SDK to the iPhone app, started first at launch in release builds, so every crash, app hang and out-of-memory termination is sent to one Sentry project with its stack trace, build number and device. Failures the app survives, such as a save that did not stick or a change the server refused, are sent as they happen, launches and screens are traced, so slow starts and dropped frames show up too, and the app logs what the lifter did in a fixed, searchable shape, so every report arrives with the steps before it. The TestFlight workflow uploads the build's debug symbols to the same project, so the stack trace shows function names, files and lines instead of memory addresses. Reports carry nothing that identifies the lifter and no training data. The free Developer plan covers the expected volume.
 
 The API and MCP server report to a second Sentry project under the same rules (part 7), and lint and repository checks make every new catch report its error and every new log line keep the shape below (part 8), so logs ship with the code instead of being added after a failure nobody could see.
+
+Logs are held to the same bar as crashes. For any request, sync or tap that went wrong or felt slow, one search should say what happened, where and why, without a word that identifies the lifter. Part 4 is the standard every line is written to, part 7 the one event each request leaves, and part 6 the checks a review of the logs runs.
 
 ## Problem
 
@@ -83,15 +85,54 @@ The upload needs `SENTRY_AUTH_TOKEN`, an organization token stored as a GitHub A
 
 ### 3. Survived failures
 
-`Store` holds `Diagnostics`, the one place app code tells crash reporting what happened. Every catch site in the store, sync and export calls `Diagnostics.report(error, area:)` next to its log line. It turns the error into an issue that names the area (such as `sync.putSession`), the error's type and case, and its HTTP status or error code. For a decoding error it adds the path of keys to the field that failed, which names fields and never their values. It never keeps the error's message, because a server's validation message or a system error can quote the lifter's data. Normal conditions are dropped: no network, a cancelled task, an expired sign-in. Each issue is sent once per launch, so a sync retry loop or a list that redraws a broken record cannot spend the quota.
+`Store` holds `Diagnostics`, the one place app code tells crash reporting what happened. Every catch site in the store, sync and export calls `Diagnostics.report(error, area:)` next to its log line. It turns the error into an issue that names the area (such as `sync.putSession`), the error's type and case, and its HTTP status or error code. For a decoding error it adds the path of keys to the field that failed, which names fields and never their values. It never keeps the error's message, because a server's validation message or a system error can quote the lifter's data. Normal conditions never become issues: no network, a cancelled task, an expired sign-in. All but the cancelled task go out as an `expected failure` note with the area and code, so a normal condition that climbs can be seen. Each issue is sent once per launch, so a sync retry loop or a list that redraws a broken record cannot spend the quota.
 
 `Store` cannot import the SDK, which only `AppFeature` links, so `AppFeature` installs a sink into `Diagnostics` at launch. The sink sends each issue as an error event whose fingerprint (the key Sentry groups events by) is its area, kind and code, so one defect is one Sentry issue however often it happens.
 
+A failure the code can carry on from, such as a read that falls back to an empty list, is written `Diagnostics.attempt(try …)`. It answers nil like `try?` and reports the error, with the file as its area. A record from the server the app cannot read is left out of the list and reported by count.
+
 Performance tracing is on for every session: the SDK times app start and records slow and frozen frames [[11]](#sources). Network spans stay off, for the reason in part 5.
+
+Three more things measure speed on lifters' own phones:
+
+- `Diagnostics.timing` times what a lifter waits for: starting, resuming and finishing a workout, logging a set, opening a tab. Each is a note with `ms`, and one over its budget ([RFC 0008](0008-instant.md)) also raises a warning issue, once per launch.
+- Every request to the API is a note naming the endpoint in the contract, never the address, with its `ms`, `status` or `network_code`, and the `request_ref` the server logs too (part 7).
+- Apple's MetricKit hands the app a daily summary of launch time, hangs, scrolling hitches, memory, CPU, disk and network use, and why the app was closed. The SDK forwards those figures and Apple's reports of heavy CPU use, disk writes and slow launches.
 
 ### 4. Logs of what the app did, and how to write them
 
 A crash or issue says where the code failed; logs say what the lifter was doing when it did. `Diagnostics.note` records one step: the app opened or went to the background, a tab or sheet was shown, a workout started, a set was logged, a workout finished, a sync run ended. The sink sends each note as a Sentry log, searchable by its attributes [[12]](#sources), and adds it as a breadcrumb (one of the steps an event arrives with), so every crash and issue carries the trail before it.
+
+#### The standard
+
+Most logs are written for the person writing them: thin lines that say what the code is doing, which someone later has to find and join. The standard here is the opposite, one event rich in context for each thing that happened [[20]](#sources):
+
+| Principle                                                          | In Topset                                                                                                                                                                   |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One wide event per unit of work, built as it runs, sent at the end | Each API request ends in one `request` line; in the app, each sync run and each finished action is that event. A new fact joins the event and never gets a line of its own. |
+| Say what happened, with its context                                | Which tool or route, app or AI, the outcome, the refusal code, how many rows, how long. Never "entering function".                                                          |
+| Many fields, named the same everywhere                             | snake_case with the unit in the key (`ms`, `db_ms`, `rest_seconds`), and one name for one thing in the app and the API.                                                     |
+| Values to search and count                                         | The message is a fixed phrase and every value is a field, so "p95 of logging a set, by build" is a query and not a text search.                                             |
+| Keep every error and every slow request                            | Nothing is sampled, because the traffic is small. If the quota ever bites, ordinary successes go first and failures never do.                                               |
+| Instrument on purpose                                              | What Sentry collects by itself is the floor. It cannot know an outcome that only Topset's code knows.                                                                       |
+
+The source's most useful field is the user's id. Topset sends none, because nothing in a log may identify a lifter. Two random references do part of its job: `request_ref`, made fresh for each request, joins a failure on the phone to the server's line and means nothing afterwards, and the SDK's random number per install counts how many phones a problem reaches.
+
+What never leaves the phone or the server: names, emails, account and record ids, tokens, IP addresses, request paths and bodies, anything typed, exercise and program names, loads, reps, RPE, bests, body and health figures, places, and error messages that might quote any of these. What may leave: counts, durations, statuses, flags, builds, and names the code itself defines.
+
+In code, a line in each half looks like this:
+
+```ts
+// The API: a fact about a request joins its one line.
+addToEvent({ tool: contract.name, tool_outcome: "ok" });
+```
+
+```swift
+// The app: a step a person would describe.
+Diagnostics.note("workout finished", area: "workout", ["exercises": 4, "minutes": 52])
+```
+
+#### How to write a line
 
 Logs are only useful if they can be searched and counted, and that depends on how each one is written. Structured logs, a fixed message with values in named fields, can be filtered and redacted field by field and are cheaper to store and index than free text [[13]](#sources). Conventions that are only written down drift, so the parts that matter are enforced by types [[14]](#sources). Every note and issue follows these rules:
 
@@ -99,7 +140,7 @@ Logs are only useful if they can be searched and counted, and that depends on ho
 2. **The area is the component, lowercase and hyphenated**: `app`, `navigation`, `workout`, `sync`, `program-book`. An issue's area adds the action after a dot, such as `workout-log.save` or `sync.putSession`, because the area is half of the issue's fingerprint. Reuse an existing area before adding one.
 3. **Values go in attributes, with snake_case keys and typed values**: `["exercises": 4, "minutes": 52]`. A value is `Diagnostics.Value`: an integer, a decimal, a flag, or a `.name` from a fixed set such as a tab or an enum case's raw value. Units go in the key (`rest_seconds`, `minutes`), never in the value.
 4. **Nothing the lifter typed, nothing that identifies them, no performance figures**: no names of programs or exercises, no loads, reps, RPE, bests' values or health readings, no record ids, no error messages. What a note may carry is the shape of what the app did: how many exercises or sets, how many bests were set (not what they were), how long a workout or rest lasted, which button or screen was used. These place a bug (a summary that breaks with zero bests, a timer that misfires on long rests) without saying how strong the lifter is. This is why `.name` exists instead of free text: it is for names the code defines.
-5. **Severity follows the kind**: notes are `info`, issues are `error`. A failure the lifter would notice is an issue, not a note.
+5. **Severity follows the kind**: notes are `info`, issues are `error`, and an action over its time budget is a `warning` issue. A failure the lifter would notice is an issue, not a note.
 6. **One note per step a person would describe**, not per function. A note on the set-logging path costs the main thread a lock and a hand-off to one serial background queue, where the Sentry calls run in order, so it stays well inside the 50 ms budget ([RFC 0008](0008-instant.md)); a note inside a loop or a view's body is a mistake.
 
 Sentry tags events with the release, build, environment, device and iOS version itself, so notes never repeat them. Issues carry two tags of their own, `area` and `kind`, which are the fields to filter the issue list by.
@@ -114,11 +155,26 @@ What a report does carry: the stack traces of every thread, the device model, iO
 
 Sentry publishes an MCP server that lists issues and reads their events, stack traces included. Connected to the AI client a maintainer or agent uses, it lets an agent find a crash by build or frequency and open a pull request that fixes it, without a person retyping the crash.
 
+Arriving is not enough; the logs also have to answer. A review of them starts from the open issues and two weeks of logs grouped by message, and asks:
+
+1. **Can one event explain it?** Take a real failure and answer what, where, why and which build from that event alone. Every question left over is a missing field.
+2. **Does every failure arrive?** Read each `catch`, `try?`, `.catch(` and early `return nil`, and ask what the lifter loses there and whether anyone would know. A message in the code that never arrives is a finding too.
+3. **Does a success that wasn't one say so?** A 200 that carries a refusal, a sync that skipped records, a list left empty by a failed read.
+4. **Can the phone and the server be joined?** Take one failed sync and find its request on the server.
+5. **Is it one event or several?** Lines that always appear together are fields of one.
+6. **Is it timed?** Every action with a budget in [RFC 0008](0008-instant.md) sends how long it took, and a breach raises an issue.
+7. **Is a normal failure still recorded?** No network or a declined permission is not an issue, but it is a step in the trail.
+8. **Could a field identify a lifter?** Read real events, not only the code, and check combinations: a rare value beside an exact time can single someone out.
+9. **Would someone act on it?** An issue nobody would fix is noise: fix its cause, lower it to a log or drop it.
+10. **Would anyone hear about it?** A new kind of failure reaches the maintainer through an alert, without anyone going to look.
+
+Findings are ranked by harm: anything that identifies a lifter, then failures nobody would see, then failures nobody could explain, then missing timings, then noise.
+
 ### 7. The API and MCP server
 
 The API depends on `@sentry/node`, pinned like every other dependency, and imports it in one file, `apps/api/src/crashReporting.ts`; lint bans it everywhere else, as it bans each library outside the folder that owns it. `main.ts` starts it before anything else when `SENTRY_DSN` is set, with the environment Railway names (`production`) and the commit Railway serves as the release. Without a DSN it starts nothing: local work, tests and CI send nothing and need no setting. The DSN, like the app's, can only send.
 
-The API already writes every log line as one JSON object to stdout through `src/log.ts` [[15]](#sources). That logger gains a forward: each line also goes to Sentry as a log, its scalar fields as searchable attributes, and an `error` line that carries an error (`err`) also becomes a Sentry issue, tagged with the line's fields. A `warn` line that carries an error becomes an issue too, at Sentry's lower "warning" level: something to work through, not something to wake up for. Each kind of issue is sent at most 20 times an hour, so an outage cannot spend the month's quota; every occurrence is still a log line. Two places make sure an unexpected error reaches that line: the HTTP app's error handler, as before, and `bind`, the one path every MCP tool call takes, which logs `tool failed` with the tool's name before the MCP library turns the error into a reply. Uncaught exceptions and unhandled promise rejections are reported by the SDK itself. On shutdown the process waits up to two seconds for what is queued.
+The API writes every log line as one JSON object to stdout, and in development to `.logs/api.log`, through `src/log.ts` [[15]](#sources). It is a short module of Topset's own, because the format is a single `JSON.stringify` call. That logger gains a forward: each line also goes to Sentry as a log, its scalar fields as searchable attributes, and an `error` line that carries an error (`err`) also becomes a Sentry issue, tagged with the line's fields. A `warn` line that carries an error becomes an issue too, at Sentry's lower "warning" level: something to work through, not something to wake up for. Each kind of issue is sent at most 20 times an hour, so an outage cannot spend the month's quota; every occurrence is still a log line. Two places make sure an unexpected error reaches that line: the HTTP app's error handler, as before, and `bind`, the one path every MCP tool call takes, which logs `tool failed` with the tool's name before the MCP library turns the error into a reply. Uncaught exceptions and unhandled promise rejections are reported by the SDK itself. On shutdown the process waits up to two seconds for what is queued.
 
 The server's privacy rules match the app's. The SDK's data collection is switched off item by item, through a type that fails the build when an SDK update adds an item, so each new kind of data is a decision [[19]](#sources): no user, cookies, headers, request or response bodies, query strings, database query values, MCP tool arguments or results, or local variables. Each event's request is dropped, because a path carries record ids, and request logs name the route as registered (`/v1/sessions/:id`), never the path. Database errors end with the values the query was given, and quote the value they refused; one function, `src/scrub.ts`, cuts those, with emails, tokens and record ids, from every error's text before it is written to stdout or sent. Steps recorded for outgoing calls are dropped, because their addresses name accounts. Tracing stays off: request and database durations are already fields of every request line.
 
@@ -130,6 +186,26 @@ The server's privacy rules match the app's. The SDK's data collection is switche
 - why it was refused: the reply's error code, the reason a sign-in failed, or the contract field and rule a body broke, never the value;
 - `request_ref`, a random id for this one request, returned in the `X-Topset-Request` header. The app may send its own, so a failure on the phone and the server's line can be read together without naming the lifter.
 
+An AI's call to a tool, for example, leaves this (values made up):
+
+```json
+{
+  "level": "info",
+  "msg": "request",
+  "method": "POST",
+  "route": "/v1",
+  "status": 200,
+  "ms": 84.2,
+  "tool": "get_exercise_progress",
+  "tool_outcome": "refused",
+  "refusal": "not_found",
+  "db_queries": 3,
+  "db_ms": 21.7,
+  "db_slowest_ms": 11.3,
+  "request_ref": "1f0c9a52-7d0e-4c57-9f51-0a4f6f0f3b11"
+}
+```
+
 Some requests need a person though nothing threw. A reply slower than one second, and a request from the app that breaks the contract, each raise a warning issue grouped by route. An unreachable database and sign-in keys that cannot be fetched raise an error. Every five minutes one line samples memory and how long the server's thread was held up. The health check is logged only when it is slow or fails; it was half of all lines.
 
 The packages run inside the API or the app and report through them.
@@ -140,7 +216,7 @@ The rules in part 4 apply to both halves, and the build enforces what can be che
 
 1. **Every API log line has one shape.** The lint rule `log-shape` checks each `logger.log(level, message, fields)`: the level is a literal, the message a fixed lowercase phrase, and the fields an object literal whose keys are snake_case. A spread or computed key fails, because a key that cannot be read cannot be checked. The same rule checks every `addToEvent` call; the one spread allowed is the event itself, whose keys were checked where they were added.
 2. **No field names the lifter's data.** One list, `scripts/src/logKeys.ts`, names the words a key may not contain: ids, emails, tokens, paths, names, loads, reps, RPE, health readings and the like. The API's lint rule and the check on the app's `Diagnostics.note` keys both use it. A plural key is a count: `exercises` is allowed, `exercise` is not.
-3. **No caught error disappears.** In the API, the lint rule `caught-errors` requires a catch that binds its error to throw or log it; a failure that is part of normal use, such as a cursor that does not parse, is caught without binding the error. In the app, `pnpm check:repo` requires each catch-all `catch` in `Store` and the targets that import it to call `Diagnostics.report`, throw, hand the error on, or show it to the lifter; an expected case is caught by its pattern or with `try?`. Targets below `Store` cannot reach `Diagnostics` and throw instead.
+3. **No caught error disappears.** In the API, the lint rule `caught-errors` requires a catch that binds its error to throw or log it; a failure that is part of normal use, such as a cursor that does not parse, is caught without binding the error. In the app, `pnpm check:repo` requires each catch-all `catch` in `Store` and the targets that import it to call `Diagnostics.report`, throw, hand the error on, or show it to the lifter; an expected case is caught by its pattern. `try?` is refused on reading or saving the database, encoding, decoding and applying a record, where a failure is never normal: `Diagnostics.attempt` takes its place. Targets below `Store` cannot reach `Diagnostics` and throw instead.
 
 Every rule fails the build rather than warning, so an agent writing new code meets it in the same change.
 

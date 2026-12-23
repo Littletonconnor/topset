@@ -1,5 +1,5 @@
-// Setting a running club's goal for this month and renaming it (RFC 0030,
-// part 10): the club's maker, or the member who joined first once the maker leaves.
+// Setting a running club's goal for this month and renaming it:
+// the club's maker, or the member who joined first once the maker leaves.
 import { eq } from "drizzle-orm";
 import type { ClubGoal, ClubRename } from "@topset/schema/clubs.ts";
 import type { ClubID } from "@topset/schema/ids.ts";
