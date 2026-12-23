@@ -35,7 +35,8 @@ public struct LiveRunScreen: View {
     public init(
         track: RunTrack, walking: Bool, treadmill: Bool, locationDenied: Bool, zones: HeartZones,
         onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping () -> Void,
-        onDiscard: @escaping () -> Void, onDistance: ((Double) -> Void)? = nil, onPutAway: (() -> Void)? = nil, trail: ((CGFloat) -> AnyView)? = nil,
+        onDiscard: @escaping () -> Void, onDistance: ((Double) -> Void)? = nil, onPutAway: (() -> Void)? = nil,
+        trail: ((CGFloat) -> AnyView)? = nil,
         cheers: AnyView? = nil
     ) {
         self.track = track

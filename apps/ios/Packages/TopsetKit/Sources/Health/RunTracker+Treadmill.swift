@@ -28,8 +28,9 @@ extension RunTracker {
         ticking = Task { [weak self] in
             var last = Date.now
             while !Task.isCancelled {
-                do { try await Task.sleep(for: .seconds(Self.tickEvery)) } catch { return }
-                guard let self else { return }
+                // Sleep fails only when the run ends.
+                try? await Task.sleep(for: .seconds(Self.tickEvery))
+                guard let self, !Task.isCancelled else { return }
                 let now = Date.now
                 if now.timeIntervalSince(last) < Self.tickEvery * 3 { self.record(.tick(now)) }
                 last = now
