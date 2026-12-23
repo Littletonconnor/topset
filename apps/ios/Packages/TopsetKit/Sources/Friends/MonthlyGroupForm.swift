@@ -75,7 +75,7 @@ struct FriendPicks: View {
                     if on { picked.remove(person.athleteID) } else { picked.insert(person.athleteID) }
                 } label: {
                     HStack(spacing: Space.s3) {
-                        FriendFace(name: person.displayName, size: 32)
+                        FriendFace(id: person.athleteID, name: person.displayName, size: 32)
                         Text(verbatim: person.displayName).font(.topsetBody).maxLines(1)
                         Spacer(minLength: Space.s2)
                         Image(systemName: on ? "checkmark.circle.fill" : "circle")

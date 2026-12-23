@@ -8,6 +8,8 @@ import SwiftUI
 struct ChallengeInviteRow: View {
     let challenge: ChallengeRecord
     let accepting: String?
+    /// Accept is the page's one solid blue button; on every other row it is tinted.
+    let leads: Bool
     let onAccept: (ChallengeRecord) -> Void
     let onDecline: (ChallengeRecord) -> Void
 
@@ -21,13 +23,13 @@ struct ChallengeInviteRow: View {
             }
             if ChallengeGuide.isNew(challenge.kind) {
                 ChallengeHowItWorks(kind: challenge.kind)
-                    .padding(Space.s3)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
             }
             ButtonPair {
                 CardButton("Not now", .gray) { onDecline(challenge) }
-                CardButton(accepting == challenge.id ? "Joining" : "Accept") { onAccept(challenge) }
-                    .disabled(accepting == challenge.id)
+                CardButton(accepting == challenge.id ? "Joining" : "Accept", leads ? .filled : .tinted) {
+                    onAccept(challenge)
+                }
+                .disabled(accepting == challenge.id)
             }
         }
         .padding(Space.s4)

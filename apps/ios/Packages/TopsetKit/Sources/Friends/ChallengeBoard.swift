@@ -61,7 +61,7 @@ struct BoardRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            FriendFace(name: member.displayName, me: member.me)
+            FriendFace(id: member.athleteID, name: member.displayName, me: member.me)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: member.me ? String(localized: "You") : member.displayName)

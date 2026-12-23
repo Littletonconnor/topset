@@ -95,10 +95,10 @@ export async function programSessions(deps: Deps, caller: Caller, scope: { found
   };
 }
 
-/** The lifter's own exercises get no next target yet; says which, by name. */
+/** A lift of the lifter's own that they have since deleted gets no next target; says which, by name. */
 function outsideCatalog(ids: readonly string[], names: ReadonlyMap<string, string>): string[] {
   const unknown = [...new Set(ids.filter((id) => exerciseById(id) === undefined))].map((id) => names.get(id) ?? id);
-  return unknown.length === 0 ? [] : [`No next targets for exercises outside the catalog: ${unknown.join(", ")}.`];
+  return unknown.length === 0 ? [] : [`No next targets for deleted exercises: ${unknown.join(", ")}.`];
 }
 
 export async function programView(

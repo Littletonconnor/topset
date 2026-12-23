@@ -124,7 +124,7 @@ export const FriendPage = z.object({
 
 export const FriendReportSpec = z.object({
   id: FriendReportID,
-  reason: z.enum(["name", "pretending", "spam", "other"]),
+  reason: z.enum(["name", "photo", "pretending", "spam", "other"]),
 });
 
 export type FriendLink = z.infer<typeof FriendLink>;

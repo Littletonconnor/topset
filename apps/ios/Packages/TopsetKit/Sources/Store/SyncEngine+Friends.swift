@@ -26,6 +26,7 @@ extension SyncEngine {
         case .reportFriend:
             guard parts.count == 3, let reason = FriendReportRecord.Reason(rawValue: parts[2]) else { return }
             try await api.reportFriend(parts[0], report: FriendReportRecord(id: parts[1], reason: reason))
+        case .putPhoto, .deletePhoto: try await sendPhoto(entry.kind, using: api)
         case .declineChallenge: try await api.declineChallenge(entry.recordID)
         case .pauseChallenge: try await api.pauseChallenge(entry.recordID)
         case .leaveChallenge: try await api.leaveChallenge(entry.recordID)
@@ -58,13 +59,14 @@ extension SyncEngine {
         pulledFriendDetailsAt = now
     }
 
-    /// The lifter's switches, clubs, runs together and last month's awards. A
+    /// The lifter's switches, clubs, runs together, last month's awards and friends' photos. A
     /// switch still waiting to go up keeps the phone's value.
     private func pullFriendDetails(into state: FriendsState, using api: TopsetAPI) async throws {
         async let sharing = api.friendSharing()
         async let clubs = api.clubs()
         async let runs = api.runsTogether()
         await pullMonth(into: state, using: api)
+        await pullPhotos(into: state, using: api)
         let latestSharing = try await sharing
         if !waiting(.putFriendSharing) { state.apply(latestSharing) }
         state.apply(try await clubs)
@@ -158,7 +160,7 @@ extension SyncEngine {
         return made
     }
 
-    private func waiting(_ kind: OutboxEntry.Kind) -> Bool {
+    func waiting(_ kind: OutboxEntry.Kind) -> Bool {
         let raw = kind.rawValue
         let predicate = #Predicate<OutboxEntry> { $0.kindRaw == raw }
         return ((try? modelContext.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0) > 0

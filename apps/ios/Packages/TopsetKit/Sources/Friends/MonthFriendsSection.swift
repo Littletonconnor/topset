@@ -29,7 +29,7 @@ struct MonthFriendsSection: View {
                 ForEach(Array(record.people.enumerated()), id: \.element.id) { index, person in
                     if index > 0 { Divider().padding(.leading, 68) }
                     HStack(spacing: Space.s3) {
-                        FriendFace(name: person.displayName, me: person.me)
+                        FriendFace(id: person.athleteID, name: person.displayName, me: person.me)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: person.me ? "You" : person.displayName)
                                 .font(person.me ? .topsetHeadline : .topsetBody)

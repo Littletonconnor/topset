@@ -19,7 +19,7 @@ struct CheersText: Equatable {
     static let freshDays = 2
 
     let line: String
-    let faces: [String]
+    let faces: [CheererRecord]
     let backs: [Back]
 
     /// Nil with no cheers on a recent workout of the reader's.
@@ -35,7 +35,7 @@ struct CheersText: Equatable {
         else { return nil }
         let cheerers = mine.cheeredBy.filter { $0.athleteID != meID }
         line = "\(cheered) \(mine.name)"
-        faces = cheerers.map(\.displayName)
+        faces = cheerers
         backs = cheerers.map { cheerer in
             Back(
                 id: cheerer.athleteID, name: FriendsText.firstName(cheerer.displayName),

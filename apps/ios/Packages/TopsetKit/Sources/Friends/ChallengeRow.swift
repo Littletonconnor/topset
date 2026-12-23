@@ -5,7 +5,8 @@ import SwiftUI
 
 /// One challenge as a row, the same shape for every kind and moment: a lead
 /// (the lift's drawing, the friend's face or the kind's glyph), what and with
-/// whom, the score in words, and at most one small graphic.
+/// whom, and the time left beside one small graphic of the score, or the score
+/// in words where there is no graphic.
 struct ChallengeRow: View {
     let challenge: ChallengeRecord
     let today: String
@@ -19,16 +20,16 @@ struct ChallengeRow: View {
                 Text(verbatim: ChallengeRowText.title(challenge))
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
-                    .maxLines(1)
-                Text(verbatim: ChallengeRowText.detail(challenge, today: today))
+                    .maxLines(2)
+                Text(verbatim: ChallengeRowText.detail(challenge, today: today, besideGraphic: showsGraphic))
                     .font(.topsetFootnote)
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
                     .maxLines(1)
+                    .accessibilityLabel(Text(verbatim: ChallengeRowText.detail(challenge, today: today)))
             }
             Spacer(minLength: Space.s2)
-            // The words beside it say the score; at the largest sizes they need the width.
-            if !typeSize.isAccessibilitySize { graphic }
+            if showsGraphic { graphic }
         }
         .padding(.leading, Space.s4)
         .padding(.vertical, Space.s2)
@@ -36,13 +37,17 @@ struct ChallengeRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Words say the score at the largest sizes, where they need the width,
+    /// and before there is anything to draw.
+    private var showsGraphic: Bool { !typeSize.isAccessibilitySize && ChallengeRowText.hasGraphic(challenge) }
+
     @ViewBuilder
     private var lead: some View {
         let others = challenge.members.filter { !$0.me }
         if challenge.kind == .duel, let lift = challenge.exerciseID {
             ExerciseIcon(lift, size: 40)
         } else if challenge.kind.isPair, let other = others.first {
-            FriendFace(name: other.displayName)
+            FriendFace(id: other.athleteID, name: other.displayName)
         } else {
             ChallengeGlyph(kind: challenge.kind)
         }

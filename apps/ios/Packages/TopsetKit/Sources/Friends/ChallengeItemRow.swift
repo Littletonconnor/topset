@@ -15,6 +15,8 @@ struct ChallengeItemRow: View {
     let onDecline: (ChallengeRecord) -> Void
     /// The lifter is in as many monthly groups as allowed.
     let atGroupLimit: Bool
+    /// An invite's Accept is the page's one solid blue button.
+    let leads: Bool
     let sync: SyncService
 
     var body: some View {
@@ -22,7 +24,8 @@ struct ChallengeItemRow: View {
         case .challenge(let challenge):
             if ChallengeRowText.group(challenge) == .needsYou {
                 ChallengeInviteRow(
-                    challenge: challenge, accepting: accepting, onAccept: onAccept, onDecline: onDecline)
+                    challenge: challenge, accepting: accepting, leads: leads, onAccept: onAccept,
+                    onDecline: onDecline)
             } else {
                 NavigationLink(value: ChallengeRoute(challengeID: challenge.id)) {
                     HStack {
@@ -34,7 +37,7 @@ struct ChallengeItemRow: View {
             }
         case .monthly(let group):
             if group.state == .invited {
-                MonthlyGroupInviteRow(group: group, atLimit: atGroupLimit, sync: sync)
+                MonthlyGroupInviteRow(group: group, atLimit: atGroupLimit, leads: leads, sync: sync)
             } else {
                 NavigationLink(value: ClubRoute(clubID: group.id)) {
                     HStack {
@@ -59,7 +62,7 @@ struct MonthlyGroupRow: View {
         HStack(spacing: Space.s3) {
             MonthlyGroupGlyph()
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: group.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
+                Text(verbatim: group.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(2)
                 Text(verbatim: ClubText.rowLine(group))
                     .font(.topsetFootnote)
                     .monospacedDigit()
@@ -83,6 +86,7 @@ struct MonthlyGroupRow: View {
 struct MonthlyGroupInviteRow: View {
     let group: ClubRecord
     let atLimit: Bool
+    let leads: Bool
     let sync: SyncService
 
     @State private var answering = false
@@ -118,7 +122,7 @@ struct MonthlyGroupInviteRow: View {
             ButtonPair {
                 CardButton("Not now", .gray) { answer(join: false) }
                 if !atLimit {
-                    CardButton(answering ? "Joining" : "Accept") { answer(join: true) }
+                    CardButton(answering ? "Joining" : "Accept", leads ? .filled : .tinted) { answer(join: true) }
                 }
             }
             .disabled(answering)

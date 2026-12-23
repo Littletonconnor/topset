@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "22 December 2026";
+const UPDATED = "23 December 2026";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -27,7 +27,8 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
 <li><b>Crash and error reports:</b> what went wrong in the app or on the server, how long things took, the app version and iPhone model. They never include your email, your name, your training or your Health readings, and they aren't linked to your account.</li>
 </ul>
-<p>Progress photos and your profile photo stay on your iPhone. They never sync, never go in an export and no AI can see them.</p>
+<p>Your profile photo is optional. While Profile photo is on in What friends see, Topset keeps a small copy on its server and shows it only to friends you added. Turn that off, or remove the photo, and the copy is deleted.</p>
+<p>Progress photos stay on your iPhone and never sync. Neither kind of photo goes in an export, and no AI can see them.</p>
 
 <h2>How Topset uses it</h2>
 <ul>

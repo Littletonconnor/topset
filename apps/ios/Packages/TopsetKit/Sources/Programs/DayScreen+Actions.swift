@@ -102,8 +102,11 @@ extension DayScreen {
     func runPending() {
         guard let pending else { return }
         self.pending = nil
-        let row = pending.row
-        switch pending.action {
+        perform(pending.action, on: pending.row)
+    }
+
+    func perform(_ action: DaySlotSheet.Action, on row: DayWeek.Row) {
+        switch action {
         case .adjustThisWeek: adjusting = row.shown
         case .swapThisWeek: swapping = SwapRequest(prescription: row.planned, thisWeekOnly: true)
         case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: row.id)])

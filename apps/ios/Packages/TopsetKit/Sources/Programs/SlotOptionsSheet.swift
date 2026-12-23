@@ -26,10 +26,15 @@ struct SlotOptionsSheet: View {
     let weeks: Int
     /// This week's number, when the exercise can also change for this week only.
     let week: Int?
+    /// Opens on Delete's question, from the row's ⋯.
+    let deleting: Bool
     let onAction: (Action) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var confirming = false
+    @State private var asked = false
+
+    /// Delete's question is showing.
+    private var confirming: Bool { deleting || asked }
 
     var body: some View {
         NavigationStack {
@@ -103,7 +108,7 @@ struct SlotOptionsSheet: View {
                 changeSection
                 Section {
                     Button("Delete from program", systemImage: "trash", role: .destructive) {
-                        Motion.animate(.layout) { confirming = true }
+                        Motion.animate(.layout) { asked = true }
                     }
                 }
             }
@@ -119,7 +124,7 @@ struct SlotOptionsSheet: View {
             if week != nil {
                 Button("Delete from this week only", role: .destructive) { run(.skipThisWeek) }
             }
-            Button("Cancel") { Motion.animate(.layout) { confirming = false } }
+            Button("Cancel") { if deleting { dismiss() } else { Motion.animate(.layout) { asked = false } } }
                 .foregroundStyle(Palette.ink)
         } header: {
             SectionLabel(verbatim: "Delete \(Catalog.name(prescription.exerciseID))?")

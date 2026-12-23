@@ -19,7 +19,7 @@ struct ClubMembersCard: View {
                         onTap(member)
                     } label: {
                         HStack(spacing: Space.s3) {
-                            FriendFace(name: member.displayName, me: member.me)
+                            FriendFace(id: member.athleteID, name: member.displayName, me: member.me)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: member.me ? String(localized: "You") : member.displayName)
                                     .font(member.me ? .topsetHeadline : .topsetBody)
@@ -57,7 +57,7 @@ struct ClubInvitedCard: View {
                 ForEach(Array(members.enumerated()), id: \.element.id) { index, member in
                     if index > 0 { Divider().padding(.leading, 68) }
                     HStack(spacing: Space.s3) {
-                        FriendFace(name: member.displayName, me: member.me)
+                        FriendFace(id: member.athleteID, name: member.displayName, me: member.me)
                         SideBySide {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: member.me ? String(localized: "You") : member.displayName)

@@ -103,6 +103,7 @@ public enum TopsetSchemaV1: VersionedSchema {
             CustomExercise.self, Preferences.self, Gym.self, AIConnection.self, BodyMetric.self, SavedReport.self,
             ImportBatch.self, FeedbackMessage.self, HomeLayoutState.self, HomeInsight.self, HomeInsightEvent.self,
             InsightBlock.self, LifterGoal.self, FriendsState.self, FriendPageState.self,
+            FriendPhotoState.self,
         ]
     }
 }

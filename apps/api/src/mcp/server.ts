@@ -16,7 +16,9 @@ import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
 import { silentLogger } from "../log.ts";
 import type { Logger } from "../log.ts";
 import type { Caller, Deps } from "../services/caller.ts";
+import { withOwnExercises } from "../services/catalog.ts";
 import { devConnection } from "../services/connections.ts";
+import { listCustomExercises } from "../services/customExercises.ts";
 import { inUnits, lifterUnits } from "../services/lifterUnits.ts";
 import { READS_PER_MINUTE } from "../services/readLimit.ts";
 import { audienceIncludes, mayUse } from "./calls.ts";
@@ -109,8 +111,12 @@ async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions)
 
 export function mcpHandler(deps: Deps, options: McpOptions = {}) {
   return async (request: Request, signedIn: Caller): Promise<Response> => {
-    // The unit is the athlete's, whichever connection asks, so both reads run at once.
-    const [caller, unit] = await Promise.all([connectionCaller(deps, signedIn, options), lifterUnits(deps, signedIn)]);
+    // The unit and the lifter's own exercises are the athlete's, whichever connection asks, so the reads run at once.
+    const [caller, unit, ownExercises] = await Promise.all([
+      connectionCaller(deps, signedIn, options),
+      lifterUnits(deps, signedIn),
+      listCustomExercises(deps, signedIn),
+    ]);
     if (caller === null) {
       return Response.json(
         { error: "forbidden", message: "Connect an AI to Topset to use its tools." },
@@ -127,8 +133,8 @@ export function mcpHandler(deps: Deps, options: McpOptions = {}) {
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);
     try {
-      // Every display string in the reply reads the lifter's unit.
-      return await inUnits(unit, () => transport.handleRequest(request));
+      // Every display string in the reply reads the lifter's unit, and every tool knows the lifter's own exercises.
+      return await inUnits(unit, () => withOwnExercises(ownExercises, () => transport.handleRequest(request)));
     } finally {
       await server.close();
     }

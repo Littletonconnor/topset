@@ -58,8 +58,9 @@ struct FriendPageScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
+        // The face sits above the name, so the name leaves later than on other pages.
+        .titleOnScroll(friend?.displayName ?? "", after: 104)
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 MoreMenu {
@@ -88,7 +89,7 @@ struct FriendPageScreen: View {
 
     private func header(_ friend: FriendRecord) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            FriendFace(name: friend.displayName, size: 64)
+            FriendFace(id: friend.athleteID, name: friend.displayName, size: 64)
             Text(verbatim: friend.displayName)
                 .font(.topsetTitle1)
                 .foregroundStyle(Palette.ink)

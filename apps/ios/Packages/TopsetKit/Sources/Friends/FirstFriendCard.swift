@@ -6,6 +6,8 @@ import SwiftUI
 /// game to start, a week against each other. ✕ puts it away for good.
 struct FirstFriendCard: View {
     let friend: FriendRecord
+    /// False when something above it already holds the page's solid blue button.
+    let leads: Bool
     let onDismiss: () -> Void
     let onChallenge: () -> Void
 
@@ -14,7 +16,7 @@ struct FirstFriendCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .top, spacing: Space.s3) {
-                FriendFace(name: friend.displayName, size: 40)
+                FriendFace(id: friend.athleteID, name: friend.displayName, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(name)’s in").font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text("You’ll see each other’s week, new bests and workouts here.")
@@ -31,7 +33,8 @@ struct FirstFriendCard: View {
                     .padding(.top, -Space.s3)
                     .padding(.trailing, -Space.s3)
             }
-            CardButton("Challenge \(name) to a duel", systemImage: "calendar", action: onChallenge)
+            CardButton(
+                "Challenge \(name) to a duel", leads ? .filled : .tinted, systemImage: "calendar", action: onChallenge)
         }
         .padding(Space.s4)
         .cardSurface()

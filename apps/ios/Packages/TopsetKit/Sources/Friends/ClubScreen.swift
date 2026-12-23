@@ -58,8 +58,8 @@ struct ClubScreen: View {
                 .padding(.bottom, Space.s6)
             }
         }
+        .titleOnScroll(club?.name ?? "")
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if let club, club.state == .joined { menu(club) }
