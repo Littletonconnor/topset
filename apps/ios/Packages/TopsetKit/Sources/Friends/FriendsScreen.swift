@@ -66,6 +66,7 @@ public struct FriendsScreen: View {
             NoFriendsYet { adding = true }
         } else {
             let week = self.week(tab)
+            pictures(week, tab: tab)
             RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], colors: week.colors, sync: sync)
             if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
                 CheersCard(cheers: cheers, colors: week.colors) { workout in cheerBack(workout, tab: tab) }
@@ -83,7 +84,6 @@ public struct FriendsScreen: View {
             {
                 RaceResultRow(result: result) { revealing = RaceResultRoute(id: result.id) }
             }
-            pictures(week, tab: tab)
             FriendNewsSection(
                 tab: tab, week: week, onOpen: { opened = $0 }, onCheer: { cheerBack($0, tab: tab) })
             RacesSection(

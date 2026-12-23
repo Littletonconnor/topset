@@ -14,6 +14,7 @@ public struct FriendInviteSheet: View {
     private let onAdded: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var lookup: SyncService.InviteLookup?
     @State private var adding = false
     @State private var failed = false
@@ -30,19 +31,12 @@ public struct FriendInviteSheet: View {
 
     public var body: some View {
         NavigationStack {
-            VStack(spacing: Space.s4) {
-                ComingAlong(friend: coming)
-                    // The friend walks in once the link says who they are.
-                    .id(coming?.id)
-                    .frame(minHeight: 90, maxHeight: 170)
-                    .clipShape(.rect(cornerRadius: Radius.xl))
-                Spacer(minLength: 0)
-                content
-                Spacer(minLength: 0)
+            // Larger text scrolls instead of being cut short.
+            ViewThatFits(in: .vertical) {
+                page
+                ScrollView { page }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s5)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -51,7 +45,22 @@ public struct FriendInviteSheet: View {
             }
             .task { await look() }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+    }
+
+    private var page: some View {
+        VStack(spacing: Space.s4) {
+            ComingAlong(friend: coming)
+                // The friend walks in once the link says who they are.
+                .id(coming?.id)
+                .frame(minHeight: 90, maxHeight: 170)
+                .clipShape(.rect(cornerRadius: Radius.xl))
+            Spacer(minLength: 0)
+            content
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.bottom, Space.s5)
     }
 
     private var coming: ComingAlong.Friend? {

@@ -38,26 +38,30 @@ struct FriendNewsSection: View {
     }
 
     private func row(_ item: FriendNews) -> some View {
-        SideBySide {
+        Group {
             if let workout = item.workout {
-                Button {
-                    onOpen(workout)
-                } label: {
-                    words(item)
+                SideBySide {
+                    Button {
+                        onOpen(workout)
+                    } label: {
+                        words(item)
+                    }
+                    .buttonStyle(.plain)
+                } trailing: {
+                    CheerButton(workout: workout) {
+                        if !workout.cheered { cheers += 1 }
+                        Motion.animate(.layout) { cheered = workout.cheered ? nil : item.id }
+                        onCheer(workout)
+                    }
+                }
+            } else {
+                NavigationLink(value: FriendPageRoute(friendID: item.id)) {
+                    HStack(spacing: Space.s2) {
+                        words(item)
+                        Chevron()
+                    }
                 }
                 .buttonStyle(.plain)
-            } else {
-                NavigationLink(value: FriendPageRoute(friendID: item.id)) { words(item) }.buttonStyle(.plain)
-            }
-        } trailing: {
-            if let workout = item.workout {
-                CheerButton(workout: workout) {
-                    if !workout.cheered { cheers += 1 }
-                    Motion.animate(.layout) { cheered = workout.cheered ? nil : item.id }
-                    onCheer(workout)
-                }
-            } else {
-                Chevron()
             }
         }
         .padding(.horizontal, Space.s4)

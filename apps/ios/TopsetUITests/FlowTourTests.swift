@@ -55,7 +55,7 @@ final class FlowTourTests: XCTestCase {
         let app = open(start)
         var pages: [[TourTarget]] = []
         var last = ""
-        for index in 0..<maxPages {
+        for index in 0..<(start.pages ?? maxPages) {
             if index > 0 { scroll(app) }
             let signature = TourTarget.signature(app)
             if index > 0, signature == last { break }
@@ -77,6 +77,8 @@ final class FlowTourTests: XCTestCase {
         for name in start.path {
             let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             guard button.waitForExistence(timeout: 6) else { break }
+            // The largest text puts some buttons many screens down.
+            for _ in 0..<16 where !button.isHittable { scroll(app) }
             button.tap()
             Launch.settle(1)
         }

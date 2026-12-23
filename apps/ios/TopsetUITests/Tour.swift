@@ -21,6 +21,8 @@ enum Tour {
         var appearance = "light"
         /// A Dynamic Type category to launch in; nil is the phone's own.
         var textSize: String?
+        /// Screens' worth of scrolling to keep, where the usual five miss the end.
+        var pages: Int?
     }
 
     /// Before anyone signs in, from an empty phone.
@@ -173,6 +175,8 @@ enum Tour {
     static let largestText =
         (friends + quiet).map { start in
             var start = start
+            // Friends runs long in the largest text, and its races sit at the end.
+            start.pages = start.name == "friends" ? 12 : nil
             start.name += "-largest-text"
             start.textSize = Launch.largestText
             return start
@@ -192,7 +196,9 @@ enum Tour {
             start.taps = false
             return start
         }
+}
 
+extension Tour {
     private static func friend(_ name: String, _ path: [String]) -> Start {
         Start(name: name, screen: "home", seed: "friends", taps: false, path: path)
     }

@@ -5,6 +5,8 @@ import SwiftUI
 struct FullBarPicture: View {
     let full: FullBar
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         VStack(spacing: Space.s5) {
             VStack(spacing: Space.s1) {
@@ -16,7 +18,11 @@ struct FullBarPicture: View {
             }
             .accessibilityElement(children: .combine)
             LoadedBar(plates: full.week.plates, planned: full.week.planned, leading: 34).frame(height: 270)
-            HStack(alignment: .top, spacing: Space.s2) {
+            let layout =
+                typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: Space.s4))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: Space.s2))
+            layout {
                 figure("\(full.week.done) of \(full.week.planned)", label: "workouts")
                 if full.week.metres > 0 { figure(full.week.distance, label: "walked and run") }
                 if full.week.bests > 0 {
