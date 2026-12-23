@@ -65,7 +65,7 @@ extension OnboardingResult {
     /// The guide's last button, named after what it opens.
     var guideButton: String {
         switch self {
-        case .buildForMe: String(localized: "See your program")
+        case .buildForMe: String(localized: "Find my program")
         case .buildProgram: String(localized: "Build your program")
         case .askAI: String(localized: "Ask your AI")
         case .home: String(localized: "Open Today")

@@ -8,10 +8,10 @@ extension GuideTopic {
             GuideTopic(
                 id: "program", symbol: "list.bullet.rectangle", title: "Get a program",
                 text:
-                    "Topset can build one from your goal and your days, or you can write it yourself. You review it before it starts.",
+                    "Say what you want most and get a finished program, with a reason for every lift. Or write your own.",
                 place: "Programs › +",
                 picture: .rows([
-                    GuideRow(lead: .symbol("wand.and.stars"), title: "Build it for me"),
+                    GuideRow(lead: .symbol("wand.and.stars"), title: "Find my program"),
                     GuideRow(lead: .symbol("square.and.pencil"), title: "Build it yourself"),
                     GuideRow(lead: .symbol("doc.on.doc"), title: "Copy a program"),
                 ])),

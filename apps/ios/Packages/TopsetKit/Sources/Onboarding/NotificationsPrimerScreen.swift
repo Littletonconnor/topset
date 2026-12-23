@@ -13,8 +13,7 @@ struct NotificationsPrimerScreen: View {
     let onDone: () -> Void
 
     @Environment(\.modelContext) private var context
-    /// Set while iOS's prompt is up, so a second tap can't advance twice.
-    @State private var asking = false
+    @State private var gate = PromptGate()
 
     var body: some View {
         SetupScaffold(
@@ -32,14 +31,14 @@ struct NotificationsPrimerScreen: View {
     }
 
     private func allow() {
-        guard !asking else { return }
-        asking = true
         Task {
-            _ = await request()
-            let profile = Profile(context: context)
-            profile.preferences(of: athlete).askedForNotifications = true
-            profile.save()
-            onDone()
+            await gate.run {
+                _ = await request()
+                let profile = Profile(context: context)
+                profile.preferences(of: athlete).askedForNotifications = true
+                profile.save()
+                onDone()
+            }
         }
     }
 }

@@ -111,6 +111,9 @@ public struct OnboardingFlow: View {
 
     private func screen(for step: SetupStep, athlete: Athlete) -> some View {
         stepScreen(for: step, athlete: athlete)
+            .onAppear {
+                Diagnostics.note("setup step shown", area: "onboarding", ["step": .name(step.rawValue)])
+            }
     }
 
     @ViewBuilder
@@ -129,6 +132,7 @@ public struct OnboardingFlow: View {
             ImportStepScreen(secondary: "Not now", onDone: next)
         case .firstProgram:
             FirstProgramScreen { result in
+                Diagnostics.note("setup step finished", area: "onboarding", ["step": .name(step.rawValue)])
                 onFinished(result)
                 Profile(context: context).finish(.firstProgram, for: athlete)
             }
@@ -138,7 +142,10 @@ public struct OnboardingFlow: View {
     /// A returning lifter's profile came back with sign-in, so setup is done
     /// and the tabs open in its place; a new lifter answers About you.
     private func signedIn(_ identity: SignInIdentity) {
-        if let athlete = Profile(context: context).current(), athlete.setupStep == nil { return }
+        let current = Profile(context: context).current()
+        let returning = current != nil && current?.setupStep == nil
+        Diagnostics.note("signed in", area: "auth", ["returning": .bool(returning)])
+        if returning { return }
         path.append(.aboutYou(identity))
     }
 
@@ -152,7 +159,7 @@ public struct OnboardingFlow: View {
             goal: goal,
             experience: experience
         )
-        if let step = athlete.setupStep { path.append(.setup(step)) }
+        if let step = athlete.setupStep { open(step) }
     }
 
     /// Back to Choose your app, to connect a second one.
@@ -164,11 +171,19 @@ public struct OnboardingFlow: View {
 
     /// Saves that the step is done and opens the next one.
     private func advance(past step: SetupStep) {
-        guard let athlete = athletes.first else { return }
-        Profile(context: context).finish(step, for: athlete)
-        if let next = step.next(for: athlete.experience, hasAccount: athlete.hasAccount) {
-            path.append(.setup(next))
+        guard let athlete = athletes.first else {
+            Diagnostics.note("setup step blocked", area: "onboarding", ["step": .name(step.rawValue)])
+            return
         }
+        Diagnostics.note("setup step finished", area: "onboarding", ["step": .name(step.rawValue)])
+        Profile(context: context).finish(step, for: athlete)
+        if let next = step.next(for: athlete.experience, hasAccount: athlete.hasAccount) { open(next) }
+    }
+
+    /// Opens a step once, however many times Continue is tapped as it slides in.
+    private func open(_ step: SetupStep) {
+        guard path.last != .setup(step) else { return }
+        path.append(.setup(step))
     }
 }
 

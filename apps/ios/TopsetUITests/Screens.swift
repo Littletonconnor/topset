@@ -10,7 +10,8 @@ enum Screens {
     static let seeded = [
         "setup-week", "setup-gym", "setup-progression", "setup-health", "setup-notifications",
         "setup-connect_ai", "setup-import", "setup-first_program",
-        "home", "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-library",
+        "home", "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
+        "programs-library",
         "checkin",
         "changelog", "history", "history-calendar", "history-day", "exercise",
         "you", "settings-profile", "settings-units", "settings-training", "settings-connections",

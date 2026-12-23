@@ -2,7 +2,7 @@
 /// step. `AppFeature` opens it, after the guide. The raw value is kept while the
 /// guide runs, in case the app is closed on the way.
 public enum OnboardingResult: String, Hashable, Sendable {
-    /// Build a program from setup's answers and open it to review.
+    /// Ask what they want most and open the ready-made program for it.
     case buildForMe
     /// Open the program builder.
     case buildProgram

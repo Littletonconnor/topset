@@ -3,11 +3,14 @@ import Store
 import UserNotifications
 
 extension SystemPermissions {
-    /// The real prompts. Health access shows Health's own sheet, then reads
-    /// the recent days at once.
+    /// The real prompts. Health access shows Health's own sheet and returns
+    /// on the lifter's answer; the recent days are read behind the next screen,
+    /// so a long history never holds up the button that asked.
     static func live(health: HealthService) -> SystemPermissions {
         SystemPermissions(
-            requestHealth: { await health.requestAccess() },
+            requestHealth: {
+                if await health.askForAccess() { Task { await health.refresh() } }
+            },
             requestNotifications: {
                 (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]))
                     ?? false
