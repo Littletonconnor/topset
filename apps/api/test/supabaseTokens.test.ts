@@ -33,7 +33,9 @@ describe("supabaseVerifier", () => {
     expect(await verify(`${head}.${forged.toString("base64url")}.${signature}`)).toBeNull();
     expect(await verify("not a token")).toBeNull();
   });
+});
 
+describe("supabaseVerifier's keys", () => {
   it("fetches the keys once, and again for an unknown key at most once a minute", async () => {
     const issuer = await fakeIssuer();
     let seconds = 1_000_000;
@@ -47,6 +49,16 @@ describe("supabaseVerifier", () => {
     seconds += 60;
     await verify(await issuer.sign({ sub, kid: "rotated", expiresIn: 9e9 }));
     expect(issuer.fetches()).toBe(2);
+  });
+
+  it("accepts every token that arrives while the keys are first being fetched, with one fetch", async () => {
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    const sub = randomUUID();
+    const token = await issuer.sign({ sub });
+    const claims = await Promise.all([verify(token), verify(token), verify(token), verify(token)]);
+    expect(claims.map((claim) => claim?.sub)).toEqual([sub, sub, sub, sub]);
+    expect(issuer.fetches()).toBe(1);
   });
 
   it("refuses the token, without throwing, when the keys can't be fetched", async () => {

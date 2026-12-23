@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 
 @testable import Logging
 
@@ -20,6 +21,14 @@ struct RestAlertTests {
     @Test("it sounds by default, with no saved preferences")
     func wantedByDefault() {
         #expect(RestAlert.wanted(by: nil))
+    }
+
+    @Test("it schedules only when the lifter allows notifications")
+    func allowed() {
+        #expect(RestAlert.allowed(.authorized))
+        #expect(RestAlert.allowed(.provisional))
+        #expect(!RestAlert.allowed(.denied))
+        #expect(!RestAlert.allowed(.notDetermined))
     }
 
     @Test("with no set left to name, it says the next set is ready")
