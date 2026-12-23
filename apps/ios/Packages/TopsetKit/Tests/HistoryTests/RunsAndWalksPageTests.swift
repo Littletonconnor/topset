@@ -67,6 +67,7 @@ struct RunsAndWalksPageTests {
     func held() {
         let page = RunsAndWalksPage(outings, kind: .runs, unit: .mi, today: "2026-12-22")
         #expect(page.held(by: outings[0], unit: .mi).map(\.title) == ["Fastest mile", "Fastest 5K", "Longest run"])
+        #expect(page.held(by: outings[0], unit: .mi).filter(\.isSplit).map(\.title) == ["Fastest mile"])
         #expect(page.held(by: outings[2], unit: .mi).isEmpty)
         let alone = RunsAndWalksPage([outings[0]], kind: .runs, unit: .mi, today: "2026-12-22")
         #expect(alone.held(by: outings[0], unit: .mi).isEmpty)

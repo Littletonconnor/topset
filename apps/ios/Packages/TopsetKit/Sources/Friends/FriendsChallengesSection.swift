@@ -21,6 +21,8 @@ struct FriendsChallengesSection: View {
     let onDecline: (ChallengeRecord) -> Void
     /// The invite being accepted, whose button waits for the server.
     let accepting: String?
+    /// Nothing above asks for an answer, so the first invite's Accept is the page's solid blue button.
+    let leads: Bool
 
     var body: some View {
         let all = ChallengeItem.ordered(challenges, groups)
@@ -40,7 +42,8 @@ struct FriendsChallengesSection: View {
                         if index > 0 { Divider().padding(.leading, 68) }
                         ChallengeItemRow(
                             item: item, today: today, accepting: accepting, onAccept: onAccept,
-                            onDecline: onDecline, atGroupLimit: ClubText.atLimit(groups), sync: sync)
+                            onDecline: onDecline, atGroupLimit: ClubText.atLimit(groups), leads: leads && index == 0,
+                            sync: sync)
                     }
                     if all.count > Self.shown {
                         Divider().padding(.leading, Space.s4)

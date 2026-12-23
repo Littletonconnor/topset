@@ -23,6 +23,8 @@ nonisolated struct RunsAndWalksPage: Sendable {
         /// The seconds or metres behind `value`, and the day, to tell whose it is.
         let amount: Double
         let localDate: String
+        /// The fastest mile or km, which a run's page marks on its bar.
+        var isSplit = false
     }
 
     struct Pace: Identifiable, Sendable {
@@ -115,10 +117,11 @@ nonisolated struct RunsAndWalksPage: Sendable {
         }
         var cells: [Record] = []
         if let split = records.fastestSplit {
-            cells.append(
-                record(
-                    unit == .mi ? String(localized: "Fastest mile") : String(localized: "Fastest km"),
-                    timeText(split.value), split.value, split.localDate))
+            var cell = record(
+                unit == .mi ? String(localized: "Fastest mile") : String(localized: "Fastest km"),
+                timeText(split.value), split.value, split.localDate)
+            cell.isSplit = true
+            cells.append(cell)
         }
         if !walks, let fiveK = records.efforts.first(where: { $0.key == .fiveK }) {
             cells.append(record(fiveK.key.title, timeText(fiveK.value), fiveK.value, fiveK.localDate))

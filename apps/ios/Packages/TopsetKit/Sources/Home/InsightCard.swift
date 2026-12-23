@@ -32,7 +32,9 @@ struct InsightCard: View {
                     .padding(.top, Space.s1)
             }
             if size == .large, let figure = record.figures.first, figure.series.count > 1 {
-                StrengthLine(points: figure.series.map(\.value)).frame(height: 56).padding(.top, Space.s3)
+                StrengthLine(points: figure.series.map(\.value), tint: StrengthLine.tint(figure.metric)).frame(
+                    height: 56
+                ).padding(.top, Space.s3)
             }
             if !chips.isEmpty {
                 InsightChips(figures: chips).padding(.top, Space.s3)

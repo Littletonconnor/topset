@@ -115,6 +115,7 @@ public struct HomeScreen: View {
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 
@@ -168,6 +169,7 @@ public struct HomeScreen: View {
             // Solid under the bar once scrolled, so cards never show through the title.
             .scrollEdgeEffectStyle(.hard, for: .top)
             .toast($toast) { commitClearing() }
+            .safeAreaBar(edge: .bottom) { pinnedStart }
             .onDisappear {
                 commitClearing()
                 toast = nil
@@ -209,8 +211,18 @@ public struct HomeScreen: View {
     var activeProgram: Store.Program? { programs.first { $0.status == .active } }
 }
 
-/// Home's quiet status lines, above Today's card.
+/// Today's Start at the largest text sizes, and Home's quiet status lines above the card.
 extension HomeScreen {
+    /// Start in reach without scrolling past every lift.
+    @ViewBuilder
+    fileprivate var pinnedStart: some View {
+        if built, running.isEmpty, TodayCard.pinsStart(today, at: typeSize) {
+            TodayActions(today: today, hasAI: !connections.isEmpty, onRoute: onRoute)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+        }
+    }
+
     /// While a returning lifter's workouts come back from their account.
     func restoringLine(_ count: Int) -> some View {
         Group {

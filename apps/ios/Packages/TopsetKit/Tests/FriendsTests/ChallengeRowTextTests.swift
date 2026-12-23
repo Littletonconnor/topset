@@ -46,6 +46,35 @@ struct ChallengeRowTextTests {
         let bars = ChallengeRowText.bars(week)
         #expect(bars?.mine == 0.5)
         #expect(bars?.theirs == 1)
+        // The bars show the score, so the words beside them say only the time.
+        #expect(ChallengeRowText.hasGraphic(week))
+        #expect(!ChallengeRowText.detail(week, today: "2026-12-17", besideGraphic: true).contains("240"))
+    }
+
+    @Test("before anyone scores there is no bar to draw")
+    func noScoreYet() {
+        let week = challenge(
+            "c", .week, members: [member("Ana", me: true) { $0.score = 0 }, member("Ben") { $0.score = 0 }])
+        #expect(!ChallengeRowText.hasGraphic(week))
+    }
+
+    @Test("a week together fills each bar with that person's own days")
+    func both() {
+        let both = challenge(
+            "c", .both,
+            members: [
+                member("Ana", me: true) {
+                    $0.trained = 1
+                    $0.planned = 4
+                },
+                member("Ben") {
+                    $0.trained = 2
+                    $0.planned = 2
+                },
+            ])
+        let bars = ChallengeRowText.bars(both)
+        #expect(bars?.mine == 0.25)
+        #expect(bars?.theirs == 1)
     }
 
     @Test("a league says your place, never a bar")
@@ -61,6 +90,7 @@ struct ChallengeRowTextTests {
         #expect(ChallengeRowText.title(league) == "Workouts race with Ben and 1 more")
         #expect(ChallengeRowText.bars(league) == nil)
         #expect(ChallengeRowText.fill(league) == nil)
+        #expect(!ChallengeRowText.hasGraphic(league))
     }
 
     @Test("a goal together fills one bar with everyone's days")

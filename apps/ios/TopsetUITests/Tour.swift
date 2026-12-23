@@ -123,6 +123,17 @@ enum Tour {
             Start(name: "challenges-empty", screen: "home", seed: "first-friend", taps: false, path: ["Challenges"]),
         ]
 
+    /// A look at each main screen on a wide display, for the `duo` set.
+    static let wide =
+        (signedOut.prefix(1) + setup.prefix(1) + today + workout + programs.prefix(3) + history + you.prefix(2)
+        + deep
+        .prefix(1) + friends.prefix(2)).map { start in
+            var start = start
+            start.name += "-wide"
+            start.taps = false
+            return start
+        }
+
     /// Dark mode past the main tabs.
     static let dark =
         (friends + quiet).map { start in

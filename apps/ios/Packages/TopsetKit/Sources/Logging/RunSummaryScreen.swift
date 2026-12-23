@@ -72,12 +72,18 @@ public struct RunSummaryScreen: View {
         }
     }
 
+    /// Whether this one set a new fastest mile or km.
+    private var setFastestSplit: Bool {
+        review?.bests.contains { if case .fastestSplit = $0 { true } else { false } } ?? false
+    }
+
     private func rows(_ splits: [RunDetailRecord.Split]) -> [SplitBars.Row] {
         let bars = RunSplitBar.bars(
             splits.map { RunSplit(metres: $0.meters, seconds: Double($0.seconds)) }, unit: unit)
         return zip(splits, bars).enumerated().map { index, split in
             SplitBars.Row(
-                label: words.splitLabel(index, split.0), share: split.1.share, isFastest: split.1.isFastest,
+                label: words.splitLabel(index, split.0), share: split.1.share,
+                isBest: split.1.isFastest && setFastestSplit,
                 time: timeText(Double(split.0.seconds)))
         }
     }

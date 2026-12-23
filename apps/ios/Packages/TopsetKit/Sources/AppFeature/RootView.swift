@@ -66,6 +66,7 @@ struct RootView: View {
                 OnboardingFlow(resumeStep: athletes.first?.setupStep, signIn: signIn, permissions: permissions) {
                     handoff = $0
                 }
+                .pageWidth()
                 .motionTransition(.fade)
             }
         }

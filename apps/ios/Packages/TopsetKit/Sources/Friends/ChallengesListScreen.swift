@@ -108,7 +108,8 @@ struct ChallengesListScreen: View {
                                 if index > 0 { Divider().padding(.leading, 68) }
                                 ChallengeItemRow(
                                     item: item, today: today, accepting: accepting, onAccept: accept,
-                                    onDecline: decline, atGroupLimit: atGroupLimit, sync: sync)
+                                    onDecline: decline, atGroupLimit: atGroupLimit,
+                                    leads: unseen == nil && group == .needsYou && index == 0, sync: sync)
                             }
                         }
                         .cardSurface()
