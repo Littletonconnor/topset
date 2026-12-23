@@ -98,9 +98,9 @@ public enum Catalog {
         var wanted = queries.compactMap(SearchKey.Query.init)
         var best: (row: Int, tier: Int)?
         // Rows are kept by position: copying an exercise for each one costs more than comparing its words.
-        for (row, key) in orderedKeys.enumerated() {
-            for (index, query) in wanted.enumerated() {
-                guard let tier = key.tier(for: query) else { continue }
+        for (row, initials) in orderedInitials.enumerated() {
+            for (index, query) in wanted.enumerated() where query.initials & ~initials == 0 {
+                guard let tier = orderedKeys[row].tier(for: query) else { continue }
                 guard index < wanted.count - 1 || tier < best?.tier ?? SearchKey.tiers else { continue }
                 // Queries after one that has matched can't win, so the rest of the pass skips them.
                 best = (row, tier)
@@ -114,6 +114,10 @@ public enum Catalog {
     /// Each catalog exercise's words, split once so a keystroke only compares,
     /// in the catalog's order: a search walks them without hashing 1,749 ids.
     private static let orderedKeys: [SearchKey] = all.map(SearchKey.init)
+
+    /// The first letters in each key, on their own: most rows are ruled out
+    /// by these alone, without reading the key.
+    private static let orderedInitials: [UInt64] = orderedKeys.map(\.initials)
 
     /// The same keys by id, for searching a list other than the whole catalog.
     private static let searchKeys: [String: SearchKey] = Dictionary(

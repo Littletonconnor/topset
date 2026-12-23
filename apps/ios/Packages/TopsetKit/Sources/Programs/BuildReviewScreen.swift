@@ -12,7 +12,7 @@ struct BuildReviewScreen: View {
     let draft: PlanDraft
     /// Above the name: the builder's last step, or a program Topset built.
     var label: String = String(localized: "Step 3 of 3 · Review")
-    /// Build it for me skips the basics, so its review offers set days or any days.
+    /// Find my program skips the basics, so its review offers set days or any days.
     var choosesSchedule = false
     let onSave: (Date) -> Void
 

@@ -1,0 +1,4592 @@
+{
+  "programs": [
+    {
+      "id": "first-full-body",
+      "name": "First Full Body",
+      "goal": "muscle",
+      "summary": "Steady lifts that come round again each week, so they soon feel natural.",
+      "reasons": [
+        {
+          "title": "Lifts you can learn fast",
+          "text": "Steady, simple lifts, so you can push hard while you learn."
+        },
+        {
+          "title": "The same lifts come round again",
+          "text": "Practice makes a press or a pulldown feel natural sooner."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Full Body A",
+              "lifts": [
+                {
+                  "exercise": "leg-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "machine-chest-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body B",
+              "lifts": [
+                {
+                  "exercise": "goblet-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Full Body A",
+              "lifts": [
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "machine-chest-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body B",
+              "lifts": [
+                {
+                  "exercise": "dumbbell-romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body C",
+              "lifts": [
+                {
+                  "exercise": "goblet-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "machine-chest-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Upper A",
+              "lifts": [
+                {
+                  "exercise": "machine-chest-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Lower A",
+              "lifts": [
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "machine-chest-press",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Lower B",
+              "lifts": [
+                {
+                  "exercise": "goblet-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muscle-all-over",
+      "name": "Muscle All Over",
+      "goal": "muscle",
+      "summary": "Every muscle twice a week or more, with six lifts at most in a workout.",
+      "reasons": [
+        {
+          "title": "Every muscle at least twice a week",
+          "text": "Sets spread over more days, so each one is a good one."
+        },
+        {
+          "title": "Big lifts first, small lifts after",
+          "text": "Squats and presses come while you are fresh. Raises and curls finish the job."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Full Body A",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body B",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body C",
+              "lifts": [
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Upper A",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Lower A",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Lower B",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Upper A",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Lower A",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Lower B",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body",
+              "lifts": [
+                {
+                  "exercise": "leg-press",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "machine-chest-press",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Push A",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "overhead-press",
+                  "sets": 2,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Pull A",
+              "lifts": [
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs A",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Push B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Pull B",
+              "lifts": [
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs B",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stronger-big-lifts",
+      "name": "Stronger Big Lifts",
+      "goal": "strength",
+      "summary": "Heavy squats, bench presses, deadlifts and overhead presses, then just enough extra work to keep growing.",
+      "reasons": [
+        {
+          "title": "Squat and press twice a week",
+          "text": "Strength is a skill too. Two practices a week beat one."
+        },
+        {
+          "title": "Heavy sets of 4–6 first",
+          "text": "Heavy sets build strength. Lighter sets after them build the muscle behind it."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Squat and Bench",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Deadlift and Press",
+              "lifts": [
+                {
+                  "exercise": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "overhead-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Squat and Bench",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "name": "Deadlift and Press",
+              "lifts": [
+                {
+                  "exercise": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "overhead-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Bench and Squat",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Squat",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Bench",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-dumbbell-shoulder-press",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Deadlift",
+              "lifts": [
+                {
+                  "exercise": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Press and Bench",
+              "lifts": [
+                {
+                  "exercise": "overhead-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Squat",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Bench",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Deadlift",
+              "lifts": [
+                {
+                  "exercise": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Press",
+              "lifts": [
+                {
+                  "exercise": "overhead-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 4,
+                    "max": 6
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Squat and Bench",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glutes-and-legs-first",
+      "name": "Glutes and Legs First",
+      "goal": "muscle",
+      "summary": "Hip thrusts, squats and hinges lead the week while your upper body keeps growing.",
+      "reasons": [
+        {
+          "title": "Lower body leads",
+          "text": "Hip thrusts, squats and hinges come first, while you are fresh."
+        },
+        {
+          "title": "Glutes trained three ways",
+          "text": "A thrust, a deep squat and a hinge each load them at a different length."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Full Body A",
+              "lifts": [
+                {
+                  "exercise": "barbell-hip-thrust",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body B",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "bulgarian-split-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Glutes and Push",
+              "lifts": [
+                {
+                  "exercise": "barbell-hip-thrust",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-bench-press",
+                  "sets": 5,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Glutes and Pull",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs and Upper",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "bulgarian-split-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 5,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Glutes and Hamstrings",
+              "lifts": [
+                {
+                  "exercise": "barbell-hip-thrust",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "hip-abduction-machine",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper A",
+              "lifts": [
+                {
+                  "exercise": "dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Quads and Glutes",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "bulgarian-split-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Glutes and Hamstrings",
+              "lifts": [
+                {
+                  "exercise": "barbell-hip-thrust",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper A",
+              "lifts": [
+                {
+                  "exercise": "dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Quads and Glutes",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "bulgarian-split-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Glutes",
+              "lifts": [
+                {
+                  "exercise": "barbell-hip-thrust",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "hip-abduction-machine",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bigger-upper-body",
+      "name": "Bigger Upper Body",
+      "goal": "muscle",
+      "summary": "Chest, shoulders and arms go first on most days while your legs keep growing.",
+      "reasons": [
+        {
+          "title": "Chest, shoulders and arms lead",
+          "text": "They come first in most workouts, when you can give them your best sets."
+        },
+        {
+          "title": "Side delts trained directly",
+          "text": "Presses train the front of the shoulder. Raises build the width."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Full Body A",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "name": "Full Body B",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Chest and Back",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs and Arms",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper and Legs",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Chest and Back",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Shoulders and Arms",
+              "lifts": [
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Upper and Legs",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "cable-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "days": [
+            {
+              "name": "Chest and Triceps",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Back and Biceps",
+              "lifts": [
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs A",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Shoulders and Arms",
+              "lifts": [
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Legs and Upper",
+              "lifts": [
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 4,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-days-a-week",
+      "name": "Two Days a Week",
+      "goal": "general",
+      "summary": "Two full-body workouts that train every muscle twice.",
+      "reasons": [
+        {
+          "title": "Everything twice a week",
+          "text": "Each workout trains your whole body, so a busy week still counts."
+        },
+        {
+          "title": "Big lifts do most of the work",
+          "text": "Squats, hinges, presses and rows train several muscles at once."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Full Body A",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 180
+                },
+                {
+                  "exercise": "dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Full Body B",
+              "lifts": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "rest": 150
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 2,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 2,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lifts": {
+    "back-squat": {
+      "why": "Loads quads and glutes deep. The heaviest leg work goes first.",
+      "swaps": [
+        "front-squat",
+        "smith-machine-squat",
+        "hack-squat",
+        "leg-press",
+        "goblet-squat",
+        "dumbbell-squat",
+        "dumbbell-split-squat",
+        "bodyweight-split-squat",
+        "bodyweight-squat"
+      ]
+    },
+    "barbell-bench-press": {
+      "why": "Your heaviest press, done while you are fresh.",
+      "swaps": [
+        "dumbbell-bench-press",
+        "smith-machine-bench-press",
+        "machine-chest-press",
+        "dumbbell-floor-press",
+        "push-up"
+      ]
+    },
+    "dumbbell-bench-press": {
+      "why": "A deep stretch for the chest, and each side does its own work.",
+      "swaps": ["machine-chest-press", "barbell-bench-press", "dumbbell-floor-press", "push-up"]
+    },
+    "incline-dumbbell-bench-press": {
+      "why": "The incline trains the upper chest, which flat presses reach less.",
+      "swaps": [
+        "low-incline-barbell-bench-press",
+        "smith-machine-low-incline-press",
+        "machine-chest-press",
+        "dumbbell-fly",
+        "deficit-push-up",
+        "incline-push-up"
+      ]
+    },
+    "machine-chest-press": {
+      "why": "The machine holds the path steady, so all your effort goes into the chest.",
+      "swaps": [
+        "dumbbell-bench-press",
+        "barbell-bench-press",
+        "smith-machine-bench-press",
+        "dumbbell-floor-press",
+        "push-up"
+      ]
+    },
+    "pec-deck": {
+      "why": "Chest work your triceps can’t cut short.",
+      "swaps": ["cable-fly", "dumbbell-fly", "deficit-push-up", "band-chest-fly", "wide-push-up"]
+    },
+    "chest-supported-dumbbell-row": {
+      "why": "Builds lats and mid back while the pad spares your lower back.",
+      "swaps": [
+        "machine-row",
+        "seated-cable-row",
+        "single-arm-dumbbell-row",
+        "barbell-row",
+        "bent-over-dumbbell-row",
+        "inverted-row",
+        "band-row"
+      ]
+    },
+    "seated-cable-row": {
+      "why": "Even tension from stretch to squeeze for lats and mid back.",
+      "swaps": [
+        "machine-row",
+        "chest-supported-dumbbell-row",
+        "single-arm-dumbbell-row",
+        "barbell-row",
+        "bent-over-dumbbell-row",
+        "inverted-row",
+        "band-row"
+      ]
+    },
+    "barbell-row": {
+      "why": "Heavy back work that steadies your squat, bench and deadlift.",
+      "swaps": [
+        "chest-supported-dumbbell-row",
+        "machine-row",
+        "seated-cable-row",
+        "single-arm-dumbbell-row",
+        "bent-over-dumbbell-row",
+        "inverted-row",
+        "band-row"
+      ]
+    },
+    "lat-pulldown": {
+      "why": "Pulls from overhead, where the lats are stretched most.",
+      "swaps": [
+        "machine-lat-pulldown",
+        "assisted-pull-up",
+        "pull-up",
+        "single-arm-dumbbell-row",
+        "barbell-row",
+        "bent-over-dumbbell-row",
+        "band-lat-pulldown",
+        "inverted-row"
+      ]
+    },
+    "overhead-press": {
+      "why": "Builds pressing strength through the front delts and triceps.",
+      "swaps": [
+        "seated-dumbbell-shoulder-press",
+        "machine-shoulder-press",
+        "smith-machine-overhead-press",
+        "standing-dumbbell-shoulder-press",
+        "pike-push-up"
+      ]
+    },
+    "seated-dumbbell-shoulder-press": {
+      "why": "More pressing for front delts and triceps, with the bench holding you steady.",
+      "swaps": [
+        "machine-shoulder-press",
+        "standing-dumbbell-shoulder-press",
+        "overhead-press",
+        "smith-machine-overhead-press",
+        "pike-push-up"
+      ]
+    },
+    "cable-lateral-raise": {
+      "why": "Side delts, which presses barely train. The cable loads them from the bottom.",
+      "swaps": [
+        "dumbbell-lateral-raise",
+        "machine-lateral-raise",
+        "lean-away-dumbbell-lateral-raise",
+        "barbell-upright-row",
+        "band-lateral-raise"
+      ]
+    },
+    "dumbbell-lateral-raise": {
+      "why": "Side delts, which presses barely train.",
+      "swaps": ["cable-lateral-raise", "machine-lateral-raise", "barbell-upright-row", "band-lateral-raise"]
+    },
+    "reverse-pec-deck": {
+      "why": "Rear delts, which rows only help along.",
+      "swaps": [
+        "cable-reverse-fly",
+        "face-pull",
+        "chest-supported-reverse-fly",
+        "bent-over-dumbbell-reverse-fly",
+        "barbell-rear-delt-row",
+        "band-pull-apart"
+      ]
+    },
+    "incline-dumbbell-curl": {
+      "why": "Your arm hangs behind you, so the biceps work from a full stretch.",
+      "swaps": ["bayesian-cable-curl", "cable-curl", "dumbbell-curl", "barbell-curl", "machine-bicep-curl", "band-curl"]
+    },
+    "dumbbell-curl": {
+      "why": "Direct biceps work, since rows only train them part of the way.",
+      "swaps": ["cable-curl", "machine-bicep-curl", "barbell-curl", "band-curl"]
+    },
+    "cable-curl": {
+      "why": "Keeps the biceps loaded from the bottom of the curl to the top.",
+      "swaps": ["machine-bicep-curl", "dumbbell-curl", "concentration-curl", "barbell-curl", "band-curl"]
+    },
+    "overhead-cable-triceps-extension": {
+      "why": "Trains the long head stretched, which grew the triceps more than pushdowns.",
+      "swaps": [
+        "overhead-dumbbell-triceps-extension",
+        "ez-bar-overhead-triceps-extension",
+        "machine-triceps-extension",
+        "barbell-skull-crusher",
+        "overhead-band-triceps-extension",
+        "diamond-push-up"
+      ]
+    },
+    "triceps-rope-pushdown": {
+      "why": "Direct triceps work that is easy on the shoulders.",
+      "swaps": [
+        "machine-triceps-extension",
+        "dumbbell-skull-crusher",
+        "overhead-dumbbell-triceps-extension",
+        "close-grip-bench-press",
+        "band-triceps-pushdown",
+        "diamond-push-up"
+      ]
+    },
+    "romanian-deadlift": {
+      "why": "Hamstrings and glutes under load at full stretch.",
+      "swaps": [
+        "dumbbell-romanian-deadlift",
+        "smith-machine-romanian-deadlift",
+        "cable-romanian-deadlift",
+        "single-leg-romanian-deadlift",
+        "back-extension",
+        "single-leg-back-extension"
+      ]
+    },
+    "dumbbell-romanian-deadlift": {
+      "why": "Teaches the hinge with light weights, and stretches the hamstrings under load.",
+      "swaps": [
+        "romanian-deadlift",
+        "smith-machine-romanian-deadlift",
+        "cable-romanian-deadlift",
+        "single-leg-romanian-deadlift",
+        "back-extension"
+      ]
+    },
+    "deadlift": {
+      "why": "The heaviest pull there is. Three hard sets are plenty.",
+      "swaps": [
+        "trap-bar-deadlift",
+        "romanian-deadlift",
+        "dumbbell-deadlift",
+        "smith-machine-romanian-deadlift",
+        "cable-romanian-deadlift",
+        "single-leg-romanian-deadlift"
+      ]
+    },
+    "leg-press": {
+      "why": "Hard quad and glute work with your back supported.",
+      "swaps": [
+        "hack-squat",
+        "smith-machine-squat",
+        "front-squat",
+        "goblet-squat",
+        "dumbbell-split-squat",
+        "bodyweight-bulgarian-split-squat",
+        "bodyweight-split-squat"
+      ]
+    },
+    "goblet-squat": {
+      "why": "Holding the weight in front keeps you upright, so depth comes easily.",
+      "swaps": ["leg-press", "smith-machine-squat", "back-squat", "dumbbell-squat", "bodyweight-squat"]
+    },
+    "bulgarian-split-squat": {
+      "why": "One leg at a time, deep, for quads and glutes.",
+      "swaps": [
+        "smith-machine-bulgarian-split-squat",
+        "barbell-bulgarian-split-squat",
+        "dumbbell-reverse-lunge",
+        "barbell-reverse-lunge",
+        "smith-machine-split-squat",
+        "leg-press",
+        "bodyweight-bulgarian-split-squat",
+        "bodyweight-split-squat"
+      ]
+    },
+    "leg-extension": {
+      "why": "Quads alone, including the part squats train least.",
+      "swaps": [
+        "front-foot-elevated-split-squat",
+        "dumbbell-step-up",
+        "barbell-split-squat",
+        "bodyweight-step-up",
+        "bodyweight-lunge",
+        "reverse-nordic"
+      ]
+    },
+    "seated-leg-curl": {
+      "why": "Hamstrings at a long length. Seated curls grew them more than lying curls.",
+      "swaps": [
+        "lying-leg-curl",
+        "cable-leg-curl",
+        "dumbbell-leg-curl",
+        "nordic-hamstring-curl",
+        "good-morning",
+        "single-leg-back-extension",
+        "slider-leg-curl"
+      ]
+    },
+    "barbell-hip-thrust": {
+      "why": "Loads the glutes hardest at the top, where squats go light.",
+      "swaps": [
+        "smith-machine-hip-thrust",
+        "machine-hip-thrust",
+        "dumbbell-hip-thrust",
+        "cable-pull-through",
+        "single-leg-hip-thrust",
+        "single-leg-glute-bridge"
+      ]
+    },
+    "hip-abduction-machine": {
+      "why": "The side glutes, which squats and thrusts leave out.",
+      "swaps": ["cable-hip-abduction", "seated-banded-hip-abduction", "side-lying-hip-abduction"]
+    },
+    "standing-calf-raise": {
+      "why": "A straight knee trains the big calf muscle through a full stretch.",
+      "swaps": [
+        "leg-press-calf-raise",
+        "smith-machine-calf-raise",
+        "dumbbell-calf-raise",
+        "barbell-calf-raise",
+        "single-leg-calf-raise",
+        "bodyweight-calf-raise"
+      ]
+    },
+    "cable-crunch": {
+      "why": "Abs you can add weight to, like any other muscle.",
+      "swaps": ["machine-crunch", "hanging-knee-raise", "weighted-crunch", "lying-leg-raise", "crunch"]
+    },
+    "assisted-pull-up": {
+      "why": "A pull-up with as much help as you need, so you reach the full reps.",
+      "swaps": []
+    },
+    "back-extension": {
+      "why": "Hamstrings and glutes, with your bodyweight as the load.",
+      "swaps": []
+    },
+    "band-chest-fly": {
+      "why": "Chest work your triceps can’t cut short.",
+      "swaps": []
+    },
+    "band-curl": {
+      "why": "Direct biceps work. The band gets heavier toward the top.",
+      "swaps": []
+    },
+    "band-lat-pulldown": {
+      "why": "Pulls from overhead for the lats.",
+      "swaps": []
+    },
+    "band-lateral-raise": {
+      "why": "Side delts, which presses barely train.",
+      "swaps": []
+    },
+    "band-pull-apart": {
+      "why": "Rear delts, which rows only help along.",
+      "swaps": []
+    },
+    "band-row": {
+      "why": "Lats and mid back. Pause with your elbows behind you.",
+      "swaps": []
+    },
+    "band-triceps-pushdown": {
+      "why": "Direct triceps work that is easy on the shoulders.",
+      "swaps": []
+    },
+    "barbell-bulgarian-split-squat": {
+      "why": "One leg at a time, deep, for quads and glutes.",
+      "swaps": []
+    },
+    "barbell-calf-raise": {
+      "why": "A straight knee trains the big calf muscle. Pause at the bottom.",
+      "swaps": []
+    },
+    "barbell-curl": {
+      "why": "Direct biceps work you can load in small steps.",
+      "swaps": []
+    },
+    "barbell-rear-delt-row": {
+      "why": "Elbows wide, so the rear delts do more than the lats.",
+      "swaps": []
+    },
+    "barbell-reverse-lunge": {
+      "why": "One leg at a time for glutes and quads. Stepping back is easier on the knees.",
+      "swaps": []
+    },
+    "barbell-skull-crusher": {
+      "why": "Loads the triceps while they are stretched.",
+      "swaps": []
+    },
+    "barbell-split-squat": {
+      "why": "One leg at a time, so lighter weights still work the quads hard.",
+      "swaps": []
+    },
+    "barbell-upright-row": {
+      "why": "Side delts with a bar. Stop when your elbows reach shoulder height.",
+      "swaps": []
+    },
+    "bayesian-cable-curl": {
+      "why": "Your arm starts behind you, so the biceps work from a full stretch.",
+      "swaps": []
+    },
+    "bent-over-dumbbell-reverse-fly": {
+      "why": "Rear delts, which rows only help along.",
+      "swaps": []
+    },
+    "bent-over-dumbbell-row": {
+      "why": "Lats and mid back with no bench needed.",
+      "swaps": []
+    },
+    "bodyweight-bulgarian-split-squat": {
+      "why": "One leg at a time, deep, so your bodyweight is enough.",
+      "swaps": []
+    },
+    "bodyweight-calf-raise": {
+      "why": "The big calf muscle through a full stretch. Pause at the bottom.",
+      "swaps": []
+    },
+    "bodyweight-lunge": {
+      "why": "Quads and glutes, one leg at a time.",
+      "swaps": []
+    },
+    "bodyweight-split-squat": {
+      "why": "One leg at a time, so your bodyweight goes further.",
+      "swaps": []
+    },
+    "bodyweight-squat": {
+      "why": "Quads and glutes. Slow the way down to make it harder.",
+      "swaps": []
+    },
+    "bodyweight-step-up": {
+      "why": "Quads and glutes, one leg at a time. A higher box makes it harder.",
+      "swaps": []
+    },
+    "cable-fly": {
+      "why": "Chest work your triceps can’t cut short, loaded in the stretch.",
+      "swaps": []
+    },
+    "cable-hip-abduction": {
+      "why": "The side glutes, which squats and thrusts leave out.",
+      "swaps": []
+    },
+    "cable-leg-curl": {
+      "why": "Hamstrings bending the knee, which hinges leave out.",
+      "swaps": []
+    },
+    "cable-pull-through": {
+      "why": "Glutes driving the hips forward, with little load on your back.",
+      "swaps": []
+    },
+    "cable-reverse-fly": {
+      "why": "Rear delts, which rows only help along.",
+      "swaps": []
+    },
+    "cable-romanian-deadlift": {
+      "why": "Hamstrings and glutes stretched under steady tension.",
+      "swaps": []
+    },
+    "chest-supported-reverse-fly": {
+      "why": "Rear delts, with the bench stopping any swing.",
+      "swaps": []
+    },
+    "close-grip-bench-press": {
+      "why": "The heaviest way to load the triceps.",
+      "swaps": []
+    },
+    "concentration-curl": {
+      "why": "Biceps alone, with your arm braced so nothing swings.",
+      "swaps": []
+    },
+    "crunch": {
+      "why": "Abs, curling your ribs toward your hips.",
+      "swaps": []
+    },
+    "deficit-push-up": {
+      "why": "Hands raised, so the chest stretches further than on the floor.",
+      "swaps": []
+    },
+    "diamond-push-up": {
+      "why": "Hands close together, so the triceps do most of the work.",
+      "swaps": []
+    },
+    "dumbbell-calf-raise": {
+      "why": "A straight knee trains the big calf muscle. Pause at the bottom.",
+      "swaps": []
+    },
+    "dumbbell-deadlift": {
+      "why": "The same pull from the floor with dumbbells.",
+      "swaps": []
+    },
+    "dumbbell-floor-press": {
+      "why": "A chest press that needs no bench. The floor protects your shoulders.",
+      "swaps": []
+    },
+    "dumbbell-fly": {
+      "why": "Stretches the chest under load. Go light and slow.",
+      "swaps": []
+    },
+    "dumbbell-hip-thrust": {
+      "why": "Loads the glutes hardest at the top, where squats go light.",
+      "swaps": []
+    },
+    "dumbbell-leg-curl": {
+      "why": "Hamstrings bending the knee, which hinges leave out.",
+      "swaps": []
+    },
+    "dumbbell-reverse-lunge": {
+      "why": "One leg at a time for glutes and quads. Stepping back is easier on the knees.",
+      "swaps": []
+    },
+    "dumbbell-skull-crusher": {
+      "why": "Loads the triceps while they are stretched.",
+      "swaps": []
+    },
+    "dumbbell-split-squat": {
+      "why": "One leg at a time, so lighter dumbbells still work you hard.",
+      "swaps": []
+    },
+    "dumbbell-squat": {
+      "why": "Quads and glutes with a dumbbell in each hand.",
+      "swaps": []
+    },
+    "dumbbell-step-up": {
+      "why": "Quads and glutes, one leg at a time.",
+      "swaps": []
+    },
+    "ez-bar-overhead-triceps-extension": {
+      "why": "Trains the long head of the triceps stretched.",
+      "swaps": []
+    },
+    "face-pull": {
+      "why": "Rear delts, which rows only help along.",
+      "swaps": []
+    },
+    "front-foot-elevated-split-squat": {
+      "why": "The raised front foot lets the knee bend further, so the quads work harder.",
+      "swaps": []
+    },
+    "front-squat": {
+      "why": "The bar sits in front, so your quads do more of the work.",
+      "swaps": []
+    },
+    "good-morning": {
+      "why": "A hinge with the bar on your back, for hamstrings. Start light.",
+      "swaps": []
+    },
+    "hack-squat": {
+      "why": "Deep quad work with your back against the pad.",
+      "swaps": []
+    },
+    "hanging-knee-raise": {
+      "why": "Abs, curling your hips up toward your ribs.",
+      "swaps": []
+    },
+    "incline-push-up": {
+      "why": "Hands on a bench make a push-up easier, so you reach the full reps.",
+      "swaps": []
+    },
+    "inverted-row": {
+      "why": "Lats and mid back, rowing your own bodyweight.",
+      "swaps": []
+    },
+    "lean-away-dumbbell-lateral-raise": {
+      "why": "Leaning away keeps the side delts loaded for more of the raise.",
+      "swaps": []
+    },
+    "leg-press-calf-raise": {
+      "why": "The big calf muscle through a full stretch, with nothing to balance.",
+      "swaps": []
+    },
+    "low-incline-barbell-bench-press": {
+      "why": "The incline trains the upper chest, which flat presses reach less.",
+      "swaps": []
+    },
+    "lying-leg-curl": {
+      "why": "Hamstrings bending the knee, which hinges leave out.",
+      "swaps": []
+    },
+    "lying-leg-raise": {
+      "why": "Abs, lifting your hips at the top.",
+      "swaps": []
+    },
+    "machine-bicep-curl": {
+      "why": "Direct biceps work with nothing to swing.",
+      "swaps": []
+    },
+    "machine-crunch": {
+      "why": "Abs you can add weight to, like any other muscle.",
+      "swaps": []
+    },
+    "machine-hip-thrust": {
+      "why": "Loads the glutes hardest at the top, with no bar to set up.",
+      "swaps": []
+    },
+    "machine-lat-pulldown": {
+      "why": "Pulls from overhead, where the lats are stretched most.",
+      "swaps": []
+    },
+    "machine-lateral-raise": {
+      "why": "Side delts alone, with nothing to swing.",
+      "swaps": []
+    },
+    "machine-row": {
+      "why": "Lats and mid back, with a pad to brace against.",
+      "swaps": []
+    },
+    "machine-shoulder-press": {
+      "why": "Presses overhead on a steady path for front delts and triceps.",
+      "swaps": []
+    },
+    "machine-triceps-extension": {
+      "why": "Triceps alone, on a steady path.",
+      "swaps": []
+    },
+    "nordic-hamstring-curl": {
+      "why": "The hardest bodyweight hamstring lift. Lower as slowly as you can.",
+      "swaps": []
+    },
+    "overhead-band-triceps-extension": {
+      "why": "Trains the long head of the triceps stretched.",
+      "swaps": []
+    },
+    "overhead-dumbbell-triceps-extension": {
+      "why": "Trains the long head stretched, which grew the triceps more than pushdowns.",
+      "swaps": []
+    },
+    "pike-push-up": {
+      "why": "Hips high, so your shoulders press most of your weight.",
+      "swaps": []
+    },
+    "pull-up": {
+      "why": "Lats, pulling your own bodyweight from a full hang.",
+      "swaps": []
+    },
+    "push-up": {
+      "why": "Chest and triceps. Keep your body in one line.",
+      "swaps": []
+    },
+    "reverse-nordic": {
+      "why": "Quads stretched under your own bodyweight.",
+      "swaps": []
+    },
+    "seated-banded-hip-abduction": {
+      "why": "The side glutes, which squats and thrusts leave out.",
+      "swaps": []
+    },
+    "side-lying-hip-abduction": {
+      "why": "The side glutes, which squats and thrusts leave out.",
+      "swaps": []
+    },
+    "single-arm-dumbbell-row": {
+      "why": "Lats and mid back, one side at a time with the bench bracing you.",
+      "swaps": []
+    },
+    "single-leg-back-extension": {
+      "why": "Hamstrings and glutes, one leg at a time.",
+      "swaps": []
+    },
+    "single-leg-calf-raise": {
+      "why": "One leg at a time, so your bodyweight is enough.",
+      "swaps": []
+    },
+    "single-leg-glute-bridge": {
+      "why": "Glutes, one leg at a time. Hold the top.",
+      "swaps": []
+    },
+    "single-leg-hip-thrust": {
+      "why": "Glutes, one leg at a time, so your bodyweight goes further.",
+      "swaps": []
+    },
+    "single-leg-romanian-deadlift": {
+      "why": "Hamstrings and glutes stretched, one leg at a time.",
+      "swaps": []
+    },
+    "slider-leg-curl": {
+      "why": "Hamstrings bending the knee, with a towel or sliders on the floor.",
+      "swaps": []
+    },
+    "smith-machine-bench-press": {
+      "why": "A heavy chest press on a fixed path.",
+      "swaps": []
+    },
+    "smith-machine-bulgarian-split-squat": {
+      "why": "One leg at a time, deep, with nothing to balance.",
+      "swaps": []
+    },
+    "smith-machine-calf-raise": {
+      "why": "A straight knee trains the big calf muscle. Pause at the bottom.",
+      "swaps": []
+    },
+    "smith-machine-hip-thrust": {
+      "why": "Loads the glutes hardest at the top, where squats go light.",
+      "swaps": []
+    },
+    "smith-machine-low-incline-press": {
+      "why": "The incline trains the upper chest, which flat presses reach less.",
+      "swaps": []
+    },
+    "smith-machine-overhead-press": {
+      "why": "Presses overhead on a fixed path for front delts and triceps.",
+      "swaps": []
+    },
+    "smith-machine-romanian-deadlift": {
+      "why": "Hamstrings and glutes stretched, with the bar on a fixed path.",
+      "swaps": []
+    },
+    "smith-machine-split-squat": {
+      "why": "One leg at a time for quads and glutes, with nothing to balance.",
+      "swaps": []
+    },
+    "smith-machine-squat": {
+      "why": "Quads and glutes, with the bar on a fixed path.",
+      "swaps": []
+    },
+    "standing-dumbbell-shoulder-press": {
+      "why": "Presses overhead for front delts and triceps.",
+      "swaps": []
+    },
+    "trap-bar-deadlift": {
+      "why": "A heavy pull with the weight beside you, so it is easier on the back.",
+      "swaps": []
+    },
+    "weighted-crunch": {
+      "why": "Abs you can add weight to, like any other muscle.",
+      "swaps": []
+    },
+    "wide-push-up": {
+      "why": "Hands wide, so the chest does more of the work.",
+      "swaps": []
+    }
+  }
+}

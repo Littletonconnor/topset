@@ -109,6 +109,7 @@ public struct ProgramsScreen: View {
         case "program": if let current { path.append(current) }
         case "build": newProgram = .build
         case "ask": newProgram = .ask
+        case "find": newProgram = .forMe
         case "library": path.append(ProgramsPath.library)
         case "changelog": path.append(ProgramsPath.changeLog)
         default: break

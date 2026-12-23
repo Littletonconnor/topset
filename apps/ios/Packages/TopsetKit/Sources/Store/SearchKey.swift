@@ -32,7 +32,7 @@ struct SearchKey: Sendable {
     private let aliases: [[String]]
     private let phrases: Set<String>
     /// The first letters of every word in the name and aliases, as bits.
-    private let initials: UInt64
+    let initials: UInt64
 
     init(_ exercise: CatalogExercise) {
         name = Self.words(exercise.name)

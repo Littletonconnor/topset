@@ -61,7 +61,8 @@ extension Gym {
     }
 
     /// A commercial gym's kit, for a lifter who hasn't set theirs up.
-    static let commercialKit = GymGear.full(GymType.commercial.equipment.map(\.rawValue), items: EquipmentList.items)
+    public static let commercialKit = GymGear.full(
+        GymType.commercial.equipment.map(\.rawValue), items: EquipmentList.items)
 
     /// Commercial when it has cables or machines, else Home: what the gym's
     /// row in Units and equipment says.
