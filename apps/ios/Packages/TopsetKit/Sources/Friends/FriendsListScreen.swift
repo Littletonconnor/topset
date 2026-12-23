@@ -1,28 +1,35 @@
 import Contracts
 import DesignSystem
+import Store
+import SwiftData
 import SwiftUI
 
-/// Every friend in one list, by name, each with this week's days and opening
-/// their page. Friends shows the first few and links here, so the
-/// tab stays short with many friends.
+/// Every friend in one list, whoever trained last first, each with their own
+/// bar and opening their week. Friends shows the first few and links here, so
+/// that screen stays short with many friends.
 struct FriendsListScreen: View {
-    let people: [FriendRecord]
+    let sync: SyncService
 
-    private var friends: [FriendRecord] {
-        people.filter { !$0.me }.sorted { $0.displayName.localizedCompare($1.displayName) == .orderedAscending }
-    }
+    @Environment(\.modelContext) private var context
+    @Query private var states: [FriendsState]
+    @State private var own = OwnWeek()
 
     var body: some View {
-        let colors = FriendsWeek.colors(people)
-        return List(friends) { person in
-            NavigationLink(value: FriendPageRoute(friendID: person.athleteID)) {
-                FriendListRow(person: person, color: colors[person.athleteID])
-            }
+        let tab = states.first?.tab ?? .empty
+        ScrollView {
+            FriendNewsSection(
+                tab: tab,
+                week: FriendsWeek(
+                    tab: tab, own: own, monday: FriendsWeek.monday(), sharesDays: states.first?.sharing.days ?? true),
+                everyone: true, sync: sync
+            )
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s6)
         }
-        .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("All friends")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { own = OwnWeek.read(in: context) }
     }
 }
 

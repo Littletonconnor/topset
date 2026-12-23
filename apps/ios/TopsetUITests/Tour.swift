@@ -116,7 +116,8 @@ enum Tour {
     static let friends =
         [
             friend("friends", ["Friends"]), friend("friends-trail", ["Friends", "Trail"]),
-            friend("friends-workout", ["Friends", "Riley"]),
+            friend("friends-week", ["Friends", "Riley"]), friend("friends-own-week", ["Friends", "You, "]),
+            friend("friends-workout", ["Friends", "Riley", "Push"]),
             friend("friends-page", ["Friends", "Riley", "Riley’s page"]),
             friend("friends-all", ["Friends", "All 7 friends"]),
             friend("friends-strength", ["Friends", "Strength"]),
@@ -137,7 +138,7 @@ enum Tour {
         + [
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(
-                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false, path: ["Friends", "14 of 14"]),
+                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false, path: ["You filled your bar"]),
             Start(name: "friends-invite", screen: "friend-invite", taps: false),
             Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),

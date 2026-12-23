@@ -5,7 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The full bar as a PNG, drawn only when the share sheet asks for it. The
-/// plates carry first names; nothing else says who was in it.
+/// plates carry the lifter's first name; no friend is on it.
 struct FullBarImage: Transferable, Sendable {
     enum Failure: Error { case notDrawn }
 

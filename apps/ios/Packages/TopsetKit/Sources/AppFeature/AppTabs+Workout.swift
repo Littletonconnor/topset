@@ -39,8 +39,6 @@ extension AppTabs {
                 AnyView(CountsForCard(localDate: localDate))
             case .cheers:
                 AnyView(CheerGreeting())
-            case .friendsBar:
-                AnyView(BarAfterWorkout())
             }
         }
     }

@@ -54,7 +54,7 @@ public struct FinishWeek: Equatable, Sendable {
     public let days: [Day]
     /// The days lifted, oldest first.
     public let plates: [Plate]
-    /// The lifter's plates go on the bar they share with friends, so they have none of their own.
+    /// The lifter's bar is beside their friends' on Today, so Today's card needs none of its own.
     public let isShared: Bool
     /// Days lifted this week; two workouts on one day count once.
     public let lifted: Int

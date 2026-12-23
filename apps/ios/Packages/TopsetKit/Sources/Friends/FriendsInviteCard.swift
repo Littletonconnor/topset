@@ -33,7 +33,7 @@ struct FriendsInviteCard: View {
                     .padding(.trailing, -Space.s3)
             }
             Text(
-                "Load one bar together, see how far each of you walks and runs, and race for the week."
+                "Fill your bars side by side, see how far each of you walks and runs, and race for the week."
             )
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
