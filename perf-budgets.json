@@ -112,14 +112,14 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ProgramFromHistory+WorkoutsTests.swift"
     },
     {
-      "id": "program_for_me",
-      "path": "Build it for me: the lifts the lifter already logs read and a block built from Your block, after Build it",
+      "id": "ready_program",
+      "path": "Find my program: an answer picks the program, fits it to the gym and opens its page",
       "limit": 50,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the fastest of ten reads and builds of a five-day block with two focus muscles, with 20 logged workouts of six lifts, on a context of its own, after one untimed run",
-      "reason": "It runs off the main actor after the Build it tap, so no tap waits on it; 50 ms is the log-set budget, so the review opens with no wait a lifter can see.",
-      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ProgramBuilder+FamiliarTests.swift"
+      "measuredBy": "the fastest of ten fits of a six-day program to a dumbbell gym and 45-minute workouts, in a debug build, after one untimed run",
+      "reason": "It runs on the tap that answers the question; 50 ms is the log-set budget, and a debug build runs several times slower than the app a lifter has.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ReadyProgramTests.swift"
     },
     {
       "id": "cold_launch",
@@ -280,6 +280,12 @@
       "measuredBy": "the median of twenty sequential calls after one warm-up, in the route and tool sweep; the p95 from the server's logs in production",
       "test": "apps/api/test/sweep.test.ts",
       "reason": "Starting proposal; writes also record the change log."
+    }
+  ],
+  "retired": [
+    {
+      "id": "program_for_me",
+      "reason": "Build it for me is gone; Find my program opens a ready-made program instead, measured by ready_program."
     }
   ]
 }

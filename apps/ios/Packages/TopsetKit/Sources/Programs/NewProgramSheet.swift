@@ -6,14 +6,19 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// New program: have Topset build it from your answers and review it, build
+/// New program: answer two questions and get a ready-made one, build
 /// it yourself in three steps (basics, your week, review), copy one you've had
 /// into the same steps, or ask your AI. Nothing is saved until the last step.
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
-        /// Build it for me, after Your block: the program Topset made.
-        case built
+        /// Find my program's second question, when Topset doesn't know the days.
+        case howManyDays(ReadyPrograms.Want)
+        /// The ready-made program the answers lead to, one of its days, and the rest of the library.
+        case ready
+        case readyDay(String)
+        case readyAdjust
+        case readyLibrary
         case week
         case day(String)
         case review
@@ -33,8 +38,7 @@ struct NewProgramSheet: View {
     @State private var draft: PlanDraft?
     @State private var path: [Step] = []
     @State private var copiedFrom: CopySource?
-    /// Build it for me's Your block answers, filled in from the profile.
-    @State private var block: BlockChoices?
+    @State private var finder = ProgramFinder()
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -43,7 +47,7 @@ struct NewProgramSheet: View {
                 case .ask:
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
                 case .forMe:
-                    BlockFormScreen(block: blockChoices, experience: experience, onBuild: buildForMe)
+                    WantScreen(onPick: answer)
                 case .fromHistory:
                     builtForYou
                 case .build:
@@ -63,61 +67,60 @@ struct NewProgramSheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .navigationDestination(for: Step.self) { step in
-                if let draft {
-                    switch step {
-                    case .built:
-                        builtForYou
-                    case .week:
-                        WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }) { path.append(.review) }
-                    case .day(let key):
-                        DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
-                    case .review:
-                        BuildReviewScreen(draft: draft, onSave: save)
-                    }
-                }
-            }
+            .navigationDestination(for: Step.self, destination: destination)
         }
         .onAppear(perform: begin)
         .interactiveDismissDisabled(start != .ask)
     }
 
-    /// Your block's answers, filled in from the profile until the lifter changes one.
-    private var blockChoices: Binding<BlockChoices> {
-        Binding(get: { block ?? BlockChoices(athlete: athletes.first) }, set: { block = $0 })
-    }
-
-    private var experience: Experience { athletes.first?.experience ?? .intermediate }
-
-    /// Topset builds the block from Your block, off the main actor, and opens it for review.
-    private func buildForMe() {
-        let athlete = athletes.first
-        let choices = block ?? BlockChoices(athlete: athlete)
-        let input = ProgramBuilder.Input(athlete: athlete, block: choices, familiar: [])
-        let experience = athlete?.experience ?? .intermediate
-        let container = context.container
-        Task {
-            guard
-                let plan = await ProgramBuilder.plan(
-                    in: container, input: input, keepLifts: choices.exercises == .keep),
-                path.isEmpty
-            else { return }
-            draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
-            Diagnostics.note(
-                "program built for lifter", area: "programs",
-                ["days": .int(plan.days.count), "focus": .int(choices.focus.count), "weeks": .int(plan.weeks)])
-            path = [.built]
+    @ViewBuilder
+    private func destination(_ step: Step) -> some View {
+        if case .howManyDays(let want) = step {
+            HowManyDaysScreen { count in
+                if finder.find(want, days: count, athlete: athletes.first) { showReady() }
+            }
+        } else if let draft {
+            switch step {
+            case .howManyDays: EmptyView()
+            case .ready: readyScreen(draft)
+            case .readyDay(let key):
+                if let input = finder.input { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
+            case .readyAdjust: ReadyAdjustScreen(block: Binding(get: { finder.block }, set: adjust))
+            case .readyLibrary: ReadyLibraryScreen(shownID: finder.ready?.program.id ?? "", onPick: change)
+            case .week:
+                WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }, onNext: { path.append(.review) })
+            case .day(let key):
+                DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
+            case .review:
+                BuildReviewScreen(
+                    draft: draft, label: String(localized: "Step 3 of 3 · Review"), choosesSchedule: start == .forMe,
+                    onSave: save)
+            }
         }
     }
 
-    /// Build it for me: the program Topset made, to review, with Edit to change it first.
+    @ViewBuilder
+    private func readyScreen(_ draft: PlanDraft) -> some View {
+        if let ready = finder.ready, let input = finder.input {
+            ReadyProgramScreen(
+                ready: ready, draft: draft, input: input, after: finder.after,
+                onDay: { path.append(.readyDay($0)) }, onAdjust: { path.append(.readyAdjust) },
+                onOthers: { path.append(.readyLibrary) }, onStart: save
+            )
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit") { path.append(.week) }
+                }
+            }
+        }
+    }
+
+    /// From your last 4 weeks: the program Topset made, to review, with Edit to change it first.
     @ViewBuilder private var builtForYou: some View {
         if let draft {
             BuildReviewScreen(
                 draft: draft,
-                label: start == .fromHistory
-                    ? String(localized: "From your last 4 weeks · Review")
-                    : String(localized: "Built for you · Review"),
+                label: String(localized: "From your last 4 weeks · Review"),
                 choosesSchedule: true, onSave: save
             )
             .toolbar {
@@ -137,12 +140,10 @@ struct NewProgramSheet: View {
     private func begin() {
         guard draft == nil else { return }
         switch start {
-        case .ask: return
-        case .forMe: return
+        case .ask, .forMe: return
         case .fromHistory:
             guard let plan = historyPlan else { return }
-            let experience = athletes.first?.experience ?? .intermediate
-            draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
+            draft = newDraft(plan)
             Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
         case .copy:
             if let source { copy(source) }
@@ -166,5 +167,54 @@ struct NewProgramSheet: View {
 
     private var startingLoad: (String) -> Double? {
         { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
+    }
+}
+
+/// Find my program: from an answer to its page.
+extension NewProgramSheet {
+    /// The first question answered. The second waits only when the lifter's
+    /// days aren't known and the program doesn't set them.
+    private func answer(_ want: ReadyPrograms.Want) {
+        if finder.needsDays(want, athlete: athletes.first) {
+            path.append(.howManyDays(want))
+        } else if finder.find(want, athlete: athletes.first) {
+            showReady()
+        }
+    }
+
+    /// Another program picked from the library takes this one's place.
+    private func change(to program: ReadyPrograms.Program) {
+        guard finder.change(to: program, athlete: athletes.first) else { return }
+        draftReady()
+        path.removeLast()
+    }
+
+    /// Muscles to bring up fit the program again; a new length only moves the deload.
+    private func adjust(_ block: BlockChoices) {
+        let refits = block.focus != finder.block.focus
+        guard finder.adjust(block) else { return }
+        if refits {
+            draftReady()
+        } else {
+            draft?.plan.weeks = block.weeks
+            draft?.plan.deload = PlanDeload(weeks: [block.weeks])
+        }
+    }
+
+    private func showReady() {
+        draftReady()
+        path.append(.ready)
+    }
+
+    private func draftReady() {
+        guard let plan = finder.ready?.plan else { return }
+        draft = newDraft(plan)
+        Diagnostics.note("ready-made program shown", area: "programs", ["days": .int(plan.days.count)])
+    }
+
+    private func newDraft(_ plan: ProgramSpec) -> PlanDraft {
+        PlanDraft(
+            plan: plan, original: nil, experience: athletes.first?.experience ?? .intermediate,
+            startingLoad: startingLoad)
     }
 }

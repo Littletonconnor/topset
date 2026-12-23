@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// Setup's first skippable step: which days they train, how long a workout
-/// runs, and anything to work around. Build it for me and their AI plan around all three.
+/// runs, and anything to work around. Find my program and their AI plan around all three.
 struct YourWeekScreen: View {
     let athlete: Athlete
     let onDone: () -> Void

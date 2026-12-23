@@ -937,6 +937,9 @@ Claude reads the same rules over MCP.**
       of a lift still finding its weight, every target's reason line.
 - [x] 🤖 Build it for me: a rule-based program from goal, experience, days,
       session length and gym, reviewed like any draft.
+- [x] 🤖 Find my program takes its place: two questions, then one of six
+      ready-made programs fitted to the lifter's days, gym and time (Connor
+      picked A, 23 Dec).
 - [x] 🤖 Canvas boards for the calibration states, warm-up RPE and Build it
       for me.
 - [ ] 🙋 Log a lift you have never done and check the first working set
@@ -1366,8 +1369,8 @@ and ranked for Topset (Connor agreed the order, 13 Dec). Each section's
 screens are drawn on the canvas and picked by Connor before its RFC or
 code (Connor, 13 Dec). Every section works fully without an AI; where an AI gains something, it's a read in MCP, never
 a new screen. Each screen change updates its canvas boards in the same work.
-Left out on purpose: a social feed, licensed exercise videos, a built-in
-program library or templates, nutrition, and any in-app AI coach.
+Left out on purpose: a social feed, licensed exercise videos, nutrition, and
+any in-app AI coach.
 
 ### Apple Watch app
 

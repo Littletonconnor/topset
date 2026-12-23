@@ -45,7 +45,8 @@ enum Tour {
 
     /// The Programs tab, its program, drafts, building, check-ins and change log.
     static let programs = [
-        "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-library", "checkin",
+        "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find", "programs-library",
+        "checkin",
         "changelog",
     ].map { Start(name: $0, screen: $0) }
 
