@@ -82,6 +82,7 @@ public struct CheckInScreen: View {
     /// Weeks of training left after this one.
     var weeksLeft: Int { max(0, checkIn.weeks - checkIn.week) }
 
+    @ViewBuilder
     private var header: some View {
         Section {
             VStack(alignment: .leading, spacing: Space.s1) {
@@ -90,6 +91,9 @@ public struct CheckInScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .listRowBackground(Color.clear)
+        }
+        .listSectionSpacing(Space.s2)
+        Section {
             // The bar as the lifter left it: bare steel is a day that was planned and not trained.
             VStack {
                 WeekLoadBar(
