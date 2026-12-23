@@ -9,8 +9,9 @@ import Training
 /// day still to do lists its lifts with each one's starting weight, so the
 /// lifter sees the workout before starting it; once today's is done, the next
 /// workout takes its place, and what was lifted is in History. It
-/// scrolls with the widgets, so it never covers them. Home leaves it out while
-/// a workout runs: the workout bar above the tabs resumes it.
+/// scrolls with the widgets, so it never covers them; only at the
+/// accessibility text sizes does Home hold its button at the foot of the
+/// screen. Home leaves the card out while a workout runs: the workout bar above the tabs resumes it.
 struct TodayCard: View {
     let today: HomeToday
     /// What this week changed about the day, and why: "Lighter day · Claude: Zero sleep".
@@ -27,6 +28,12 @@ struct TodayCard: View {
 
     var body: some View {
         Card(.hero) { content }
+    }
+
+    /// At the accessibility text sizes the lifts run for screens, so Start
+    /// leaves the card and Home holds it above the tab bar.
+    static func pinsStart(_ today: HomeToday, at size: DynamicTypeSize) -> Bool {
+        size.isAccessibilitySize && today.lineupDay != nil
     }
 
     private var content: some View {
@@ -69,7 +76,14 @@ struct TodayCard: View {
             if let lineupDay = today.lineupDay {
                 TodayLineup(day: opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s4)
             }
-            buttons.padding(.top, Space.s4)
+            buttons
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        if !Self.pinsStart(today, at: typeSize) {
+            TodayActions(today: today, hasAI: hasAI, onRoute: onRoute).padding(.top, Space.s4)
         }
     }
 
@@ -83,62 +97,6 @@ struct TodayCard: View {
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 3).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s1)
         }
-    }
-
-    private var buttons: some View {
-        VStack(spacing: Space.s1) { actions }
-    }
-
-    @ViewBuilder
-    private var actions: some View {
-        switch today {
-        case .today(let day, _), .upNext(let day, _, _):
-            CardButton(verbatim: "Start \(day.name)", systemImage: "play.fill") { onRoute(.startDay(day)) }
-        case .noProgram:
-            CardButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
-            textButtons {
-                Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-                Button("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
-            }
-        case .ended:
-            CardButton("Start again on Monday", systemImage: "play.fill") { onRoute(.startAgain) }
-            textButtons {
-                Button("Find my program") { onRoute(.newProgram(.forMe)) }
-                Button("Edit first") { onRoute(.newProgram(.copy)) }
-                Button("Write a new one") { onRoute(.newProgram(.build)) }
-                if hasAI { Button("Ask your AI", systemImage: "sparkles") { onRoute(.newProgram(.ask)) } }
-            }
-        case .startsLater(let day, _):
-            CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") { onRoute(.startDay(day)) }
-        case .done(_, _, let next?), .weekDone(_, let next?):
-            CardButton(verbatim: "Start \(next.day.name) now", .tinted, systemImage: "play.fill") {
-                onRoute(.startDay(next.day))
-            }
-        case .rest, .done, .weekDone:
-            CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
-        case .off(let day, let change, _):
-            if case .moved = change.kind {
-                CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") {
-                    onRoute(.startDay(day))
-                }
-            } else {
-                CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
-            }
-        }
-    }
-}
-
-extension TodayCard {
-    /// The quieter choices under the card's one blue button, side by side.
-    fileprivate func textButtons(@ViewBuilder _ buttons: () -> some View) -> some View {
-        HStack(spacing: Space.s5) { buttons() }
-            .font(.topsetCallout.weight(.semibold))
-            .foregroundStyle(Palette.accentText)
-            .buttonStyle(.plain)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-            .padding(.top, Space.s1)
     }
 }
 

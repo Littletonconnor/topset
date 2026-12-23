@@ -110,7 +110,7 @@ struct EditProgramForm: View {
         } header: {
             SectionLabel("Days")
         } footer: {
-            Text("Tap a day, then touch and hold an exercise to change it.")
+            Text("Tap a day to change its exercises.")
         }
     }
 
