@@ -1,4 +1,4 @@
-// Friends in the month (RFC 0030, part 8): last calendar month for the reader
+// Friends in the month: last calendar month for the reader
 // and each friend, through each friend's sharing switches, with three awards.
 // The reader's own month is built on the phone; this is the friends' part.
 import { z } from "zod";

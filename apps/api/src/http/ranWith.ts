@@ -1,4 +1,4 @@
-// /v1/friends/runs (RFC 0030, part 10): Ran with asks and links, friends who
+// /v1/friends/runs: Ran with asks and links, friends who
 // ran near the lifter's run, naming friends on a run, answering and removing.
 // Thin: parse, call a service. Mounted under /v1/friends, whose middleware
 // refuses an AI's token.

@@ -1,4 +1,4 @@
-// Friends (RFC 0030): each lifter's friend link, friendships (one row each
+// Friends: each lifter's friend link, friendships (one row each
 // way, so every read is the owner's), blocks, reports to the developer,
 // cheers on friends' workouts and the sharing switches. Row-level security
 // with no policies keeps all of it out of Supabase's data API.

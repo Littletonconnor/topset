@@ -1,6 +1,6 @@
 // The parts of a challenge's result that a friend's page also reads: the
-// outcome, the trophy kinds and the record between two lifters (RFC 0030,
-// part 6). Kept apart from challenges.ts so friends.ts can import them.
+// outcome, the trophy kinds and the record between two lifters.
+// Kept apart from challenges.ts so friends.ts can import them.
 import { z } from "zod";
 
 export const Outcome = z.enum(["won", "lost", "tied"]);

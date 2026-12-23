@@ -27,7 +27,7 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 - `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
   the API on port 8787. API tests need that Postgres running.
 - `pnpm new:tool <name>`, `pnpm new:entity <Name> <prefix>`,
-  `pnpm new:migration <slug>`, `pnpm new:rfc <slug>`, `pnpm new:feature <Name>`:
+  `pnpm new:migration <slug>`, `pnpm new:feature <Name>`:
   start new code from these, never by copying a file. Each prints what to do
   next. `pnpm promote <path> <Target>` moves a Swift file and its test to the
   target a second user needs it in.
@@ -71,7 +71,7 @@ up a merge.
   `check:agents`.
 - `.railway/railway.ts`: the Railway service that hosts the API (build,
   start, health check, region, variable names).
-- `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap; its
+- `rfc/`: how this repo is built and how the app should feel. `TODO.md` is the roadmap; its
   Waiting on Connor list holds every pick or decision he still owes. Add a
   line when you ask him one, and delete it once it is answered.
 
@@ -99,7 +99,7 @@ anything else (RFC 0002).
   `utils` or `helpers`. Topset's own lint rules live in `scripts/src/lint/`,
   one file and one test per rule (RFC 0004).
 - Loads are stored and sent in pounds and shown in the lifter's unit, pounds
-  or kilograms (RFC 0022): format them with the one load formatter, never a
+  or kilograms: format them with the one load formatter, never a
   hard-coded `lb` or `kg`. Write sets as `load × reps @ RPE`. Copy a lifter
   reads says what helps them do next, never what Topset lacks; the voice is
   in `rfc/0020-voice-and-tone.md` and `apps/ios/AGENTS.md`.
@@ -114,8 +114,8 @@ anything else (RFC 0002).
 - Import from the file that defines a name; packages have no index files.
 - A language in the repo has its formatter and linter in `verify`, every
   rule an error. A new language brings both in the same change.
-- Write an RFC in `rfc/` before adding a dependency, a folder, a Swift target or a
-  step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says how.
+- A new dependency passes the test in `rfc/0010-third-party-services.md`, part 11. Write an RFC
+  only when Connor asks; a change that goes against one edits it in the same change.
 
 ## Works without AI
 

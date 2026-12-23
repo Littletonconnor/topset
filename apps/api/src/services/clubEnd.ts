@@ -1,4 +1,4 @@
-// Ending running clubs (RFC 0030, part 10): the maker deletes one, the last
+// Ending running clubs: the maker deletes one, the last
 // member leaves, or nobody runs in it for three months.
 import { and, eq, inArray } from "drizzle-orm";
 import type { ClubID } from "@topset/schema/ids.ts";

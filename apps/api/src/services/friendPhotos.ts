@@ -1,4 +1,4 @@
-// Profile photos between friends (RFC 0030). A row here is the lifter's yes:
+// Profile photos between friends. A row here is the lifter's yes:
 // the app sends a photo only while they show it to friends, and taking it back
 // deletes it. Only friends read it, so removing or blocking hides it at once.
 import { createHash } from "node:crypto";

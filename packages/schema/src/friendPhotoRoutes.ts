@@ -1,4 +1,4 @@
-// The profile photo routes (RFC 0030), part of the ROUTES table in routes.ts:
+// The profile photo routes, part of the ROUTES table in routes.ts:
 // show the lifter's photo to friends, take it back, and read friends' photos.
 // The app reads them with the lifter's session; MCP never does.
 import { signedOut } from "./route.ts";

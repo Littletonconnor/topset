@@ -1,5 +1,5 @@
-// The miles goal Topset suggests when its maker leaves the distance blank
-// (RFC 0030, part 10): everyone's distance in the calendar month before it starts,
+// The miles goal Topset suggests when its maker leaves the distance blank:
+// everyone's distance in the calendar month before it starts,
 // plus 5%, rounded in the maker's unit.
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { metresIn, suggestedGoal } from "@topset/training/milesScore.ts";

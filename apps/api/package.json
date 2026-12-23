@@ -2,7 +2,7 @@
   "name": "@topset/api",
   "version": "0.1.0",
   "private": true,
-  "description": "The Topset API and MCP server: Hono on Node, Drizzle over Postgres. http/ and mcp/ call services/; only services/ touches db/ (RFC 0002, RFC 0012).",
+  "description": "The Topset API and MCP server: Hono on Node, Drizzle over Postgres. http/ and mcp/ call services/; only services/ touches db/ (RFC 0002, RFC 0010).",
   "type": "module",
   "scripts": {
     "dev": "node --watch --env-file=.env.development --env-file-if-exists=.env src/main.ts",

@@ -1,4 +1,4 @@
-// One JSON object per line (RFC 0012, part 5): to stdout, and in development to
+// One JSON object per line (RFC 0015, part 7): to stdout, and in development to
 // a file as well, so an agent can read .logs/api.log after a run. With a
 // forward, each line also goes to crash reporting (src/crashReporting.ts).
 //

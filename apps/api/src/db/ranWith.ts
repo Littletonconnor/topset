@@ -1,4 +1,4 @@
-// Ran with a friend (RFC 0030, part 10). The ask belongs to the runner who
+// Ran with a friend. The ask belongs to the runner who
 // named the friend; the friend's answer and the run it links are kept on the
 // same row, so removing it removes it from both runs. Row-level security
 // with no policies keeps it out of Supabase's data API.

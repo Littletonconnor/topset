@@ -1,4 +1,4 @@
-// A lifter's friend link and adding someone through theirs (RFC 0030, part 1).
+// A lifter's friend link and adding someone through theirs.
 // Each lifter has one live link; making a new one retires the old. Accepting a
 // link makes the friendship both ways at once, so neither side has a request
 // to answer.
