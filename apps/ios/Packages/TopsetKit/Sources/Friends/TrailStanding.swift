@@ -1,4 +1,4 @@
-import Contracts
+import DesignSystem
 import Foundation
 
 /// Where the lifter is on the week's trail, in words: their distance, their

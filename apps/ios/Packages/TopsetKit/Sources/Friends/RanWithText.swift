@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Store
 import Training
 
 /// The lines Ran with writes on Friends and a friend's page, kept
