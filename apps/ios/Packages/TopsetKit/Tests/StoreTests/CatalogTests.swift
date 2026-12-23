@@ -11,12 +11,12 @@ struct CatalogTests {
         #expect(Catalog.exercise("barbell-bench-press")?.name == "Barbell Bench Press")
     }
 
-    @Test("the most-logged lifts carry two or three form cues; the rest carry none")
-    func cues() {
-        let squat = Catalog.exercise("back-squat")?.formCues ?? []
-        #expect((2...3).contains(squat.count))
-        #expect(Catalog.exercise("spoto-press")?.formCues == [])
-        #expect(Catalog.all.allSatisfy { $0.formCues.count <= 3 })
+    @Test("an exercise reads out its main muscles and the ones that help")
+    func muscles() throws {
+        let hinge = try #require(Catalog.exercise("romanian-deadlift"))
+        #expect(hinge.muscles == "Hamstrings, glutes")
+        #expect(hinge.helperMuscles == "Lower back, forearms")
+        #expect(Catalog.all.allSatisfy { !$0.muscles.isEmpty })
     }
 
     @Test("a search puts an exact name or alias first")
