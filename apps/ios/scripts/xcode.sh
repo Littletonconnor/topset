@@ -29,9 +29,10 @@
 #   scripts/xcode.sh journey       tap a new lifter's first day through, from
 #                                  About you to History, with no AI
 #                                  (FirstWeekJourneyTests), open every ⋯
-#                                  menu (MenuPlacementTests) and check Today's
-#                                  Start is in view (TodayStartTests), into
-#                                  build/journey
+#                                  menu (MenuPlacementTests), check Today's
+#                                  Start is in view (TodayStartTests) and
+#                                  History's search trades places with the tab
+#                                  bar (HistorySearchTests), into build/journey
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -613,7 +614,7 @@ PY
     ;;
   journey)
     status=0
-    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests" journey || status=$?
+    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
     exit $status
     ;;
@@ -624,7 +625,7 @@ PY
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
       2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
-      4) tests="FlowTourTests/testDeep FlowTourTests/testLooks" ;;
+      4) tests="HistorySearchTests FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
       *) tests="FlowTourTests" ;;

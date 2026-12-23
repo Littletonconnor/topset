@@ -18,7 +18,7 @@ struct WorkoutAccessoryBar: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
-            content.tabViewBottomAccessory(isEnabled: awayRun != nil || workout != nil) {
+            content.tabViewBottomAccessory(isEnabled: isShown) {
                 if let run = awayRun, let tracker = run.tracker {
                     RunAccessory(
                         track: tracker.track, walking: run.walking, onOpen: onOpenRun,
@@ -31,6 +31,9 @@ struct WorkoutAccessoryBar: ViewModifier {
             content
         }
     }
+
+    /// Whether a workout or run rides in the bar now.
+    var isShown: Bool { RunAccessoryBar.available && (awayRun != nil || workout != nil) }
 
     /// A run that is tracking off screen.
     private var awayRun: LiveRun? {
