@@ -1,6 +1,6 @@
 # packages/training
 
-Pure training math for Topset. Read README.md for what each formula does and why.
+Pure training math for Topset. Read FORMULAS.md for what each formula does and why, and update it when a formula changes.
 
 ## Rules
 
