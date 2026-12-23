@@ -71,10 +71,10 @@ final class PerfTests: XCTestCase {
     }
 
     /// "scroll_hitches": milliseconds of hitching per second of scrolling
-    /// History's lifts list, its calendar and an exercise's page.
+    /// Today, History's lifts list, its calendar and an exercise's page.
     @MainActor func testScrolling() {
         var ratios: [Double] = []
-        for screen in ["history", "history-calendar", "exercise"] {
+        for screen in ["home", "history", "history-calendar", "exercise"] {
             let app = Launch.app(.init(screen: screen, perfFile: file))
             Launch.settle(2)
             for _ in 0..<runs {
@@ -93,6 +93,35 @@ final class PerfTests: XCTestCase {
             app.terminate()
         }
         expect(ratios, within: "scroll_hitches")
+    }
+
+    /// "log_set_tap": a set's check tapped, with the picture above the sets on
+    /// screen. The longest turn of the main thread until half a second later
+    /// covers the save, the rest bar and the plates that slide on for the next set.
+    @MainActor func testLogSet() {
+        let app = Launch.app(.init(screen: "workout", perfFile: file))
+        Launch.settle(3)
+        var turns: [Double] = []
+        for _ in 0..<runs {
+            let checks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'"))
+            guard let check = checks.allElementsBoundByIndex.first(where: \.isHittable) else { break }
+            // Found before the window opens: XCTest reads the screen on the app's main thread.
+            let place = check.frame
+            let point = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: place.midX, dy: place.midY))
+            let seen = window {
+                point.tap()
+                Launch.settle(0.5)
+            }
+            // A set with no weight yet opens the keypad, which logs nothing.
+            if app.buttons["Delete"].exists {
+                for digit in ["9", "5"] { app.buttons[digit].firstMatch.tap() }
+                continue
+            }
+            turns.append(seen.longestTurn)
+        }
+        app.terminate()
+        expect(turns, within: "log_set_tap")
     }
 
     /// "hangs": no turn of the main thread in the logging flow takes the

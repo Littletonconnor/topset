@@ -82,6 +82,70 @@ struct DiagnosticsTests {
         #expect(received.notes.withLock { $0.contains(note) })
     }
 
+    @Test("no network leaves a note once per launch, and work stopped on purpose leaves nothing")
+    func expectedNote() {
+        let received = Received.installed()
+        defer { Diagnostics.install(nil) }
+
+        for _ in 0..<2 { Diagnostics.report(URLError(.timedOut), area: "expected-test") }
+        Diagnostics.report(CancellationError(), area: "expected-test")
+
+        let notes = received.notes.withLock { $0.filter { $0.area == "expected-test" } }
+        #expect(notes.map(\.message) == ["expected failure"])
+        #expect(notes.first?.attributes["code"] == .int(URLError.timedOut.rawValue))
+    }
+
+    @Test("attempt gives the value, or nil and an issue under the calling file's area")
+    func attempt() {
+        let received = Received.installed()
+        defer { Diagnostics.install(nil) }
+
+        let numbers = Data("[1,2]".utf8)
+        #expect(Diagnostics.attempt { try JSONDecoder().decode([Int].self, from: numbers) } == [1, 2])
+        #expect(Diagnostics.attempt { try JSONDecoder().decode([String].self, from: numbers) } == nil)
+
+        let issues = received.issues.withLock { $0.filter { $0.kind == "DecodingError" } }
+        #expect(issues.map(\.area) == ["diagnostics-tests"])
+    }
+
+    @Test("a file's area is its component, then what the extension does")
+    func areas() {
+        #expect(Diagnostics.area(ofFile: "Store/ProgramBook+Ramp.swift") == "program-book.ramp")
+        #expect(Diagnostics.area(ofFile: "Store/Outbox.swift") == "outbox")
+    }
+
+    @Test("what ran past its budget is a warning once per launch; every run is timed")
+    func timing() {
+        let received = Received.installed()
+        defer { Diagnostics.install(nil) }
+
+        for ms in [20.0, 80, 90] {
+            Diagnostics.timing("test timed", area: "timing-test", Wait(ms: ms, budget: 50))
+        }
+
+        let issues = received.issues.withLock { $0.filter { $0.area == "timing-test" } }
+        #expect(issues == [.init(area: "timing-test", kind: "Slow: test timed", code: nil, isWarning: true)])
+        let notes = received.notes.withLock { $0.filter { $0.area == "timing-test" } }
+        #expect(notes.map { $0.attributes["ms"] } == [.double(20), .double(80), .double(90)])
+    }
+
+    @Test("a failed request joins the trail with its reference; an answered one is only logged")
+    func requests() {
+        let received = Received.installed()
+        defer { Diagnostics.install(nil) }
+
+        for status in [204, 503] {
+            Diagnostics.request(
+                RequestReport(
+                    reference: "ref-\(status)", method: "PUT", endpoint: "putSession", status: status,
+                    networkCode: nil, ms: 12, succeeded: status == 204))
+        }
+
+        let notes = received.notes.withLock { $0.filter { $0.area == "network" } }
+        #expect(notes.map(\.isStep) == [false, true])
+        #expect(notes.last?.attributes["request_ref"] == .name("ref-503"))
+    }
+
     @Test("a note costs well under a millisecond, so the 50 ms log-a-set path can afford one")
     func noteCost() {
         let received = Received()
@@ -104,4 +168,14 @@ struct DiagnosticsTests {
 private final class Received: Sendable {
     let issues = Mutex<[Diagnostics.Issue]>([])
     let notes = Mutex<[Diagnostics.Note]>([])
+
+    /// One the app's failures and notes now go to.
+    static func installed() -> Received {
+        let received = Received()
+        Diagnostics.install(
+            Diagnostics.Sink(
+                issue: { issue in received.issues.withLock { $0.append(issue) } },
+                note: { note in received.notes.withLock { $0.append(note) } }))
+        return received
+    }
 }

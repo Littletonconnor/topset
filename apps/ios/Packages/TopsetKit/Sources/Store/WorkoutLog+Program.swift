@@ -10,6 +10,7 @@ extension WorkoutLog {
     /// the day ("This week only", an accepted session adjustment) apply first.
     /// Returns the workout already running instead, if there is one.
     public func start(_ day: ProgramDay, for athlete: Athlete?, at date: Date = .now) -> Workout {
+        let watch = Stopwatch()
         if let running = activeWorkout() { return running }
         let workout = Workout(name: day.name, startedAt: date)
         context.insert(workout)
@@ -38,8 +39,9 @@ extension WorkoutLog {
             for lift in block { lift.supersetRestSeconds = rest }
         }
         commit(workout, at: date)
-        Diagnostics.note(
-            "workout started", area: "workout", ["plan": .name("program"), "exercises": .int(plan.slots.count)])
+        Diagnostics.timing(
+            "workout started", area: "workout", watch.wait(budget: Budget.openWorkout),
+            ["plan": .name("program"), "exercises": .int(plan.slots.count)])
         return workout
     }
 

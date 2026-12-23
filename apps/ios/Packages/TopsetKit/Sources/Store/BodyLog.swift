@@ -66,7 +66,7 @@ public struct BodyLog {
                 $0.sourceRaw == manual && $0.healthSyncedAt == nil && kinds.contains($0.kindRaw)
             },
             sortBy: [SortDescriptor(\.measuredAt)])
-        return (try? context.fetch(descriptor)) ?? []
+        return Diagnostics.attempt { try context.fetch(descriptor) } ?? []
     }
 
     /// Records that Apple Health has the entry, or has dropped a deleted one.
@@ -81,7 +81,7 @@ public struct BodyLog {
     private static func row(_ id: String, in context: ModelContext) -> BodyMetric? {
         var descriptor = FetchDescriptor<BodyMetric>(predicate: #Predicate { $0.externalID == id })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     private func changed(_ row: BodyMetric, at date: Date) {

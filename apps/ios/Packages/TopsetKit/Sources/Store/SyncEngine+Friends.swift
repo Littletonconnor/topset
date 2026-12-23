@@ -6,7 +6,7 @@ import os
 
 /// Friends: the waiting cheers, switches, removals and challenge answers go up, then the tab,
 /// the lifter's link and switches, and each friend's page the phone keeps
-/// come down. Reads only the lifter's own session can make (RFC 0030).
+/// come down. Reads only the lifter's own session can make.
 extension SyncEngine {
     func sendFriends(_ entry: OutboxEntry, using api: TopsetAPI) async throws {
         let parts = entry.recordID.split(separator: ":").map(String.init)
@@ -47,12 +47,15 @@ extension SyncEngine {
         let tab = try await api.friends()
         state.apply(tab, at: now)
         try await pullChallenges(into: state, using: api)
-        // The server makes the link on a profile, which goes up once setup's first questions are answered.
-        if state.linkCode == nil, try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0 {
+        // The server makes the link on a profile, which goes up once setup's first questions are answered;
+        // one still waiting to go up may not be there yet.
+        if state.linkCode == nil, !waiting(.putProfile),
+            try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0
+        {
             state.apply(try await api.friendLink())
         }
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
-        let pages = (try? modelContext.fetch(FetchDescriptor<FriendPageState>())) ?? []
+        let pages = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<FriendPageState>()) } ?? []
         for page in pages where !friendIDs.contains(page.id) { modelContext.delete(page) }
         if let pulledFriendDetailsAt, now.timeIntervalSince(pulledFriendDetailsAt) < Self.friendDetailsInterval {
             return
@@ -102,7 +105,7 @@ extension SyncEngine {
     private func storedPage(_ id: String) -> FriendPageState? {
         var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return try? modelContext.fetch(descriptor).first
+        return Diagnostics.attempt { try modelContext.fetch(descriptor) }?.first
     }
 
     /// Last month's awards, best effort: a failed read keeps the last copy
@@ -157,15 +160,18 @@ extension SyncEngine {
         let id = FriendsState.rowID
         var descriptor = FetchDescriptor<FriendsState>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        if let found = try? modelContext.fetch(descriptor).first { return found }
+        if let found = Diagnostics.attempt({ try modelContext.fetch(descriptor) })?.first { return found }
         let made = FriendsState(at: .now)
         modelContext.insert(made)
         return made
     }
 
+    /// Whether a change of this kind is still to go up. Counted in a fresh context, because
+    /// this actor's own can still hold one that was just sent.
     func waiting(_ kind: OutboxEntry.Kind) -> Bool {
         let raw = kind.rawValue
         let predicate = #Predicate<OutboxEntry> { $0.kindRaw == raw }
-        return ((try? modelContext.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0) > 0
+        let fresh = ModelContext(modelContainer)
+        return (Diagnostics.attempt { try fresh.fetchCount(FetchDescriptor(predicate: predicate)) } ?? 0) > 0
     }
 }

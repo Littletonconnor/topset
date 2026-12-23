@@ -18,7 +18,7 @@ public struct SyncConfiguration: Sendable {
 
     /// The API, signed in with a token good for at least another minute.
     func api() async throws(AuthError) -> TopsetAPI {
-        TopsetAPI(baseURL: baseURL, token: try await account.accessToken())
+        TopsetAPI(baseURL: baseURL, token: try await account.accessToken(), onAnswer: Diagnostics.request)
     }
 
     /// The API for the few taps that wait on the server (starting or
@@ -27,7 +27,8 @@ public struct SyncConfiguration: Sendable {
     func interactiveAPI() async throws(AuthError) -> TopsetAPI {
         TopsetAPI(
             baseURL: baseURL, token: try await account.accessToken(),
-            transport: URLSessionTransport(waitsForConnectivity: false, timeout: Self.interactiveTimeout))
+            transport: URLSessionTransport(waitsForConnectivity: false, timeout: Self.interactiveTimeout),
+            onAnswer: Diagnostics.request)
     }
 
     /// Seconds a tap that waits on the server waits at most.

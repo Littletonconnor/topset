@@ -5,7 +5,7 @@ import os
 /// What still waits in the outbox, and Sync now's retry of all of it.
 extension SyncEngine {
     func waitingCount() -> Int {
-        (try? ModelContext(modelContainer).fetchCount(FetchDescriptor<OutboxEntry>())) ?? 0
+        Diagnostics.attempt { try ModelContext(modelContainer).fetchCount(FetchDescriptor<OutboxEntry>()) } ?? 0
     }
 
     /// What still waits after a pass.
@@ -18,7 +18,8 @@ extension SyncEngine {
     }
 
     public func waiting() -> Waiting {
-        let entries = (try? ModelContext(modelContainer).fetch(FetchDescriptor<OutboxEntry>())) ?? []
+        let entries =
+            Diagnostics.attempt { try ModelContext(modelContainer).fetch(FetchDescriptor<OutboxEntry>()) } ?? []
         return Waiting(nextAttempt: entries.map(\.notBefore).min(), trouble: entries.compactMap(\.failure).max())
     }
 
@@ -27,7 +28,8 @@ extension SyncEngine {
     public func makeAllDue(now: Date = .now) {
         pulledFriendDetailsAt = nil
         let fresh = ModelContext(modelContainer)
-        for entry in (try? fresh.fetch(FetchDescriptor<OutboxEntry>())) ?? [] where entry.notBefore > now {
+        for entry in Diagnostics.attempt({ try fresh.fetch(FetchDescriptor<OutboxEntry>()) }) ?? []
+        where entry.notBefore > now {
             entry.notBefore = now
         }
         do {

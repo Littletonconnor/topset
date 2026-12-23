@@ -41,7 +41,7 @@ struct CheerWaiting: Equatable {
     static func since(in context: ModelContext) -> [String] {
         var recent = WorkoutQuery.completed()
         recent.fetchLimit = 12
-        let finished = (try? context.fetch(recent)) ?? []
+        let finished = Diagnostics.attempt { try context.fetch(recent) } ?? []
         let lifted = finished.firstIndex(where: OwnWeek.lifted) ?? finished.endIndex
         return finished.prefix(lifted + 1).map(\.id)
     }

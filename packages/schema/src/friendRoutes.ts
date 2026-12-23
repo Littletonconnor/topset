@@ -21,14 +21,22 @@ export const FRIEND_ROUTES: readonly Route[] = [
     method: "get",
     path: "/v1/friends/link",
     summary: "The lifter's friend link, made on first ask.",
-    responses: { 200: { description: "The link.", body: "FriendLink" }, ...lifterOnly },
+    responses: {
+      200: { description: "The link.", body: "FriendLink" },
+      404: { description: "The lifter's profile isn't on the server yet.", body: "HttpError" },
+      ...lifterOnly,
+    },
   },
   {
     operationId: "replaceFriendLink",
     method: "post",
     path: "/v1/friends/link",
     summary: "A new friend link; the old one stops working.",
-    responses: { 200: { description: "The new link.", body: "FriendLink" }, ...lifterOnly },
+    responses: {
+      200: { description: "The new link.", body: "FriendLink" },
+      404: { description: "The lifter's profile isn't on the server yet.", body: "HttpError" },
+      ...lifterOnly,
+    },
   },
   {
     operationId: "getFriendInvite",
@@ -50,7 +58,10 @@ export const FRIEND_ROUTES: readonly Route[] = [
     pathParams: { code: "FriendCode" },
     responses: {
       200: { description: "The new friend.", body: "Friend" },
-      404: { description: "No such link, or it was replaced.", body: "HttpError" },
+      404: {
+        description: "No such link, it was replaced, or the lifter's profile isn't on the server yet.",
+        body: "HttpError",
+      },
       409: { description: "Your own link, a block between you, or a friend limit reached.", body: "HttpError" },
       ...lifterOnly,
     },

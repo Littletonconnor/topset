@@ -75,7 +75,8 @@ let package = Package(
             name: "DesignSystem",
             resources: [
                 .process("ExerciseIcons.xcassets"), .process("Barbell.xcassets"), .process("GymGear.xcassets"),
-                .copy("ExerciseIconMap.json"), .copy("Guides/guides.json"),
+                .copy("ExerciseIconMap.json"), .copy("DrawingFeet.json"),
+                .copy("Guides/guides.json"),
             ],
             swiftSettings: uiSettings
         ),
@@ -124,7 +125,7 @@ let package = Package(
         .target(
             name: "History", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings
         ),
-        // The Friends tab, a friend's page, adding a friend and what friends see (RFC 0030).
+        // The Friends tab, a friend's page, adding a friend and what friends see.
         .target(
             name: "Friends", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),

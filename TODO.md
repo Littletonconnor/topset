@@ -30,6 +30,12 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Change App Privacy for the account id in Sentry** (since 23 Dec;
+      thread "Log everything important without PII") in App Store Connect ›
+      App Privacy. Crash Data, Performance Data and Other Diagnostic Data:
+      linked to the lifter. User ID: tick Analytics as well. Add Product
+      Interaction: linked, App Functionality and Analytics, no tracking. The
+      id is sent only once this is done.
 - [ ] 🙋 **Add Photos to App Privacy** (since 23 Dec) in App Store Connect
       before the next version goes to Apple: Photos or Videos, linked to the
       lifter, App Functionality only, no tracking. Friends can now see a
@@ -1408,6 +1414,68 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 - [ ] 🙋 Log a workout from the Watch and check it on the phone.
 
 ## Later
+
+### All cardio, not only runs and walks
+
+Connor's idea (23 Dec): Programs › Run or walk does little for someone who
+takes spin classes, so make it all cardio. Written down for later; nothing is
+built, and Connor has not said to start.
+
+What a spin rider gets today:
+
+- Run or walk has four tiles, and all four measure distance from GPS or steps.
+  Neither works on a bike that stays put. Add a past run needs a distance too.
+- Apple Health brings in only runs, walks and hikes, and only with a distance.
+  A spin class recorded on a Watch never arrives.
+- Spin Bike is in the exercise list, so a class can be logged as a lift inside
+  a workout. It then sits among the lifts in History, adds a hard set to the
+  weekly check-in, and counts as a day of lifting in a friends' race.
+
+The plan, for Connor to change:
+
+- **Time is what all cardio shares.** Distance shows only where something
+  measured it. A class is its minutes, its heart rate when something reads it,
+  and how hard it felt.
+- **One Cardio row** where Run or walk is. The sheet shows the four kinds the
+  lifter does most (runs and walks until they have done others), then All
+  cardio, a list to search. A runner still starts in the same taps as now.
+- **Live**: the run screen with the time as the big number and heart rate
+  under it. No mile time, splits or map for a kind with no distance.
+- **How hard it felt** is one tap at the end: Easy, Moderate, Hard or All out.
+  It is its own field, never RPE, because RPE here means reps in reserve.
+- **History** has one Cardio page in minutes a week. Runs and Walks keep their
+  miles, mile time and records behind the filter. Bike miles never add to
+  miles on foot.
+- **Cardio is never lifting**: no hard sets, no lifting days in races. It
+  still counts as a day trained.
+
+In order, each step useful without the next:
+
+- [ ] 🤖 Draw it on the canvas first: the Cardio row and sheet, a spin class
+      live, its finished page, Add past cardio, and History's Cardio page for
+      someone who only runs, only spins, and does both.
+- [ ] 🤖 One list of what counts as cardio, in `packages/training` and its
+      Swift port, in place of the separate run and walk checks. Fixes spin
+      counting as a hard set and as a lifting day.
+- [ ] 🤖 Add past cardio: pick the kind, type the minutes; distance, heart
+      rate and how hard it felt are optional. Add the missing classes to the
+      catalog (HIIT and dance have no entry).
+- [ ] 🤖 Bring cardio in from Apple Health: indoor and outdoor rides, rowing,
+      elliptical, stairs, swimming, HIIT, dance and mixed cardio, with or
+      without a distance. Match two recordings of one class by the time they
+      share, since `RunMatch` compares distances. Skip one already logged in a
+      workout.
+- [ ] 🤖 Track any kind live, with heart rate from AirPods Pro 3, a strap or a
+      Watch, on the Lock Screen too. Needs no GPS or step count.
+- [ ] 🤖 History's Cardio page and Today, in minutes.
+- [ ] 🤖 `get_sessions` gives any cardio its minutes, heart rate and how hard
+      it felt, so the lifter's AI can see a hard class the day before squats.
+- [ ] 🤖 Later: a cardio day in a program ("Spin class, Tuesday"), ticked off
+      by a class from Apple Health; a weekly minutes goal; friends' races on
+      minutes.
+
+Not planned: resistance, cadence or power from the bike, which need a
+connection to each brand of bike, and calories, which are a rough guess.
 
 ### Xcode 27
 

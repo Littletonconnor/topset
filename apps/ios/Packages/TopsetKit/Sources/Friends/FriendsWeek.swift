@@ -13,6 +13,10 @@ struct FriendsWeek: Equatable {
     let monday: String
     /// What each person has put on the bar.
     let owners: [String: Loaded]
+    /// What the lifter has put on themselves, which is less than everyone's `done`.
+    let mine: Loaded
+    /// How many workouts the lifter's own plan holds; nil with no plan.
+    let minePlanned: Int?
     /// Each person's own plan this week, where they have one.
     let plans: [String: Int]
     let planned: Int
@@ -57,10 +61,13 @@ struct FriendsWeek: Equatable {
                 color: colors[plate.athleteID] ?? .black,
                 name: FriendsText.firstName(names[plate.athleteID] ?? ""), gold: plate.newBest)
         }
-        owners = (week?.plates ?? []).reduce(into: [:]) { owners, plate in
+        let owners: [String: Loaded] = (week?.plates ?? []).reduce(into: [:]) { owners, plate in
             owners[plate.athleteID, default: Loaded()].done += 1
             if plate.newBest { owners[plate.athleteID, default: Loaded()].bests += 1 }
         }
+        self.owners = owners
+        mine = me.flatMap { owners[$0.athleteID] } ?? Loaded()
+        minePlanned = me?.week?.planned
         plans = tab.people.reduce(into: [:]) { $0[$1.athleteID] = $1.week?.planned }
         lastPlate = week?.plates.last
         bests = week?.plates.count(where: \.newBest) ?? 0
@@ -92,12 +99,22 @@ struct FriendsWeek: Equatable {
     /// "23 mi" for everyone together.
     var distance: String { FriendsText.distance(metres) }
 
-    /// What VoiceOver says for both pictures: "9 of 14 workouts this week. 23 mi walked and run."
+    /// What VoiceOver says for both pictures: "9 of 14 workouts with friends this week. 23 mi walked and run."
     var spoken: String {
         var lines: [String] = []
-        if showsBar { lines.append(String(localized: "\(done) of \(planned) workouts this week.")) }
+        if showsBar { lines.append(String(localized: "\(done) of \(planned) workouts with friends this week.")) }
         if showsTrail { lines.append(String(localized: "\(distance) walked and run.")) }
         return lines.joined(separator: " ")
+    }
+
+    /// What VoiceOver says on Workout complete: the lifter's own count, then everyone's.
+    var spokenAfterWorkout: String {
+        let own =
+            minePlanned.map {
+                String(localized: "Your plate is on. You’ve done \(mine.done) of \($0) workouts this week.")
+            }
+            ?? String(localized: "Your plate is on. Workouts you’ve done this week: \(mine.done).")
+        return "\(own) \(String(localized: "\(done) of \(planned) with friends."))"
     }
 
     /// This week's Monday, "2026-12-21".

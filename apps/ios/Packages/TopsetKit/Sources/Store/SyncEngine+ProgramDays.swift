@@ -12,7 +12,7 @@ extension SyncEngine {
     func program(id: String) -> Program? {
         var descriptor = FetchDescriptor<Program>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return try? modelContext.fetch(descriptor).first
+        return Diagnostics.attempt { try modelContext.fetch(descriptor) }?.first
     }
 
     /// Links each finished workout that names no program to the program day
@@ -22,7 +22,8 @@ extension SyncEngine {
     @discardableResult
     public func linkProgramDays(now: Date = .now) -> Int {
         linkedProgramDays = true
-        let programs = ((try? modelContext.fetch(FetchDescriptor<Program>())) ?? []).sorted(by: Self.linkOrder)
+        let programs = (Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<Program>()) } ?? []).sorted(
+            by: Self.linkOrder)
         guard let earliest = programs.map(\.startedOn).min() else { return 0 }
         let completed = Workout.Status.completed.rawValue
         let unlinked = FetchDescriptor<Workout>(
@@ -30,7 +31,7 @@ extension SyncEngine {
                 $0.programID == nil && $0.importID == nil && $0.statusRaw == completed && $0.localDate >= earliest
             })
         var linked = 0
-        for workout in (try? modelContext.fetch(unlinked)) ?? [] {
+        for workout in Diagnostics.attempt({ try modelContext.fetch(unlinked) }) ?? [] {
             guard let match = Self.programDay(of: workout, in: programs) else { continue }
             workout.programID = match.program.id
             workout.dayKey = match.day.dayKey

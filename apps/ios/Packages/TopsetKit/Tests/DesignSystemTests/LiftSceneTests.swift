@@ -1,17 +1,39 @@
 import CoreGraphics
+import Foundation
 import Testing
+import UIKit
 
 @testable import DesignSystem
 
 @MainActor
 @Suite("The lifter in the landscape")
 struct LiftSceneTests {
-    @Test("every drawing has a lowest line, so every lifter stands on the ground")
+    @Test("DrawingFeet.json has every drawing's lowest line, so every lifter stands on the ground")
     func feet() throws {
-        for drawing in ExerciseIconMap.allDrawings {
-            let feet = try #require(DrawingFeet.measure(drawing), "\(drawing) has none")
-            #expect(feet > 0.5 && feet <= 1, "\(drawing): \(feet)")
+        let measured = try ExerciseIconMap.allDrawings.reduce(into: [String: Int]()) { rows, drawing in
+            let row: Int = try #require(Self.lowestRow(of: drawing), "\(drawing) has none")
+            rows[drawing] = row
         }
+        #expect(measured.values.allSatisfy { $0 > DrawingFeet.rows / 2 && $0 <= DrawingFeet.rows })
+        guard measured != DrawingFeet.lowest else { return }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        Issue.record("DrawingFeet.json should be:\n\(String(decoding: try encoder.encode(measured), as: UTF8.self))")
+    }
+
+    /// The lowest row a drawing reaches in a small copy of it, counting from 1.
+    private static func lowestRow(of drawing: String) -> Int? {
+        guard let image = UIImage(named: "exercise-\(drawing)", in: ExerciseIconMap.bundle, with: nil) else {
+            return nil
+        }
+        let side = DrawingFeet.rows
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let square = CGRect(x: 0, y: 0, width: side, height: side)
+        let small = UIGraphicsImageRenderer(size: square.size, format: format).image { _ in image.draw(in: square) }
+        guard let bytes = Pixels(image: small.cgImage)?.bytes else { return nil }
+        let lowest = (0..<side).last { row in (0..<side).contains { bytes[(row * side + $0) * 4 + 3] > 60 } }
+        return lowest.map { $0 + 1 }
     }
 
     @Test("the lowest line is on the ground, and the whole drawing is in the picture", arguments: [0.6, 0.85, 1.0])

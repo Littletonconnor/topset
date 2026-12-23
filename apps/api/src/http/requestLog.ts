@@ -18,6 +18,8 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
 /** The iPhone app's own User-Agent: Topset/568.1 CFNetwork/... */
 const APP_AGENT = /^Topset\/(\d+(?:\.\d+)*) /u;
 const CODE = /^[a-z][a-z_]*$/u;
+/** MCP names its versions by date. */
+const PROTOCOL = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
  * The route that answered, as registered (/v1/sessions/:id): never the path
@@ -43,7 +45,23 @@ export async function refusalOf(response: Response): Promise<string | null> {
   if (typeof code === "number") {
     return `rpc_${Math.abs(code)}`;
   }
+  // Sentry's own filter blanks any value holding "auth", so this code goes by another name.
+  if (code === "unauthorized") {
+    return "signed_out";
+  }
   return typeof code === "string" && CODE.test(code) ? code : null;
+}
+
+/** Adds which app and build is calling, and the MCP version an AI speaks: a version the server doesn't know is refused. */
+function addClient(c: Context<HttpEnv>): void {
+  const build = APP_AGENT.exec(c.req.header("user-agent") ?? "")?.[1];
+  if (build !== undefined) {
+    addToEvent({ app_build: build });
+  }
+  const protocol = c.req.header("mcp-protocol-version");
+  if (protocol !== undefined) {
+    addToEvent({ mcp_version: PROTOCOL.test(protocol) ? protocol : "other" });
+  }
 }
 
 interface Answered {
@@ -82,10 +100,7 @@ export function requestLog(logger: Logger): MiddlewareHandler<HttpEnv> {
       if (refusal !== null) {
         addToEvent({ refusal });
       }
-      const build = APP_AGENT.exec(c.req.header("user-agent") ?? "")?.[1];
-      if (build !== undefined) {
-        addToEvent({ app_build: build });
-      }
+      addClient(c);
       // Railway asks twice a minute whether the server is up. Only a slow or failed answer is news.
       if (route !== "/healthz" || status !== 200 || ms >= SLOW_MS) {
         logger.log("info", "request", { method, route, status, ms, ...addedToEvent() });

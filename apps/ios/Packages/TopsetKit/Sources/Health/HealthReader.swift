@@ -59,7 +59,14 @@ struct HealthReader {
                     ]))
             ],
             sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1)
-        guard let sample = try? await query.result(for: store).first else { return nil }
+        let found: [HKQuantitySample]
+        do {
+            found = try await query.result(for: store)
+        } catch {
+            Diagnostics.report(error, area: "health.body")
+            return nil
+        }
+        guard let sample = found.first else { return nil }
         let value = (sample.quantity.doubleValue(for: unit) / factor * 10).rounded() / 10
         return MetricRecord(
             type: kind, value: value, measuredAt: sample.endDate,
@@ -99,7 +106,13 @@ struct HealthReader {
     ) async -> [MetricRecord] {
         let query = HKStatisticsCollectionQueryDescriptor(
             predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
-        guard let collection = try? await query.result(for: store) else { return [] }
+        let collection: HKStatisticsCollection
+        do {
+            collection = try await query.result(for: store)
+        } catch {
+            Diagnostics.report(error, area: "health.daily")
+            return []
+        }
         return collection.statistics().compactMap { statistics in
             guard let (kind, number, measured) = value(statistics) else { return nil }
             let day = LocalDate.string(for: statistics.startDate, calendar: calendar)
@@ -116,7 +129,13 @@ struct HealthReader {
             ],
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
-        guard let samples = try? await query.result(for: store) else { return [] }
+        let samples: [HKCategorySample]
+        do {
+            samples = try await query.result(for: store)
+        } catch {
+            Diagnostics.report(error, area: "health.sleep")
+            return []
+        }
         let asleep = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
         let intervals = samples.filter { asleep.contains($0.value) }.map {
             DateInterval(start: $0.startDate, end: $0.endDate)
