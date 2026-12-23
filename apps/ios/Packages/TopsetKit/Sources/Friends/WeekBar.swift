@@ -18,6 +18,7 @@ struct WeekBar: View {
                     Text(named ? "workouts\nthis week" : "workouts")
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
+                        .minimumScaleFactor(0.7)
                 }
                 .motion(.number, value: week.done)
                 .foregroundStyle(Palette.ink)

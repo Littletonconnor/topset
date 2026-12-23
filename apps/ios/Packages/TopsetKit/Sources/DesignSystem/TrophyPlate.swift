@@ -25,10 +25,14 @@ public struct TrophyPlate: View {
             Circle().strokeBorder(.black.opacity(0.22), lineWidth: size * 0.02)
             Circle().inset(by: size * 0.09).strokeBorder(.black.opacity(0.2), lineWidth: size * 0.018)
             Circle().inset(by: size * 0.105).strokeBorder(.white.opacity(0.22), lineWidth: size * 0.012)
-            Circle().inset(by: size * 0.2).fill(
-                LinearGradient(
-                    colors: [.black.opacity(0.18), .white.opacity(0.14)], startPoint: .topLeading,
-                    endPoint: .bottomTrailing))
+            // Padded, not inset: a filled inset circle draws as a square beside the plate.
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [.black.opacity(0.18), .white.opacity(0.14)], startPoint: .topLeading,
+                        endPoint: .bottomTrailing)
+                )
+                .padding(size * 0.2)
             Image(systemName: symbol)
                 .resizable()
                 .scaledToFit()
