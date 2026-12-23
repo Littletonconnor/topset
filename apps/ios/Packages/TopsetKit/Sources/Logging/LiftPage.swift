@@ -75,6 +75,7 @@ struct LiftPage: View {
             .titleMiddle(.title1)
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
+                .practiceRing(.liftMenu)
                 .modifier(removeDialog)
         }
         .padding(.leading, Space.s1)

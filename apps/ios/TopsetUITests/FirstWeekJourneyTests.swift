@@ -2,7 +2,7 @@ import XCTest
 
 /// A new lifter's first day with no AI connected, tapped through the way a
 /// person would: the two required questions, every setup step, Find my
-/// program, the first workout with one set logged, and History showing it. It
+/// program, the guide's practice pages, the first workout with one set logged, and History showing it. It
 /// starts on About you, as sign-in needs a real account. `pnpm ios:journey`
 /// runs it; a screenshot is kept at each stop.
 final class FirstWeekJourneyTests: XCTestCase {
@@ -42,6 +42,7 @@ final class FirstWeekJourneyTests: XCTestCase {
         // The first program: one question, since setup knows the days.
         keep(app, "first-program")
         tap(app, app.staticTexts["Find my program"].firstMatch, "Find my program")
+        goThroughTheGuide(app)
         tap(app, app.staticTexts["Muscle all over"].firstMatch, "Muscle all over")
         keep(app, "ready-program")
         let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start '")).firstMatch
@@ -78,6 +79,22 @@ final class FirstWeekJourneyTests: XCTestCase {
         XCTAssertFalse(
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Nothing logged'")).firstMatch.exists,
             "History still reads empty after the first workout")
+    }
+
+    /// The guide opens once, before the first look at Today: log the practice
+    /// set, then Next on every page. Its last button goes on to what setup asked for.
+    @MainActor private func goThroughTheGuide(_ app: XCUIApplication) {
+        let next = app.buttons["guide-next"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "The guide didn't open after setup")
+        XCTAssertTrue(app.buttons["guide-leave"].firstMatch.exists, "The guide has no Skip")
+        let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
+        tap(app, check, "the practice set's check")
+        for page in ["log", "rate", "weight", "swap", "race", "today"] {
+            Launch.settle(1)
+            keep(app, "guide-\(page)")
+            tap(app, next, "Next on the guide's \(page) page")
+        }
+        XCTAssertTrue(next.waitForNonExistence(timeout: 5), "The guide stayed after its last page")
     }
 
     /// Says no to iOS's prompt: Health's sheet shows in the app, the
