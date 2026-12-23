@@ -172,6 +172,7 @@ public struct HomeScreen: View {
             .scrollEdgeEffectStyle(.hard, for: .top)
             .toast($toast) { commitClearing() }
             .safeAreaBar(edge: .bottom) { pinnedStart }
+            .aboveGuideCard()
             .onDisappear {
                 commitClearing()
                 toast = nil
