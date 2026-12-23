@@ -69,6 +69,29 @@ struct TodayCardTests {
     }
 
     @MainActor
+    @Test("the day's first lift is the picture, then the week's bar once the day is done, unless friends share it")
+    func picture() {
+        let day = ProgramDay(
+            dayKey: "a", name: "Upper", weekday: nil, prescriptions: ["barbell-bench-press", "pull-up"].map(slot))
+        let next = HomeToday.Next(day: day, date: .now)
+        func week(shared: Bool) -> FinishWeek {
+            FinishWeek(
+                days: [], planned: 4, deload: false, lifetime: 1,
+                plates: [FinishWeek.Plate(name: "Lower", isToday: true, newBest: false)], isShared: shared)
+        }
+        func picture(_ today: HomeToday, _ bar: FinishWeek?) -> TodayCard.Picture {
+            TodayCard(today: today, week: nil, hasAI: false, bar: bar) { _ in }.picture
+        }
+        let own = week(shared: false)
+        #expect(picture(.today(day: day, week: 1), own) == .lift("barbell-bench-press"))
+        #expect(picture(.done(name: "Lower", on: .now, next: next), own) == .week(own))
+        #expect(picture(.rest(next: next), own) == .week(own))
+        #expect(picture(.done(name: "Lower", on: .now, next: next), week(shared: true)) == .lift("barbell-bench-press"))
+        #expect(picture(.rest(next: next), nil) == .lift("barbell-bench-press"))
+        #expect(picture(.noProgram, own) == .lift("overhead-press"))
+    }
+
+    @MainActor
     @Test("the program's last workout has nothing after it, so the card says the day is done")
     func lastWorkout() {
         let today = HomeToday.done(name: "Workout D", on: .now, next: nil)

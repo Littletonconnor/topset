@@ -7,6 +7,8 @@ import SwiftUI
 /// workout-done chime plays. VoiceOver hears the count and what closes the week.
 struct SummaryWeek: View {
     let week: WorkoutSummaryText.Week
+    /// Off when the week's bar above already counts the days.
+    var showsCount = true
 
     @State private var landed = false
 
@@ -15,10 +17,12 @@ struct SummaryWeek: View {
             HStack(alignment: .firstTextBaseline) {
                 SectionLabel("This week")
                 Spacer(minLength: Space.s2)
-                Text(verbatim: week.short)
-                    .font(.topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
+                if showsCount {
+                    Text(verbatim: week.short)
+                        .font(.topsetFootnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink2)
+                }
             }
             .padding(.horizontal, Space.s1)
             WeekRow(days: week.days, landed: landed)

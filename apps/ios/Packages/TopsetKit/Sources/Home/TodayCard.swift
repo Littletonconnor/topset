@@ -4,7 +4,9 @@ import Store
 import SwiftUI
 import Training
 
-/// Today's card, under the week on Home. Topset owns it: the lifter never
+/// Today's card, under the week on Home. A picture leads it: the day's first
+/// lift in the light of the hour, or once the day is done or off, the week's
+/// bar. Topset owns it: the lifter never
 /// moves or removes it, and its one blue button is the page's one action. A
 /// day still to do lists its lifts with each one's starting weight, so the
 /// lifter sees the workout before starting it; once today's is done, the next
@@ -21,15 +23,66 @@ struct TodayCard: View {
     var opening: OpeningDay?
     /// The set to beat, under its lift in the lineup.
     var beat: TodayLineup.Beat?
+    /// The week so far, for its bar.
+    var bar: FinishWeek?
     let onRoute: (HomeRoute) -> Void
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Card(.hero) { content }
+        VStack(alignment: .leading, spacing: 0) {
+            switch picture {
+            case .lift(let id):
+                LiftSceneHeader(id, eyebrow: eyebrowText, title: title, light: TrailLight(at: .now))
+                if showsProgramLink { programLink.padding(.horizontal, Space.s5).padding(.top, Space.s1) }
+            case .week(let week):
+                if !typeSize.isAccessibilitySize {
+                    WeekLoadBar(
+                        plates: week.plates.map {
+                            LoadedBar.Plate(color: .blue, name: $0.name, gold: $0.newBest)
+                        }, planned: week.planned)
+                }
+                heading.padding(.horizontal, Space.s5).padding(.top, typeSize.isAccessibilitySize ? Space.s5 : 0)
+            }
+            content
+                .padding(.horizontal, Space.s5)
+                .padding(.top, Space.s1)
+                .padding(.bottom, Space.s5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 
-    private var content: some View {
+    /// What the card shows: the lift that starts the workout on it, or on a
+    /// day that is done or off, the lifter's week as a bar. With friends the
+    /// week's bar is on their card, so this one shows the next workout's lift.
+    enum Picture: Equatable {
+        case lift(String)
+        case week(FinishWeek)
+    }
+
+    var picture: Picture {
+        switch today {
+        case .done, .weekDone, .rest, .off:
+            if let bar, !bar.isShared, !bar.plates.isEmpty { return .week(bar) }
+        case .noProgram, .ended, .startsLater, .today, .upNext: break
+        }
+        return .lift(firstLift ?? "overhead-press")
+    }
+
+    /// The first lift of the workout to come.
+    private var firstLift: String? {
+        let next: ProgramDay? =
+            switch today {
+            case .rest(let next), .off(_, _, let next): next?.day
+            default: opening?.day ?? today.lineupDay
+            }
+        return next?.prescriptions.first?.exerciseID
+    }
+
+    /// The eyebrow, with See program across from it, over the title.
+    private var heading: some View {
         VStack(alignment: .leading, spacing: 0) {
             let large = typeSize.isAccessibilitySize
             let top =
@@ -39,35 +92,41 @@ struct TodayCard: View {
             top {
                 eyebrow.font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2).lineLimit(large ? 3 : 1)
                 if !large { Spacer(minLength: 0) }
-                if showsProgramLink {
-                    Button {
-                        onRoute(.programs)
-                    } label: {
-                        HStack(spacing: 3) {
-                            Text("See program")
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
-                        }
-                        .frame(minHeight: HitTarget.min)
-                        .contentShape(.rect)
-                    }
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.accentText)
-                    .buttonStyle(.plain)
-                    .padding(.vertical, large ? 0 : -Space.s3)
-                }
+                if showsProgramLink { programLink.padding(.vertical, large ? 0 : -Space.s3) }
             }
             Text(title).font(.topsetTitle1).foregroundStyle(Palette.ink).lineLimit(large ? 4 : 1).minimumScaleFactor(
                 0.8
             )
             .padding(.top, Space.s1)
+        }
+    }
+
+    private var programLink: some View {
+        Button {
+            onRoute(.programs)
+        } label: {
+            HStack(spacing: 3) {
+                Text("See program")
+                Image(systemName: "chevron.right").font(.caption.weight(.bold))
+            }
+            .frame(minHeight: HitTarget.min)
+            .contentShape(.rect)
+        }
+        .font(.topsetCallout.weight(.semibold))
+        .foregroundStyle(Palette.accentText)
+        .buttonStyle(.plain)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 0) {
             noteLine
             if let detail {
                 Text(detail).font(isSentence ? .topsetBody : .topsetCallout).foregroundStyle(Palette.ink2)
-                    .lineLimit(large ? nil : 3).fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 3).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Space.s1)
             }
             if let lineupDay = today.lineupDay {
-                TodayLineup(day: opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s4)
+                TodayLineup(day: opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s3)
             }
             buttons.padding(.top, Space.s4)
         }
@@ -139,78 +198,5 @@ extension TodayCard {
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             .padding(.top, Space.s1)
-    }
-}
-
-/// A day's lifts on Today's card: each one's drawing, name, sets and reps,
-/// and the weight it starts at. Five at most; the rest are counted. Under the
-/// first lift with a last time, the set to beat: what today is about.
-struct TodayLineup: View {
-    struct Beat: Equatable {
-        let exerciseID: String
-        let text: String
-    }
-
-    /// The day as its workout would open.
-    let day: ProgramDay
-    var beat: Beat?
-    @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    static let shown = 5
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            ForEach(day.prescriptions.prefix(Self.shown)) { prescription in
-                HStack(spacing: Space.s3) {
-                    ExerciseIcon(prescription.exerciseID, size: min(drawing, 56))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
-                            .foregroundStyle(Palette.ink)
-                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                        Text(verbatim: sets(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                        if let beat, beat.exerciseID == prescription.exerciseID {
-                            Text(verbatim: beat.text).font(.topsetFootnote.weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(Palette.ink)
-                        }
-                        // Beside the name there is room for neither at the largest sizes.
-                        if typeSize.isAccessibilitySize { start(prescription) }
-                    }
-                    Spacer(minLength: Space.s2)
-                    if !typeSize.isAccessibilitySize { start(prescription) }
-                }
-                .accessibilityElement(children: .combine)
-            }
-            if day.prescriptions.count > Self.shown {
-                let more = day.prescriptions.count - Self.shown
-                Text(verbatim: more == 1 ? "1 more lift" : "\(more) more lifts").font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func start(_ prescription: Prescription) -> some View {
-        if let start = PlanText.start(prescription, lastLb: nil), !start.hasPrefix("@") {
-            Text(verbatim: start).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
-        }
-    }
-
-    /// The set to beat, under the first shown lift whose last time has one.
-    /// Timed, distance and assisted lifts have none: more there isn't a beat.
-    static func beat(_ day: ProgramDay, lastSets: [String: [SetInput]]) -> Beat? {
-        for prescription in day.prescriptions.prefix(shown) {
-            let id = prescription.exerciseID
-            guard let tracking = Catalog.exercise(id)?.tracking, tracking == .weightReps || tracking == .reps,
-                let text = VersusLastTime.toBeat(lastSets[id] ?? [])
-            else { continue }
-            return Beat(exerciseID: id, text: text)
-        }
-        return nil
-    }
-
-    /// "3 × 6–8 @ 8".
-    private func sets(_ prescription: Prescription) -> String {
-        [PlanText.setsAndReps(prescription), PlanText.rpe(prescription.rpe)].compactMap { $0 }.joined(separator: " ")
     }
 }
