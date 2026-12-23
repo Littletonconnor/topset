@@ -9,20 +9,23 @@ public struct LiftScene: View {
     private let exerciseID: String
     private let light: TrailLight
     private let across: CGFloat
+    private let share: CGFloat
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
     ///   - light: the hour the scene is in.
     ///   - across: where the lifter stands, from 0 at the leading edge to 1.
-    public init(_ exerciseID: String, light: TrailLight, across: CGFloat = 0.5) {
+    ///   - share: how much of the height the drawing takes, less where words need the sky.
+    public init(_ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.92) {
         self.exerciseID = exerciseID
         self.light = light
         self.across = across
+        self.share = share
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let layout = LiftSceneLayout(size: proxy.size, across: across)
+            let layout = LiftSceneLayout(size: proxy.size, across: across, share: share)
             let name = ExerciseIconMap.drawing(for: exerciseID)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in paint(layout, in: context) }
@@ -70,9 +73,10 @@ public struct LiftScene: View {
 struct LiftSceneLayout: Equatable {
     let size: CGSize
     let across: CGFloat
+    var share: CGFloat = 0.92
 
     /// The drawing's square side.
-    var figure: CGFloat { min(size.height * 0.92, size.width * 0.8) }
+    var figure: CGFloat { min(size.height * share, size.width * 0.8) }
     /// Where the lifter's feet are.
     var ground: CGFloat { size.height * 0.9 }
 

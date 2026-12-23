@@ -35,8 +35,11 @@ struct LiveFigure: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: state.next?.heading ?? state.name)
                         .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                    Text(verbatim: state.next?.figure ?? "")
-                        .font(.liveNumber).foregroundStyle(Palette.ink).minimumScaleFactor(0.7)
+                    HStack(spacing: Space.s2) {
+                        Text(verbatim: state.next?.figure ?? "")
+                            .font(.liveNumber).foregroundStyle(Palette.ink).minimumScaleFactor(0.7)
+                        LiveBar(next: state.next)
+                    }
                 }
                 Spacer(minLength: 0)
                 LogCircle(state: state, size: 50)

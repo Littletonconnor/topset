@@ -128,10 +128,20 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
         public var part: Part?
         /// What the set still needs before it can log; nil when ✓ can log it.
         public var missing: Missing?
+        /// The plates to put on each side, as stamped; nil for a lift without a bar.
+        public var plates: [Double]?
+        /// Which gym's plates those are.
+        public var plateSet: PlateSet?
 
         /// A weight, reps or time to type in the app first.
         public enum Missing: String, Codable, Hashable, Sendable {
             case number
+        }
+
+        /// A gym's plates have other sizes and colours in each unit.
+        public enum PlateSet: String, Codable, Hashable, Sendable {
+            case pounds
+            case kilograms
         }
 
         /// The kinds of set that follow a working set in rest-pause, myo-reps and drop sets.
@@ -142,7 +152,8 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
 
         public init(
             exercise: String, exerciseID: String, number: Int?, count: Int, figure: String, target: String?,
-            lastTime: String?, part: Part? = nil, missing: Missing? = nil
+            lastTime: String?, part: Part? = nil, missing: Missing? = nil, plates: [Double]? = nil,
+            plateSet: PlateSet? = nil
         ) {
             self.exercise = exercise
             self.exerciseID = exerciseID
@@ -153,6 +164,8 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             self.lastTime = lastTime
             self.part = part
             self.missing = missing
+            self.plates = plates
+            self.plateSet = plateSet
         }
 
         /// "set 2 of 3", or "warm-up".

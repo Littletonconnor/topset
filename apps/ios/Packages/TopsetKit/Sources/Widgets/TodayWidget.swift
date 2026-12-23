@@ -30,16 +30,15 @@ struct TodayView: View {
 
     var body: some View {
         content
-            .containerBackground(for: .widget) { Palette.surface1 }
             .widgetURL(DeepLink.workout.url)
     }
 
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryInline:
-            Text(verbatim: state.inline(now: entry.date))
+            Text(verbatim: state.inline(now: entry.date)).containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
-            TodayRectangle(state: state, now: entry.date)
+            TodayRectangle(state: state, now: entry.date).containerBackground(for: .widget) { Color.clear }
         case .systemMedium:
             TodayMedium(state: state, now: entry.date)
         default:

@@ -54,6 +54,7 @@ struct TodayStateTests {
             snapshot(next: session(on: "2026-12-09"), running: running, done: done), now: now, calendar: calendar)
         #expect(state.eyebrow(now: now, calendar: calendar) == "In progress")
         #expect(state.detail == "4 of 13 sets")
+        #expect(state.nextSet == "Set 2 of 3 · 315 × 5")
         #expect(state.inline(now: now, calendar: calendar) == "Deadlift today")
     }
 
@@ -73,6 +74,16 @@ struct TodayStateTests {
         #expect(none == .noProgram)
         #expect(none.title == "Workout")
         #expect(none.inline(now: now) == "Start a workout")
+    }
+
+    @Test func itDrawsTheFirstLiftOrTheOneYouAreOn() {
+        let running = WidgetSnapshot.Running(
+            name: "Upper", startedAt: now, setsDone: 0, setsTotal: 3, exerciseID: "pull-up", exercise: "Pull-Up",
+            setText: nil, figure: nil)
+        let today = snapshot(next: session(on: "2026-12-09"))
+        #expect(TodayState(today, now: now, calendar: calendar).liftID == "deadlift")
+        #expect(TodayState(snapshot(running: running), now: now).liftID == "pull-up")
+        #expect(TodayState(snapshot(), now: now).liftID == "back-squat")
     }
 
     @Test func theWeekRingLeavesAGapBetweenArcs() {

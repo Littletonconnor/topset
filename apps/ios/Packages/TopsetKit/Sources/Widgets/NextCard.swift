@@ -26,7 +26,10 @@ struct NextCard: View {
                 Text(verbatim: heading)
                     .font(.topsetFootnote.weight(.semibold))
                     .foregroundStyle(isUp ? Palette.ink : Palette.ink2)
-                Text(verbatim: state.next?.figure ?? "").font(.liveFigure).foregroundStyle(Palette.ink)
+                HStack(spacing: Space.s2) {
+                    Text(verbatim: state.next?.figure ?? "").font(.liveFigure).foregroundStyle(Palette.ink)
+                    LiveBar(next: state.next)
+                }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)

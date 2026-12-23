@@ -3,7 +3,8 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// One lift's estimated one-rep max and its six-month trend. Starts on the
+/// One lift's estimated one-rep max over the bar as its best set loaded it,
+/// or over the lifter doing it. Starts on the
 /// most-trained lift; Edit Widget picks another. Tapping opens its history.
 public struct LiftWidget: Widget {
     public static let kind = "lift"
@@ -12,21 +13,21 @@ public struct LiftWidget: Widget {
 
     public var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: Self.kind, intent: SelectLiftIntent.self, provider: LiftProvider()) { entry in
-            LiftView(lift: entry.lift)
+            LiftView(lift: entry.lift, date: entry.date)
         }
         .configurationDisplayName("One lift")
-        .description("A lift's est. max and how it has moved.")
+        .description("A lift's est. max, over the bar that set it.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
 
 struct LiftView: View {
     let lift: WidgetSnapshot.Lift?
+    let date: Date
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
         content
-            .containerBackground(for: .widget) { Palette.surface1 }
             .widgetURL(lift.flatMap { DeepLink.exercise($0.id).url })
     }
 
@@ -47,65 +48,68 @@ struct LiftView: View {
                     .minimumScaleFactor(0.9)
             }
             .widgetAccentable()
+            .containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
-            rectangular
-        case .systemMedium:
-            if hasTrend, let lift {
-                HStack(spacing: Space.s4) {
-                    summary.frame(width: 120, alignment: .leading)
-                    detail(lift)
-                }
-            } else {
-                summary
-            }
+            rectangular.containerBackground(for: .widget) { Color.clear }
         default:
-            VStack(alignment: .leading, spacing: 0) {
-                summary
-                if hasTrend, let lift {
-                    Sparkline(values: lift.history).frame(maxHeight: 44)
+            if let lift, let plates = lift.plates {
+                onTheBar(lift, plates)
+            } else {
+                SceneWidget(exerciseID: lift?.id ?? "back-squat", date: date) { ink, quiet in
+                    summary(ink: ink, quiet: quiet)
                 }
             }
         }
     }
 
-    private var summary: some View {
+    /// The best set as it was loaded, under the estimate it gives. Medium has
+    /// room for the trend too.
+    private func onTheBar(_ lift: WidgetSnapshot.Lift, _ plates: [Double]) -> some View {
+        let medium = family == .systemMedium
+        let bar = StillPicture {
+            WeightBar(
+                plates: plates.map { WeightPlate($0, metric: lift.isMetric) }, leading: medium ? 146 : 6)
+        }
+        return Group {
+            if medium {
+                bar
+            } else {
+                bar.frame(height: 92).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            }
+        }
+        // Past the margins, so the bar runs off the widget's edges.
+        .padding(-Self.margin)
+        .overlay(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                summary(ink: Palette.ink, quiet: Palette.ink2)
+                if medium {
+                    if hasTrend { Sparkline(values: lift.history).frame(maxHeight: 34) }
+                    if let best = lift.best {
+                        Text(verbatim: "Best \(best)")
+                            .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink)
+                    }
+                }
+            }
+            .frame(width: medium ? 130 : nil, alignment: .leading)
+        }
+        .containerBackground(for: .widget) { Palette.surface1 }
+    }
+
+    /// The system's own margin round a Home Screen widget.
+    private static let margin: CGFloat = 16
+
+    private func summary(ink: Color, quiet: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: lift?.name ?? "One lift", accent: true)
+            Text(verbatim: lift?.name ?? "One lift").font(.topsetFootnote.weight(.semibold)).foregroundStyle(quiet)
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: figure).numberStyle(.lg).foregroundStyle(lift == nil ? Palette.ink2 : Palette.ink)
-                if let lift { Text(verbatim: lift.unitSymbol).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+                Text(verbatim: figure).numberStyle(.md).foregroundStyle(ink)
+                if let lift { Text(verbatim: lift.unitSymbol).font(.topsetFootnote).foregroundStyle(quiet) }
             }
-            .padding(.top, Space.s1)
-            Text(verbatim: estimate).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
-            Spacer(minLength: Space.s1)
-            if !hasTrend {
-                Text(verbatim: "Log it on 3 days to see the trend.")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                    .lineLimit(2)
-            }
+            Text(verbatim: lift == nil ? "Log a few workouts" : estimate).font(.topsetFootnote).foregroundStyle(quiet)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private func detail(_ lift: WidgetSnapshot.Lift) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Sparkline(values: lift.history)
-            HStack(alignment: .bottom) {
-                set("Last", lift.last)
-                Spacer(minLength: Space.s2)
-                set("Best", lift.best)
-            }
-        }
-    }
-
-    @ViewBuilder private func set(_ label: String, _ text: String?) -> some View {
-        if let text {
-            VStack(alignment: label == "Best" ? .trailing : .leading, spacing: 0) {
-                Text(verbatim: label).font(.topsetMicro).foregroundStyle(Palette.ink2)
-                Text(verbatim: text).font(.topsetFootnote.weight(.bold)).foregroundStyle(Palette.ink)
-            }
-        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .accessibilityElement(children: .combine)
     }
 
     private var rectangular: some View {

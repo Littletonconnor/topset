@@ -21,7 +21,7 @@ public struct WeekLoadBar: View {
     }
 
     /// Room on the bar: the plan, or always one more than is on it.
-    static func room(done: Int, planned: Int?) -> Int { planned.map { max($0, done) } ?? max(4, done + 1) }
+    public static func room(done: Int, planned: Int?) -> Int { planned.map { max($0, done) } ?? max(4, done + 1) }
 
     public var body: some View {
         LoadedBar(plates: plates, planned: Self.room(done: plates.count, planned: planned), leading: 104)

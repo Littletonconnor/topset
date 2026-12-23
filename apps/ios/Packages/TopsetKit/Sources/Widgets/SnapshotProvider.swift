@@ -1,9 +1,10 @@
 import Activities
+import DesignSystem
 import Foundation
 import WidgetKit
 
-/// Today and This week: one entry from the latest snapshot, redrawn at
-/// midnight so "today" moves on, and sooner whenever the app writes.
+/// Today and This week: the latest snapshot, redrawn when the light
+/// on the landscape changes and at midnight, so "today" moves on, and sooner whenever the app writes.
 nonisolated struct SnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> SnapshotEntry {
         .sample
@@ -15,11 +16,22 @@ nonisolated struct SnapshotProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let now = Date.now
-        completion(Timeline(entries: [entry(at: now)], policy: .after(Self.nextDay(after: now))))
+        let entries = Self.moments(from: now).map { entry(at: $0) }
+        completion(Timeline(entries: entries, policy: .after(Self.nextDay(after: now))))
     }
 
     private func entry(at date: Date) -> SnapshotEntry {
         SnapshotEntry(date: date, snapshot: WidgetSnapshotStore.read())
+    }
+
+    /// Now, and each hour left today when the light turns: dawn, day, dusk and night.
+    static func moments(from now: Date, calendar: Calendar = .current) -> [Date] {
+        let midnight = nextDay(after: now, calendar: calendar)
+        let turns = TrailLight.turns.compactMap {
+            calendar.nextDate(
+                after: now, matching: DateComponents(hour: $0, minute: 0), matchingPolicy: .nextTime)
+        }
+        return [now] + turns.filter { $0 < midnight }
     }
 
     /// The start of tomorrow in the lifter's calendar.

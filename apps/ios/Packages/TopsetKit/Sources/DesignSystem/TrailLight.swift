@@ -6,6 +6,9 @@ import SwiftUI
 public enum TrailLight: Sendable, CaseIterable {
     case day, dusk, night
 
+    /// The hours when the light changes, in order.
+    public nonisolated static let turns = [5, 7, 17, 20]
+
     public init(hour: Int) {
         switch hour {
         case 7..<17: self = .day
