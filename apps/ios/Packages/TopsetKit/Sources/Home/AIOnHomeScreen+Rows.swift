@@ -31,9 +31,9 @@ extension AIOnHomeScreen {
 
     // MARK: Pieces
 
-    func intro(_ text: String) -> some View {
+    func intro(_ text: String, client: AIClient? = nil) -> some View {
         SceneCard("clean-and-jerk", title: Text("Your AI posts to Today"), detail: Text(verbatim: text)) {
-            if let client = choice.selected { AIMark(client: client.rawValue, size: 40) }
+            if let client { AIMark(client: client.rawValue, size: 40) }
         }
         .listRowInsets(EdgeInsets())
         .padding(.bottom, Space.s2)

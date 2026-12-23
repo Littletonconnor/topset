@@ -22,7 +22,7 @@ struct AboutScreen: View {
                 ) {
                     StackMark(size: 32)
                         .frame(width: 56, height: 56)
-                        .background(Palette.bg, in: .rect(cornerRadius: Radius.lg, style: .continuous))
+                        .background(Palette.bg, in: .rect(cornerRadius: Radius.md, style: .continuous))
                         .environment(\.colorScheme, .dark)
                 })
             Section {

@@ -67,7 +67,7 @@ public enum WorkoutQuery {
         do {
             return try context.fetchCount(completed())
         } catch {
-            Diagnostics.report(error, area: .store)
+            Diagnostics.report(error, area: "workout.count")
             return 0
         }
     }
