@@ -13,13 +13,15 @@ public struct TrailValley<Face: View>: View {
     /// A cheer waiting up the trail: whose it is, and where.
     private let flag: TrailWalker?
     private let face: (TrailWalker, CGFloat) -> Face
+    @State private var memo = TrailCrowdMemo<TrailDepth>()
 
     /// - Parameter face: a person's round picture, drawn at the size it is given.
     public init(
         walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat, flag: TrailWalker? = nil,
         @ViewBuilder face: @escaping (TrailWalker, CGFloat) -> Face
     ) {
-        self.walkers = walkers
+        // The furthest is drawn first, so nearer faces stand in front.
+        self.walkers = walkers.sorted { ($0.metres, $0.id) > ($1.metres, $1.id) }
         self.me = me
         self.light = light
         self.covered = covered
@@ -32,10 +34,12 @@ public struct TrailValley<Face: View>: View {
             let size = proxy.size
             let trail = TrailDepth(
                 size: size, horizon: size.height * 0.33, foot: max(size.height - covered + 20, size.height * 0.5),
-                furthest: walkers.map(\.metres).max() ?? 0)
-            let crowd = TrailCrowd(walkers, width: size.width) { metres in
-                let depth = trail.depth(metres)
-                return .init(tip: trail.point(depth), face: trail.face(50, at: depth))
+                furthest: walkers.first?.metres ?? 0)
+            let crowd = memo.crowd(walkers, on: trail) {
+                TrailCrowd(walkers, width: size.width) { metres in
+                    let depth = trail.depth(metres)
+                    return .init(tip: trail.point(depth), face: trail.face(50, at: depth))
+                }
             }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in

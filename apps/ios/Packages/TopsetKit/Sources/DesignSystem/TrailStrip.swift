@@ -21,6 +21,7 @@ public struct TrailStrip<Face: View>: View {
     private let faceSize: CGFloat
     private let underWords: Bool
     private let face: (TrailWalker) -> Face
+    @State private var memo = TrailCrowdMemo<TrailShape>()
 
     /// - Parameters:
     ///   - faceSize: the size `face` draws itself.
@@ -30,7 +31,8 @@ public struct TrailStrip<Face: View>: View {
         walkers: [TrailWalker], light: TrailLight, faceSize: CGFloat, underWords: Bool = false,
         @ViewBuilder face: @escaping (TrailWalker) -> Face
     ) {
-        self.walkers = walkers
+        // The furthest is drawn first, so nearer faces stand in front.
+        self.walkers = walkers.sorted { ($0.metres, $0.id) > ($1.metres, $1.id) }
         self.light = light
         self.faceSize = faceSize
         self.underWords = underWords
@@ -40,11 +42,13 @@ public struct TrailStrip<Face: View>: View {
     public var body: some View {
         GeometryReader { proxy in
             let shape = TrailShape(
-                size: proxy.size, furthest: walkers.map(\.metres).max() ?? 0, faceSize: faceSize,
+                size: proxy.size, furthest: walkers.first?.metres ?? 0, faceSize: faceSize,
                 underWords: underWords)
-            let crowd = TrailCrowd(walkers, width: proxy.size.width) { metres in
-                let across = shape.across(metres)
-                return .init(tip: CGPoint(x: across, y: shape.path(at: across) - 2), face: faceSize)
+            let crowd = memo.crowd(walkers, on: shape) {
+                TrailCrowd(walkers, width: shape.size.width) { metres in
+                    let across = shape.across(metres)
+                    return .init(tip: CGPoint(x: across, y: shape.path(at: across) - 2), face: faceSize)
+                }
             }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in TrailPainter(shape: shape, light: light).paint(in: context) }
