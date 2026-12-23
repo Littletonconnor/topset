@@ -154,4 +154,16 @@ describe("a race over this week", () => {
     const metres = new Map(race?.members.map((member) => [member.display_name, member.metres]));
     expect(metres.get("Ben")).toBeGreaterThan(metres.get("Ana") ?? 0);
   });
+
+  it("counts a walk in a race that was already on, whenever it started", async () => {
+    const { ana, ben } = await pair();
+    const id = newId("chl", ChallengeID);
+    const spec = { exercise_id: null, weeks: null, rematch_of: null, goal_m: null, even: false };
+    const started = { ...spec, id, kind: "miles" as const, friend_ids: [ben.athleteId], starts: "now" as const };
+    expect(await startChallenge(deps(), ana, started)).toBeNull();
+    expect(await acceptChallenge(deps(), ben, id)).toBeNull();
+    await train(ben, "2026-12-17", { exercise: "walk", metres: 2500 });
+    const race = (await getChallenges(deps(), ana)).running.find((each) => each.id === id);
+    expect(race?.members.find((member) => member.display_name === "Ben")?.metres).toBe(2500);
+  });
 });
