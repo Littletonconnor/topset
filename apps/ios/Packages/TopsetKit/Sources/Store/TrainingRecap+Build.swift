@@ -26,9 +26,12 @@ extension TrainingRecap {
             case .month: .since(LocalDate.string(for: since, calendar: calendar))
             case .year: .firstWeeks
             }
-        let workouts = (try? context.fetch(WorkoutQuery.completed(in: whole))) ?? []
-        let before = (try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: previous, end: start)))) ?? []
-        let sets = ((try? context.fetch(WorkoutQuery.sets(in: DateInterval(start: history, end: end)))) ?? [])
+        let workouts = Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: whole))) ?? []
+        let before =
+            Diagnostics.attempt(
+                try context.fetch(WorkoutQuery.completed(in: DateInterval(start: previous, end: start)))) ?? []
+        let sets =
+            (Diagnostics.attempt(try context.fetch(WorkoutQuery.sets(in: DateInterval(start: history, end: end)))) ?? [])
             .filter { $0.isLogged && $0.type.isWork && $0.exercise?.workout?.status == .completed }
         let days = Dictionary(grouping: sets) { set in
             "\(set.exercise?.exerciseID ?? ""):\(set.exercise?.workout?.localDate ?? "")"

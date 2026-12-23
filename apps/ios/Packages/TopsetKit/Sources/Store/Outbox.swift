@@ -12,7 +12,7 @@ enum Outbox {
         let key = "\(kind.rawValue):\(recordID)"
         var descriptor = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.key == key })
         descriptor.fetchLimit = 1
-        if let existing = try? context.fetch(descriptor).first {
+        if let existing = Diagnostics.attempt(try context.fetch(descriptor))?.first {
             // A newer change: send it soon, whatever the last attempt said.
             existing.attempts = 0
             existing.notBefore = date
@@ -24,7 +24,7 @@ enum Outbox {
         if let superseded = kind.supersedes {
             // Deleting supersedes any pending upload of the same record.
             let putKey = "\(superseded.rawValue):\(recordID)"
-            try? context.delete(model: OutboxEntry.self, where: #Predicate { $0.key == putKey })
+            Diagnostics.attempt(try context.delete(model: OutboxEntry.self, where: #Predicate { $0.key == putKey }))
         }
     }
 
@@ -34,8 +34,10 @@ enum Outbox {
     static func cancel(_ kind: OutboxEntry.Kind, recordID: String, in context: ModelContext) -> Bool {
         let key = "\(kind.rawValue):\(recordID)"
         let predicate = #Predicate<OutboxEntry> { $0.key == key }
-        guard (try? context.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0 > 0 else { return false }
-        try? context.delete(model: OutboxEntry.self, where: predicate)
+        guard Diagnostics.attempt(try context.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0 > 0 else {
+            return false
+        }
+        Diagnostics.attempt(try context.delete(model: OutboxEntry.self, where: predicate))
         return true
     }
 

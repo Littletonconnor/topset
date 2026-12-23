@@ -11,6 +11,7 @@ extension WorkoutLog {
     /// only ever one. Lifts with no working set logged in `past` are left out.
     @discardableResult
     public func again(_ past: Workout, for athlete: Athlete?, at date: Date = .now) -> Workout? {
+        let watch = Stopwatch()
         guard activeWorkout() == nil else { return nil }
         let workout = start(name: past.name, at: date)
         for old in past.orderedExercises {
@@ -22,7 +23,9 @@ extension WorkoutLog {
             entry.supersetRestSeconds = old.supersetRestSeconds
         }
         commit(workout, at: date)
-        Diagnostics.note("workout started again", area: "workout", ["lifts": .int(workout.exercises.count)])
+        Diagnostics.timing(
+            "workout started again", area: "workout", watch.wait(budget: Budget.openWorkout),
+            ["lifts": .int(workout.exercises.count)])
         return workout
     }
 

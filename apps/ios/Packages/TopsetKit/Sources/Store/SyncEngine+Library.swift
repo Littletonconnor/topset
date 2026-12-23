@@ -23,7 +23,8 @@ extension SyncEngine {
     }
 
     private func mergeExercises(_ records: [CustomExerciseRecord]) {
-        var local = Set(((try? modelContext.fetch(FetchDescriptor<CustomExercise>())) ?? []).map(\.id))
+        var local = Set(
+            (Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<CustomExercise>())) ?? []).map(\.id))
         // One deleted here whose delete hasn't reached the server yet stays deleted.
         local.formUnion(pendingRecordIDs(.deleteExercise))
         let added = records.filter { !local.contains($0.id.rawValue) }.compactMap { CustomExercise($0) }
@@ -40,8 +41,8 @@ extension SyncEngine {
         let deleting = pendingRecordIDs(.deleteProgram)
         let uploading = pendingRecordIDs(.putProgram)
         let listed = Set(records.map(\.program.id.rawValue))
-        var local = (try? modelContext.fetch(FetchDescriptor<Program>())) ?? []
-        let log = (try? modelContext.fetch(FetchDescriptor<ChangeEntry>())) ?? []
+        var local = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<Program>())) ?? []
+        let log = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<ChangeEntry>())) ?? []
         let gone = local.filter {
             !listed.contains($0.id) && !uploading.contains($0.id) && $0.isAllSent(changes: log)
         }
@@ -66,7 +67,7 @@ extension SyncEngine {
     func pendingRecordIDs(_ kind: OutboxEntry.Kind) -> Set<String> {
         let raw = kind.rawValue
         let pending = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.kindRaw == raw })
-        return Set(((try? modelContext.fetch(pending)) ?? []).map(\.recordID))
+        return Set((Diagnostics.attempt(try modelContext.fetch(pending)) ?? []).map(\.recordID))
     }
 
     /// A program this phone has never held. It is active only when the phone has none active.

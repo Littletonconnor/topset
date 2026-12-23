@@ -10,7 +10,7 @@ extension WorkoutLog {
             predicate: #Predicate { $0.statusRaw == completed && $0.healthWorkoutID == nil && $0.startedAt >= since },
             sortBy: [SortDescriptor(\.startedAt)]
         )
-        return (try? context.fetch(descriptor)) ?? []
+        return Diagnostics.attempt(try context.fetch(descriptor)) ?? []
     }
 
     /// Records the workout's id in Apple Health, so it is written once and the

@@ -82,7 +82,7 @@ public struct ExerciseBook {
 
     /// Registers every custom exercise on this phone with `Catalog`. Call at launch.
     public func registerAll() {
-        let all = (try? context.fetch(FetchDescriptor<CustomExercise>())) ?? []
+        let all = Diagnostics.attempt(try context.fetch(FetchDescriptor<CustomExercise>())) ?? []
         Catalog.register(all.map(\.exercise))
     }
 }

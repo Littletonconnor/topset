@@ -32,7 +32,7 @@ extension CheckInBuilder {
     /// Stalls this week with the set progression builds back from, and records set this week.
     func addLiftNews(to input: inout CheckInInput, ids: Set<String>, from first: Date, to end: Date) {
         let window = DateInterval(start: first, end: max(first, end))
-        let stats = ((try? context.fetch(FetchDescriptor<ExerciseStats>())) ?? []).filter {
+        let stats = (Diagnostics.attempt(try context.fetch(FetchDescriptor<ExerciseStats>())) ?? []).filter {
             ids.contains($0.exerciseID)
         }
         .sorted { $0.exerciseID < $1.exerciseID }
@@ -52,7 +52,7 @@ extension CheckInBuilder {
     private func recordSet(_ stats: ExerciseStats, in window: DateInterval) -> CheckInInput.Record? {
         guard let best = stats.bestE1RMLb, let exercise = Catalog.exercise(stats.exerciseID) else { return nil }
         let id = stats.exerciseID
-        let sets = ((try? context.fetch(WorkoutQuery.sets(in: window))) ?? [])
+        let sets = (Diagnostics.attempt(try context.fetch(WorkoutQuery.sets(in: window))) ?? [])
             .filter { $0.isLogged && $0.type.isWork && $0.exercise?.exerciseID == id }.map(\.input)
         guard let top = E1RM.best(sets, tracking: exercise.tracking, loadingType: exercise.loadingType),
             top.e1rmLb >= best - 0.5, sets.indices.contains(top.setIndex),

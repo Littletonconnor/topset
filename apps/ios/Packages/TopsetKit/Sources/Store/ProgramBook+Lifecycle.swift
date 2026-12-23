@@ -48,7 +48,7 @@ extension ProgramBook {
             predicate: #Predicate {
                 $0.programID == programID && $0.statusRaw == completed && $0.startedAt >= first && $0.startedAt < last
             })
-        let log = ProgramLog(programID: program.id, workouts: (try? context.fetch(descriptor)) ?? [])
+        let log = ProgramLog(programID: program.id, workouts: Diagnostics.attempt(try context.fetch(descriptor)) ?? [])
         let done = calendar.done(week: stopped, days: plan.days, log: log)
         let week = plan.days.allSatisfy { done[$0.dayKey] != nil } ? stopped + 1 : stopped
         return week <= calendar.weeks ? week : nil
@@ -102,7 +102,7 @@ extension ProgramBook {
         let first = calendar.firstDay
         let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.programID == programID && $0.statusRaw == completed && $0.startedAt < first })
-        let log = ProgramLog(programID: program.id, workouts: (try? context.fetch(descriptor)) ?? [])
+        let log = ProgramLog(programID: program.id, workouts: Diagnostics.attempt(try context.fetch(descriptor)) ?? [])
         guard let early = calendar.earlyStart(log: log) else { return false }
         start(program, on: early, at: date)
         Diagnostics.note("program started early", area: "programs", ["workouts": .int(log.logged.count)])

@@ -67,6 +67,6 @@ public final class ProgramVersion {
     }
 
     static func encode(_ plan: ProgramSpec) -> Data {
-        (try? WireFormat.encoder().encode(plan)) ?? Data()
+        Diagnostics.attempt(try WireFormat.encoder().encode(plan)) ?? Data()
     }
 }

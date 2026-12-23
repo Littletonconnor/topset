@@ -54,7 +54,7 @@ extension WorkoutLog {
         guard let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date) else { return nil }
         let descriptor = FetchDescriptor<ExerciseStats>(
             predicate: #Predicate { $0.stalledAt != nil }, sortBy: [SortDescriptor(\.exerciseID)])
-        let stalled = ((try? context.fetch(descriptor)) ?? []).filter { stats in
+        let stalled = (Diagnostics.attempt(try context.fetch(descriptor)) ?? []).filter { stats in
             guard let at = stats.stalledAt, week.contains(at) else { return false }
             guard let answered = stats.stallAnsweredAt else { return true }
             return at.timeIntervalSince(answered) > EarlyDeload.quiet

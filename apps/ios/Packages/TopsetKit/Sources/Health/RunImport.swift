@@ -24,7 +24,13 @@ struct RunImport {
         ])
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 200)
-        guard let workouts = try? await query.result(for: store) else { return [] }
+        let workouts: [HKWorkout]
+        do {
+            workouts = try await query.result(for: store)
+        } catch {
+            Diagnostics.report(error, area: "health.runs")
+            return []
+        }
         var entries: [RunEntry] = []
         for workout in workouts where !known.contains(workout.uuid.uuidString) {
             if let entry = await entry(for: workout, unit: unit) { entries.append(entry) }
@@ -76,16 +82,26 @@ struct RunImport {
         let heart = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: HKQuantityType(.heartRate), predicate: during)],
             sortDescriptors: [SortDescriptor(\.startDate)])
-        let samples = ((try? await distance.result(for: store)) ?? []).map {
+        let samples = await readings(distance).map {
             RunSplitter.Distance(
                 start: $0.startDate.timeIntervalSince(start), end: $0.endDate.timeIntervalSince(start),
                 metres: $0.quantity.doubleValue(for: .meter()))
         }
-        let beats = ((try? await heart.result(for: store)) ?? []).map {
+        let beats = await readings(heart).map {
             RunSplitter.Beat(at: $0.startDate.timeIntervalSince(start), bpm: $0.quantity.doubleValue(for: bpm))
         }
         return RunSplitter.splits(samples, beats: beats, unitMetres: unit.metres).map {
             RunDetailRecord.Split(meters: $0.metres, seconds: Int($0.seconds), avgBpm: $0.avgBpm)
+        }
+    }
+
+    /// The readings `query` finds. None when Health refuses: the run still comes in, without its splits.
+    private func readings(_ query: HKSampleQueryDescriptor<HKQuantitySample>) async -> [HKQuantitySample] {
+        do {
+            return try await query.result(for: store)
+        } catch {
+            Diagnostics.report(error, area: "health.splits")
+            return []
         }
     }
 }

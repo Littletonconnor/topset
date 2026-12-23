@@ -129,7 +129,7 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
     {
         var descriptor = descriptor
         descriptor.fetchLimit = 1
-        return (try? context.fetch(descriptor))?.first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     private static func nonEmpty(_ text: String) -> String? {

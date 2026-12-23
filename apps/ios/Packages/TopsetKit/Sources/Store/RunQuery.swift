@@ -57,7 +57,7 @@ public enum RunQuery {
             predicate: #Predicate { row in
                 ids.contains(row.exerciseID) && row.workout.flatMap { $0.startedAt >= since } == true
             })
-        let rows = (try? context.fetch(descriptor)) ?? []
+        let rows = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
         return rows.compactMap(summary).sorted { $0.startedAt > $1.startedAt }
     }
 
@@ -74,7 +74,7 @@ public enum RunQuery {
     public static func run(_ workoutID: String, in context: ModelContext) -> RunSummary? {
         var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == workoutID })
         descriptor.fetchLimit = 1
-        guard let workout = try? context.fetch(descriptor).first else { return nil }
+        guard let workout = Diagnostics.attempt(try context.fetch(descriptor))?.first else { return nil }
         return workout.orderedExercises.first {
             RunExercises.isRun($0.exerciseID) || RunExercises.isWalk($0.exerciseID)
         }.flatMap(summary)

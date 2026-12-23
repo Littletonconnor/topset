@@ -18,14 +18,16 @@ public enum WidgetSnapshotBuilder {
     public static func snapshot(
         in context: ModelContext, lifts: [WidgetSnapshot.Lift], now: Date = .now, calendar: Calendar = .iso
     ) -> WidgetSnapshot {
-        let program = (try? context.fetch(ProgramQuery.all()))?.first { $0.status == .active }
+        let program = Diagnostics.attempt(try context.fetch(ProgramQuery.all()))?.first { $0.status == .active }
         let week = WeekDays(containing: now, calendar: calendar)
-        let thisWeek = (try? context.fetch(WorkoutQuery.completed(in: week.interval))) ?? []
+        let thisWeek = Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: week.interval))) ?? []
         let trained = Set(thisWeek.map(\.localDate))
         let today = LocalDate.string(for: now, calendar: calendar)
         // Two weeks reach back past the start of any program week.
         let twoWeeks = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)
-        let logged = ((try? context.fetch(WorkoutQuery.completed(in: twoWeeks))) ?? []).map { LoggedDay($0) }
+        let logged = (Diagnostics.attempt(try context.fetch(WorkoutQuery.completed(in: twoWeeks))) ?? []).map {
+            LoggedDay($0)
+        }
         let next = program.flatMap { nextSession(in: $0, logged: logged, now: now, calendar: calendar) }
         return WidgetSnapshot(
             writtenAt: now,
@@ -40,7 +42,7 @@ public enum WidgetSnapshotBuilder {
                 plates: plates(thisWeek)
             ),
             lifts: lifts,
-            running: (try? context.fetch(WorkoutQuery.inProgress()))?.first.map(running),
+            running: Diagnostics.attempt(try context.fetch(WorkoutQuery.inProgress()))?.first.map(running),
             doneToday: thisWeek.filter { $0.localDate == today }.max { $0.startedAt < $1.startedAt }.map(done),
             finishedProgram: program.flatMap { finished($0, now: now) }
         )

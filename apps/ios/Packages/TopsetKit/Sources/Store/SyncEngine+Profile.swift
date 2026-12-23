@@ -48,10 +48,10 @@ extension SyncEngine {
     /// stay as the lifter set them while a change of theirs is still unsent.
     public func pullConnections(using api: TopsetAPI, now: Date = .now) async throws {
         let records = try await api.connections()
-        let local = (try? modelContext.fetch(FetchDescriptor<AIConnection>())) ?? []
+        let local = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<AIConnection>())) ?? []
         let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
         let unsent = Set(
-            ((try? modelContext.fetch(FetchDescriptor<OutboxEntry>())) ?? [])
+            (Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<OutboxEntry>())) ?? [])
                 .filter { $0.kind == .putConnection || $0.kind == .deleteConnection }.map(\.recordID))
         for record in records {
             let connection = byID[record.id.rawValue] ?? insertConnection(record)
@@ -73,7 +73,7 @@ extension SyncEngine {
     }
 
     func fetchOne<Model: PersistentModel & Identified>(_ type: Model.Type, id: String) -> Model? {
-        let all = (try? modelContext.fetch(FetchDescriptor<Model>())) ?? []
+        let all = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<Model>())) ?? []
         return all.first { $0.id == id }
     }
 }

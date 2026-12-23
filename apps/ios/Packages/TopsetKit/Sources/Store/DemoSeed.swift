@@ -89,7 +89,7 @@ public enum DemoSeed {
             // Logging 13 weeks takes minutes on a slow Mac: today starts from when that is done.
             startStoreDay(for: athlete, in: context, at: now.addingTimeInterval(Date.now.timeIntervalSince(began)))
         }
-        try? context.save()
+        Diagnostics.attempt(try context.save())
     }
 
     private static func importHistory(_ csv: String, into context: ModelContext, at now: Date) {

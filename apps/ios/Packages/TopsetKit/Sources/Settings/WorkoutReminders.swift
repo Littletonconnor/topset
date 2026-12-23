@@ -51,7 +51,7 @@ public enum WorkoutReminders {
             preferences.notifyReminder, let minutes = preferences.reminderMinutes
         else { return [] }
         let today = DateInterval(start: Calendar.current.startOfDay(for: now), end: now)
-        let trainedToday = ((try? context.fetchCount(WorkoutQuery.completed(in: today))) ?? 0) > 0
+        let trainedToday = (Diagnostics.attempt(try context.fetchCount(WorkoutQuery.completed(in: today))) ?? 0) > 0
         let book = ProgramBook(context: context)
         let running = book.activeProgram().flatMap { book.running($0, now: now) }
         return WorkoutReminderPlan(program: running, trainingDays: athlete.trainingDays, minutes: minutes)

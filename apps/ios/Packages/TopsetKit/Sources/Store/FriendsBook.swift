@@ -20,14 +20,14 @@ public struct FriendsBook {
         let id = FriendsState.rowID
         var descriptor = FetchDescriptor<FriendsState>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     /// A friend's page as last read, or nil before it was first opened online.
     public func page(of friendID: String) -> FriendPageRecord? {
         var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == friendID })
         descriptor.fetchLimit = 1
-        return (try? context.fetch(descriptor).first)?.page
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first?.page
     }
 
     /// Cheers a friend's workout, or takes the cheer back.
@@ -100,13 +100,13 @@ public struct FriendsBook {
             state.apply(tab, at: date)
         }
         if let page = pageState(of: friendID) { context.delete(page) }
-        try? context.delete(model: FriendPhotoState.self, where: #Predicate { $0.id == friendID })
+        Diagnostics.attempt(try context.delete(model: FriendPhotoState.self, where: #Predicate { $0.id == friendID }))
     }
 
     private func pageState(of friendID: String) -> FriendPageState? {
         var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == friendID })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     func insertState(at date: Date) -> FriendsState {

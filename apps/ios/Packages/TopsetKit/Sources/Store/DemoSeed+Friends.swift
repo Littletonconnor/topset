@@ -10,7 +10,8 @@ extension DemoSeed {
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
         let demo = DemoFriends(
-            now: now, lastWorkout: (try? context.fetch(newest))?.first?.id, barIsFull: scenario == .fullBar)
+            now: now, lastWorkout: Diagnostics.attempt(try context.fetch(newest))?.first?.id,
+            barIsFull: scenario == .fullBar)
         let state = FriendsState(at: now)
         context.insert(state)
         guard scenario != .firstFriend else {

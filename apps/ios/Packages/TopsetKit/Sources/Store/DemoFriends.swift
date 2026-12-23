@@ -41,7 +41,7 @@ struct DemoFriends {
     /// Reads `json` as the contract does; nil when a field is missing or wrong.
     func read<Record: Decodable>(_ json: JSON, as type: Record.Type = Record.self) -> Record? {
         guard let data = try? JSONSerialization.data(withJSONObject: json) else { return nil }
-        return try? WireFormat.decoder().decode(type, from: data)
+        return Diagnostics.attempt(try WireFormat.decoder().decode(type, from: data))
     }
 
     // MARK: Dates

@@ -133,7 +133,7 @@ public struct HistoryImporter {
         let id = written.batchID
         var descriptor = FetchDescriptor<ImportBatch>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return (try? context.fetch(descriptor))?.first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     /// Removes every workout an import brought in, here and on the server,
@@ -142,7 +142,7 @@ public struct HistoryImporter {
         let id: String? = batch.id
         let madeAt = batch.importedAt
         let descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.importID == id })
-        let workouts = (try? context.fetch(descriptor)) ?? []
+        let workouts = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
         let touched = Set(workouts.flatMap(\.exercises).map(\.exerciseID))
         for workout in workouts {
             Outbox.enqueue(.deleteSession, recordID: workout.id, in: context)
@@ -158,10 +158,11 @@ public struct HistoryImporter {
     /// Deletes the lifter's own exercises made at `date`, the import's time,
     /// when no workout or program names them any more.
     private func removeUnused(madeAt date: Date) {
-        let made = (try? context.fetch(FetchDescriptor<CustomExercise>(predicate: #Predicate { $0.createdAt == date })))
+        let made = Diagnostics.attempt(
+            try context.fetch(FetchDescriptor<CustomExercise>(predicate: #Predicate { $0.createdAt == date })))
         guard let made, !made.isEmpty else { return }
         let planned = Set(
-            ((try? context.fetch(FetchDescriptor<ProgramVersion>())) ?? []).flatMap { version in
+            (Diagnostics.attempt(try context.fetch(FetchDescriptor<ProgramVersion>())) ?? []).flatMap { version in
                 version.plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }
             })
         let unused = made.filter { !planned.contains($0.id) && !isLogged($0.id) }
@@ -176,7 +177,7 @@ public struct HistoryImporter {
     /// read of every logged exercise.
     private func isLogged(_ exerciseID: String) -> Bool {
         let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
-        return ((try? context.fetchCount(descriptor)) ?? 0) > 0
+        return (Diagnostics.attempt(try context.fetchCount(descriptor)) ?? 0) > 0
     }
 
     /// Imports, newest first: what Settings › Import history lists.
@@ -188,7 +189,7 @@ public struct HistoryImporter {
     /// the database rather than `Catalog`'s registry, which is shared by every
     /// container in the process and may hold exercises this one lacks.
     var knownExercises: [CatalogExercise] {
-        let custom = (try? context.fetch(FetchDescriptor<CustomExercise>())) ?? []
+        let custom = Diagnostics.attempt(try context.fetch(FetchDescriptor<CustomExercise>())) ?? []
         return Catalog.all + custom.map(\.exercise)
     }
 

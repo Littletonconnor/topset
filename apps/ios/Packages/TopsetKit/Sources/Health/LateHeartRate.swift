@@ -47,7 +47,14 @@ struct LateHeartRate {
             predicates: [.quantitySample(type: HKQuantityType(.heartRate), predicate: during)],
             sortDescriptors: [SortDescriptor(\.startDate)])
         let unit = HKUnit.count().unitDivided(by: .minute())
-        return ((try? await query.result(for: store)) ?? []).map {
+        let samples: [HKQuantitySample]
+        do {
+            samples = try await query.result(for: store)
+        } catch {
+            Diagnostics.report(error, area: "health.late-heart")
+            return []
+        }
+        return samples.map {
             RunSplitter.Beat(
                 at: $0.startDate.timeIntervalSince(start), bpm: $0.quantity.doubleValue(for: unit))
         }

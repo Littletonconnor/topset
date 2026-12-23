@@ -21,7 +21,7 @@ extension HistoryImporter {
     nonisolated static let sameShare = 0.8
 
     func existingWorkouts() -> [Existing] {
-        let workouts = (try? context.fetch(FetchDescriptor<Workout>())) ?? []
+        let workouts = Diagnostics.attempt(try context.fetch(FetchDescriptor<Workout>())) ?? []
         return workouts.map { workout in
             let sets = workout.exercises.flatMap { exercise in
                 exercise.orderedSets.filter { $0.isLogged && $0.type.isWork }.compactMap { set in

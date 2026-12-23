@@ -8,6 +8,7 @@ extension WorkoutLog {
     /// A workout with no working set logged (nothing, or only warm-ups) is
     /// discarded instead, and returns nil, so it never counts as a day trained.
     public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
+        let watch = Stopwatch()
         for exercise in workout.exercises {
             for set in exercise.sets where !set.isLogged { context.delete(set) }
             if !exercise.sets.contains(where: \.isLogged) { context.delete(exercise) }
@@ -39,8 +40,8 @@ extension WorkoutLog {
         let figures = WorkoutQuery.figures(of: workout)
         commit(workout, at: date)
         followStillRunning(from: nil)
-        Diagnostics.note(
-            "workout finished", area: "workout",
+        Diagnostics.timing(
+            "workout finished", area: "workout", watch.wait(budget: Budget.hang),
             [
                 "exercises": .int(done.count), "bests": .int(bests.count),
                 "minutes": .int(Int(date.timeIntervalSince(workout.startedAt) / 60)),

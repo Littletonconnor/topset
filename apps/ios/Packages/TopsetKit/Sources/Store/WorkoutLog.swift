@@ -23,17 +23,20 @@ public struct WorkoutLog {
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     /// Starts a workout, or returns the one already running: there is only ever one.
     public func start(name: String = "Workout", at date: Date = .now) -> Workout {
+        let watch = Stopwatch()
         if let running = activeWorkout() { return running }
         let workout = Workout(name: name, startedAt: date)
         context.insert(workout)
         commit(workout)
         followStillRunning(workout, from: date)
-        Diagnostics.note("workout started", area: "workout", ["plan": .name("freestyle")])
+        Diagnostics.timing(
+            "workout started", area: "workout", watch.wait(budget: Budget.openWorkout),
+            ["plan": .name("freestyle")])
         return workout
     }
 
@@ -87,6 +90,7 @@ public struct WorkoutLog {
     /// Logs a set as shown, starts the rest timer, and saves, in one step.
     /// This is the path the 50 ms budget covers (RFC 0008, part 5).
     public func log(_ set: WorkoutSet, via: WorkoutSet.Via, restSeconds: Int, at date: Date = .now) {
+        let watch = Stopwatch()
         guard !set.isLogged, let workout = set.exercise?.workout else { return }
         set.completedAt = date
         set.via = via
@@ -97,8 +101,9 @@ public struct WorkoutLog {
         }
         commit(workout, at: date)
         followStillRunning(workout, from: date)
-        Diagnostics.note(
-            "set logged", area: "workout", ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
+        Diagnostics.timing(
+            "set logged", area: "workout", watch.wait(budget: Budget.logSet),
+            ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
     }
 
     /// Takes a logged set back to planned, keeping its numbers. The mini set

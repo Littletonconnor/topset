@@ -124,7 +124,7 @@ let package = Package(
         .target(
             name: "History", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings
         ),
-        // The Friends tab, a friend's page, adding a friend and what friends see (RFC 0030).
+        // The Friends tab, a friend's page, adding a friend and what friends see.
         .target(
             name: "Friends", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),

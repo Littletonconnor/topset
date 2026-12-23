@@ -71,7 +71,7 @@ extension ProgramBook {
         }
         let edits = CheckInSignals.edits(slots, group: group, change: change).map(BlockCheckIn.op)
         let week = min(schedule.weeks, schedule.currentWeek(now: date) + 1)
-        guard let edited = try? plan.applying(edits), edited != plan,
+        guard let edited = Diagnostics.attempt(try plan.applying(edits)), edited != plan,
             let version = save(edited, to: program, fromWeek: week, at: date)
         else { return nil }
         Diagnostics.note("check-in sets changed", area: "programs", ["sets": .int(change)])
@@ -96,7 +96,9 @@ extension ProgramBook {
             let weeks = deload.weeks.map { $0 == plan.weeks ? plan.weeks + 1 : $0 }
             ops.append(.setDeload(PlanDeload(weeks: weeks, setsDelta: deload.setsDelta, loadPct: deload.loadPct)))
         }
-        guard let edited = try? plan.applying(ops), let version = save(edited, to: program, at: date) else {
+        guard let edited = Diagnostics.attempt(try plan.applying(ops)),
+            let version = save(edited, to: program, at: date)
+        else {
             return nil
         }
         Diagnostics.note("check-in week added", area: "programs")

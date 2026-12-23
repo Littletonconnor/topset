@@ -1,5 +1,27 @@
 import Foundation
 
+/// How long, in milliseconds, what the lifter waits for may hold the main
+/// thread before it is raised as slow.
+public enum Budget {
+    /// Log a set, the write and the screen's change included.
+    public static let logSet = 50.0
+    /// Start a workout, or open the one still running.
+    public static let openWorkout = 150.0
+    /// Anything else: the length at which a wait is felt as a hang.
+    public static let hang = 250.0
+}
+
+/// How long something held the lifter up, against what it may take.
+public struct Wait: Sendable {
+    public let ms: Double
+    public let budget: Double
+
+    public init(ms: Double, budget: Double) {
+        self.ms = ms
+        self.budget = budget
+    }
+}
+
 /// Times the steps of one stretch of work, such as a launch, for a note:
 /// each `lap()` is the milliseconds since the one before. Sentry's hang
 /// reports carry no culprit when the main thread is idle by the time they
@@ -24,6 +46,9 @@ public struct Stopwatch: Sendable {
     public var total: Double {
         Self.milliseconds(ContinuousClock.Instant.now - began)
     }
+
+    /// The time since the start, against `budget` milliseconds.
+    public func wait(budget: Double) -> Wait { Wait(ms: total, budget: budget) }
 
     static func milliseconds(_ duration: Duration) -> Double {
         let (seconds, attoseconds) = duration.components

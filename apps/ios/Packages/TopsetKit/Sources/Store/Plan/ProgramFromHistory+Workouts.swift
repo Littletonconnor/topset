@@ -9,7 +9,7 @@ extension ProgramFromHistory {
     public static func sessions(in context: ModelContext, limit: Int = 40) -> [Session] {
         var descriptor = WorkoutQuery.completed()
         descriptor.fetchLimit = limit
-        let workouts = (try? context.fetch(descriptor)) ?? []
+        let workouts = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
         return workouts.map { workout in
             let lifts = workout.orderedExercises.compactMap { exercise -> Lift? in
                 let sets = exercise.orderedSets.filter { $0.isLogged && $0.type.isWork }.map(\.input)

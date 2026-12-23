@@ -55,11 +55,11 @@ extension BlockReviewer {
         let window = DateInterval(start: since, end: max(since, date))
         var descriptor = WorkoutQuery.completed(in: window)
         descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
-        let workouts = (try? context.fetch(descriptor)) ?? []
+        let workouts = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
         // Every set in the window in one read, grouped by exercise: walking each
         // exercise's `sets` reads the store once per exercise.
         var sets: [PersistentIdentifier: [SetInput]] = [:]
-        for set in (try? context.fetch(WorkoutQuery.sets(in: window))) ?? [] where set.isLogged {
+        for set in Diagnostics.attempt(try context.fetch(WorkoutQuery.sets(in: window))) ?? [] where set.isLogged {
             guard let exercise = set.exercise?.persistentModelID else { continue }
             sets[exercise, default: []].append(set.input)
         }
@@ -79,7 +79,7 @@ extension BlockReviewer {
     func lifter() -> Athlete? {
         var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     /// Programs of the same name, newest first: this one and the blocks before it.
@@ -89,7 +89,7 @@ extension BlockReviewer {
         let descriptor = FetchDescriptor<Program>(
             predicate: #Predicate { $0.name == name && $0.createdAt <= created },
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-        return (try? context.fetch(descriptor)) ?? [program]
+        return Diagnostics.attempt(try context.fetch(descriptor)) ?? [program]
     }
 
     /// What the ending block was: one week is a test, a heavy block keeps its main lifts at 6 reps or fewer.

@@ -88,7 +88,7 @@ public final class Program {
         get {
             resumesData.map(ResumeCache.resumes(from:)) ?? []
         }
-        set { resumesData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+        set { resumesData = newValue.isEmpty ? nil : Diagnostics.attempt(try JSONEncoder().encode(newValue)) }
     }
 
     /// Weeks from the first day, or nil if the date can't be read.
@@ -116,7 +116,7 @@ private enum ResumeCache {
 
     static func resumes(from data: Data) -> [ProgramResume] {
         if let known = decoded.withLock({ $0[data] }) { return known }
-        let items = (try? JSONDecoder().decode([ProgramResume].self, from: data)) ?? []
+        let items = Diagnostics.attempt(try JSONDecoder().decode([ProgramResume].self, from: data)) ?? []
         decoded.withLock { cache in
             // A lifter has a handful of programs; the cap only keeps a long session's edits from piling up.
             if cache.count >= 64 { cache.removeAll() }

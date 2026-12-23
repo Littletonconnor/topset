@@ -128,7 +128,7 @@ extension WorkoutLog {
             predicate: #Predicate { $0.completedAt != nil && ($0.rpe ?? 0) >= 9 },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
         descriptor.fetchLimit = Self.nearFailureScan
-        let sets = (try? context.fetch(descriptor)) ?? []
+        let sets = Diagnostics.attempt(try context.fetch(descriptor)) ?? []
         return min(Set(sets.compactMap { $0.exercise?.workout?.id }).count, Self.nearFailureCap)
     }
 

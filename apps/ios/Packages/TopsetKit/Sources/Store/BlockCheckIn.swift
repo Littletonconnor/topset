@@ -149,9 +149,9 @@ public struct BlockCheckIn: Hashable, Sendable {
     /// The next block's plan: this one's at the next block's length, with every ready change
     /// not switched off applied, from week 1. A change whose edits no longer fit the plan is left out.
     public func plan(from current: ProgramSpec, off: Set<String>) -> ProgramSpec {
-        var plan = (try? current.applying(weekEdits)) ?? current
+        var plan = Diagnostics.attempt(try current.applying(weekEdits)) ?? current
         for change in changes where change.isReady && !off.contains(change.id) {
-            if let next = try? plan.applying(change.edits) { plan = next }
+            if let next = Diagnostics.attempt(try plan.applying(change.edits)) { plan = next }
         }
         plan.startOn = nil
         return plan

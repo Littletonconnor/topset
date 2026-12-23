@@ -13,14 +13,21 @@ public struct TopsetAPI: Sendable {
     public let baseURL: URL
     private let token: String
     private let transport: any HTTPTransport
+    private let onAnswer: @Sendable (RequestReport) -> Void
 
     /// - Parameters:
     ///   - baseURL: the API's origin, such as https://mcp.gettopset.app.
     ///   - token: the bearer token from sign-in.
-    public init(baseURL: URL, token: String, transport: any HTTPTransport = URLSessionTransport()) {
+    ///   - transport: the network; a stub in tests.
+    ///   - onAnswer: told how every request went, for the app's logs.
+    public init(
+        baseURL: URL, token: String, transport: any HTTPTransport = URLSessionTransport(),
+        onAnswer: @escaping @Sendable (RequestReport) -> Void = { _ in }
+    ) {
         self.baseURL = baseURL
         self.token = token
         self.transport = transport
+        self.onAnswer = onAnswer
     }
 
     /// The workouts between two local dates ("2026-12-01"), both included,
@@ -47,10 +54,10 @@ public struct TopsetAPI: Sendable {
         try await send(.saveMetrics, body: batch)
     }
 
-    /// The lifter's AI drafts, pending ones by default.
-    public func proposals(status: ProposalRecord.Status? = .pending) async throws -> [ProposalRecord] {
+    /// The lifter's AI drafts, pending ones by default, with a count of any this build can't read.
+    public func proposals(status: ProposalRecord.Status? = .pending) async throws -> ProposalList {
         let query = [URLQueryItem(name: "status", value: status?.rawValue ?? "all")]
-        return try await fetch(.listProposals, query: query, as: ProposalList.self).proposals
+        return try await fetch(.listProposals, query: query, as: ProposalList.self)
     }
 
     /// Accepts a draft under the ids the phone already gave what it writes.
@@ -72,13 +79,13 @@ public struct TopsetAPI: Sendable {
         var request = request(route, query: [])
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try WireFormat.encoder().encode(body)
-        return try await send(request, accepting: route.success.union(alsoAccepting))
+        return try await send(request, as: route, accepting: route.success.union(alsoAccepting))
     }
 
     /// Sends a route with no body. Throws `APIError` unless it answers a success code.
     @discardableResult
     func send(_ route: Route, query: [URLQueryItem] = [], alsoAccepting: Set<Int> = []) async throws -> Data {
-        try await send(request(route, query: query), accepting: route.success.union(alsoAccepting))
+        try await send(request(route, query: query), as: route, accepting: route.success.union(alsoAccepting))
     }
 
     func request(_ route: Route, query: [URLQueryItem]) -> URLRequest {
@@ -99,19 +106,33 @@ public struct TopsetAPI: Sendable {
     }
 
     @discardableResult
-    func send(_ request: URLRequest, accepting statuses: Set<Int>) async throws -> Data {
+    private func send(_ request: URLRequest, as route: Route, accepting statuses: Set<Int>) async throws -> Data {
+        var request = request
+        let reference = UUID().uuidString.lowercased()
+        request.setValue(reference, forHTTPHeaderField: RequestReport.header)
+        let began = ContinuousClock.now
+        func answered(status: Int? = nil, networkCode: Int? = nil) {
+            onAnswer(
+                RequestReport(
+                    reference: reference, method: route.method, endpoint: route.name, status: status,
+                    networkCode: networkCode, ms: (ContinuousClock.now - began) / .milliseconds(1),
+                    succeeded: status.map(statuses.contains) ?? false))
+        }
         let data: Data
         let response: HTTPURLResponse
         do {
             (data, response) = try await transport.send(request)
         } catch let error as APIError {
+            answered()
             throw error
         } catch let error where Self.isCancellation(error) {
             // Stopped on purpose, not offline: the caller decides what that means.
             throw CancellationError()
         } catch {
+            answered(networkCode: (error as? URLError)?.code.rawValue)
             throw APIError.unavailable(status: nil)
         }
+        answered(status: response.statusCode)
         guard !statuses.contains(response.statusCode) else { return data }
         let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
         throw APIError(status: response.statusCode, message: message)

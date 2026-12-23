@@ -124,8 +124,8 @@ struct TopsetAPITests {
             encoding: .utf8)
         let transport = StubTransport(status: 200, body: #"{"proposals":["# + fixture + "]}")
         let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
-        let proposals = try await api.proposals()
-        #expect(proposals.first?.author.name == "Claude")
+        let drafts = try await api.proposals()
+        #expect(drafts.proposals.first?.author.name == "Claude")
         let url = transport.sent.withLock { $0.first?.url?.absoluteString }
         #expect(url == "https://api.example.test/v1/proposals?status=pending")
     }

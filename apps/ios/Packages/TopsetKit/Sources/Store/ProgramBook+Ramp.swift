@@ -54,7 +54,7 @@ extension ProgramBook {
             })
         var met = Array(repeating: Set<String>(), count: run.index)
         var missed = Array(repeating: Set<String>(), count: run.index)
-        for workout in (try? context.fetch(descriptor)) ?? [] {
+        for workout in Diagnostics.attempt(try context.fetch(descriptor)) ?? [] {
             // `bounds` keeps its indices in the slice: the end bound at index i closes week i - 1 of the run.
             guard let end = bounds.dropFirst().firstIndex(where: { workout.startedAt < $0 }) else { continue }
             let judged = Self.judged(workout)

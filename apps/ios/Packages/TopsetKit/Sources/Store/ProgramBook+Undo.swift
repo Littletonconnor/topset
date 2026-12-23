@@ -40,7 +40,7 @@ extension ProgramBook {
         let descriptor = FetchDescriptor<ChangeEntry>(
             predicate: #Predicate { $0.programID == programID && $0.afterVersion == number },
             sortBy: [SortDescriptor(\.at, order: .reverse)])
-        return (try? context.fetch(descriptor))?.first {
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first {
             $0.action == .versionCreated || $0.action == .programCreated
         }
     }
@@ -86,6 +86,6 @@ extension ProgramBook {
     func findOverride(_ id: String) -> SessionOverride? {
         var descriptor = FetchDescriptor<SessionOverride>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 }

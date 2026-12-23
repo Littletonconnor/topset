@@ -9,10 +9,10 @@ extension SyncEngine {
     func pullReports(using api: TopsetAPI) async throws {
         var newest = FetchDescriptor<SavedReport>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         newest.fetchLimit = 1
-        let since = try? modelContext.fetch(newest).first?.createdAt
+        let since = Diagnostics.attempt(try modelContext.fetch(newest))?.first?.createdAt
         let records = try await api.reports(since: since)
         guard !records.isEmpty else { return }
-        let known = Set(((try? modelContext.fetch(FetchDescriptor<SavedReport>())) ?? []).map(\.id))
+        let known = Set((Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<SavedReport>())) ?? []).map(\.id))
         for record in records where !known.contains(record.id) {
             modelContext.insert(SavedReport(record))
         }

@@ -60,7 +60,7 @@ extension ProgramFit {
         let ids = Array(Set(plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }))
         var descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { ids.contains($0.exerciseID) })
         descriptor.propertiesToFetch = [\.exerciseID]
-        let logged = Set(((try? modelContext.fetch(descriptor)) ?? []).map(\.exerciseID))
+        let logged = Set((Diagnostics.attempt(try modelContext.fetch(descriptor)) ?? []).map(\.exerciseID))
         let gym = athlete?.defaultGym
         return Context(lifter: lifter, gymName: gym?.name, kit: gym?.kit ?? [], logged: logged)
     }

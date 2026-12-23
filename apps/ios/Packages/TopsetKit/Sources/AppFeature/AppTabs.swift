@@ -133,6 +133,9 @@ struct AppTabs: View {
             workout = WorkoutLog(context: context).activeWorkout()
             if workout == nil { WorkoutActivity.end() }
             let resumeMs = watch.lap()
+            if workout != nil {
+                Diagnostics.timing("workout resumed", area: "workout", Wait(ms: resumeMs, budget: Budget.openWorkout))
+            }
             sync.schedule()
             openHandoff()
             WidgetRefresh.start(in: context)

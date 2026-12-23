@@ -21,8 +21,9 @@ import Synchronization
 /// An issue names where it happened and what kind of error it was, never
 /// what the error said: messages can carry the lifter's data. Failures that
 /// are part of normal use, such as no network or an expired sign-in, are
-/// not issues and are dropped here. Each issue is sent once per launch, so a
-/// retry loop or a list that redraws cannot repeat it.
+/// not issues: each is noted instead, so the trail still says it happened.
+/// Issues and expected failures are sent once per launch, so a retry loop or
+/// a list that redraws cannot repeat them.
 public enum Diagnostics {
     public struct Issue: Sendable, Hashable {
         /// Where it happened, such as "sync.putSession" or "workout-log.save".
@@ -33,12 +34,15 @@ public enum Diagnostics {
         public let code: Int?
         /// For a decoding error, the path of keys to the value that failed.
         public let detail: String?
+        /// True for something to work through, such as a slow save, rather than a failure.
+        public let isWarning: Bool
 
-        public init(area: String, kind: String, code: Int?, detail: String? = nil) {
+        public init(area: String, kind: String, code: Int?, detail: String? = nil, isWarning: Bool = false) {
             self.area = area
             self.kind = kind
             self.code = code
             self.detail = detail
+            self.isWarning = isWarning
         }
     }
 
@@ -65,11 +69,15 @@ public enum Diagnostics {
         public let message: String
         /// snake_case keys, such as `["sent": 3, "remaining": 0]`.
         public let attributes: [String: Value]
+        /// Whether it joins the trail of steps an issue arrives with. False for
+        /// what happens by itself all the time, which would push the steps out.
+        public let isStep: Bool
 
-        public init(area: String, message: String, attributes: [String: Value] = [:]) {
+        public init(area: String, message: String, attributes: [String: Value] = [:], isStep: Bool = true) {
             self.area = area
             self.message = message
             self.attributes = attributes
+            self.isStep = isStep
         }
     }
 
@@ -112,6 +120,7 @@ public enum Diagnostics {
     private struct State {
         var sink: Sink?
         var sent: Set<Issue> = []
+        var expected: Set<Note> = []
     }
 
     private static let state = Mutex(State())
@@ -121,9 +130,19 @@ public enum Diagnostics {
         state.withLock { $0 = State(sink: sink) }
     }
 
-    /// Hands `error` to the sink, unless it is part of normal use or was already sent.
+    /// Hands `error` to the sink unless it was already sent: as an issue, or
+    /// as a note when it is part of normal use.
     public static func report(_ error: any Error, area: String) {
-        guard let issue = issue(for: error, area: area) else { return }
+        if let issue = issue(for: error, area: area) {
+            raise(issue)
+        } else if let note = expectedNote(for: error, area: area) {
+            let sink = state.withLock { state in state.expected.insert(note).inserted ? state.sink : nil }
+            sink?.note(note)
+        }
+    }
+
+    /// Hands an issue to the sink, unless it was already sent.
+    static func raise(_ issue: Issue) {
         let sink = state.withLock { state in state.sent.insert(issue).inserted ? state.sink : nil }
         sink?.issue(issue)
     }
@@ -134,8 +153,20 @@ public enum Diagnostics {
     public static func note(
         _ message: StaticString, area: StaticString, _ attributes: [String: Value] = [:]
     ) {
-        let note = Note(area: "\(area)", message: "\(message)", attributes: attributes)
+        send(Note(area: "\(area)", message: "\(message)", attributes: attributes))
+    }
+
+    static func send(_ note: Note) {
         state.withLock { $0.sink }?.note(note)
+    }
+
+    /// The note an expected failure leaves, or nil for work stopped on purpose.
+    static func expectedNote(for error: any Error, area: String) -> Note? {
+        if error is CancellationError { return nil }
+        let error = error as NSError
+        return Note(
+            area: area, message: "expected failure",
+            attributes: ["kind": .name(error.domain), "code": .int(error.code)])
     }
 
     /// The issue `error` becomes, or nil when it is expected.

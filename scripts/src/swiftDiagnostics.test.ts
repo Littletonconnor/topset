@@ -49,6 +49,25 @@ describe("checkSwiftDiagnostics", () => {
       "line 6:",
     ]);
   });
+});
+
+describe("checkSwiftDiagnostics on reads and notes", () => {
+  it("reports a try? that drops a failed read, write or conversion", () => {
+    const text = [
+      "let a = (try? context.fetch(descriptor)) ?? []",
+      "try? context.save()",
+      "let b = try? WireFormat.decoder().decode(Plan.self, from: data)",
+      "let c = try? await query.result(for: store)",
+      "try? await Task.sleep(for: .seconds(1))",
+      "let d = Diagnostics.attempt(try context.fetch(descriptor)) ?? []",
+    ].join("\n");
+    expect(check(text).map((message) => message.slice(0, 13))).toEqual([
+      "line 1: try? ",
+      "line 2: try? ",
+      "line 3: try? ",
+      "line 4: try? ",
+    ]);
+  });
 
   it("checks the keys of every note", () => {
     const text = `Diagnostics.note(\n  "set logged", area: "workout", ["rest_seconds": .int(90), "top_load": .int(225), "exerciseCount": 3])`;

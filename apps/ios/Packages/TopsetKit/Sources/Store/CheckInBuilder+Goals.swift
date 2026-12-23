@@ -50,7 +50,7 @@ extension CheckInBuilder {
     }
 
     public func goals(of programID: String) -> [LifterGoal] {
-        (try? context.fetch(Self.goalQuery(programID))) ?? []
+        Diagnostics.attempt(try context.fetch(Self.goalQuery(programID))) ?? []
     }
 
     /// Each main lift's suggested goal: the compound lifts the plan loads, first four in day order.

@@ -106,11 +106,11 @@ public struct HistoryExport {
         let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.statusRaw == status && $0.startedAt >= start && $0.startedAt < end },
             sortBy: [SortDescriptor(\.startedAt)])
-        return (try? context.fetch(descriptor)) ?? []
+        return Diagnostics.attempt(try context.fetch(descriptor)) ?? []
     }
 
     private func all<Model: PersistentModel>(_: Model.Type) -> [Model] {
-        (try? context.fetch(FetchDescriptor<Model>())) ?? []
+        Diagnostics.attempt(try context.fetch(FetchDescriptor<Model>())) ?? []
     }
 
     private static func program(_ program: Program) -> ExportFile.Program {

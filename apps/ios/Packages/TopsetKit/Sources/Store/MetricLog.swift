@@ -15,7 +15,7 @@ public actor MetricLog {
     public func record(_ records: [MetricRecord], at date: Date = .now) -> Int {
         let ids = records.map(\.externalID)
         let descriptor = FetchDescriptor<BodyMetric>(predicate: #Predicate { ids.contains($0.externalID) })
-        let existing = (try? modelContext.fetch(descriptor)) ?? []
+        let existing = Diagnostics.attempt(try modelContext.fetch(descriptor)) ?? []
         var byID = Dictionary(existing.map { ($0.externalID, $0) }, uniquingKeysWith: { first, _ in first })
         var changed = 0
         for record in records where record.value.isFinite && record.value >= 0 {

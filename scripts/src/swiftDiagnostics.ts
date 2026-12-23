@@ -1,9 +1,9 @@
 // The app's failures and notes reach crash reporting only through Diagnostics
-// (RFC 0015, parts 3 and 4), so two things are checked in every shipped Swift
+// (RFC 0015, parts 3 and 4), so three things are checked in every shipped Swift
 // file: a catch that handles any error reports it, throws, or hands the error
-// on; and the keys of every Diagnostics.note pass the same rules as the API's
-// log fields. Diagnostics.note's StaticString message and typed values cover
-// the rest.
+// on; a read or write whose failure `try?` would drop is reported too; and the
+// keys of every Diagnostics.note pass the same rules as the API's log fields.
+// Diagnostics.note's StaticString message and typed values cover the rest.
 import { SWIFT_LAYERS } from "./layers.ts";
 import { logKeyProblem } from "./logKeys.ts";
 import type { Problem } from "./problem.ts";
@@ -64,7 +64,22 @@ function catchProblems(file: string, text: string): Problem[] {
   });
 }
 
-const NOTE = /\bDiagnostics\.note\(/gu;
+// A read, write or conversion that never fails on a healthy phone. `try?` on
+// one shows the lifter an empty screen and tells nobody.
+const DROPPED =
+  /\btry\?\s+(?:await\s+)?(?:[\w.]|\([^()\n]*\))*\.(?:fetch|fetchCount|save|encode|decode|applying|result|delete)\(/gu;
+
+const DROPPED_MESSAGE =
+  "try? drops this failure: write Diagnostics.attempt(try ...), which gives nil the same way and reports the error.";
+
+function droppedProblems(file: string, text: string): Problem[] {
+  return [...text.matchAll(DROPPED)].map((match) => ({
+    file,
+    message: `line ${lineOf(text, match.index)}: ${DROPPED_MESSAGE}`,
+  }));
+}
+
+const NOTE = /\bDiagnostics\.(?:note|timing)\(/gu;
 const KEY = /"([^"\\]*)"\s*:/gu;
 
 function noteProblems(file: string, text: string): Problem[] {
@@ -81,6 +96,7 @@ export function checkSwiftDiagnostics(files: readonly string[], read: (file: str
   const sources = files.filter(reports).map((file) => ({ file, text: read(file) }));
   return [
     ...sources.flatMap(({ file, text }) => catchProblems(file, text)),
+    ...sources.flatMap(({ file, text }) => droppedProblems(file, text)),
     ...sources.flatMap(({ file, text }) => noteProblems(file, text)),
   ];
 }

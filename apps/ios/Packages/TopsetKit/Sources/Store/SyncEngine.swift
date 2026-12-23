@@ -34,7 +34,8 @@ public actor SyncEngine {
     /// sign-in problem.
     public func drain(using api: TopsetAPI, athleteID: AthleteID, now: Date = .now) async -> Outcome {
         let queued =
-            (try? modelContext.fetch(FetchDescriptor<OutboxEntry>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+            Diagnostics.attempt(
+                try modelContext.fetch(FetchDescriptor<OutboxEntry>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         let due = queued.enumerated().sorted { ($0.element.kind.order, $0.offset) < ($1.element.kind.order, $1.offset) }
             .map(\.element)
         var sent = 0
@@ -122,10 +123,13 @@ public actor SyncEngine {
     /// AI withdrew or that expired close. A draft the lifter decided on this
     /// phone keeps that decision until the server has heard it.
     func pullProposals(using api: TopsetAPI) async throws {
-        let records = try await api.proposals(status: nil)
-        let local = (try? modelContext.fetch(FetchDescriptor<Proposal>())) ?? []
+        let drafts = try await api.proposals(status: nil)
+        Diagnostics.reportUnreadable(drafts.unreadable, area: "sync.proposals")
+        let records = drafts.proposals
+        let local = Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<Proposal>())) ?? []
         let byID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let notify = (try? modelContext.fetch(FetchDescriptor<Preferences>()))?.first?.notifyAIDrafts ?? true
+        let notify =
+            Diagnostics.attempt(try modelContext.fetch(FetchDescriptor<Preferences>()))?.first?.notifyAIDrafts ?? true
         for record in records {
             guard let existing = byID[record.id.rawValue] else {
                 modelContext.insert(Proposal(record))
@@ -150,7 +154,9 @@ public actor SyncEngine {
         let fresh = ModelContext(modelContainer)
         var descriptor = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.key == key })
         descriptor.fetchLimit = 1
-        guard let current = try? fresh.fetch(descriptor).first, current.revision == revision else { return }
+        guard let current = Diagnostics.attempt(try fresh.fetch(descriptor))?.first, current.revision == revision else {
+            return
+        }
         fresh.delete(current)
         do {
             try fresh.save()

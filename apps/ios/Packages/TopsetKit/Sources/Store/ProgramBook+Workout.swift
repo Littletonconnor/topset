@@ -34,7 +34,7 @@ extension ProgramBook {
     @discardableResult
     public func saveFromNowOn(_ changes: [ChangeOp], plan: WorkoutPlan, at date: Date = .now) -> ChangeEntry? {
         guard let program = findProgram(plan.programID), let current = program.current?.plan,
-            let edited = try? current.applying(changes), edited != current,
+            let edited = Diagnostics.attempt(try current.applying(changes)), edited != current,
             let version = save(edited, to: program, fromWeek: plan.week, at: date)
         else { return nil }
         return entry(creating: version, of: program)

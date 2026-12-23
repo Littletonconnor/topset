@@ -36,13 +36,13 @@ extension WorkoutLog {
     public func workout(_ id: String) -> Workout? {
         var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt(try context.fetch(descriptor))?.first
     }
 
     /// The Apple Health ids of runs already on the phone, so an import adds each once.
     public func healthRunIDs(since: Date) -> Set<String> {
         let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.healthWorkoutID != nil && $0.startedAt >= since })
-        return Set(((try? context.fetch(descriptor)) ?? []).compactMap(\.healthWorkoutID))
+        return Set((Diagnostics.attempt(try context.fetch(descriptor)) ?? []).compactMap(\.healthWorkoutID))
     }
 }
