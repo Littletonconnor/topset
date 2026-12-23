@@ -159,7 +159,7 @@ struct GoalSheet: View {
         NavigationStack {
             Form {
                 Picker("Target", selection: $exerciseID) {
-                    Text("Bodyweight").tag(String?.none)
+                    Text("Body weight").tag(String?.none)
                     ForEach(lifts, id: \.exerciseID) { lift in Text(lift.name).tag(Optional(lift.exerciseID)) }
                 }
                 TextField(WeightUnit.current == .kilograms ? "Kilograms" : "Pounds", text: $load).keyboardType(

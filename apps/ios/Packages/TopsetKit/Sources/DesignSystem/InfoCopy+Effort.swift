@@ -71,7 +71,7 @@ extension InfoCopy {
                     String(localized: "The other rules"),
                     String(
                         localized:
-                            "Fixed keeps loads where you set them. Let my AI adjust has your AI propose loads, with double progression after 10 quiet days."
+                            "In your first year, main barbell lifts go up once every set is in range at its target effort. Fixed keeps loads where you set them; Let my AI adjust has your AI propose them."
                     )
                 ),
             ],

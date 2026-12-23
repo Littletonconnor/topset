@@ -157,20 +157,19 @@ extension PlanReview {
     static func warnings(_ volume: [Volume]) -> [Warning] {
         var warnings: [Warning] = []
         for row in volume where row.after > row.range.upperBound && row.after > row.before {
-            let band = "\(decimalText(row.range.lowerBound))–\(decimalText(row.range.upperBound))"
             warnings.append(
                 Warning(
                     title: "\(row.name) goes to \(decimalText(row.after)) sets a week",
-                    detail: "Most lifters grow best on \(band) hard sets a week for \(row.name.lowercased()). "
-                        + "Past that, fatigue climbs faster than growth."))
+                    detail: "Past \(decimalText(row.range.upperBound)) hard sets a week, "
+                        + "fatigue climbs faster than growth."))
         }
         for row in volume where row.after < row.range.lowerBound && row.before >= row.range.lowerBound {
             warnings.append(
                 Warning(
                     title: "\(row.name) drops to \(decimalText(row.after)) sets a week",
                     detail:
-                        "Under \(decimalText(row.range.lowerBound)) hard sets a week maintains \(row.name.lowercased()) "
-                        + "more than it grows it."))
+                        "Under \(decimalText(row.range.lowerBound)) hard sets a week, "
+                        + "growth slows for \(row.name.lowercased())."))
         }
         return warnings
     }

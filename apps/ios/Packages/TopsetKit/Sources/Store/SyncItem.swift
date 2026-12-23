@@ -60,7 +60,7 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         case .acceptProposal:
             return (draftTitle(id, in: context) ?? String(localized: "AI draft"), String(localized: "Accepted"))
         case .rejectProposal:
-            return (draftTitle(id, in: context) ?? String(localized: "AI draft"), String(localized: "Declined"))
+            return (draftTitle(id, in: context) ?? String(localized: "AI draft"), String(localized: "Rejected"))
         case .undoChange: return (String(localized: "Undo"), nil)
         case .putProgram:
             return (programName(id, in: context) ?? String(localized: "Program"), String(localized: "Program"))

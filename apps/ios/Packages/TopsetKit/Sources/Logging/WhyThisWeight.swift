@@ -100,7 +100,7 @@ enum WhyThisWeight {
                 title: String(localized: "Going lighter"), reason: reason,
                 detail: String(
                     localized:
-                        "Recent workouts landed under the range or harder than planned. A lighter load puts every set back in range, then the weight climbs again."
+                        "A lighter load puts every rep back in reach, then the weight climbs again."
                 ))
         case .deload:
             return nil
@@ -131,11 +131,11 @@ extension WhyThisWeight {
     private static func holding(_ facts: Facts) -> String {
         facts.linear
             ? String(
-                localized: "A load moves on clear evidence: every set at its reps to go up, repeated misses to go down."
+                localized: "Hit your reps on every set and the load goes up. Miss repeatedly and it comes down."
             )
             : String(
                 localized:
-                    "A load moves on clear evidence: the top of the range on every set to go up, repeated misses to go down."
+                    "Hit the top of the range on every set and the load goes up. Miss repeatedly and it comes down."
             )
     }
 }

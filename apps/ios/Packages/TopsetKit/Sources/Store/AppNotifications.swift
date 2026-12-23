@@ -39,12 +39,15 @@ public enum AppNotifications {
             link: "topset://workout")
     }
 
+    /// "1 workout", "3 workouts".
+    private static func counted(_ count: Int, _ noun: String) -> String { "\(count) \(noun)\(count == 1 ? "" : "s")" }
+
     /// Sunday's summary. With an AI's latest check-in, its headline leads.
     public static func weekly(workouts: Int, sets: Int, headline: String?) -> Message {
         let numbers =
             workouts == 0
             ? String(localized: "No workouts logged this week.")
-            : String(localized: "\(workouts) workouts, \(sets) working sets this week.")
+            : "\(counted(workouts, "workout")), \(counted(sets, "set")) this week."
         guard let headline, !headline.isEmpty else {
             return Message(title: String(localized: "Your week"), body: numbers, link: "topset://reports")
         }

@@ -59,7 +59,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .program:
             (
                 String(localized: "The change shows up here"),
-                String(localized: "See what changes from next week, then accept or decline.")
+                String(localized: "See what changes from next week, then accept or reject.")
             )
         case .day, .exercise:
             (
@@ -98,7 +98,7 @@ public enum AskTopic: Hashable, Identifiable {
             return ask.prompt
         case .session(let date):
             return """
-                Suggest a session for me today, \(Self.when(date)), from my Topset history. Read get_athlete for \
+                Suggest a workout for me today, \(Self.when(date)), from my Topset history. Read get_athlete for \
                 my constraints and equipment, get_training_summary for last_28_days, and get_readiness for 7 days \
                 for my sleep and HRV if Topset has them.
 
@@ -114,7 +114,7 @@ public enum AskTopic: Hashable, Identifiable {
                 and get_training_summary for last_28_days. Use program_id \(programID).
 
                 Propose it with propose_program_change against the version you read. Keep it to what I ask, with \
-                exercise ids from search_exercises. If it's about one session only, use \
+                exercise ids from search_exercises. If it's about one workout only, use \
                 propose_session_adjustment instead. Explain it in a few lines and tell me to review it in the \
                 Topset app.
 
@@ -123,7 +123,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .day(let date, let dayKey, let programID, let dayName):
             let day = LocalDate.string(for: date)
             return """
-                Adjust my Topset session on \(Self.when(date)), \(dayName), that day only. Read get_athlete, \
+                Adjust my Topset workout on \(Self.when(date)), \(dayName), that day only. Read get_athlete, \
                 get_program, and get_readiness for 7 days for my sleep and HRV if Topset has them.
 
                 Then propose one dated change with propose_session_adjustment, date \(day), day_key \(dayKey), \
@@ -138,7 +138,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .exercise(let date, let dayKey, let programID, let exerciseID):
             let day = LocalDate.string(for: date)
             return """
-                Change \(Catalog.name(exerciseID)) (\(exerciseID)) in my Topset session on \(Self.when(date)), that \
+                Change \(Catalog.name(exerciseID)) (\(exerciseID)) in my Topset workout on \(Self.when(date)), that \
                 day only. Read get_program with detail "full" for its slot_key, and get_exercise_progress for it.
 
                 Propose it with propose_session_adjustment, date \(day), day_key \(dayKey), program_id \

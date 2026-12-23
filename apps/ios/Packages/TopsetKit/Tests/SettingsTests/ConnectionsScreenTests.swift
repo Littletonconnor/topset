@@ -25,4 +25,12 @@ struct ConnectionsScreenTests {
         #expect(clients == [.chatgpt, .gemini, .cursor, .other])
         #expect(ConnectionsScreen.unconnected([]) == AIClient.allCases)
     }
+
+    @Test("Can lists what the lifter allowed at sign-in, and reading always")
+    func abilities() {
+        #expect(ConnectionScreen.abilities([]).map(\.scope) == ["training:read"])
+        #expect(
+            ConnectionScreen.abilities(["training:read", "log:write", "health:read"]).map(\.scope)
+                == ["training:read", "log:write"])
+    }
 }

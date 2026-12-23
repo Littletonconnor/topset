@@ -7,7 +7,9 @@ extension WhyThisWeight {
     static func learning(_ state: CalibrationState, _ facts: Facts) -> Part? {
         let rated =
             facts.effort == .rpe
-            ? String(localized: "Rate each working set: 2 or more RPE off target moves the next set 4% a point.")
+            ? String(
+                localized:
+                    "Rate each working set. If one lands 2 or more RPE off target, the next set's weight moves to fit.")
             : String(
                 localized:
                     "Say how many reps you had left on each working set: 2 or more off target moves the next one.")
