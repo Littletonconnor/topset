@@ -23,6 +23,7 @@ struct LiftResultSheet: View {
                 .padding(.top, Space.s2)
             }
             .background(Palette.bg)
+            .aboveGuideCard()
             .navigationTitle(Text("Next time"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -18,6 +18,26 @@ extension View {
     public func guideCard(_ practice: Practice?) -> some View {
         modifier(GuideCardDock(practice: practice, overTabBar: true))
     }
+
+    /// Lifts this screen's own bar, and the end of its scroll, over the
+    /// guide's card. Goes inside the screen's navigation stack, after its bar:
+    /// a stack passes no safe area in. Does nothing outside the guide.
+    public func aboveGuideCard() -> some View {
+        modifier(AboveGuideCard())
+    }
+}
+
+extension EnvironmentValues {
+    /// How much of the screen's foot the guide's card covers; 0 without one.
+    @Entry fileprivate var guideCardHeight: CGFloat = 0
+}
+
+private struct AboveGuideCard: ViewModifier {
+    @Environment(\.guideCardHeight) private var height
+
+    func body(content: Content) -> some View {
+        content.safeAreaPadding(.bottom, height)
+    }
 }
 
 private struct PracticeCard: ViewModifier {
@@ -57,6 +77,7 @@ private struct GuideCardDock: ViewModifier {
 
     /// The system keyboard is up, as when searching for a lift: the card waits.
     @State private var isTyping = false
+    @State private var cardHeight: CGFloat = 0
 
     /// The gap between the card and the screen's edges.
     private static let inset: CGFloat = 10
@@ -65,11 +86,19 @@ private struct GuideCardDock: ViewModifier {
 
     private var overKeypad: Bool { practice?.isOpen(.keypad) ?? false }
 
+    private var isAtFoot: Bool { practice?.card != nil && !overKeypad && !isTyping }
+
     func body(content: Content) -> some View {
         content
-            .safeAreaInset(edge: .bottom, spacing: Space.s2) {
-                if let practice, let card = practice.card, !overKeypad, !isTyping {
+            .environment(\.guideCardHeight, isAtFoot ? cardHeight + Space.s2 * (overTabBar ? 2 : 1) : 0)
+            .overlay(alignment: .bottom) {
+                if let practice, let card = practice.card, isAtFoot {
                     GuideCard(practice: practice, card: card)
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            cardHeight = $0
+                        }
                         .background { surface(followsScreen: !overTabBar) }
                         .environment(\.colorScheme, .dark)
                         .padding(.horizontal, Self.inset)

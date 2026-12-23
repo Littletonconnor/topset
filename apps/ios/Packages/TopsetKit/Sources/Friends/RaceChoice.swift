@@ -39,6 +39,7 @@ struct RaceChoice: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .practiceRing(kind == .distance ? .race : nil, in: .rect(cornerRadius: Radius.xl))
         .padding(.horizontal, Space.s4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(RaceText.name(kind)). \(RaceText.rule(kind))"))
