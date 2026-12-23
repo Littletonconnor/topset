@@ -27,9 +27,16 @@ public struct CountsForCard: View {
 /// The section itself, its rows worked out once when the stored challenges change.
 private struct CountsForRows: View {
     let rows: [CountsForText.Row]
+    private let challenges: ChallengesRecord
 
     init(challenges: ChallengesRecord, today: String) {
         rows = CountsForText.rows(challenges, today: today)
+        self.challenges = challenges
+    }
+
+    /// Whoever it is against, first in a group.
+    private func friend(in row: CountsForText.Row) -> ChallengeMemberRecord? {
+        challenges.running.first { $0.id == row.id }?.members.first { !$0.me }
     }
 
     var body: some View {
@@ -41,11 +48,9 @@ private struct CountsForRows: View {
                         ForEach(rows) { row in
                             if row.id != rows.first?.id { Divider() }
                             HStack(spacing: Space.s3) {
-                                Image(systemName: "person.2")
-                                    .font(.topsetSymbolRow)
-                                    .foregroundStyle(Palette.ink2)
-                                    .frame(width: 28)
-                                    .accessibilityHidden(true)
+                                if let friend = friend(in: row) {
+                                    FriendFace(id: friend.athleteID, name: friend.displayName)
+                                }
                                 VStack(alignment: .leading, spacing: Space.s1) {
                                     Text(verbatim: row.title)
                                         .font(.topsetBody.weight(.semibold))

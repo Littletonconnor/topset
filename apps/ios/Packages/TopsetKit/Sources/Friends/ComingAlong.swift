@@ -10,6 +10,7 @@ struct ComingAlong: View {
     struct Friend: Equatable {
         let id: String
         let name: String
+        var color: PlateColor = .red
     }
 
     /// Nil draws the open place.
@@ -31,7 +32,7 @@ struct ComingAlong: View {
                     FriendFace(
                         id: Self.me, name: athletes.first?.displayName ?? "", me: true, size: faceSize, color: .blue)
                 } else if let friend {
-                    FriendFace(id: friend.id, name: friend.name, size: faceSize, color: .red)
+                    FriendFace(id: friend.id, name: friend.name, size: faceSize, color: friend.color)
                 } else {
                     openPlace
                 }

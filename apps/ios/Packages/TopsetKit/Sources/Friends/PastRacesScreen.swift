@@ -77,17 +77,23 @@ struct PastRacesScreen: View {
             revealing = RaceResultRoute(id: result.id)
         } label: {
             VStack(spacing: 0) {
-                if let race = races[result.id], !typeSize.isAccessibilitySize {
-                    RacePicture(kind: race.kind, sides: [race.me, race.friend], faceSize: 32)
-                        .frame(height: 118)
-                        .accessibilityHidden(true)
-                }
+                if !typeSize.isAccessibilitySize { picture(result).frame(height: 118).accessibilityHidden(true) }
                 rowLabel(result)
             }
             .cardSurface()
             .clipShape(.rect(cornerRadius: Radius.xl))
         }
         .buttonStyle(.plain)
+    }
+
+    /// How the race ended, or for an older challenge its lift, or the land everyone was on.
+    @ViewBuilder
+    private func picture(_ result: ChallengeResultRecord) -> some View {
+        if let race = races[result.id] {
+            RacePicture(kind: race.kind, sides: [race.me, race.friend], faceSize: 32)
+        } else {
+            LiftScene(result.exerciseID ?? "back-squat", light: TrailLight(at: .now))
+        }
     }
 
     private func rowLabel(_ result: ChallengeResultRecord) -> some View {

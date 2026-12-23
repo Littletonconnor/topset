@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// Races on Friends: one row each with where the lifter stands, and Start.
-/// With none on, one row that says what a race is. Challenges started before
+/// With none on, a picture of the trail and what a race is. Challenges started before
 /// races sit under them, by name, until they end.
 struct RacesSection: View {
     let races: [Race]
@@ -56,23 +56,30 @@ struct RacesSection: View {
 
     private var startRow: some View {
         Button(action: onStart) {
-            HStack(spacing: Space.s3) {
-                RowIcon("flag.checkered")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Race a friend").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text("Fullest bar or furthest on the trail, by Sunday")
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                }
-                Spacer(minLength: Space.s2)
-                Chevron()
+            VStack(alignment: .leading, spacing: 0) {
+                ComingAlong(faceSize: 36).frame(height: 116)
+                startWords
             }
-            .padding(.horizontal, Space.s4)
-            .frame(minHeight: 60)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+    }
+
+    private var startWords: some View {
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Race a friend").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text("Fullest bar or furthest on the trail, by Sunday")
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+            }
+            Spacer(minLength: Space.s2)
+            Chevron()
+        }
+        .padding(.horizontal, Space.s4)
+        .frame(minHeight: 60)
     }
 
     private func row(_ race: Race, today: String) -> some View {
@@ -90,9 +97,11 @@ struct RacesSection: View {
                     .maxLines(1)
             }
             Spacer(minLength: Space.s2)
+            RaceGlance(race: race)
             Chevron()
         }
         .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

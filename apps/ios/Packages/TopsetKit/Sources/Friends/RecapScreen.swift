@@ -35,10 +35,18 @@ public struct RecapScreen: View {
             VStack(alignment: .leading, spacing: Space.s5) {
                 if let recap {
                     if recap.isEmpty {
-                        EmptyCard(
-                            systemImage: "calendar", title: "No workouts in \(RecapText.name(period))",
-                            message: "Workouts you finish count toward the next recap."
-                        ) { EmptyView() }
+                        VStack(alignment: .leading, spacing: 0) {
+                            LiftSceneHeader(
+                                "back-squat", eyebrow: RecapText.name(period), title: String(localized: "No workouts"),
+                                light: TrailLight(at: .now))
+                            Text("Workouts you finish count toward the next recap.")
+                                .font(.topsetCallout)
+                                .foregroundStyle(Palette.ink2)
+                                .padding(Space.s4)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardSurface()
+                        .clipShape(.rect(cornerRadius: Radius.xl))
                     } else {
                         summary(recap)
                         if !recap.lifts.isEmpty { lifts(recap.lifts) }

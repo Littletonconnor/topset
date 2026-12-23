@@ -3,11 +3,12 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Friends asking whether the lifter ran with them, at the top of the Friends
-/// tab: Yes links the lifter's own run, or adds one with the same distance and
+/// Friends asking whether the lifter ran with them, at the top of Friends, the
+/// two of you on the trail: Yes links the lifter's own run, or adds one with the same distance and
 /// time; Not me says no, and nobody is told. Nothing shows when none wait.
 struct RanWithAsksSection: View {
     let asks: [RanWithAskRecord]
+    let colors: [String: PlateColor]
     let sync: SyncService
 
     @State private var answering: String?
@@ -17,13 +18,7 @@ struct RanWithAsksSection: View {
         if !asks.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
                 SectionLabel("Ran with you")
-                VStack(spacing: 0) {
-                    ForEach(Array(asks.enumerated()), id: \.element.id) { index, ask in
-                        if index > 0 { Divider().padding(.leading, Space.s4) }
-                        row(ask)
-                    }
-                }
-                .cardSurface()
+                ForEach(asks) { row($0) }
                 if let refusal {
                     Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
@@ -32,9 +27,21 @@ struct RanWithAsksSection: View {
     }
 
     private func row(_ ask: RanWithAskRecord) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ComingAlong(
+                friend: .init(id: ask.fromID, name: ask.fromName, color: colors[ask.fromID] ?? .red), faceSize: 40
+            )
+            .frame(height: 120)
+            answers(ask).padding(Space.s4)
+        }
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+    }
+
+    private func answers(_ ask: RanWithAskRecord) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(spacing: Space.s3) {
-                FriendFace(id: ask.fromID, name: ask.fromName, size: 40)
+                FriendFace(id: ask.fromID, name: ask.fromName, color: colors[ask.fromID])
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: RanWithText.ask(ask)).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text(verbatim: RanWithText.run(ask))
@@ -51,7 +58,6 @@ struct RanWithAsksSection: View {
             .disabled(answering != nil)
             Text(verbatim: RanWithText.yesDetail(ask)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
-        .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
