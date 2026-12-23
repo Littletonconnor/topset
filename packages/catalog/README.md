@@ -1,69 +1,88 @@
-# Exercise catalog (seed v0.7.0)
+# @topset/catalog
 
-1,749 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`. `guides.json` holds how to do each lift and `equipment.json` every piece of equipment a gym can have; both are written by hand.
+Topset's exercise library: 1,749 exercises, how to do each one, the equipment a gym can have, and six ready-made programs.
+
+It is plain JSON. The API imports it, and the iPhone app ships with a copy so search works offline.
+
+| File                               | What it holds                                                      | Edited in       |
+| ---------------------------------- | ------------------------------------------------------------------ | --------------- |
+| [`exercises.json`](exercises.json) | Every exercise: name, muscles, equipment and how it is logged      | `build.py`      |
+| [`exercises.csv`](exercises.csv)   | The same exercises, for a spreadsheet                              | `build.py`      |
+| [`guides.json`](guides.json)       | Cues and fixes for each lift, each with its source                 | The file itself |
+| [`equipment.json`](equipment.json) | 145 pieces of equipment in 12 groups                               | The file itself |
+| [`programs.json`](programs.json)   | The ready-made programs, with why each lift is there and its swaps | The file itself |
+
+## Usage
+
+```ts
+import catalog from "@topset/catalog/exercises.json" with { type: "json" };
+
+const bench = catalog.exercises.find((exercise) => exercise.id === "barbell-bench-press");
+```
+
+```json
+{
+  "id": "barbell-bench-press",
+  "name": "Barbell Bench Press",
+  "aliases": ["bench press", "flat bench", "bench", "bp", "flat barbell press"],
+  "movement_pattern": "horizontal_push",
+  "primary_muscles": ["chest"],
+  "secondary_muscles": ["front_delts", "triceps"],
+  "equipment": ["barbell", "bench"],
+  "loading_type": "barbell",
+  "mechanic": "compound",
+  "laterality": "bilateral",
+  "tracking": "weight_reps",
+  "distance_unit": null,
+  "icon": "horizontal-press",
+  "equipment_badge": "barbell"
+}
+```
+
+## Exercise fields
+
+| Field                                  | Meaning                                                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `id`                                   | A permanent slug. Training logs and AI apps refer to it, so it is never renamed                                         |
+| `name`                                 | The display name                                                                                                        |
+| `aliases`                              | Other names people search for, such as `rdl` and `ohp`                                                                  |
+| `movement_pattern`                     | One of 40 patterns, such as `horizontal_push` or `hinge`                                                                |
+| `primary_muscles`, `secondary_muscles` | From a list of 25. They decide how a set counts toward weekly volume                                                    |
+| `equipment`                            | The main implement first, then the rest                                                                                 |
+| `loading_type`                         | How weight is added: `barbell`, `dumbbell`, `machine`, `cable`, `bodyweight` or `time`                                  |
+| `mechanic`                             | `compound` or `isolation`                                                                                               |
+| `laterality`                           | `bilateral`, or `unilateral` for lifts logged per side                                                                  |
+| `tracking`                             | What a set records: `weight_reps`, `reps`, `assisted_reps`, `time`, `weight_time`, `weight_distance` or `distance_time` |
+| `distance_unit`                        | The unit a distance is shown in, or `null`                                                                              |
+| `icon`                                 | One of 22 icon families                                                                                                 |
+| `equipment_badge`                      | One of 12 equipment markers                                                                                             |
+
+`meta.vocab` lists every allowed value.
 
 ## What's covered
 
-| Area                 | Examples                                                                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chest                | Flat/incline/decline presses on every implement, board and guillotine press, flies, pec deck, push-up and dip variants, bands, suspension       |
-| Shoulders            | OHP, push press, Z press, Arnold, Bradford, kettlebell and landmine presses, raises of every kind, rear delts, rotator cuff, handstands         |
-| Back                 | Pull-up and chin-up variants, muscle-ups, rope climb, pulldowns, pullovers, rows on barbell, dumbbell, kettlebell, cable, machine, band, shrugs |
-| Hinge                | Deadlift variants, RDLs, good mornings, pull-throughs, swings, back extensions, Jefferson curl                                                  |
-| Squat and legs       | Squats on every bar and machine, leg press, lunges, split squats, step-ups, leg extensions and curls, Nordics, GHR, wall sit                    |
-| Glutes and hips      | Hip thrusts, bridges, kickbacks, abduction and adduction, clamshells, multi-hip                                                                 |
-| Calves               | Standing, seated, leg press, hack squat, single-leg, tibialis                                                                                   |
-| Arms                 | Curls and triceps extensions of every kind, on barbell, EZ bar, dumbbell, cable, machine, band and suspension; wrist and grip work              |
-| Core                 | Planks, leg raises, crunches, rollouts, Pallof press, chops, levers, planche, Turkish get-up, windmill                                          |
-| Olympic lifts        | Snatch, clean, jerk and their power, hang, pull and high-pull parts; thrusters; dumbbell and kettlebell cleans and snatches                     |
-| Strongman            | Log, axle, circus dumbbell, atlas stones, sandbag, tire flip, yoke, farmer's handles, sled                                                      |
-| Jumps and throws     | Box, broad, depth and tuck jumps, jump squats, medicine ball slams and throws, wall balls                                                       |
-| Carries and neck     | Farmer's, suitcase, overhead, trap bar, front rack, Zercher and sandbag carries; neck work                                                      |
-| Cardio and condition | Treadmill, outdoor run, sprint, walk, hike, ruck, bike, rower, ski erg, swim, burpees, battle ropes, sled push                                  |
+Barbell, dumbbell, kettlebell, cable, machine, band and bodyweight lifts for every muscle group, along with Olympic lifts, strongman events, carries, jumps, throws and cardio.
 
-Static stretching is left out on purpose: every logged set counts toward a muscle's weekly volume, and a stretch would inflate it. Lifters can still make their own.
+Static stretching is left out on purpose. Every logged set counts toward a muscle's weekly volume, and a stretch would inflate it. Lifters can add their own exercises in the app.
 
-## Fields
+## Making a change
 
-| Field                                   | Meaning                                                                                                                                                                       |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                                    | Stable kebab-case slug (`barbell-bench-press`). Agents reference exercises by this through MCP; never rename one, add an alias instead                                        |
-| `name`                                  | Display name                                                                                                                                                                  |
-| `aliases`                               | Search terms and gym slang (`rdl`, `ohp`, `hammer strength row`, `pec dec`)                                                                                                   |
-| `movement_pattern`                      | Fine-grained pattern, 40 values (e.g. `horizontal_push`, `hinge`, `jump`)                                                                                                     |
-| `primary_muscles` / `secondary_muscles` | From a fixed list of 25 muscle groups; drives volume-per-muscle math                                                                                                          |
-| `equipment`                             | First item is the main implement; the rest is support (bench, rack, rope)                                                                                                     |
-| `loading_type`                          | `barbell`, `dumbbell`, `machine`, `cable`, `bodyweight`, `time` (from the Foundations doc)                                                                                    |
-| `mechanic`                              | `compound` or `isolation`                                                                                                                                                     |
-| `laterality`                            | `unilateral` exercises are logged per side                                                                                                                                    |
-| `tracking`                              | What a set records: `weight_reps`, `reps` (bodyweight, optional added load), `assisted_reps` (weight = assistance), `time`, `weight_time`, `weight_distance`, `distance_time` |
-| `icon`                                  | One of the 22 icon categories the design thread is drawing (`horizontal-press`, `curl`, `hinge` ...)                                                                          |
-| `equipment_badge`                       | Small equipment marker for the icon (`barbell`, `specialty-bar`, `dumbbell`, `kettlebell`, `cable`, `machine`, `smith`, `bodyweight`, `band`, `plate`, `cardio`, `other`)     |
+You need Python 3.
 
-`meta.vocab` in the JSON lists every allowed value, and `meta.pattern_to_icon` shows how the 40 movement patterns roll up into the 22 icons.
+**Add or change an exercise.** Edit its row in `build.py`, then run `pnpm gen` from the repository root and commit the result. A new exercise also needs a line under `lifts` in `guides.json`. To give an exercise a better name, change `name` and keep the old one as an alias. Never change its `id`.
 
-## How to do each lift
+**Write a guide.** Each guide has one to four cues in the order of the rep, then what to change when it goes wrong. Lifts done the same way share one.
 
-`guides.json` has three parts: `sources` (a coach, the article or video, its link), `guides` (one to four cues in the order of the rep, then what to change when it goes wrong) and `lifts` (which guide each exercise uses). Lifts done the same way share a guide; one with a cue that isn't true of it gets its own.
+- Take each cue from a named coach's own work, or the maker's for a machine. Read the page first and link it in `sources`.
+- Write it in your own words: what to do, then why it works.
+- Leave out what every gym poster says. A cue earns its place by changing the rep.
 
-- Every cue and fix comes from a named coach's own work, or the maker's for a machine. Read the page before you write the line, and link that page.
-- Write it in Topset's words, never the coach's sentences: what to do in bold, then why it works in one or two short sentences.
-- Skip what every gym poster says. A cue earns its place by changing the rep.
-- A new exercise in `build.py` needs a line in `lifts`; `packages/schema/test/liftGuide.test.ts` fails without one.
+**Add equipment.** Every value an exercise uses must be in `equipment.json`, apart from `bodyweight`. An exercise lists the general kind first (`machine`) and the exact one after it (`leg_press_machine`), and owning the exact one is enough.
 
-## Equipment
-
-`equipment.json` is the list a lifter ticks on their gym's equipment screen: 145 pieces in 12 groups, each with a name and other names people search for (`also`). Every value an exercise uses in `equipment` is on it, except `bodyweight`; a test in `packages/schema` checks both ways.
-
-- An exercise's first item is the thing that is loaded, kept general (`machine`, `plate_loaded_machine`, `cardio_machine`), and the exact machine follows it (`leg_press_machine`). Owning the exact machine is enough.
-- Setup asks about ten things (`asked`). `with` names the answer that covers an item, `rare` marks what most gyms don't have, and `home` what a home gym has too. `packages/training/src/gymGear.ts` turns those answers into a full list.
-- A saved list with `bodyweight` in it was picked from this one, so it stands as it is.
+`pnpm verify` fails when the generated files are out of date, a lift has no guide, or an exercise uses unknown equipment.
 
 ## Choices worth knowing
 
-- Kettlebells and plates count as `dumbbell` loading (one implement, total weight); Smith machine counts as `machine`.
-- Weighted versions of bodyweight moves (weighted pull-up, weighted dip) are separate entries so their history and e1RM stay apart.
-- Neck work uses the `core` icon; hip abduction and adduction use the `abduction` icon; jumps use `squat`, throws `core` and rotator-cuff work `raise`. An exercise without its own drawing in the app shows its icon family's drawing.
-- Strongman implements, sandbags, medicine balls and tires load like a dumbbell (one implement, total weight); log and axle bars like a barbell.
-- Search reads apostrophes, hyphens and plurals loosely: "farmers carry", "pull ups" and "dips" all find their exercise.
-- Not yet included: a `variant_of` link (e.g. paused bench → bench press) for grouping progress, and difficulty. Both are easy to add as fields later.
+- Kettlebells, plates, sandbags and other single implements load like a dumbbell, by total weight. A Smith machine loads like a machine, and log and axle bars like a barbell.
+- Weighted versions of bodyweight lifts are separate exercises, so their history stays apart.
+- Search ignores apostrophes, hyphens and plurals, so "farmers carry" and "pull ups" both work.

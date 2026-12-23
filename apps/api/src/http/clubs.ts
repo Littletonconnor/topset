@@ -15,6 +15,7 @@ import { getClub, getClubs } from "../services/clubReads.ts";
 import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { readBody } from "./readBody.ts";
 
 type Act = (deps: Deps, caller: Caller, id: ClubID) => Promise<Failure | null>;
 
@@ -47,14 +48,14 @@ export function clubRoutes(options: Pick<HttpOptions, "deps">) {
   return new Hono<HttpEnv>()
     .get("/clubs", async (c) => c.json(await getClubs(deps, c.get("caller"))))
     .put("/clubs/:clubId", async (c) => {
-      const spec = ClubSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, ClubSpec);
       if (!spec.success || spec.data.id !== c.req.param("clubId")) {
         return invalid(c, "Send a ClubSpec whose id matches the path.");
       }
       return respond(c, (d, caller) => makeClub(d, caller, spec.data));
     })
     .put("/clubs/:clubId/name", async (c) => {
-      const rename = ClubRename.safeParse(await c.req.json().catch(() => null));
+      const rename = await readBody(c, ClubRename);
       if (!rename.success) {
         return invalid(c, "Send a ClubRename: a name of 1 to 40 characters.");
       }
@@ -62,7 +63,7 @@ export function clubRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .delete("/clubs/:clubId", async (c) => respond(c, deleteClub, true))
     .post("/clubs/:clubId/invite", async (c) => {
-      const invite = ClubInvite.safeParse(await c.req.json().catch(() => null));
+      const invite = await readBody(c, ClubInvite);
       if (!invite.success) {
         return invalid(c, "Send a ClubInvite with 1 to 29 friend ids.");
       }
@@ -72,7 +73,7 @@ export function clubRoutes(options: Pick<HttpOptions, "deps">) {
     .post("/clubs/:clubId/decline", async (c) => respond(c, declineClub, true))
     .post("/clubs/:clubId/leave", async (c) => respond(c, leaveClub, true))
     .put("/clubs/:clubId/goal", async (c) => {
-      const goal = ClubGoal.safeParse(await c.req.json().catch(() => null));
+      const goal = await readBody(c, ClubGoal);
       if (!goal.success) {
         return invalid(c, "Send a ClubGoal: goal_m in metres.");
       }

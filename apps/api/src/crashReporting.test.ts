@@ -1,6 +1,13 @@
 import type { ErrorEvent } from "@sentry/node";
 import { describe, expect, it } from "vitest";
-import { attributesOf, scrubEvent, scrubMessage, startCrashReporting } from "./crashReporting.ts";
+import {
+  attributesOf,
+  causeCode,
+  issueThrottle,
+  keepBreadcrumb,
+  scrubEvent,
+  startCrashReporting,
+} from "./crashReporting.ts";
 
 describe("startCrashReporting", () => {
   it("starts nothing without a DSN", () => {
@@ -8,18 +15,31 @@ describe("startCrashReporting", () => {
   });
 });
 
-describe("scrubMessage", () => {
-  it("drops the values a failed query carried", () => {
-    const message = 'Failed query: insert into "topset"."sets" ("load") values ($1)\nparams: 225,8,ses_01';
-    expect(scrubMessage(message)).toBe(
-      'Failed query: insert into "topset"."sets" ("load") values ($1) params: [dropped]',
-    );
+describe("keepBreadcrumb", () => {
+  it("drops outgoing calls, whose address names the lifter's account", () => {
+    expect(
+      keepBreadcrumb({ category: "http", data: { url: "https://x.supabase.co/auth/v1/admin/users/1" } }),
+    ).toBeNull();
+    expect(keepBreadcrumb({ category: "console", message: "anything" })).toBeNull();
+    expect(keepBreadcrumb({ category: "sync", message: "kept" })).toEqual({ category: "sync", message: "kept" });
   });
+});
 
-  it("leaves other messages as they are", () => {
-    expect(scrubMessage("Cannot read properties of undefined (reading 'days')")).toBe(
-      "Cannot read properties of undefined (reading 'days')",
-    );
+describe("issueThrottle", () => {
+  it("lets each kind through its share an hour, then again the next hour", () => {
+    let now = 0;
+    const may = issueThrottle(() => now, 2);
+    expect([may("a"), may("a"), may("a"), may("b")]).toEqual([true, true, false, true]);
+    now = 3_600_000;
+    expect(may("a")).toBe(true);
+  });
+});
+
+describe("causeCode", () => {
+  it("finds the database's code under the query error", () => {
+    const cause = Object.assign(new Error("duplicate key"), { code: "23505" });
+    expect(causeCode(new Error("Failed query", { cause }))).toBe("23505");
+    expect(causeCode(new Error("plain"))).toBeNull();
   });
 });
 
@@ -44,5 +64,13 @@ describe("attributesOf", () => {
   it("keeps scalars, names errors and drops everything else", () => {
     const fields = { route: "/v1/sessions/:id", status: 500, ok: false, err: new TypeError("x"), extra: { a: 1 } };
     expect(attributesOf(fields)).toEqual({ route: "/v1/sessions/:id", status: 500, ok: false, err_name: "TypeError" });
+  });
+
+  it("keeps the request's own reference and cuts any other id a string carries", () => {
+    const ref = "3f1f9a52-8c1f-4b55-9f7c-2f5f0c7f1a11";
+    expect(attributesOf({ request_ref: ref, reason: `user ${ref}` })).toEqual({
+      request_ref: ref,
+      reason: "user [uuid]",
+    });
   });
 });

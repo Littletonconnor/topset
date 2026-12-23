@@ -10,6 +10,7 @@ import { undoChange } from "../services/revertChange.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { lifterOnly } from "./lifterOnly.ts";
+import { readBody } from "./readBody.ts";
 
 const notFound = { error: "not_found" } as const;
 
@@ -26,7 +27,7 @@ export function proposalRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .post("/:id/accept", async (c) => {
       const id = ProposalID.safeParse(c.req.param("id"));
-      const body = ProposalAcceptance.safeParse(await c.req.json().catch(() => ({})));
+      const body = await readBody(c, ProposalAcceptance, {});
       if (!id.success) {
         return c.json(notFound, 404);
       }
@@ -38,7 +39,7 @@ export function proposalRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .post("/:id/reject", async (c) => {
       const id = ProposalID.safeParse(c.req.param("id"));
-      const body = ProposalRejection.safeParse(await c.req.json().catch(() => ({})));
+      const body = await readBody(c, ProposalRejection, {});
       if (!id.success) {
         return c.json(notFound, 404);
       }
@@ -55,7 +56,7 @@ export function changeRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>().use(lifterOnly).post("/:id/undo", async (c) => {
     const id = ChangeID.safeParse(c.req.param("id"));
-    const body = UndoRequest.safeParse(await c.req.json().catch(() => ({})));
+    const body = await readBody(c, UndoRequest, {});
     if (!id.success) {
       return c.json(notFound, 404);
     }

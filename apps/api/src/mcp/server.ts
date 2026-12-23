@@ -15,6 +15,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
 import { silentLogger } from "../log.ts";
 import type { Logger } from "../log.ts";
+import { addToEvent } from "../requestEvent.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { withOwnExercises } from "../services/catalog.ts";
 import { devConnection } from "../services/connections.ts";
@@ -72,11 +73,15 @@ function buildServer(context: CallContext): McpServer {
   registerResources(mcp, context);
   registerPrompts(mcp, context.caller);
   const { server } = mcp;
+  server.onerror = (error) => {
+    context.logger.log("warn", "mcp message refused", { kind: error.name });
+  };
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const bound = handlerOf(request.params.name);
     // To anyone but the developer, a developer tool does not exist.
     if (bound === undefined || !audienceIncludes(context.caller, bound.contract)) {
+      addToEvent({ tool_outcome: "refused", refusal: "unknown_tool" });
       return unknownTool(request.params.name);
     }
     return bound.call(context, request.params.arguments);

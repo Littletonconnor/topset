@@ -17,6 +17,8 @@ export interface Connection {
   readonly connectionId: ConnectionID;
   /** "Claude". Used in every attribution. */
   readonly name: string;
+  /** Which app it is, from a fixed list. The one name for it a log may carry. */
+  readonly client?: "claude" | "chatgpt" | "gemini" | "cursor" | "other";
   readonly scopes: readonly Scope[];
   readonly autoAccept: "off" | "session_adjustments";
   /** Off: reports show in the chat only and nothing is saved. */

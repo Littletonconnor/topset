@@ -13,8 +13,7 @@ import { deleteGym, listGyms, saveGym } from "../services/gyms.ts";
 import { getSettings, saveSettings } from "../services/settings.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { lifterOnly } from "./lifterOnly.ts";
-
-const body = async (c: { req: { json: () => Promise<unknown> } }): Promise<unknown> => c.req.json().catch(() => null);
+import { readBody } from "./readBody.ts";
 
 export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeSignIn" | "revokeApple" | "signIn">) {
   const { deps, logger, removeSignIn, revokeApple, signIn } = options;
@@ -24,7 +23,7 @@ export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeS
       return athlete === null ? c.json({ error: "not_found" }, 404) : c.json(athlete);
     })
     .put("/", lifterOnly, async (c) => {
-      const profile = AthleteProfile.safeParse(await body(c));
+      const profile = await readBody(c, AthleteProfile);
       if (!profile.success) {
         return c.json({ error: "invalid_input", message: "Send a whole AthleteProfile." }, 400);
       }
@@ -49,7 +48,7 @@ export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeS
       return c.body(null, 204);
     })
     .post("/apple-revoke", lifterOnly, async (c) => {
-      const request = AppleRevoke.safeParse(await body(c));
+      const request = await readBody(c, AppleRevoke);
       if (!request.success) {
         return c.json({ error: "invalid_input", message: "Send authorization_code from Sign in with Apple." }, 400);
       }
@@ -83,7 +82,7 @@ export function settingsRoutes(options: Pick<HttpOptions, "deps">) {
       return settings === null ? c.json({ error: "not_found" }, 404) : c.json(settings);
     })
     .put("/", async (c) => {
-      const spec = SettingsSpec.safeParse(await body(c));
+      const spec = await readBody(c, SettingsSpec);
       if (!spec.success) {
         return c.json({ error: "invalid_input", message: "Send a whole SettingsSpec." }, 400);
       }
@@ -98,7 +97,7 @@ export function gymRoutes(options: Pick<HttpOptions, "deps">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json({ gyms: await listGyms(deps, c.get("caller")) }))
     .put("/:id", async (c) => {
-      const spec = GymSpec.safeParse(await body(c));
+      const spec = await readBody(c, GymSpec);
       if (!spec.success || spec.data.id !== c.req.param("id")) {
         return c.json({ error: "invalid_input", message: "Send a whole GymSpec whose id matches the path." }, 400);
       }
@@ -118,7 +117,7 @@ export function connectionRoutes(options: Pick<HttpOptions, "deps">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json({ connections: await listConnections(deps, c.get("caller")) }))
     .put("/:id/preferences", async (c) => {
-      const preferences = ConnectionPreferences.safeParse(await body(c));
+      const preferences = await readBody(c, ConnectionPreferences);
       if (!preferences.success) {
         return c.json({ error: "invalid_input", message: "Send all three switches." }, 400);
       }

@@ -24,6 +24,7 @@ export function connectionOf(row: ConnectionRow): Connection {
   return {
     connectionId: row.id,
     name: row.displayName,
+    client: row.client,
     scopes: scopesOf(row),
     autoAccept: row.autoAccept,
     saveReports: row.saveReports,
