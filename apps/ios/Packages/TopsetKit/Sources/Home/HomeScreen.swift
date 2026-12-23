@@ -39,7 +39,7 @@ public enum HomeRoute: Equatable, Sendable {
     case newProgram(NewProgram)
 
     public enum NewProgram: Equatable, Sendable {
-        /// Build it for me, from the lifter's answers.
+        /// Find my program: two questions, then a ready-made one.
         case forMe
         case build
         case copy

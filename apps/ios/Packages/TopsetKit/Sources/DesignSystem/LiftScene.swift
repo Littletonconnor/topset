@@ -71,10 +71,16 @@ struct LiftSceneLayout: Equatable {
         CGRect(x: size.width * across - figure * 0.4, y: ground - 3, width: figure * 0.8, height: 7)
     }
 
-    /// Away from the lifter, so it never shines through them.
+    /// Beside the lifter and clear of the words: a lifter far to one side leaves
+    /// the other side to words, so the sun stays in the corner behind them.
+    private var sunMiddle: CGFloat {
+        if across > 0.72 { return 0.945 }
+        return across > 0.45 ? across - 0.38 : across + 0.42
+    }
+
     var sun: CGRect {
         let side = min(34, size.height * 0.24)
-        let middle = size.width * (sunAcross ?? (across > 0.45 ? across - 0.38 : across + 0.42))
+        let middle = size.width * (sunAcross ?? sunMiddle)
         // A small lifter leaves the sky to the words, so the sun rises from behind the hills.
         let top: CGFloat = share < 0.7 ? 0.48 : 0.16
         return CGRect(x: middle - side / 2, y: size.height * top, width: side, height: side)

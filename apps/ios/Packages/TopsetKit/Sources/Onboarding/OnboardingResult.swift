@@ -1,7 +1,7 @@
 /// Where onboarding hands over once setup is finished, from the first-program
 /// step. `AppFeature` opens it.
 public enum OnboardingResult: Hashable, Sendable {
-    /// Build a program from setup's answers and open it to review.
+    /// Ask what they want most and open the ready-made program for it.
     case buildForMe
     /// Open the program builder.
     case buildProgram

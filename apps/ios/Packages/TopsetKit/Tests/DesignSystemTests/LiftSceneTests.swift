@@ -29,4 +29,10 @@ struct LiftSceneTests {
         #expect(layout.sun.minX > lifter + layout.figure / 2 || layout.sun.maxX < lifter - layout.figure / 2)
         #expect(layout.sun.minX > 0 && layout.sun.maxX < layout.size.width)
     }
+
+    @Test("a card's sun is clear of its words", arguments: [88, 132])
+    func words(height: CGFloat) {
+        let layout = LiftSceneLayout(size: CGSize(width: 358, height: height), across: 0.79)
+        #expect(layout.sun.minX > 220 && layout.sun.maxX < layout.size.width)
+    }
 }

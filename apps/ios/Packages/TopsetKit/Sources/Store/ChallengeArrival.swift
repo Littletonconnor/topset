@@ -30,7 +30,7 @@ public enum ChallengeArrival {
         case .duel:
             let lift = result.exerciseID.map { "\(Catalog.name($0)) duel" } ?? "lift duel"
             return String(localized: "Your \(lift)\(with) is in")
-        case .leagueWeek: return String(localized: "This week's workouts race is in")
+        case .leagueWeek: return String(localized: "This week of your 12-week race is in")
         case .season: return String(localized: "Your 12-week race is in")
         case .goal: return String(localized: "Your workouts together result is in")
         case .milesGoal: return String(localized: "Your \(distanceWord) together result is in")
