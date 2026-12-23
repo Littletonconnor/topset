@@ -47,8 +47,11 @@ extension SyncEngine {
         let tab = try await api.friends()
         state.apply(tab, at: now)
         try await pullChallenges(into: state, using: api)
-        // The server makes the link on a profile, which goes up once setup's first questions are answered.
-        if state.linkCode == nil, try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0 {
+        // The server makes the link on a profile, which goes up once setup's first questions are answered;
+        // one still waiting to go up may not be there yet.
+        if state.linkCode == nil, !waiting(.putProfile),
+            try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0
+        {
             state.apply(try await api.friendLink())
         }
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
@@ -163,9 +166,12 @@ extension SyncEngine {
         return made
     }
 
+    /// Whether a change of this kind is still to go up. Counted in a fresh context, because
+    /// this actor's own can still hold one that was just sent.
     func waiting(_ kind: OutboxEntry.Kind) -> Bool {
         let raw = kind.rawValue
         let predicate = #Predicate<OutboxEntry> { $0.kindRaw == raw }
-        return (Diagnostics.attempt { try modelContext.fetchCount(FetchDescriptor(predicate: predicate)) } ?? 0) > 0
+        let fresh = ModelContext(modelContainer)
+        return (Diagnostics.attempt { try fresh.fetchCount(FetchDescriptor(predicate: predicate)) } ?? 0) > 0
     }
 }

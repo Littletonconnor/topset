@@ -1,4 +1,3 @@
-import AVFoundation
 import CoreHaptics
 import UIKit
 
@@ -14,20 +13,9 @@ public final class CuePlayer {
     public static let shared = CuePlayer()
 
     private var engine: CHHapticEngine?
-    private var players: [Chime: AVAudioPlayer] = [:]
-    private var rendering: Task<Void, Never>?
-    private var audioUse: AudioUse?
+    private let audio = ChimeAudio()
+    private var linesSaid = 0
     private lazy var voice = SpokenLine { [weak self] in self?.releaseAudio() }
-
-    /// Why a sound plays, which picks the audio category.
-    private enum AudioUse {
-        /// A moment in a workout: ambient, so the silent switch wins.
-        case cue
-        /// A tap on a Hear them row: playback mixed with others, so it is heard on silent.
-        case preview
-        /// A mile time said out loud: the lifter's music dips under it and a podcast waits, on silent too.
-        case voice
-    }
 
     /// Where a failure goes: the app points it at crash reporting. The
     /// area is a fixed name such as "cue.haptics"; a cue that fails still
@@ -61,61 +49,59 @@ public final class CuePlayer {
     /// Says a short line out loud, such as a mile's time, with the phone
     /// locked too. The lifter's music comes back up once it's said.
     public func say(_ line: String) {
-        setAudio(for: .voice)
-        voice.say(line)
+        linesSaid += 1
+        Task {
+            await start(.voice)
+            voice.say(line)
+        }
     }
 
-    /// Gives the audio back. iOS refuses that in the same moment the voice ends, so it waits for half a second.
+    /// Gives the audio back. iOS refuses that in the same moment the voice
+    /// ends, so it waits for half a second, and leaves it to a line asked for since.
     private func releaseAudio() {
+        let said = linesSaid
         Task {
             try? await Task.sleep(for: .milliseconds(500))
-            guard audioUse == .voice, !voice.isSpeaking else { return }
-            audioUse = nil
+            guard said == linesSaid, !voice.isSpeaking else { return }
             do {
-                try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+                try await audio.endVoice()
             } catch {
                 onFailure(error, "cue.audio-release")
             }
         }
     }
 
-    /// Plays a sound once. Sounds are rendered off the main thread when the
-    /// app opens; one asked for before that plays once they are ready.
-    private func play(_ chime: Chime, as use: AudioUse) {
-        setAudio(for: use)
-        guard let player = players[chime] else {
-            let waiting = prepare()
-            Task {
-                await waiting.value
-                players[chime]?.play()
-            }
-            return
+    /// Plays a sound once. Sounds are readied when the app opens; one asked
+    /// for before that plays once they are ready.
+    private func play(_ chime: Chime, as use: ChimeAudio.Use) {
+        Task {
+            await start(use)
+            await load()
+            await audio.play(chime)
         }
-        player.currentTime = 0
-        player.play()
     }
 
-    /// Renders the three sounds off the main thread and keeps a player for
-    /// each, so no tap waits on synthesis. Call when the app opens.
-    @discardableResult
-    public func prepare() -> Task<Void, Never> {
-        if let rendering { return rendering }
-        let task = Task {
-            let sounds = await Task.detached(priority: .utility) {
-                Dictionary(uniqueKeysWithValues: Chime.allCases.map { ($0, $0.wav()) })
-            }.value
-            for (chime, data) in sounds {
-                do {
-                    let player = try AVAudioPlayer(data: data)
-                    player.prepareToPlay()
-                    players[chime] = player
-                } catch {
-                    onFailure(error, "cue.sound")
-                }
-            }
+    private func start(_ use: ChimeAudio.Use) async {
+        do {
+            try await audio.start(use)
+        } catch {
+            // The sound still tries to play in whatever category the session has.
+            onFailure(error, "cue.audio-session")
         }
-        rendering = task
-        return task
+    }
+
+    /// Readies the three sounds off the main thread, so no tap waits on
+    /// synthesis or on starting audio. Call when the app opens.
+    public func prepare() {
+        Task(priority: .utility) { await load() }
+    }
+
+    private func load() async {
+        do {
+            try await audio.prepare()
+        } catch {
+            onFailure(error, "cue.sound")
+        }
     }
 
     /// Writes the rest-over chime where notifications find their sounds
@@ -131,25 +117,6 @@ public final class CuePlayer {
         guard !manager.fileExists(atPath: file.path()) else { return }
         try manager.createDirectory(at: folder, withIntermediateDirectories: true)
         try Chime.restOver.wav().write(to: file, options: .atomic)
-    }
-
-    private func setAudio(for use: AudioUse) {
-        guard audioUse != use else { return }
-        let session = AVAudioSession.sharedInstance()
-        do {
-            switch use {
-            case .cue: try session.setCategory(.ambient)
-            case .preview: try session.setCategory(.playback, options: .mixWithOthers)
-            case .voice:
-                try session.setCategory(
-                    .playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
-            }
-            try session.setActive(true)
-            audioUse = use
-        } catch {
-            // The sound still tries to play in whatever category the session has.
-            onFailure(error, "cue.audio-session")
-        }
     }
 
     private func play(_ pattern: CuePattern) {

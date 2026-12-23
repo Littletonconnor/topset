@@ -24,6 +24,15 @@ public struct ExerciseIcon: View {
         ExerciseIconMap.registered[exerciseID] = drawing
     }
 
+    /// Reads which drawing each exercise uses and where its feet are now, on a
+    /// background task, so the first picture never waits for the files.
+    public static func warm() {
+        Task.detached(priority: .userInitiated) {
+            _ = ExerciseIconMap.drawings.count
+            _ = DrawingFeet.lowest.count
+        }
+    }
+
     public var body: some View {
         Image("exercise-\(ExerciseIconMap.drawing(for: exerciseID))", bundle: .module)
             .resizable()
@@ -36,10 +45,10 @@ public struct ExerciseIcon: View {
 
 /// Which drawing each catalog exercise uses, from the design system's export.
 enum ExerciseIconMap {
-    private static let log = Logger(subsystem: "app.topset.Topset", category: "design-system")
+    private nonisolated static let log = Logger(subsystem: "app.topset.Topset", category: "design-system")
     /// The bundle that holds `ExerciseIcons.xcassets` and the map.
     static let bundle = Bundle.module
-    private static let drawings: [String: String] = load()
+    fileprivate nonisolated static let drawings: [String: String] = read("ExerciseIconMap")
     /// The lifter's own exercises, registered at launch and as they are made.
     static var registered: [String: String] = [:]
 
@@ -51,15 +60,17 @@ enum ExerciseIconMap {
         drawings[exerciseID] ?? registered[exerciseID] ?? (allDrawings.contains(exerciseID) ? exerciseID : "other")
     }
 
-    private static func load() -> [String: String] {
-        guard let url = Bundle.module.url(forResource: "ExerciseIconMap", withExtension: "json") else {
-            log.fault("ExerciseIconMap.json is missing from the DesignSystem bundle")
+    /// One of the drawings' tables in the bundle; empty, with a fault in the log, when it can't be read.
+    nonisolated static func read<Value: Decodable>(_ name: String) -> [String: Value] {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
+            log.fault("\(name, privacy: .public).json is missing from the DesignSystem bundle")
             return [:]
         }
         do {
-            return try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
+            return try JSONDecoder().decode([String: Value].self, from: Data(contentsOf: url))
         } catch {
-            log.fault("ExerciseIconMap.json did not decode: \(error.localizedDescription, privacy: .public)")
+            log.fault(
+                "\(name, privacy: .public).json did not decode: \(error.localizedDescription, privacy: .public)")
             return [:]
         }
     }

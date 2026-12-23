@@ -22,6 +22,16 @@
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {
+      "id": "log_set_tap",
+      "path": "Log a set on screen: the check, the rest bar and the next set's plates",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the longest main-thread run-loop turn in the half second after a set's check is tapped, median of up to five sets (PerfProbe)",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift",
+      "reason": "The same budget as saving the set, held for everything the tap draws, so the picture above the sets never slows logging."
+    },
+    {
       "id": "log_run",
       "path": "Log a run: saved as a finished workout, bests and outbox included",
       "limit": 50,
@@ -243,11 +253,11 @@
     },
     {
       "id": "scroll_hitches",
-      "path": "Scrolling History and Exercise",
+      "path": "Scrolling Today, History and Exercise",
       "limit": 5,
       "unit": "ms hitching per s",
       "platform": "ios",
-      "measuredBy": "hitch time per second of scrolling History and an exercise (PerfProbe)",
+      "measuredBy": "hitch time per second of scrolling Today, History and an exercise (PerfProbe)",
       "reason": "Apple's boundary between good and noticeable hitching (WWDC 2020).",
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
