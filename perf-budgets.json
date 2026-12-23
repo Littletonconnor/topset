@@ -202,6 +202,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/FinishWeekTests.swift"
     },
     {
+      "id": "own_week",
+      "path": "Today and Friends: the lifter's own plates and distance this week",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty reads with 80 workouts in the store and four lifts and four walks this week, after one untimed warm-up read",
+      "reason": "It runs on the main thread as Today or Friends appears and when a workout is saved, so it has to fit the 8 ms a tap allows.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/FriendsTests/OwnWeekTests.swift"
+    },
+    {
       "id": "resume_workout",
       "path": "Resume a workout, back to the current set",
       "limit": 150,
