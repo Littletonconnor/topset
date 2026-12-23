@@ -6,7 +6,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
 import { CatalogExercise } from "@topset/schema/exercise.ts";
 import type { ExerciseID } from "@topset/schema/ids.ts";
-import type { Equipment, MovementPattern, Muscle } from "@topset/schema/vocab.ts";
+import type { Equipment } from "@topset/schema/equipment.ts";
+import type { MovementPattern, Muscle } from "@topset/schema/vocab.ts";
 import { EXACT, NameIndex } from "@topset/training/exerciseNameIndex.ts";
 import { nameWords } from "@topset/training/exerciseNames.ts";
 import { indexCatalog } from "@topset/training/volume.ts";
@@ -40,23 +41,26 @@ function catalog() {
 }
 
 /** The lifter's own exercises for the call being answered. AsyncLocalStorage keeps each request's to itself. */
-const own = new AsyncLocalStorage<{ byId: ReadonlyMap<string, CatalogRow>; math: Catalog }>();
+const own = new AsyncLocalStorage<{ byId: ReadonlyMap<string, CatalogRow>; math: Catalog | null }>();
 
 /** Runs `work` with these exercises known next to the catalog, so a program or a log can name them. */
 export function withOwnExercises<T>(rows: readonly CatalogRow[], work: () => T): T {
-  if (rows.length === 0) {
-    return work();
-  }
-  const math = new Map([...catalog().math, ...indexCatalog(rows)]);
-  return own.run({ byId: new Map(rows.map((row) => [row.id, row])), math }, work);
+  return own.run({ byId: new Map(rows.map((row) => [row.id, row])), math: null }, work);
 }
 
 /** The lift under this id: the catalog's, else one of the lifter's own in a call that loaded them. */
 export const exerciseById = (id: string): CatalogRow | undefined =>
   catalog().byId.get(id) ?? own.getStore()?.byId.get(id);
 
-/** Every known lift in the shape packages/training reads. */
-export const trainingCatalog = (): Catalog => own.getStore()?.math ?? catalog().math;
+/** Every known lift in the shape packages/training reads. Copied for the lifter's own only once something counts sets. */
+export function trainingCatalog(): Catalog {
+  const mine = own.getStore();
+  if (mine === undefined || mine.byId.size === 0) {
+    return catalog().math;
+  }
+  mine.math ??= new Map([...catalog().math, ...indexCatalog([...mine.byId.values()])]);
+  return mine.math;
+}
 
 export interface CatalogFilters {
   readonly query?: string | undefined;
@@ -112,7 +116,11 @@ function passesFilters(row: Searchable, filters: CatalogFilters): boolean {
   return muscle === undefined || row.primary_muscles.includes(muscle) || row.secondary_muscles.includes(muscle);
 }
 
-/** Matching catalog rows, best match first, then by name. */
+/** Ties put the plain lift before its variations: "Back Squat", then "1¼ Back Squat". */
+const plainFirst = (a: Searchable, b: Searchable): number =>
+  keyOf(a).name.length - keyOf(b).name.length || a.name.localeCompare(b.name);
+
+/** Matching catalog rows, best match first, then the plainest name. */
 export function searchCatalog(filters: CatalogFilters): CatalogRow[] {
   const { rows, names } = catalog();
   return searchRows(rows, filters, names);
@@ -134,7 +142,7 @@ function rankOf(row: Searchable, wanted: readonly string[] | null, score: number
 
 /**
  * Matching rows of any list, such as the lifter's own exercises, best match
- * first, then by name. Words that start the name or an alias come first; then
+ * first, then the plainest name. Words that start the name or an alias come first; then
  * rows the name index finds, so "Overhead Triceps Extension (Rope)" finds the
  * cable extension done with a rope.
  */
@@ -158,7 +166,7 @@ export function searchRows<Row extends Searchable>(
     }
   }
   return ranked
-    .toSorted((a, b) => a.rank - b.rank || b.score - a.score || a.row.name.localeCompare(b.row.name))
+    .toSorted((a, b) => a.rank - b.rank || b.score - a.score || plainFirst(a.row, b.row))
     .map(({ row }) => row);
 }
 
@@ -172,14 +180,9 @@ export function suggestExercises(id: string, limit = 5): CatalogRow[] {
   return catalog()
     .rows.map((row) => ({ row, hits: wanted.filter((w) => nameWords(row.name).includes(w)).length }))
     .filter(({ hits }) => hits > 0)
-    .toSorted((a, b) => b.hits - a.hits || a.row.name.localeCompare(b.row.name))
+    .toSorted((a, b) => b.hits - a.hits || plainFirst(a.row, b.row))
     .slice(0, limit)
     .map(({ row }) => row);
-}
-
-/** Whether a gym with this equipment can do the exercise: it has every implement listed. */
-export function gymCanLoad(row: Pick<CatalogRow, "equipment">, equipment: readonly Equipment[]): boolean {
-  return row.equipment.every((item) => item === "bodyweight" || equipment.includes(item));
 }
 
 /** The failure for an exercise id that is in neither the catalog nor the lifter's own. */

@@ -6,7 +6,9 @@ import { gyms, settings } from "../db/settings.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { fullKit } from "./gymKit.ts";
 
-export type GymSetup = Pick<Gym, "name" | "bar_lb" | "plates_lb" | "dumbbells" | "machine_step_lb" | "equipment">;
+export type GymSetup = Pick<Gym, "name" | "bar_lb" | "plates_lb" | "dumbbells" | "machine_step_lb" | "equipment"> & {
+  readonly own_equipment: string[];
+};
 export type SettingsSetup = Pick<
   Settings,
   "rest_compound_s" | "rest_accessory_s" | "rpe_prompt" | "default_progression" | "steps_lb" | "units"
@@ -20,20 +22,20 @@ export const DEFAULT_GYM: GymSetup = {
   dumbbells: { min_lb: 5, max_lb: 100, step_lb: 5 },
   machine_step_lb: 5,
   equipment: [
-    "barbell",
-    "bench",
-    "incline_bench",
-    "squat_rack",
-    "dumbbell",
-    "cable",
-    "machine",
-    "pullup_bar",
-    "dip_bars",
-    "bodyweight",
-    "plate",
-    "ez_bar",
-    "rope_attachment",
+    ...fullKit([
+      "barbell",
+      "squat_rack",
+      "bench",
+      "dumbbell",
+      "cable",
+      "machine",
+      "pullup_bar",
+      "smith_machine",
+      "kettlebell",
+      "band",
+    ]),
   ],
+  own_equipment: [],
 };
 
 export const DEFAULT_SETTINGS: SettingsSetup = {
@@ -83,6 +85,7 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
             dumbbells: gym.dumbbells,
             machine_step_lb: gym.machineStepLb,
             equipment: [...fullKit(gym.equipment)],
+            own_equipment: gym.ownEquipment,
           },
     settings:
       row === undefined

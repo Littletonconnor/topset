@@ -1,7 +1,7 @@
 // Bringing the workouts a lifter already does into Topset: nothing about the
 // gym's list or the catalog refuses them.
 import * as program from "@topset/schema/mcp/writeProgram.ts";
-import type { Equipment } from "@topset/schema/vocab.ts";
+import type { Equipment } from "@topset/schema/equipment.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { gyms } from "../src/db/settings.ts";

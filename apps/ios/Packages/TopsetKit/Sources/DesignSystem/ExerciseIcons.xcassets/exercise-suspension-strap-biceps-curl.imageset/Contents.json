@@ -1,0 +1,50 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "suspension-strap-biceps-curl-light.svg"
+    },
+    {
+      "idiom": "universal",
+      "filename": "suspension-strap-biceps-curl-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "suspension-strap-biceps-curl-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "suspension-strap-biceps-curl-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
+  }
+}

@@ -58,7 +58,8 @@
       "decline_bench",
       "preacher_bench",
       "box"
-    ]
+    ],
+    "own_equipment": ["Tractor pull rig"]
   },
   "training_settings": {
     "progression": "double",

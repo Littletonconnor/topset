@@ -23,23 +23,13 @@ public struct SwapFit: Sendable {
     @MainActor
     public static func lifter(in context: ModelContext) -> SwapFit {
         let athlete = Profile(context: context).current()
-        let gym = athlete?.defaultGym?.equipment
+        let gym = athlete?.defaultGym?.kit
         let limits = athlete?.limits ?? []
         let logged = (try? context.fetch(FetchDescriptor<ExerciseStats>()))?.map(\.exerciseID) ?? []
         return SwapFit(
-            equipment: gym.map(catalogEquipment),
+            equipment: gym.map { Array($0) },
             avoidPatterns: Swaps.avoidedPatterns(limits.map { ($0.area, $0.note) }),
             logged: Set(logged))
-    }
-
-    /// A gym's switches as catalog equipment names, with the gear each implies:
-    /// an incline needs a bench, a rope a cable, a plate-loaded machine a machine.
-    static func catalogEquipment(_ gym: Set<GymEquipment>) -> [String] {
-        var names = gym.map(\.rawValue) + ["box"]
-        if gym.contains(.bench) { names.append("incline_bench") }
-        if gym.contains(.cable) { names.append("rope_attachment") }
-        if gym.contains(.machine) { names.append("plate_loaded_machine") }
-        return names.sorted()
     }
 }
 

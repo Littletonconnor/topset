@@ -13,7 +13,6 @@ public enum Swaps {
     ]
 
     static let byReps: Set<String> = ["weight_reps", "reps", "assisted_reps"]
-    static let always: Set<String> = ["bodyweight"]
     static let sameMuscle = 8
     static let samePattern = 4
     static let doneBefore = 2
@@ -53,14 +52,14 @@ public enum Swaps {
     /// Where a swap may come from: the gym's equipment (nil is any gym), the
     /// patterns the lifter's constraints avoid, and the lifts they have logged.
     public struct Limits: Hashable, Sendable {
-        public var equipment: [String]?
+        public var equipment: Set<String>?
         public var avoidPatterns: [String]
         public var logged: Set<String>
         public var limit: Int
 
         public init(equipment: [String]? = nil, avoidPatterns: [String] = [], logged: Set<String> = [], limit: Int = 12)
         {
-            self.equipment = equipment
+            self.equipment = equipment.map(Set.init)
             self.avoidPatterns = avoidPatterns
             self.logged = logged
             self.limit = limit
@@ -77,10 +76,7 @@ public enum Swaps {
         let tracked =
             candidate.tracking == exercise.tracking
             || (byReps.contains(candidate.tracking) && byReps.contains(exercise.tracking))
-        let inGym =
-            limits.equipment.map { owned in candidate.equipment.allSatisfy { always.contains($0) || owned.contains($0) }
-            }
-            ?? true
+        let inGym = limits.equipment.map { GymGear.missing(candidate.equipment, owned: $0).isEmpty } ?? true
         guard let group = mainGroup(candidate) else { return false }
         return candidate.id != exercise.id && tracked && group == mainGroup(exercise)
             && !limits.avoidPatterns.contains(candidate.movementPattern) && inGym

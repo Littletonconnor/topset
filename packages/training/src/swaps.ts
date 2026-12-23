@@ -2,6 +2,7 @@
 // the first one trains it most like the lift it replaces, fits the gym and
 // the lifter's constraints, and starts near its weight.
 import { LIFT_RATIOS, ratioFor } from "./calibration/priors.ts";
+import { missingGear } from "./gymGear.ts";
 import { GROUP_OF, isMuscle } from "./muscles.ts";
 import { clip } from "./progression/voice.ts";
 
@@ -30,8 +31,6 @@ export const LONG_LENGTH: ReadonlySet<string> = new Set([
 
 /** Ways of tracking a set by reps: these swap for each other. Every other way swaps only for itself. */
 const BY_REPS = new Set(["weight_reps", "reps", "assisted_reps"]);
-/** Equipment every gym has. */
-const ALWAYS = new Set(["bodyweight"]);
 const SAME_MUSCLE = 8;
 const SAME_PATTERN = 4;
 const DONE_BEFORE = 2;
@@ -83,14 +82,7 @@ function sameTracking(candidate: SwapExercise, exercise: SwapExercise): boolean 
   );
 }
 
-function inGym(candidate: SwapExercise, equipment: readonly string[] | null | undefined): boolean {
-  if (equipment === null || equipment === undefined) {
-    return true;
-  }
-  return candidate.equipment.every((item) => ALWAYS.has(item) || equipment.includes(item));
-}
-
-function fits(candidate: SwapExercise, input: SwapInput): boolean {
+function fits(candidate: SwapExercise, input: SwapInput, owned: ReadonlySet<string> | null): boolean {
   const { exercise } = input;
   const group = mainGroup(candidate);
   return (
@@ -99,7 +91,7 @@ function fits(candidate: SwapExercise, input: SwapInput): boolean {
     group !== null &&
     group === mainGroup(exercise) &&
     !(input.avoid_patterns ?? []).includes(candidate.movement_pattern) &&
-    inGym(candidate, input.equipment)
+    (owned === null || missingGear(candidate.equipment, owned).length === 0)
   );
 }
 
@@ -123,9 +115,10 @@ function because(found: { sameMuscle: boolean; samePattern: boolean; done: boole
  */
 export function swapCandidates(input: SwapInput): SwapCandidate[] {
   const logged = new Set(input.logged ?? []);
+  const owned = input.equipment === null || input.equipment === undefined ? null : new Set(input.equipment);
   const main = input.exercise.primary_muscles[0];
   const scored = input.catalog.flatMap((candidate, index) => {
-    if (!fits(candidate, input)) {
+    if (!fits(candidate, input, owned)) {
       return [];
     }
     const found = {

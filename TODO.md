@@ -34,11 +34,6 @@ named, or tell any thread.
       before the next version goes to Apple: Photos or Videos, linked to the
       lifter, App Functionality only, no tracking. Friends can now see a
       lifter's profile photo.
-- [ ] 🙋 **Redo the GHD sit-up drawing in ChatGPT** (since 17 Dec; thread
-      "Fill gaps in the exercise catalog"). The round 2 drawing shows a back
-      extension, face down. Redo batch 2 drawing 1 from
-      `exercise-art/round2/chatgpt-prompts.md`: sitting on the GHD, feet
-      hooked, leaning back past level. Until then GHD Sit-Up shows the crunch.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per

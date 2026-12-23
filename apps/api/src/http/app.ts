@@ -16,6 +16,7 @@ import { friendsRoutes } from "./friends.ts";
 import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
+import { knowOwnExercises } from "./ownExercises.ts";
 import { pageImageRoutes } from "./pageImages.ts";
 import { privacyRoutes } from "./privacyPage.ts";
 import { supportRoutes } from "./supportPage.ts";
@@ -62,8 +63,7 @@ export function createHttpApp(options: HttpOptions) {
   );
 
   app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", pageImageRoutes());
-  app.route("/", privacyRoutes());
-  app.route("/", termsRoutes());
+  app.route("/", privacyRoutes()).route("/", termsRoutes());
   app.route("/", supportRoutes());
   app.route("/", aiGuideRoutes());
   app.route("/", directoryChallengeRoutes(options.openaiChallenge));
@@ -75,6 +75,7 @@ export function createHttpApp(options: HttpOptions) {
   const signedIn = signIn({ ...options, limiter });
   app.use("/v1", signedIn);
   app.use("/v1/*", signedIn);
+  knowOwnExercises(app, options);
   app.all("/v1", async (c) => options.mcp(c.req.raw, c.get("caller")));
   app.route("/v1/me", meRoutes(options));
   app.route("/v1/settings", settingsRoutes(options));
