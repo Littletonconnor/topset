@@ -53,7 +53,7 @@ struct PinOutline: Equatable {
                 clockwise: false)
             path.addArc(
                 center: CGPoint(x: last, y: middle), radius: radius, startAngle: .degrees(270),
-                endAngle: .degrees(360) + .radians(.pi / 2 - (shared ? 0 : turn)), clockwise: false)
+                endAngle: .radians(.pi * 2.5 - (shared ? 0 : turn)), clockwise: false)
             path.addCurve(
                 to: tip, control1: CGPoint(x: min(right.x, tip.x + aside * 0.75), y: hip),
                 control2: CGPoint(x: tip.x + radius * 0.1, y: neck))
