@@ -38,7 +38,7 @@ struct FriendListRow: View {
                 Text(verbatim: person.displayName)
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
-                    .maxLines(1)
+                    .maxLines(2)
             } trailing: {
                 if let week = person.week, let days = FriendsText.week(week) {
                     VStack(alignment: .trailing, spacing: Space.s1) {

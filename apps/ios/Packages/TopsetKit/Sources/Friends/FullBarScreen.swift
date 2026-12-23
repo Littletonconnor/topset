@@ -34,6 +34,8 @@ struct FullBarScreen: View {
             .padding(.bottom, Space.s2)
         }
         .environment(\.colorScheme, .dark)
+        // The status bar too, which reads the window and not the environment.
+        .preferredColorScheme(.dark)
         .cueOnAppear(.challengeWon)
     }
 

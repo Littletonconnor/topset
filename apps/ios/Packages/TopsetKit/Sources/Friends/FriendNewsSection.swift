@@ -65,7 +65,7 @@ struct FriendNewsSection: View {
             }
         }
         .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s1)
+        .padding(.vertical, Space.s2)
     }
 
     private func words(_ item: FriendNews) -> some View {

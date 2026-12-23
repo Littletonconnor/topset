@@ -96,7 +96,7 @@ extension GuideTopic {
                 place: "Siri, or the Action button",
                 picture: .spoken(["Log my set in Topset", "Start my rest in Topset"])),
             GuideTopic(
-                id: "how-to", symbol: "book", lift: "deadlift", title: "Learn how to do a lift",
+                id: "how-to", symbol: "book", lift: "barbell-bench-press", title: "Learn how to do a lift",
                 text: "Short cues for setup and form, to read before your first set.",
                 place: "⋯ › How to do it", picture: .rows(cues)),
         ]

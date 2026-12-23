@@ -17,19 +17,21 @@ struct NextLiftRow: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: next.name)
-                .font(.topsetBody.weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 0) {
-                if let target {
-                    Text(verbatim: target)
-                        .font(.topsetHeadline)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
+            SideBySide {
+                Text(verbatim: next.name)
+                    .font(.topsetBody.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    .maxLines(1)
+            } trailing: {
+                VStack(alignment: .trailing, spacing: 0) {
+                    if let target {
+                        Text(verbatim: target)
+                            .font(.topsetHeadline)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink)
+                    }
+                    if let change { ChangeMark(change: change) }
                 }
-                if let change { ChangeMark(change: change) }
             }
             Chevron()
         }

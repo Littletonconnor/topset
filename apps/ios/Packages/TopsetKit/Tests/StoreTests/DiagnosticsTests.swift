@@ -1,4 +1,5 @@
 import APIClient
+import Contracts
 import Foundation
 import Synchronization
 import Testing
@@ -80,6 +81,20 @@ struct DiagnosticsTests {
         let note = Diagnostics.Note(
             area: "diagnostics-test", message: "test finished", attributes: ["sent": .int(3), "late": .bool(false)])
         #expect(received.notes.withLock { $0.contains(note) })
+    }
+
+    @Test("signing in marks reports with the account id, and signing out takes it off")
+    func identify() {
+        let accounts = Mutex<[String?]>([])
+        Diagnostics.install(
+            Diagnostics.Sink(issue: { _ in }, note: { _ in }, account: { id in accounts.withLock { $0.append(id) } }))
+        defer { Diagnostics.install(nil) }
+
+        let id = AthleteID()
+        Diagnostics.identify(id)
+        Diagnostics.identify(nil)
+
+        #expect(accounts.withLock { $0 } == [id.rawValue, nil])
     }
 
     @Test("no network leaves a note once per launch, and work stopped on purpose leaves nothing")

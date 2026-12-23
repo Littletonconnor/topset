@@ -22,7 +22,7 @@ private struct ClearStatusBar: ViewModifier {
                     colors: [Palette.bg.opacity(0.6), Palette.bg.opacity(0.5), Palette.bg.opacity(0)],
                     startPoint: .top, endPoint: .bottom
                 )
-                .frame(height: 96)
+                .frame(height: 72)
                 .allowsHitTesting(false)
             }
         }

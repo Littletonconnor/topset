@@ -52,7 +52,11 @@ public struct RecapScreen: View {
                         if !recap.lifts.isEmpty { lifts(recap.lifts) }
                     }
                 }
-                if let friends { MonthFriendsSection(record: friends, month: period.start) }
+                if let friends {
+                    MonthFriendsSection(
+                        record: friends, month: period.start,
+                        colors: FriendsWeek.colors(states.first?.tab.people ?? []))
+                }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)

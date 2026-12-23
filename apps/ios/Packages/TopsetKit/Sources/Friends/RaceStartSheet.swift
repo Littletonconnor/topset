@@ -43,6 +43,24 @@ struct RaceStartSheet: View {
     var body: some View {
         let friends = tab.people.filter { !$0.me }
         NavigationStack {
+            page(friends)
+                .navigationTitle("New race")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
+                }
+                .sheet(isPresented: $inviting) { AddFriendsSheet(sync: sync, onSignIn: onSignIn ?? {}) }
+        }
+        .onChange(of: states.first?.version, initial: true) { _, _ in
+            week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
+            friendID = friendID ?? tab.people.first { !$0.me }?.athleteID
+        }
+        .cue(.selection, trigger: kind)
+        .cue(.selection, trigger: friendID)
+    }
+
+    private func page(_ friends: [FriendRecord]) -> some View {
+        ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: Space.s4) {
                     RaceFriendPicker(friends: friends, colors: week.colors, picked: $friendID) { inviting = true }
@@ -67,21 +85,9 @@ struct RaceStartSheet: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s2)
             }
-            .aboveGuideCard()
+            .practiceScroll(to: .race) { proxy.scrollTo(Race.Kind.distance) }
             .practiceSpot(.racePicked, when: kind == .distance)
-            .navigationTitle("New race")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-            }
-            .sheet(isPresented: $inviting) { AddFriendsSheet(sync: sync, onSignIn: onSignIn ?? {}) }
         }
-        .onChange(of: states.first?.version, initial: true) { _, _ in
-            week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
-            friendID = friendID ?? tab.people.first { !$0.me }?.athleteID
-        }
-        .cue(.selection, trigger: kind)
-        .cue(.selection, trigger: friendID)
     }
 
     private func sendTitle(_ friends: [FriendRecord]) -> String {

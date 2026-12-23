@@ -57,6 +57,8 @@ public struct RaceResultScreen: View {
         }
         .pageWidth()
         .environment(\.colorScheme, .dark)
+        // The status bar too, which reads the window and not the environment.
+        .preferredColorScheme(.dark)
         .sheet(item: $sharing) { ShareSheet(moments: [$0]) }
         .onChange(of: states.first?.version, initial: true) { read() }
         .task {

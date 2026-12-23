@@ -29,6 +29,7 @@ public final class SyncService {
     public internal(set) var restoredSoFar: Int?
     public var configuration: SyncConfiguration? {
         didSet {
+            Diagnostics.identify(configuration?.athleteID)
             schedule()
             restoreHistory()
         }

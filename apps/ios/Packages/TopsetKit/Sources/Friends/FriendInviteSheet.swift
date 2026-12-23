@@ -127,6 +127,7 @@ public struct FriendInviteSheet: View {
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

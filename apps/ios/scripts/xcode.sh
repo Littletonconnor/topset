@@ -37,7 +37,7 @@
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
 #                                  design canvas (FlowTourTests), into
-#                                  build/flows; a shard runs a sixth of it, and
+#                                  build/flows; a shard runs a seventh of it, and
 #                                  `duo` the main screens on a wide display
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
@@ -618,20 +618,21 @@ PY
     ;;
   journey)
     status=0
-    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests" journey || status=$?
+    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests FindProgramTests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
     exit $status
     ;;
   flows)
-    # Six shards, so CI can run them side by side: FlowTourTests' tests
+    # Seven shards, so CI can run them side by side: FlowTourTests' tests
     # split by how many screens each opens.
     case "${2:-all}" in
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
-      2) tests="FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
+      2) tests="FindProgramTests FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
-      4) tests="HistorySearchTests FlowTourTests/testGuide FlowTourTests/testDeep FlowTourTests/testLooks" ;;
+      4) tests="HistorySearchTests FlowTourTests/testDeep FlowTourTests/testLooks" ;;
       5) tests="FlowTourTests/testFriends FlowTourTests/testFriendsWorkoutFlow FlowTourTests/testFriendsWalkFlow FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
+      7) tests="FlowTourTests/testGuide" ;;
       # On an iPhone Duo's open display: CI picks it with $SIMULATOR.
       duo) tests="FlowTourTests/testWide" ;;
       *) tests="FlowTourTests" ;;

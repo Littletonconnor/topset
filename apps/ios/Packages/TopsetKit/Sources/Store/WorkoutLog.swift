@@ -9,6 +9,8 @@ import os
 @MainActor
 public struct WorkoutLog {
     static let log = Logger(subsystem: "app.topset.Topset", category: "workout-log")
+    /// What a workout started without a program is called. Friends read it as "Riley trained".
+    public nonisolated static let unnamed = "Workout"
     let context: ModelContext
 
     public init(context: ModelContext) {
@@ -27,7 +29,7 @@ public struct WorkoutLog {
     }
 
     /// Starts a workout, or returns the one already running: there is only ever one.
-    public func start(name: String = "Workout", at date: Date = .now) -> Workout {
+    public func start(name: String = WorkoutLog.unnamed, at date: Date = .now) -> Workout {
         let watch = Stopwatch()
         if let running = activeWorkout() { return running }
         let workout = Workout(name: name, startedAt: date)

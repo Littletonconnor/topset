@@ -9,7 +9,8 @@ import Training
 @Suite("A friend's row")
 struct FriendNewsTests {
     private func workout(
-        _ athlete: String, metres: Double? = nil, lifts: [FriendLiftRecord] = [], date: String = "2026-12-20"
+        _ athlete: String, metres: Double? = nil, lifts: [FriendLiftRecord] = [],
+        date: String = "2026-12-20"
     ) -> FriendWorkoutRecord {
         FriendWorkoutRecord(
             sessionID: "ses_\(athlete)", athleteID: athlete, displayName: "Riley Chen", name: "Push", localDate: date,
@@ -27,6 +28,9 @@ struct FriendNewsTests {
         let walk = workout("r", metres: 4989, lifts: [.init(exerciseID: "walk", topSet: nil, newBest: false)])
         let run = workout("r", metres: 4989, lifts: [.init(exerciseID: "outdoor-run", topSet: nil, newBest: false)])
         #expect(FriendNews.headline(workout("r")) == "Riley trained Push")
+        var unnamed = workout("r")
+        unnamed.name = "Workout"
+        #expect(FriendNews.headline(unnamed) == "Riley trained")
         #expect(FriendNews.title(workout("r")) == "Push")
         #expect(FriendNews.headline(walk) == "Riley walked \(FriendsText.distance(4989))")
         #expect(FriendNews.title(run) == "\(FriendsText.distance(4989)) run")

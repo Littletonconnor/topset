@@ -14,6 +14,8 @@ interface RequestEvent {
   /** Made fresh for each request, by the phone or here. It joins the phone's failure to this line and means nothing after. */
   readonly ref: string;
   readonly fields: Record<string, EventValue>;
+  /** The lifter's account id, once the token is checked. Crash reporting alone reads it. */
+  account: string | null;
   queries: number;
   queryMs: number;
   slowestQueryMs: number;
@@ -23,11 +25,22 @@ const current = new AsyncLocalStorage<RequestEvent>();
 
 /** Runs `work` as the request `ref`: everything added inside lands on its event. */
 export function inRequest<T>(ref: string, work: () => T): T {
-  return current.run({ ref, fields: {}, queries: 0, queryMs: 0, slowestQueryMs: 0 }, work);
+  return current.run({ ref, fields: {}, account: null, queries: 0, queryMs: 0, slowestQueryMs: 0 }, work);
 }
 
 /** The reference of the request being answered, or undefined outside one. */
 export const requestRef = (): string | undefined => current.getStore()?.ref;
+
+/** Remembers whose request this is, for crash reporting. It joins no log line of Topset's own. */
+export function setAccount(id: string): void {
+  const event = current.getStore();
+  if (event !== undefined) {
+    event.account = id;
+  }
+}
+
+/** Whose request is being answered, or null when nobody has signed in or none is. */
+export const requestAccount = (): string | null => current.getStore()?.account ?? null;
 
 /** Adds what was learned to the request's event. Outside a request it does nothing. */
 export function addToEvent(fields: EventFields): void {

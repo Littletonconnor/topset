@@ -92,6 +92,7 @@ struct RecapTextTests {
         #expect(RecapText.winners(.consistent, in: month) == "Ben")
         #expect(RecapText.winners(.strength, in: month) == "You and Ben")
         #expect(RecapText.winners(.bests, in: month) == nil)
+        #expect(RecapText.won(.strength, in: month).map(\.displayName) == ["Ana Ruiz", "Ben Cho"])
         #expect(RecapText.winningFigure(.consistent, in: month) == "12 of 12 days")
         #expect(RecapText.winningFigure(.strength, in: month) == "+2.5% est. max")
     }
@@ -113,6 +114,8 @@ struct RecapTextTests {
                     $0.days = 4
                     $0.newBests = 0
                 }) == "4 days")
+        // No plan and nothing logged: a bare "0 days" reads as if a number went missing.
+        #expect(RecapText.row(person("Ben") { $0.days = 0 }) == "No workouts")
         #expect(
             RecapText.row(person("Ben") { _ in })
                 == "Keeps their month private")
