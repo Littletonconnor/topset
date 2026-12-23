@@ -27,7 +27,7 @@ struct AboutYouScreen: View {
             } header: {
                 SectionLabel("Name")
             } footer: {
-                Text("Optional. Your AI uses it in reports.")
+                Text("Optional. Your AI uses it in check-ins.")
             }
             Section(label: "What are you training for?") {
                 ForEach(Goal.allCases, id: \.self) { goal in

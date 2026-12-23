@@ -19,7 +19,7 @@ enum ExportFormat: String, CaseIterable, Identifiable {
     var detail: LocalizedStringKey {
         switch self {
         case .spreadsheet: "CSV · one row per set · Numbers, Excel, Google Sheets"
-        case .everything: "JSON · sets, programs, notes and reports"
+        case .everything: "JSON · sets, programs, notes and check-ins"
         }
     }
 

@@ -29,7 +29,7 @@ struct ChallengeGallery: View {
             .scrollPosition(id: $current)
             .scrollIndicators(.hidden)
             PageDots(count: kinds.count, index: kinds.firstIndex(of: current ?? .week) ?? 0)
-            Text("Friends accept on Today. Everyone is scored against their own plan.")
+            Text("Friends accept on Today.")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)

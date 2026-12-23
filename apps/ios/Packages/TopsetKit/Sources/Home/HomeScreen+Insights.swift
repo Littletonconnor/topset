@@ -53,7 +53,7 @@ extension HomeScreen {
         guard let record = insight.record else { return }
         let connection = author(of: insight)
         let prompt =
-            "About the Topset finding on my Home, \u{201C}\(record.headline)\u{201D}: why, and what should I do?"
+            "About the Topset finding on my Today tab, \u{201C}\(record.headline)\u{201D}: why, and what should I do?"
         if let url = connection?.client.askURL(prompt: prompt) {
             openURL(url)
         } else {

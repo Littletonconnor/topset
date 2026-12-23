@@ -77,7 +77,7 @@ struct ProgramAsk: Hashable, Sendable {
     }
 
     private var minutes: String {
-        block.sessionMinutes.map { ", \($0) minutes a session at most" } ?? ""
+        block.sessionMinutes.map { ", \($0) minutes a workout at most" } ?? ""
     }
 
     private var said: String {
@@ -104,7 +104,7 @@ struct ProgramAsk: Hashable, Sendable {
     /// "Bring up chest and side delts: …", or nothing.
     private var focusLine: String {
         guard let names = block.focusText else { return "" }
-        return "\n\nBring up \(names.lowercased()): put them first in their sessions and give them "
+        return "\n\nBring up \(names.lowercased()): put them first in their workouts and give them "
             + "\(BlockChoices.focusSets) more sets a week than the rest, within 20."
     }
 
@@ -132,7 +132,7 @@ struct ProgramAsk: Hashable, Sendable {
         Weekly hard sets, a helper set counting half, as validate_program counts them:
         \(Self.ranges)
         Start each muscle near \(startingSets) (I'm \(level)), never over 20, at most 10 for one muscle in a \
-        session, each muscle on 2 days or more.
+        workout, each muscle on 2 days or more.
 
         Reps: barbell compounds 6–10, other compounds 8–12, isolation 10–15, raises and calves 12–20. \
         RPE 7 on compounds and 8 on isolation in week 1, with ramp on. Compounds first, lifts that load the \
