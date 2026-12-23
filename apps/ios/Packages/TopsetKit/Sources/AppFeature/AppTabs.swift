@@ -89,6 +89,7 @@ struct AppTabs: View {
             }
             Tab(value: AppTab.history) {
                 HistoryScreen(
+                    bottomTaken: accessoryBar.isShown,
                     onAgain: startAgain, share: { AnyView(ShareSheet(moments: [$0])) },
                     recap: { AnyView(RecapScreen(period: $0)) }
                 )
@@ -104,13 +105,9 @@ struct AppTabs: View {
             }
         }
         // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.
-        // Not on History: the shrunken bar would sit over the start of its search field.
-        .tabBarMinimizeBehavior(selection == .history ? .never : .onScrollDown)
-        .modifier(
-            WorkoutAccessoryBar(
-                workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
-                onOpenRun: { runShown = true })
-        )
+        // History's search comes up beside it (`LiftSearch`).
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .modifier(accessoryBar)
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
         .modifier(LiveRunCover(runs: runs, shown: $runShown))
         .modifier(PracticeCover(athlete: athlete, shown: $isPracticing))
@@ -177,6 +174,12 @@ struct AppTabs: View {
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
         .onDisappear { liveSession.end() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
+    }
+
+    private var accessoryBar: WorkoutAccessoryBar {
+        WorkoutAccessoryBar(
+            workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
+            onOpenRun: { runShown = true })
     }
 
     /// Opens what onboarding's last step picked: the builder or Ask your AI.
