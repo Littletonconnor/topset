@@ -60,4 +60,26 @@ struct RunTrackMapTests {
         #expect(track.mapLines.count == 1)
         #expect(height(try #require(track.mapFrame(keeping: nil))).rounded() == 250)
     }
+
+    @Test("the frame covers every line, before and after a pause")
+    func afterPause() throws {
+        var track = track(metres: 1000)
+        track.pause(at: start.addingTimeInterval(700))
+        track.resume(at: start.addingTimeInterval(800))
+        track.add(fix(801, north: 2000))
+        track.add(fix(804, north: 2005))
+        let frame = try #require(track.mapFrame(keeping: nil))
+        #expect(height(frame).rounded() == (2005 * 1.4).rounded())
+    }
+
+    @Test("framing a long run costs a frame nothing")
+    func fast() throws {
+        // Hours of fixes, read on the main thread with each new one: the 8 ms a frame has.
+        let track = track(metres: 100_000)
+        let clock = ContinuousClock()
+        let times = (0..<50).map { _ in
+            clock.measure { for _ in 0..<100 { _ = track.mapFrame(keeping: nil) } }
+        }
+        #expect(try #require(times.min()) < .milliseconds(1))
+    }
 }

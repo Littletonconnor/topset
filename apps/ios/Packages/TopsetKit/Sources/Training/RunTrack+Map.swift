@@ -7,12 +7,49 @@ public struct RunMapFrame: Sendable, Equatable {
     public var west: Double
     public var east: Double
 
+    /// The smallest frame around both.
+    func union(_ other: RunMapFrame) -> RunMapFrame {
+        RunMapFrame(
+            south: min(south, other.south), north: max(north, other.north), west: min(west, other.west),
+            east: max(east, other.east))
+    }
+
     /// Whether `other` sits inside, clear of the edges by `margin` of each side.
     func holds(_ other: RunMapFrame, margin: Double) -> Bool {
         let tall = (north - south) * margin
         let wide = (east - west) * margin
         return other.south >= south + tall && other.north <= north - tall
             && other.west >= west + wide && other.east <= east - wide
+    }
+}
+
+extension RunMapFrame {
+    fileprivate init(_ point: RunTrack.Point) {
+        self.init(south: point.latitude, north: point.latitude, west: point.longitude, east: point.longitude)
+    }
+}
+
+/// The ground a route's drawn lines cover, added to point by point.
+struct RouteGround: Sendable, Equatable {
+    /// Lines already ended.
+    private var ended: RunMapFrame?
+    /// The line being walked now.
+    private var line: RunMapFrame?
+
+    var bounds: RunMapFrame? {
+        guard let line else { return ended }
+        return ended?.union(line) ?? line
+    }
+
+    /// Starts a new line. `dropping` leaves out the one before it: a lone point the map doesn't draw.
+    mutating func startLine(at point: RunTrack.Point, dropping: Bool) {
+        if !dropping { ended = bounds }
+        line = RunMapFrame(point)
+    }
+
+    mutating func grow(to point: RunTrack.Point) {
+        let spot = RunMapFrame(point)
+        line = line?.union(spot) ?? spot
     }
 }
 
@@ -33,16 +70,7 @@ extension RunTrack {
     /// The whole route with room to grow, or `current` while the route still
     /// fits it, so the map holds still between moves. Nil before the first fix.
     public func mapFrame(keeping current: RunMapFrame?) -> RunMapFrame? {
-        let points = mapLines.joined()
-        guard let first = points.first else { return nil }
-        var bounds = RunMapFrame(
-            south: first.latitude, north: first.latitude, west: first.longitude, east: first.longitude)
-        for point in points {
-            bounds.south = min(bounds.south, point.latitude)
-            bounds.north = max(bounds.north, point.latitude)
-            bounds.west = min(bounds.west, point.longitude)
-            bounds.east = max(bounds.east, point.longitude)
-        }
+        guard let bounds = ground.bounds else { return nil }
         if let current, current.holds(bounds, margin: Self.mapEdge) { return current }
 
         let latitude = (bounds.south + bounds.north) / 2

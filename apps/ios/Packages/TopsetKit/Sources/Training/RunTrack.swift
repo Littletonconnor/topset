@@ -41,6 +41,8 @@ public struct RunTrack: Sendable {
     private var floor: Double?
     /// The route so far, one line per stretch between pauses, for the map.
     public private(set) var route: [[Point]] = []
+    /// What the route covers, kept as fixes arrive so the map never walks every point.
+    private(set) var ground = RouteGround()
     /// When the last fix good enough to keep arrived.
     private var lastGoodFixAt: Date?
 
@@ -120,7 +122,7 @@ public struct RunTrack: Sendable {
         lastGoodFixAt = fix.at
         guard let last else {
             self.last = fix
-            route.append([Point(latitude: fix.latitude, longitude: fix.longitude)])
+            startLine(at: fix)
             return
         }
         let elapsed = fix.at.timeIntervalSince(last.at)
@@ -131,15 +133,23 @@ public struct RunTrack: Sendable {
             if jumps >= Self.jumpsBeforeReanchor {
                 self.last = fix
                 jumps = 0
-                route.append([Point(latitude: fix.latitude, longitude: fix.longitude)])
+                startLine(at: fix)
             }
             return
         }
         jumps = 0
         self.last = fix
         guard step > 0 else { return }
-        route[route.count - 1].append(Point(latitude: fix.latitude, longitude: fix.longitude))
+        let point = Point(latitude: fix.latitude, longitude: fix.longitude)
+        route[route.count - 1].append(point)
+        ground.grow(to: point)
         add(RunSplitter.Distance(start: offset(last.at), end: offset(fix.at), metres: step))
+    }
+
+    private mutating func startLine(at fix: Fix) {
+        let point = Point(latitude: fix.latitude, longitude: fix.longitude)
+        ground.startLine(at: point, dropping: route.last?.count == 1)
+        route.append([point])
     }
 
     /// The next fix after `date` starts a new line; earlier ones are left out.
@@ -226,29 +236,6 @@ extension RunTrack {
     public func weakSignal(at date: Date) -> Bool {
         guard pausedAt == nil else { return false }
         return date.timeIntervalSince(lastGoodFixAt ?? startedAt) > Self.weakAfter
-    }
-
-    /// Seconds per mile (or km) over the last `recentWindow` seconds of moving,
-    /// or nil when too little ground was covered to say (standing still). The
-    /// window ends at the last distance that arrived by `date`, not at `date`:
-    /// steps and fixes come in bursts, and a window sliding on between them
-    /// would make the figure swing with every burst.
-    public func recentPace(at date: Date) -> Double? {
-        guard unitMetres > 0 else { return nil }
-        let now = seconds(at: date)
-        guard let end = samples.last(where: { $0.end <= now })?.end, now - end <= Self.recentWindow else {
-            return nil
-        }
-        let from = end - Self.recentWindow
-        guard from >= 0 else { return nil }
-        var covered = 0.0
-        for sample in samples.reversed() where sample.end <= end {
-            if sample.end <= from { break }
-            let share = sample.start >= from ? 1 : (sample.end - from) / max(sample.end - sample.start, 0.001)
-            covered += sample.metres * share
-        }
-        guard covered >= 20 else { return nil }
-        return Self.recentWindow / covered * unitMetres
     }
 
     /// The ground covered by `date` and the seconds it took, up to the last
