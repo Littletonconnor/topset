@@ -6,7 +6,13 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { FriendCode, FriendReportSpec, FriendSharing } from "@topset/schema/friends.ts";
 import { AthleteID, SessionID } from "@topset/schema/ids.ts";
-import { acceptFriendInvite, getFriendInvite, getFriendLink, replaceFriendLink } from "../services/friendLinks.ts";
+import {
+  acceptFriendInvite,
+  getFriendInvite,
+  getFriendLink,
+  needsProfile,
+  replaceFriendLink,
+} from "../services/friendLinks.ts";
 import { cheerWorkout, uncheerWorkout } from "../services/friendCheers.ts";
 import { friendPage, friendsTab } from "../services/friendReads.ts";
 import {
@@ -36,8 +42,14 @@ const notFound = (c: Context<HttpEnv>) =>
 function linkRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
-    .get("/link", async (c) => c.json(await getFriendLink(deps, c.get("caller"))))
-    .post("/link", async (c) => c.json(await replaceFriendLink(deps, c.get("caller"))))
+    .get("/link", async (c) => {
+      const refused = await needsProfile(deps, c.get("caller"));
+      return refused === null ? c.json(await getFriendLink(deps, c.get("caller"))) : refuse(c, refused);
+    })
+    .post("/link", async (c) => {
+      const refused = await needsProfile(deps, c.get("caller"));
+      return refused === null ? c.json(await replaceFriendLink(deps, c.get("caller"))) : refuse(c, refused);
+    })
     .get("/invites/:code", async (c) => {
       const code = FriendCode.safeParse(c.req.param("code"));
       if (!code.success) {
