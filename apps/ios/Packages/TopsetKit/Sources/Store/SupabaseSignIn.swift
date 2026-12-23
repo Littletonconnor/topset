@@ -99,7 +99,9 @@ public final class SupabaseSignIn: SignInService {
         let restored: ReturningLifter?
         do {
             restored = try await Self.lookUp(
-                TopsetAPI(baseURL: backend.api, token: session.accessToken, transport: transport))
+                TopsetAPI(
+                    baseURL: backend.api, token: session.accessToken, transport: transport,
+                    onAnswer: Diagnostics.request))
         } catch {
             _ = await account.signOut()
             throw SignInError(lookingUp: error)

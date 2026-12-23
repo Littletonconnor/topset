@@ -52,7 +52,7 @@ extension ProgramBook {
         let descriptor = FetchDescriptor<ChangeEntry>(
             predicate: #Predicate { $0.overrideID == overrideID },
             sortBy: [SortDescriptor(\.at, order: .reverse)])
-        return (try? context.fetch(descriptor))?.first { $0.isUndoable }
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first { $0.isUndoable }
     }
 
     /// "Skipped Lateral Raise", "Back Squat: 2 sets fewer", joined.

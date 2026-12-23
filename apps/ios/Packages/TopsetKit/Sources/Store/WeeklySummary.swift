@@ -15,9 +15,9 @@ public enum WeeklySummary {
                 AppNotifications.weekly(workouts: 0, sets: 0, headline: nil), enabled: false)
             return
         }
-        let workouts = (try? context.fetch(WorkoutQuery.completed(in: week))) ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: week)) } ?? []
         let sets = workouts.map { WorkoutQuery.figures(of: $0).workingSets }.reduce(0, +)
-        let recent = ((try? context.fetch(ReportQuery.all())) ?? [])
+        let recent = (Diagnostics.attempt { try context.fetch(ReportQuery.all()) } ?? [])
             .first { $0.kind == .weekly && now.timeIntervalSince($0.createdAt) < 7 * 86_400 }
         let message = AppNotifications.weekly(workouts: workouts.count, sets: sets, headline: recent?.headline)
         AppNotifications.scheduleWeekly(message, enabled: true)
@@ -43,7 +43,7 @@ public enum WeeklySummary {
         var first = WorkoutQuery.completed()
         first.sortBy = [SortDescriptor(\.startedAt, order: .forward)]
         first.fetchLimit = 1
-        guard let start = (try? context.fetch(first))?.first?.startedAt else { return false }
+        guard let start = Diagnostics.attempt({ try context.fetch(first) })?.first?.startedAt else { return false }
         return pastTwoWeeks(first: start, now: now)
     }
 

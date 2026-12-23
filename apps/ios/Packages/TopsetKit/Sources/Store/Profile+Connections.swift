@@ -9,13 +9,13 @@ extension Profile {
             predicate: #Predicate { $0.revokedAt == nil },
             sortBy: [SortDescriptor(\.connectedAt)]
         )
-        return (try? context.fetch(descriptor)) ?? []
+        return Diagnostics.attempt { try context.fetch(descriptor) } ?? []
     }
 
     /// Whether any AI is connected, counted without loading them.
     public var hasConnection: Bool {
         let connected = FetchDescriptor<AIConnection>(predicate: #Predicate { $0.revokedAt == nil })
-        return ((try? context.fetchCount(connected)) ?? 0) > 0
+        return (Diagnostics.attempt { try context.fetchCount(connected) } ?? 0) > 0
     }
 
     /// Records the answer to the one-time auto-accept offer.

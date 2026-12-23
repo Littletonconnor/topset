@@ -82,7 +82,7 @@ public struct BlockReviewer {
         let created = program.createdAt
         let descriptor = FetchDescriptor<Program>(
             predicate: #Predicate { $0.name == name && $0.createdAt <= created })
-        return max(1, (try? context.fetchCount(descriptor)) ?? 1)
+        return max(1, Diagnostics.attempt { try context.fetchCount(descriptor) } ?? 1)
     }
 
     /// The lifter's answer: the changes switched off, or nil before they answer.
@@ -105,7 +105,7 @@ public struct BlockReviewer {
                 $0.programID == id && $0.statusRaw == completed && $0.startedAt >= since && $0.startedAt < end
             })
         descriptor.fetchLimit = 1
-        return ((try? context.fetchCount(descriptor)) ?? 0) > 0
+        return (Diagnostics.attempt { try context.fetchCount(descriptor) } ?? 0) > 0
     }
 
     func activeProgram() -> Program? {
@@ -113,6 +113,6 @@ public struct BlockReviewer {
         var descriptor = FetchDescriptor<Program>(
             predicate: #Predicate { $0.statusRaw == active }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 }

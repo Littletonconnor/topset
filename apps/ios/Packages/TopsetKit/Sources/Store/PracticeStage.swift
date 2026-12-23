@@ -78,7 +78,7 @@ public struct PracticeStage {
 
     /// The AI's draft still waits for an answer.
     public var isDraftOpen: Bool {
-        ((try? container.mainContext.fetchCount(ProgramQuery.pendingProposals())) ?? 0) > 0
+        (Diagnostics.attempt { try container.mainContext.fetchCount(ProgramQuery.pendingProposals()) } ?? 0) > 0
     }
 
     /// The lift the pages are about, in today's workout; nil once it was swapped away.

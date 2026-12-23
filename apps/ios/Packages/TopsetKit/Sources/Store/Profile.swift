@@ -22,7 +22,7 @@ public struct Profile {
     public func current() -> Athlete? {
         var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     /// Makes the lifter's record from sign-in and the two required answers.
@@ -167,7 +167,7 @@ public struct Profile {
     }
 
     func deleteAll<Model: PersistentModel>(_ type: Model.Type) {
-        let rows = (try? context.fetch(FetchDescriptor<Model>())) ?? []
+        let rows = Diagnostics.attempt { try context.fetch(FetchDescriptor<Model>()) } ?? []
         for row in rows { context.delete(row) }
     }
 

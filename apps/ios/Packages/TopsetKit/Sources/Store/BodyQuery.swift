@@ -69,7 +69,7 @@ public enum BodyQuery {
             predicate: #Predicate { $0.kindRaw == kind && $0.deletedAt == nil },
             sortBy: [SortDescriptor(\.measuredAt, order: .reverse)])
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first?.value
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first?.value
     }
 
     /// The lifter's bodyweight in pounds: the latest weigh-in, else the one
@@ -78,13 +78,13 @@ public enum BodyQuery {
         if let latest = latestBodyweight(in: context) { return latest }
         var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first?.bodyweightLb
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first?.bodyweightLb
     }
 
     /// The row behind a listed day, to delete it.
     public static func row(_ externalID: String, in context: ModelContext) -> BodyMetric? {
         var descriptor = FetchDescriptor<BodyMetric>(predicate: #Predicate { $0.externalID == externalID })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 }

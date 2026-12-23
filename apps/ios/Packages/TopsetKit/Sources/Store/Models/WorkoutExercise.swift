@@ -158,7 +158,11 @@ public final class WorkoutExercise {
     /// A run's heart rate and splits, from Apple Health or typed with it; nil
     /// for every other exercise and for a run nothing measured.
     public var run: RunDetailRecord? {
-        get { runData.flatMap { try? JSONDecoder().decode(RunDetailRecord.self, from: $0) } }
-        set { runData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+        get {
+            runData.flatMap { data in
+                Diagnostics.attempt { try JSONDecoder().decode(RunDetailRecord.self, from: data) }
+            }
+        }
+        set { runData = newValue.flatMap { value in Diagnostics.attempt { try JSONEncoder().encode(value) } } }
     }
 }

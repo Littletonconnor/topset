@@ -25,7 +25,15 @@ struct DiagnosticsTrail: ViewModifier {
                 default: break
                 }
             }
-            .onChange(of: tab) { Diagnostics.note("tab shown", area: "navigation", ["tab": .name("\(tab)")]) }
+            .onChange(of: tab) {
+                let watch = Stopwatch()
+                // The next turn of the main thread comes once the tab's first screen is built and drawn.
+                Task {
+                    Diagnostics.timing(
+                        "tab shown", area: "navigation", watch.wait(budget: Budget.hang),
+                        ["tab": .name("\(tab)")])
+                }
+            }
             .onChange(of: sheet) {
                 if let sheet { Diagnostics.note("sheet shown", area: "navigation", ["sheet": .name(sheet.trailName)]) }
             }

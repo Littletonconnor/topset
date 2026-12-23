@@ -26,7 +26,7 @@ extension SupabaseSignIn {
             do {
                 let token = try await account.accessToken()
                 let restored = try await Self.lookUp(
-                    TopsetAPI(baseURL: backend.api, token: token, transport: transport))
+                    TopsetAPI(baseURL: backend.api, token: token, transport: transport, onAnswer: Diagnostics.request))
                 // Setup may have made a lifter meanwhile; one the account knows replaces it.
                 if let restored, needsAccount() {
                     let email = await account.email

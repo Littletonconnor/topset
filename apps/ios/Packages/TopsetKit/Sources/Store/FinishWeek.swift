@@ -94,9 +94,9 @@ public struct FinishWeek: Equatable, Sendable {
     @MainActor
     public static func read(_ context: ModelContext, now: Date = .now) -> FinishWeek {
         let interval = WeekDays(containing: now).interval
-        let workouts = (try? context.fetch(WorkoutQuery.completed(in: interval))) ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
         let week = WeekDays(containing: now, trainedOn: Set(workouts.map(\.localDate)))
-        let lifetime = (try? context.fetchCount(WorkoutQuery.completed())) ?? workouts.count
+        let lifetime = Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count
         var weekdays: Set<Int> = []
         var planned: Int?
         var deload = false
@@ -130,7 +130,7 @@ public struct FinishWeek: Equatable, Sendable {
     public static func plates(from start: Date, through end: Date, in context: ModelContext) -> [Plate] {
         let after = Calendar.current.date(byAdding: .day, value: 1, to: end) ?? end
         let interval = DateInterval(start: start, end: max(start, after))
-        let workouts = (try? context.fetch(WorkoutQuery.completed(in: interval))) ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
         return plates(workouts, since: start, now: .now, in: context)
     }
 
@@ -161,7 +161,7 @@ public struct FinishWeek: Equatable, Sendable {
         -> [String: Date]
     {
         let recent = FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.lastPerformedAt >= monday })
-        let stats = (try? context.fetch(recent)) ?? []
+        let stats = Diagnostics.attempt { try context.fetch(recent) } ?? []
         return stats.reduce(into: [:]) { dates, stat in
             guard let best = stat.bestAt, best >= monday else { return }
             let id = stat.exerciseID
@@ -169,7 +169,7 @@ public struct FinishWeek: Equatable, Sendable {
                 workout.exercises.filter { $0.exerciseID == id }.map { _ in workout.startedAt }
             }
             let ever = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == id })
-            let times = (try? context.fetchCount(ever)) ?? 0
+            let times = Diagnostics.attempt { try context.fetchCount(ever) } ?? 0
             guard times > thisWeek.count || thisWeek.contains(where: { $0 < best }) else { return }
             dates[id] = best
         }

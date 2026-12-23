@@ -30,6 +30,12 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Change App Privacy for the account id in Sentry** (since 23 Dec;
+      thread "Log everything important without PII") in App Store Connect ›
+      App Privacy. Crash Data, Performance Data and Other Diagnostic Data:
+      linked to the lifter. User ID: tick Analytics as well. Add Product
+      Interaction: linked, App Functionality and Analytics, no tracking. The
+      id is sent only once this is done.
 - [ ] 🙋 **Add Photos to App Privacy** (since 23 Dec) in App Store Connect
       before the next version goes to Apple: Photos or Videos, linked to the
       lifter, App Functionality only, no tracking. Friends can now see a

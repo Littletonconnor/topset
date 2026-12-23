@@ -26,3 +26,26 @@ extension CrashReporting {
         return Double(seconds) * 1000 + Double(attoseconds) / 1e15
     }
 }
+
+extension CrashReporting {
+    /// The daily figures iOS keeps about the app, for every phone and not only
+    /// while something is being looked into: launch and hang times, dropped
+    /// frames, memory, CPU, network, disk and how the app was closed.
+    /// iOS also reports what it stopped or slowed: a launch too slow, and too
+    /// much CPU or disk. Hangs, crashes and memory kills are left out there,
+    /// because the SDK reports those itself, with the steps before them.
+    static func addSystemReports(to options: Options) {
+        options.experimental.metrickit.enabledDiagnosticReports = [.cpuException, .diskWriteException, .appLaunch]
+        options.experimental.metrickit.enabledMetricReports = [
+            .launchTimeToFirstDraw, .launchOptimizedTimeToFirstDraw, .launchResumeTime, .responsivenessHangTime,
+            .animationHitchTimeRatio, .memoryPeakUsage, .memoryAverageSuspended, .cpuCumulativeTime,
+            .gpuCumulativeTime, .appTimeForeground, .appTimeBackground, .networkWifiDownload, .networkWifiUpload,
+            .networkCellularDownload, .networkCellularUpload, .diskIOLogicalWrites, .diskSpaceTotalUsed,
+            .exitForegroundNormal, .exitForegroundMemoryResourceLimit, .exitForegroundBadAccess,
+            .exitForegroundAbnormal, .exitForegroundIllegalInstruction, .exitForegroundWatchdog, .exitBackgroundNormal,
+            .exitBackgroundMemoryResourceLimit, .exitBackgroundCPUResourceLimit, .exitBackgroundMemoryPressure,
+            .exitBackgroundBadAccess, .exitBackgroundAbnormal, .exitBackgroundIllegalInstruction,
+            .exitBackgroundWatchdog, .exitBackgroundSuspendedWithLockedFile, .exitBackgroundTaskTimeout,
+        ]
+    }
+}

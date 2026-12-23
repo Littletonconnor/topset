@@ -20,7 +20,7 @@ public struct HomeBoard {
         let id = HomeLayoutState.rowID
         var descriptor = FetchDescriptor<HomeLayoutState>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     /// Saves the layout whole. `byLifter` marks Home as edited, which stops
