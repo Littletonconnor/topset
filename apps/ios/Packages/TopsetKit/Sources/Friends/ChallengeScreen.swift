@@ -13,6 +13,7 @@ struct ChallengeScreen: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.practice) private var practice
     @Query private var states: [FriendsState]
     @State private var confirming: Ending?
     @State private var showsRules = false
@@ -33,9 +34,10 @@ struct ChallengeScreen: View {
             if let challenge {
                 VStack(alignment: .leading, spacing: Space.s5) {
                     header(challenge)
-                    if !tipClosed && ChallengeGuide.isNew(challenge.kind) {
+                    if !tipClosed && (practice != nil || ChallengeGuide.isNew(challenge.kind)) {
                         ChallengeTipCard(kind: challenge.kind) {
-                            ChallengeGuide.markSeen(challenge.kind)
+                            // The lifter's own first race still shows its steps after the guide.
+                            if practice == nil { ChallengeGuide.markSeen(challenge.kind) }
                             tipClosed = true
                         }
                     }
@@ -50,6 +52,8 @@ struct ChallengeScreen: View {
             }
         }
         .background(Palette.bg)
+        .practiceSpot(.race)
+        .practiceSpot(.raceStepsClosed, when: tipClosed)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {

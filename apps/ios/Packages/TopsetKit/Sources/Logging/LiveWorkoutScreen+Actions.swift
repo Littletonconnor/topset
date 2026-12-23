@@ -63,6 +63,8 @@ extension LiveWorkoutScreen {
     /// say what's left first. With no working set logged there's nothing to
     /// save, so offer to discard.
     func askToFinish() {
+        // The guide's next page is Workout complete.
+        if let practice { return practice.onNext() }
         let progress = WorkoutProgress(workout)
         if !WorkoutLog.hasWorkingSet(in: workout) {
             confirmingDiscard = true
@@ -186,6 +188,8 @@ extension LiveWorkoutScreen {
             SwapSheet(exercise: exercise, plan: exercise.slotKey == nil ? nil : plan) { choice, fromNowOn in
                 swap(exercise, to: choice, fromNowOn: fromNowOn)
             }
+            .practiceSpot(.swapSheet)
+            .guideCardInSheet()
         case .link(let link):
             links.content(link) { entry in savedFromNowOn(entry) }
         case .superset(let exercise):

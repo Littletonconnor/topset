@@ -10,6 +10,9 @@ struct NextTimeSection: View {
     let next: WorkoutSummaryText.NextTimes
     let open: (WorkoutResult.NextTime) -> Void
 
+    /// Where the guide scrolls Workout complete to.
+    static let practiceID = "next-time"
+
     @State private var showingSame: Bool
 
     /// `isNewHere`: one of the lifter's first workouts, so every lift's weight is shown.
@@ -80,5 +83,20 @@ struct NextTimeSection: View {
             NextLiftRow(next: lift)
         }
         .buttonStyle(.plain)
+        .modifier(FirstRing(isFirst: lift.id == (next.moving.first ?? next.same.first)?.id))
+    }
+}
+
+/// The guide points at the first weight that moves.
+private struct FirstRing: ViewModifier {
+    let isFirst: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isFirst {
+            content.practiceRing(.nextTime, in: .rect(cornerRadius: Radius.sm))
+        } else {
+            content
+        }
     }
 }

@@ -10,6 +10,7 @@ struct LiftResultSheet: View {
     let best: WorkoutResult.Best?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.practice) private var practice
 
     var body: some View {
         NavigationStack {
@@ -27,6 +28,9 @@ struct LiftResultSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .practiceSpot(.resultSheet)
+        .guideCardInSheet()
+        // The guide's card stands under the reason, so its sheet opens taller.
+        .presentationDetents(practice == nil ? [.medium, .large] : [.fraction(0.72), .large])
     }
 }

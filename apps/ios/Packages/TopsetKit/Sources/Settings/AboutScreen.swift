@@ -44,7 +44,6 @@ struct AboutScreen: View {
             }
             replaySection
             Section {
-                Link(destination: Self.supportURL) { linkRow("Help") }
                 Link(destination: Self.privacyURL) { linkRow("Privacy") }
                 Link(destination: Self.termsURL) { linkRow("Terms") }
                 NavigationLink("Acknowledgements") { AcknowledgementsScreen() }
@@ -79,7 +78,11 @@ struct AboutScreen: View {
                 .confirmationDialog(
                     "Show the welcome again?", isPresented: $confirmingReplay, titleVisibility: .visible
                 ) {
-                    Button("Show setup") { Profile(context: context).replaySetup(for: athlete) }
+                    Button("Show setup") {
+                        // They have had the guide, so setup ends on Today as before.
+                        GuideProgress().markSeen()
+                        Profile(context: context).replaySetup(for: athlete)
+                    }
                 } message: {
                     Text("Setup opens with your answers filled in. Your training stays.")
                 }

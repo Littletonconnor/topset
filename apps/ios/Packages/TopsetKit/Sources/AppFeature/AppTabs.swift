@@ -30,6 +30,8 @@ struct AppTabs: View {
     let signIn: any SignInService
     /// Where onboarding's last step asked to go; opened once, then cleared.
     @Binding var handoff: OnboardingResult?
+    /// The first-day guide's last card, over Today; nil once it's done.
+    let guide: Practice?
     /// Signs out, deletes the account or deletes all data: `RootView` closes the tabs first.
     let onLeave: (SettingsRoute) -> Void
 
@@ -51,6 +53,8 @@ struct AppTabs: View {
     /// Keeps Topset running with the phone locked, so the Live Activity can sound the end of a rest.
     @State var liveSession = LiveWorkoutSession()
     @State var runShown = false
+    /// The guide's practice pages, opened again from You.
+    @State var isPracticing = false
     /// The run on the Lock Screen was tapped with something open: it opens once that closes.
     @State var runNext = false
     /// One waiting for the start sheet to close.
@@ -70,7 +74,9 @@ struct AppTabs: View {
                 HomeScreen(
                     restoredSoFar: sync.restoredSoFar,
                     friends: { AnyView(FriendsHomeSection(sync: sync) { sheet = .signIn }) },
-                    onRoute: { openFromHome($0) })
+                    onRoute: { openFromHome($0) }
+                )
+                .guideCard(guide)
             } label: {
                 AppTab.home.label
             }
@@ -102,12 +108,15 @@ struct AppTabs: View {
         )
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
         .modifier(LiveRunCover(runs: runs, shown: $runShown))
+        .modifier(PracticeCover(athlete: athlete, shown: $isPracticing))
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
                 .zoomFrom(zoomSource)
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
         .environment(\.zoomNamespace, zoom)
+        // The guide ran over the tabs, so its hand-off comes once they are up.
+        .onChange(of: handoff) { openHandoff() }
         .onAppear {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()

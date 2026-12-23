@@ -120,6 +120,9 @@ public struct SettingsScreen: View {
                 symbol: "externaldrive")
         }
         Section {
+            row(.guide, "Guide", detail: "How to use Topset", symbol: "book")
+        }
+        Section {
             NavigationLink(value: SettingsPage.account) {
                 SettingsLabel("Account", verbatimDetail: Self.accountSummary(athlete), symbol: "person.crop.circle")
                     .photoIcon()
@@ -127,10 +130,6 @@ public struct SettingsScreen: View {
             row(.feedback, "Send feedback", detail: "What works, what doesn't", symbol: "bubble.left")
             row(.about, "About Topset", detail: "Version \(version)", symbol: "info.circle")
         }
-    }
-
-    private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
-        NavigationLink(value: page) { SettingsLabel(title, verbatimDetail: detail, symbol: symbol) }
     }
 
     @ViewBuilder
@@ -156,6 +155,7 @@ public struct SettingsScreen: View {
                 onImport: { onRoute(.importHistory) }, onDeleteAll: { await delete(.deleteAllData) })
         case .sync:
             SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync)
+        case .guide, .topic: guidePage(page, countsRepsLeft: athlete.experience == .new)
         case .account:
             accountScreen(athlete)
         case .feedback: FeedbackScreen(version: version)
@@ -178,8 +178,21 @@ public struct SettingsScreen: View {
     }
 }
 
-/// Signing out and deleting, which leave You for another feature.
+/// A plain row and the guide, then signing out and deleting, which leave You for another feature.
 extension SettingsScreen {
+    private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
+        NavigationLink(value: page) { SettingsLabel(title, verbatimDetail: detail, symbol: symbol) }
+    }
+
+    @ViewBuilder
+    private func guidePage(_ page: SettingsPage, countsRepsLeft: Bool) -> some View {
+        if case .topic(let id) = page {
+            if let topic = GuideTopic.find(id, countsRepsLeft: countsRepsLeft) { GuideTopicScreen(topic: topic) }
+        } else {
+            GuideScreen(countsRepsLeft: countsRepsLeft) { onRoute(.practice) }
+        }
+    }
+
     private func accountScreen(_ athlete: Athlete) -> some View {
         AccountScreen(
             athlete: athlete, syncStatus: syncStatus,

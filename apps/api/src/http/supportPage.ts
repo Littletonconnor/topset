@@ -1,5 +1,5 @@
 // Help at /support: how to reach Topset and the answers people ask for most.
-// The App Store's support link and You › About › Help open it. Plain HTML,
+// The App Store's support link and You › Guide › Help open it. Plain HTML,
 // no script.
 import { Hono } from "hono";
 import type { HttpEnv } from "./context.ts";

@@ -22,6 +22,7 @@ final class FlowTourTests: XCTestCase {
     @MainActor func testPrograms() { Tour.programs.forEach(crawl) }
     @MainActor func testHistory() { Tour.history.forEach(crawl) }
     @MainActor func testYou() { Tour.you.forEach(crawl) }
+    @MainActor func testGuide() { Tour.guide.forEach(crawl) }
     @MainActor func testStates() { Tour.states.forEach(crawl) }
     @MainActor func testLooks() { Tour.looks.forEach(crawl) }
     @MainActor func testFriends() { Tour.friends.forEach(crawl) }
