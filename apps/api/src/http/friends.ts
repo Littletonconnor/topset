@@ -32,6 +32,7 @@ import { friendPhotoRoutes } from "./friendPhotos.ts";
 import { friendMonthRoutes } from "./friendMonth.ts";
 import { ranWithRoutes } from "./ranWith.ts";
 import { lifterOnly } from "./lifterOnly.ts";
+import { readBody } from "./readBody.ts";
 
 const refuse = (c: Context<HttpEnv>, refused: Failure) =>
   c.json({ error: refused.error.code, message: refused.error.message }, failureStatus(refused));
@@ -68,7 +69,7 @@ function linkRoutes(options: Pick<HttpOptions, "deps">) {
     })
     .get("/sharing", async (c) => c.json(await getFriendSharing(deps, c.get("caller"))))
     .put("/sharing", async (c) => {
-      const sharing = FriendSharing.safeParse(await c.req.json().catch(() => null));
+      const sharing = await readBody(c, FriendSharing);
       if (!sharing.success) {
         return c.json(
           { error: "invalid_input", message: "Send all four switches: days, workouts, strength, weights." },
@@ -108,7 +109,7 @@ function friendRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     })
     .put("/:id/report", async (c) => {
       const id = AthleteID.safeParse(c.req.param("id"));
-      const spec = FriendReportSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, FriendReportSpec);
       if (!id.success || !spec.success) {
         return c.json({ error: "invalid_input", message: "Send a FriendReportSpec with an id and a reason." }, 400);
       }

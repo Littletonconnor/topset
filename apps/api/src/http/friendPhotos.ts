@@ -8,13 +8,14 @@ import { deletePhoto, friendPhoto, photoVersions, putPhoto } from "../services/f
 import { isFailure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { readBody } from "./readBody.ts";
 
 export function friendPhotoRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
     .get("/photos", async (c) => c.json(await photoVersions(deps, c.get("caller"))))
     .put("/photo", async (c) => {
-      const spec = PhotoSpec.safeParse(await c.req.json().catch(() => null));
+      const spec = await readBody(c, PhotoSpec);
       if (!spec.success) {
         return c.json({ error: "invalid_input", message: "Send jpeg_base64, a JPEG of at most 200 KB." }, 400);
       }

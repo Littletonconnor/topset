@@ -1,71 +1,75 @@
 # @topset/schema
 
-The one definition of Topset's data. Every entity on the canvas "Data & MCP
-contracts" page, every typed id, and the input and output of all 24 MCP tools
-are Zod schemas here. Everything else is generated from them:
+The contract between the iPhone app, the API and AI apps: every entity, route and MCP tool, defined once.
 
+The definitions are [Zod](https://zod.dev) schemas. The API validates requests with them directly, and everything else that needs to know a shape is generated from them.
+
+```mermaid
+flowchart LR
+  Zod["Zod schemas<br/>src/"] --> OpenAPI["openapi.json"]
+  Zod --> Tools["mcp-tools.json"]
+  Zod --> Models["Swift database models<br/>and routes"]
+  OpenAPI --> Swift["Swift API types<br/>and client"]
 ```
-packages/schema (Zod)
-  ├─ openapi.json     → Swift Contracts + APIClient (swift-openapi-generator)
-  ├─ mcp-tools.json   → what an AI client sees for each tool
-  └─ (later) SwiftData @Model classes and Swift typed ids, by our own generator
+
+| Generated                                                    | What reads it                                                  |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| [`openapi.json`](openapi.json)                               | Swift code generation, and anyone who needs the REST reference |
+| [`mcp-tools.json`](mcp-tools.json)                           | People, to see each MCP tool as an AI app does                 |
+| Swift types and client, in `Contracts` and `APIClient`       | The iPhone app, to talk to the API                             |
+| Swift database models and routes, in `Store` and `APIClient` | The iPhone app, for the records it keeps                       |
+
+All of it is committed, so a change to the contract shows its full effect in review.
+
+## Usage
+
+The package is private to this repository. Add `"@topset/schema": "workspace:*"` to a package's dependencies, then import from the file that defines a name. There is no index file.
+
+```ts
+import { Athlete } from "@topset/schema/athlete.ts";
+
+const athlete = Athlete.parse(body); // throws when body does not match
 ```
 
-`pnpm gen` writes `openapi.json` and `mcp-tools.json`. `pnpm verify` runs
-`gen:check`, which fails if either is stale.
+## Changing the contract
 
-## How the Swift side will use this
+1. Edit the schema in `src/`. A new entity starts from a [generator](../../scripts#generators). A new tool starts here, and a generator then adds its handler to the API.
+2. Add a fixture. `fixtures/valid/<Name>/` holds examples that must parse. `fixtures/invalid/<Name>/` holds examples that must fail, each with the reason why.
+3. Run `pnpm gen` from the repository root and commit what it writes.
 
-Swift can't read Zod, so the bridge is OpenAPI: a standard JSON description of
-an API's data shapes. Apple's
-[swift-openapi-generator](https://github.com/apple/swift-openapi-generator)
-reads `openapi.json` and writes plain Swift `struct`s and `enum`s that know how
-to decode the API's JSON (`Codable`), plus a typed HTTP client.
+`pnpm verify` fails when a generated file is out of date. Records written by older versions of the app must keep parsing.
 
-- A Zod object such as `Session` becomes a Swift `struct Session` with
-  camelCase properties (`localDate` for `local_date`).
-- A tagged union such as `Target` (`kind: "load" | "rpe" | …`) becomes a Swift
-  `enum` with one case per kind. `openapi.json` carries a `discriminator` for
-  each one, so Swift picks the case from `kind` instead of trying each in turn.
-  That is why each variant (`TargetLoad`, `TargetRpe`, …) is registered by name
-  in `src/contract.ts`.
-- Apple's default runs the generator at build time inside Xcode. RFC 0009
-  departs from that: `pnpm gen` runs its command-line tool and the Swift output
-  is committed, so agents and reviewers can read it. That step is added when
-  `apps/ios` has its `Contracts` and `APIClient` targets to write into.
-- Nullable fields become Swift Optionals (`programId: ProgramID?`). Zod writes
-  them as `anyOf: [X, null]`, which Apple's generator silently drops, so
-  `scripts/gen.ts` rewrites them into forms it reads. Checked on 3 Dec 2026
-  with swift-openapi-generator at its latest `main`: `openapi.json` generates
-  without warnings, the Swift compiles, and it decodes the Session, Proposal,
-  ProgramVersion, Athlete and Gym fixtures.
-- OpenAPI has no idea of a branded string, so `SessionID` arrives in Swift as
-  a plain `String` alias. Real Swift typed ids (`struct SessionID`), which stop
-  a session id going where a program id belongs, come from the SwiftData model
-  generator, as RFC 0009 plans.
+## Conventions
 
-## Where this departs from the canvas
+- **Units.** Loads are pounds, in fields that end in `_lb`. Distances are meters, in `distance_m`. The app converts for display.
+- **RPE** is a whole number from 6 to 10, or `null` when not logged.
+- **Ids** are a prefix and a ULID, such as `ses_01JEB2W9K1C4F8T0V3M6Q7Z2HD`, and the phone creates them. TypeScript treats each kind as its own type, so a session id cannot be passed as a program id. Catalog exercises use a readable slug, such as `barbell-bench-press`.
+- **Missing values** are `null`. A key is left out only where a caller may omit an input.
+- **Order** is array order. Days and exercises have no position field.
+- **Variants** carry a `kind` field, such as a target that is a load, an RPE or a time. Swift gets an enum with a case for each.
 
-The canvas is the spec. These are the places the schema had to choose:
+## MCP definitions
 
-- **Equipment names** follow the catalog (`pullup_bar`, `squat_rack`,
-  `smith_machine`), not the canvas samples (`pull_up_bar`, `rack`, `smith`).
-- **Id prefixes** the canvas didn't name: `ath` Athlete, `stg` Settings,
-  `gym` Gym, `met` Metric, `src` DataSource. NextTarget (one per program and
-  slot) and Readiness (one per day) have no id of their own.
-- **Order is array order.** Days and prescriptions have no `position` field;
-  their place in the array is their position.
-- **Sync fields on every row**, nested ones too: sets and session exercises
-  carry `rev`, `updated_at` and `deleted_at`.
-- **Proposal is a tagged union** on `kind`, so `payload` is typed per kind
-  (ProgramSpec, ProgramChange or SessionAdjustment).
-- **Diff item kinds** are a fixed list (`swapped`, `deload_changed`, `sets`
-  and the rest), derived from the change and adjust ops.
-- **PRs in `get_training_summary`** name the exercise as `{id, name}`, per the
-  "names with ids" rule, where the sample had a bare name.
-- **`get_program` always lists every slot.** The sample collapsed three days
-  to a count to save space.
-- **Settings.notify** splits the reminder into `reminder` and `reminder_time`.
-- **Athlete.sex** is `female`, `male` or `other`, optional.
-- **DataSource tokens** are server-only and not in the contract.
-- **`openapi.json` has no paths yet.** The API adds its routes when it exists.
+`src/mcp/` holds everything an AI app sees: 25 tools (one is for Topset's developers only), nine prompts and six `topset://` resources. The server that implements them is in [`apps/api`](../../apps/api).
+
+## Layout
+
+| Folder      | What it holds                                                             |
+| ----------- | ------------------------------------------------------------------------- |
+| `src/`      | One file per group of entities, plus `routes.ts`, the list of REST routes |
+| `src/mcp/`  | MCP tools, prompts and resources                                          |
+| `fixtures/` | Valid and invalid examples                                                |
+| `scripts/`  | The generators behind `pnpm gen`                                          |
+| `test/`     | The fixture runner and contract tests                                     |
+
+## Commands
+
+Run these from `packages/schema`:
+
+| Command                       | What it does                                |
+| ----------------------------- | ------------------------------------------- |
+| `pnpm gen`                    | Rewrite this package's generated files      |
+| `pnpm verify`                 | Types, lint, generated-file check and tests |
+| `pnpm vitest run test/<file>` | One test file                               |
+
+The conventions for changing this code are in [`AGENTS.md`](AGENTS.md).

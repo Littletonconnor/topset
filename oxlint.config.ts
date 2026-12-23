@@ -526,7 +526,7 @@ export default defineConfig({
       "error",
       // None acts for a user: one checks the database is up, one finds the caller from a token, and one
       // names a friend link's owner on the page a signed-out visitor opens from it.
-      { allow: ["databaseIsUp", "callerForToken", "friendLinkOwner"] },
+      { allow: ["pingDatabase", "callerForToken", "friendLinkOwner"] },
     ],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "vitest/valid-expect": ["error", { maxArgs: 2 }],
@@ -594,6 +594,17 @@ export default defineConfig({
       // and Apple's token and revoke endpoints, which end a Sign in with Apple grant on Delete account.
       files: ["apps/api/src/services/supabaseAuth.ts", "apps/api/src/services/appleSignIn.ts"],
       rules: { "no-restricted-globals": "off" },
+    },
+    {
+      // Times each query for the request's log line. postgres.js sends a query when its own `then` is called,
+      // so wrapping that method is the one place that sees both ends without sending it early.
+      files: ["apps/api/src/db/preparedStatements.ts"],
+      rules: { "unicorn/no-thenable": "off" },
+    },
+    {
+      // The MCP SDK's server is not an EventTarget: `onerror` is its only hook for a message it refused.
+      files: ["apps/api/src/mcp/server.ts"],
+      rules: { "unicorn/prefer-add-event-listener": "off" },
     },
     {
       // Drizzle Kit, Oxlint and the Railway CLI load these files by their default export.

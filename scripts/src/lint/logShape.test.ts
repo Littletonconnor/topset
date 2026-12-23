@@ -13,9 +13,22 @@ test("log-shape accepts the valid cases and reports the invalid ones", () => {
       { code: 'context.logger.log("error", "tool failed", { tool: "get_athlete", err });', filename: FILE },
       { code: 'logger.log("info", "stopping");', filename: "apps/api/src/main.ts" },
       { code: "logger.log(level, `x ${y}`, { athlete_id });", filename: "apps/api/test/serve.ts" },
+      { code: 'addToEvent({ tool: "get_athlete", tool_outcome: "ok" });', filename: FILE },
+      { code: 'addToEvent(ai ? { caller: "ai" } : { caller: "app" });', filename: FILE },
+      { code: 'logger.log("info", "request", { status: 200, ...addedToEvent() });', filename: FILE },
       { code: "other.log(`x ${y}`);", filename: FILE },
     ],
     invalid: [
+      {
+        code: "addToEvent(ai ? { caller } : { email });",
+        filename: FILE,
+        errors: [
+          {
+            message:
+              'Log attribute "email" names "email", which identifies the lifter or their training. Log the shape instead: a count, a duration, a status or a code-defined name.',
+          },
+        ],
+      },
       {
         code: 'logger.log("info", `saved ${id}`);',
         filename: FILE,

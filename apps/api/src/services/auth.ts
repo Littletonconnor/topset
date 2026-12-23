@@ -9,6 +9,7 @@ import { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
 import { aiConnections } from "../db/connections.ts";
 import { settings } from "../db/settings.ts";
+import { addToEvent } from "../requestEvent.ts";
 import { aiCaller, userCaller } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { connectionOf } from "./connections.ts";
@@ -77,7 +78,11 @@ async function connectionFor(deps: Deps, claims: TokenClaims & { clientId: strin
         isNull(aiConnections.revokedAt),
       ),
     );
-  return row === undefined ? null : { ...aiCaller(athleteId, connectionOf(row.connection)), units: row.units ?? "lb" };
+  if (row === undefined) {
+    addToEvent({ sign_in_refusal: "not_connected" });
+    return null;
+  }
+  return { ...aiCaller(athleteId, connectionOf(row.connection)), units: row.units ?? "lb" };
 }
 
 /** The claims of a valid Supabase token, or null. The consent page needs the user's id and email. */
