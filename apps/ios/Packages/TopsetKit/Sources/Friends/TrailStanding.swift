@@ -61,9 +61,13 @@ struct TrailStanding: Equatable {
         ].compactMap { $0 }.joined(separator: ", ")
     }
 
-    private static func ordinal(_ number: Int) -> String {
+    private static let ordinals: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .ordinal
-        return formatter.string(from: NSNumber(value: number)) ?? "\(number)"
+        return formatter
+    }()
+
+    private static func ordinal(_ number: Int) -> String {
+        ordinals.string(from: NSNumber(value: number)) ?? "\(number)"
     }
 }

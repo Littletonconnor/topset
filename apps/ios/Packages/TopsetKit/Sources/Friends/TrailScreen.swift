@@ -15,7 +15,8 @@ struct TrailScreen: View {
 
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
-    @State private var own = OwnWeek()
+    /// The week, its words and everyone's names, worked out when the stored tab changes, never in `body`.
+    @State private var page = Page()
     /// Who was behind the lifter when they last looked, "2026-12-21|ath_1,ath_2".
     @AppStorage("friends.trail.behind") private var seen = ""
     /// `seen` as it was when the screen opened, so a pass stays up while it is read.
@@ -23,25 +24,25 @@ struct TrailScreen: View {
     @State private var panelHeight: CGFloat = 220
     @State private var cheers = 0
 
-    private var tab: FriendsTabRecord { states.first?.tab ?? .empty }
+    private struct Page {
+        var tab = FriendsTabRecord.empty
+        var me: String?
+        var week = FriendsWeek.empty
+        var names: [String: String] = [:]
+        var standing = TrailStanding(.empty, me: nil, names: [:])
+    }
 
     var body: some View {
-        let tab = self.tab
-        let me = tab.people.first(where: \.me)
-        let monday = FriendsWeek.monday()
-        let week = FriendsWeek(
-            tab: tab, own: own, monday: monday, sharesDays: states.first?.sharing.days ?? true)
-        let names = Dictionary(tab.people.map { ($0.athleteID, $0.displayName) }) { first, _ in first }
-        let standing = TrailStanding(week, me: me?.athleteID, names: names, seen: before)
-        TrailValley(walkers: week.walkers, me: me?.athleteID, light: TrailLight(at: .now), covered: panelHeight) {
+        let page = self.page
+        TrailValley(walkers: page.week.walkers, me: page.me, light: TrailLight(at: .now), covered: panelHeight) {
             walker, size in
             FriendFace(
-                id: walker.id, name: names[walker.id] ?? "", me: walker.id == me?.athleteID, size: size,
-                color: week.colors[walker.id])
+                id: walker.id, name: page.names[walker.id] ?? "", me: walker.id == page.me, size: size,
+                color: page.week.colors[walker.id])
         }
         .ignoresSafeArea()
         .overlay(alignment: .bottom) {
-            panel(standing, tab: tab)
+            panel(page.standing, tab: page.tab)
                 .padding(.horizontal, Space.s3)
                 .onGeometryChange(for: CGFloat.self) {
                     $0.size.height
@@ -53,11 +54,24 @@ struct TrailScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .onAppear {
-            before = Self.behind(seen, monday: monday)
-            own = OwnWeek.read(in: context)
+            before = Self.behind(seen, monday: FriendsWeek.monday())
+            read()
         }
-        .onDisappear { seen = "\(monday)|\(standing.behind.sorted().joined(separator: ","))" }
+        .onChange(of: states.first?.version) { read() }
+        .onDisappear { seen = "\(FriendsWeek.monday())|\(page.standing.behind.sorted().joined(separator: ","))" }
         .cue(.lightTap, trigger: cheers)
+    }
+
+    private func read() {
+        let tab = states.first?.tab ?? .empty
+        let me = tab.people.first(where: \.me)?.athleteID
+        let week = FriendsWeek(
+            tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday(),
+            sharesDays: states.first?.sharing.days ?? true)
+        let names = Dictionary(tab.people.map { ($0.athleteID, $0.displayName) }) { first, _ in first }
+        page = Page(
+            tab: tab, me: me, week: week, names: names,
+            standing: TrailStanding(week, me: me, names: names, seen: before))
     }
 
     /// Who was behind on the last look, or no one when that was another week.

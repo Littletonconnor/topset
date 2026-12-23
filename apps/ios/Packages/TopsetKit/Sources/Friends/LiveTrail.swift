@@ -14,8 +14,12 @@ public struct LiveTrail: View {
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
     @Query private var finished: [Workout]
-    /// The week before this walk or run.
-    @State private var own = OwnWeek()
+    /// The week before this walk or run, worked out as the page opens: only the lifter moves while it is up.
+    @State private var week = FriendsWeek.empty
+    @State private var names: [String: String] = [:]
+    @State private var me: String?
+    /// Whose cheer is waiting.
+    @State private var cheerer: String?
 
     /// - Parameters:
     ///   - metres: how far this walk or run has gone.
@@ -29,28 +33,25 @@ public struct LiveTrail: View {
     }
 
     public var body: some View {
-        let tab = states.first?.tab ?? .empty
-        let me = tab.people.first(where: \.me)?.athleteID
-        let week = FriendsWeek(
-            tab: tab, own: OwnWeek(days: own.days, metres: own.metres + metres), monday: FriendsWeek.monday())
-        let names = Dictionary(tab.people.map { ($0.athleteID, $0.displayName) }) { first, _ in first }
+        let start = week.walkers.first { $0.id == me }?.metres ?? 0
+        let mine = me.map { [TrailWalker(id: $0, metres: start + metres)] } ?? []
         TrailValley(
-            walkers: week.walkers, me: me, light: TrailLight(at: .now), covered: covered,
-            flag: flag(week, tab: tab, me: me)
+            walkers: week.walkers.filter { $0.id != me } + mine, me: me, light: TrailLight(at: .now), covered: covered,
+            flag: metres < CheerWaiting.flagAt
+                ? cheerer.map { TrailWalker(id: $0, metres: start + CheerWaiting.flagAt) } : nil
         ) { walker, size in
             FriendFace(
                 id: walker.id, name: names[walker.id] ?? "", me: walker.id == me, size: size,
                 color: week.colors[walker.id])
         }
-        .onAppear { own = OwnWeek.read(in: context) }
+        .onChange(of: states.first?.version, initial: true) { read() }
     }
 
-    /// The first friend who cheered, at the first mile of this one, until it is passed.
-    private func flag(_ week: FriendsWeek, tab: FriendsTabRecord, me: String?) -> TrailWalker? {
-        guard metres < CheerWaiting.flagAt,
-            let cheerer = CheerWaiting(tab, last: finished.first?.id)?.faces.first
-        else { return nil }
-        let mine = week.walkers.first { $0.id == me }?.metres ?? metres
-        return TrailWalker(id: cheerer.athleteID, metres: mine - metres + CheerWaiting.flagAt)
+    private func read() {
+        let tab = states.first?.tab ?? .empty
+        me = tab.people.first(where: \.me)?.athleteID
+        week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
+        names = Dictionary(tab.people.map { ($0.athleteID, $0.displayName) }) { first, _ in first }
+        cheerer = CheerWaiting(tab, last: finished.first?.id)?.faces.first?.athleteID
     }
 }
