@@ -70,7 +70,7 @@ struct SearchKey: Sendable {
     }
 
     /// Every wanted word starts some word of the phrase.
-    private static func covers(_ phrase: [String], _ wanted: [String]) -> Bool {
+    static func covers(_ phrase: [String], _ wanted: [String]) -> Bool {
         wanted.allSatisfy { word in phrase.contains { $0.utf8.starts(with: word.utf8) } }
     }
 }

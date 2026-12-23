@@ -14,6 +14,8 @@ struct GymEquipmentScreen: View {
     /// What is ticked. Kept here so a tap redraws without reading the gym's list again.
     @State private var kit: Set<String>
     @State private var query = ""
+    /// The groups the search leaves, worked out once per keystroke, never on a tap.
+    @State private var found = EquipmentList.sections
     @State private var naming = false
     @State private var newName = ""
 
@@ -23,7 +25,6 @@ struct GymEquipmentScreen: View {
     }
 
     var body: some View {
-        let found = EquipmentList.search(query)
         List {
             if query.isEmpty || found.isEmpty { ownSection }
             ForEach(found) { group in
@@ -41,6 +42,7 @@ struct GymEquipmentScreen: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .searchable(text: $query, prompt: "Search equipment")
+        .onChange(of: query) { found = EquipmentList.search(query) }
         .navigationTitle("Equipment")
         .navigationBarTitleDisplayMode(.inline)
         .alert("Add equipment", isPresented: $naming) {

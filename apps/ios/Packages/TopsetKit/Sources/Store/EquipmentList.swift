@@ -20,6 +20,12 @@ public enum EquipmentList {
     /// How many pieces the list has, for "96 of 145".
     public static let count = items.count
     private static let ids = Set(items.map(\.id))
+    /// The words of each group's title and of each item's names, split once.
+    private static let titles = sections.map { SearchKey.words($0.title) }
+    private static let names = Dictionary(
+        items.map { ($0.id, ([$0.name] + $0.also).map(SearchKey.words)) },
+        uniquingKeysWith: { first, _ in first }
+    )
 
     /// How many pieces of the list a gym has.
     public static func owned(in kit: Set<String>) -> Int {
@@ -32,19 +38,13 @@ public enum EquipmentList {
     public static func search(_ query: String) -> [Section] {
         let wanted = SearchKey.words(query).map(SearchKey.stem)
         guard !wanted.isEmpty else { return sections }
-        return sections.compactMap { section in
-            if covers(section.title, wanted) { return section }
+        return zip(sections, titles).compactMap { section, title in
+            if SearchKey.covers(title, wanted) { return section }
             let items = section.items.filter { item in
-                ([item.name] + item.also).contains { covers($0, wanted) }
+                names[item.id, default: []].contains { SearchKey.covers($0, wanted) }
             }
             return items.isEmpty ? nil : Section(title: section.title, items: items)
         }
-    }
-
-    /// Every wanted word starts some word of the name.
-    private static func covers(_ name: String, _ wanted: [String]) -> Bool {
-        let words = SearchKey.words(name)
-        return wanted.allSatisfy { word in words.contains { $0.hasPrefix(word) } }
     }
 
     private struct File: Decodable {
