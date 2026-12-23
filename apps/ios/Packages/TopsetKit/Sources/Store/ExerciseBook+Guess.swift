@@ -39,7 +39,7 @@ extension ExerciseBook {
             let end = words[start...]
             return end.count > 1 || end[start].count > 2 ? end.joined(separator: " ") : nil
         }
-        return Catalog.bestMatches(for: [name] + ends).lazy.compactMap { $0 }.first
+        return Catalog.bestMatch(forFirstOf: [name] + ends)
     }
 
     /// The match's way of logging, unless it only logs reps because of its

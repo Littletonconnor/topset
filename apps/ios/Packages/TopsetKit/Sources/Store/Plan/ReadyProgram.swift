@@ -17,7 +17,8 @@ public struct ReadyProgram: Hashable, Sendable {
         public var sessionMinutes: Int?
         /// The default gym's name; nil when none is set up.
         public var gymName: String?
-        public var equipment: Set<GymEquipment>
+        /// The equipment ids the gym has, as `Gym.kit` lists them.
+        public var kit: Set<String>
         /// Movement patterns the lifter's limits rule out: "vertical_push" for a sore shoulder.
         public var avoid: Set<String>
         /// Up to two muscles to bring up, when the lifter asks for them.
@@ -27,13 +28,13 @@ public struct ReadyProgram: Hashable, Sendable {
 
         public init(
             experience: Experience, weekdays: [Weekday], sessionMinutes: Int? = nil, gymName: String? = nil,
-            equipment: Set<GymEquipment> = Set(GymEquipment.allCases), avoid: Set<String> = []
+            kit: Set<String> = Gym.commercialKit, avoid: Set<String> = []
         ) {
             self.experience = experience
             self.weekdays = weekdays.sorted()
             self.sessionMinutes = sessionMinutes
             self.gymName = gymName
-            self.equipment = equipment
+            self.kit = kit
             self.avoid = avoid
         }
 
@@ -43,14 +44,15 @@ public struct ReadyProgram: Hashable, Sendable {
             self.init(
                 experience: athlete?.experience ?? .intermediate, weekdays: athlete?.trainingDays ?? [],
                 sessionMinutes: athlete?.sessionMinutes, gymName: gym?.name,
-                equipment: gym?.equipment ?? Set(GymEquipment.allCases),
+                kit: gym?.kit ?? Gym.commercialKit,
                 avoid: Set(Swaps.avoidedPatterns((athlete?.limits ?? []).map { ($0.area, $0.note) })))
         }
 
         /// The gym can load it and no limit rules it out.
         func canDo(_ id: String) -> Bool {
             guard let exercise = Catalog.exercise(id) else { return false }
-            return GymFit.canLoad(exercise, with: equipment) && !(exercise.movementPattern.map(avoid.contains) ?? false)
+            return GymGear.missing(exercise.equipment, owned: kit).isEmpty
+                && !(exercise.movementPattern.map(avoid.contains) ?? false)
         }
 
         var lifter: ReadyPrograms.Lifter {

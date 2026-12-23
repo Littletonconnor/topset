@@ -25,12 +25,14 @@ struct CatalogSwapsTests {
     }
 
     @Test("lifts the lifter has done rank above ones they haven't, other things equal")
-    func loggedFirst() {
-        let plain = Catalog.alternatives(to: "lying-leg-curl", limit: 40)
+    func loggedFirst() throws {
+        // Every lift that fits, so one low in the order still has a place.
+        let limit = Catalog.all.count
+        let plain = Catalog.alternatives(to: "lying-leg-curl", limit: limit)
         let fit = SwapFit(logged: ["good-morning"])
-        let ranked = Catalog.alternatives(to: "lying-leg-curl", limit: 40, fit: fit)
-        let before = plain.firstIndex { $0.id == "good-morning" } ?? 0
-        let after = ranked.firstIndex { $0.id == "good-morning" } ?? 0
+        let ranked = Catalog.alternatives(to: "lying-leg-curl", limit: limit, fit: fit)
+        let before = try #require(plain.firstIndex { $0.id == "good-morning" })
+        let after = try #require(ranked.firstIndex { $0.id == "good-morning" })
         #expect(after < before)
     }
 }

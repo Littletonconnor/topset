@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Share a moment: the card as it will look, its size and colour, and Show
+/// Share a moment: the card as it will look, its size and background, and Show
 /// weights; then the system share sheet. A workout with a new best offers
 /// both, the workout first, and a card that lists lifts can go as text instead. With an account the share carries
 /// the lifter's friend link, so Messages shows a card that opens "Add Sam as
@@ -18,7 +18,7 @@ public struct ShareSheet: View {
     /// The moment picked, by its place in `moments`.
     @State private var picked = 0
     @State private var size: ShareCard.Size = .square
-    @State private var backdrop: ShareCard.Backdrop = .blue
+    @State private var backdrop: ShareCard.Backdrop = .sunset
     @State private var weights = true
 
     /// - Parameter moments: what the lifter can share, the one shown first in front; never empty.
@@ -77,7 +77,9 @@ public struct ShareSheet: View {
                 Text("Square").tag(ShareCard.Size.square)
                 Text("Story").tag(ShareCard.Size.story)
             }
-            Picker("Colour", selection: $backdrop) {
+            Picker("Background", selection: $backdrop) {
+                Text("Sunset").tag(ShareCard.Backdrop.sunset)
+                Text("Night").tag(ShareCard.Backdrop.night)
                 Text("Blue").tag(ShareCard.Backdrop.blue)
                 Text("Black").tag(ShareCard.Backdrop.black)
             }

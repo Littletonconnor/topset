@@ -63,17 +63,12 @@ public struct FriendsScreen: View {
     @ViewBuilder
     private func content(_ tab: FriendsTabRecord) -> some View {
         if tab.people.allSatisfy(\.me) {
-            EmptyCard(
-                systemImage: "person.2", title: "Add a friend",
-                message: "Share your link. Once a friend adds you, you’ll see each other’s week and new bests here."
-            ) {
-                CardButton("Add friends", systemImage: "person.badge.plus") { adding = true }
-            }
+            NoFriendsYet { adding = true }
         } else {
             let week = self.week(tab)
-            RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], sync: sync)
+            RanWithAsksSection(asks: states.first?.runsTogether.asks ?? [], colors: week.colors, sync: sync)
             if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
-                CheersCard(cheers: cheers) { workout in cheerBack(workout, tab: tab) }
+                CheersCard(cheers: cheers, colors: week.colors) { workout in cheerBack(workout, tab: tab) }
             }
             let challenges = states.first?.challenges ?? .empty
             let races = (challenges.invites + challenges.running).compactMap { Race($0, week: week) }
@@ -115,7 +110,8 @@ extension FriendsScreen {
                 .frame(height: 176)
                 .cardSurface()
                 .clipShape(.rect(cornerRadius: Radius.xl))
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("\(week.done) of \(week.planned) workouts this week"))
             if let done = FullBar(week, tab: tab, monday: FriendsWeek.monday()) {
                 Button {
                     full = done

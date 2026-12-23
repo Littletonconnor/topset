@@ -20,7 +20,7 @@ the spec; README.md says where this package departs from it.
   defaults inside `.partial()`, which would reset fields a patch left out.
 - A schema the phone or API names gets an entry in `src/contract.ts`. So does
   each variant of a tagged union, so Swift gets a named case for it.
-- The vocabularies in `src/vocab.ts` mirror `packages/catalog`; a test fails
+- The vocabularies in `src/vocab.ts` and `src/equipment.ts` mirror `packages/catalog`; a test fails
   if they drift. Change the catalog first.
 - Never hand-edit `openapi.json` or `mcp-tools.json`. Run `pnpm gen`.
 - Every contract change adds a fixture: `fixtures/valid/<Name>/` must parse,

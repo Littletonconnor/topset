@@ -4,7 +4,7 @@ import { rowMeta } from "./attribution.ts";
 import { AthleteID, ExerciseID, GymID, SettingsID } from "./ids.ts";
 import { Goal, Lb, LocalDate, LocalTime, TimeZone, Weekday, WeightUnit } from "./primitives.ts";
 import { ProgressionRule } from "./program.ts";
-import { Equipment } from "./vocab.ts";
+import { Equipment } from "./equipment.ts";
 
 /** "left shoulder, no overhead pressing". AIs must read and respect these. */
 export const Constraint = z.object({
@@ -113,6 +113,8 @@ export const Gym = z.object({
   machine_step_lb: Lb.positive(),
   /** Filters search and validates AI programs. */
   equipment: z.array(Equipment),
+  /** Equipment the full list doesn't have, in the lifter's own words. AIs read it with the lifter. */
+  own_equipment: z.array(z.string().min(1).max(60)).max(50).optional(),
 });
 
 /** The server owns these on every row; a phone's upload leaves them out. */

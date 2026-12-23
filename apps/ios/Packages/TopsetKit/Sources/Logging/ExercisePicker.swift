@@ -12,6 +12,7 @@ struct ExercisePicker: View {
     let onPick: (CatalogExercise) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.practice) private var practice
     @Query(ExerciseStatsQuery.recent()) private var recent: [ExerciseStats]
     @State private var query = ""
     @State private var creating = false
@@ -92,6 +93,7 @@ struct ExercisePicker: View {
             }
             Section {
                 Button("New exercise", systemImage: "plus") { creating = true }
+                    .disabled(practice != nil)
                     .listRowBackground(Palette.surface1)
             } footer: {
                 Text("Can't find it? Make your own.")

@@ -17,6 +17,7 @@ extension LiveWorkoutScreen {
                 Image(systemName: "chevron.down")
             }
             .accessibilityLabel("Minimize")
+            .disabled(practice != nil)
         }
         ToolbarItem(placement: .principal) {
             // Only the clock, centred in one line: the lift is the page's title, and the

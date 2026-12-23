@@ -35,5 +35,6 @@
     "smith_machine",
     "pullup_bar",
     "landmine"
-  ]
+  ],
+  "own_equipment": ["Tractor pull rig"]
 }

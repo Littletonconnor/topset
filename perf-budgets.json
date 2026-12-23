@@ -57,7 +57,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 694-exercise catalog, each keystroke the fastest of five typings",
+      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 1,749-exercise catalog, each keystroke the fastest of five typings",
       "reason": "Each keystroke is a tap: it must fit the tap budget so the list updates on the next frame.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/CatalogTests.swift"
     },
@@ -120,6 +120,16 @@
       "measuredBy": "the fastest of ten fits of a six-day program to a dumbbell gym and 45-minute workouts, in a debug build, after one untimed run",
       "reason": "It runs off the main actor, so the tap that answers the question never waits on it. 50 ms opens the program with no wait a lifter can see.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ReadyProgramTests.swift"
+    },
+    {
+      "id": "guide_page_turn",
+      "path": "First-day guide: Next, before the next page's practice is made",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of five Next taps on a page whose practice database does not exist yet",
+      "reason": "It is a tap: the card turns in the same frame, and the practice under it is made off the main actor and in short steps.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/AppFeatureTests/GuideModelTests.swift"
     },
     {
       "id": "cold_launch",

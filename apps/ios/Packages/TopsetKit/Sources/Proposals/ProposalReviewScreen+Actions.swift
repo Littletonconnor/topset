@@ -20,12 +20,14 @@ extension ProposalReviewScreen {
                 SecondaryButton("Reject") { rejecting = true }
             } else {
                 PrimaryButton(draft.acceptTitle, systemImage: "checkmark", detail: nil) { accept(proposal) }
+                    .practiceRing(.accept)
                 HStack(spacing: Space.s2) {
                     if draft.review != nil, proposal.kind != .sessionAdjustment {
                         SecondaryButton("Edit first") { onRoute(.edit(proposalID: proposal.id)) }
                     }
                     SecondaryButton("Reject") { rejecting = true }
                 }
+                .disabled(practice != nil)
             }
             Text(draft.footer)
                 .font(.topsetFootnote)

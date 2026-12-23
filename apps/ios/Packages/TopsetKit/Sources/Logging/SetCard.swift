@@ -178,6 +178,7 @@ struct SetCard: View {
         }
         .buttonStyle(.plain)
         .disabled(!ready)
+        .practiceRing(.logSet)
         .accessibilityLabel(Text(hold != nil ? "Stop and log set \(label)" : "Log set \(label)"))
     }
 }

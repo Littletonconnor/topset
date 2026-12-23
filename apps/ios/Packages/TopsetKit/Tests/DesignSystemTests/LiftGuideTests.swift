@@ -15,7 +15,7 @@ struct LiftGuideTests {
 
     @Test("every lift's guide loads and links to a coach's own page once")
     func everyLift() {
-        #expect(LiftGuide.file.lifts.count == 694)
+        #expect(LiftGuide.file.lifts.count == 1749)
         for id in LiftGuide.file.lifts.keys {
             let sources = LiftGuide.of(id)?.sources ?? []
             #expect(!sources.isEmpty, "\(id)")

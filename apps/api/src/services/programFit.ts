@@ -5,11 +5,12 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Athlete } from "@topset/schema/athlete.ts";
 import type { ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
-import type { Equipment } from "@topset/schema/vocab.ts";
+import type { Equipment } from "@topset/schema/equipment.ts";
 import type { ExerciseID } from "@topset/schema/ids.ts";
 import type { ProgramFit } from "@topset/schema/mcp/writeProgram.ts";
 import type { FitExercise } from "@topset/training/fitTypes.ts";
 import type { z } from "zod";
+import { missingGear } from "@topset/training/gymGear.ts";
 import { programFit } from "@topset/training/programFit.ts";
 import { sessionExercises } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -29,8 +30,7 @@ function fitExercise(id: string, sets: number, equipment: readonly Equipment[] |
   if (row === undefined) {
     return null;
   }
-  const missing =
-    equipment === null ? [] : row.equipment.filter((item) => item !== "bodyweight" && !equipment.includes(item));
+  const missing = equipment === null ? [] : missingGear(row.equipment, new Set(equipment));
   return {
     id,
     name: row.name,

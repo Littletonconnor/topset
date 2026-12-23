@@ -4,7 +4,7 @@ import Store
 import SwiftUI
 
 /// A race that just ended, on Today and Friends until it is opened: "Your
-/// race with Jo is in". Who won waits for the page.
+/// race with Jo is in", under both your faces. Who won waits for the page.
 struct RaceResultRow: View {
     let result: ChallengeResultRecord
     let onOpen: () -> Void
@@ -12,7 +12,13 @@ struct RaceResultRow: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: Space.s3) {
-                RowIcon("flag.checkered")
+                HStack(spacing: -Space.s3) {
+                    ForEach(result.members.sorted { $0.me && !$1.me }.prefix(2), id: \.athleteID) { member in
+                        FriendFace(
+                            id: member.athleteID, name: member.displayName, me: member.me, size: 44,
+                            color: member.me ? .blue : .red)
+                    }
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: ChallengeArrival.title(result)).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text("See how it went").font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -21,7 +27,7 @@ struct RaceResultRow: View {
                 Chevron()
             }
             .padding(.horizontal, Space.s4)
-            .frame(minHeight: 60)
+            .frame(minHeight: 72)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

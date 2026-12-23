@@ -23,15 +23,17 @@ public struct WorkoutFlow: View {
     ///   - links: how Ask your AI, a lift's plan from now on and your AI's
     ///     change to today are drawn; `AppFeature` passes them in.
     ///   - permissions: the system prompts, for the weekly summary offer.
+    ///   - finished: opens straight on Workout complete, as the guide does.
     public init(
         workout: Workout, athlete: Athlete?, links: WorkoutLinks = .none, permissions: SystemPermissions = .none,
-        onClose: @escaping () -> Void
+        finished: WorkoutResult? = nil, onClose: @escaping () -> Void
     ) {
         self.workout = workout
         self.athlete = athlete
         self.links = links
         self.permissions = permissions
         self.onClose = onClose
+        _result = State(initialValue: finished)
     }
 
     public var body: some View {

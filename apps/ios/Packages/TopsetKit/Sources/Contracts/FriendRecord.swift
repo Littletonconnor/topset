@@ -28,6 +28,12 @@ public struct FriendInviteRecord: Codable, Hashable, Sendable {
         case displayName = "display_name"
         case alreadyFriends = "already_friends"
     }
+
+    public init(athleteID: String, displayName: String, alreadyFriends: Bool) {
+        self.athleteID = athleteID
+        self.displayName = displayName
+        self.alreadyFriends = alreadyFriends
+    }
 }
 
 /// What every friend may see: GET and PUT /v1/friends/sharing.
@@ -85,6 +91,12 @@ public struct FriendLiftRecord: Codable, Hashable, Sendable {
         public var reps: Int
         public var rpe: Int?
 
+        public init(loadLb: Double, reps: Int, rpe: Int?) {
+            self.loadLb = loadLb
+            self.reps = reps
+            self.rpe = rpe
+        }
+
         enum CodingKeys: String, CodingKey {
             case reps, rpe
             case loadLb = "load_lb"
@@ -96,6 +108,12 @@ public struct FriendLiftRecord: Codable, Hashable, Sendable {
     public var topSet: TopSet?
     /// The best est. max on this lift in the last 6 months.
     public var newBest: Bool
+
+    public init(exerciseID: String, topSet: TopSet? = nil, newBest: Bool) {
+        self.exerciseID = exerciseID
+        self.topSet = topSet
+        self.newBest = newBest
+    }
 
     enum CodingKeys: String, CodingKey {
         case exerciseID = "exercise_id"

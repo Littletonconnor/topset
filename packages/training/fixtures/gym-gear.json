@@ -1,0 +1,196 @@
+{
+  "description": "What a gym saved from the first ten-item list really has, and what an exercise needs that it lacks. Reads packages/catalog/equipment.json.",
+  "full": [
+    {
+      "name": "a commercial gym from the first list has what a commercial gym has",
+      "saved": [
+        "band",
+        "barbell",
+        "bench",
+        "cable",
+        "dumbbell",
+        "kettlebell",
+        "machine",
+        "pullup_bar",
+        "smith_machine",
+        "squat_rack"
+      ],
+      "has": [
+        "incline_bench",
+        "rope_attachment",
+        "plate_loaded_machine",
+        "leg_press_machine",
+        "dip_bars",
+        "treadmill",
+        "sled",
+        "medicine_ball",
+        "lat_pulldown",
+        "bodyweight"
+      ],
+      "lacks": [
+        "atlas_stone",
+        "yoke",
+        "jacobs_ladder"
+      ]
+    },
+    {
+      "name": "an answer turned off takes what it stood for with it",
+      "saved": [
+        "band",
+        "barbell",
+        "cable",
+        "dumbbell",
+        "kettlebell",
+        "pullup_bar",
+        "smith_machine",
+        "squat_rack"
+      ],
+      "has": [
+        "rope_attachment",
+        "dip_bars"
+      ],
+      "lacks": [
+        "machine",
+        "plate_loaded_machine",
+        "leg_press_machine",
+        "treadmill",
+        "incline_bench"
+      ]
+    },
+    {
+      "name": "a home gym gets little it didn't say",
+      "saved": [
+        "barbell",
+        "bench",
+        "dumbbell"
+      ],
+      "has": [
+        "barbell",
+        "bench",
+        "dumbbell",
+        "box",
+        "incline_bench",
+        "plate",
+        "bodyweight"
+      ],
+      "lacks": [
+        "ez_bar",
+        "dip_bars",
+        "rope_attachment",
+        "decline_bench",
+        "medicine_ball"
+      ]
+    },
+    {
+      "name": "a home gym with no bar has no plates",
+      "saved": [
+        "dumbbell"
+      ],
+      "has": [
+        "dumbbell",
+        "box"
+      ],
+      "lacks": [
+        "plate",
+        "incline_bench"
+      ]
+    },
+    {
+      "name": "a list picked from the full one stands as it is",
+      "saved": [
+        "bodyweight",
+        "bench",
+        "cable"
+      ],
+      "has": [
+        "bodyweight",
+        "bench",
+        "cable"
+      ],
+      "lacks": [
+        "rope_attachment",
+        "incline_bench",
+        "box"
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "name": "bodyweight is never missing",
+      "needs": [
+        "bodyweight",
+        "pullup_bar"
+      ],
+      "owned": [
+        "pullup_bar"
+      ],
+      "expected": []
+    },
+    {
+      "name": "every support counts",
+      "needs": [
+        "cable",
+        "rope_attachment",
+        "bench"
+      ],
+      "owned": [
+        "cable"
+      ],
+      "expected": [
+        "rope_attachment",
+        "bench"
+      ]
+    },
+    {
+      "name": "owning the leg press is enough for a leg press",
+      "needs": [
+        "plate_loaded_machine",
+        "leg_press_machine"
+      ],
+      "owned": [
+        "leg_press_machine"
+      ],
+      "expected": []
+    },
+    {
+      "name": "owning other machines is not",
+      "needs": [
+        "plate_loaded_machine",
+        "leg_press_machine"
+      ],
+      "owned": [
+        "plate_loaded_machine",
+        "machine"
+      ],
+      "expected": [
+        "leg_press_machine"
+      ]
+    },
+    {
+      "name": "an exercise that names no machine needs any one",
+      "needs": [
+        "plate_loaded_machine"
+      ],
+      "owned": [
+        "leg_press_machine"
+      ],
+      "expected": [
+        "plate_loaded_machine"
+      ]
+    },
+    {
+      "name": "a pulldown tower brings its own cable",
+      "needs": [
+        "cable",
+        "lat_pulldown",
+        "rope_attachment"
+      ],
+      "owned": [
+        "lat_pulldown"
+      ],
+      "expected": [
+        "rope_attachment"
+      ]
+    }
+  ]
+}

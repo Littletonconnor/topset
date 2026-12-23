@@ -25,7 +25,7 @@ struct RaceResultTests {
     @Test("says who won and by how much, and that it is the first")
     func distance() throws {
         let won = record(.miles, .won)
-        let result = try #require(RaceResult(won, past: [won], week: .empty))
+        let result = try #require(RaceResult(won, past: [won], colors: [:]))
         #expect(result.title == "You won")
         #expect(result.detail == "by \(FriendsText.distance(3000))")
         #expect(result.wins == "First win")
@@ -36,7 +36,7 @@ struct RaceResultTests {
     func wins() throws {
         let lost = record(.week, .lost)
         let past = [record(.miles, .lost, to: "2026-12-27"), lost, record(.miles, .lost, to: "2026-12-06")]
-        let result = try #require(RaceResult(lost, past: past, week: .empty))
+        let result = try #require(RaceResult(lost, past: past, colors: [:]))
         #expect(result.title == "Jo won")
         #expect(result.detail == "You 3 of 3, Jo 3 of 4", "days past the plan don't make the bar longer")
         #expect(result.wins == "2 wins")
@@ -45,8 +45,8 @@ struct RaceResultTests {
     @Test("a tie has no wins, and only races between two people have a page")
     func others() {
         let tie = record(.miles, .tied, mine: 5000)
-        #expect(RaceResult(tie, past: [tie], week: .empty)?.wins == nil)
+        #expect(RaceResult(tie, past: [tie], colors: [:])?.wins == nil)
         let goal = record(.goal, .won)
-        #expect(RaceResult(goal, past: [goal], week: .empty) == nil)
+        #expect(RaceResult(goal, past: [goal], colors: [:]) == nil)
     }
 }

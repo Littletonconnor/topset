@@ -90,6 +90,7 @@ struct SetLine: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .practiceRing(.rateSet)
         .accessibilityLabel(Text("\(effort.ask) for set \(label)"))
     }
 

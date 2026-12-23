@@ -15,7 +15,7 @@ import {
 import type { Notify, StepsLb } from "@topset/schema/athlete.ts";
 import type { GymID, SettingsID } from "@topset/schema/ids.ts";
 import type { ProgressionRule } from "@topset/schema/program.ts";
-import type { Equipment } from "@topset/schema/vocab.ts";
+import type { Equipment } from "@topset/schema/equipment.ts";
 import type { z } from "zod";
 import { athletes } from "./athletes.ts";
 import { rowColumns } from "./columns.ts";
@@ -68,6 +68,7 @@ export const gyms = topset
       dumbbells: jsonb("dumbbells").$type<{ min_lb: number; max_lb: number; step_lb: number }>().notNull(),
       machineStepLb: doublePrecision("machine_step_lb").notNull(),
       equipment: jsonb("equipment").$type<Equipment[]>().notNull(),
+      ownEquipment: jsonb("own_equipment").$type<string[]>().notNull().default([]),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

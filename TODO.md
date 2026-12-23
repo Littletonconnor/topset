@@ -34,11 +34,6 @@ named, or tell any thread.
       before the next version goes to Apple: Photos or Videos, linked to the
       lifter, App Functionality only, no tracking. Friends can now see a
       lifter's profile photo.
-- [ ] 🙋 **Redo the GHD sit-up drawing in ChatGPT** (since 17 Dec; thread
-      "Fill gaps in the exercise catalog"). The round 2 drawing shows a back
-      extension, face down. Redo batch 2 drawing 1 from
-      `exercise-art/round2/chatgpt-prompts.md`: sitting on the GHD, feet
-      hooked, leaning back past level. Until then GHD Sit-Up shows the crunch.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
@@ -63,6 +58,11 @@ named, or tell any thread.
 
 On the next TestFlight build.
 
+- [ ] 🙋 **The first-day guide** (since 23 Dec; thread "Build a first
+      sign-in guide"): open You › Guide › Practice the basics and go through
+      every page, then read a few topics. Say if a card covers what it points
+      at. To see it as a new lifter does, delete all data in You › Your data
+      on a test account and set up again.
 - [ ] 🙋 **Kilograms**: switch to Kilograms in You › Units and equipment and
       log a set; loads, plates and widgets should read in kilograms.
 - [ ] 🙋 **Workout pace**: log a lift's last set and see whether the short

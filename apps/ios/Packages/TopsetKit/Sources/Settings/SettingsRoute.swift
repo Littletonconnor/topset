@@ -15,6 +15,8 @@ public enum SettingsRoute: Hashable, Sendable {
     case changeLog
     /// Add friends: your link, QR code and what friends see.
     case friends
+    /// The guide's practice pages again, from You › Guide.
+    case practice
     /// Delete everything on this phone, once the server has deleted the
     /// account. The tabs close first so no screen reads a deleted row.
     case deleteAccount

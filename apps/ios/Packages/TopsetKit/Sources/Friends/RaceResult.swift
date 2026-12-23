@@ -21,7 +21,7 @@ struct RaceResult: Equatable, Identifiable {
     /// Nil for any result that is not a race between two people.
     ///
     /// - Parameter past: every result on the phone, for how often the winner has won.
-    init?(_ result: ChallengeResultRecord, past: [ChallengeResultRecord], week: FriendsWeek) {
+    init?(_ result: ChallengeResultRecord, past: [ChallengeResultRecord], colors: [String: PlateColor]) {
         let kinds: [ChallengeResultRecord.Kind: Race.Kind] = [.week: .workouts, .miles: .distance]
         guard let kind = kinds[result.kind], let mine = result.members.first(where: \.me),
             let theirs = result.members.first(where: { !$0.me })
@@ -35,7 +35,7 @@ struct RaceResult: Equatable, Identifiable {
             let planned = max(1, member.planned ?? 1)
             return Race.Side(
                 id: member.athleteID, name: member.displayName, me: member.me,
-                color: week.colors[member.athleteID] ?? (member.me ? .blue : .red),
+                color: colors[member.athleteID] ?? (member.me ? .blue : .red),
                 done: min(member.trained ?? 0, planned), planned: planned, metres: member.metres ?? 0)
         }
         me = side(mine)

@@ -19,6 +19,7 @@ struct RaceStartSheet: View {
     let onSignIn: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.practice) private var practice
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
     @State private var friendID: String?
@@ -49,6 +50,7 @@ struct RaceStartSheet: View {
                         RaceChoice(kind: option, sides: sides, picked: kind == option) {
                             Motion.animate(.tap) { kind = option }
                         }
+                        .practiceRing(option == .distance ? .race : nil, in: .rect(cornerRadius: Radius.xl))
                     }
                     when
                     if let refusal {
@@ -62,9 +64,11 @@ struct RaceStartSheet: View {
                 PrimaryButton(sendTitle(friends), detail: nil, action: send)
                     .working(sending)
                     .disabled(friendID == nil)
+                    .practiceRing(.sendRace)
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s2)
             }
+            .practiceSpot(.racePicked, when: kind == .distance)
             .navigationTitle("New race")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -109,6 +113,7 @@ struct RaceStartSheet: View {
 
     private func send() {
         guard let friendID else { return }
+        guard practice == nil else { return dismiss() }
         sending = true
         Task {
             let answer = await sync.startChallenge(

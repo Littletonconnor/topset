@@ -17,6 +17,33 @@ struct GymTests {
         #expect(gym.equipment == [.barbell, .squatRack, .bench, .dumbbell, .pullupBar])
     }
 
+    @Test("a gym set up with six answers has what they stand for, until the full list is picked from")
+    func kit() {
+        let gym = Gym(name: "Gym", kind: .commercial, isDefault: true)
+        #expect(gym.kit.isSuperset(of: ["incline_bench", "rope_attachment", "leg_press_machine", "dip_bars", "sled"]))
+        #expect(!gym.kit.contains("yoke"))
+        gym.kit = ["cable", "leg_press_machine"]
+        #expect(gym.kit == ["bodyweight", "cable", "leg_press_machine"])
+        #expect(gym.equipment == [.cable])
+    }
+
+    @Test("setup's switches on a picked list change only what goes with them")
+    func switches() {
+        let gym = Gym(name: "Gym", kind: .commercial, isDefault: true)
+        gym.kit = ["cable", "rope_attachment", "machine", "leg_press_machine", "yoke"]
+        gym.equipment = [.machine]
+        #expect(gym.kit == ["bodyweight", "machine", "leg_press_machine", "yoke"])
+    }
+
+    @Test("own equipment is trimmed and kept once")
+    func ownEquipment() {
+        let gym = Gym(name: "Home", kind: .home, isDefault: true)
+        gym.addOwnEquipment("  Tractor pull rig ")
+        gym.addOwnEquipment("tractor pull RIG")
+        gym.addOwnEquipment("  ")
+        #expect(gym.ownEquipment == ["Tractor pull rig"])
+    }
+
     @Test("the dumbbell range never runs backwards")
     func range() {
         let gym = Gym(name: "Home", kind: .home, isDefault: true)

@@ -86,7 +86,9 @@ let package = Package(
         .target(
             name: "Store",
             dependencies: ["Contracts", "Training", "APIClient"],
-            resources: [.copy("Catalog/exercises.json"), .copy("Catalog/programs.json")]
+            resources: [
+                .copy("Catalog/exercises.json"), .copy("Catalog/equipment.json"), .copy("Catalog/programs.json"),
+            ]
         ),
 
         // The Live Activity's data and buttons, the widgets' snapshot and the

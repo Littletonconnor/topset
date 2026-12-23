@@ -6,7 +6,8 @@ import { ProposalStatus, Scope } from "../audit.ts";
 import { ExerciseID, ProgramID, ProposalID } from "../ids.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
 import { Prescription, Schedule } from "../program.ts";
-import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
+import { Equipment } from "../equipment.ts";
+import { MovementPattern, Muscle, Tracking } from "../vocab.ts";
 import { ExerciseRef, readEnvelope } from "./envelope.ts";
 
 export const GetAthleteInput = z.strictObject({});
@@ -36,6 +37,9 @@ export const GetAthleteOutput = z.object({
     dumbbells: z.object({ min_lb: Lb, max_lb: Lb, step_lb: Lb }),
     machine_step_lb: Lb,
     equipment: z.array(Equipment),
+    own_equipment: z
+      .array(z.string())
+      .describe("Equipment the lifter added in their own words. No catalog exercise names it; add_exercise can."),
   }),
   training_settings: z.object({
     progression: z.enum(["double", "fixed", "ai"]),
