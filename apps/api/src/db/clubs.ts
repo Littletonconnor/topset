@@ -1,4 +1,4 @@
-// Running clubs (RFC 0030, part 10). The club row belongs to whoever made it;
+// Running clubs. The club row belongs to whoever made it;
 // each member owns their own membership, and each month's goal belongs to
 // the club's maker. A month's distance is summed from members' runs when
 // read, so a run edited later still counts. Row-level security with no

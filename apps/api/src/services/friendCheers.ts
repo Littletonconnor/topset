@@ -1,4 +1,4 @@
-// Cheers (RFC 0030, part 5): one tap on a friend's finished workout. A cheer
+// Cheers: one tap on a friend's finished workout. A cheer
 // is who cheered which workout, with no text. Only a friend who shares their
 // workouts can be cheered, and only on a workout they finished.
 import { and, eq, inArray, isNull } from "drizzle-orm";

@@ -1,4 +1,4 @@
-// Answering a challenge (RFC 0030, part 6): accept, decline silently, pause
+// Answering a challenge: accept, decline silently, pause
 // once for illness or injury (which ends it with no result), and leave a
 // league or goal. Accepting a two-person challenge that starts now moves its
 // start to the day it was accepted, and fixes a duel's starts.

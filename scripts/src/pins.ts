@@ -1,4 +1,4 @@
-// Every tool has one version everywhere (RFC 0009, part 6; RFC 0012, goal 1).
+// Every tool has one version everywhere (RFC 0009, part 6; RFC 0010, part 11).
 // A dependency in any package.json names an exact version, so a fresh install
 // on a Mac, on Linux and in CI resolves the same code. Workspace packages are
 // linked with workspace:*.

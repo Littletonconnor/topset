@@ -41,7 +41,7 @@ An agent edits more accurately when it sees about 100 lines at a time than when 
 5. **The Xcode project stays thin.** All app code outside the entry points lives in the `TopsetKit` package. Adding a source file never edits `project.pbxproj`.
 6. **Files stay small enough to read whole.** No source file passes 200 lines and no function passes 60, outside generated and named data files. Enforced by SwiftLint and Oxlint at zero violations.
 7. **Every test has one home.** Checked by the structural check.
-8. **New modules start in the right place.** Every new feature, MCP tool, entity, migration and RFC is created by a generator command.
+8. **New modules start in the right place.** Every new feature, MCP tool, entity and migration is created by a generator command.
 
 ## Proposal
 
@@ -66,7 +66,7 @@ From the bottom up:
 - **`Store`**: the on-device database (SwiftData models, generated), the queries screens read, the outbox of changes waiting to be sent, and sync. The only target that imports `APIClient`. Imports `Contracts`, `Training` and `APIClient`.
 - **`Activities`**: the Live Activity's data, shared between the app and its widget extension, which are separate programs on the phone. Imports `Contracts`.
 - **Feature targets** (`Home`, `Logging`, `Programs`, `History`, `Proposals`, `Settings`, `Onboarding`, `Friends`): screens and their state. May import `Store`, `DesignSystem`, `Training`, `Contracts` and `Activities`. Never another feature. A feature that needs to open another feature's screen emits a navigation value, and `AppFeature` decides what it opens.
-- **`Health`** and **`Widgets`** ([RFC 0014](0014-health-and-glances.md)): Apple Health reads and writes, imported only by `AppFeature`; and the widget and Live Activity views, imported only by the widget extension. `Health` imports `Store`, `Training` and `Contracts`; `Widgets` imports `Activities`, `DesignSystem` and `Contracts`.
+- **`Health`** and **`Widgets`**: Apple Health reads and writes, imported only by `AppFeature`; and the widget and Live Activity views, imported only by the widget extension. `Health` imports `Store`, `Training` and `Contracts`; `Widgets` imports `Activities`, `DesignSystem` and `Contracts`.
 - **`AppFeature`**: tabs, navigation, deep links and the list of every screen. Imports the features and `Health`.
 - **Entry points**: the app target and the widget extension in the Xcode project. They contain only the `@main` type and assets, and import `AppFeature` or the targets a widget needs.
 
@@ -146,7 +146,7 @@ A generator creates the files for a new piece of the codebase in the right place
 - **`pnpm new:feature Name`**: the Swift target and its test target, the `Package.swift` entries, a case in `AppFeature`'s screen list, a seed for the screen sweep, and a first test.
 - **`pnpm new:tool name`**: an MCP tool file, its service function, a fixture and a contract test.
 - **`pnpm new:entity Name`**: a Zod schema file, a table, a migration and fixtures.
-- **`pnpm new:migration slug`** and **`pnpm new:rfc slug`**: the next number from the template.
+- **`pnpm new:migration slug`**: the next numbered SQL file.
 - **`pnpm promote path Target`**: moves a Swift file and its test down into a lower target.
 
 Generators live in `scripts/`, are written in TypeScript, and their templates are checked by the same tools as the rest of the code.

@@ -1,4 +1,4 @@
-// The runs Ran with reads (RFC 0030, part 10): each run's distance, time and
+// The runs Ran with reads: each run's distance, time and
 // start, and a lifter's own run that started within 30 minutes of another.
 // Only Outdoor and Treadmill Run working sets, in one query per call.
 import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";

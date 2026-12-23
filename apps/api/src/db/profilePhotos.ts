@@ -1,4 +1,4 @@
-// The profile photo a lifter shows their friends (RFC 0030): one small JPEG,
+// The profile photo a lifter shows their friends: one small JPEG,
 // there only while they show it. Row-level security with no policies keeps it
 // out of Supabase's data API.
 import { foreignKey, primaryKey, text } from "drizzle-orm/pg-core";

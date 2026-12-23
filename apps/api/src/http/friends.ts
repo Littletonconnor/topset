@@ -1,4 +1,4 @@
-// /v1/friends (RFC 0030): the lifter's friend link, adding through someone
+// /v1/friends: the lifter's friend link, adding through someone
 // else's, the Friends tab, a friend's page, cheers, the sharing switches, and
 // remove, block and report, challenges and running clubs. Thin: parse, call a service. An AI's token is
 // refused on every route, and MCP has no friends tools.

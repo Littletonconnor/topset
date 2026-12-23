@@ -1,4 +1,4 @@
-// The Friends tab's strength boards (RFC 0030, part 3): each lift the reader
+// The Friends tab's strength boards: each lift the reader
 // and a friend both train, with levels and gains, never weights. Only lifters
 // who share their strength are on a board.
 import type { FriendSharing, StrengthBoard } from "@topset/schema/friends.ts";
