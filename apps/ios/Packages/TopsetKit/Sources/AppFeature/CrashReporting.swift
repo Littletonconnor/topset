@@ -47,13 +47,18 @@ enum CrashReporting {
         issue: { issue in
             queue.async {
                 SentrySDK.capture(event: event(for: issue))
-                SentrySDK.logger.error(String("issue reported"), attributes: attributes(for: issue))
+                let attributes = attributes(for: issue)
+                if issue.isWarning {
+                    SentrySDK.logger.warn(String("issue reported"), attributes: attributes)
+                } else {
+                    SentrySDK.logger.error(String("issue reported"), attributes: attributes)
+                }
             }
         },
         note: { note in
             queue.async {
                 SentrySDK.logger.info(note.message, attributes: attributes(for: note))
-                SentrySDK.addBreadcrumb(breadcrumb(for: note))
+                if note.isStep { SentrySDK.addBreadcrumb(breadcrumb(for: note)) }
             }
         },
         crash: { SentrySDK.crash() }
@@ -88,7 +93,7 @@ enum CrashReporting {
     /// The event an issue becomes: its title names the kind and area, and its
     /// fingerprint keeps each kind in each area as one Sentry issue.
     nonisolated static func event(for issue: Diagnostics.Issue) -> Event {
-        let event = Event(level: .error)
+        let event = Event(level: issue.isWarning ? .warning : .error)
         let code = issue.code.map { " \($0)" } ?? ""
         event.message = SentryMessage(formatted: "\(issue.kind)\(code) in \(issue.area)")
         event.tags = ["area": issue.area, "kind": issue.kind]
@@ -125,6 +130,7 @@ enum CrashReporting {
         // second is already a bug worth a report; the default waits two.
         options.appHangTimeoutInterval = 1
         options.enableWatchdogTerminationTracking = true
+        addSystemReports(to: options)
         return options
     }
 }

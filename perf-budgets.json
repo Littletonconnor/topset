@@ -267,7 +267,7 @@
       "limit": 250,
       "unit": "ms, none at or over",
       "platform": "ios",
-      "measuredBy": "the longest main-thread run-loop turn opening the workout (PerfProbe); MetricKit and Sentry in the field",
+      "measuredBy": "the longest main-thread run-loop turn opening the workout (PerfProbe); MetricKit and Sentry in the field, where finishing a workout and showing a tab are raised at this length",
       "reason": "Where Apple's tools start reporting hangs.",
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },

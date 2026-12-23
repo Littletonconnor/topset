@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./perfBudgets.ts";
+import { checkBudgetTests, checkBudgetsTighten, checkFieldBudgets, parseBudgets, parseRetired } from "./perfBudgets.ts";
 
 const api = { id: "mcp_read", limit: 300, platform: "api", reason: "Reads.", test: "apps/api/test/sweep.test.ts" };
 const ios = { id: "log_set", limit: 50, platform: "ios", reason: "Logging." };
@@ -37,4 +37,13 @@ test("a budget may leave only through the retired list, with a reason", () => {
   expect(() => parseRetired(JSON.stringify({ retired: [{ id: "mcp_read", reason: "" }] }))).toThrow(
     "has an id and a reason",
   );
+});
+
+test("the limits the app warns at match the budgets, and each one has a budget", () => {
+  const budgets = [ios, { ...ios, id: "resume_workout", limit: 150 }, { ...ios, id: "hangs", limit: 250 }];
+  const swift = "static let logSet = 50.0\nstatic let openWorkout = 150.0\nstatic let hang = 250.0";
+  expect(checkFieldBudgets(budgets, swift)).toEqual([]);
+  expect(checkFieldBudgets(budgets, swift.replace("50.0", "60.0"))[0]?.message).toContain("logSet is 60 but");
+  expect(checkFieldBudgets(budgets, `${swift}\nstatic let tab = 8.0`)[0]?.message).toContain("tab has no budget");
+  expect(checkFieldBudgets(budgets, "")).toHaveLength(3);
 });

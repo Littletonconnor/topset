@@ -80,7 +80,7 @@ final class StepCounter {
 
     static func stride(walking: Bool) -> StepStride {
         guard let data = UserDefaults.standard.data(forKey: key(walking: walking)),
-            let stride = try? JSONDecoder().decode(StepStride.self, from: data)
+            let stride = Diagnostics.attempt({ try JSONDecoder().decode(StepStride.self, from: data) })
         else { return StepStride(walking: walking) }
         return stride
     }

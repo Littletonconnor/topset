@@ -58,6 +58,14 @@ struct CrashReportingTests {
         #expect(event.tags?["area"] == "sync.putSession")
     }
 
+    @Test("something slow is a warning, to work through rather than to wake up for")
+    func slowEvent() {
+        let issue = Diagnostics.Issue(area: "workout", kind: "Slow: set logged", code: nil, isWarning: true)
+        let event = CrashReporting.event(for: issue)
+        #expect(event.level == .warning)
+        #expect(event.message?.formatted == "Slow: set logged in workout")
+    }
+
     @Test("a decoding issue carries its key path")
     func decodingEvent() {
         let issue = Diagnostics.Issue(area: "proposal.decode", kind: "DecodingError", code: nil, detail: "days.[1]")

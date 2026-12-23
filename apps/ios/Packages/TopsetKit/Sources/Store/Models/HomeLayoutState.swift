@@ -19,14 +19,14 @@ public final class HomeLayoutState {
 
     init(record: HomeLayoutRecord, at date: Date) {
         id = Self.rowID
-        itemsData = (try? WireFormat.encoder().encode(record.items)) ?? Data("[]".utf8)
+        itemsData = Diagnostics.attempt { try WireFormat.encoder().encode(record.items) } ?? Data("[]".utf8)
         editedAt = record.editedAt
         cadencesRaw = record.cadences.map(\.rawValue)
         updatedAt = date
     }
 
     public var items: [HomeItemRecord] {
-        (try? WireFormat.decoder().decode([HomeItemRecord].self, from: itemsData)) ?? []
+        Diagnostics.attempt { try WireFormat.decoder().decode([HomeItemRecord].self, from: itemsData) } ?? []
     }
 
     public var cadences: [HomeLayoutRecord.Cadence] {
@@ -38,7 +38,7 @@ public final class HomeLayoutState {
     }
 
     func apply(_ record: HomeLayoutRecord, at date: Date) {
-        itemsData = (try? WireFormat.encoder().encode(record.items)) ?? itemsData
+        itemsData = Diagnostics.attempt { try WireFormat.encoder().encode(record.items) } ?? itemsData
         editedAt = record.editedAt
         cadencesRaw = record.cadences.map(\.rawValue)
         updatedAt = date

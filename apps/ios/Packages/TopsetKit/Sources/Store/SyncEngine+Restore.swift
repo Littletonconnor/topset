@@ -32,9 +32,7 @@ extension SyncEngine {
         let from = LocalDate.adding(days: -(Self.restoreWindowDays - 1), to: day)
         let page = try await api.sessions(from: from, to: day)
         let written = write(page.sessions, resuming: true, now: now)
-        if page.unreadable > 0 {
-            Diagnostics.note("workouts unreadable", area: "sync", ["count": .int(page.unreadable)])
-        }
+        Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
         return RestoredPage(restored: written.restored, touched: written.touched, earlier: page.earlier)
     }
 
@@ -42,11 +40,13 @@ extension SyncEngine {
     /// running ones only when `resuming`, as a restore does. Saves once.
     func write(_ records: [SessionRecord], resuming: Bool, now: Date) -> (restored: Int, touched: Set<String>) {
         let ids = records.map(\.id.rawValue)
-        let onPhone = (try? modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { ids.contains($0.id) })))
+        let onPhone = Diagnostics.attempt {
+            try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { ids.contains($0.id) }))
+        }
         let known = Set((onPhone ?? []).map(\.id)).union(pendingRecordIDs(.deleteSession))
         let running = Workout.Status.inProgress.rawValue
         let runningHere = FetchDescriptor<Workout>(predicate: #Predicate { $0.statusRaw == running })
-        var canResume = ((try? modelContext.fetchCount(runningHere)) ?? 1) < 1
+        var canResume = (Diagnostics.attempt { try modelContext.fetchCount(runningHere) } ?? 1) < 1
         var count = 0
         var touched: Set<String> = []
         // Newest first, so the workout that comes back running is the latest one.
@@ -89,6 +89,7 @@ extension SyncEngine {
         let through = LocalDate.adding(days: 1, to: LocalDate.string(for: now))
         let from = LocalDate.adding(days: -Self.recentDays, to: through)
         let page = try await api.sessions(from: from, to: through)
+        Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
         let written = write(page.sessions, resuming: false, now: now)
         pulledLifts.formUnion(written.touched)
         pulledRecentAt = now

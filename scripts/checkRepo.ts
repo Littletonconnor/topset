@@ -15,7 +15,15 @@ import {
   checkTypeScriptImports,
 } from "./src/layers.ts";
 import { checkPlacement } from "./src/placement.ts";
-import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./src/perfBudgets.ts";
+import {
+  BUDGETS_FILE,
+  FIELD_BUDGETS_FILE,
+  checkBudgetTests,
+  checkBudgetsTighten,
+  checkFieldBudgets,
+  parseBudgets,
+  parseRetired,
+} from "./src/perfBudgets.ts";
 import { checkNoOwnModel } from "./src/noOwnModel.ts";
 import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
@@ -87,6 +95,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftDiagnostics(repo.files, repo.read),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
+  ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),
   ...checkBudgetsTighten(mainBudgets, budgets, parseRetired(repo.read(BUDGETS_FILE))),
   ...checkHookSetup(prepareScript, repo.exists(`${HOOKS_PATH}/pre-push`)),
   ...checkAgents({ ...repo, knownCommand: commandChecker(root) }),

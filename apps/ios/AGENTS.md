@@ -122,15 +122,15 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
 - UI targets default to the main actor. Work that must leave it (sync,
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
 - A caught failure that should never happen calls `Diagnostics.report(error,
-  area:)` beside its log line; a step a person would describe (a workout
-  finished, a sync ran) calls `Diagnostics.note`. Messages are fixed phrases,
+  area:)`; a fetch, save, encode or decode the code can carry on without is
+  `Diagnostics.attempt { try … }`, which reports and answers nil. A step a person
+  would describe (a sync ran) calls `Diagnostics.note`; one the lifter waits
+  for calls `Diagnostics.timing` with its budget. Messages are fixed phrases,
   values go in typed attributes: counts, durations and code-defined names,
-  never loads, reps, exercise names or ids. The rules are in RFC 0015, part 4.
+  never loads, reps, exercise names or ids (RFC 0015, part 4).
   `pnpm check:repo` fails on a catch-all `catch` in Store or any target that
-  imports it unless it reports, throws, hands `error` on or shows it, and on
-  a note key that is not snake_case or names the lifter's data. Write the
-  report and the note with the code, not later. Use `try?` only where
-  failing is normal (a file that is not an export).
+  imports it unless it reports, throws, hands `error` on or shows it, on
+  `try?` where a failure is never normal, and on a note key naming lifter data.
 - No force unwraps, `try!`, `as!` or `@unchecked Sendable`. A failure the app
   cannot recover from is a `fatalError` with the cause, at the top level only.
 - Files are named after the type they define (`Goal+Text.swift` for an

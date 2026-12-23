@@ -37,7 +37,7 @@ public final class SessionOverride {
         self.id = id
         self.week = week
         self.dayKey = dayKey
-        changesData = (try? WireFormat.encoder().encode(changes)) ?? Data()
+        changesData = Diagnostics.attempt { try WireFormat.encoder().encode(changes) } ?? Data()
         self.proposalID = proposalID
         createdAt = date
     }

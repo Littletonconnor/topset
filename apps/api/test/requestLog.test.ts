@@ -66,7 +66,7 @@ describe("the line a request ends in", () => {
 
   it("names why a sign-in was refused", async () => {
     await fetch(`${served.url}/v1/me`);
-    expect(requests()[0]).toMatchObject({ status: 401, sign_in_refusal: "missing", refusal: "unauthorized" });
+    expect(requests()[0]).toMatchObject({ status: 401, sign_in_refusal: "missing", refusal: "signed_out" });
   });
 
   it("names the refusal of a record that isn't there", async () => {
@@ -107,6 +107,25 @@ describe("an AI's calls", () => {
   it("names the tool and that it worked", async () => {
     await ai().call("get_athlete");
     expect(requests()[0]).toMatchObject({ route: "/v1", status: 200, tool: "get_athlete", tool_outcome: "ok" });
+  });
+
+  it("says which MCP version was asked for when the server refuses it", async () => {
+    const headers = { ...auth, accept: "application/json, text/event-stream", "content-type": "application/json" };
+    const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+    await fetch(`${served.url}/v1`, {
+      method: "POST",
+      headers: { ...headers, "mcp-protocol-version": "2099-01-01" },
+      body,
+    });
+    await fetch(`${served.url}/v1`, {
+      method: "POST",
+      headers: { ...headers, "mcp-protocol-version": athlete.name },
+      body,
+    });
+    expect(requests().map((line) => [line.status, line.refusal, line.mcp_version])).toEqual([
+      [400, "rpc_32000", "2099-01-01"],
+      [400, "rpc_32000", "other"],
+    ]);
   });
 
   it("names the refusal, though the reply is a 200", async () => {

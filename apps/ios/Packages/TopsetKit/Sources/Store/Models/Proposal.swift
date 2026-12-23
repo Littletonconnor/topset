@@ -39,7 +39,7 @@ public final class Proposal {
         authorName = record.author.name
         createdAt = record.createdAt
         expiresAt = record.expiresAt
-        recordData = (try? WireFormat.encoder().encode(record)) ?? Data()
+        recordData = Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? Data()
     }
 
     public var kind: Kind { Kind(rawValue: kindRaw) ?? .programChange }
@@ -74,7 +74,7 @@ public final class Proposal {
     func setDecisionNote(_ note: String?) {
         guard var copy = record else { return }
         copy.decisionNote = note
-        recordData = (try? WireFormat.encoder().encode(copy)) ?? recordData
+        recordData = Diagnostics.attempt { try WireFormat.encoder().encode(copy) } ?? recordData
     }
 
     /// Takes a newer copy from the server.
@@ -85,7 +85,7 @@ public final class Proposal {
         title = record.title
         reason = record.reason
         expiresAt = record.expiresAt
-        recordData = (try? WireFormat.encoder().encode(record)) ?? recordData
+        recordData = Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? recordData
     }
 
     static func kind(of record: ProposalRecord) -> Kind {
