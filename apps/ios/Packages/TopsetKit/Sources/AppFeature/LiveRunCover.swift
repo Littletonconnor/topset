@@ -77,6 +77,7 @@ private struct LiveRunFlow: View {
                 RunCountdown { runs.begin() }
             }
         }
+        .pageWidth()
         .interactiveDismissDisabled()
     }
 

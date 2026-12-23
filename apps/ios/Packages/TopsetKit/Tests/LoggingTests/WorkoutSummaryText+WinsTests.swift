@@ -95,6 +95,14 @@ struct WorkoutSummaryTextWinsTests {
         #expect(WorkoutSummaryText.sameLabel(1) == "1 lift stays the same")
     }
 
+    @Test("next time leaves out a lift only warmed up for")
+    func nextTimeSkipsWarmUps() {
+        let warmedUp = lift("Row", .hold, sets: [SetInput(type: .warmup, loadLb: 75, reps: 8, rpe: nil)])
+        let next = WorkoutSummaryText.NextTimes(result([lift("Bench", .addLoad, sets: full), warmedUp]))
+        #expect(next.up.map(\.exerciseID) == ["Bench"])
+        #expect(next.same.isEmpty)
+    }
+
     @Test("a day short on every lift still says what each lift loads next time")
     func nextTimeWhenEveryLiftIsShort() {
         let workout = result([
