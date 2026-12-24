@@ -132,13 +132,8 @@ On the next TestFlight build.
 
 ### Other decisions
 
-- [ ] 🙋 **Stop App Review from launching Topset** (since 24 Dec; thread "Plan
-      a bigger Topset roadmap"): 1.0 goes on sale by itself once Apple approves
-      it, and you want about six more months. Recommended: App Store Connect ›
-      Topset › version 1.0 › App Store Version Release › Manually release this
-      version. TestFlight keeps working.
-- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; same
-      thread): recommended yes, as Topset's own drawings showing the movement.
+- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; thread
+      "Plan a bigger Topset roadmap"): recommended yes, as Topset's own drawings showing the movement.
       It would change your choice of no exercise videos.
 - [ ] 🙋 **A strength coach to check the training rules** (since 24 Dec; same
       thread): recommended a coach who will also put their name to them. Say
@@ -182,8 +177,10 @@ step is left (thread "Cap spending and lock down third-party services"):
 
 ### App Review
 
-Topset 1.0 (build 568.1) was submitted on 18 Dec and is waiting for review. It
-releases on its own once Apple approves it. App Store Connect is filled in from
+Topset 1.0 (build 568.1) was submitted on 18 Dec, and Connor pulled it on 24 Dec
+because launch is about June 2027. App Store Connect calls that Developer
+Rejected, and nothing goes live until it is submitted again (see First users,
+part 2). App Store Connect is filled in from
 the [design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
 boards 0.19 and 0.20; the screenshots are in the project files under
 `app-store/screenshots-6.3/` (1206 × 2622, the size the version page's iPhone
@@ -191,9 +188,6 @@ slot takes). It is iPhone only (no Mac or Vision Pro), in 174 countries (not
 China mainland, which needs a security assessment and an AI filing first),
 EU non-trader, and not a medical device.
 
-- [ ] 🤖 **Watch Apple's emails**: Gmail files them under the Topset iOS
-      label, and the thread "Apple release to-do" reads it for App Review's
-      answer, then fixes and resubmits if Apple asks for anything.
 - [ ] 🤖 **Build with the iOS 27 SDK (Xcode 27) before April 2027.** Apple's
       warning ITMS-90725 on build 568.1: uploads built with older SDKs stop
       being accepted then. Move the macOS runner and `.xcode-version` once
@@ -437,8 +431,8 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Drafted 17 Dec: page copy, six screenshots, App Privacy and age rating
      answers, review notes, privacy policy and Help page; guidelines checked.
-   - Submitted 18 Dec (1.0, build 568.1); what's left is under Waiting on
-     Connor › App Review.
+   - Submitted 18 Dec (1.0, build 568.1) and pulled 24 Dec until launch; what's
+     left is under Waiting on Connor › App Review.
 
 ## Pass App Review
 
@@ -496,7 +490,7 @@ doesn't know have each logged three workouts.**
 
 What shapes the order, checked 22 Dec:
 
-- **The app comes first.** 1.0 is still with App Review, and people who see a
+- **The app comes first.** 1.0 is submitted again at launch, and people who see a
   video before there is a page to install from are lost. Accounts, videos and
   drafts can be ready before approval; posts that ask for an install wait.
 - **Conversations come before reach.** Hardy, a small workout app, went from
@@ -553,8 +547,10 @@ everyone who joins before Topset Pro launches gets three months of Pro free. Nev
 - [ ] 🤖 Put the App Store button on the friend invite page (`/f/*`) too.
 - [ ] 🤖 Ask for a rating with Apple's own prompt, after a good workout and
       never during one. The app doesn't ask today.
-- [ ] 🙋 Once 1.0 is out, send Apple the newest build as an update, so new
-      lifters don't get the 18 Dec one.
+- [ ] 🙋 Submit 1.0 to App Review again with the newest build and the
+      screenshots in the project files under `app-store/captioned/`. Under App
+      Store Version Release pick Manually release this version, so you choose
+      the day.
 
 ### 3. Ten lifters you know
 
