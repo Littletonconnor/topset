@@ -82,10 +82,11 @@ extension GuideTopic {
                 place: "History › Calendar", picture: .week),
             GuideTopic(
                 id: "pinned", symbol: "pin", lift: "overhead-press", title: "Pin the numbers you care about",
-                text: "Choose what sits at the bottom of Today, such as est. max or sets per muscle.",
-                place: "Today › Pinned › Edit",
+                text:
+                    "Choose the numbers Today shows under Your progress, such as sets per muscle or body weight. See all opens their full charts.",
+                place: "Today › ⋯ › Edit Pinned",
                 picture: .rows([
-                    GuideRow(title: "Est. max", trail: .toggle(true)),
+                    GuideRow(title: "Records", trail: .toggle(true)),
                     GuideRow(title: "Sets per muscle", trail: .toggle(true)),
                     GuideRow(title: "Body weight", trail: .toggle(false)),
                 ])),

@@ -92,7 +92,7 @@ struct PinnedNumber: Identifiable, Equatable {
                 ? String(localized: "1 day trained in \(this.name)")
                 : String(localized: "\(this.trained) days trained in \(this.name)"),
             detail: last.flatMap { MonthDays.comparison(this: this, last: $0) } ?? String(localized: "This month"),
-            route: .history)
+            route: .calendar)
     }
 
     private static func sleep(_ data: HomeData) -> PinnedNumber? {

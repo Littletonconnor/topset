@@ -72,11 +72,16 @@ public struct WaitingRow: View {
 
 #Preview {
     VStack(spacing: 0) {
-        WaitingRow(WaitingItem(id: "1", title: "Week 3 check-in", detail: "2 of 4 days", button: "Read") {} mark: {
-            Image(systemName: "checklist")
-        })
-        WaitingRow(WaitingItem(id: "2", title: "A new program", detail: "Claude · new program", button: "Review") {}
-            mark: { AIMark(client: "claude", size: WaitingRow.mark) })
+        WaitingRow(
+            WaitingItem(id: "1", title: "Week 3 check-in", detail: "2 of 4 days", button: "Read") {
+            } mark: {
+                Image(systemName: "checklist")
+            })
+        WaitingRow(
+            WaitingItem(id: "2", title: "A new program", detail: "Claude · new program", button: "Review") {
+            } mark: {
+                AIMark(client: "claude", size: WaitingRow.mark)
+            })
     }
     .cardSurface()
     .padding()

@@ -12,70 +12,107 @@ struct TodayActions: View {
     let onRoute: (HomeRoute) -> Void
 
     var body: some View {
-        VStack(spacing: Space.s1) { actions }
-    }
-
-    @ViewBuilder
-    private var actions: some View {
-        switch today {
-        case .today(let day, _), .upNext(let day, _, _):
-            CardButton(verbatim: "Start \(day.name)", systemImage: "play.fill") { onRoute(.startDay(day)) }
-        case .noProgram:
-            CardButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
-            textButtons {
-                Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-                if hasAI { Button("Ask your AI", systemImage: "sparkles") { onRoute(.programs) } }
+        let main = Self.main(today)
+        let links = Self.links(today, hasAI: hasAI)
+        VStack(spacing: Space.s1) {
+            CardButton(verbatim: main.title, main.isPlanned ? .filled : .tinted, systemImage: main.systemImage) {
+                onRoute(main.route)
             }
-        case .again(let next):
-            CardButton(
-                verbatim: next.isNamed ? "Do \(next.day.name) again" : "Do it again",
-                Calendar.current.isDateInToday(next.last) ? .tinted : .filled, systemImage: "play.fill"
-            ) { onRoute(.doAgain(workoutID: next.workoutID)) }
-            textButtons {
-                Button("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
-                Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-            }
-        case .back(let layoff, _):
-            CardButton(verbatim: "Pick up at week \(layoff.week)", systemImage: "play.fill") { onRoute(.pickUp) }
-            textButtons { Button("Start from week 1") { onRoute(.startFresh) } }
-        case .ended:
-            CardButton("Start again on Monday", systemImage: "play.fill") { onRoute(.startAgain) }
-            textButtons {
-                Button("Find my program") { onRoute(.newProgram(.forMe)) }
-                Button("Edit first") { onRoute(.newProgram(.copy)) }
-                Button("Write a new one") { onRoute(.newProgram(.build)) }
-                if hasAI { Button("Ask your AI", systemImage: "sparkles") { onRoute(.newProgram(.ask)) } }
-            }
-        case .startsLater(let day, _):
-            CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") { onRoute(.startDay(day)) }
-        case .done(_, _, let next?), .weekDone(_, let next?):
-            CardButton(verbatim: "Start \(next.day.name) now", .tinted, systemImage: "play.fill") {
-                onRoute(.startDay(next.day))
-            }
-        case .rest, .done, .weekDone:
-            CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
-        case .off(let day, let change, _):
-            if case .moved = change.kind {
-                CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") {
-                    onRoute(.startDay(day))
+            if !links.isEmpty {
+                HStack(spacing: Space.s5) {
+                    ForEach(links, id: \.title) { link in
+                        Button(link.title, systemImage: link.systemImage) { onRoute(link.route) }
+                    }
                 }
-            } else {
-                CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
+                .font(.topsetCallout.weight(.semibold))
+                .foregroundStyle(Palette.accentText)
+                .buttonStyle(.plain)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                .padding(.top, Space.s1)
             }
         }
     }
 }
 
+/// What the card offers: one main action, then the quieter ones. Each name
+/// says exactly what opens, so a rest day's button starts the workout it names.
 extension TodayActions {
-    /// The quieter choices under the card's one blue button, side by side.
-    fileprivate func textButtons(@ViewBuilder _ buttons: () -> some View) -> some View {
-        HStack(spacing: Space.s5) { buttons() }
-            .font(.topsetCallout.weight(.semibold))
-            .foregroundStyle(Palette.accentText)
-            .buttonStyle(.plain)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-            .padding(.top, Space.s1)
+    struct Choice: Equatable {
+        let title: String
+        var systemImage = "play.fill"
+        /// Solid blue for the day's own workout; tinted when nothing is planned.
+        var isPlanned = true
+        let route: HomeRoute
+    }
+
+    static func main(_ today: HomeToday) -> Choice {
+        switch today {
+        case .today(let day, _), .upNext(let day, _, _):
+            return Choice(title: String(localized: "Start \(day.name)"), route: .startDay(day))
+        case .noProgram:
+            return Choice(
+                title: String(localized: "Find my program"), systemImage: "wand.and.stars", route: .newProgram(.forMe))
+        case .again(let next):
+            return Choice(
+                title: next.isNamed ? String(localized: "Do \(next.day.name) again") : String(localized: "Do it again"),
+                isPlanned: !Calendar.current.isDateInToday(next.last), route: .doAgain(workoutID: next.workoutID))
+        case .back(let layoff, _):
+            return Choice(title: String(localized: "Pick up at week \(layoff.week)"), route: .pickUp)
+        case .ended: return Choice(title: String(localized: "Start again on Monday"), route: .startAgain)
+        case .startsLater(let day, _): return now(day)
+        case .off(let day, let change, let next):
+            if case .moved = change.kind { return now(day) }
+            return next.map { now($0.day) } ?? empty
+        case .rest(let next), .done(_, _, let next), .weekDone(_, let next):
+            return next.map { now($0.day) } ?? empty
+        }
+    }
+
+    static func links(_ today: HomeToday, hasAI: Bool) -> [Choice] {
+        switch today {
+        case .noProgram:
+            return [empty] + (hasAI ? [askAI] : [])
+        case .again:
+            return [
+                Choice(
+                    title: String(localized: "Find my program"), systemImage: "wand.and.stars",
+                    route: .newProgram(.forMe)), empty,
+            ]
+        case .back:
+            return [
+                Choice(
+                    title: String(localized: "Start from week 1"), systemImage: "arrow.counterclockwise",
+                    route: .startFresh)
+            ]
+        case .ended:
+            return [
+                Choice(title: String(localized: "Pick a new program"), systemImage: "list.bullet", route: .programs)
+            ]
+        case .rest(let next): return next == nil ? [run] : [empty, run]
+        case .off(_, let change, let next):
+            if case .moved = change.kind { return [] }
+            return next == nil ? [run] : [empty, run]
+        case .today, .upNext, .startsLater, .done, .weekDone: return []
+        }
+    }
+
+    /// The next workout, started early.
+    private static func now(_ day: ProgramDay) -> Choice {
+        Choice(title: String(localized: "Start \(day.name) now"), isPlanned: false, route: .startDay(day))
+    }
+
+    private static var empty: Choice {
+        Choice(
+            title: String(localized: "Empty workout"), systemImage: "plus", isPlanned: false, route: .startWorkout)
+    }
+
+    private static var run: Choice {
+        Choice(title: String(localized: "Run or walk"), systemImage: "figure.run", isPlanned: false, route: .trackRun)
+    }
+
+    private static var askAI: Choice {
+        Choice(title: String(localized: "Ask your AI"), systemImage: "sparkles", route: .newProgram(.ask))
     }
 }

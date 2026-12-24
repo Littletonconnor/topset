@@ -6,7 +6,7 @@ import Testing
 
 @Suite("Friends on Home")
 struct FriendsHomeTests {
-    @Test("the invite card waits for a second finished workout, and never returns once closed or with a friend")
+    @Test("the invite row waits for a second finished workout, and never returns once closed or with a friend")
     func invite() {
         #expect(!FriendsHome.showsInvite(hasFriends: false, closed: false, finished: 0))
         #expect(!FriendsHome.showsInvite(hasFriends: false, closed: false, finished: 1))

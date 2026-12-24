@@ -27,13 +27,19 @@ struct HomeHighlight: Identifiable, Equatable {
     /// The highlights for this week, a lift first. A lift counts once its line
     /// moves as far as its own page calls a change, and a record older than a
     /// week is old news. The lift is the most-trained one that moved and is not
-    /// on a pinned card.
+    /// on a pinned card; one whose new best is news itself isn't praised twice.
     static func from(
         _ data: HomeData, skipping pinned: Set<String> = [], size: MonthChallenge.Size = .challenging
     ) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
+        let record = data.latestRecord
+        let isNews = record.map { data.now.timeIntervalSince($0.date) < 7 * 86_400 } ?? false
+        let praised = isNews ? record?.exerciseID : nil
         let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
-            .first { $0.trendChangeLb != nil }
+            .first { lift in
+                guard let change = lift.trendChangeLb else { return false }
+                return change < 0 || lift.exerciseID != praised
+            }
         if let lift = moved, let change = lift.trendChangeLb, let now = lift.trend.last {
             let id = lift.exerciseID
             let amount = loadLabel(abs(change), whole: true)
@@ -44,7 +50,7 @@ struct HomeHighlight: Identifiable, Equatable {
                     detail: "Est. max \(loadLabel(now, whole: true)) · 12 weeks", points: lift.trend,
                     route: .exercise(id: id)))
         }
-        if let record = data.latestRecord, data.now.timeIntervalSince(record.date) < 7 * 86_400 {
+        if isNews, let record {
             found.append(
                 HomeHighlight(
                     id: "\(recordID)\(record.name)-\(record.dayText)", mark: .symbol("star.fill", tint: Palette.record),
@@ -87,7 +93,7 @@ struct HomeHighlight: Identifiable, Equatable {
             detail: challenge.reached
                 ? reachedDetail(done: challenge.done, target: challenge.target)
                 : "\(challenge.done) so far · \(left) to go",
-            points: [], route: .history)
+            points: [], route: .calendar)
     }
 
     /// "9 days, 1 past your goal", or "8 days, right on your goal".

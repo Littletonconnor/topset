@@ -23,7 +23,7 @@ struct AskAIScreenTests {
         #expect(AskAIScreen.intro(two).hasSuffix("Your AI builds it from your training, for you to review."))
         #expect(AskAIScreen.intro(one, topic: .program(programID: "p")).hasPrefix("Tell ChatGPT what's going on"))
         let none = AskAIChoice(connections: [], remembered: nil)
-        #expect(AskAIScreen.intro(none).hasPrefix("Pick what this block is for, then connect"))
+        #expect(AskAIScreen.intro(none).hasPrefix("Connect the AI you already use"))
         #expect(AskAIScreen.intro(none, topic: .program(programID: "p")).hasPrefix("Connect the AI you already use"))
         #expect(AskAIScreen.firstStepTitle(.cursor) == "Ask in Grok Build")
     }

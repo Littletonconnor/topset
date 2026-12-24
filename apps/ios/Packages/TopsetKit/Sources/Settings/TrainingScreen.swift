@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Training: how weights go up and by how much, rest timers, when to
+/// You › Weights, rest and effort: how weights go up and by how much, rest timers, when to
 /// ask for RPE, and how the live workout behaves. Weight steps come from the
 /// default gym's plates and dumbbells; Set my own shows the four pickers.
 struct TrainingScreen: View {
@@ -42,7 +42,7 @@ struct TrainingScreen: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("Training")
+        .navigationTitle("Weights, rest and effort")
         .navigationBarTitleDisplayMode(.inline)
         .cue(.selection, trigger: preferences.progression)
         .onChange(of: preferences.restCompoundSeconds) { save() }
@@ -91,9 +91,13 @@ struct TrainingScreen: View {
         )
     }
 
+    private var rpeTitle: LocalizedStringKey {
+        EffortScale.current == .rpe ? "Ask for RPE" : "Ask for reps left"
+    }
+
     private var rpeSection: some View {
         Section {
-            Picker("Ask for RPE", selection: rpePrompt) {
+            Picker(rpeTitle, selection: rpePrompt) {
                 ForEach(Preferences.RPEPrompt.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -101,7 +105,7 @@ struct TrainingScreen: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } header: {
-            InfoHeader("Ask for RPE", topic: .rpe)
+            InfoHeader(rpeTitle, topic: .rpe)
         } footer: {
             Text("Optional, and never asked on warm-ups.")
         }

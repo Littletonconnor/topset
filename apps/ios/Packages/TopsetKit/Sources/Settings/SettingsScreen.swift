@@ -99,7 +99,9 @@ public struct SettingsScreen: View {
         }
         Section(label: "Training") {
             row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "ruler")
-            row(.training, "Training", detail: Self.trainingSummary(athlete.preferences), symbol: "dumbbell")
+            row(
+                .training, "Weights, rest and effort", detail: Self.trainingSummary(athlete.preferences),
+                symbol: "dumbbell")
         }
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
@@ -196,7 +198,7 @@ extension SettingsScreen {
 
     private func accountScreen(_ athlete: Athlete) -> some View {
         AccountScreen(
-            athlete: athlete, syncStatus: syncStatus,
+            athlete: athlete,
             onSignIn: { onRoute(.signIn) },
             onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
             onSignOut: {

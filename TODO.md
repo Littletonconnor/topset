@@ -39,7 +39,8 @@ named, or tell any thread.
       You picked A · Summary with a week calendar on top; it is built per
       [RFC 0027](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0027-home-as-a-summary.md). On the next TestFlight
       build, check the week strip's lifted and planned days, Today's lifts,
-      Highlights and Edit Pinned, and say what feels off.
+      Waiting on you, Your progress with See all, and Edit Pinned, and say what
+      feels off.
 - [ ] 🙋 **Check the end of a rest on your phone** (since 17 Dec; thread
       "Show rest and next set on the Lock Screen";
       [Widgets and notifications page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2x),

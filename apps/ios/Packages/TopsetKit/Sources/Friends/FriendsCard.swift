@@ -50,7 +50,7 @@ struct FriendsCard: View {
     private var bars: some View {
         VStack(spacing: Space.s1) {
             HStack {
-                Text("Friends this week").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text("Workouts this week").font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.s2)
                 Chevron()
             }

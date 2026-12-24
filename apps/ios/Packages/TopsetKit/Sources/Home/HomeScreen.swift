@@ -37,8 +37,12 @@ public enum HomeRoute: Equatable, Sendable {
     case gym
     /// One of the AI's saved reports.
     case report(id: String)
-    /// The History tab, from the Calendar and Consistency widgets.
+    /// The History tab: every lift.
     case history
+    /// History's calendar on this month, from the week, your month's challenge and the Calendar and Consistency widgets.
+    case calendar
+    /// Track a run or walk.
+    case trackRun
     /// Body weight, measurements and photos, from the Bodyweight widget.
     case body
     /// The finished program again, from next Monday.
@@ -47,38 +51,36 @@ public enum HomeRoute: Equatable, Sendable {
     case checkIn(WeeklyCheckIn)
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
-    /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
+    /// A new program: found for the lifter, or asked of their AI.
     case newProgram(NewProgram)
 
     public enum NewProgram: Equatable, Sendable {
         /// Find my program: two questions, then a ready-made one.
         case forMe
-        case build
-        case copy
         case ask
     }
 }
 
 /// Home (the Today tab), as a summary like Apple's Health: this week's
 /// days at the top, lifted against planned; Today's card with the day's
-/// lifts and its one blue button, in view without scrolling; a check-in or
-/// an AI's draft waiting for the lifter; Highlights, which Topset writes from the
-/// log and a connected AI adds findings to; Friends; then Pinned, the charts the
-/// lifter chose, in a list they edit. While a workout runs, the workout bar
-/// above the tabs takes the place of Today's card. Home is complete with no
-/// AI, no Health and no history: Highlights takes no space with nothing to
-/// say, and each pinned chart shows its own empty state.
+/// lifts and its one blue button, in view without scrolling. Under it, three
+/// titled sections, always in this order: Waiting on you, everything that
+/// needs an answer; Your progress, this week's news and the numbers the lifter
+/// pinned, three rows with the rest behind See all; and Friends, last. A
+/// section with nothing to say isn't there, so Home is complete with no AI, no
+/// Health and no history. While a workout runs, the workout bar above the tabs
+/// takes the place of Today's card.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
     /// Workouts back so far while a signed-in account's history restores; nil otherwise.
     let restoredSoFar: Int?
-    /// Friends, between Highlights and Pinned: an invite before the first
-    /// friend, then challenges and a row into Friends. `AppFeature` builds it,
-    /// since features never import each other.
+    /// Friends, the last section. `AppFeature` builds it, since features never
+    /// import each other.
     let friends: () -> AnyView
-    /// A race a friend is waiting for an answer to, and one just over, under Today's card.
-    let waitingFriends: () -> AnyView
+    /// Hands Home's list what friends are waiting on the lifter for: a race to
+    /// answer, one just over, a run together. It opens each one itself.
+    let waitingFriends: (_ list: @escaping ([WaitingItem]) -> AnyView) -> AnyView
 
     @Environment(\.modelContext) var context
     @Environment(\.openURL) var openURL
@@ -100,6 +102,8 @@ public struct HomeScreen: View {
     @State var data = HomeData()
     @State var built = false
     @State var sheet: HomeSheet?
+    /// Your progress is open, from See all.
+    @State var showsProgress = false
     /// Worked out when the data changes, never in `body`.
     @State var today = HomeToday.noProgram
     /// What this week changed about today's session, and why.
@@ -110,7 +114,7 @@ public struct HomeScreen: View {
     @State var items: [HomeItemRecord] = []
     /// This week's days lifted against planned, for the week card.
     @State var week = WeekPlan(data: HomeData())
-    /// What Topset noticed in the log, for Highlights.
+    /// What Topset noticed in the log, for Your progress.
     @State var highlights: [HomeHighlight] = []
     /// The workout to come as it would open: this week's sets and each lift's starting load.
     @State var opening: OpeningDay?
@@ -128,7 +132,7 @@ public struct HomeScreen: View {
     @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
     /// What a new lifter has done of Today's offers under the workout.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
-    /// The recaps opened so far, whose rows have left Highlights.
+    /// The recaps opened so far, whose rows have left Your progress.
     @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
@@ -141,7 +145,7 @@ public struct HomeScreen: View {
     public init(
         now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil,
         friends: @escaping () -> AnyView = { AnyView(EmptyView()) },
-        waitingFriends: @escaping () -> AnyView = { AnyView(EmptyView()) },
+        waitingFriends: @escaping (@escaping ([WaitingItem]) -> AnyView) -> AnyView = { $0([]) },
         onRoute: @escaping (HomeRoute) -> Void
     ) {
         self.now = now
@@ -159,7 +163,7 @@ public struct HomeScreen: View {
     private var page: some View {
         VStack(alignment: .leading, spacing: Space.s5) {
             if built {
-                WeekStrip(week: week) { onRoute(.history) }
+                WeekStrip(week: week) { onRoute(.calendar) }
             }
             if connectivity.isOffline { offlineLine }
             if let restoredSoFar { restoringLine(restoredSoFar) }
@@ -168,11 +172,12 @@ public struct HomeScreen: View {
             // Right under the week, so its Start sits above the tab bar on
             // first sight whatever check-ins and drafts wait below it.
             if built, running.isEmpty { todayCard }
-            offers
-            waiting
-            waitingFriends()
+            waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
             starter
-            if built { sections }
+            if built {
+                progress
+                friends()
+            }
         }
         .padding(.horizontal, Space.s4)
         .padding(.top, Space.s2)
@@ -182,6 +187,8 @@ public struct HomeScreen: View {
     }
 
     public var body: some View {
+        // Worked out here, not in the destination's closure, so an open page keeps up with the log.
+        let progressScreen = self.progressScreen
         NavigationStack {
             ScrollView {
                 page
@@ -202,6 +209,13 @@ public struct HomeScreen: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { commitClearing() }
             }
+            .navigationDestination(isPresented: $showsProgress) {
+                progressScreen.toast($toast) { commitClearing() }
+                    .onDisappear {
+                        commitClearing()
+                        toast = nil
+                    }
+            }
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
@@ -210,15 +224,16 @@ public struct HomeScreen: View {
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
                 items = HomeStarter.withoutRetired(layouts.first?.items ?? [])
-                highlights = found()
             }
-            .sheet(item: $sheet) { content(for: $0) }
         }
+        // On the stack, so Your progress opens the same sheets Today does.
+        .sheet(item: $sheet) { content(for: $0) }
     }
 
     @ViewBuilder
     private var headerButtons: some View {
         MoreMenu {
+            Button("Run or walk", systemImage: "figure.run") { onRoute(.trackRun) }
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
             if !connections.isEmpty {
                 Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }

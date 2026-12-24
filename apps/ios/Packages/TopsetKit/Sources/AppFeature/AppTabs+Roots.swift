@@ -19,7 +19,7 @@ extension AppTabs {
                 now: inputs.now,
                 restoredSoFar: sync.restoredSoFar,
                 friends: { AnyView(friendsSection) },
-                waitingFriends: { AnyView(FriendsWaitingSection(sync: sync)) },
+                waitingFriends: { list in AnyView(FriendsWaiting(sync: sync, list: list)) },
                 onRoute: { openFromHome($0) }
             )
             .pageWidth()
@@ -43,10 +43,11 @@ extension AppTabs {
     var historyTab: SteadyTab<some View> {
         var inputs = inputs
         inputs.bottomTaken = accessoryBar.isShown
+        inputs.calendarAsked = calendarAsked
         return SteadyTab(inputs: inputs) { [inputs] in
             HistoryScreen(
                 onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
-                bottomTaken: inputs.bottomTaken,
+                calendarAsked: $calendarAsked, bottomTaken: inputs.bottomTaken,
                 onAgain: startAgain,
                 links: PastWorkoutLinks(
                     share: { AnyView(ShareSheet(moments: [$0])) }, edit: { AnyView(EditSetsScreen(workout: $0)) }),

@@ -29,9 +29,9 @@ struct HomeHighlightTests {
     func strength() {
         let found = HomeHighlight.from(data(trend: [300, 305, 320], recordAgo: nil))
         #expect(found.count == 1)
-        #expect(found.first?.sentence.hasPrefix("Back squat est. max is up") == true)
+        #expect(found.first?.sentence.hasPrefix("Back squat is up") == true)
         #expect(found.first?.points == [300, 305, 320])
-        #expect(found.first?.detail.hasPrefix("320") == true)
+        #expect(found.first?.detail.hasPrefix("Est. max 320") == true)
         #expect(found.first?.route == .exercise(id: "back-squat"))
         #expect(HomeHighlight.from(data(trend: [320, 300], recordAgo: nil)).first?.sentence.contains("down") == true)
     }
@@ -73,7 +73,17 @@ struct HomeHighlightTests {
         let found = HomeHighlight.from(data(trend: [], recordAgo: 2))
         #expect(found.map(\.sentence) == ["New best on Bench press"])
         #expect(found.first?.route == .exercise(id: "bench-press"))
-        #expect(HomeHighlight.from(data(trend: [], recordAgo: 2), recordsPinned: true).isEmpty)
+        #expect(found.first?.isRecord == true)
+    }
+
+    @Test("a lift going up isn't praised beside its own new best, though one going down still shows")
+    func onePraise() {
+        var up = data(trend: [300, 320], recordAgo: nil)
+        up.latestRecord = HomeData.Record(
+            exerciseID: "back-squat", name: "Back squat", setText: "255 × 6", date: now.addingTimeInterval(-86_400))
+        #expect(HomeHighlight.from(up).map(\.sentence) == ["New best on Back squat"])
+        up.lifts["back-squat"]?.trend = [320, 300]
+        #expect(HomeHighlight.from(up).first?.id == "strength-back-squat")
     }
 }
 
@@ -86,6 +96,7 @@ extension HomeHighlightTests {
         let asked = try #require(HomeHighlight.monthChallenge(month, size: .challenging))
         #expect(asked.sentence.hasPrefix("Train 14 days in "))
         #expect(asked.detail == "0 so far · 14 to go")
+        #expect(asked.route == .calendar)
         #expect(HomeHighlight.reachedDetail(done: 9, target: 8) == "9 days, 1 past your goal")
         #expect(HomeHighlight.reachedDetail(done: 8, target: 8) == "8 days, right on your goal")
         #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.sentence.hasPrefix("Train 16 days") == true)

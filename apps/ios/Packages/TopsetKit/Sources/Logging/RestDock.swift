@@ -4,11 +4,11 @@ import SwiftUI
 
 /// The rest between sets: one glass bar under the thumb whose own background
 /// is the progress, a rounded blue fill that shrinks to the left inside it.
-/// Three things: the time, the set that's next, Skip. Tap it for the big
+/// Three things: the time, "Rest, then" the set that's next, Skip rest. Tap it for the big
 /// timer with ±15 and presets; swipe it down and it shrinks into a small
 /// pill in the corner, tap the pill to grow it back. In the last ten seconds
 /// the time turns blue and the fill deepens; at zero the bar turns blue in
-/// place, says Go, and Skip becomes the next set's Log. The bar, the pill
+/// place, says Go, and Skip rest becomes the next set's Log. The bar, the pill
 /// and the blue bar are one piece of glass that changes shape. At the largest
 /// text sizes the button drops to a row of its own, so nothing is cut off.
 struct RestDock: View {
@@ -95,7 +95,7 @@ struct RestDock: View {
                         .lineLimit(1)
                         .fixedSize()
                         .frame(minWidth: 64, alignment: .leading)
-                    next(label: String(localized: "Next"), line: upNext?.set)
+                    next(label: Self.label(hasNext: upNext != nil), line: upNext?.set)
                         .foregroundStyle(Palette.ink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,16 +106,15 @@ struct RestDock: View {
             .accessibilityLabel(accessibilityText(seconds))
             .accessibilityHint("Opens the rest timer. Swipe down to tuck it away.")
             Button(action: onSkip) {
-                Text("Skip")
+                Text("Skip rest")
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, Space.s5)
+                    .padding(.horizontal, Space.s4)
                     .barButton(stacked: stacked)
                     .background(Palette.fillControlStrong, in: .capsule)
                     .contentShape(.capsule)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Skip rest")
         }
         .barSize(stacked: stacked)
         .background(alignment: .leading) {
@@ -132,6 +131,11 @@ struct RestDock: View {
     }
 
     static let glassID = "rest"
+
+    /// "Rest, then" over the next set, so the bar says what the clock counts; "Rest" with nothing after it.
+    static func label(hasNext: Bool) -> String {
+        hasNext ? String(localized: "Rest, then") : String(localized: "Rest")
+    }
 
     static func seconds(_ remaining: TimeInterval) -> Int {
         max(0, Int(remaining.rounded(.up)))
@@ -168,7 +172,7 @@ extension RestDock {
         }
     }
 
-    /// A small label over the set: "Next" over "Set 2 · 240 × 4 @ 8". On
+    /// A small label over the set: "Rest, then" over "Set 2 · 240 × 4 @ 8". On
     /// the blue bar both lines take the bar's white ink.
     func next(label: String, line: String?) -> some View {
         VStack(alignment: .leading, spacing: 1) {
@@ -179,6 +183,7 @@ extension RestDock {
             if let line {
                 Text(verbatim: line)
                     .font(.system(.subheadline, weight: .semibold)).monospacedDigit()
+                    .minimumScaleFactor(0.75)
             }
         }
         .lineLimit(1)
@@ -187,7 +192,7 @@ extension RestDock {
     private func accessibilityText(_ seconds: Int) -> String {
         let left = String(localized: "Rest, \(seconds) seconds left")
         guard let upNext else { return left }
-        return "\(left). \(String(localized: "Next")): \(upNext.lift), \(upNext.set)"
+        return "\(left), \(String(localized: "then")) \(upNext.lift), \(upNext.set)"
     }
 }
 

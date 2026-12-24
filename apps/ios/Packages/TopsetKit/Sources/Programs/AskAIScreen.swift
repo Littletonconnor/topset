@@ -33,8 +33,8 @@ struct AskAIScreen: View {
     var body: some View {
         List {
             if choice.entries.count > 1 { picker(choice) }
-            if topic == .newProgram { blockSections }
             if let client = choice.selected {
+                if topic == .newProgram { blockSections }
                 stepsSection(client, choice: choice)
             } else {
                 connectSteps(choice)
