@@ -65,7 +65,8 @@ struct WorkoutLogAgainTests {
         let bench = try #require(lighter.orderedExercises.first)
         #expect(bench.plannedSets == 3)
         #expect(bench.sets.count { $0.type.isWork } == 3)
-        #expect(try #require(bench.targetLoadLb) < load)
+        let lighterLoad = try #require(bench.targetLoadLb)
+        #expect(lighterLoad < load)
         #expect(bench.targetReason?.hasPrefix("Deload week") == true)
     }
 

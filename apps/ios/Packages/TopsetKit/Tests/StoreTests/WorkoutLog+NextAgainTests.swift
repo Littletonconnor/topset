@@ -51,14 +51,16 @@ struct WorkoutLogNextAgainTests {
     func givenUp() throws {
         _ = try train("Arms", "dumbbell-curl", day: 0)
         let upper = try train("Upper", "barbell-bench-press", day: 30)
-        #expect(try log.nextAgain(from: recent(), for: nil)?.workoutID == upper.id)
+        let next = log.nextAgain(from: try recent(), for: nil)
+        #expect(next?.workoutID == upper.id)
     }
 
     @Test("a workout never named is offered without one, and an empty log offers nothing")
     func unnamed() throws {
-        #expect(try log.nextAgain(from: recent(), for: nil) == nil)
+        #expect(log.nextAgain(from: [], for: nil) == nil)
         _ = try train(nil, "barbell-bench-press", day: 0)
-        #expect(try log.nextAgain(from: recent(), for: nil)?.isNamed == false)
+        let next = log.nextAgain(from: try recent(), for: nil)
+        #expect(next?.isNamed == false)
     }
 
     @Test("starting it opens the same lifts, and a running workout is never replaced")
