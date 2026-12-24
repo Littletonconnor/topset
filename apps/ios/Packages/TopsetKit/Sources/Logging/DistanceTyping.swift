@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// A distance as the lifter types it.
-enum DistanceTyping {
+nonisolated enum DistanceTyping {
     /// "2.41", or "4180" for a rower.
     static func text(_ metres: Double, scale: DistanceUnit) -> String {
         let value = scale.value(ofMetres: metres)

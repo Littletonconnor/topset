@@ -97,16 +97,20 @@ public enum RunQuery {
 
     /// One run, walk or other cardio by its workout's id.
     public static func run(_ workoutID: String, in context: ModelContext) -> RunSummary? {
-        var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == workoutID })
-        descriptor.fetchLimit = 1
-        guard let workout = Diagnostics.attempt({ try context.fetch(descriptor) })?.first else { return nil }
-        return workout.orderedExercises.first { CardioExercises.isCardio($0.exerciseID) }.flatMap(summary)
+        workout(workoutID, in: context)?
+            .orderedExercises.first { CardioExercises.isCardio($0.exerciseID) }.flatMap(summary)
     }
 
     /// How hard the lifter said it was, as stored now.
     public static func effort(of run: RunSummary, in context: ModelContext) -> String? {
-        WorkoutLog(context: context).workout(run.workoutID)?
+        workout(run.workoutID, in: context)?
             .orderedExercises.first { $0.exerciseID == run.exerciseID }?.run?.effort
+    }
+
+    private static func workout(_ id: String, in context: ModelContext) -> Workout? {
+        var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
     private static func summary(_ row: WorkoutExercise) -> RunSummary? {
