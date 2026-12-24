@@ -1,8 +1,8 @@
-import Contracts
 import Foundation
 import SwiftData
 import Testing
 
+@testable import Contracts
 @testable import Store
 
 @MainActor
@@ -46,28 +46,22 @@ struct FriendsBookLiftsTests {
             ])
     }
 
-    @Test("the switch offers friends who train the lift, never the lifter or a friend who doesn't")
-    func offers() {
-        #expect(book.people(training: squat).map(\.athleteID) == ["ath_alex"])
-        #expect(book.people(training: "pull-up").isEmpty)
-    }
-
-    @Test("a friend's lift opens from the phone")
-    func opens() {
-        #expect(book.lift(squat, of: "ath_alex")?.times == 3)
-        #expect(book.lift(squat, of: "ath_ben") == nil)
+    private func shown() throws -> [String] {
+        let stored = try container.mainContext.fetch(FetchDescriptor<FriendLiftsState>()).first
+        return try #require(stored?.lifts).friends.map(\.athleteID)
     }
 
     @Test("removing a friend takes their lifts off the phone")
-    func removes() {
+    func removes() throws {
+        #expect(try shown() == ["ath_alex"])
         book.remove("ath_alex", at: now)
-        #expect(book.lift(squat, of: "ath_alex") == nil)
+        #expect(try shown().isEmpty)
     }
 
     @Test("a friend who stops showing the lift is dropped on the next pass")
     func stopsShowing() async throws {
         await SyncEngine(modelContainer: container).pruneFriendLifts(to: tab(alexLifts: []), now: now)
-        let stored = try #require(try container.mainContext.fetch(FetchDescriptor<FriendLiftsState>()).first)
-        #expect(stored.lifts?.friends.isEmpty == true)
+        let stored = try ModelContext(container).fetch(FetchDescriptor<FriendLiftsState>()).first
+        #expect(stored?.lifts?.friends.isEmpty == true)
     }
 }

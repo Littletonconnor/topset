@@ -10,6 +10,9 @@ struct LiftDotsCard: View {
     /// The ranges to offer; the control goes when there is nothing to choose.
     let periods: [ExerciseScreen.Period]
     let lift: LiftDots
+    /// The lifter's own dots behind a friend's, and the friend's colour.
+    var behind: LiftDots?
+    var color = Palette.statusUp
     @Binding var selected: LiftDots.Dot?
 
     var body: some View {
@@ -28,7 +31,7 @@ struct LiftDotsCard: View {
                 }
                 if !lift.dots.isEmpty {
                     DotChart(
-                        lift: lift, selected: $selected)
+                        lift: lift, color: color, behind: behind, selected: $selected)
                 }
             }
         }
@@ -37,8 +40,8 @@ struct LiftDotsCard: View {
     private var figures: some View {
         FigureRow {
             Figure(
-                title: lift.measure.title, value: lift.now.map(decimalText) ?? "\u{2013}",
-                unit: lift.now.map { lift.measure.unit($0) }, detail: change)
+                title: lift.measure.title, value: lift.now.map(lift.measure.number) ?? "\u{2013}",
+                unit: lift.now.flatMap { lift.measure.unit($0) }, detail: change)
             Figure(
                 title: String(localized: "Frequency"), value: lift.frequency.value, unit: lift.frequency.unit,
                 detail: Text(verbatim: lift.frequency.detail).foregroundStyle(Palette.ink2))
@@ -59,7 +62,7 @@ struct LiftDotsCard: View {
     private func day(_ dot: LiftDots.Dot) -> some View {
         Figure(
             title: dot.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()),
-            value: decimalText(dot.value), unit: lift.measure.unit(dot.value),
+            value: lift.measure.number(dot.value), unit: lift.measure.unit(dot.value),
             detail: Text(verbatim: dot.sets).foregroundStyle(Palette.ink2))
     }
 

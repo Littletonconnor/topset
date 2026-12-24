@@ -33,6 +33,8 @@ public struct ExerciseScreen: View {
     let day: String?
 
     @Environment(\.modelContext) var context
+    /// The friend whose lift is shown in place of the lifter's own.
+    @State var friendID: String?
     @State var history: ExerciseHistory?
     /// The lift's chart for the range, built off the main actor.
     @State var dots: LiftDots?
@@ -61,9 +63,10 @@ public struct ExerciseScreen: View {
     /// This week's finished workouts, for Your muscles this week.
     @Query var thisWeek: [Workout]
 
-    public init(exerciseID: String, day: String? = nil) {
+    public init(exerciseID: String, day: String? = nil, friendID: String? = nil) {
         self.exerciseID = exerciseID
         self.day = day
+        _friendID = State(initialValue: friendID)
         let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
         _thisWeek = Query(WorkoutQuery.completed(in: week))
     }
@@ -81,8 +84,11 @@ public struct ExerciseScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header
+                LiftPeopleRow(exerciseID: exerciseID, friendID: $friendID)
                 if let history {
-                    if history.sessions.isEmpty {
+                    if let friendID {
+                        FriendLiftPage(exerciseID: exerciseID, friendID: friendID, history: history)
+                    } else if history.sessions.isEmpty {
                         NextTimeCard(next: nextTime, last: nil)
                         firstTime
                     } else if measureBest == nil {

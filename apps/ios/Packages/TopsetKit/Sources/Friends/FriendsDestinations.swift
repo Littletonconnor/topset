@@ -7,6 +7,12 @@ struct FriendPageRoute: Hashable {
     let friendID: String
 }
 
+/// A friend's lift in History, pushed from their page.
+public struct FriendLiftRoute: Hashable {
+    public let exerciseID: String
+    public let friendID: String
+}
+
 /// Every screen Friends pushes from Home: Friends itself, a friend's page, a
 /// challenge, the links at its foot and one lift's board.
 struct FriendsDestinations: ViewModifier {
@@ -14,6 +20,7 @@ struct FriendsDestinations: ViewModifier {
     let onSignIn: () -> Void
     let onTrackRun: () -> Void
     let onStartWorkout: () -> Void
+    let lift: (FriendLiftRoute) -> AnyView
     let sex: String?
 
     func body(content: Content) -> some View {
@@ -23,6 +30,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }
+            .navigationDestination(for: FriendLiftRoute.self) { lift($0) }
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(
                     raceID: route.raceID, sync: sync, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout)
