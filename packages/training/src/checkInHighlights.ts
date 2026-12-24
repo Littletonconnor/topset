@@ -92,7 +92,8 @@ function muscleHighlights(input: CheckInInput, answer: "add" | "remove"): Draft[
     }
     const band = GROUP_TARGETS[m.group];
     const to = answer === "add" ? Math.min(m.sets + VOLUME_STEP, band.max) : Math.max(m.sets - VOLUME_STEP, band.min);
-    if (to === m.sets) {
+    // Already past that end of the band: the clamp would turn the change around.
+    if (answer === "add" ? to <= m.sets : to >= m.sets) {
       return [];
     }
     const kind = answer === "add" ? "muscle_add" : "muscle_remove";
