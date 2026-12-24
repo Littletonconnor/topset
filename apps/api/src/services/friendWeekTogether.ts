@@ -1,4 +1,4 @@
-// The week the reader and their friends share: the plates on one bar, one for
+// The week the reader and their friends share: a plate on their own bar for
 // each planned workout done, and how far each has walked and run since Monday.
 // Someone who doesn't share their days is on neither.
 import type { WeekTogether } from "@topset/schema/friends.ts";

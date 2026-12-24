@@ -73,7 +73,7 @@ extension DemoFriends {
     var tab: FriendsTabRecord? {
         read([
             "people": [
-                person(Self.sam, trained: 2, planned: 3), person(Self.riley, trained: 3, planned: 4),
+                person(Self.sam, trained: 2, planned: barIsFull ? 3 : 4), person(Self.riley, trained: 3, planned: 4),
                 person(Self.maya, trained: 3, planned: 3), person(Self.jo, trained: 1, planned: 2),
                 person(Self.alexandra, trained: 0, planned: 2), person(Self.theo, trained: nil, planned: nil),
                 person(Self.priya, trained: nil, planned: nil), person(Self.ben, trained: nil, planned: nil),
@@ -199,7 +199,7 @@ extension DemoFriends {
         ]
     }
 
-    /// Nine of the week's 14 workouts, or all of them, and four people on the trail.
+    /// Nine of the week's 15 workouts, or all of 14, and four people on the trail.
     private var weekTogether: JSON {
         let rest = [(Self.sam, true), (Self.jo, false), (Self.alexandra, false), (Self.alexandra, true)]
         let order =
@@ -207,12 +207,14 @@ extension DemoFriends {
                 (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.jo, false), (Self.maya, true),
                 (Self.sam, false), (Self.riley, false), (Self.maya, false), (Self.riley, true),
             ] + (barIsFull ? rest + [(Self.riley, false)] : [])
-        let plates = order.map { person, best -> JSON in
-            ["athlete_id": person.id, "local_date": ago(0), "new_best": best]
+        // Each person's newest is today, and the ones before it a day apart.
+        let plates = order.enumerated().map { place, plate -> JSON in
+            let since = order[(place + 1)...].count { $0.0.id == plate.0.id }
+            return ["athlete_id": plate.0.id, "local_date": ago(since), "new_best": plate.1]
         }
         let distances = [(Self.maya, 14_800.0), (Self.sam, 10_300.0), (Self.jo, 8200.0), (Self.riley, 3700.0)]
         return [
-            "from": day(0), "planned": 14, "plates": plates,
+            "from": day(0), "planned": barIsFull ? 14 : 15, "plates": plates,
             "distances": distances.map { person, metres -> JSON in ["athlete_id": person.id, "metres": metres] },
         ]
     }

@@ -3,9 +3,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Friends on Today, in one card: this week's bar, this week's trail, and one
-/// line about a person. The pictures open Friends; the line opens the workout
-/// it is about, with Cheer beside it. Cheers on the lifter's own workout come
+/// Friends on Today, in one card: a bar each for the lifter and the
+/// last two to train, this week's trail, and one line about a person. The
+/// pictures open Friends; the line opens the workout it is about, with Cheer beside it. Cheers on the lifter's own workout come
 /// before a friend's news, because that is what the lifter came to find.
 struct FriendsCard: View {
     let home: FriendsHome
@@ -24,7 +24,7 @@ struct FriendsCard: View {
         VStack(spacing: 0) {
             NavigationLink(value: FriendsScreenRoute()) {
                 VStack(spacing: 0) {
-                    if week.showsBar { WeekBar(week: week).frame(height: 146) }
+                    if week.showsBar { bars }
                     if week.showsTrail {
                         WeekTrail(week: week, people: home.tab.people, faceSize: 28).frame(height: 112)
                     }
@@ -50,6 +50,19 @@ struct FriendsCard: View {
         .fullScreenCover(item: $full) { FullBarScreen(full: $0) }
     }
 
+    private var bars: some View {
+        VStack(spacing: Space.s1) {
+            HStack {
+                Text("Friends this week").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .padding(.horizontal, Space.s4)
+            WeekBars(bars: week.bars)
+        }
+        .padding(.vertical, Space.s3)
+    }
+
     private func fullLine(_ bar: FullBar) -> some View {
         Button {
             seenFull = bar.id
@@ -57,8 +70,9 @@ struct FriendsCard: View {
         } label: {
             HStack(spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("You loaded the bar").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text("Everyone’s workouts are done this week").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text("You filled your bar").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text("Every workout you planned this week is done").font(.topsetFootnote).foregroundStyle(
+                        Palette.ink2)
                 }
                 Spacer(minLength: Space.s2)
                 Chevron()
@@ -139,12 +153,15 @@ struct FriendsCard: View {
 /// Cheer on a friend's workout, or that you did. Tapping again takes it back.
 struct CheerButton: View {
     let workout: FriendWorkoutRecord
+    /// Only the hands, or the check, where a bar shares the row.
+    var compact = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label(
+            let label = Label(
                 workout.cheered ? "Cheered" : "Cheer", systemImage: workout.cheered ? "checkmark" : "hands.clap")
+            if compact { label.labelStyle(.iconOnly) } else { label }
         }
         .buttonStyle(PillButtonStyle(prominent: !workout.cheered))
         .accessibilityLabel(

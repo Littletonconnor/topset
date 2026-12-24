@@ -25,8 +25,6 @@ public enum WorkoutLink: Hashable, Identifiable {
     case countsFor(localDate: String)
     /// Who cheered the last workout, over the first set; draws nothing without a cheer.
     case cheers
-    /// The bar friends load together, on Workout complete; draws nothing without friends.
-    case friendsBar
 
     public var id: Self { self }
 }

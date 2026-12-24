@@ -27,17 +27,23 @@ struct FriendNews: Identifiable, Equatable {
     /// "Bench Press 205 × 6" when the workout had a new best.
     var best: String? { lift.flatMap { $0.newBest ? FriendNews.best($0) : nil } }
 
-    /// Everyone the lifter added: newest workout first, then by the server's
-    /// order, how much of their plan they have done.
-    static func all(_ tab: FriendsTabRecord) -> [FriendNews] {
+    /// Everyone the lifter added: whoever trained last first, then by the
+    /// server's order, how much of their plan they have done.
+    ///
+    /// - Parameter lastDays: the day of each person's newest plate, which someone who hides their workouts still has.
+    static func all(_ tab: FriendsTabRecord, lastDays: [String: String] = [:]) -> [FriendNews] {
         let newest = Dictionary(tab.latest.map { ($0.athleteID, $0) }) { first, _ in first }
         let friends = tab.people.filter { !$0.me }.map { FriendNews(friend: $0, workout: newest[$0.athleteID]) }
         let ranked = tab.latest.map(\.athleteID)
-        return friends.enumerated().sorted { one, two in
-            let first = ranked.firstIndex(of: one.element.id) ?? ranked.count + one.offset
-            let second = ranked.firstIndex(of: two.element.id) ?? ranked.count + two.offset
-            return first < second
-        }.map(\.element)
+        let placed = friends.enumerated().map { place, news in
+            (
+                news: news, day: max(lastDays[news.id] ?? "", news.workout?.localDate ?? ""),
+                rank: ranked.firstIndex(of: news.id) ?? ranked.count + place
+            )
+        }
+        return placed.sorted { one, two in
+            one.day == two.day ? one.rank < two.rank : one.day > two.day
+        }.map(\.news)
     }
 
     /// "Push", "3.1 mi walk" or "3.1 mi run".

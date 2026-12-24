@@ -1,6 +1,5 @@
 import DesignSystem
 import Foundation
-import Store
 import Testing
 
 @testable import Contracts
@@ -11,40 +10,38 @@ import Testing
 struct FullBarTests {
     private let monday = "2026-12-21"
 
-    private func full(planned: Int) -> FullBar? {
+    private func full(mine: Int, friends: Int) -> FullBar? {
         let tab = FriendsTabRecord(
             people: [
-                FriendRecord(athleteID: "me", displayName: "Sam", me: true),
-                FriendRecord(athleteID: "j", displayName: "Jo Park", me: false),
-            ],
-            latest: [
-                FriendWorkoutRecord(
-                    sessionID: "ses_1", athleteID: "j", displayName: "Jo Park", name: "Lower", localDate: "2026-12-22",
-                    minutes: 50, lifts: [], cheeredBy: [], cheered: false)
-            ],
+                FriendRecord(
+                    athleteID: "me", displayName: "Sam", me: true,
+                    week: FriendWeekRecord(trained: 1, planned: mine)),
+                FriendRecord(
+                    athleteID: "j", displayName: "Jo Park", me: false,
+                    week: FriendWeekRecord(trained: 1, planned: friends)),
+            ], latest: [],
             week: .init(
-                from: monday, planned: planned,
+                from: monday, planned: mine + friends,
                 plates: [
                     .init(athleteID: "me", localDate: "2026-12-21", newBest: true),
                     .init(athleteID: "j", localDate: "2026-12-22"),
                 ], distances: [.init(athleteID: "me", metres: 8000)]), strength: [])
-        let now = LocalDate.date(from: "2026-12-22") ?? .now
-        return FullBar(FriendsWeek(tab: tab, own: OwnWeek(), monday: monday), tab: tab, monday: monday, now: now)
+        return FullBar(FriendsWeek(tab: tab, own: OwnWeek(), monday: monday), monday: monday)
     }
 
-    @Test("says who finished it and who went furthest")
-    func finished() throws {
-        let bar = try #require(full(planned: 2))
-        #expect(bar.last?.line == "Jo put the last plate on")
-        #expect(bar.last?.detail == "Lower, Today")
-        #expect(bar.furthest?.line == "You went furthest")
-        #expect(bar.furthest?.detail == FriendsText.distance(8000))
-        #expect(bar.week.bests == 1)
-        #expect(bar.id == monday)
+    @Test("is the lifter's own, whatever friends have left, with who else filled theirs")
+    func own() throws {
+        let alone = try #require(full(mine: 1, friends: 3))
+        #expect(alone.bar.count == "1 of 1")
+        #expect(alone.bar.bests == 1)
+        #expect(alone.metres == 8000)
+        #expect(alone.others.isEmpty)
+        #expect(alone.id == monday)
+        #expect(full(mine: 1, friends: 1)?.others.map(\.name) == ["Jo"])
     }
 
-    @Test("waits for every planned workout")
+    @Test("waits for every workout the lifter planned")
     func short() {
-        #expect(full(planned: 3) == nil)
+        #expect(full(mine: 2, friends: 1) == nil)
     }
 }

@@ -63,7 +63,7 @@ struct TodayCard: View {
 
     /// What the card shows: the lift that starts the workout on it, or on a
     /// day that is done or off, the lifter's week as a bar. With friends the
-    /// week's bar is on their card, so this one shows the next workout's lift.
+    /// lifter's bar is on that card, so this one shows the next workout's lift.
     enum Picture: Equatable {
         case lift(String)
         case week(FinishWeek)

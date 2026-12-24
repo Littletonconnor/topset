@@ -2,8 +2,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The week's full bar, over everything: the bar with its clip on, what the
-/// week added up to, who finished it, and Share.
+/// The lifter's full bar, over everything: the bar with its clip on, what
+/// their week added up to, which friends filled theirs too, and Share.
 struct FullBarScreen: View {
     let full: FullBar
 
@@ -13,12 +13,15 @@ struct FullBarScreen: View {
         ScrollView {
             VStack(spacing: Space.s6) {
                 FullBarPicture(full: full)
-                VStack(spacing: 0) {
-                    if let last = full.last { row(last) }
-                    if full.last != nil, full.furthest != nil { Divider().padding(.leading, 68) }
-                    if let furthest = full.furthest { row(furthest) }
+                if !full.others.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(full.others) { friend in
+                            if friend.id != full.others.first?.id { Divider().padding(.leading, 68) }
+                            row(friend)
+                        }
+                    }
+                    .cardSurface()
                 }
-                .cardSurface()
             }
             .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s6)
@@ -27,7 +30,7 @@ struct FullBarScreen: View {
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Space.s2) {
-                PrimaryPictureShareLink("Share", picture: FullBarImage(full: full), named: "The week’s full bar")
+                PrimaryPictureShareLink("Share", picture: FullBarImage(full: full), named: "Your full bar")
                 SecondaryButton("Done") { dismiss() }
             }
             .padding(.horizontal, Space.s4)
@@ -39,12 +42,12 @@ struct FullBarScreen: View {
         .cueOnAppear(.challengeWon)
     }
 
-    private func row(_ person: FullBar.Person) -> some View {
+    private func row(_ person: PersonBar) -> some View {
         HStack(spacing: Space.s3) {
-            FriendFace(id: person.id, name: person.name, color: full.week.colors[person.id])
+            FriendFace(id: person.id, name: person.displayName, color: person.color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: person.line).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: person.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                Text("\(person.name) filled theirs too").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: person.countOfWorkouts).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: 0)
         }

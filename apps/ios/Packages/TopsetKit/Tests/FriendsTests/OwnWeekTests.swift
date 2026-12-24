@@ -44,6 +44,7 @@ struct OwnWeekTests {
         walk(daysAgo: 9, metres: 5000)
         let week = OwnWeek.read(in: container.mainContext, now: now)
         #expect(week.days == [LocalDate.string(for: now.addingTimeInterval(-86_400))])
+        #expect(week.names == [LocalDate.string(for: now.addingTimeInterval(-86_400)): "Upper"])
         #expect(week.metres == 3000)
     }
 

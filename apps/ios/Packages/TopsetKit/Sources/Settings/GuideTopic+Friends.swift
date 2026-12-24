@@ -19,12 +19,13 @@ extension GuideTopic {
                     GuideRow(lead: .symbol("person.badge.plus"), title: "Invite a friend"),
                 ])),
             GuideTopic(
-                id: "bar-and-trail", symbol: "dumbbell", lift: "deadlift", title: "Fill the week's bar together",
+                id: "bar-and-trail", symbol: "dumbbell", lift: "deadlift", title: "Fill your bar beside friends",
                 text:
-                    "Every workout from your plans puts a plate on one bar, and every walk and run moves you up one trail. Both start again on Monday.",
+                    "Everyone has a bar as long as their own plan, and each workout puts a plate on it. Walks and runs move you all up one trail. Both start again on Monday.",
                 place: "Today › Friends",
                 picture: .rows([
-                    GuideRow(lead: .symbol("dumbbell"), title: "The bar", trail: .value("9 of 14")),
+                    GuideRow(lead: .person("You"), title: "You", trail: .value("2 of 4")),
+                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("3 of 4")),
                     GuideRow(lead: .symbol("figure.walk"), title: "The trail", trail: .value("23 \(miles)")),
                 ])),
             GuideTopic(
