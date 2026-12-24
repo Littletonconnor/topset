@@ -1232,9 +1232,12 @@ when only a feature target changed, and Linux CI in under 2.**
       builds' 66.
 - [x] 🤖 Photo sets share two lanes across every pull request, so at most two
       Macs take photos and the rest build.
-- [ ] 🤖 Compile only what changed: the iOS check carries the compiler's
-      output from main's last run to the next one. Record what a warm run
-      saves, or take it out.
+- [x] 🤖 Tried a compilation cache again (24 Dec), and took it out. The run
+      that used it compiled in 14.6 minutes, against 15 to 22 without, but
+      unpacking it took 6 more, on both runs that restored it. Most pull
+      requests touch Store or Contracts, which every screen is compiled
+      against, so little is left to reuse.
+- [x] 🤖 The slowest test, 129 seconds of setup, now takes under 6.
 - [ ] 🤖 Speed up the slowest tests, which each iOS run now lists at the end.
 - [x] 🙋 Stay on the free `macos-26` runner (Connor, 21 Dec): no paid
       `macos-26-xlarge`. Faster checks come from the work above.
