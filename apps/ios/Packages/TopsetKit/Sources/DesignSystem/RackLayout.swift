@@ -1,0 +1,78 @@
+import CoreGraphics
+
+/// Where the rack stands in the picture: a bar for each level, the lowest at
+/// the bottom, on the right so that the levels' names have clear sky beside them.
+struct RackLayout: Equatable {
+    let size: CGSize
+    let step: CGFloat
+    /// The rack's middle, across.
+    let middle: CGFloat
+    /// From the middle to an upright.
+    let half: CGFloat
+    /// Makes room for a very heavy bar by drawing its plates thinner.
+    let squeeze: CGFloat
+    private let count: Int
+
+    /// The land in front of the rack.
+    static let foreground: CGFloat = 18
+    /// From an upright to the first plate, and past the last plate.
+    static let collar: CGFloat = 12
+    static let sleeve: CGFloat = 10
+    /// Between two plates.
+    static let gap: CGFloat = 1
+    /// How far above the top bar the uprights go, and how far below the lowest their feet are, in steps.
+    private static let above: CGFloat = 0.66
+    private static let below: CGFloat = 0.72
+
+    /// - Parameters:
+    ///   - top: the height at the top that words need.
+    init(size: CGSize, top: CGFloat, bars: [RackBar]) {
+        self.size = size
+        count = max(bars.count, 1)
+        let steps = CGFloat(count - 1) + Self.above + Self.below
+        step = min(max((size.height - Self.foreground - top) / (steps + 0.3), 24), 84)
+        middle = size.width * 0.635
+        let room = size.width - middle - Self.collar - Self.sleeve - 2
+        if bars.contains(where: \.isDumbbells) {
+            half = min(90, room)
+            squeeze = 1
+        } else {
+            let heaviest = bars.map { $0.edges.reduce(0) { $0 + $1.width + Self.gap } }.max() ?? 0
+            half = min(70, max(52, room - heaviest))
+            squeeze = min(1, (room - half) / max(heaviest, 1))
+        }
+    }
+
+    /// Where the rack's feet are.
+    var ground: CGFloat { size.height - Self.foreground }
+    /// The top of the uprights.
+    var crown: CGFloat { height(of: Double(count - 1)) - step * Self.above }
+
+    /// How far down a level's bar is; part of the way between two while the sun climbs.
+    func height(of level: Double) -> CGFloat { ground - step * Self.below - step * CGFloat(level) }
+
+    /// The plate in the sky, behind a level's bar.
+    func sun(at level: Double) -> CGRect {
+        let radius = min(size.width * 0.32, step * 1.9)
+        return CGRect(x: middle - radius, y: height(of: level) - radius, width: radius * 2, height: radius * 2)
+    }
+
+    /// How large a dumbbell's head is, `size` of the way from the lightest drawn to the heaviest.
+    func head(_ size: Double) -> CGSize {
+        let share = 0.5 + 0.5 * CGFloat(size)
+        return CGSize(width: 17 * share, height: step * 0.69 * share)
+    }
+
+    /// What a pin stands on: the bar itself, or the shelf under a pair of dumbbells.
+    func rest(of level: Int, load: RackBar.Load) -> CGFloat {
+        let height = height(of: Double(level))
+        if case .dumbbells(let size) = load { return height + head(size).height / 2 }
+        return height - 2
+    }
+
+    /// A name and its weight take a line each, or share one where the bars are close together.
+    var stacksNames: Bool { step >= 44 }
+
+    /// How wide the names may be before they reach the plates.
+    var nameWidth: CGFloat { max(90, middle - half - Self.collar - 40) }
+}

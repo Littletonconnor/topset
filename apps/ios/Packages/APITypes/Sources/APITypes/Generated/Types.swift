@@ -35861,6 +35861,8 @@ extension Components {
             package var week: Components.Schemas.WeekTogether
             /// - Remark: Generated from `#/components/schemas/FriendsTab/strength`.
             package var strength: [Components.Schemas.StrengthBoard]
+            /// - Remark: Generated from `#/components/schemas/FriendsTab/gains`.
+            package var gains: [Components.Schemas.StrengthBoard]
             /// Creates a new `FriendsTab`.
             ///
             /// - Parameters:
@@ -35869,18 +35871,21 @@ extension Components {
             ///   - mine:
             ///   - week:
             ///   - strength:
+            ///   - gains:
             package init(
                 people: [Components.Schemas.Friend],
                 latest: [Components.Schemas.FriendWorkout],
                 mine: [Components.Schemas.FriendWorkout],
                 week: Components.Schemas.WeekTogether,
-                strength: [Components.Schemas.StrengthBoard]
+                strength: [Components.Schemas.StrengthBoard],
+                gains: [Components.Schemas.StrengthBoard]
             ) {
                 self.people = people
                 self.latest = latest
                 self.mine = mine
                 self.week = week
                 self.strength = strength
+                self.gains = gains
             }
             package enum CodingKeys: String, CodingKey {
                 case people
@@ -35888,6 +35893,7 @@ extension Components {
                 case mine
                 case week
                 case strength
+                case gains
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -35911,12 +35917,17 @@ extension Components {
                     [Components.Schemas.StrengthBoard].self,
                     forKey: .strength
                 )
+                self.gains = try container.decode(
+                    [Components.Schemas.StrengthBoard].self,
+                    forKey: .gains
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "people",
                     "latest",
                     "mine",
                     "week",
-                    "strength"
+                    "strength",
+                    "gains"
                 ])
             }
         }

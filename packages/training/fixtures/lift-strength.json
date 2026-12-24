@@ -1,0 +1,331 @@
+{
+  "cases": [
+    {
+      "name": "the hardest set wins, not the heaviest",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-12-20",
+          "e1rm_lb": 152,
+          "sets": [
+            {
+              "load_lb": 115,
+              "reps": 7,
+              "rpe": 8
+            },
+            {
+              "load_lb": 120,
+              "reps": 3,
+              "rpe": 8
+            }
+          ]
+        }
+      ],
+      "level_set": {
+        "load_lb": 115,
+        "reps": 7,
+        "rpe": 8,
+        "e1rm_lb": 150,
+        "local_date": "2026-12-20"
+      },
+      "gain_pct": null
+    },
+    {
+      "name": "a set with no RPE never earns a level",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-12-20",
+          "e1rm_lb": 142,
+          "sets": [
+            {
+              "load_lb": 115,
+              "reps": 7,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": null
+    },
+    {
+      "name": "RPE 7 is too easy to tell, and so is an 11-rep set",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-12-20",
+          "e1rm_lb": 153,
+          "sets": [
+            {
+              "load_lb": 115,
+              "reps": 7,
+              "rpe": 7
+            },
+            {
+              "load_lb": 100,
+              "reps": 11,
+              "rpe": 9
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": null
+    },
+    {
+      "name": "ten reps at RPE 8 is the edge that counts",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-12-20",
+          "e1rm_lb": 140,
+          "sets": [
+            {
+              "load_lb": 100,
+              "reps": 10,
+              "rpe": 8
+            }
+          ]
+        }
+      ],
+      "level_set": {
+        "load_lb": 100,
+        "reps": 10,
+        "rpe": 8,
+        "e1rm_lb": 140,
+        "local_date": "2026-12-20"
+      },
+      "gain_pct": null
+    },
+    {
+      "name": "the earlier set holds on a tie",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-12-10",
+          "e1rm_lb": 150,
+          "sets": [
+            {
+              "load_lb": 115,
+              "reps": 7,
+              "rpe": 8
+            }
+          ]
+        },
+        {
+          "local_date": "2026-12-20",
+          "e1rm_lb": 150,
+          "sets": [
+            {
+              "load_lb": 115,
+              "reps": 7,
+              "rpe": 8
+            }
+          ]
+        }
+      ],
+      "level_set": {
+        "load_lb": 115,
+        "reps": 7,
+        "rpe": 8,
+        "e1rm_lb": 150,
+        "local_date": "2026-12-10"
+      },
+      "gain_pct": null
+    },
+    {
+      "name": "182 days ago counts, 183 doesn't",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-06-24",
+          "e1rm_lb": 240,
+          "sets": [
+            {
+              "load_lb": 200,
+              "reps": 4,
+              "rpe": 8
+            }
+          ]
+        },
+        {
+          "local_date": "2026-06-25",
+          "e1rm_lb": 140,
+          "sets": [
+            {
+              "load_lb": 100,
+              "reps": 10,
+              "rpe": 8
+            }
+          ]
+        }
+      ],
+      "level_set": {
+        "load_lb": 100,
+        "reps": 10,
+        "rpe": 8,
+        "e1rm_lb": 140,
+        "local_date": "2026-06-25"
+      },
+      "gain_pct": null
+    },
+    {
+      "name": "up 5% in 12 weeks",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-09-20",
+          "e1rm_lb": 200,
+          "sets": [
+            {
+              "load_lb": 170,
+              "reps": 5,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "local_date": "2026-12-01",
+          "e1rm_lb": 210,
+          "sets": [
+            {
+              "load_lb": 180,
+              "reps": 5,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": 5
+    },
+    {
+      "name": "both ends of the window at their edges",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-09-04",
+          "e1rm_lb": 100,
+          "sets": [
+            {
+              "load_lb": 90,
+              "reps": 3,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "local_date": "2026-10-01",
+          "e1rm_lb": 120,
+          "sets": [
+            {
+              "load_lb": 100,
+              "reps": 6,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "local_date": "2026-11-27",
+          "e1rm_lb": 126,
+          "sets": [
+            {
+              "load_lb": 105,
+              "reps": 6,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": 5
+    },
+    {
+      "name": "a day between the two ends counts for neither",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-10-02",
+          "e1rm_lb": 120,
+          "sets": [
+            {
+              "load_lb": 100,
+              "reps": 6,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "local_date": "2026-12-01",
+          "e1rm_lb": 126,
+          "sets": [
+            {
+              "load_lb": 105,
+              "reps": 6,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": null
+    },
+    {
+      "name": "weaker than 12 weeks ago",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-09-20",
+          "e1rm_lb": 200,
+          "sets": [
+            {
+              "load_lb": 170,
+              "reps": 5,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "local_date": "2026-12-20",
+          "e1rm_lb": 191,
+          "sets": [
+            {
+              "load_lb": 165,
+              "reps": 5,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": -4.5
+    },
+    {
+      "name": "nothing logged",
+      "today": "2026-12-24",
+      "days": [],
+      "level_set": null,
+      "gain_pct": null
+    },
+    {
+      "name": "a day after today is left out",
+      "today": "2026-12-24",
+      "days": [
+        {
+          "local_date": "2026-12-25",
+          "e1rm_lb": 150,
+          "sets": [
+            {
+              "load_lb": 115,
+              "reps": 7,
+              "rpe": 8
+            }
+          ]
+        }
+      ],
+      "level_set": null,
+      "gain_pct": null
+    }
+  ]
+}

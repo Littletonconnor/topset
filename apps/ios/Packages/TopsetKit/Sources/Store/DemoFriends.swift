@@ -81,12 +81,7 @@ extension DemoFriends {
             "latest": [rileyWorkout, mayaWalk, joWorkout],
             "mine": [samWorkout],
             "week": weekTogether,
-            "strength": [
-                board(
-                    "barbell-bench-press", ["intermediate", "advanced", "beginner", "novice", "elite"],
-                    [3.1, 1.4, 6.2, 0, 0.8]),
-                board("back-squat", ["intermediate", "intermediate", "novice"], [2.4, 0, 4.8]),
-            ],
+            "strength": strength, "gains": gains,
         ])
     }
 
@@ -235,14 +230,6 @@ extension DemoFriends {
     }
 
     /// The first few people on one lift: as many as there are levels.
-    private func board(_ exerciseID: String, _ levels: [String], _ gains: [Double]) -> JSON {
-        let rows = zip([Self.sam, Self.riley, Self.maya, Self.jo, Self.alexandra], zip(levels, gains)).map {
-            person, figures in
-            Self.named(person).merging(["level": figures.0, "gain_pct": figures.1]) { $1 }
-        }
-        return ["exercise_id": exerciseID, "rows": rows]
-    }
-
     private func monthOf(_ person: Person, _ figures: JSON) -> JSON {
         Self.named(person).merging(figures) { $1 }
     }

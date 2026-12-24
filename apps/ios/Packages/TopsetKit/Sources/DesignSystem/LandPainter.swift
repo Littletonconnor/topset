@@ -22,10 +22,12 @@ struct LandPainter {
     /// How far down words may reach over the low hills.
     static let lowSky = 0.76
 
-    /// - Parameter depth: how far down the sky goes, when land covers the rest.
-    func sky(depth: CGFloat? = nil, in context: GraphicsContext) {
+    /// - Parameters:
+    ///   - depth: how far down the sky goes, when land covers the rest.
+    ///   - bands: its four colours, when they aren't the hour's own.
+    func sky(depth: CGFloat? = nil, bands: [Color]? = nil, in context: GraphicsContext) {
         let height = depth ?? size.height
-        let colors = light.sky
+        let colors = bands ?? light.sky
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(colors[0]))
         for (band, top) in [0.22, 0.43, 0.6].enumerated() {
             let edge = Self.below(size) { x in

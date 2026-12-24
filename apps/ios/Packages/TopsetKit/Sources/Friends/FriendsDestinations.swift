@@ -14,14 +14,13 @@ public struct FriendLiftRoute: Hashable {
 }
 
 /// Every screen Friends pushes from Home: Friends itself, a friend's page, a
-/// challenge, the links at its foot and one lift's board.
+/// challenge and the links at its foot.
 struct FriendsDestinations: ViewModifier {
     let sync: SyncService
     let onSignIn: () -> Void
     let onTrackRun: () -> Void
     let onStartWorkout: () -> Void
     let lift: (FriendLiftRoute) -> AnyView
-    let sex: String?
 
     func body(content: Content) -> some View {
         content
@@ -40,18 +39,10 @@ struct FriendsDestinations: ViewModifier {
             }
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {
-                case .strength: StrengthScreen(sex: sex)
+                case .strength: StrengthScreen(sync: sync, onSignIn: onSignIn)
                 case .past: PastRacesScreen(sync: sync)
                 case .recap(let month): RecapScreen(period: .month(of: month))
                 }
             }
-            .navigationDestination(for: StrengthBoardRoute.self) { route in
-                StrengthBoardScreen(exerciseID: route.exerciseID)
-            }
     }
-}
-
-/// One lift's whole board, pushed from "See all" on its Strength card.
-struct StrengthBoardRoute: Hashable {
-    let exerciseID: String
 }

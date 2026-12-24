@@ -12,6 +12,7 @@ extension DemoSeed {
         let demo = DemoFriends(
             now: now, lastWorkout: Diagnostics.attempt { try context.fetch(newest) }?.first?.id,
             barIsFull: scenario == .fullBar)
+        addDetails(in: context, at: now)
         let state = FriendsState(at: now)
         context.insert(state)
         guard scenario != .firstFriend else {
@@ -25,5 +26,13 @@ extension DemoSeed {
         state.apply(FriendLinkRecord(code: "DEM0SAM123", url: "https://mcp.gettopset.app/f/DEM0SAM123"))
         if let page = demo.rileyPage { context.insert(FriendPageState(page, at: now)) }
         if let lifts = demo.benchLifts { context.insert(FriendLiftsState(lifts, at: now)) }
+    }
+
+    /// What a level compares, so the lifter stands on the rack with their friends.
+    private static func addDetails(in context: ModelContext, at now: Date) {
+        guard let athlete = Profile(context: context).current() else { return }
+        athlete.sex = "male"
+        athlete.birthYear = Calendar.iso.component(.year, from: now) - 31
+        BodyLog(context: context).record(.bodyweightLb, value: 180, at: now, now: now)
     }
 }

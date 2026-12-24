@@ -159,6 +159,14 @@ public struct StrengthRowRecord: Codable, Hashable, Sendable {
     /// Percent the est. max rose in 12 weeks.
     public var gainPct: Double?
 
+    public init(athleteID: String, displayName: String, me: Bool, level: String?, gainPct: Double?) {
+        self.athleteID = athleteID
+        self.displayName = displayName
+        self.me = me
+        self.level = level
+        self.gainPct = gainPct
+    }
+
     enum CodingKeys: String, CodingKey {
         case me, level
         case athleteID = "athlete_id"
@@ -173,6 +181,11 @@ public struct StrengthBoardRecord: Codable, Hashable, Sendable, Identifiable {
     public var rows: [StrengthRowRecord]
 
     public var id: String { exerciseID }
+
+    public init(exerciseID: String, rows: [StrengthRowRecord]) {
+        self.exerciseID = exerciseID
+        self.rows = rows
+    }
 
     enum CodingKeys: String, CodingKey {
         case rows
@@ -192,18 +205,22 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
     /// The bar and the trail everyone shares; nil in a copy saved before them.
     public var week: WeekTogetherRecord?
     public var strength: [StrengthBoardRecord]
+    /// How much stronger everyone got on the lifts without levels; nil in a
+    /// copy saved before the server sent them.
+    public var gains: [StrengthBoardRecord]?
 
     public static let empty = FriendsTabRecord(people: [], latest: [], strength: [])
 
     public init(
         people: [FriendRecord], latest: [FriendWorkoutRecord], mine: [FriendWorkoutRecord]? = nil,
-        week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord]
+        week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord], gains: [StrengthBoardRecord]? = nil
     ) {
         self.people = people
         self.latest = latest
         self.mine = mine
         self.week = week
         self.strength = strength
+        self.gains = gains
     }
 }
 

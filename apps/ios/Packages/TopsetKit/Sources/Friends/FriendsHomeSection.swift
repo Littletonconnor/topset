@@ -17,7 +17,6 @@ public struct FriendsHomeSection: View {
     private let lift: (FriendLiftRoute) -> AnyView
 
     @Query private var states: [FriendsState]
-    @Query private var athletes: [Athlete]
     @Query private var finished: [Workout]
     @AppStorage("friends.homeInvite.closed") private var inviteClosed = false
     @Environment(\.modelContext) private var context
@@ -67,7 +66,7 @@ public struct FriendsHomeSection: View {
             .modifier(
                 FriendsDestinations(
                     sync: sync, onSignIn: onSignIn, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout,
-                    lift: lift, sex: athletes.first?.sex)
+                    lift: lift)
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .onChange(of: home, initial: true) { _, now in kept = now }
