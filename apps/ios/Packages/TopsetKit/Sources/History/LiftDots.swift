@@ -152,7 +152,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         guard abs(moved) >= 0.01 else { return .note("Same \(since)") }
         let size = text(abs(moved), measure)
         if measure == .help {
-            return moved < 0 ? .better("\(size) less", since: since) : .note("\(size) more \(since)")
+            return moved < 0 ? .better(size, since: since) : .note("\(size) more \(since)")
         }
         return moved > 0 ? .better(size, since: since) : .note("\(size) lower \(since)")
     }

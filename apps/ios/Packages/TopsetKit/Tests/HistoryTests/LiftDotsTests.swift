@@ -110,7 +110,7 @@ struct LiftDotsTests {
         let lift = LiftDots(history([(0, set(60)), (7, set(55)), (14, set(50))], assisted), since: .distantPast)
         #expect(lift.measure == .help)
         #expect(lift.now == 50)
-        #expect(lift.change == .better("10 lb less", since: since(0)))
+        #expect(lift.change == .better("10 lb", since: since(0)))
     }
 
     @Test("a range with no workouts asks for a longer one")
