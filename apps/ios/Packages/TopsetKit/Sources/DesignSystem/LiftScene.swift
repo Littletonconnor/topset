@@ -9,7 +9,7 @@ public struct LiftScene: View {
     private let light: TrailLight
     private let across: CGFloat
     private let share: CGFloat
-    private let hasLowHills: Bool
+    private let leading: LeadingLand
     private let clear: CGFloat
 
     /// - Parameters:
@@ -17,17 +17,17 @@ public struct LiftScene: View {
     ///   - light: the hour the scene is in.
     ///   - across: where the lifter stands, from 0 at the leading edge to 1. The plate is behind them, so words go on the other side.
     ///   - share: how much of the height the drawing takes, less where words need the sky.
-    ///   - hasLowHills: words fill the leading side, so its hills stay under them.
+    ///   - leading: what stands on the leading side, where words may be.
     ///   - clear: the height at the foot of the scene a button covers, which the lifter stands above.
     public init(
         _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84,
-        hasLowHills: Bool = false, clear: CGFloat = 0
+        leading: LeadingLand = .hills, clear: CGFloat = 0
     ) {
         self.exerciseID = exerciseID
         self.light = light
         self.across = across
         self.share = share
-        self.hasLowHills = hasLowHills
+        self.leading = leading
         self.clear = clear
     }
 
@@ -36,9 +36,9 @@ public struct LiftScene: View {
             let name = ExerciseIconMap.drawing(for: exerciseID)
             let layout = LiftSceneLayout(
                 size: proxy.size, across: across, share: share, clear: clear,
-                place: ScenePlace(exerciseID: exerciseID, drawing: name))
+                place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
             ZStack(alignment: .topLeading) {
-                Landscape(light: light, layout: layout, hasLowHills: hasLowHills)
+                Landscape(light: light, layout: layout, leading: leading)
                 LitLifter(drawing: name, light: light, layout: layout)
                 if layout.place == .pool {
                     // Over the swimmer, so they are in it.
@@ -95,8 +95,15 @@ struct LiftSceneLayout: Equatable {
     /// What a button covers at the foot of the scene.
     var clear: CGFloat = 0
     var place = ScenePlace.land
+    var leading = LeadingLand.hills
 
     var indoors: Bool { place != .land }
+
+    /// A floor in front of the lifter, unless words need the sky that far down.
+    private var hasDeepFloor: Bool { indoors && leading != .openSky }
+
+    /// Where a window's bars are, from 0 to 1 across it: none behind the words.
+    var windowBars: [CGFloat] { [0.06, 0.4, 0.86].filter { !hasWordsBeside || $0 > across } }
 
     /// The lifter stands so far to one side that words go on the other, over the sky.
     var hasWordsBeside: Bool { across > 0.65 }
@@ -104,9 +111,9 @@ struct LiftSceneLayout: Equatable {
     /// The drawing's square side, small enough that a lifter standing above a button keeps their head in the picture.
     var figure: CGFloat { min(size.height * share, size.width * 0.8, clear > 0 ? ground * 0.9 : .infinity) }
     /// Where the lifter's feet are.
-    var ground: CGFloat { min(size.height * (indoors ? 0.89 : 0.93), size.height - clear) }
+    var ground: CGFloat { min(size.height * (hasDeepFloor ? 0.89 : 0.93), size.height - clear) }
     /// Where the land meets the ground, or a window the floor.
-    var floor: CGFloat { indoors ? ground - size.height * 0.09 : size.height * 0.86 }
+    var floor: CGFloat { hasDeepFloor ? ground - size.height * 0.09 : size.height * 0.86 }
 
     /// Moves the drawing so its lowest line, `feet` of the way down it, is on the ground.
     func place(feet: CGFloat) -> CGSize {

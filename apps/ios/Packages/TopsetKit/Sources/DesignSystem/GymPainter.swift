@@ -37,7 +37,7 @@ struct GymPainter {
         var frame = Path()
         frame.addRect(CGRect(x: 0, y: 0, width: width, height: height * 0.055))
         frame.addRect(CGRect(x: 0, y: sill - 3, width: width, height: 4))
-        for bar in [0.06, 0.4, 0.86] as [CGFloat] {
+        for bar in layout.windowBars {
             frame.addRect(CGRect(x: width * bar, y: 0, width: 3.4, height: sill))
         }
         context.fill(frame, with: .color(wall))

@@ -27,7 +27,7 @@ struct SceneWidget<Words: View>: View {
                 if family == .systemSmall {
                     LiftScene(exerciseID, light: light, across: SmallScene.across, share: SmallScene.share)
                 } else {
-                    LiftScene(exerciseID, light: light, across: 0.79, share: 0.88, hasLowHills: true)
+                    LiftScene(exerciseID, light: light, across: 0.79, share: 0.88, leading: .lowHills)
                 }
             }
     }

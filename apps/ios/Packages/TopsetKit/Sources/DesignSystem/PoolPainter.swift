@@ -22,7 +22,7 @@ struct PoolPainter {
         let deck = CGRect(x: 0, y: edge - 7, width: width, height: 7)
         context.fill(Path(deck), with: .color(light.line.mix(with: light.rim, by: light == .day ? 0.75 : 0.4)))
         context.fill(Path(CGRect(x: 0, y: edge, width: width, height: height - edge)), with: .color(water))
-        for bar in [0.06, 0.4, 0.86] as [CGFloat] {
+        for bar in layout.windowBars {
             context.fill(
                 Path(CGRect(x: width * bar, y: 0, width: 3.4, height: edge - 7)),
                 with: .color(light == .day ? light.ground : light.line))

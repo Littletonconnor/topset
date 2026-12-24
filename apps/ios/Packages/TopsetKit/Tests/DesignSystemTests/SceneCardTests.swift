@@ -32,6 +32,21 @@ struct SceneCardTests {
         #expect(onTheirSide.allSatisfy { $0.y >= LandPainter.lowSky })
     }
 
+    @Test("on the Lock Screen only sky is behind the words: no hill, window bar or floor", arguments: [360, 408])
+    func openSky(width: CGFloat) {
+        let size = CGSize(width: width, height: 136)
+        // The words end 198 in and, from 8 down, 112 down.
+        for peak in LandPainter.farPastWords + LandPainter.nearPastWords {
+            #expect(peak.x * width - peak.left * size.height > 195)
+        }
+        for place in [ScenePlace.land, .gym, .treadmill] {
+            let layout = LiftSceneLayout(size: size, across: 0.67, share: 0.76, place: place, leading: .openSky)
+            #expect(layout.windowBars.allSatisfy { $0 * width > 198 })
+            // The window's sill is 3 above the floor.
+            #expect(layout.floor - 3 > 112)
+        }
+    }
+
     @Test("every hill on the words' side starts below them")
     func hills() {
         let onTheirSide = (LandPainter.farUnderWords + LandPainter.near).filter { $0.x < 0.6 }
