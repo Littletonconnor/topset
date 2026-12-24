@@ -34,7 +34,8 @@ public struct PillChoice: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Text(question).font(.topsetHeadline).foregroundStyle(Palette.ink)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: Space.s2) { ForEach(options) { pill($0) } }
+                // Each answer is at least as wide as its words, and they share the room left.
+                HStack(spacing: Space.s2) { ForEach(options) { pill($0, whole: true) } }
                 LazyVGrid(
                     columns: [GridItem(.flexible(), spacing: Space.s2), GridItem(.flexible())], spacing: Space.s1
                 ) {
@@ -46,7 +47,8 @@ public struct PillChoice: View {
         .cue(.selection, trigger: selected)
     }
 
-    private func pill(_ option: Option) -> some View {
+    /// - Parameter whole: its words are never cut short, so a longer answer takes more of the row.
+    private func pill(_ option: Option, whole: Bool = false) -> some View {
         let on = option.id == selected
         return Button {
             onPick(on ? nil : option.id)
@@ -54,6 +56,7 @@ public struct PillChoice: View {
             Text(verbatim: option.title)
                 .font(.topsetFootnote.weight(.semibold))
                 .lineLimit(1)
+                .fixedSize(horizontal: whole, vertical: false)
                 .foregroundStyle(on ? Palette.onAccent : Palette.ink)
                 .padding(.horizontal, Space.s2)
                 .frame(maxWidth: .infinity, minHeight: 36)

@@ -90,8 +90,8 @@ struct LiftSceneLayout: Equatable {
     /// The lifter stands so far to one side that words go on the other, over the sky.
     var hasWordsBeside: Bool { across > 0.65 }
 
-    /// The drawing's square side.
-    var figure: CGFloat { min(size.height * share, size.width * 0.8) }
+    /// The drawing's square side, small enough that a lifter standing above a button keeps their head in the picture.
+    var figure: CGFloat { min(size.height * share, size.width * 0.8, clear > 0 ? ground * 0.9 : .infinity) }
     /// Where the lifter's feet are.
     var ground: CGFloat { min(size.height * (indoors ? 0.89 : 0.93), size.height - clear) }
     /// Where the land meets the ground, or a window the floor.
