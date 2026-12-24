@@ -96,7 +96,8 @@ enum Tour {
         Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
         Start(name: "you-body", screen: "you", path: ["Body"]),
         Start(name: "you-friends", screen: "you", path: ["Friends"]),
-        Start(name: "you-runs", screen: "you", path: ["Apple Health", "Cardio from your apps"]),
+        Start(name: "you-wearables", screen: "you", path: ["Wearables"]),
+        Start(name: "you-wearables-connect", screen: "you", path: ["Wearables", "Connect a wearable"]),
     ]
 
     /// Every friends screen and sheet: Friends, a friend, strength, every kind

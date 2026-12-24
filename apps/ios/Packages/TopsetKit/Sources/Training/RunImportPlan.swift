@@ -15,9 +15,16 @@ public struct RunRecording: Sendable, Equatable {
     /// True for a run brought in from another app, which a richer recording
     /// of the same outing may take the place of. Runs tracked in Topset stay.
     public var replaceable: Bool
+    /// Which cardio it is; nil when not compared.
+    public var kind: CardioKind?
+    /// The lifter's date for it, "2026-12-21".
+    public var day: String
+    /// True when only the day is sure: typed in afterwards or logged by the lifter's AI.
+    public var isLoose: Bool
 
     public init(
-        start: Date, metres: Double, seconds: Double = 0, isOnFoot: Bool = true, detail: Int, replaceable: Bool
+        start: Date, metres: Double, seconds: Double = 0, isOnFoot: Bool = true, detail: Int, replaceable: Bool,
+        kind: CardioKind? = nil, day: String = "", isLoose: Bool = false
     ) {
         self.start = start
         self.metres = metres
@@ -25,7 +32,18 @@ public struct RunRecording: Sendable, Equatable {
         self.isOnFoot = isOnFoot
         self.detail = detail
         self.replaceable = replaceable
+        self.kind = kind
+        self.day = day
+        self.isLoose = isLoose
     }
+
+    /// How much of the outing it holds: its length in five-minute steps, up
+    /// to 30 percent more for heart rate, a distance and splits. A long run
+    /// is never swapped for a stretch of it that has heart rate.
+    var worth: Int { max(1, Int((seconds / 300).rounded())) * (10 + min(detail, 3)) }
+
+    /// True when this one should be kept over `other`.
+    func beats(_ other: RunRecording) -> Bool { (worth, detail) > (other.worth, other.detail) }
 }
 
 /// What one import does: the fresh recordings to save, by index, and the
@@ -45,14 +63,14 @@ extension RunMatch {
         let order = fresh.indices.sorted { first, second in
             let one = fresh[first]
             let two = fresh[second]
-            return one.detail == two.detail ? one.start > two.start : one.detail > two.detail
+            return one.beats(two) || (!two.beats(one) && one.start > two.start)
         }
         for index in order where plan.save.count < limit {
             let run = fresh[index]
             let match = kept.firstIndex { same($0.run, run) }
             if let match {
                 let old = kept[match]
-                guard old.run.replaceable, run.detail > old.run.detail, let oldIndex = old.index else { continue }
+                guard old.run.replaceable, run.beats(old.run), let oldIndex = old.index else { continue }
                 plan.replace.append(oldIndex)
                 kept[match] = (nil, run)
             } else {

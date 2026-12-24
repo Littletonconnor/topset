@@ -4,13 +4,15 @@ import SwiftData
 import Training
 
 extension WorkoutLog {
-    /// The runs, walks and other cardio tracked here since `since` that ended with no heart
+    /// The runs, walks and other cardio since `since` that ended with no heart
     /// rate, or whose heart rate came in late and may still be filling in.
-    /// `late` maps those to the readings they had. One typed in has no exact
-    /// start, and one from another app brought its own, so both stay out.
+    /// `late` maps those to the readings they had. One from another app waits
+    /// too: a band's readings can reach Health after its workout, and some apps
+    /// save none. One typed in or logged by an
+    /// AI has no exact start, so it stays out.
     public func runsAwaitingHeart(since: Date, late: [String: Int]) -> [RunSummary] {
         RunQuery.cardio(in: context, since: since).filter {
-            $0.source == nil && $0.detail != nil && $0.seconds != nil
+            !$0.isTimeAssumed && $0.detail != nil && $0.seconds != nil
                 && ($0.avgBpm == nil || late[$0.workoutID] != nil)
         }
     }

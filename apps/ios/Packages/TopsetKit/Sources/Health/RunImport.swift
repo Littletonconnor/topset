@@ -26,8 +26,8 @@ struct RunImport {
         .boxing, .kickboxing, .jumpRope, .crossCountrySkiing,
     ]
 
-    /// Every piece of cardio since `since` that isn't in `known`, oldest
-    /// first. A run or walk
+    /// Every piece of cardio since `since` that isn't in `known`, newest
+    /// first, so a band that saves every short walk never crowds out this week. A run or walk
     /// Health holds no distance for is left out.
     func runs(since: Date, now: Date, skipping known: Set<String>) async -> [RunEntry] {
         let cardio = NSCompoundPredicate(
@@ -38,7 +38,8 @@ struct RunImport {
             cardio, window, NSCompoundPredicate(notPredicateWithSubpredicate: topset),
         ])
         let query = HKSampleQueryDescriptor(
-            predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 200)
+            predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)],
+            limit: 200)
         let workouts: [HKWorkout]
         do {
             workouts = try await query.result(for: store)
@@ -55,9 +56,7 @@ struct RunImport {
 
     private func entry(for workout: HKWorkout) async -> RunEntry? {
         let bpmUnit = HKUnit.count().unitDivided(by: .minute())
-        let metres =
-            Self.distanceType(workout.workoutActivityType)
-            .flatMap { workout.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .meter()) } ?? 0
+        let metres = await metres(of: workout)
         let place = Place(workout, metres: metres)
         let exerciseID = Self.exerciseID(workout.workoutActivityType, place: place)
         let onFoot = CardioExercises.isOnFoot(exerciseID)
@@ -65,56 +64,36 @@ struct RunImport {
         let heart = workout.statistics(for: HKQuantityType(.heartRate))
         let climb = (workout.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter())
         let beats = await beats(of: workout, bpm: bpmUnit)
+        // A band can save its readings beside the workout, not in it, and Strava saves none.
+        let read = LateHeart(beats: beats, seconds: workout.duration, splits: [])
         let splits = onFoot ? await splits(of: workout, beats: beats) : []
         let detail = RunDetailRecord(
-            avgBpm: heart?.averageQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) },
-            maxBpm: heart?.maximumQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) },
+            avgBpm: heart?.averageQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) } ?? read?.avgBpm,
+            maxBpm: heart?.maximumQuantity().map { Int($0.doubleValue(for: bpmUnit).rounded()) } ?? read?.maxBpm,
             elevationGainM: climb, zoneSeconds: zones.seconds(beats, through: workout.duration), splits: splits)
         return RunEntry(
             exerciseID: exerciseID, startedAt: workout.startDate, metres: metres, seconds: workout.duration,
             detail: detail, health: (workout.uuid.uuidString, workout.sourceRevision.source.name))
     }
 
-    /// Where a workout happened, as far as its recording says.
-    enum Place {
-        case indoors, outdoors, openWater
-
-        /// - Parameter said: what the recording says; one that doesn't, with no distance, is a class.
-        init(said: Place?, metres: Double) {
-            self = said ?? (metres <= 0 ? .indoors : .outdoors)
-        }
-
-        init(_ workout: HKWorkout, metres: Double) {
-            let water = workout.metadata?[HKMetadataKeySwimmingLocationType] as? Int
-            let indoor = workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool
-            // Rowing is on a machine unless the recording says otherwise.
-            let usual: Place? = workout.workoutActivityType == .rowing ? .indoors : nil
-            let said: Place? = indoor.map { $0 ? Place.indoors : .outdoors } ?? usual
-            self.init(
-                said: water == HKWorkoutSwimmingLocationType.openWater.rawValue ? .openWater : said, metres: metres)
-        }
-    }
-
-    /// The catalog exercise a Health workout is saved as.
-    static func exerciseID(_ type: HKWorkoutActivityType, place: Place) -> String {
-        let indoors = place == .indoors
-        return switch type {
-        case .walking: indoors ? RunExercises.treadmillWalk : RunExercises.walk
-        case .hiking: RunExercises.hike
-        case .cycling: indoors ? "spin-bike" : "outdoor-cycling"
-        case .handCycling: "upper-body-ergometer"
-        case .rowing: place == .outdoors ? "outdoor-rowing" : "rowing-machine"
-        case .elliptical: "elliptical"
-        case .stairClimbing, .stairs: "stair-climber"
-        case .stepTraining: "step-aerobics"
-        case .swimming: place == .openWater ? "open-water-swim" : "swimming"
-        case .highIntensityIntervalTraining: "hiit-class"
-        case .cardioDance, .socialDance: "dance-class"
-        case .boxing, .kickboxing: "heavy-bag"
-        case .jumpRope: "jump-rope"
-        case .crossCountrySkiing: "cross-country-skiing"
-        case .mixedCardio: "mixed-cardio"
-        default: indoors ? RunExercises.treadmill : RunExercises.outdoor
+    /// The distance the workout holds, or else what its own app saved to
+    /// Health while it ran. 0 when nothing measured one.
+    private func metres(of workout: HKWorkout) async -> Double {
+        guard let type = Self.distanceType(workout.workoutActivityType) else { return 0 }
+        if let held = workout.statistics(for: type)?.sumQuantity() { return held.doubleValue(for: .meter()) }
+        let during = HKQuery.predicateForSamples(
+            withStart: workout.startDate, end: workout.endDate, options: [.strictStartDate])
+        let own = HKQuery.predicateForObjects(from: workout.sourceRevision.source)
+        let query = HKStatisticsQueryDescriptor(
+            predicate: .quantitySample(
+                type: type, predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [during, own])),
+            options: .cumulativeSum)
+        do {
+            return try await query.result(for: store)?.sumQuantity()?.doubleValue(for: .meter()) ?? 0
+        } catch {
+            // Health answers "no data" with an error too, as for a class with no distance.
+            if (error as? HKError)?.code != .errorNoData { Diagnostics.report(error, area: "health.distance") }
+            return 0
         }
     }
 

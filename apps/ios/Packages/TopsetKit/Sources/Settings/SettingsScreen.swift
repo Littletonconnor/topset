@@ -105,10 +105,11 @@ public struct SettingsScreen: View {
         }
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
-            row(.health, "Apple Health", detail: "Workouts, runs, body weight and recovery", symbol: "heart")
+            row(.wearables, "Wearables", detail: "Cardio, heart rate and sleep", symbol: "applewatch")
+            row(.health, "Apple Health", detail: "What Topset saves and reads", symbol: "heart")
         }
         Section(label: "App") {
-            row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")
+            row(.notifications, "Notifications", detail: Self.notificationsSummary(athlete.preferences), symbol: "bell")
             row(
                 .sounds, "Sounds and haptics", detail: Self.soundsSummary(athlete.preferences),
                 symbol: "speaker.wave.2")
@@ -147,7 +148,7 @@ public struct SettingsScreen: View {
             ConnectionLookup(id: id) { onRoute(.changeLog) }
         case .body, .measurement, .photos: BodyPages(page: page, permissions: permissions)
         case .health: HealthScreen(permissions: permissions)
-        case .runSources: RunSourcesScreen()
+        case .wearables: WearablesScreen(permissions: permissions)
         case .notifications:
             NotificationsScreen(preferences: preferences(of: athlete), permissions: permissions)
         case .sounds: SoundsScreen(preferences: preferences(of: athlete))
@@ -170,14 +171,6 @@ public struct SettingsScreen: View {
     /// so a switch never edits a copy that is thrown away.
     private func preferences(of athlete: Athlete) -> Preferences {
         Profile(context: context).preferences(of: athlete)
-    }
-
-    private func notificationsSummary(_ preferences: Preferences?) -> String {
-        guard let preferences else { return "" }
-        return Self.notificationsSummary(
-            drafts: preferences.notifyAIDrafts,
-            reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
-            weekly: preferences.notifyWeeklySummary)
     }
 }
 

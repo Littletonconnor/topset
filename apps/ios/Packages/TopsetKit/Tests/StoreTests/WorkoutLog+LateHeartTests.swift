@@ -29,17 +29,19 @@ struct WorkoutLogLateHeartTests {
             health: source.map { (id: $0, source: $0) })
     }
 
-    @Test("waits only on runs tracked here with no heart rate, or one still filling in")
+    @Test("waits on runs with no heart rate, another app's too, or one still filling in")
     func awaiting() throws {
         let bare = try #require(log.logRun(entry()))
         let live = try #require(log.logRun(entry(bpm: 110)))
         log.logRun(entry(detail: false))
-        log.logRun(entry(source: "Strava"))
+        let strava = try #require(log.logRun(entry(source: "Strava")))
         log.logRun(entry(daysAgo: 8))
         let since = start.addingTimeInterval(-7 * 86_400)
-        #expect(log.runsAwaitingHeart(since: since, late: [:]).map(\.workoutID) == [bare.id])
+        #expect(Set(log.runsAwaitingHeart(since: since, late: [:]).map(\.workoutID)) == [bare.id, strava.id])
         #expect(
-            Set(log.runsAwaitingHeart(since: since, late: [live.id: 1]).map(\.workoutID)) == [bare.id, live.id])
+            Set(log.runsAwaitingHeart(since: since, late: [live.id: 1]).map(\.workoutID)) == [
+                bare.id, live.id, strava.id,
+            ])
     }
 
     @Test("late readings fill the run and its splits, and keep its steps")
