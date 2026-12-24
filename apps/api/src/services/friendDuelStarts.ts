@@ -7,7 +7,8 @@ import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { GAIN_DAYS, levelOf } from "./friendFigures.ts";
+import { GAIN_DAYS } from "@topset/training/liftStrength.ts";
+import { levelOf } from "./friendFigures.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 

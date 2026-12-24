@@ -12045,6 +12045,13 @@
             "items": {
               "$ref": "#/components/schemas/StrengthBoard"
             }
+          },
+          "gains": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrengthBoard"
+            }
           }
         },
         "required": [
@@ -12052,7 +12059,8 @@
           "latest",
           "mine",
           "week",
-          "strength"
+          "strength",
+          "gains"
         ],
         "additionalProperties": false
       },

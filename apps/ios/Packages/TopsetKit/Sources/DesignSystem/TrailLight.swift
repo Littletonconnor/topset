@@ -58,7 +58,7 @@ public enum TrailLight: Sendable, CaseIterable {
     }
 
     /// The ground at your feet, dark enough for white words.
-    var ground: Color {
+    public var ground: Color {
         switch self {
         case .day: Self.color(0x17474F)
         case .dusk: Self.color(0x1E1444)

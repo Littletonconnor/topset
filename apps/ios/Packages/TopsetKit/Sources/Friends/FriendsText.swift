@@ -71,19 +71,6 @@ enum FriendsText {
         name.first.map { String($0).uppercased() } ?? "?"
     }
 
-    /// What the lifter's own level waits on: their sex in the profile first,
-    /// then a heavy enough set and a body weight.
-    static func levelHint(sex: String?, effort: EffortScale = .current) -> String {
-        guard sex == "female" || sex == "male" else {
-            return String(
-                localized: "Set your sex in You › Profile to see your level on each lift. Friends see only its name.")
-        }
-        let hard = effort == .rpe ? String(localized: "at RPE 8 or harder") : String(localized: "with 2 or fewer left")
-        return String(
-            localized:
-                "Your level shows after a set of 10 reps or fewer \(hard), with a body weight logged in You › Body.")
-    }
-
     /// "3.1 mi", to the tenth, and whole from 20 up, in the lifter's long unit.
     static func distance(_ metres: Double, unit: WeightUnit = .current) -> String {
         let symbol = DistanceUnit.long.symbol(unit: unit)

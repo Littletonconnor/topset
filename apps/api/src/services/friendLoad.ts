@@ -4,6 +4,7 @@
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
+import { LEVEL_DAYS } from "@topset/training/liftStrength.ts";
 import { isRun } from "@topset/training/runRecords.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
@@ -11,7 +12,7 @@ import { metrics } from "../db/metrics.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
+import { LATEST_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
 import { cardioTimeOf, isOuting, runsOf, setsByDay, sortWorkouts } from "./friendOutings.ts";
 import { plannedIn } from "./friendPlan.ts";

@@ -15,7 +15,7 @@ import { gainOf, levelOf, liftsLogged, topSetOf, weekOf } from "./friendFigures.
 import { liftsToCompare, sharesLifts, showsLoad } from "./friendLifts.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
-import { strengthOf } from "./friendStrength.ts";
+import { gainsOf, strengthOf } from "./friendStrength.ts";
 import type { Person } from "./friendStrength.ts";
 import { weekTogether } from "./friendWeekTogether.ts";
 import { failure } from "./failures.ts";
@@ -111,7 +111,7 @@ function workoutsOf({ people, limit }: Workouts): FriendWorkout[] {
 export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab> {
   const friendIds = await friendIdsOf(deps, caller);
   if (friendIds.length === 0) {
-    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [] };
+    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [] };
   }
   const people = await peopleOf(deps, caller, friendIds);
   const [me, ...friends] = people.map(friendOf);
@@ -124,6 +124,7 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
     mine: workoutsOf({ people: own, limit: OWN_MAX }),
     week: weekTogether(people),
     strength: strengthOf(people),
+    gains: gainsOf(people),
   };
 }
 

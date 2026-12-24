@@ -8,6 +8,12 @@ public struct WorkSet: Codable, Hashable, Sendable {
     public var reps: Int
     public var rpe: Double?
 
+    public init(loadLb: Double, reps: Int, rpe: Double? = nil) {
+        self.loadLb = loadLb
+        self.reps = reps
+        self.rpe = rpe
+    }
+
     /// "315 × 5 @ 8".
     public var display: String { HouseText.set(loadLb: loadLb, reps: reps, rpe: rpe) }
 

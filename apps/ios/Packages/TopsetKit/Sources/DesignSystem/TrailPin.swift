@@ -10,6 +10,8 @@ struct PinOutline: Equatable {
     let last: CGFloat
     /// Of its round ends: half a face and its ring.
     let radius: CGFloat
+    /// How far the top row's faces are above the bottom row's; 0 for one row.
+    var rise: CGFloat = 0
 
     /// The white ring round each face.
     static let ring: CGFloat = 3
@@ -22,14 +24,17 @@ struct PinOutline: Equatable {
 
     /// All of it but the shade under its edge.
     var frame: CGRect {
-        CGRect(x: first - radius, y: middle - radius, width: last - first + radius * 2, height: tip.y - middle + radius)
+        CGRect(
+            x: first - radius, y: middle - rise - radius, width: last - first + radius * 2,
+            height: tip.y - middle + rise + radius)
     }
 
     func moved(x: CGFloat, y: CGFloat) -> PinOutline {
-        PinOutline(tip: CGPoint(x: tip.x + x, y: tip.y + y), first: first + x, last: last + x, radius: radius)
+        PinOutline(
+            tip: CGPoint(x: tip.x + x, y: tip.y + y), first: first + x, last: last + x, radius: radius, rise: rise)
     }
 
-    /// The faces' middle, down the picture.
+    /// The bottom row's middle, down the picture.
     var middle: CGFloat { tip.y - radius * 1.42 }
 
     var path: Path {
@@ -42,10 +47,16 @@ struct PinOutline: Equatable {
                 control2: CGPoint(x: max(left.point.x, tip.x - aside), y: left.point.y + radius * 0.05 * left.round))
             path.addArc(
                 center: CGPoint(x: first, y: middle), radius: radius,
-                startAngle: .radians(.pi / 2 + left.angle), endAngle: .degrees(270), clockwise: false)
+                startAngle: .radians(.pi / 2 + left.angle), endAngle: .degrees(180), clockwise: false)
             path.addArc(
-                center: CGPoint(x: last, y: middle), radius: radius, startAngle: .degrees(270),
-                endAngle: .radians(.pi * 2.5 - right.angle), clockwise: false)
+                center: CGPoint(x: first, y: middle - rise), radius: radius, startAngle: .degrees(180),
+                endAngle: .degrees(270), clockwise: false)
+            path.addArc(
+                center: CGPoint(x: last, y: middle - rise), radius: radius, startAngle: .degrees(270),
+                endAngle: .degrees(360), clockwise: false)
+            path.addArc(
+                center: CGPoint(x: last, y: middle), radius: radius, startAngle: .degrees(0),
+                endAngle: .radians(.pi / 2 - right.angle), clockwise: false)
             path.addLine(to: right.point)
             path.addCurve(
                 to: tip,
