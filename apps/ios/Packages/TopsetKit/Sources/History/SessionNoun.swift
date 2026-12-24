@@ -42,6 +42,6 @@ nonisolated struct SessionNoun: Hashable, Sendable {
     /// "1 ride", "15 rides".
     func count(_ number: Int) -> String { "\(number) \(word(number))" }
 
-    /// "All 15 rides".
-    func all(_ number: Int) -> String { String(localized: "All \(count(number))") }
+    /// "All 15 rides", or "1 ride".
+    func all(_ number: Int) -> String { number == 1 ? count(number) : String(localized: "All \(count(number))") }
 }

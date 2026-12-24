@@ -147,7 +147,7 @@ public struct ProgramsScreen: View {
                 }
             }
             if !waiting.isEmpty {
-                Section(label: "Waiting for you") {
+                Section(label: "Waiting on you") {
                     ForEach(waiting) { proposal in
                         ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                             .listRowInsets(EdgeInsets())
@@ -183,7 +183,8 @@ extension ProgramsScreen {
 
 /// What the running program's card shows, worked out apart from `body`.
 extension ProgramsScreen {
-    /// Changes when a recent workout or the running program's start or version does.
+    /// Changes when the day turns, or a recent workout, the running program's
+    /// start or version, or one of its days this week does.
     /// Plain numbers and ids, so comparing it on each draw formats nothing.
     fileprivate struct NextKey: Equatable {
         let workouts: Int
@@ -193,13 +194,17 @@ extension ProgramsScreen {
         let startedOn: String?
         let resumes: Int
         let version: Int
+        let today: Date
+        let overrides: Set<String>
     }
 
     fileprivate var nextKey: NextKey {
         NextKey(
             workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
             program: current?.id, startedOn: current?.startedOn,
-            resumes: current?.resumes.count ?? 0, version: current?.current?.number ?? 0)
+            resumes: current?.resumes.count ?? 0, version: current?.current?.number ?? 0,
+            today: Calendar.current.startOfDay(for: .now),
+            overrides: Set((current?.overrides ?? []).filter(\.isActive).map(\.id)))
     }
 
     fileprivate func stacksForCard() -> [Int] {
@@ -210,12 +215,14 @@ extension ProgramsScreen {
 
     fileprivate func nextForCard() -> ProgramCard.Next? {
         guard let current, let plan = current.current?.plan, let calendar = current.calendar else { return nil }
+        let book = ProgramBook(context: context)
         guard
             let next = ProgramCard.next(
-                plan, calendar: calendar, log: ProgramLog(programID: current.id, workouts: recent))
+                plan, calendar: calendar, log: ProgramLog(programID: current.id, workouts: recent),
+                at: ProgramCard.Moment(changes: book.changesAhead(in: current)))
         else { return nil }
         // As its workout opens, a deload week's fewer sets included, so its minutes match Today's.
-        let opened = ProgramBook(context: context).opening(next.day, in: current, on: next.date).day
+        let opened = book.opening(next.day, in: current, on: next.date).day
         return ProgramCard.Next(
             day: opened, planned: next.planned, date: next.date, label: next.label, isDue: next.isDue)
     }

@@ -79,7 +79,7 @@ public struct ChangeLogScreen: View {
     @ViewBuilder
     private func sections(_ data: ChangeLogData) -> some View {
         if !data.waiting.isEmpty {
-            group("Waiting for you") {
+            group("Waiting on you") {
                 VStack(spacing: Space.s2) {
                     ForEach(data.waiting) { proposal in waitingRow(proposal) }
                 }

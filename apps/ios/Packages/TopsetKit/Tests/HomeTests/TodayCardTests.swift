@@ -47,6 +47,27 @@ struct TodayCardTests {
     }
 
     @MainActor
+    @Test("a day moved this week says its new date once, and what comes before it")
+    func moved() throws {
+        func day(_ name: String) -> ProgramDay {
+            ProgramDay(dayKey: name.lowercased(), name: name, weekday: nil, prescriptions: [slot("pull-up")])
+        }
+        let friday = try #require(
+            Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 18)))
+        let change = DatedChange(
+            week: 1, dayKey: "upper", name: "Upper", plannedOn: nil, kind: .moved(friday), summary: "")
+        func card(next: String) -> TodayCard {
+            TodayCard(
+                today: .off(day: day("Upper"), change: change, next: HomeToday.Next(day: day(next), date: friday)),
+                week: (1, 8), hasAI: false
+            ) { _ in }
+        }
+        #expect(card(next: "Upper").title == "Upper on \(friday.formatted(.dateTime.weekday(.wide)))")
+        #expect(card(next: "Upper").detail == nil)
+        #expect(card(next: "Lower").detail?.contains("Lower") == true)
+    }
+
+    @MainActor
     @Test("a day with its lifts listed leads with the week and its length, not a count of what it lists")
     func eyebrow() {
         let day = ProgramDay(

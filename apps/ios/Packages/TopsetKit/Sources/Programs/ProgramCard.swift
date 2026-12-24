@@ -83,6 +83,13 @@ struct ProgramCard: View {
         .padding(.vertical, Space.s3)
     }
 
+    /// When `next` is worked out for.
+    struct Moment {
+        var now = Date.now
+        /// The rest and moved days of the weeks around it, so the card names the day Today does.
+        var changes: [DatedChange] = []
+    }
+
     struct Next: Equatable {
         /// The day as its workout opens, this week's changes included.
         let day: ProgramDay
@@ -105,7 +112,7 @@ struct ProgramCard: View {
         }
     }
 
-    /// "Running · week 3 of 8", or "Starts Monday · in 2 days" before the first day.
+    /// "Week 3 of 8", or "Starts Monday · in 2 days" before the first day.
     static func eyebrow(_ calendar: ProgramCalendar, now: Date = .now) -> String {
         guard calendar.hasStarted(now: now) else {
             let days =
@@ -118,21 +125,22 @@ struct ProgramCard: View {
                 ? "Starts \(calendar.firstDay.formatted(.dateTime.month(.abbreviated).day()))"
                 : "Starts \(weekday) · \(when)"
         }
-        return "Running · week \(calendar.currentWeek(now: now)) of \(calendar.weeks)"
+        return "Week \(calendar.currentWeek(now: now)) of \(calendar.weeks)"
     }
 
     /// The first day before the program starts; once running, today's day
     /// unless it is done this week, else the next planned day not yet done.
     static func next(
-        _ plan: ProgramSpec, calendar: ProgramCalendar, log: ProgramLog, now: Date = .now
+        _ plan: ProgramSpec, calendar: ProgramCalendar, log: ProgramLog, at moment: Moment
     ) -> Next? {
+        let now = moment.now
         guard calendar.hasStarted(now: now) else {
             return calendar.firstSession(in: plan.days).map {
                 Next(
                     day: $0.day, planned: $0.day, date: $0.date, label: "\($0.day.name) · first day", isDue: false)
             }
         }
-        guard let next = calendar.upNext(plan.days, log: log, from: now) else { return nil }
+        guard let next = calendar.upNext(plan.days, log: log, from: now, changes: moment.changes) else { return nil }
         let today = calendar.startOfDay(now)
         let ahead = Calendar.current.dateComponents([.day], from: today, to: next.date).day ?? 0
         let when =
