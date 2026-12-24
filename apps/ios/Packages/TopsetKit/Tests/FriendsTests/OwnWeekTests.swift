@@ -54,9 +54,9 @@ struct OwnWeekTests {
 
     @Test("counts the week's working sets, and the newest workout's among them")
     func sets() throws {
-        try lift(daysAgo: 2, sets: 5)
-        try lift(daysAgo: 1, sets: 3)
-        try lift(daysAgo: 8, sets: 4)
+        try lift(daysAgo: [2], sets: 5)
+        try lift(daysAgo: [1], sets: 3)
+        try lift(daysAgo: [8], sets: 4)
         let week = OwnWeek.read(in: container.mainContext, now: now)
         #expect(week.sets == 8 && week.newestSets == 3)
     }
