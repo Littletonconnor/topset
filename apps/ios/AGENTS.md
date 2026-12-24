@@ -15,7 +15,7 @@ skip line, so a change to a UI target is proven only by the iOS workflow in
 macOS CI, which takes no screenshots. Run by hand (Actions › iOS › Run workflow),
 it uploads light and dark shots of every screen; `Packages/TopsetKit/Sources/Store/ScreenTour.swift`
 names them and `scripts/xcode.sh screenshots` takes them. The `flows` label on a pull request (or the same hand run) photographs every screen, scrolled through, and every screen one tap from it, plus the main ones on an iPhone Duo (`TopsetUITests/FlowTourTests.swift`, `scripts/xcode.sh flows`), printed into the `flows` jobs' logs for the design canvas. The `store` label does the same for the five App Store screenshots (`scripts/xcode.sh store`). The `testflight` label on a pull request uploads
-its build to TestFlight (`.github/workflows/testflight.yml`); add it only when Connor asks for a build.
+its build to TestFlight (`.github/workflows/testflight.yml`); add it only when Connor asks for a build. Main uploads itself when the app changes (`testflight-auto.yml`).
 
 - `pnpm --filter @topset/ios test`: one build of the app and every test, then
   the tests. The Topset scheme lists each test target (`check:repo`).
