@@ -132,8 +132,32 @@ On the next TestFlight build.
 
 ### Other decisions
 
+- [ ] 🙋 **Stop App Review from launching Topset** (since 24 Dec; thread "Plan
+      a bigger Topset roadmap"): 1.0 goes on sale by itself once Apple approves
+      it, and you want about six more months. Recommended: App Store Connect ›
+      Topset › version 1.0 › App Store Version Release › Manually release this
+      version. TestFlight keeps working.
+- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; same
+      thread): recommended yes, as Topset's own drawings showing the movement.
+      It would change your choice of no exercise videos.
+- [ ] 🙋 **A strength coach to check the training rules** (since 24 Dec; same
+      thread): recommended a coach who will also put their name to them. Say
+      who you'd like, or a thread lists five to ask.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+### Decide before launch
+
+Nothing here is needed while the app is only for you (since 24 Dec; thread
+"Plan a bigger Topset roadmap").
+
+- [ ] 🙋 **Free logging, paid coaching?** Recommended: reopen it, because Hevy
+      gives logging and the AI connection away. Until you say so, your 21 Dec
+      pick stands: one plan, no free tier.
+- [ ] 🙋 **Who does the outside security check.** Recommended: a thread brings
+      three firms with prices once stage 2 starts.
+- [ ] 🙋 **Android.** Recommended: wait until the iPhone app holds on to people.
+      Today it is iPhone only.
 
 ### List Topset in Claude and ChatGPT
 
@@ -183,6 +207,118 @@ EU non-trader, and not a medical device.
       SMTP `smtp.resend.com`, port 465 (SSL), user `resend`, a Resend API
       key. Mail to support@ lands under the Topset Support label, and replies
       go out from support@.
+
+## Roadmap: a great app, then launch, then grow
+
+Connor wants Topset to compete with Hevy, Strong, Apple Health and Google
+Health, and picked **strength first, then health** (24 Dec; thread "Plan a
+bigger Topset roadmap"). He doesn't plan to launch to real users for about six
+months, so **the app gets great first, and the work that keeps strangers safe
+comes just before launch** (Connor, 24 Dec). The reasons, rivals and sources
+are in the [big roadmap](https://claude.ai/artifact/NL16PMue3x9mn67P4CfCr7).
+A line becomes its own section when work on it starts, and every screen is
+picked on the canvas first.
+
+### Stage 1: a great app (now to about June 2027)
+
+**Done when the live workout, Today, History and Programs each meet the
+feature-ready bar under Outcomes, and Connor trains for a month, Watch
+included, without finding anything he wants fixed.** In this order:
+
+**Everyday screens**
+
+- [ ] 🤖 Hold the live workout, then Today, History and Programs, to the
+      feature-ready bar (Outcomes 1, 4, 5 and 6).
+- [ ] 🤖 "I have 25 minutes": today's workout shortened by the rules, keeping
+      the lifts that matter most.
+- [ ] 🤖 A missed day can be moved, merged into another day or dropped, in one
+      tap.
+- [ ] 🤖 Two phones in the same workout keep both sets of changes; today the
+      last save wins.
+
+**Coaching nobody else matches**
+
+- [ ] 🤖 "This hurts" on a lift mid-workout: swap it, ease back in over the
+      next weeks, and remember it.
+- [ ] 🤖 From 6 ready-made programs to about 25: home, bands, kettlebells,
+      busy weeks, one muscle first.
+- [ ] 🤖 Programs written as a percent of the lifter's max.
+- [ ] 🤖 Peaking for a meet or a day of testing maxes.
+- [ ] 🤖 A lifting plan that takes the week's runs into account.
+
+Also here: the open boxes in Coaching that learns you, and in Smart
+progression, calibration and warm-ups.
+
+**Apple Watch**
+
+- [ ] 🤖 The Watch app: every step is under Close the gaps with big workout
+      apps › Apple Watch app.
+- [ ] 🤖 After it: runs and other cardio with the phone left at home.
+
+**The first 28 days**
+
+How often a beginner trains in the first 28 days was the best predictor of who
+stays in a [study of 389,481 Fitbod
+users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full).
+
+- [ ] 🤖 After the first month, what changed since day one.
+- [ ] 🤖 Reminders at the time the lifter usually trains.
+- [ ] 🤖 After weeks off, the plan and the welcome ease back in, as the
+      weights already do.
+
+Also here: Notifications, the rest of the redesign.
+
+**Your AI, deeper than theirs**
+
+- [ ] 🤖 Paste a coach's program, or a photo of one, into your AI and get it in
+      Topset.
+- [ ] 🤖 A weekly review your AI writes on its own schedule.
+- [ ] 🤖 Ask Siri about past lifts, and find lifts from iPhone search.
+
+**Friends and health**
+
+- [ ] 🤖 A program shared as a link a friend can open and start, and the same
+      program run together.
+- [ ] 🤖 One weekly answer across lifting, cardio, sleep and body weight.
+- [ ] 🤖 Losing weight while keeping muscle, with protein read from Apple
+      Health.
+
+### Stage 2: ready for strangers (before launch)
+
+**Done when every line here is proven, not just built.**
+
+- [ ] 🤖 Daily database backups, with a restore practised and written down.
+      Supabase's free plan has [none](https://supabase.com/pricing); Pro is $25
+      a month.
+- [ ] 🤖 A practice copy of the server and database, so a change is tried
+      there before the real one.
+- [ ] 🤖 A "please update" screen the server can ask for, to retire an app
+      version that is broken.
+- [ ] 🤖 Turn a feature off from the server without an App Store release.
+- [ ] 🤖 An alert when the server is down, and a public status page.
+- [ ] 🤖 A load test with 10,000 simulated lifters, then a second server.
+- [ ] 🤖 An outside security check of sign-in, the AI connection and health
+      data.
+- [ ] 🤖 Private counts of how many lifters finish a first workout and still
+      train in weeks 4, 12 and 19: counts only, no training data (RFC 0015).
+
+Also here: Topset Pro, Free access for people Connor invites, Later › Feedback
+replies, and Listed in Claude's and ChatGPT's directories.
+
+### Stage 3: launch and grow
+
+**Done when 100 strangers have each logged three workouts, then when over half
+of beginners still train at week 19 and a quarter after a year.** In the study
+above, half had stopped by week 19 and 10% were left after a year.
+
+- [ ] 🤖 **Lifters bring lifters**: web pages for programs and exercises, and
+      gym groups. Also: First users, Referral codes.
+- [ ] 🤖 **Published scores** for how well each AI coaches with Topset.
+- [ ] 🤖 **Coaches**: a coach sees a lifter's training and sends programs,
+      then a web dashboard, then teams and gyms on one bill.
+- [ ] 🤖 **More people**: Spanish, Portuguese, German, French and Japanese,
+      training on the web, an iPad layout, and Android last if Connor picks it.
+- [ ] 🤖 **More of health**: programs for pregnancy, after birth and over 60.
 
 ## Outcomes
 
@@ -348,6 +484,9 @@ Live Activities only for a running workout.
       Text, Dark Interface, Sufficient Contrast and Reduced Motion.
 
 ## First users
+
+**Waits for launch, about June 2027** (Connor, 24 Dec): this is stage 3 of the
+Roadmap.
 
 Getting Topset onto strangers' phones, one small step at a time (thread "Plan
 how to get first users", 22 Dec). Nothing here is started: no account, video or
