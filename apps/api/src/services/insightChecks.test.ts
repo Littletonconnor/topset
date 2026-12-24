@@ -5,7 +5,7 @@ import { checkInsightText, unsupportedNumbers } from "./insightChecks.ts";
 const squat: InsightFigure = {
   metric: "e1rm",
   label: "Est. max · Squat",
-  period: { label: "This block", from: "2026-11-02", to: "2026-12-20" },
+  period: { label: "This program", from: "2026-11-02", to: "2026-12-20" },
   value: 282,
   display: "282 lb",
   prior: { value: 264, display: "264 lb" },

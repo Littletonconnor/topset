@@ -1,10 +1,27 @@
 import Contracts
 import Foundation
+import SwiftData
 
 /// The program in the demo, as Claude actually sent one through the MCP
 /// server: four days, four or five exercises each, loads only on the main
 /// lifts, RPE targets on the rest, a timed plank, deloads in weeks 4 and 8.
 extension DemoSeed {
+    /// Claude's 8-week program, started on `startOn`, with its draft of the
+    /// next program waiting for review.
+    static func runClaudeProgram(startOn: Date, in context: ModelContext, at now: Date) {
+        ProgramBook(context: context).start(
+            claudeProgram, startOn: startOn, by: Authorship(name: "Claude", reason: claudeReason, accepted: true),
+            at: now)
+        context.insert(Proposal(nextBlock(at: now)))
+    }
+
+    /// The goals Topset suggests for the running program.
+    static func setGoals(in context: ModelContext, at now: Date) {
+        let book = ProgramBook(context: context)
+        guard let program = book.activeProgram() else { return }
+        book.useGoals(CheckInBuilder(context: context).goalSuggestions(for: program, at: now), for: program, at: now)
+    }
+
     static let claudeReason =
         "Four days, one main lift each, so every lift gets a heavy day and a full week to recover."
 
@@ -52,13 +69,13 @@ extension DemoSeed {
     /// Claude's draft of the block after this one, waiting for review.
     static func nextBlock(at now: Date) -> ProposalRecord {
         var spec = claudeProgram
-        spec.name = "Strength block 2"
+        spec.name = "Strength 2"
         spec.weeks = 6
         spec.deload = PlanDeload(weeks: [6])
         return ProposalRecord(
             id: ProposalID(), createdAt: now.addingTimeInterval(-3 * 3600),
             author: Actor(kind: .ai, connectionId: "con_demo", name: "Claude"), programID: nil,
-            title: "Strength block 2",
+            title: "Strength 2",
             reason:
                 "Squat and bench moved up every week on 4–6 reps. Six weeks of 3–5 reps pushes the main lifts while accessories stay the same.",
             diff: ProposalDiff(fromVersion: nil, toVersion: nil, effectiveFromWeek: nil, items: [], unchanged: nil),

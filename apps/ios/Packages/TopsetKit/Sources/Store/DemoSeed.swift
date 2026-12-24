@@ -17,8 +17,10 @@ public enum DemoSeed {
     public enum Scenario: String, CaseIterable, Sendable {
         /// Three weeks in: an upper/lower split twice a week, every lift up
         /// 5 lb a week, a 4-day program Claude built this week, and Claude's
-        /// draft of the next block waiting for review.
+        /// draft of the next program waiting for review.
         case week3
+        /// The last week of an 8-week program with goals on its main lifts: Today asks what's next.
+        case lastWeek = "last-week"
         /// Setup just finished: a program that starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
@@ -65,6 +67,10 @@ public enum DemoSeed {
         case .week3, .kilograms, .midWorkout, .friends, .fullBar:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
+        case .lastWeek:
+            importHistory(csv(now: now, weeks: 7), into: context, at: now)
+            runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
+            setGoals(in: context, at: now)
         case .firstDay:
             runClaudeProgram(startOn: Calendar.iso.startOfDay(for: now), in: context, at: now)
         case .layoff:
@@ -97,15 +103,6 @@ public enum DemoSeed {
     private static func importHistory(_ csv: String, into context: ModelContext, at now: Date) {
         guard let file = try? HistoryFile.read(csv) else { return }
         HistoryImporter(context: context).apply(file, fileName: "demo seed", at: now)
-    }
-
-    /// Claude's 8-week program, started on `startOn`, with its draft of the
-    /// next block waiting for review.
-    private static func runClaudeProgram(startOn: Date, in context: ModelContext, at now: Date) {
-        ProgramBook(context: context).start(
-            claudeProgram, startOn: startOn, by: Authorship(name: "Claude", reason: claudeReason, accepted: true),
-            at: now)
-        context.insert(Proposal(nextBlock(at: now)))
     }
 
     private static func weeks(_ count: Int, from monday: Date) -> Date {

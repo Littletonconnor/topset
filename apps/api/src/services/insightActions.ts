@@ -92,7 +92,7 @@ function reportAction({ input }: Ask): InsightAction | Failure {
       fix: "Send the id save_report returned.",
     });
   }
-  return { ...blank, kind: "read_report", label: "Read check-in", report_id: input.report_id };
+  return { ...blank, kind: "read_report", label: "Read recap", report_id: input.report_id };
 }
 
 function askAction({ caller, template }: Ask): InsightAction {

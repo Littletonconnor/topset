@@ -4651,7 +4651,7 @@
         "load_lb": 185,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "No new best in 9 workouts. Same 185; try a swap next block.",
+        "because": "No new best in 9 workouts. Same 185; try swapping the lift.",
         "rule_applied": "double"
       }
     },

@@ -5,6 +5,22 @@ import Store
 import SwiftUI
 
 extension ProgramScreen {
+    /// Selects the calendar's week now.
+    func showThisWeek() {
+        let now = program.calendar?.currentWeek() ?? 1
+        week = now
+        followedWeek = now
+    }
+
+    /// A screen left open overnight: once today is in a new week, select it,
+    /// unless the lifter had moved to another week.
+    func followToday() {
+        let now = program.calendar?.currentWeek() ?? 1
+        guard now != followedWeek else { return }
+        if week == followedWeek { week = now }
+        followedWeek = now
+    }
+
     /// The program's name as the large title. Who changed what lives in its change log.
     var header: some View {
         Text(verbatim: program.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
@@ -18,7 +34,7 @@ extension ProgramScreen {
         return calendar.currentWeek()
     }
 
-    /// The block as stacks of plates with week N of M and its dates over the sky, the selected week's
+    /// The program as stacks of plates with week N of M and its dates over the sky, the selected week's
     /// days under it on the same card, then what the week asks. A tap on a stack picks the week.
     /// Before the first day, the start card above holds the stacks.
     func weekSection(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
@@ -28,8 +44,7 @@ extension ProgramScreen {
                     ProgramStacks(
                         plan: plan, done: doneByWeek, current: currentWeek,
                         title: String(localized: "Week \(week) of \(plan.weeks)"),
-                        detail: DateRangeText.days(
-                            from: calendar.firstDate(week: week), to: calendar.lastDate(week: week)),
+                        detail: weekDetail(plan, calendar: calendar),
                         selected: $week)
                 }
                 weekDays(plan, calendar: calendar)
@@ -47,6 +62,13 @@ extension ProgramScreen {
                     .padding(.horizontal, Space.s1)
             }
         }
+    }
+
+    /// "Dec 21 – 27", and once the week is over what was done in it: "Dec 14 – 20 · 4 of 4 workouts".
+    private func weekDetail(_ plan: ProgramSpec, calendar: ProgramCalendar) -> String {
+        let days = DateRangeText.days(from: calendar.firstDate(week: week), to: calendar.lastDate(week: week))
+        guard isWeekOver, doneByWeek.indices.contains(week - 1) else { return days }
+        return String(localized: "\(days) · \(doneByWeek[week - 1]) of \(plan.days.count) workouts")
     }
 
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
@@ -76,7 +98,7 @@ extension ProgramScreen {
         }
     }
 
-    /// Every week of the block is over, rather than stopped part of the way.
+    /// Every week of the program is over, rather than stopped part of the way.
     var isFinished: Bool {
         guard !isActive, let calendar = program.calendar else { return false }
         return program.endedAt.map { calendar.week(of: $0) >= calendar.weeks } ?? true

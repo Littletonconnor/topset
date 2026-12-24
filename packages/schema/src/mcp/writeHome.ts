@@ -25,7 +25,7 @@ export const DueItem = z.object({
   cadence: Cadence,
   /** The series an update for this cadence belongs to. */
   series: InsightSeries,
-  /** "Last week ended Sunday and has no check-in." */
+  /** "Last week ended Sunday and has no recap." */
   why: z.string(),
 });
 

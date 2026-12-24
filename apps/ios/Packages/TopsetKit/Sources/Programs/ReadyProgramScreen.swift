@@ -85,7 +85,7 @@ struct ReadyProgramScreen: View {
         } header: {
             SectionLabel("Why it fits you")
         } footer: {
-            if let after { Text("After this block, \(after) is a good next step.") }
+            if let after { Text("After this program, \(after) is a good next step.") }
         }
     }
 

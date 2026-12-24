@@ -3,124 +3,110 @@ import Foundation
 import Store
 import Training
 
-/// The check-in's words, in the lifter's unit: each goal's status and line,
-/// and each highlight's title, reason and next step. Written once when the
-/// screen builds, never in `body`.
+/// How a week went in words, in the lifter's unit: each goal's status, and
+/// the one suggestion's title, reason and button.
 enum CheckInText {
     /// "260 × 5" in the lifter's unit.
     static func set(_ set: GoalSet) -> String {
         HouseText.set(loadLb: set.loadLb, reps: set.reps, rpe: nil)
     }
 
-    /// "On pace", "Ahead", "Behind", "Flat", "Reached".
+    /// "On pace", "Ahead", "Behind", "Stuck", "Hit".
     static func status(_ status: GoalStatus) -> String {
         switch status {
-        case .reached: String(localized: "Reached")
+        case .reached: String(localized: "Hit")
         case .ahead: String(localized: "Ahead")
         case .onPace: String(localized: "On pace")
         case .behind: String(localized: "Behind")
-        case .flat: String(localized: "Flat")
+        case .flat: String(localized: "Stuck")
         }
     }
 
-    /// "250 × 5 now · goal 260 × 5".
-    static func goalLine(_ line: WeeklyCheckIn.GoalLine) -> String {
-        guard let progress = line.progress else {
-            return String(localized: "Goal \(set(line.goal)) · log a set to start")
-        }
-        return String(localized: "\(set(progress.now)) now · goal \(set(line.goal))")
+    /// A suggestion's words: what to do, why, and the button that does it.
+    struct Suggestion: Hashable {
+        var title: String
+        var detail: String
+        var button: String
     }
 
-    /// "10 lb to go · next week 255 × 5", "Reached with 2 weeks left".
-    static func goalFoot(_ line: WeeklyCheckIn.GoalLine, weeksLeft: Int) -> String? {
-        guard let progress = line.progress else { return nil }
-        if progress.status == .reached {
-            return weeksLeft > 0
-                ? String(localized: "Reached with \(weeksLeft) weeks left") : String(localized: "Reached")
-        }
-        let toGo = String(localized: "\(loadLabel(progress.toGoLb)) to go")
-        guard let next = line.next else { return toGo }
-        return String(localized: "\(toGo) · next time \(set(next))")
-    }
-
-    /// The highlight's title, the reason under it, and its button, if it has one.
-    static func highlight(_ item: CheckInHighlight) -> (title: String, detail: String, button: String?) {
+    /// What a week's suggestion says, in the lifter's unit.
+    /// - Parameter projected: where the lift ends at its own pace, for one about a goal.
+    static func suggestion(_ item: CheckInHighlight, projected: GoalSet? = nil) -> Suggestion {
         let lift = item.exerciseId.map(Catalog.name) ?? ""
-        let group = item.group.map(PlanReview.name) ?? ""
+        let group = item.group.map { PlanReview.name($0).lowercased() } ?? ""
         let shown = item.set.map(set) ?? ""
-        let from = Int(item.from ?? 0)
-        let count = item.count ?? 0
+        let held = HouseText.sets(item.from ?? 0)
+        let change = abs(setChange(item))
         switch item.kind {
-        case .goalBehind:
-            return (
-                count == 1
-                    ? String(localized: "\(lift) a week behind") : String(localized: "\(lift) \(count) weeks behind"),
-                String(localized: "Goal \(shown). Behind on two check-ins in a row."),
-                String(localized: "What would help")
-            )
         case .muscleAdd:
-            return (
-                String(localized: "\(group) flat for 2 weeks"),
-                String(localized: "Its lifts held on \(from) sets a week. 2 more sets give them a reason to climb."),
-                String(localized: "Add 2 sets")
-            )
-        case .ratingsHarder:
-            return (
-                String(localized: "Same weights felt harder"),
-                harder(by: count),
-                item.action == .lighterWeek ? String(localized: "Next week lighter") : nil
-            )
-        case .muscleRemove:
-            return (
-                String(localized: "\(group): ratings climbing"),
-                String(
+            return Suggestion(
+                title: String(localized: "Add \(setCount(change)) for \(group)"),
+                detail: String(
                     localized:
-                        "Its lifts held on \(from) sets while the same weights felt harder. 2 fewer sets help it recover."
+                        "These lifts held for 2 weeks on \(held) sets a week. More work gives them a reason to climb."),
+                button: String(localized: "Add \(setCount(change))"))
+        case .muscleRemove:
+            return Suggestion(
+                title: String(localized: "Drop \(setCount(change)) for \(group)"),
+                detail: String(
+                    localized:
+                        "These lifts held on \(held) sets a week while the same weights felt harder. Fewer sets help you recover."
                 ),
-                String(localized: "Drop 2 sets")
-            )
-        case .stalled:
-            return (
-                String(localized: "\(lift) stalled"),
-                String(localized: "Next time \(shown)."), nil
-            )
-        case .shortWeek:
-            return item.action == .addWeek
-                ? (
-                    String(localized: "Second short week"),
-                    String(localized: "One more week finishes the block as planned."), String(localized: "Add a week")
-                )
-                : (
-                    String(localized: "\(count) days this week"),
-                    String(localized: "Next week runs as planned."), nil
-                )
-        case .record:
-            return (String(localized: "\(lift) \(shown)"), String(localized: "Your best yet."), nil)
+                button: String(localized: "Drop \(setCount(change))"))
+        case .ratingsHarder:
+            return Suggestion(
+                title: String(localized: "Make next week lighter"),
+                detail: harder(by: item.count ?? 1),
+                button: String(localized: "Make it lighter"))
+        case .goalBehind:
+            let ends = projected.map { String(localized: " At its pace now it ends near \(set($0)).") } ?? ""
+            return Suggestion(
+                title: String(localized: "Move your \(lift) goal"),
+                detail: behind(by: item.count ?? 1, goal: shown) + ends,
+                button: String(localized: "Change the goal"))
         case .goalReachedEarly:
-            return (
-                String(localized: "\(lift) hit \(shown)"),
-                String(localized: "With weeks to spare."),
-                item.action == .raiseGoal ? String(localized: "Raise the goal") : nil
-            )
+            return Suggestion(
+                title: String(localized: "Raise your \(lift) goal"),
+                detail: String(localized: "You hit \(shown) with weeks to spare."),
+                button: String(localized: "Raise the goal"))
+        case .shortWeek:
+            return Suggestion(
+                title: String(localized: "Add a week"),
+                detail: String(localized: "Two short weeks in a row. One more week finishes the program as planned."),
+                button: String(localized: "Add a week"))
+        // Neither changes the program, so neither is ever suggested.
+        case .stalled, .record:
+            return Suggestion(title: lift, detail: shown, button: String(localized: "See"))
         }
     }
 
-    /// "About 1 RPE harder across your lifts…", or how many fewer reps a first-year lifter has left.
+    /// "The same weights felt about 1 RPE harder…", or how many fewer reps a first-year lifter has left.
     static func harder(by count: Int, effort: EffortScale = .current) -> String {
         guard effort == .repsLeft else {
             return String(
-                localized: "About \(count) RPE harder across your lifts. A lighter week now lets fatigue clear.")
+                localized:
+                    "The same weights felt about \(count) RPE harder across your lifts. A lighter week now lets fatigue clear."
+            )
         }
         return String(
             localized: "You finish sets with about \(count) fewer left. A lighter week now lets fatigue clear.")
     }
 
-    /// "+1", "−1" or "Steady": same weights rated against before.
-    static func ratings(_ shift: Double?) -> String {
-        guard let shift else { return "–" }
-        let rounded = Int(abs(shift).rounded())
-        if rounded == 0 { return String(localized: "Steady") }
-        return shift > 0 ? "+\(rounded)" : "−\(rounded)"
+    /// Sets a week a muscle's suggestion adds (+) or drops (−): at least one.
+    static func setChange(_ item: CheckInHighlight) -> Int {
+        guard let from = item.from, let to = item.to, from != to else { return 0 }
+        let change = max(1, Int(abs(to - from).rounded()))
+        return to > from ? change : -change
+    }
+
+    private static func behind(by weeks: Int, goal: String) -> String {
+        weeks == 1
+            ? String(localized: "It is a week behind \(goal).")
+            : String(localized: "It is \(weeks) weeks behind \(goal).")
+    }
+
+    private static func setCount(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 set") : String(localized: "\(count) sets")
     }
 
     /// "Needs about 3 lb a week · this lift climbs 2 lb a week".

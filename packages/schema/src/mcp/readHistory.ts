@@ -38,7 +38,7 @@ export const ListChangesOutput = z.object({
 
 export const ListReportsInput = z.strictObject({
   program_id: ProgramID.optional().describe("Only this program's reports."),
-  kind: ReportKind.optional().describe("Only weekly check-ins or block reviews."),
+  kind: ReportKind.optional().describe("Only weekly recaps (weekly) or program recaps (block)."),
   report_id: ReportID.optional().describe("One report, with its sections."),
   limit: z.number().int().min(1).max(20).default(8).describe("Most reports per page."),
   cursor: Cursor.optional(),

@@ -4,7 +4,7 @@ import Store
 import SwiftUI
 
 /// Waiting on you: everything that needs the lifter's answer, in one list
-/// under Today's card. A check-in, a lighter week, an AI's drafts, and what a
+/// under Today's card. How last week went, a lighter week, an AI's drafts, and what a
 /// friend asked. Three rows show and a tap shows the rest, so a busy day never
 /// buries what is under it. Home leaves the section out with nothing waiting.
 struct WaitingSection: View {
@@ -53,18 +53,13 @@ struct WaitingSection: View {
 }
 
 extension WaitingItem {
-    /// A week's check-in. Last week's waits until it is opened or a week has
-    /// passed; in a block's last week it is that week's, which holds the next
-    /// block, and says so.
-    static func checkIn(_ checkIn: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {
+    /// How last week went, until it is opened or a week has passed; in a
+    /// program's last week, what's next.
+    static func week(_ review: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "check-in",
-            title: checkIn.isLastWeek
-                ? String(localized: "Block \(checkIn.block) check-in")
-                : String(localized: "Week \(checkIn.week) check-in"),
-            detail: detail(checkIn.verdict, isLastWeek: checkIn.isLastWeek),
-            button: checkIn.isLastWeek ? String(localized: "Plan") : String(localized: "Read"),
-            mark: symbol("checklist"), open: open)
+            id: "week", title: title(review), detail: detail(review),
+            button: review.asksWhatsNext ? String(localized: "Choose") : String(localized: "See"),
+            mark: symbol(review.asksWhatsNext ? "arrow.forward.circle" : "calendar"), open: open)
     }
 
     /// A lighter week to take after two lifts stalled.
@@ -82,9 +77,16 @@ extension WaitingItem {
             mark: AIMark(client: draft.authorName.lowercased(), size: WaitingRow.mark), open: open)
     }
 
-    /// "2 of 4 days", and in a block's last week what the row is for: "4 of 4 days · next block ready to plan".
-    static func detail(_ verdict: String, isLastWeek: Bool) -> String {
-        isLastWeek ? String(localized: "\(verdict) · next block ready to plan") : verdict
+    /// "How week 3 went", or "What's next?" in the program's last week.
+    static func title(_ review: WeeklyCheckIn) -> String {
+        review.asksWhatsNext
+            ? String(localized: "What’s next?") : String(localized: "How week \(review.week) went")
+    }
+
+    /// "4 of 4 workouts · 1 suggestion", or "Upper Lower ends Sunday" in its last week.
+    static func detail(_ review: WeeklyCheckIn, now: Date = .now) -> String {
+        guard let next = review.nextBlock else { return review.summary }
+        return String(localized: "\(review.programName) ends \(next.endsText(now: now))")
     }
 
     private static func symbol(_ name: String) -> some View {

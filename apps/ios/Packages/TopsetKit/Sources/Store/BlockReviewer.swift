@@ -67,13 +67,12 @@ public struct BlockReviewer {
     /// The check-in for a program, answered or not: nil for a block too short for one.
     func checkIn(for program: Program, at date: Date = .now, calendar: Calendar) -> BlockCheckIn? {
         guard let plan = program.current?.plan, let schedule = program.calendar else { return nil }
-        let block = blockNumber(of: program)
-        // A one-week test block in a run of blocks has its check-in too.
-        guard plan.weeks >= Self.checkInWeeks || block > 1 else { return nil }
+        // A one-week test after an earlier run asks too.
+        guard plan.weeks >= Self.checkInWeeks || blockNumber(of: program) > 1 else { return nil }
         let ends = schedule.lastDate(week: schedule.weeks)
         let starts = calendar.date(byAdding: .day, value: 1, to: ends) ?? ends
         let next = nextBlock(for: program, plan: plan, before: min(date, starts))
-        return BlockCheckIn(next, program: program, plan: plan, block: block, endsOn: ends, startsOn: starts)
+        return BlockCheckIn(next, program: program, plan: plan, endsOn: ends, startsOn: starts)
     }
 
     /// 1 for a lifter's first run of a program; 2 once a block of the same name ran before it.

@@ -56,7 +56,7 @@ function weeklyCheckIn(caller: Caller): string {
   const propose = hasScope(caller, "program:propose")
     ? "Propose at most 2 changes, with propose_program_change or propose_session_adjustment."
     : "Suggest at most 2 changes; this connection can't propose them, so I'll make them in the app.";
-  return `Check in on last week.
+  return `How did last week go?
 
 Read get_athlete, then get_training_summary for last_week with series: true, then anything it flags. ${propose}
 
@@ -78,14 +78,14 @@ Write a short coach's note, 5 lines at most: what stood out, with the numbers th
 
 function reviewBlock(caller: Caller): string {
   const next = hasScope(caller, "program:propose")
-    ? " If a next block would help, draft it, check it with validate_program, and propose it with propose_program."
+    ? " If running it again or a new program would help, draft it, check it with validate_program, and propose it with propose_program."
     : "";
   const save = hasScope(caller, "notes:write")
-    ? 'Then call save_report with kind "block" and period "last_block", with up to 6 lifts and at most 3 carry_forward lines. Attach the next-block proposal with proposal_id.'
+    ? 'Then call save_report with kind "block" and period "last_block", with up to 6 lifts and at most 3 carry_forward lines. Attach the proposal with proposal_id.'
     : "This connection can't save reports, so write the review in the chat only.";
-  return `Review the block that just ended.
+  return `Look back on the program that just ended.
 
-Read get_athlete, get_training_summary for last_block with series: true, and list_reports for the check-ins written during it. Say what worked, what didn't, and at most 3 things to carry forward.${next}
+Read get_athlete, get_training_summary for last_block with series: true, and list_reports for the weekly recaps written during it. Say what worked, what didn't, and at most 3 things to carry forward.${next}
 
 ${save}
 

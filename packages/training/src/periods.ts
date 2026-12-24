@@ -108,10 +108,10 @@ export function resolvePeriod({ period, today, block, previous_block }: ResolveI
       return { label: "Last 28 days", from: addDays(today, -27), to: today };
     }
     case "this_block": {
-      return blockSpan(block, "This block");
+      return blockSpan(block, "This program");
     }
     case "last_block": {
-      return blockSpan(previous_block, "Last block");
+      return blockSpan(previous_block, "Last program");
     }
   }
 }

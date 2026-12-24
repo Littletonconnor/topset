@@ -16,8 +16,8 @@ public struct ReportLookupScreen: View {
             ReportScreen(report: report)
         } else {
             EmptyPage(
-                "front-rack-carry", title: Text("This check-in was removed"),
-                detail: Text("The ones you kept are on your program's page."))
+                "front-rack-carry", title: Text("This recap was removed"),
+                detail: Text("The ones you kept are on their week of your program."))
         }
     }
 }

@@ -16,7 +16,7 @@ extension DemoSeed {
         _ = Profile(context: context).preferences(of: athlete)
         let book = ProgramBook(context: context)
         let author = Authorship(name: "Claude", reason: claudeReason, accepted: true)
-        for (name, start, end) in [("Base block", -13, -5), ("Strength block", -5, 1)] {
+        for (name, start, end) in [("Base strength", -13, -5), ("Strength", -5, 1)] {
             var plan = claudeProgram
             plan.name = name
             for index in plan.days.indices { plan.days[index].weekday = Weekday.allCases[weekdays[index]] }

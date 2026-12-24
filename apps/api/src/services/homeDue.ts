@@ -65,7 +65,7 @@ const CHECKS: Readonly<Record<Cadence, Check>> = {
       : {
           cadence: "weekly",
           series: "weekly_check_in",
-          why: `Last week ended ${addDays(first, -1)} and has no check-in.`,
+          why: `Last week ended ${addDays(first, -1)} and has no recap.`,
         };
   },
   monthly: (facts) => {
@@ -78,7 +78,7 @@ const CHECKS: Readonly<Record<Cadence, Check>> = {
     const end = facts.block === null ? null : blockEnd(facts.block);
     return end === null || end >= facts.today || since(facts, "end_of_block", end)
       ? null
-      : { cadence: "end_of_block", series: "end_of_block", why: `The block ended ${end}.` };
+      : { cadence: "end_of_block", series: "end_of_block", why: `The program ended ${end}.` };
   },
 };
 

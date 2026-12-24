@@ -76,6 +76,29 @@ extension ProgramBookTests {
         #expect(builder.due(at: Self.day(0)) == nil)
     }
 
+    @Test("only the week just finished has a suggestion, until it is answered")
+    func suggestion() throws {
+        let defaults = try freshDefaults()
+        // Two weeks in a row with no workouts: a week more finishes the program.
+        let program = book.start(Self.sixWeeks, startOn: Self.day(-14), at: Self.day(-15))
+        let builder = CheckInBuilder(context: container.mainContext, defaults: defaults)
+        let week = try #require(builder.checkIn(for: program, week: 2, at: Self.day(0)))
+        #expect(week.suggestion?.action == .addWeek)
+        #expect(week.summary == "0 of 1 workouts · 1 suggestion")
+        #expect(try #require(builder.checkIn(for: program, week: 1, at: Self.day(0))).suggestion == nil)
+        CheckInBuilder.setAnswered(true, on: week, defaults: defaults)
+        let answered = try #require(builder.checkIn(for: program, week: 2, at: Self.day(0)))
+        #expect(answered.suggestion == nil)
+        #expect(answered.summary == "0 of 1 workouts")
+    }
+
+    @Test("a program stopped part of the way has only the weeks it ran")
+    func stoppedWeeks() {
+        let program = book.start(Self.sixWeeks, startOn: Self.day(-14), at: Self.day(-15))
+        book.stop(program, at: Self.day(0))
+        #expect(CheckInBuilder.weeks(of: program, at: Self.day(30)) == [3, 2, 1])
+    }
+
     @Test("a muscle's sets change from next week, and the change log undoes it")
     func changeSets() throws {
         let program = book.start(Self.sixWeeks, startOn: Self.day(-14), at: Self.day(-15))

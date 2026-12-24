@@ -12,7 +12,7 @@ struct RejectSheet: View {
     @State private var chosen: String?
     @State private var note = ""
 
-    static let reasons = ["Too many sets", "Too heavy", "Too light", "Keep my exercises", "Not this block"]
+    static let reasons = ["Too many sets", "Too heavy", "Too light", "Keep my exercises", "Not now"]
 
     var body: some View {
         NavigationStack {

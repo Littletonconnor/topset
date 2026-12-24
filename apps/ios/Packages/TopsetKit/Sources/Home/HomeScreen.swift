@@ -47,8 +47,10 @@ public enum HomeRoute: Equatable, Sendable {
     case body
     /// The finished program again, from next Monday.
     case startAgain
-    /// A week's check-in: goals, highlights and, in a block's last week, the next block.
-    case checkIn(WeeklyCheckIn)
+    /// How a finished week of the running program went, on its page.
+    case week(Int)
+    /// "What's next?", in the program's last week.
+    case whatsNext(WeeklyCheckIn)
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
     /// A new program: found for the lifter, or asked of their AI.
@@ -130,7 +132,7 @@ public struct HomeScreen: View {
     @State var deload: EarlyDeload?
     /// Last week's check-in until it is opened, or the block's last week's, which holds the next block.
     @State var checkIn: WeeklyCheckIn?
-    /// Set when a block check-in is answered, so the card leaves.
+    /// Set when a what’s-next answer is saved, so its row leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
     @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
