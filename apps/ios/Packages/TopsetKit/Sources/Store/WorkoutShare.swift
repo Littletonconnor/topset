@@ -23,7 +23,7 @@ public enum WorkoutShare {
 
     /// A finished workout's share.
     /// - Parameter bests: the lifts with a new best in it, by catalog id.
-    public static func moment(of workout: Workout, bests: Set<String>) -> ShareMoment {
+    public static func moment(of workout: Workout, bests: Set<String>) -> SharedWorkout {
         let figures = WorkoutQuery.figures(of: workout)
         let lifts = workout.orderedExercises.map { exercise in
             Lift(
@@ -45,22 +45,22 @@ public enum WorkoutShare {
     }
 
     /// - Parameter seconds: the workout's length; 0 for an imported one that has none.
-    static func moment(name: String, startedAt: Date, seconds: Int, lifts: [Lift]) -> ShareMoment {
+    static func moment(name: String, startedAt: Date, seconds: Int, lifts: [Lift]) -> SharedWorkout {
         let done = merged(lifts).filter { !working($0.sets).isEmpty }
         let lines = done.map { lift in
-            ShareMoment.Line(
-                name: lift.name, figure: topSet(lift), figureWithoutWeights: count(working(lift.sets).count, "set"),
+            SharedWorkout.Line(
+                exerciseID: lift.exerciseID, name: lift.name, set: topSet(lift),
+                figure: figure(lift), figureWithoutWeights: count(working(lift.sets).count, "set"),
                 isBest: lift.isBest)
         }
         let time = seconds > 0 ? "\(max(1, Int((Double(seconds) / 60).rounded()))) min" : nil
         let sets = count(done.reduce(0) { $0 + working($1.sets).count }, "set")
         let newBests = lines.count(where: \.isBest)
-        let detail = [time, sets, newBests == 0 ? nil : count(newBests, "new best")]
+        let detail = [time, sets, newBests == 0 ? nil : count(newBests, "PR")]
             .compactMap { $0 }.joined(separator: " · ")
-        return ShareMoment(
-            kind: .workout, kicker: startedAt.formatted(.dateTime.weekday(.wide).month(.wide).day()), title: name,
-            exerciseID: done.first?.exerciseID, headline: name, headlineWithoutWeights: name,
-            detail: detail, detailWithoutWeights: detail, lines: lines)
+        return SharedWorkout(
+            name: name, day: startedAt.formatted(.dateTime.weekday(.wide).month(.wide).day()), detail: detail,
+            lines: lines)
     }
 
     /// A lift done twice in the workout reads once, where it first came.
@@ -82,13 +82,22 @@ public enum WorkoutShare {
     /// "245 × 6 @ 8", "+25 × 8", "12 reps @ 9", "0:45" or "500 m in 1:58":
     /// the heaviest set and the most done with it, or the least help on an assisted lift.
     static func topSet(_ lift: Lift) -> String {
+        guard let (set, columns) = top(lift) else { return "" }
+        return columns.figure(of: set) + (set.rpe.map(EffortScale.current.after) ?? "")
+    }
+
+    /// The same set for the picture: the unit named and the effort left out, "245 lb × 6".
+    private static func figure(_ lift: Lift) -> String {
+        guard let (set, columns) = top(lift) else { return "" }
+        return columns.figure(of: set, namesUnit: true)
+    }
+
+    /// A lift's top set and how its sets are written; one the catalog lacks reads as weight and reps.
+    private static func top(_ lift: Lift) -> (SetInput, SetColumns)? {
         let sets = working(lift.sets)
-        guard let exercise = Catalog.exercise(lift.exerciseID) else {
-            return top(sets, assisted: false).map(PersonalBest.setText) ?? ""
-        }
-        guard let set = top(sets, assisted: exercise.tracking == .assistedReps) else { return "" }
-        let effort = set.rpe.map(EffortScale.current.after) ?? ""
-        return exercise.columns(of: sets).figure(of: set) + effort
+        let exercise = Catalog.exercise(lift.exerciseID)
+        let columns = exercise?.columns(of: sets) ?? SetColumns(tracking: .weightReps, loadMode: .weight)
+        return top(sets, assisted: exercise?.tracking == .assistedReps).map { ($0, columns) }
     }
 
     private static func top(_ sets: [SetInput], assisted: Bool) -> SetInput? {

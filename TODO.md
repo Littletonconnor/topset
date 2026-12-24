@@ -976,18 +976,17 @@ everything else (Connor, 21 Dec).
 - [x] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
       invites and running challenges on the Friends tab, the result screen,
       Past challenges, the trophy case and the record on a friend's page.
-- [x] 🤖 Share card from Workout complete (biggest new best, or the workout):
-      square or story, blue or black, Show weights. Only the picture goes.
+- [x] 🤖 Share a workout or its biggest PR as a picture: square or story, white
+      or black, Show weights. Only workouts and PRs are shared, and only the picture goes.
 - [x] 🤖 Month recap from History and the Friends tab: days against the month
       before, workouts, sets, new bests, lifts that moved; Friends in the month
-      with three awards (`GET /v1/friends/month`); Share as a card.
+      with three awards (`GET /v1/friends/month`).
 - [x] 🤖 Challenges explain themselves the first time: a Challenges section
       on the tab (running above This week, an explainer below it before the
       first game), a start sheet with one line of rules per kind, How it works
       once per kind with ⓘ always, one row shape (Needs you, Running,
       Waiting), and a card for the first friend.
-- [ ] 🤖 Share from a lift page and the week on Today; a week card; the
-      over-a-photo size.
+- [ ] 🤖 Share a PR from a lift page; the over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
       Review notes say how to report and block.
 - [ ] 🤖 Logs count friends added, challenges and reports; never

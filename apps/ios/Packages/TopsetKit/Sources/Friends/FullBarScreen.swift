@@ -3,7 +3,7 @@ import Store
 import SwiftUI
 
 /// The lifter's full bar, over everything: the bar with its clip on, what
-/// their week added up to, which friends filled theirs too, and Share.
+/// their week added up to, and which friends filled theirs too.
 struct FullBarScreen: View {
     let full: FullBar
 
@@ -32,12 +32,9 @@ struct FullBarScreen: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) {
-            VStack(spacing: Space.s2) {
-                PrimaryPictureShareLink("Share", picture: FullBarImage(full: full))
-                SecondaryButton("Done") { dismiss() }
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s2)
+            PrimaryButton(String(localized: "Done"), detail: nil) { dismiss() }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
         }
         .environment(\.colorScheme, .dark)
         // The status bar too, which reads the window and not the environment.

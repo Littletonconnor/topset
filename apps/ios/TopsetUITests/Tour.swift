@@ -102,7 +102,7 @@ enum Tour {
     ]
 
     /// Every friends screen and sheet: Friends, a friend, strength, every kind
-    /// of challenge, results, trophies, the recap, sharing and adding, then the
+    /// of challenge, results, trophies, the recap and adding, then the
     /// full bar, a friend's link, one friend with nothing running and no friends.
     static let friends =
         [
@@ -111,7 +111,6 @@ enum Tour {
             friend("friends-lift-weights", ["Friends", "Riley, 3 of 4", "Barbell Bench Press", "Maya"]),
             friend("friends-board", ["Friends", "Strength", "See all"]),
             friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add", "Add friends"]),
-            friend("friends-recap-share", ["Friends", lastMonth, "Share"]),
             friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),
             friend("races-start", ["Friends", "Add", "New challenge"]),
             friend("races-pick-lift", ["Friends", "Add", "New challenge", "One lift", "Pick a lift"]),
@@ -123,7 +122,6 @@ enum Tour {
             friend("races-together-waiting", ["Friends", "Week together with Theo"]),
             friend("races-result", ["Your challenge with Jo is over"]),
             friend("races-past", ["Friends", "Past challenges"]), friend("friends-strength", ["Friends", "Strength"]),
-            friend("races-result-share", ["Your challenge with Jo is over", "Share"]),
             friend("races-lost", ["Friends", "Past challenges", "Riley won"]),
             friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),
         ]

@@ -12,14 +12,18 @@ public struct StackBars: View {
     private let size: CGFloat
     private let order: Order
     private let tint: Color
-    @State private var lit = 0
+    private let still: Bool
+    @State private var lit: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameter tint: the lit bars' colour: gold for a record, blue for a finished workout.
-    public init(size: CGFloat, order: Order = .fromTop, tint: Color = Palette.accent) {
+    /// - Parameter still: lit from the start, for a picture, which is drawn once and never animates.
+    public init(size: CGFloat, order: Order = .fromTop, tint: Color = Palette.accent, still: Bool = false) {
         self.size = size
         self.order = order
         self.tint = tint
+        self.still = still
+        _lit = State(initialValue: still ? 3 : 0)
     }
 
     public var body: some View {
@@ -34,7 +38,7 @@ public struct StackBars: View {
         .motion(.tap, value: lit)
         .accessibilityHidden(true)
         .task {
-            guard !reduceMotion else {
+            guard !reduceMotion, !still else {
                 lit = 3
                 return
             }

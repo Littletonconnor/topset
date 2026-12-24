@@ -63,7 +63,7 @@ The voice is a knowledgeable training partner: calm, plain and exact. It never c
 
 - **Mid-workout:** terse. Numbers first, fragments allowed in labels: "315 × 5 @ 8", "Rest, 90 s".
 - **Setup and empty states:** welcoming and concrete about the next step.
-- **Records and progress:** let the number carry it. "New best: 315 × 5", never "Amazing!".
+- **Records and progress:** let the number carry it. "New best: 315 × 5", never "Amazing!". A shared picture tags it "PR", the word people outside the app know, and names the unit and leaves out RPE: "315 lb × 5".
 - **Errors and destructive actions:** straightforward and exact about what happens.
 
 ### 4. Words

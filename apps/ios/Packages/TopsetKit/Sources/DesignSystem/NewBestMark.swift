@@ -3,7 +3,8 @@ import SwiftUI
 /// The one way a new best shows, everywhere: the gold star, with "New best"
 /// beside it where there is room. One symbol for one meaning, as Fitness
 /// keeps its award marks, so the lifter learns it once. A marker, so it
-/// never taps and never sits on a tile.
+/// never taps and never sits on a tile. A shared picture says "PR" instead,
+/// the word people outside the app know.
 public struct NewBestMark: View {
     public enum Style: Sendable {
         /// The star and "New best".

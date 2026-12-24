@@ -4,9 +4,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Share a moment: the card as it will look, its size and background, and Show
-/// weights; then the system share sheet. A workout with a new best offers
-/// both, the workout first, and a card that lists lifts can go as text instead.
+/// Share a workout or a PR: the picture as it will look, its size and
+/// background, and Show weights; then the system share sheet. A workout with a
+/// new best offers both, the workout first, and a workout can go as text instead.
 /// Only the picture goes, with no link and no words beside it: a friend link is
 /// sent from Add friends, where sending it is the point.
 public struct ShareSheet: View {
@@ -17,7 +17,7 @@ public struct ShareSheet: View {
     /// The moment picked, by its place in `moments`.
     @State private var picked = 0
     @State private var size: ShareCard.Size = .square
-    @State private var backdrop: ShareCard.Backdrop = .sunset
+    @State private var background: ShareCard.Background = .white
     @State private var weights = true
 
     /// - Parameter moments: what the lifter can share, the one shown first in front; never empty.
@@ -27,7 +27,7 @@ public struct ShareSheet: View {
 
     private var name: String { athletes.first.map { FriendsText.firstName($0.displayName) } ?? "" }
     private func card(_ moment: ShareMoment) -> ShareCard {
-        ShareCard(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)
+        ShareCard(moment: moment, name: name, size: size, background: background, weights: weights)
     }
 
     public var body: some View {
@@ -56,17 +56,18 @@ public struct ShareSheet: View {
             if moments.count > 1 {
                 Picker("Share", selection: $picked) {
                     ForEach(moments.indices, id: \.self) { index in
-                        Text(moments[index].kind == .best ? "New best" : "Workout").tag(index)
+                        Text(Self.title(moments[index])).tag(index)
                     }
                 }
                 .pickerStyle(.segmented)
                 .listRowSeparator(.hidden)
             }
             card(moment)
+                .clipShape(.rect(cornerRadius: Radius.xl))
+                .overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.separator) }
                 .scaleEffect(size == .square ? 0.8 : 0.5)
                 .frame(height: size == .square ? 288 : 320)
                 .frame(maxWidth: .infinity)
-                .clipShape(.rect(cornerRadius: Radius.md))
                 .accessibilityElement(children: .combine)
         }
         .listRowBackground(Color.clear)
@@ -75,26 +76,31 @@ public struct ShareSheet: View {
                 Text("Square").tag(ShareCard.Size.square)
                 Text("Story").tag(ShareCard.Size.story)
             }
-            Picker("Background", selection: $backdrop) {
-                Text("Sunset").tag(ShareCard.Backdrop.sunset)
-                Text("Night").tag(ShareCard.Backdrop.night)
-                Text("Blue").tag(ShareCard.Backdrop.blue)
-                Text("Black").tag(ShareCard.Backdrop.black)
+            Picker("Background", selection: $background) {
+                Text("White").tag(ShareCard.Background.white)
+                Text("Black").tag(ShareCard.Background.black)
             }
-            if moment.hasWeights { Toggle("Show weights", isOn: $weights) }
+            Toggle("Show weights", isOn: $weights)
         }
-        if moment.isList {
+        if case .workout(let workout) = moment {
             Section {
-                ShareLink(item: moment.text(weights: weights)) {
+                ShareLink(item: workout.text(weights: weights)) {
                     Label("Share as text", systemImage: "text.alignleft")
                 }
             }
         }
     }
 
+    private static func title(_ moment: ShareMoment) -> LocalizedStringKey {
+        switch moment {
+        case .workout: "Workout"
+        case .best: "PR"
+        }
+    }
+
     private func imageLink(_ moment: ShareMoment) -> some View {
         PictureShareLink(
-            picture: ShareImage(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)
+            picture: ShareImage(moment: moment, name: name, size: size, background: background, weights: weights)
         ) {
             Label("Share", systemImage: "square.and.arrow.up")
         }

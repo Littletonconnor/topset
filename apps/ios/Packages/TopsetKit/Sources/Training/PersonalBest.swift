@@ -1,12 +1,12 @@
 /// A new best on one exercise, found when a workout finishes.
 public struct PersonalBest: Hashable, Sendable {
     public var e1rmLb: Double
-    /// The set it came from: "185 × 8 @ 8".
-    public var fromSet: String
+    /// The set it came from.
+    public var set: SetInput
 
-    public init(e1rmLb: Double, fromSet: String) {
+    public init(e1rmLb: Double, set: SetInput) {
         self.e1rmLb = e1rmLb
-        self.fromSet = fromSet
+        self.set = set
     }
 
     /// A best when this workout's top e1RM beats every earlier one. The first
@@ -24,7 +24,7 @@ public struct PersonalBest: Hashable, Sendable {
             bodyweightLb: bodyweightLb
         )
         guard let best, let previousBestLb, best.e1rmLb > previousBestLb else { return nil }
-        return PersonalBest(e1rmLb: best.e1rmLb, fromSet: setText(sets[best.setIndex]))
+        return PersonalBest(e1rmLb: best.e1rmLb, set: sets[best.setIndex])
     }
 
     /// "185 × 8 @ 8", the house way to write a set; "185 × 8, 2 left" in a lifter's first year.

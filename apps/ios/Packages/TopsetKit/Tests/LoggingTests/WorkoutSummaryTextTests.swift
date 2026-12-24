@@ -24,7 +24,8 @@ struct WorkoutSummaryTextTests {
     func best() {
         let best = WorkoutResult.Best(
             exerciseID: "barbell-bench-press", name: "Barbell Bench Press",
-            best: PersonalBest(e1rmLb: 247.4, fromSet: "195 × 8 @ 8"), previousLb: 240)
+            best: PersonalBest(e1rmLb: 247.4, set: SetInput(type: .working, loadLb: 195, reps: 8, rpe: 8)),
+            previousLb: 240)
         #expect(WorkoutSummaryText.best(best) == "Est. max 247 lb, up 7 lb on your last best.")
         var flat = best
         flat.previousLb = 247.2

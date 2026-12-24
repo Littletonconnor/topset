@@ -123,30 +123,4 @@ struct RaceResult: Equatable, Identifiable {
             ? String(localized: "\(RaceText.figure(me, kind: kind)) each")
             : String(localized: "by \(RaceText.apart(me, friend, kind: kind))")
     }
-
-    /// The card it shares: the lifter's own figure, and never who it was with.
-    var share: ShareMoment {
-        let kicker =
-            switch outcome {
-            case .won: String(localized: "Won")
-            case .tied: String(localized: "Tied")
-            case .lost: String(localized: "Finished")
-            }
-        let line =
-            switch kind {
-            case .distance: String(localized: "walked and run")
-            case .minutes: String(localized: "of cardio")
-            case .workouts:
-                me.sets == nil ? String(localized: "workouts of my plan") : String(localized: "sets of my plan")
-            case .lift:
-                String(localized: "est. max on \(exerciseID.map { Catalog.name($0) } ?? RaceText.name(kind))")
-            }
-        let figure = RaceText.figure(me, kind: kind)
-        return ShareMoment(
-            kind: .challenge, kicker: kicker,
-            title: more.isEmpty
-                ? String(localized: "Challenge with a friend") : String(localized: "Challenge with friends"),
-            exerciseID: nil,
-            headline: figure, headlineWithoutWeights: figure, detail: line, detailWithoutWeights: line)
-    }
 }
