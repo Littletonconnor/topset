@@ -15,7 +15,7 @@ struct NoFriendsYet: View {
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text(
-                    "Share your link. Then challenge each other on the week’s workouts, one lift, or how far you walk and run."
+                    "Share your link. Then challenge each other on the week’s workouts, one lift, or your cardio."
                 )
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.ink2)

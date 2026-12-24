@@ -14,6 +14,9 @@ enum FriendsText {
         return "\(week.trained) of \(planned) days"
     }
 
+    /// "95 min", how long someone's cardio took.
+    static func minutes(_ minutes: Int) -> String { String(localized: "\(minutes) min") }
+
     /// A level's name, "Intermediate", or "No level yet".
     static func level(_ raw: String?) -> String {
         guard let raw, let level = LiftLevel.Level(rawValue: raw) else { return "No level yet" }

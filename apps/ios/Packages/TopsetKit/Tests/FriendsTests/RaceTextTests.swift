@@ -50,6 +50,22 @@ struct RaceTextTests {
         #expect(RaceText.weeks(lift(0, 0)) == 4)
     }
 
+    @Test("all cardio is said in minutes, and by how many")
+    func minutes() {
+        var race = Race(
+            id: "chl_3", kind: .minutes, stage: .on, me: .init(id: "me", name: "Sam", me: true, color: .blue),
+            friend: .init(id: "r", name: "Riley Chen", me: false, color: .red), from: "2026-12-21", to: "2026-12-27")
+        #expect(RaceText.standing(race) == "You’re level")
+        (race.me.minutes, race.friend.minutes) = (95, 70)
+        #expect(RaceText.standing(race) == "You’re 25 min ahead")
+        #expect(RaceText.against(race) == "25 min ahead of Riley")
+        #expect(RaceText.figure(race.me, kind: .minutes) == "95 min")
+        #expect(RaceText.detail(race, today: "2026-12-24") == "All cardio · 3 days left")
+        #expect(
+            RaceText.invite(race, today: "2026-12-24")
+                == "Most minutes of cardio by Sunday, any kind. You’re 25 min ahead.")
+    }
+
     @Test("one nobody has answered leads with whose answer it waits for, never a score")
     func headline() {
         #expect(RaceText.headline(race((20, 52), (29, 45))) == "Riley is ahead")

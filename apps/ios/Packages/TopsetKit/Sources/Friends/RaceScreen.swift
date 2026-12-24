@@ -27,7 +27,7 @@ struct RaceScreen: View {
             switch race?.kind {
             case .workouts: if let race { ClimbPage(race: race, ready: ready, onStart: onStartWorkout) }
             case .lift: if let race { page(race) { LiftRacePage(race: race, ready: ready, theirs: theirLift(race)) } }
-            case .distance: if let race { page(race) { trail(race) } }
+            case .distance, .minutes: if let race { page(race) { trail(race) } }
             case nil: Color.clear
             }
         }
@@ -79,9 +79,12 @@ struct RaceScreen: View {
         .refreshable { await sync.syncNow() }
         .safeAreaBar(edge: .bottom) {
             Group {
-                if race.kind == .distance {
+                switch race.kind {
+                case .distance:
                     PrimaryButton("Start a walk or run", systemImage: "figure.walk", action: onTrackRun)
-                } else {
+                case .minutes:
+                    PrimaryButton("Start cardio", systemImage: "figure.mixed.cardio", action: onTrackRun)
+                case .workouts, .lift:
                     PrimaryButton("Start workout", systemImage: "play.fill", action: onStartWorkout)
                 }
             }
@@ -93,13 +96,17 @@ struct RaceScreen: View {
     private func trail(_ race: Race) -> some View {
         VStack(alignment: .leading, spacing: Space.s4) {
             VStack(spacing: 0) {
-                RacePicture(kind: .distance, sides: race.sides.map { $0.arriving(ready) }, faceSize: 48)
+                RacePicture(kind: race.kind, sides: race.sides.map { $0.arriving(ready) }, faceSize: 48)
                     .frame(height: 240)
-                RaceFigures(kind: .distance, sides: race.sides).padding(Space.s4)
+                RaceFigures(kind: race.kind, sides: race.sides).padding(Space.s4)
             }
             .cardSurface()
             .clipShape(.rect(cornerRadius: Radius.xl))
-            RaceNote("Walks and runs count the same. Furthest on Sunday wins.")
+            if race.kind == .minutes {
+                RaceNote("Every kind of cardio counts. Most minutes by Sunday wins.")
+            } else {
+                RaceNote("Walks and runs count the same. Furthest on Sunday wins.")
+            }
         }
     }
 

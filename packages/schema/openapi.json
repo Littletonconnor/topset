@@ -12463,7 +12463,8 @@
           "miles",
           "miles_goal",
           "miles_race",
-          "both"
+          "both",
+          "minutes"
         ]
       },
       "ChallengeSpec": {
@@ -12841,7 +12842,8 @@
           "miles_goal_reached",
           "miles_race_won",
           "plan_kept",
-          "week_together"
+          "week_together",
+          "cardio_won"
         ]
       },
       "TrophyCount": {
@@ -13001,7 +13003,8 @@
               "miles_goal",
               "miles_week",
               "miles_race",
-              "both"
+              "both",
+              "minutes"
             ]
           },
           "exercise_id": {

@@ -10,6 +10,7 @@ import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
 import { LEVEL_LIFTS, liftLevel } from "@topset/training/liftLevel.ts";
 import { isRpe, rirFromRpe } from "@topset/training/rpe.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
+import type { CardioDay } from "./friendOutings.ts";
 import type { ActiveProgram } from "./programs.ts";
 
 /** How far back Latest and a friend's page reach. */
@@ -64,6 +65,8 @@ export interface Lifter {
   readonly moved: readonly RunDay[];
   /** Each finished run's day and distance, oldest first. */
   readonly runs: readonly RunDay[];
+  /** Each finished piece of cardio's day and time, of any kind, oldest first. */
+  readonly cardio: readonly CardioDay[];
   readonly planned: number | null;
   /** What planned days come from: the active program, or the usual days a week. */
   readonly plan: PlanSource;

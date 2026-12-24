@@ -32,6 +32,16 @@ struct RaceResultTests {
         #expect(result.share.title == "Challenge with a friend", "a shared card never names them")
     }
 
+    @Test("all cardio is won by minutes")
+    func minutes() throws {
+        var won = record(.minutes, .won)
+        (won.members[0].score, won.members[1].score) = (95, 70)
+        let result = try #require(RaceResult(won, past: [won], colors: [:]))
+        #expect(result.kind == .minutes)
+        #expect(result.detail == "by 25 min")
+        #expect(result.share.headline == "95 min")
+    }
+
     @Test("counts the winner's wins over every kind, up to this one")
     func wins() throws {
         let lost = record(.week, .lost)

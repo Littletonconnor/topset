@@ -5,18 +5,23 @@ import Store
 import Training
 
 /// A challenge between the lifter and one friend: who climbs higher up their
-/// own week of sets, who gains most on one lift, or who walks and runs
-/// furthest. To the server they are a "week", a "duel" and a "miles"
-/// challenge, and it scores all three.
+/// own week of sets, who gains most on one lift, who walks and runs furthest,
+/// or who does the most minutes of any cardio. To the server they are a
+/// "week", a "duel", a "miles" and a "minutes" challenge, and it scores all four.
 struct Race: Identifiable, Equatable {
     enum Kind: CaseIterable, Hashable {
-        case workouts, lift, distance
+        case workouts, lift, distance, minutes
+
+        /// The ones on lifting, then the ones on cardio, as they are picked from.
+        static let lifting: [Self] = [.workouts, .lift]
+        static let cardio: [Self] = [.distance, .minutes]
 
         var challenge: ChallengeKind {
             switch self {
             case .workouts: .week
             case .lift: .duel
             case .distance: .miles
+            case .minutes: .minutes
             }
         }
 
@@ -25,6 +30,7 @@ struct Race: Identifiable, Equatable {
             case .week: self = .workouts
             case .duel: self = .lift
             case .miles: self = .distance
+            case .minutes: self = .minutes
             case .league, .goal, .milesGoal, .milesRace, .both: return nil
             }
         }
@@ -43,6 +49,8 @@ struct Race: Identifiable, Equatable {
         var done = 0
         var planned = 3
         var metres: Double = 0
+        /// Whole minutes of any cardio.
+        var minutes = 0
         /// Working sets done and planned; nil until the server has counted both people's.
         var sets: Sets?
         /// A lift's gain since the start, week by week, in percent.
@@ -52,6 +60,10 @@ struct Race: Identifiable, Equatable {
             var done: Int
             var planned: Int
         }
+
+        /// How far along the trail they stand: as far as they went, or for all
+        /// cardio 100 metres a minute, since a class covers no ground.
+        func along(_ kind: Kind) -> Double { kind == .minutes ? Double(minutes) * 100 : metres }
 
         var firstName: String { FriendsText.firstName(name) }
         /// How far up their own week they are, 0 to 1.
@@ -98,6 +110,9 @@ extension Race {
         let side = { (member: ChallengeMemberRecord) in
             var side = Side(member.athleteID, name: member.displayName, me: member.me, week: week, live: live)
                 .scored(member, week: week, live: live)
+            if kind == .minutes, let score = member.score {
+                side.minutes = member.me ? max(side.minutes, Int(score)) : Int(score)
+            }
             side.gains = Side.gains(member.gainWeeks, weeks: max(1, days / 7), through: through)
             return side
         }
@@ -107,12 +122,13 @@ extension Race {
         if me.sets == nil || friend.sets == nil { (me.sets, friend.sets) = (nil, nil) }
     }
 
-    /// How far apart the two are, 0 for level: a share of the climb, of the bigger gain, or of the longer way walked.
+    /// How far apart the two are, 0 for level: a share of the climb, of the bigger gain, or of the most walked or done.
     var gap: Double {
         switch kind {
         case .workouts: abs(me.share - friend.share)
         case .lift: abs(me.gain - friend.gain) / max(me.gain, friend.gain, 1)
-        case .distance: abs(me.metres - friend.metres) / max(me.metres, friend.metres, 1)
+        case .distance, .minutes:
+            abs(me.along(kind) - friend.along(kind)) / max(me.along(kind), friend.along(kind), 1)
         }
     }
 }
@@ -126,14 +142,15 @@ extension Race.Side {
         self.init(
             id: id, name: name, me: me, color: week.colors[id] ?? (me ? .blue : .red), done: plates?.done ?? 0,
             planned: max(1, week.plans[id] ?? 3),
-            metres: live ? week.walkers.first { $0.id == id }?.metres ?? 0 : 0)
+            metres: live ? week.walkers.first { $0.id == id }?.metres ?? 0 : 0,
+            minutes: live && me ? week.ownCardio : 0)
     }
 
     /// At the start until `ready`, so a page can open and then move them to where they are.
     func arriving(_ ready: Bool) -> Race.Side {
         guard !ready else { return self }
         var side = self
-        (side.done, side.metres, side.sets, side.gains) = (0, 0, nil, [.start])
+        (side.done, side.metres, side.minutes, side.sets, side.gains) = (0, 0, 0, nil, [.start])
         return side
     }
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Wins, losses and ties in weeks, duels and miles duels between two lifters.
+/// Wins, losses and ties in weeks, duels, miles duels and cardio minutes between two lifters.
 public struct HeadToHeadRecord: Codable, Hashable, Sendable {
     public var won: Int
     public var lost: Int

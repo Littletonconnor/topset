@@ -27,7 +27,7 @@ export const challenges = topset
       id: text("id").$type<ChallengeID>().notNull(),
       ...rowColumns(),
       kind: text("kind", {
-        enum: ["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race", "both"],
+        enum: ["week", "duel", "league", "goal", "miles", "miles_goal", "miles_race", "both", "minutes"],
       }).notNull(),
       exerciseId: text("exercise_id"),
       startsOn: date("starts_on", { mode: "string" }).notNull(),
@@ -115,6 +115,7 @@ export const challengeResults = topset
           "miles_week",
           "miles_race",
           "both",
+          "minutes",
         ],
       }).notNull(),
       exerciseId: text("exercise_id"),

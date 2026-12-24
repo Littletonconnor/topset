@@ -1,5 +1,5 @@
 // What a friend's workouts come to by day: which were lifting, how far their
-// runs and walks went, and the working sets in the rest.
+// runs and walks went, how long their cardio took, and the working sets in the rest.
 import { setsDone } from "@topset/training/adherence.ts";
 import { isCardio } from "@topset/training/cardio.ts";
 import type { RunDay } from "@topset/training/milesScore.ts";
@@ -18,6 +18,24 @@ export function runsOf(logged: readonly LoggedSession[], counts: (exerciseId: st
         metres: entry.sets.reduce((sum, set) => sum + (set.type === "warmup" ? 0 : (set.distance_m ?? 0)), 0),
       }))
       .filter((run) => run.metres > 0),
+  );
+}
+
+export interface CardioDay {
+  readonly local_date: string;
+  readonly seconds: number;
+}
+
+/** The day and time of each cardio exercise's working sets, whatever its kind. */
+export function cardioTimeOf(logged: readonly LoggedSession[]): CardioDay[] {
+  return logged.flatMap((session) =>
+    session.exercises
+      .filter((entry) => isCardio(entry.exercise_id))
+      .map((entry) => ({
+        local_date: session.local_date,
+        seconds: entry.sets.reduce((sum, set) => sum + (set.type === "warmup" ? 0 : (set.duration_s ?? 0)), 0),
+      }))
+      .filter((outing) => outing.seconds > 0),
   );
 }
 

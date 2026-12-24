@@ -176,7 +176,7 @@ enum AppSheet: Identifiable, Hashable {
     case health
     /// Type in past cardio that nothing recorded.
     case addCardio
-    /// Start any cardio, from Programs.
+    /// Start any cardio, from Train.
     case cardio
     /// "What's next?", in the program's last week, from Today or the program.
     case whatsNext(WeeklyCheckIn)

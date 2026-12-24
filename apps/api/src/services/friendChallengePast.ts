@@ -13,8 +13,10 @@ import type { Lifter } from "./friendFigures.ts";
 const PAST_DAYS = 365;
 const FORMER_FRIEND = "A former friend";
 
-export const pairKind = (challenge: ChallengeRow) =>
-  challenge.kind === "week" || challenge.kind === "duel" || challenge.kind === "miles" || challenge.kind === "both";
+const PAIR_KINDS: ReadonlySet<string> = new Set(["week", "duel", "miles", "both", "minutes"]);
+
+/** Whether a kind is between just two lifters. */
+export const pairKind = (challenge: Pick<ChallengeRow, "kind">) => PAIR_KINDS.has(challenge.kind);
 
 /** "Sam Kim" reads "Sam K." to league and goal members who are not friends. */
 const shortName = (name: string) => {

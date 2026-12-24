@@ -1,6 +1,6 @@
 // One member's score in one period of a challenge: sets done of sets planned for
-// a week between two, plan points for a league week, pace for a duel, and
-// days trained against days planned for a goal. Planned days come from the
+// a week between two, plan points for a league week, pace for a duel, minutes
+// for all cardio, and days trained against days planned for a goal. Planned days come from the
 // week's frozen plan, or from the plan as it stands for a week not yet frozen
 // or a program that has grown since.
 import { duelScore, planPoints } from "@topset/training/challengeScore.ts";
@@ -121,6 +121,14 @@ function milesOf(
   return { score, gainPct: even ? score : null, planned: 0, metres };
 }
 
+/** Whole minutes of every kind of cardio, rounded once over the span, so two who read the same tie. */
+function cardioMinutes(lifter: Lifter, span: { from: string; to: string }): number {
+  const seconds = lifter.cardio
+    .filter((day) => inSpan(day.local_date, span))
+    .reduce((sum, day) => sum + day.seconds, 0);
+  return Math.round(seconds / 60);
+}
+
 /** The member's score so far: up to today, or to the day they left. */
 export function memberScore(context: Context, member: MemberRow, lifter: Lifter): MemberScore {
   const { period } = context;
@@ -134,6 +142,9 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
   if (period.kind === "duel") {
     const duel = duelOf(context, member, { lifter, span });
     return { score: duel.pace, gainPct: duel.gainPct, trained, planned: 0, metres: null };
+  }
+  if (period.kind === "minutes") {
+    return { score: cardioMinutes(lifter, span), gainPct: null, trained, planned: 0, metres: null };
   }
   if (RUN_KINDS.has(period.kind)) {
     return { ...milesOf(context, member, { lifter, span }), trained };
@@ -167,8 +178,8 @@ export function plansToFreeze(
   challenge: ChallengeRow,
   lifters: readonly { member: MemberRow; lifter: Lifter }[],
 ): { athleteId: Lifter["id"]; weekOf: string; planned: number; plannedSets: number }[] {
-  // Only plan points freeze a plan; distance and a duel's gain need none.
-  if (challenge.kind === "duel" || RUN_KINDS.has(challenge.kind)) {
+  // Only plan points freeze a plan; distance, minutes and a duel's gain need none.
+  if (challenge.kind === "duel" || challenge.kind === "minutes" || RUN_KINDS.has(challenge.kind)) {
     return [];
   }
   return lifters.flatMap(({ member, lifter }) =>

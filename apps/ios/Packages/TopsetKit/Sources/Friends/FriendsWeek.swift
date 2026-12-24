@@ -23,6 +23,8 @@ struct FriendsWeek: Equatable {
     let ownPlan: Int?
     /// Working sets the lifter has finished this week, as this phone has them.
     let ownSets: Int
+    /// Whole minutes of cardio the lifter has done this week, as this phone has them.
+    let ownCardio: Int
     let walkers: [TrailWalker]
     /// A group that only walks and runs has no bars.
     let showsBar: Bool
@@ -47,6 +49,7 @@ struct FriendsWeek: Equatable {
         self.monday = monday
         ownPlan = own.planned
         ownSets = own.sets
+        ownCardio = own.cardioMinutes
 
         var week = tab.week?.current(monday: monday)
         if let me, sharesDays {

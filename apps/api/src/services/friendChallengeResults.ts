@@ -178,7 +178,7 @@ export function trophyCase(rows: readonly ResultRow[]): TrophyCount[] {
   return [...counts].map(([kind, count]) => ({ kind, count }));
 }
 
-/** A friend's trophy case and the caller's record against them in weeks, duels and miles duels. */
+/** A friend's trophy case and the caller's record against them in weeks, duels, miles duels and cardio minutes. */
 export async function rivalryWith(
   deps: Deps,
   caller: Caller,

@@ -1,5 +1,5 @@
 // When a challenge runs and when each of its results is due:
-// a week or miles duel runs to Sunday, a duel 4 or 8 weeks, a
+// a week, miles duel or cardio minutes runs to Sunday, a duel 4 or 8 weeks, a
 // league 12 weeks scored each week and then as a season, a miles race 4 weeks
 // scored each week and then as a whole, a goal or miles goal to the month's end. A result is
 // final 12 hours after the period's last day ends for every member.
@@ -39,7 +39,8 @@ export function lastDay(kind: ChallengeKind, from: string, weeks: number | null)
   switch (kind) {
     case "week":
     case "both":
-    case "miles": {
+    case "miles":
+    case "minutes": {
       return addDays(weekStart(from), 6);
     }
     case "duel": {

@@ -9,7 +9,7 @@ extension ChallengeText {
     static let trophyOrder: [TrophyKind] = [
         .planKept, .weekTogether, .goalReached, .milesGoalReached, .weekWon, .duelWon, .leagueWeek, .seasonChampion,
         .milesWon,
-        .milesRaceWon, .rematchWon,
+        .milesRaceWon, .cardioWon, .rematchWon,
     ]
 
     static func trophyName(_ kind: TrophyKind) -> String {
@@ -23,17 +23,18 @@ extension ChallengeText {
         case .milesWon: "\(ChallengeArrival.distanceTitle) challenge won"
         case .milesGoalReached: "\(ChallengeArrival.distanceTitle) goal reached"
         case .milesRaceWon: "4-week race won"
+        case .cardioWon: "All cardio challenge won"
         case .planKept: "Plan kept"
         case .weekTogether: "Kept together"
         }
     }
 
-    /// Showing up is blue, a race on workouts red, and one on miles green; the older kinds keep the rest.
+    /// Showing up is blue, a race on workouts red, and one on miles or cardio green; the older kinds keep the rest.
     static func trophyColor(_ kind: TrophyKind) -> PlateColor {
         switch kind {
         case .planKept, .weekTogether: .blue
         case .weekWon, .leagueWeek: .red
-        case .milesWon, .milesRaceWon, .milesGoalReached: .green
+        case .milesWon, .milesRaceWon, .milesGoalReached, .cardioWon: .green
         case .duelWon: .purple
         case .seasonChampion: .white
         case .goalReached: .teal
@@ -52,6 +53,7 @@ extension ChallengeText {
         case .milesWon: "figure.run"
         case .milesGoalReached: "point.topleft.down.to.point.bottomright.curvepath"
         case .milesRaceWon: "flag.pattern.checkered"
+        case .cardioWon: "figure.mixed.cardio"
         case .planKept: "checkmark.seal"
         case .weekTogether: "person.2"
         }

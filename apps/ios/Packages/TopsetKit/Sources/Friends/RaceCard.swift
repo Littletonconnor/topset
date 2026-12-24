@@ -44,7 +44,7 @@ struct RaceCard: View {
     }
 
     /// The trail is a strip; a mountain and a pair of lines need height to read.
-    static func height(_ kind: Race.Kind) -> CGFloat { kind == .distance ? 112 : 150 }
+    static func height(_ kind: Race.Kind) -> CGFloat { Race.Kind.cardio.contains(kind) ? 112 : 150 }
 }
 
 /// A challenge's page, pushed from its card.

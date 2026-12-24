@@ -88,6 +88,10 @@ public struct TopsetAPI: Sendable {
         try await send(request(route, query: query), as: route, accepting: route.success.union(alsoAccepting))
     }
 
+    /// Kinds of challenge added since the first apps, which the server leaves
+    /// out unless an app says it can read them.
+    static let knows = "minutes"
+
     func request(_ route: Route, query: [URLQueryItem]) -> URLRequest {
         var url = baseURL.appending(path: route.path)
         if !query.isEmpty { url = url.appending(queryItems: query) }
@@ -95,6 +99,7 @@ public struct TopsetAPI: Sendable {
         request.httpMethod = route.method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(Self.knows, forHTTPHeaderField: "X-Topset-Knows")
         return request
     }
 
