@@ -6,14 +6,16 @@ import SwiftUI
 
 /// The week's trail, filling the screen: everyone's face as far up the path
 /// as they have walked and run since Monday, and one panel with the lifter's
-/// distance, who is just ahead and just behind, and Start. When someone has
-/// gone past since the last look, the panel says so first.
+/// distance, who is just ahead and just behind, and Start until something is
+/// under way. When someone has gone past since the last look, the panel says
+/// so first.
 struct TrailScreen: View {
     let sync: SyncService
     /// Opens Cardio.
     let onStart: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.liveBarShown) private var liveBarShown
     @Query private var states: [FriendsState]
     /// The week, its words and everyone's names, worked out when the stored tab changes, never in `body`.
     @State private var page = Page()
@@ -21,7 +23,7 @@ struct TrailScreen: View {
     @AppStorage("friends.trail.behind") private var seen = ""
     /// `seen` as it was when the screen opened, so a pass stays up while it is read.
     @State private var before: Set<String> = []
-    @State private var panelHeight: CGFloat = 220
+    @State private var covered: CGFloat = 220
 
     private struct Page {
         var tab = FriendsTabRecord.empty
@@ -34,7 +36,7 @@ struct TrailScreen: View {
     var body: some View {
         let page = self.page
         let light = TrailLight(at: .now)
-        TrailValley(walkers: page.week.walkers, me: page.me, light: light, covered: panelHeight) {
+        TrailValley(walkers: page.week.walkers, me: page.me, light: light, covered: covered) {
             walker, size in
             FriendFace(
                 id: walker.id, name: page.names[walker.id] ?? "", me: walker.id == page.me, size: size,
@@ -42,15 +44,7 @@ struct TrailScreen: View {
         }
         .clearStatusBar(on: light)
         .ignoresSafeArea()
-        .overlay(alignment: .bottom) {
-            panel(page.standing, tab: page.tab)
-                .padding(.horizontal, Space.s3)
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.size.height
-                } action: {
-                    panelHeight = $0 + Space.s6
-                }
-        }
+        .picturePanel(covered: $covered) { panel(page.standing, tab: page.tab) }
         .navigationTitle("This week")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -101,16 +95,17 @@ struct TrailScreen: View {
                         }
                     }
                     Text(verbatim: standing.gaps).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                if !liveBarShown {
                     CardButton("Start a walk or run", systemImage: "figure.walk", action: onStart)
                 }
             }
         }
     }
 
-    @ViewBuilder
     private func pass(_ passed: TrailStanding.Pass, tab: FriendsTabRecord) -> some View {
         let outing = tab.latest.first { $0.athleteID == passed.id && $0.metres != nil }
-        VStack(alignment: .leading, spacing: Space.s1) {
+        return VStack(alignment: .leading, spacing: Space.s1) {
             Text("\(passed.name) just passed you").font(.topsetTitle3).foregroundStyle(Palette.ink)
             let gap = String(localized: "You’re \(FriendsText.distance(passed.ahead)) behind.")
             Text(verbatim: [outing.map { "\(FriendNews.title($0))." }, gap].compactMap { $0 }.joined(separator: " "))
@@ -118,7 +113,6 @@ struct TrailScreen: View {
                 .foregroundStyle(Palette.ink2)
         }
         .accessibilityElement(children: .combine)
-        CardButton("Start a walk or run", systemImage: "figure.walk", action: onStart)
     }
 }
 
