@@ -46,7 +46,7 @@ struct ChallengesSection: View {
 
     private var start: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ComingAlong(faceSize: 36).frame(height: 130)
+            TrainingTogether().frame(height: 130)
             VStack(alignment: .leading, spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Challenge a friend").font(.topsetTitle3).foregroundStyle(Palette.ink)

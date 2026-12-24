@@ -3,8 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The lifter on the trail with someone coming along: the friend being
-/// added, who walks up to them as it opens, or an open place for whoever is next.
+/// The lifter on the trail with a friend they ran or walked with, who comes
+/// up to them as it opens.
 /// It goes at the largest text sizes, where the words need the room.
 struct ComingAlong: View {
     struct Friend: Equatable {
@@ -13,9 +13,7 @@ struct ComingAlong: View {
         var color: PlateColor = .red
     }
 
-    /// Nil draws the open place.
-    var friend: Friend?
-    var faceSize: CGFloat = 48
+    let friend: Friend
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var athletes: [Athlete]
@@ -26,32 +24,21 @@ struct ComingAlong: View {
             TrailStrip(
                 walkers: [
                     TrailWalker(id: Self.me, metres: 1300), TrailWalker(id: Self.next, metres: arrived ? 2500 : 4000),
-                ], me: Self.me, light: TrailLight(at: .now), faceSize: faceSize
+                ], me: Self.me, light: TrailLight(at: .now), faceSize: Self.faceSize
             ) { walker in
                 if walker.id == Self.me {
                     FriendFace(
-                        id: Self.me, name: athletes.first?.displayName ?? "", me: true, size: faceSize, color: .blue)
-                } else if let friend {
-                    FriendFace(id: friend.id, name: friend.name, size: faceSize, color: friend.color)
+                        id: Self.me, name: athletes.first?.displayName ?? "", me: true, size: Self.faceSize,
+                        color: .blue)
                 } else {
-                    openPlace
+                    FriendFace(id: friend.id, name: friend.name, size: Self.faceSize, color: friend.color)
                 }
             }
             .onAppear { arrived = true }
         }
     }
 
+    private static let faceSize: CGFloat = 40
     private static let me = "me"
     private static let next = "next"
-
-    private var openPlace: some View {
-        Image(systemName: "plus")
-            .font(.topsetTitle3)
-            .inFixedShape()
-            .foregroundStyle(Palette.accent)
-            .frame(width: faceSize, height: faceSize)
-            .overlay {
-                Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2.5, dash: [5, 4]))
-            }
-    }
 }

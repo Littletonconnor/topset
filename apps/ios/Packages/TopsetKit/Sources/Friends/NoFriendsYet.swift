@@ -1,14 +1,14 @@
 import DesignSystem
 import SwiftUI
 
-/// Friends before the first one: you on the trail with a place open beside
-/// you, what a friend adds, and the way to ask one.
+/// Friends before the first one: you under one end of a bar with the other
+/// end open, what a friend adds, and the way to ask one.
 struct NoFriendsYet: View {
     let onAdd: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ComingAlong().frame(height: 190)
+            TrainingTogether().frame(height: 190)
             VStack(alignment: .leading, spacing: Space.s3) {
                 Text("Bring a friend along")
                     .font(.topsetTitle3)

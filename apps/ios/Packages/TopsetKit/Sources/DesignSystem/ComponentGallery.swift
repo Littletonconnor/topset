@@ -50,6 +50,7 @@ public enum ComponentGallery {
             Entry(id: "outing-strips", view: AnyView(outingStrips)),
             Entry(id: "trail-strips", view: AnyView(trailStrips)),
             Entry(id: "trail-valley", view: AnyView(trailValley)),
+            Entry(id: "partner-lifts", view: AnyView(partnerLifts)),
             Entry(id: "bar-glyphs", view: AnyView(barGlyphs)),
             Entry(id: "scene-choices", view: AnyView(sceneChoices)),
             Entry(id: "picture-tiles", view: AnyView(pictureTiles)),

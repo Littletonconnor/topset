@@ -68,7 +68,7 @@ struct RanWithAskSheet: View {
             ScrollView {
                 VStack(spacing: Space.s4) {
                     if !typeSize.isAccessibilitySize {
-                        ComingAlong(friend: ComingAlong.Friend(id: ask.fromID, name: ask.fromName), faceSize: 40)
+                        ComingAlong(friend: ComingAlong.Friend(id: ask.fromID, name: ask.fromName))
                             .frame(height: 130)
                             .clipShape(.rect(cornerRadius: Radius.xl))
                     }
