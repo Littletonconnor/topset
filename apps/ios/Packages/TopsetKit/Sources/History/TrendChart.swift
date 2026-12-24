@@ -158,8 +158,7 @@ struct TrendChart: View {
     static func domain(_ points: [Point]) -> ClosedRange<Double> {
         let values = points.map(\.value)
         guard let low = values.min(), let high = values.max() else { return 0...1 }
-        let pad = max((high - low) * 0.15, max(abs(high) * 0.02, 1))
-        return (low - pad)...(high + pad)
+        return domain(low...high)
     }
 
     /// Whether the line covers more than about two months, so the axis names months.

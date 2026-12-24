@@ -30,11 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Pick the charts on a lift's page** (since 24 Dec; thread "Make lift
-      charts answer real questions"; [History
-      page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-history2)):
-      F · Month by month (recommended), D · A dot every time, or E ·
-      Weight, then how often.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
