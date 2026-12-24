@@ -286,6 +286,8 @@ Readiness compares today's heart rate variability (HRV), resting heart rate and 
 
 **Lift levels** place a lift at Beginner, Novice, Intermediate, Advanced or Elite, against lifters of the same sex, size and age. The base lines are multiples of body weight for a 180 lb man. They bend with body weight along the DOTS curve and ease from age 40 by the McCulloch multiples. A level goes up 1% past the next line and comes down 3% under its own, so a change in body weight does not make it flicker.
 
+**Lift strength** picks the set a level comes from: the highest estimated max in the last 6 months from a set of 10 reps or fewer at RPE 8 or harder. A set with no RPE says too little about effort to earn a level. The 12-week gain is the best estimated max of the last 4 weeks over the best of the 4 weeks before the 12, in percent.
+
 **Wilks** scales a squat, bench press and deadlift total by body weight, using the original formula. Its percentile compares the score with raw competition lifters of the same sex and age since 2015, from [OpenPowerlifting](https://www.openpowerlifting.org)'s public-domain data.
 
 **Challenges** between friends reward consistency as well as strength:

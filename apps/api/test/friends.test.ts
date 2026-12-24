@@ -111,6 +111,7 @@ describe("the Friends tab", () => {
     expect(tab.people.find((p) => p.athlete_id === ben.athleteId)?.week).toBeNull();
     expect(tab.latest).toEqual([]);
     expect(tab.strength).toEqual([]);
+    expect(tab.gains).toEqual([]);
   });
 
   it("ties workouts to the switches the app still has: the day to Days, the lifts to Strength", async () => {

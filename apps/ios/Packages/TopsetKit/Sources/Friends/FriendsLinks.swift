@@ -25,9 +25,9 @@ struct FriendsLinks: View {
             links.append(
                 Link(id: "past", symbol: "trophy", title: String(localized: "Past challenges"), route: .past))
         }
-        if !tab.strength.isEmpty {
+        if tab.people.contains(where: { !$0.me }) {
             links.append(
-                Link(id: "strength", symbol: "chart.bar", title: String(localized: "Strength"), route: .strength))
+                Link(id: "strength", symbol: "dumbbell", title: String(localized: "Strength"), route: .strength))
         }
         if let month, let start = LocalDate.date(from: "\(month)-01", calendar: .iso) {
             links.append(

@@ -109,7 +109,7 @@ enum Tour {
             friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley, 3 of 4"]),
             friend("friends-lift-percent", ["Friends", "Riley, 3 of 4", "Barbell Bench Press"]),
             friend("friends-lift-weights", ["Friends", "Riley, 3 of 4", "Barbell Bench Press", "Maya"]),
-            friend("friends-board", ["Friends", "Strength", "See all"]),
+            friend("friends-strength-search", ["Friends", "Strength", "Search exercises"]),
             friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add", "Add friends"]),
             friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),
             friend("races-start", ["Friends", "Add", "New challenge"]),
@@ -122,6 +122,7 @@ enum Tour {
             friend("races-together-waiting", ["Friends", "Week together with Theo"]),
             friend("races-result", ["Your challenge with Jo is over"]),
             friend("races-past", ["Friends", "Past challenges"]), friend("friends-strength", ["Friends", "Strength"]),
+            friend("friends-strength-levels", ["Friends", "Strength", "How levels work"]),
             friend("races-lost", ["Friends", "Past challenges", "Riley won"]),
             friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),
         ]

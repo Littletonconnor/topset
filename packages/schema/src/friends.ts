@@ -136,7 +136,10 @@ export const FriendsTab = z.object({
   /** The reader's own last workouts, newest first. */
   mine: z.array(FriendWorkout).default([]),
   week: WeekTogether.default({ from: null, planned: 0, plates: [], distances: [] }),
+  /** The lifts that have levels. */
   strength: z.array(StrengthBoard),
+  /** Every other weighted lift a friend got stronger or weaker on in 12 weeks; no level on any row. */
+  gains: z.array(StrengthBoard).default([]),
 });
 
 export const SharedLift = z.object({
