@@ -7,7 +7,7 @@ import Testing
 @testable import Friends
 
 @MainActor
-@Suite("Races")
+@Suite("Challenges between two")
 struct RaceTests {
     private let monday = "2026-12-21"
 
@@ -46,7 +46,7 @@ struct RaceTests {
         return Race(challenge, week: FriendsWeek(tab: tab, own: own, monday: monday))
     }
 
-    @Test("the gap is a share of a full bar, or of the longer way walked, and 0 when level")
+    @Test("the gap is a share of the climb, or of the longer way walked, and 0 when level")
     func gap() throws {
         let bars = try #require(race(.week, [member("me", days: (0, 3)), member("r", days: (1, 4))]))
         #expect(bars.gap == 0.25)
@@ -56,7 +56,7 @@ struct RaceTests {
         #expect(start.gap == 0)
     }
 
-    @Test("each bar is that person's own plan, and the lifter's newest workout shows before the server has it")
+    @Test("each climb is that person's own plan, and the lifter's newest workout shows before the server has it")
     func bars() throws {
         let race = try #require(
             race(
@@ -65,10 +65,9 @@ struct RaceTests {
         #expect(race.stage == .on)
         #expect(race.me.done == 1 && race.me.planned == 3)
         #expect(race.friend.done == 1 && race.friend.planned == 4)
-        #expect(race.friend.bests == 1)
     }
 
-    @Test("the lifter's plan is the one their program shows, when a day was added since the race began")
+    @Test("the lifter's plan is the one their program shows, when a day was added since it began")
     func grownPlan() throws {
         let members = [member("me", days: (2, 3)), member("r", days: (1, 4))]
         #expect(race(own: OwnWeek(planned: 4), members)?.me.planned == 4)
@@ -82,17 +81,38 @@ struct RaceTests {
         #expect(race(.week, [member("me"), member("r", .invited)])?.stage == .sent)
     }
 
-    @Test("next week's race starts with empty bars")
+    @Test("next week's starts at the foot")
     func nextWeek() {
         let race = race(from: "2026-12-28", [member("me"), member("r")])
         #expect(race?.friend.done == 0)
     }
 
-    @Test("walks and runs come from the server, and the other kinds of challenge are not races")
+    @Test("walks and runs come from the server, and kinds that aren't between two are left out")
     func kinds() {
         #expect(race(.miles, [member("me", metres: 1000), member("r", metres: 5000)])?.friend.metres == 5000)
-        for kind in ChallengeKind.allCases where kind != .week && kind != .miles {
+        for kind in ChallengeKind.allCases where ![.week, .duel, .miles].contains(kind) {
             #expect(race(kind, [member("me"), member("r")]) == nil)
         }
+    }
+
+    @Test("the climb counts sets of each person's own plan, never past it, and only when both are counted")
+    func sets() throws {
+        var (me, friend) = (member("me", days: (2, 3)), member("r", days: (1, 4)))
+        (me.sets, me.plannedSets) = (20, 40)
+        #expect(race(.week, [me, friend])?.me.sets == nil, "half a comparison is none")
+        (friend.sets, friend.plannedSets) = (30, 30)
+        let race = try #require(race(.week, [me, friend]))
+        #expect(race.me.share == 0.5 && race.friend.share == 1)
+        #expect(self.race(own: OwnWeek(sets: 26), [me, friend])?.me.sets?.done == 26, "the phone knows first")
+        #expect(self.race(own: OwnWeek(sets: 60), [me, friend])?.me.sets?.done == 40)
+    }
+
+    @Test("one lift runs from the same start to each week's gain, the last point today")
+    func gains() {
+        let points = Race.Side.gains([1, 2, 3], weeks: 4, through: 0.6)
+        #expect(points.map(\.along) == [0, 0.25, 0.5, 0.6])
+        #expect(points.map(\.gain) == [0, 1, 2, 3])
+        #expect(Race.Side.gains(nil, weeks: 4, through: 0.6) == [.start])
+        #expect(Race.Side.gains([1], weeks: 4, through: 3).last?.along == 1)
     }
 }

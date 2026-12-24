@@ -39,7 +39,7 @@ struct FriendsHomeTests {
             FriendsTabRecord.self, from: Data(#"{"people": \#(people), "latest": [], "strength": []}"#.utf8))
     }
 
-    @Test("the card's race is one under way, never one sent, asked for or still to start")
+    @Test("the card's challenge is one under way, never one sent, asked for or still to start")
     func race() throws {
         let home = FriendsHome(
             key: 1, tab: try tab(),
@@ -66,11 +66,14 @@ struct FriendsHomeTests {
             ])
     }
 
-    @Test("a race's result waits on Today until it is opened or two weeks old; other kinds only in Past races")
+    @Test(
+        "a result between two waits on Today until it is opened or two weeks old; other kinds only in Past challenges")
     func resultIn() {
         let won = result(.week)
         let challenges = ChallengesRecord(invites: [], running: [], past: [result(.goal), won], trophies: [])
         #expect(FriendsHome.unseen(challenges, seen: [], today: "2026-12-21") == won)
+        let lift = ChallengesRecord(invites: [], running: [], past: [result(.duel)], trophies: [])
+        #expect(FriendsHome.unseen(lift, seen: [], today: "2026-12-21")?.kind == .duel)
         #expect(FriendsHome.unseen(challenges, seen: [won.id], today: "2026-12-21") == nil)
         #expect(FriendsHome.unseen(challenges, seen: [], today: "2027-01-10") == nil)
     }

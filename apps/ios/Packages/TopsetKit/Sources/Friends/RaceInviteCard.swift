@@ -3,8 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A friend wants to race: where the two of you stand, what wins it, and one
-/// answer. First on Friends, and a sheet from its row on Today.
+/// A friend's invite: where the two of you stand, what wins it, and one
+/// answer. A sheet from its row on Today and on Friends.
 struct RaceInviteCard: View {
     let race: Race
     let sync: SyncService
@@ -16,13 +16,12 @@ struct RaceInviteCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RacePicture(kind: race.kind, sides: [race.me, race.friend])
-                .padding(.top, race.kind == .workouts ? Space.s3 : 0)
+            RacePicture(kind: race.kind, sides: race.sides)
                 .frame(height: 150)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("\(race.friend.firstName) wants to race").font(.topsetTitle3).foregroundStyle(Palette.ink)
+                    Text("\(race.friend.firstName) challenged you").font(.topsetTitle3).foregroundStyle(Palette.ink)
                     Text(verbatim: refusal ?? RaceText.invite(race, today: LocalDate.string(for: .now)))
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)

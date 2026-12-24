@@ -11,7 +11,7 @@ struct RunJournalFileTests {
     let start = Date(timeIntervalSinceReferenceDate: 788_918_400)
 
     private var header: RunJournal.Header {
-        .init(startedAt: start, walking: true, treadmill: true, unitMetres: 1000)
+        .init(startedAt: start, activity: .treadmillWalk, unitMetres: 1000)
     }
 
     private func steps(_ total: Int, _ second: Double) -> RunEvent {

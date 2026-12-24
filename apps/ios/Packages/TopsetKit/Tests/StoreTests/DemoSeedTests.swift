@@ -95,11 +95,12 @@ struct DemoSeedTests {
         #expect(try workouts().count == 6)
     }
 
-    @Test("runner has weeks of runs and walks beside the lifts")
+    @Test("runner has weeks of runs, walks and spin classes beside the lifts")
     func runnerRunsAndWalks() {
         seed(.runner)
         #expect(RunQuery.runs(in: context).count >= 20)
         #expect(RunQuery.runs(in: context, walks: true).count >= 6)
+        #expect(RunQuery.cardio(in: context).count { $0.family == .ride } >= 9)
         #expect(ProgramBook(context: context).activeProgram() == nil)
     }
 
@@ -109,7 +110,7 @@ struct DemoSeedTests {
         let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
         #expect(state.hasFriends)
         #expect(state.tab.people.count == 8)
-        #expect(state.challenges.running.count == 3)
+        #expect(state.challenges.running.count == 4)
         #expect(state.challenges.invites.count == 3)
         #expect(state.challenges.past.count == 3)
         #expect(state.clubs.clubs.isEmpty)

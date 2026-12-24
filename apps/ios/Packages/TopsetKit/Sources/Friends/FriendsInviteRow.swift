@@ -14,7 +14,7 @@ struct FriendsInviteRow: View {
                     RowIcon("person.2").frame(width: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Train with a friend").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                        Text("Race on miles or workouts").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text("Compete on workouts, a lift or miles").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: Space.s2)

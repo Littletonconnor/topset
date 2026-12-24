@@ -18,7 +18,7 @@ struct RunKeeperTests {
         let start = Date(timeIntervalSinceReferenceDate: 788_918_400)
         WorkoutLog(context: container.mainContext).logRun(
             RunEntry(exerciseID: RunExercises.walk, startedAt: start, metres: 900, seconds: 600))
-        let header = RunJournal.Header(startedAt: start, walking: true, treadmill: false, unitMetres: 1000)
+        let header = RunJournal.Header(startedAt: start, activity: .outdoorWalk, unitMetres: 1000)
         try Data((header.line + "\n").utf8).write(to: url)
 
         let keeper = RunKeeper(container: container, journal: RunJournalFile(url: url))
@@ -34,9 +34,9 @@ struct RunKeeperTests {
     func oneAtATime() throws {
         let keeper = RunKeeper(
             container: try TopsetStore.makeContainer(inMemory: true), journal: RunJournalFile(url: url))
-        keeper.open(RunStart(walking: true, treadmill: true))
-        keeper.open(RunStart(walking: false, treadmill: false))
-        #expect(keeper.current?.walking == true)
+        keeper.open(RunStart(activity: .spinClass))
+        keeper.open(RunStart(activity: .outdoorRun))
+        #expect(keeper.current?.activity == .spinClass)
         keeper.close()
         #expect(keeper.current == nil)
     }

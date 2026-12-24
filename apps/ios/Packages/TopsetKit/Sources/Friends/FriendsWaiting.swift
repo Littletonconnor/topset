@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// What friends are waiting on the lifter for, handed to Today's Waiting on
-/// you list as rows: a race that just ended, a race to answer, and a friend
+/// you list as rows: a challenge that just ended, one to answer, and a friend
 /// asking whether they ran together. Home draws the list; what each row opens
 /// is here.
 public struct FriendsWaiting: View {
@@ -51,8 +51,11 @@ public struct FriendsWaiting: View {
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
         let races = challenges.invites.compactMap { Race($0, week: week) }.filter { $0.stage == .asked }
-        return (result.map { [item($0, colors: week.colors)] } ?? []) + races.map { item($0) }
-            + asks.map { item($0, color: week.colors[$0.fromID]) }
+        var rows: [WaitingItem] = []
+        if let result { rows.append(item(result, colors: week.colors)) }
+        for race in races { rows.append(.challenge(race) { answering = race }) }
+        for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
+        return rows
     }
 
     private func item(_ result: ChallengeResultRecord, colors: [String: PlateColor]) -> WaitingItem {
@@ -67,14 +70,6 @@ public struct FriendsWaiting: View {
         ) { revealing = RaceResultRoute(id: result.id) }
     }
 
-    private func item(_ race: Race) -> WaitingItem {
-        WaitingItem(
-            id: race.id, title: String(localized: "\(race.friend.firstName) wants to race"),
-            detail: "\(RaceText.name(race.kind)) · \(RaceText.rule(race.kind))", button: String(localized: "Answer"),
-            mark: RaceFace(side: race.friend, size: WaitingRow.mark)
-        ) { answering = race }
-    }
-
     private func item(_ ask: RanWithAskRecord, color: PlateColor?) -> WaitingItem {
         WaitingItem(
             id: ask.id, title: RanWithText.ask(ask), detail: RanWithText.run(ask),
@@ -84,9 +79,19 @@ public struct FriendsWaiting: View {
     }
 }
 
+extension WaitingItem {
+    /// "Maya challenged you", on Today and at the top of Friends: who, what it is on and until when.
+    static func challenge(_ race: Race, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: race.id, title: String(localized: "\(race.friend.firstName) challenged you"),
+            detail: RaceText.terms(race, today: LocalDate.string(for: .now)), button: String(localized: "Answer"),
+            mark: RaceFace(side: race.friend, size: WaitingRow.mark), open: open)
+    }
+}
+
 /// The invite itself: where the two of you stand, and I'm in or Not now.
 /// Either answer closes it.
-private struct RaceInviteSheet: View {
+struct RaceInviteSheet: View {
     let race: Race
     let sync: SyncService
 

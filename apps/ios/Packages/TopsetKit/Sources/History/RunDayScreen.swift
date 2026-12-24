@@ -4,7 +4,8 @@ import Store
 import SwiftUI
 import Training
 
-/// A day with more than one run or walk: the day's total, then each one by
+/// A day with more than one run, ride or class: the day's total, in miles when they are all on foot and
+/// in time when not, then each one by
 /// the time it started, leading to its own page.
 struct RunDayScreen: View {
     let day: RunDay
@@ -21,10 +22,11 @@ struct RunDayScreen: View {
                     light: TrailLight(at: day.outings.first?.startedAt ?? day.date))
                 Card {
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        Text(verbatim: DistanceUnit.long.text(day.metres))
+                        Text(verbatim: day.isOnFoot ? DistanceUnit.long.text(day.metres) : lengthText(day.time))
                             .numberStyle(.hero).foregroundStyle(Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.6)
-                        Text(verbatim: words.day(day)).font(.topsetCallout).monospacedDigit()
+                        Text(verbatim: day.isOnFoot ? words.day(day) : words.pieces(day)).font(.topsetCallout)
+                            .monospacedDigit()
                             .foregroundStyle(Palette.ink2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,7 +40,12 @@ struct RunDayScreen: View {
                         Button {
                             opened = run
                         } label: {
-                            RunListRow(run: run, longest: day.outings.map(\.metres).max() ?? 0, words: words)
+                            if day.isOnFoot {
+                                RunListRow(run: run, longest: day.outings.map(\.metres).max() ?? 0, words: words)
+                            } else {
+                                CardioListRow(
+                                    run: run, longest: day.outings.compactMap(\.seconds).max() ?? 0, words: words)
+                            }
                         }
                         .buttonStyle(.plain)
                     }

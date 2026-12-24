@@ -9,9 +9,9 @@ struct RaceResultRoute: Identifiable, Hashable {
     let id: String
 }
 
-/// How a race ended, over everything: who won and by how much on the trail or
-/// on two bars, one tap to go again, and Share. Found by id in the phone's
-/// copy, from its notification, Today, Friends and Past races. Closing it
+/// How a challenge ended, over everything: who won and by how much on the
+/// trail, the mountain or two lines, one tap to go again, and Share. Found by id in the phone's
+/// copy, from its notification, Today, Friends and Past challenges. Closing it
 /// marks the result seen.
 public struct RaceResultScreen: View {
     private let resultID: String
@@ -21,12 +21,12 @@ public struct RaceResultScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
     @State private var result: RaceResult?
-    /// The friend is still a friend, so the race can go again.
+    /// The friend is still a friend, so it can go again.
     @State private var canRace = false
     @State private var again = Again.offered
     @State private var refusal: String?
     @State private var sharing: ShareMoment?
-    /// The plates go on and the faces walk out once the page is open.
+    /// The faces set off once the page is open.
     @State private var ready = false
     @State private var panelHeight: CGFloat = 240
 
@@ -73,7 +73,7 @@ public struct RaceResultScreen: View {
             switch result.kind {
             case .distance:
                 RaceValley(
-                    walkers: [result.me, result.friend].map {
+                    walkers: result.sides.map {
                         TrailWalker(id: $0.id, metres: $0.arriving(ready).metres)
                     },
                     me: result.me.id, covered: panelHeight, title: result.title, detail: result.detail
@@ -81,15 +81,16 @@ public struct RaceResultScreen: View {
                     RaceFace(side: walker.id == result.me.id ? result.me : result.friend, size: size)
                 }
             case .workouts:
+                ClimbScene(sides: result.sides.map { $0.arriving(ready) }, light: .dusk, covered: panelHeight)
+                    .ignoresSafeArea()
+                RaceWords(title: result.title, detail: result.detail)
+            case .lift:
                 Palette.bg.ignoresSafeArea()
-                VStack(spacing: Space.s4) {
-                    ForEach([result.me, result.friend]) { side in
-                        LoadedBar(plates: side.arriving(ready).plates, planned: side.planned, leading: 60).frame(
-                            height: 180)
-                    }
-                }
+                LiftRaceChart(
+                    sides: result.sides.map { $0.arriving(ready) }, from: result.from, to: result.to
+                )
+                .padding(.horizontal, Space.s4)
                 .padding(.top, 130)
-                .accessibilityHidden(true)
                 RaceWords(title: result.title, detail: result.detail)
             }
         }
@@ -108,7 +109,7 @@ public struct RaceResultScreen: View {
     private func panel(_ result: RaceResult) -> some View {
         Card {
             VStack(spacing: Space.s3) {
-                if result.kind == .distance { RaceDistances(sides: [result.me, result.friend]) }
+                RaceFigures(kind: result.kind, sides: result.sides)
                 if let wins = result.wins {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
@@ -122,7 +123,7 @@ public struct RaceResultScreen: View {
                             .foregroundStyle(Palette.ink)
                             .frame(minHeight: HitTarget.button)
                     } else {
-                        PrimaryButton(String(localized: "Race \(result.friend.firstName) again"), detail: nil) {
+                        PrimaryButton(String(localized: "Challenge \(result.friend.firstName) again"), detail: nil) {
                             race(result)
                         }
                         .working(again == .sending)
@@ -140,14 +141,16 @@ public struct RaceResultScreen: View {
         canRace = state.tab.people.contains { $0.athleteID == result?.friend.id }
     }
 
-    /// The same race over the week we are in, one tap.
+    /// The same again from this week, one tap.
     private func race(_ result: RaceResult) {
         again = .sending
         Task {
             let answer = await sync.startChallenge(
                 ChallengeSpecRecord(
                     id: "chl_\(ULID.make())", kind: result.kind.challenge, friendIDs: [result.friend.id],
-                    starts: .thisWeek, rematchOf: result.challengeID))
+                    exerciseID: result.kind == .lift ? result.exerciseID : nil,
+                    weeks: result.kind == .lift ? result.weeks : nil,
+                    starts: result.kind == .lift ? .now : .thisWeek, rematchOf: result.challengeID))
             refusal = RaceText.refusal(answer)
             again = refusal == nil ? .sent : .offered
         }

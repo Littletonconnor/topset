@@ -21,29 +21,31 @@ struct ChallengeTextTests {
             ])
     }
 
-    @Test("a finished race counts days of each plan, and one from before days were kept its points")
+    @Test("a finished week counts sets of each plan, and one from before sets its days, then its points")
     func scores() {
         var line = result(.week, .won).members[0]
         #expect(ChallengeText.resultScore(line, kind: .week) == "240 points")
         line.trained = 3
         line.planned = 4
         #expect(ChallengeText.resultScore(line, kind: .week) == "3 of 4 days")
+        (line.sets, line.plannedSets) = (38, 52)
+        #expect(ChallengeText.resultScore(line, kind: .week) == "38 of 52 sets")
     }
 
     @Test("a result is named by what it was, then who it was with")
     func what() {
-        #expect(ChallengeText.what(result(.week, .won)) == "Race with Ben")
-        #expect(ChallengeText.what(result(.miles, .won)) == "Race with Ben")
-        #expect(ChallengeText.what(result(.duel, .won)) == "Lift duel with Ben")
+        #expect(ChallengeText.what(result(.week, .won)) == "Challenge with Ben")
+        #expect(ChallengeText.what(result(.miles, .won)) == "Challenge with Ben")
+        #expect(ChallengeText.what(result(.duel, .won)) == "One lift challenge with Ben")
     }
 
     @Test("a result says who won what")
     func outcomes() {
-        #expect(ChallengeText.outcome(result(.week, .won)) == "You won the race")
-        #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the lift duel")
+        #expect(ChallengeText.outcome(result(.week, .won)) == "You won the challenge")
+        #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the challenge")
         #expect(ChallengeText.outcome(result(.leagueWeek, .tied)) == "Tied the race week")
         #expect(ChallengeText.outcome(result(.goal, .won)) == "Goal reached")
-        #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won the race")
+        #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won the challenge")
         #expect(ChallengeText.outcome(result(.milesGoal, .lost)) == "Miles goal missed")
     }
 
@@ -53,19 +55,6 @@ struct ChallengeTextTests {
         #expect(ChallengeText.ran(metres: 5000, ofUsual: 62.4, unit: .kilograms) == "5 km · 62% of usual")
         #expect(ChallengeKind.miles.isPair)
         #expect(ChallengeKind.milesGoal.friends == 1...29)
-    }
-
-    @Test("the record reads from the reader's side")
-    func record() {
-        #expect(
-            ChallengeText.record(HeadToHeadRecord(won: 4, lost: 3, tied: 0), name: "Alex Kim") == "You lead Alex 4–3")
-        #expect(
-            ChallengeText.record(HeadToHeadRecord(won: 1, lost: 3, tied: 1), name: "Alex") == "Alex leads 3–1, 1 tied")
-        #expect(
-            ChallengeText.record(HeadToHeadRecord(won: 2, lost: 2, tied: 0), name: "Alex")
-                == "You and Alex are even 2–2")
-        #expect(ChallengeText.record(HeadToHeadRecord(won: 0, lost: 0, tied: 0), name: "Alex") == nil)
-        #expect(ChallengeText.record(nil, name: "Alex") == nil)
     }
 
     @Test("points and tenths drop what isn't needed")

@@ -39,6 +39,34 @@ struct RunLogTests {
         #expect(log.logRun(timeless) == nil)
     }
 
+    @Test("a spin class saves with only its time, and keeps how hard it was")
+    func spinClass() throws {
+        let entry = RunEntry(
+            exerciseID: "spin-bike", startedAt: .now.addingTimeInterval(-3600), metres: 0, seconds: 2700)
+        let workout = try #require(log.logRun(entry))
+        #expect(workout.name == "Spin class")
+        let set = try #require(workout.orderedExercises.first?.orderedSets.first)
+        #expect(set.durationS == 2700 && set.distanceM == nil)
+        log.setEffort(.hard, on: workout, exerciseID: "spin-bike")
+        let run = try #require(RunQuery.run(workout.id, in: container.mainContext))
+        #expect(run.effort == .hard)
+        #expect(RunQuery.effort(of: run, in: container.mainContext) == "hard")
+        log.setEffort(nil, on: workout, exerciseID: "spin-bike")
+        #expect(RunQuery.effort(of: run, in: container.mainContext) == nil)
+    }
+
+    @Test("lifting times are the workouts with a lift in them, one still going included")
+    func liftingTimes() throws {
+        log.logRun(
+            RunEntry(exerciseID: "spin-bike", startedAt: .now.addingTimeInterval(-7200), metres: 0, seconds: 2700))
+        let since = Date.now.addingTimeInterval(-86_400)
+        #expect(log.liftingTimes(since: since, now: .now).isEmpty)
+        let workout = log.start()
+        _ = log.add(try #require(Catalog.exercise("back-squat")), to: workout, for: nil)
+        let later = Date.now.addingTimeInterval(1800)
+        #expect(log.liftingTimes(since: since, now: later).map(\.end) == [later])
+    }
+
     @Test("a run from Apple Health keeps its id and app, so it comes in once")
     func healthRun() throws {
         let start = Date.now.addingTimeInterval(-7200)

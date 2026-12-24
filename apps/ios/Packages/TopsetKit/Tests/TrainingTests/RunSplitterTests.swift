@@ -48,7 +48,5 @@ struct RunSplitterTests {
         #expect(RunExercises.isWalk("hike"))
         #expect(!RunExercises.isWalk("outdoor-run"))
         #expect(!RunExercises.isRun("treadmill-walk"))
-        #expect(RunExercises.logged(walking: true, treadmill: true) == "treadmill-walk")
-        #expect(RunExercises.logged(walking: false, treadmill: false) == "outdoor-run")
     }
 }

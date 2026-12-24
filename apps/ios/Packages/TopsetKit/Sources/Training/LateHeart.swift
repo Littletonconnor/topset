@@ -11,6 +11,8 @@ public struct LateHeart: Sendable, Equatable {
     public var splits: [Int?]
     /// How many readings it came from.
     public var readings: Int
+    /// Seconds in heart rate zones 1 to 5; nil when no zones were given.
+    public var zoneSeconds: [Int]?
 
     /// How long after a run its readings are still looked for: a band out of
     /// reach of its phone can take days to sync.
@@ -21,7 +23,7 @@ public struct LateHeart: Sendable, Equatable {
 
     /// Nil when the run holds too few readings to average. `beats` are seconds from its
     /// start, `seconds` its length, `splits` each split's length in order.
-    public init?(beats: [RunSplitter.Beat], seconds: Double, splits: [Double]) {
+    public init?(beats: [RunSplitter.Beat], seconds: Double, splits: [Double], zones: HeartZones? = nil) {
         let during = beats.filter { $0.at >= 0 && $0.at <= seconds && (30...250).contains($0.bpm) }
         guard Double(during.count) * Self.secondsPerReading >= seconds,
             let average = Self.average(during), let highest = during.map(\.bpm).max()
@@ -29,6 +31,7 @@ public struct LateHeart: Sendable, Equatable {
         avgBpm = average
         maxBpm = Int(highest.rounded())
         readings = during.count
+        zoneSeconds = zones?.seconds(during.sorted { $0.at < $1.at }, through: seconds)
         var start = 0.0
         self.splits = splits.map { length in
             defer { start += length }

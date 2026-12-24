@@ -41,7 +41,7 @@ public enum HomeRoute: Equatable, Sendable {
     case history
     /// History's calendar on this month, from the week, your month's challenge and the Calendar and Consistency widgets.
     case calendar
-    /// Track a run or walk.
+    /// Track a run, a class or any other cardio.
     case trackRun
     /// Body weight, measurements and photos, from the Bodyweight widget.
     case body
@@ -78,7 +78,7 @@ public struct HomeScreen: View {
     /// Friends, the last section. `AppFeature` builds it, since features never
     /// import each other.
     let friends: () -> AnyView
-    /// Hands Home's list what friends are waiting on the lifter for: a race to
+    /// Hands Home's list what friends are waiting on the lifter for: a challenge to
     /// answer, one just over, a run together. It opens each one itself.
     let waitingFriends: (_ list: @escaping ([WaitingItem]) -> AnyView) -> AnyView
 
@@ -238,7 +238,7 @@ public struct HomeScreen: View {
     @ViewBuilder
     private var headerButtons: some View {
         MoreMenu {
-            Button("Run or walk", systemImage: "figure.run") { onRoute(.trackRun) }
+            Button("Cardio", systemImage: "figure.mixed.cardio") { onRoute(.trackRun) }
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
             if !connections.isEmpty {
                 Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }

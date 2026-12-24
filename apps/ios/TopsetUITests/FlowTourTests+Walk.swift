@@ -1,7 +1,7 @@
 import CoreLocation
 import XCTest
 
-/// A walk with friends, from the trail to its summary, with the simulator's
+/// A walk with friends, from a challenge to its summary, with the simulator's
 /// location moving so there is distance to show.
 extension FlowTourTests {
     @MainActor func testFriendsWalkFlow() {
@@ -9,7 +9,7 @@ extension FlowTourTests {
         let name = "flow-friends-walk"
         walk(to: 0)
         let app = Launch.app(Launch.Options(screen: "home", seed: "friends"))
-        for (step, label) in ["Friends", "Trail", "Start", "Outdoor walk"].enumerated() {
+        for (step, label) in ["Friends", "1.3 mi ahead of Jo", "Start", "Outdoor walk"].enumerated() {
             guard let button = find(label, in: app) else {
                 return camera.keep(app, "\(name)__missing-\(TourCamera.slug(label))")
             }

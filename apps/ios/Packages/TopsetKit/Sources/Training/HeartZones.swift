@@ -29,4 +29,18 @@ public struct HeartZones: Sendable, Equatable {
         guard share >= 0.5 else { return nil }
         return min(5, Int((share - 0.5) / 0.1) + 1)
     }
+
+    /// Seconds spent in zones 1 to 5, in order. Each reading holds until the
+    /// next, or for `LateHeart.secondsPerReading` when that is further off.
+    /// Nil when less than a minute was in any of them.
+    public func seconds(_ beats: [RunSplitter.Beat], through end: Double) -> [Int]? {
+        var totals = [Double](repeating: 0, count: 5)
+        let ends = beats.dropFirst().map(\.at) + [end]
+        for (beat, next) in zip(beats, ends) {
+            guard let zone = zone(of: beat.bpm) else { continue }
+            totals[zone - 1] += min(max(0, next - beat.at), LateHeart.secondsPerReading)
+        }
+        let whole = totals.map { Int($0.rounded()) }
+        return whole.reduce(0, +) >= 60 ? whole : nil
+    }
 }

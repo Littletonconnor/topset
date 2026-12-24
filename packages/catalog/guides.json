@@ -535,6 +535,11 @@
       "title": "Six-week sled training program, Breaking Muscle",
       "url": "https://breakingmuscle.com/fitness/a-six-week-sled-training-program"
     },
+    "class": {
+      "coach": "Sabrena Jo",
+      "title": "How to monitor intensity in group fitness classes, ACE",
+      "url": "https://www.acefitness.org/continuing-education/prosource/april-2016/5856/how-to-monitor-participants-intensity-in-group-fitness-classes/"
+    },
     "run": {
       "coach": "Jason Fitzgerald",
       "title": "Running technique made simple, Strength Running",
@@ -6464,6 +6469,28 @@
         }
       ]
     },
+    "cardio-class": {
+      "cues": [
+        {
+          "phase": "Pace",
+          "cue": "Go at your own pace, not the room’s",
+          "why": "Take the easier option when you need it. Good classes show you one.",
+          "source": "class"
+        },
+        {
+          "phase": "Effort",
+          "cue": "Check that you can still answer a question",
+          "why": "If you can, you’re working hard enough to get fitter. If you’re gasping, ease off.",
+          "source": "class"
+        }
+      ],
+      "tips": [
+        {
+          "tip": "Can’t talk at all? Slow down until you can.",
+          "source": "class"
+        }
+      ]
+    },
     "jumping-jack": {
       "cues": [
         {
@@ -7302,6 +7329,7 @@
     "cuffed-cable-lateral-raise": "cable-lateral-raise",
     "curtsy-lunge": "reverse-lunge",
     "curved-treadmill-run": "run",
+    "dance-class": "cardio-class",
     "dead-bug": "dead-bug",
     "dead-bug-hold": "dead-bug",
     "dead-bug-leg-lower": "dead-bug",
@@ -7586,6 +7614,7 @@
     "high-step-up": "step-up",
     "high-to-low-cable-fly": "cable-fly",
     "high-to-low-cable-press": "cable-press",
+    "hiit-class": "cardio-class",
     "hike": "walk",
     "hill-sprint": "sprint",
     "hindu-push-up": "push-up",
@@ -7857,6 +7886,7 @@
     "medicine-ball-woodchopper": "chop",
     "mini-band-squat": "free-squat",
     "mini-trampoline-bounce": "pogo",
+    "mixed-cardio": "cardio-class",
     "mixed-grip-pull-up": "pull-up",
     "mixed-plate-pinch": "grip-hold",
     "monkey-bars": "dead-hang",

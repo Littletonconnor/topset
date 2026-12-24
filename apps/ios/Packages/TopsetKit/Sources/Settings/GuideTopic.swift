@@ -26,7 +26,7 @@ struct GuideTopic: Identifiable {
             GuideTopicGroup(title: "In a workout", topics: workout(countsRepsLeft: countsRepsLeft)),
             GuideTopicGroup(title: "Your plan", topics: plan),
             GuideTopicGroup(title: "Your progress", topics: progress),
-            GuideTopicGroup(title: "Friends and races", topics: friends),
+            GuideTopicGroup(title: "Friends and challenges", topics: friends),
             GuideTopicGroup(title: "Your AI", topics: assistant),
             GuideTopicGroup(title: "Your data", topics: data),
         ]

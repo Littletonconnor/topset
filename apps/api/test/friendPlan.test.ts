@@ -33,6 +33,18 @@ async function friends(): Promise<{ ana: Caller; ben: Caller }> {
   return { ana, ben };
 }
 
+const spec = (friend: Caller): ChallengeSpec => ({
+  id: newId("chl", ChallengeID),
+  kind: "week",
+  friend_ids: [friend.athleteId],
+  exercise_id: null,
+  weeks: null,
+  starts: "now",
+  rematch_of: null,
+  goal_m: null,
+  even: false,
+});
+
 beforeAll(async () => {
   database = await createTestDatabase();
 });
@@ -43,17 +55,7 @@ afterAll(async () => {
 
 it("counts a program that grew since the week's plan was frozen, never one that shrank", async () => {
   const { ana, ben } = await friends();
-  const week: ChallengeSpec = {
-    id: newId("chl", ChallengeID),
-    kind: "week",
-    friend_ids: [ben.athleteId],
-    exercise_id: null,
-    weeks: null,
-    starts: "now",
-    rematch_of: null,
-    goal_m: null,
-    even: false,
-  };
+  const week = spec(ben);
   expect(await startChallenge(deps(), ana, week)).toBeNull();
   expect(await acceptChallenge(deps(), ben, week.id)).toBeNull();
   const plannedNow = async () =>
@@ -69,4 +71,17 @@ it("counts a program that grew since the week's plan was frozen, never one that 
   expect(await plannedNow()).toBe(program);
   await freeze(6);
   expect(await plannedNow()).toBe(6);
+});
+
+it("counts sets beside days while the week runs, and keeps them on its result", async () => {
+  const { ana, ben } = await friends();
+  const week = spec(ben);
+  expect(await startChallenge(deps(), ana, week)).toBeNull();
+  expect(await acceptChallenge(deps(), ben, week.id)).toBeNull();
+  const [running] = (await getChallenges(deps(), ana)).running;
+  const sets = running?.members.map((m) => m.planned_sets) ?? [];
+  expect([running?.members.map((m) => m.sets), sets.every((n) => (n ?? 0) > 0)]).toEqual([[0, 0], true]);
+  const later = { ...database.deps, now: () => new Date("2026-12-22T12:00:00Z") };
+  const [result] = (await getChallenges(later, ana)).past;
+  expect(result?.members.map((m) => m.planned_sets)).toEqual(sets);
 });

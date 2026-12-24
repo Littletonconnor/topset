@@ -1,0 +1,72 @@
+import Contracts
+import Foundation
+import SwiftData
+import Training
+
+/// runner's cardio.
+extension DemoSeed {
+    /// 12 weeks of cardio up to today: a spin class on Wednesdays, an outdoor run that grows on
+    /// Saturdays, a shorter one on Tuesdays and two treadmill walks most
+    /// Thursdays, with one week off. Each mile run is a split.
+    static func logRuns(in context: ModelContext, at now: Date) {
+        let log = WorkoutLog(context: context)
+        let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        for week in 0..<12 where week != 7 {
+            let faster = Double(week) * 3
+            var outings = [
+                RunnerOuting(id: RunExercises.outdoor, day: 1, miles: 3.1, mile: 575 - faster),
+                RunnerOuting(id: RunExercises.outdoor, day: 5, miles: 4 + Double(week) * 0.4, mile: 590 - faster),
+            ]
+            if !week.isMultiple(of: 3) {
+                outings.append(RunnerOuting(id: RunExercises.treadmillWalk, day: 3, miles: 1.5, mile: 1080))
+                outings.append(
+                    RunnerOuting(id: RunExercises.treadmillWalk, day: 3, miles: 0.6, mile: 1140, hour: 8))
+            }
+            for outing in outings {
+                let offset = DateComponents(day: (week - 11) * 7 + outing.day, hour: outing.hour)
+                guard let start = Calendar.iso.date(byAdding: offset, to: monday), start < now else { continue }
+                log.logRun(
+                    RunEntry(
+                        exerciseID: outing.id, startedAt: start, metres: outing.miles * RunUnit.mi.metres,
+                        seconds: (outing.miles * outing.mile).rounded(),
+                        detail: detail(miles: outing.miles, mile: outing.mile, bpm: outing.mile > 900 ? 104 : 148)))
+            }
+            // Wednesdays: a spin class of 45 minutes, with time in every zone.
+            let spin = DateComponents(day: (week - 11) * 7 + 2, hour: 18, minute: week)
+            guard let start = Calendar.iso.date(byAdding: spin, to: monday), start < now else { continue }
+            log.logRun(
+                RunEntry(
+                    exerciseID: "spin-bike", startedAt: start, metres: 0, seconds: 2700,
+                    detail: RunDetailRecord(
+                        avgBpm: 146, maxBpm: 171, elevationGainM: nil,
+                        effort: week.isMultiple(of: 2) ? "hard" : "moderate",
+                        zoneSeconds: [120, 360, 1020, 960, 240], splits: [])))
+        }
+    }
+
+    /// One of runner's runs or walks: the exercise, the day after Monday, how
+    /// far, the seconds each mile takes and the hour it starts.
+    private struct RunnerOuting {
+        let id: String
+        let day: Int
+        let miles: Double
+        let mile: Double
+        var hour = 18
+    }
+
+    /// Whole miles as splits that speed up a little, then what is left over.
+    private static func detail(miles: Double, mile: Double, bpm: Int) -> RunDetailRecord {
+        let whole = Int(miles)
+        var splits = (0..<whole).map { index in
+            RunDetailRecord.Split(
+                meters: RunUnit.mi.metres, seconds: Int(mile) + (whole - 1) * 4 - index * 8, avgBpm: bpm + index * 2)
+        }
+        let rest = miles - Double(whole)
+        if rest > 0.05 {
+            splits.append(.init(meters: rest * RunUnit.mi.metres, seconds: Int(rest * mile), avgBpm: bpm + 6))
+        }
+        let steps = mile > 900 ? Int(miles * 2100) : nil
+        return RunDetailRecord(
+            avgBpm: bpm + 3, maxBpm: bpm + 21, elevationGainM: nil, steps: steps, splits: splits)
+    }
+}
