@@ -143,7 +143,10 @@ struct LiftsList: View {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
         guard search.isEmpty else {
-            return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
+            // As in Add exercise: any order of words, and a lift's other names ("rdl", "press bench").
+            let found = Set(Catalog.search(search).map(\.id))
+            let matches = stats.filter { found.contains($0.exerciseID) || $0.name.localizedStandardContains(search) }
+            return Lists(recent: [], all: matches.sorted(by: byName))
         }
         let logged = stats.count
         let stats = stats.filter { !CardioExercises.isCardio($0.exerciseID) }

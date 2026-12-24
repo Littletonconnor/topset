@@ -42,6 +42,20 @@ struct LiftsListTests {
         #expect(LiftsList.lists(stats, search: "run").all.map(\.exerciseID) == [RunExercises.outdoor])
     }
 
+    @Test("a search finds a lift by its words in any order and by its other names")
+    func searchByOtherNames() {
+        let stats = [
+            ExerciseStats(exerciseID: "romanian-deadlift", name: "Romanian Deadlift", performedAt: now),
+            ExerciseStats(exerciseID: "barbell-bench-press", name: "Barbell Bench Press", performedAt: now),
+            ExerciseStats(exerciseID: "cx_1", name: "Garage Sled", performedAt: now),
+        ]
+        func found(_ search: String) -> [String] { LiftsList.lists(stats, search: search).all.map(\.exerciseID) }
+        #expect(found("rdl") == ["romanian-deadlift"])
+        #expect(found("press bench") == ["barbell-bench-press"])
+        #expect(found("sled") == ["cx_1"])
+        #expect(found("curl").isEmpty)
+    }
+
     @Test("when every lift is recent, one list says it once")
     func oneList() {
         let stats = [

@@ -98,11 +98,16 @@ extension LiveWorkoutScreen {
             localized: "\(missing) sets have no \(title). Adding them lets next time's weights match how today felt.")
     }
 
-    /// Opens the first set without an RPE on its lift, with the RPE keys up.
+    /// Opens the first set without an RPE on its lift, with the RPE keys up;
+    /// each answer opens the next, until every set has one or the keypad is put away.
     func addMissingRPE() {
-        guard let set = setsWithoutRPE.first else { return }
+        guard let set = setsWithoutRPE.first else {
+            ratingMissing = false
+            return
+        }
         open = set.exercise?.id
         type(set, .rpe)
+        ratingMissing = true
     }
 
     var discardMessage: String {
