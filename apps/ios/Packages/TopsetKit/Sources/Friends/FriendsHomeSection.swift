@@ -31,7 +31,7 @@ public struct FriendsHomeSection: View {
     /// - Parameters:
     ///   - sync: sends invites and answers, and reads Friends when it opens.
     ///   - onSignIn: opens sign-in, for adding friends without an account.
-    ///   - onTrackRun: opens Run or walk, from the trail.
+    ///   - onTrackRun: opens Cardio, from the trail.
     public init(sync: SyncService, onSignIn: @escaping () -> Void, onTrackRun: @escaping () -> Void) {
         self.sync = sync
         self.onTrackRun = onTrackRun
