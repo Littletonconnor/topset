@@ -81,17 +81,22 @@ public struct RaceResultScreen: View {
                     RaceFace(side: walker.id == result.me.id ? result.me : result.friend, size: size)
                 }
             case .workouts:
-                ClimbScene(sides: result.sides.map { $0.arriving(ready) }, light: .dusk, covered: panelHeight)
-                    .ignoresSafeArea()
-                RaceWords(title: result.title, detail: result.detail)
+                ClimbScene(sides: result.sides.map { $0.arriving(ready) }, light: .dusk, covered: panelHeight) {
+                    RaceWords(title: result.title, detail: result.detail)
+                }
             case .lift:
                 Palette.bg.ignoresSafeArea()
-                LiftRaceChart(
-                    sides: result.sides.map { $0.arriving(ready) }, from: result.from, to: result.to
-                )
-                .padding(.horizontal, Space.s4)
-                .padding(.top, 130)
-                RaceWords(title: result.title, detail: result.detail)
+                ScrollView {
+                    VStack(spacing: Space.s5) {
+                        RaceWords(title: result.title, detail: result.detail)
+                        LiftRaceChart(
+                            sides: result.sides.map { $0.arriving(ready) }, from: result.from, to: result.to
+                        )
+                        .padding(.horizontal, Space.s4)
+                    }
+                    .padding(.bottom, panelHeight)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
