@@ -3,8 +3,8 @@ import Store
 import Training
 
 /// What moved in a lift since the session before: "+5 lb", "+1 rep",
-/// "Same", "−5 lb", or "First". Only a gain is green; a lighter day reads
-/// in grey, never red.
+/// "Same", "−5 lb", or "First"; "10 lb less help" on an assisted lift. Only
+/// a gain is green; a lighter day reads in grey, never red.
 nonisolated enum SessionChange: Hashable, Sendable {
     case up(String)
     case same
@@ -43,9 +43,13 @@ nonisolated enum SessionChange: Hashable, Sendable {
 
     /// Compares the top sets: the heaviest working set, then its reps. Lifts
     /// with no load compare their most reps; holds, carries and cardio their
-    /// own best (`measure`).
-    static func between(_ now: [SetInput], _ before: [SetInput]?, measure: Measure? = nil) -> SessionChange {
+    /// own best (`measure`). An `assisted` lift's load is the machine's help,
+    /// so less of it is the gain.
+    static func between(
+        _ now: [SetInput], _ before: [SetInput]?, measure: Measure? = nil, assisted: Bool = false
+    ) -> SessionChange {
         guard let before else { return .first }
+        if assisted { return help(now, before) }
         if let measure {
             let best = measure.best
             guard let value = best.value(of: now, tracking: measure.tracking),
@@ -67,6 +71,17 @@ nonisolated enum SessionChange: Hashable, Sendable {
         }
         let most = { (sets: [SetInput]) in sets.filter { $0.type.isWork }.compactMap(\.reps).max() ?? 0 }
         return reps(most(now) - most(before))
+    }
+
+    /// The least help each day, then the reps done with it.
+    private static func help(_ now: [SetInput], _ before: [SetInput]) -> SessionChange {
+        guard let top = DaySummary.leastHelp(now), let last = DaySummary.leastHelp(before) else { return .same }
+        let shown = WeightUnit.current
+        let change = shown.fromPounds(top.loadLb ?? 0) - shown.fromPounds(last.loadLb ?? 0)
+        guard abs(change) >= 0.01 else { return reps((top.reps ?? 0) - (last.reps ?? 0)) }
+        let size = "\(decimalText(abs(change))) \(shown.symbol)"
+        return change < 0
+            ? .up(String(localized: "\(size) less help")) : .down(String(localized: "\(size) more help"))
     }
 
     private static func reps(_ change: Int) -> SessionChange {
