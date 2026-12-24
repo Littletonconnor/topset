@@ -88,13 +88,7 @@ struct FriendsWeek: Equatable {
 
     /// Each person's colour by athlete id, the same on every friends screen.
     static func colors(_ people: [FriendRecord]) -> [String: PlateColor] {
-        let friends = people.filter { !$0.me }
-            .sorted {
-                ($0.friendsSince ?? .distantPast, $0.athleteID) < ($1.friendsSince ?? .distantPast, $1.athleteID)
-            }
-        var colors = people.first(where: \.me).map { [$0.athleteID: PlateColor.blue] } ?? [:]
-        for (place, friend) in friends.enumerated() { colors[friend.athleteID] = PlateColor(place: place + 1) }
-        return colors
+        FriendRecord.places(people).mapValues(PlateColor.init(place:))
     }
 
     /// Someone's own bar; nil when they hide their days.

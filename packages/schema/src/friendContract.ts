@@ -5,6 +5,7 @@ import type { z } from "zod";
 import * as challengeParts from "./challengeParts.ts";
 import * as challenges from "./challenges.ts";
 import * as clubs from "./clubs.ts";
+import * as friendLifts from "./friendLifts.ts";
 import * as friends from "./friends.ts";
 import * as friendMonth from "./friendMonth.ts";
 import * as friendPhotos from "./friendPhotos.ts";
@@ -30,6 +31,9 @@ export const FRIEND_SCHEMAS = {
   FriendsTab: friends.FriendsTab,
   SharedLift: friends.SharedLift,
   FriendPage: friends.FriendPage,
+  FriendLiftDay: friendLifts.FriendLiftDay,
+  FriendLiftHistory: friendLifts.FriendLiftHistory,
+  FriendLifts: friendLifts.FriendLifts,
   FriendReportSpec: friends.FriendReportSpec,
   PhotoVersion: friendPhotos.PhotoVersion,
   PhotoSpec: friendPhotos.PhotoSpec,

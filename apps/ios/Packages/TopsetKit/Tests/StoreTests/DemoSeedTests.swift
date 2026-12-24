@@ -127,6 +127,7 @@ struct DemoSeedTests {
         #expect(state.runsTogether.asks.count == 1)
         #expect(state.month?.people.count == 4)
         #expect(try context.fetch(FetchDescriptor<FriendPageState>()).first?.page != nil)
+        #expect(try context.fetch(FetchDescriptor<FriendLiftsState>()).first?.lifts?.friends.count == 3)
     }
 
     @Test("full-bar has every planned workout done")

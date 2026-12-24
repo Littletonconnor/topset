@@ -1,27 +1,39 @@
-import Contracts
-import DesignSystem
 import SwiftUI
 
-/// A person on the Friends screens: their photo while they show it to
+/// A person on the Friends screens and in History: their photo while they show it to
 /// friends, and until then their initial on a grey circle. Someone in the same
 /// challenge who isn't a friend shows an initial.
-struct FriendFace: View {
+public struct FriendFace: View {
     @Environment(\.friendPhotos) private var photos
-    /// Their athlete id.
-    let id: String
-    let name: String
-    var me = false
-    var size: CGFloat = 40
-    /// Their colour on the bar and the trail: a ring round the photo, and the initial's own circle.
-    /// Black takes a grey ring, or it is lost on a dark card.
-    var color: PlateColor?
+    private let id: String
+    private let name: String
+    private let me: Bool
+    private let size: CGFloat
+    private let color: PlateColor?
 
-    var body: some View {
+    /// - Parameters:
+    ///   - id: their athlete id.
+    ///   - color: their colour on the bar and the trail: a ring round the photo, and the initial's own circle.
+    ///     Black takes a grey ring, or it is lost on a dark card.
+    public init(id: String, name: String, me: Bool = false, size: CGFloat = 40, color: PlateColor? = nil) {
+        self.id = id
+        self.name = name
+        self.me = me
+        self.size = size
+        self.color = color
+    }
+
+    public var body: some View {
         picture.overlay {
             if let color {
                 Circle().strokeBorder(color == .black ? Palette.ink3 : color.fill, lineWidth: max(2, size / 14))
             }
         }
+    }
+
+    /// The initial on a face: "A".
+    static func initial(_ name: String) -> String {
+        name.first.map { String($0).uppercased() } ?? "?"
     }
 
     @ViewBuilder
@@ -37,28 +49,12 @@ struct FriendFace: View {
     }
 
     private var initial: some View {
-        Text(verbatim: FriendsText.initial(name))
+        Text(verbatim: Self.initial(name))
             .font(size < 32 ? .topsetLabel : .topsetHeadline)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .foregroundStyle(color?.ink ?? Palette.ink)
             .frame(width: size, height: size)
             .background(color?.fill ?? Palette.fillControlStrong, in: .circle)
             .accessibilityHidden(true)
-    }
-}
-
-/// Up to three faces, overlapped, each in the colour of their bar.
-struct FaceStack: View {
-    let people: [PersonBar]
-    var size: CGFloat = 36
-
-    var body: some View {
-        HStack(spacing: -size / 3) {
-            ForEach(people.prefix(3)) { person in
-                FriendFace(id: person.id, name: person.displayName, me: person.me, size: size, color: person.color)
-                    .overlay(Circle().stroke(Palette.surface1, lineWidth: 2))
-            }
-        }
-        .accessibilityHidden(true)
     }
 }

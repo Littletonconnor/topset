@@ -132,6 +132,8 @@ enum Route: Sendable {
     case getFriendSharing
     /// Sets what friends see of the lifter, for every friend at once.
     case putFriendSharing
+    /// Each friend's last 6 months on one lift. Weights only from friends who share them.
+    case getFriendLifts(exerciseId: String)
     /// A friend's page.
     case getFriend(id: String)
     /// Ends a friendship, both ways. Idempotent.
@@ -221,6 +223,7 @@ enum Route: Sendable {
         case .getFriendsMonth: "GET"
         case .getFriendSharing: "GET"
         case .putFriendSharing: "PUT"
+        case .getFriendLifts: "GET"
         case .getFriend: "GET"
         case .removeFriend: "DELETE"
         case .blockFriend: "POST"
@@ -302,6 +305,7 @@ enum Route: Sendable {
         case .getFriendsMonth: "v1/friends/month"
         case .getFriendSharing: "v1/friends/sharing"
         case .putFriendSharing: "v1/friends/sharing"
+        case .getFriendLifts(let exerciseId): "v1/friends/lifts/\(exerciseId)"
         case .getFriend(let id): "v1/friends/\(id)"
         case .removeFriend(let id): "v1/friends/\(id)"
         case .blockFriend(let id): "v1/friends/\(id)/block"
@@ -383,6 +387,7 @@ enum Route: Sendable {
         case .getFriendsMonth: [200]
         case .getFriendSharing: [200]
         case .putFriendSharing: [204]
+        case .getFriendLifts: [200]
         case .getFriend: [200]
         case .removeFriend: [204]
         case .blockFriend: [204]

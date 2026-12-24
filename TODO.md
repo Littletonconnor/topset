@@ -113,6 +113,9 @@ On the next TestFlight build.
       and runs. Finish a workout and check your face climbs the mountain on
       Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
+- [ ] 🙋 **A friend's lift in History** (since 24 Dec): open a lift you both
+      train and tap their face at the top. Their dots show in their colour with
+      yours in grey behind, in percent unless they share weights.
 - [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
       and mileage challenges"): in Strava, go to You › Settings › Applications,
       Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it

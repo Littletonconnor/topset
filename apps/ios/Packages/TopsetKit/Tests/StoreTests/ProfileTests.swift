@@ -155,6 +155,7 @@ struct ProfileTests {
         let account: [any PersistentModel.Type] = [
             Athlete.self, Preferences.self, Gym.self, AIConnection.self, FeedbackMessage.self, HomeLayoutState.self,
             OutboxEntry.self, FriendsState.self, FriendPageState.self, FriendPhotoState.self,
+            FriendLiftsState.self,
         ]
         let names = { (models: [any PersistentModel.Type]) in Set(models.map { String(describing: $0) }) }
         #expect(names(Profile.trainingModels).union(names(account)) == names(TopsetSchemaV1.models))
