@@ -109,7 +109,8 @@ extension TodayActions {
     }
 
     private static var run: Choice {
-        Choice(title: String(localized: "Run or walk"), systemImage: "figure.run", isPlanned: false, route: .trackRun)
+        Choice(
+            title: String(localized: "Cardio"), systemImage: "figure.mixed.cardio", isPlanned: false, route: .trackRun)
     }
 
     private static var askAI: Choice {

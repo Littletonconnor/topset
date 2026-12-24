@@ -55,8 +55,11 @@ export const RunSplit = z.object({
   avg_bpm: z.number().int().min(30).max(250).nullable(),
 });
 
+/** How hard a piece of cardio felt, in words. Never RPE, which is reps in reserve. */
+export const CardioEffort = z.enum(["easy", "moderate", "hard", "all_out"]);
+
 /**
- * What a run adds to its distance and time: heart rate and splits. Every field
+ * What cardio adds to its distance and time: heart rate, how hard it felt and, on foot, splits. Every field
  * is null or empty when nothing measured it; a typed run may hold only an
  * average heart rate. Pace is computed, never stored.
  */
@@ -66,6 +69,10 @@ export const RunDetail = z.object({
   elevation_gain_m: z.number().min(0).max(20_000).nullable(),
   /** Counted on a walk or a treadmill run; missing on runs saved before steps were kept. */
   steps: z.number().int().min(1).max(500_000).nullable().optional(),
+  /** Null until the lifter says; missing on cardio saved before it was asked. */
+  effort: CardioEffort.nullable().optional(),
+  /** Seconds in heart rate zones 1 to 5; null when nothing measured heart rate. */
+  zone_seconds: z.array(z.number().int().min(0).max(86_400)).length(5).nullable().optional(),
   /** Per mile for a lifter on pounds when it was recorded, per km on kilograms. */
   splits: z.array(RunSplit).max(200),
 });
@@ -94,7 +101,7 @@ export const SessionExercise = z.object({
   note: z.string().max(1000).nullable(),
   /** Room for drop-set and back-off marathons: a workout over a limit is never saved at all. */
   sets: z.array(LoggedSet).max(100),
-  /** Heart rate and splits of a run (Outdoor or Treadmill Run); null for every other exercise. */
+  /** Heart rate, effort and splits of a run, walk or any other cardio; null for a lift. */
   run: RunDetail.nullable().default(null),
 });
 
@@ -133,5 +140,6 @@ export const Session = z.object({
 export type SetType = z.infer<typeof SetType>;
 export type LoggedSet = z.infer<typeof LoggedSet>;
 export type SessionExercise = z.infer<typeof SessionExercise>;
+export type CardioEffort = z.infer<typeof CardioEffort>;
 export type RunDetail = z.infer<typeof RunDetail>;
 export type Session = z.infer<typeof Session>;

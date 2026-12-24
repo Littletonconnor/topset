@@ -102,11 +102,11 @@ enum Tour {
         Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
         Start(name: "program-checkins", screen: "programs-program", path: ["Check-ins"]),
         Start(name: "programs-all", screen: "programs-library"),
-        Start(name: "programs-run", screen: "programs", path: ["Run or walk"]),
+        Start(name: "programs-run", screen: "programs", path: ["Cardio"]),
         Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
         Start(name: "you-body", screen: "you", path: ["Body"]),
         Start(name: "you-friends", screen: "you", path: ["Friends"]),
-        Start(name: "you-runs", screen: "you", path: ["Apple Health", "Runs from your apps"]),
+        Start(name: "you-runs", screen: "you", path: ["Apple Health", "Cardio from your apps"]),
     ]
 
     /// Every friends screen and sheet: Friends, a friend, strength, both kinds

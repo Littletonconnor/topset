@@ -10,7 +10,7 @@ import SwiftUI
 /// gone past since the last look, the panel says so first.
 struct TrailScreen: View {
     let sync: SyncService
-    /// Opens Run or walk.
+    /// Opens Cardio.
     let onStart: () -> Void
 
     @Environment(\.modelContext) private var context

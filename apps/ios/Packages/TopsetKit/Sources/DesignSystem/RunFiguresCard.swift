@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// A run's or walk's numbers in one card, most important first: time largest,
-/// then distance, then the small figures under a line, three a row, or two
+/// A piece of cardio's numbers in one card, most important first: time largest,
+/// then distance where there is one, then the small figures under a line, three a row, or two
 /// where two or four fill the rows. The finished page and a past one both use it.
 public struct RunFiguresCard<Trailing: View>: View {
     private let time: String?
-    private let distance: String
+    private let distance: String?
     private let unit: String
     private let figures: [RunCardFigure]
     private let trailing: Trailing
 
     /// - Parameters:
     ///   - time: "15:06"; nil when only the distance was logged, which then leads.
-    ///   - distance: "0.61", with `unit` "mi".
-    ///   - trailing: sits beside the distance, such as Edit.
+    ///   - distance: "0.61", with `unit` "mi"; nil for a class.
+    ///   - trailing: sits beside the distance, such as Edit, or in its place.
     public init(
-        time: String?, distance: String, unit: String, figures: [RunCardFigure],
+        time: String?, distance: String?, unit: String, figures: [RunCardFigure],
         @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
         self.time = time
@@ -33,13 +33,17 @@ public struct RunFiguresCard<Trailing: View>: View {
                         .accessibilityLabel(Text("Time"))
                         .accessibilityValue(Text(verbatim: time))
                 }
-                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                if let distance {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                        Text(verbatim: distance).runFigure(lead: time == nil).foregroundStyle(Palette.ink)
-                        Text(verbatim: unit).font(.topsetTitle3).foregroundStyle(Palette.ink2)
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                            Text(verbatim: distance).runFigure(lead: time == nil).foregroundStyle(Palette.ink)
+                            Text(verbatim: unit).font(.topsetTitle3).foregroundStyle(Palette.ink2)
+                        }
+                        .accessibilityElement(children: .combine)
+                        Spacer(minLength: Space.s2)
+                        trailing
                     }
-                    .accessibilityElement(children: .combine)
-                    Spacer(minLength: Space.s2)
+                } else {
                     trailing
                 }
                 if !figures.isEmpty {

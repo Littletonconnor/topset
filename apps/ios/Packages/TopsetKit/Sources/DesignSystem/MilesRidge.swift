@@ -2,8 +2,8 @@ import SwiftUI
 
 /// A month's name under its first week.
 public struct RidgeMonth: Equatable, Sendable {
-    let week: Int
-    let name: String
+    public let week: Int
+    public let name: String
 
     public init(week: Int, name: String) {
         self.week = week

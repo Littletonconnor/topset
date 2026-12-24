@@ -14,7 +14,7 @@ struct LiftGuideTests {
 
     @Test("every lift's guide loads with something to do and a tip")
     func everyLift() {
-        #expect(LiftGuide.file.lifts.count == 1749)
+        #expect(LiftGuide.file.lifts.count == 1752)
         for id in LiftGuide.file.lifts.keys {
             let guide = LiftGuide.of(id)
             #expect(guide?.cues.isEmpty == false, "\(id)")

@@ -46,7 +46,9 @@ struct HealthScreen: View {
             if !rows.isEmpty { readings(rows) }
             Section {
                 NavigationLink(value: SettingsPage.runSources) {
-                    SettingsLabel("Runs from your apps", detail: "Strava, Garmin, Apple Watch", symbol: "figure.run")
+                    SettingsLabel(
+                        "Cardio from your apps", detail: "Strava, Garmin, Peloton, Apple Watch",
+                        symbol: "figure.mixed.cardio")
                 }
             }
             if !needsAsking { access }

@@ -29,7 +29,7 @@ public struct Landscape: View {
                 x: size.width * 0.72 - size.height * 0.24, y: size.height * 0.46, width: size.height * 0.48,
                 height: size.height * 0.48)
             let painter = LandPainter(size: size, light: light, sun: layout?.sun ?? low)
-            let floor = size.height * (layout?.indoors == true ? 0.8 : 0.86)
+            let floor = layout?.floor ?? size.height * 0.86
             let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
             painter.sky(in: context)
             let beside = layout?.hasWordsBeside == true ? LandPainter.farUnderWords : LandPainter.far
@@ -40,7 +40,13 @@ public struct Landscape: View {
             context.fill(LandPainter.below(size, edge), with: .color(light.ground))
             context.stroke(
                 LandPainter.along(from: -4, to: size.width + 4, edge), with: .color(light.edge), lineWidth: 1.4)
-            if let layout, layout.indoors { GymPainter(layout: layout, light: light).paint(in: context) }
+            switch layout?.place {
+            case .treadmill?, .gym?:
+                if let layout { GymPainter(layout: layout, light: light).paint(in: context) }
+            case .pool?:
+                if let layout { PoolPainter(layout: layout, light: light).paint(in: context) }
+            case .land?, nil: break
+            }
             painter.grain(in: context)
         }
         .accessibilityHidden(true)

@@ -94,11 +94,15 @@ On the next TestFlight build.
       understood.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
-- [ ] 🙋 **Track a run**: Programs › Run or walk › Start, allow location,
+- [ ] 🙋 **Track a run**: Programs › Cardio › Outdoor walk › Start, allow location,
       walk around the block with the phone locked (AirPods Pro 3 or a heart
       rate strap on, if you have one), swipe to Splits and the Map, Pause,
       End. Check the distance, mile time, splits and heart rate on the summary
       and in Health.
+- [ ] 🙋 **Track a class** (since 24 Dec; thread "Add every kind of cardio"):
+      Programs › Cardio › Spin class, with AirPods Pro 3 or a strap on. Lock
+      the phone for a few minutes, then End and pick how hard it was. Check
+      the time and heart rate on the summary, in History and in Health.
 - [ ] 🙋 **Your path on the map** (since 23 Dec; thread "Show your path on the
       map"): start an outdoor walk and swipe to the Map. A blue line should
       show from the first steps, and the map should move out as you go, with
@@ -122,7 +126,7 @@ On the next TestFlight build.
       and mileage challenges"): in Strava, go to You › Settings › Applications,
       Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it
       should appear in History "· Strava" and on the friends' trail without
-      opening Topset. You › Apple Health › Runs from your apps lists Strava. If
+      opening Topset. You › Apple Health › Cardio from your apps lists Strava. If
       the TestFlight upload fails on signing, enable HealthKit Background
       Delivery on the app id at developer.apple.com.
 - [ ] 🙋 **Treadmill distance from steps** (since 20 Dec; thread "Design running
@@ -1446,63 +1450,10 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 
 ## Later
 
-### All cardio, not only runs and walks
+### More cardio
 
-Connor's idea (23 Dec): Programs › Run or walk does little for someone who
-takes spin classes, so make it all cardio. Written down for later; nothing is
-built, and Connor has not said to start.
-
-What a spin rider gets today:
-
-- Run or walk has four tiles, and all four measure distance from GPS or steps.
-  Neither works on a bike that stays put. Add a past run needs a distance too.
-- Apple Health brings in only runs, walks and hikes, and only with a distance.
-  A spin class recorded on a Watch never arrives.
-- Spin Bike is in the exercise list, so a class can be logged as a lift inside
-  a workout. It then sits among the lifts in History, adds a hard set to the
-  weekly check-in, and counts as a day of lifting in a friends' race.
-
-The plan, for Connor to change:
-
-- **Time is what all cardio shares.** Distance shows only where something
-  measured it. A class is its minutes, its heart rate when something reads it,
-  and how hard it felt.
-- **One Cardio row** where Run or walk is. The sheet shows the four kinds the
-  lifter does most (runs and walks until they have done others), then All
-  cardio, a list to search. A runner still starts in the same taps as now.
-- **Live**: the run screen with the time as the big number and heart rate
-  under it. No mile time, splits or map for a kind with no distance.
-- **How hard it felt** is one tap at the end: Easy, Moderate, Hard or All out.
-  It is its own field, never RPE, because RPE here means reps in reserve.
-- **History** has one Cardio page in minutes a week. Runs and Walks keep their
-  miles, mile time and records behind the filter. Bike miles never add to
-  miles on foot.
-- **Cardio is never lifting**: no hard sets, no lifting days in races. It
-  still counts as a day trained.
-
-In order, each step useful without the next:
-
-- [ ] 🤖 Draw it on the canvas first: the Cardio row and sheet, a spin class
-      live, its finished page, Add past cardio, and History's Cardio page for
-      someone who only runs, only spins, and does both.
-- [ ] 🤖 One list of what counts as cardio, in `packages/training` and its
-      Swift port, in place of the separate run and walk checks. Fixes spin
-      counting as a hard set and as a lifting day.
-- [ ] 🤖 Add past cardio: pick the kind, type the minutes; distance, heart
-      rate and how hard it felt are optional. Add the missing classes to the
-      catalog (HIIT and dance have no entry).
-- [ ] 🤖 Bring cardio in from Apple Health: indoor and outdoor rides, rowing,
-      elliptical, stairs, swimming, HIIT, dance and mixed cardio, with or
-      without a distance. Match two recordings of one class by the time they
-      share, since `RunMatch` compares distances. Skip one already logged in a
-      workout.
-- [ ] 🤖 Track any kind live, with heart rate from AirPods Pro 3, a strap or a
-      Watch, on the Lock Screen too. Needs no GPS or step count.
-- [ ] 🤖 History's Cardio page and Today, in minutes.
-- [ ] 🤖 `get_sessions` gives any cardio its minutes, heart rate and how hard
-      it felt, so the lifter's AI can see a hard class the day before squats.
-- [ ] 🤖 Later: a cardio day in a program ("Spin class, Tuesday"), ticked off
-      by a class from Apple Health; a weekly minutes goal; friends' races on
+- [ ] 🤖 A cardio day in a program ("Spin class, Tuesday"), ticked off by a
+      class from Apple Health; a weekly minutes goal; friends' races on
       minutes.
 
 Not planned: resistance, cadence or power from the bike, which need a
@@ -1563,6 +1514,19 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## All cardio, not only runs and walks
+
+**Done when a spin class is as easy to track as a run.** Connor picked "Yours
+first, everything below" on 24 Dec.
+
+- [x] 🤖 One list of 18 kinds in `packages/training` and its Swift port. No
+      kind counts as a hard set or a lifting day; all count as a day trained.
+- [x] 🤖 Programs › Cardio: your kinds first, everything else below. Track any
+      of them live, or add a past one from its minutes.
+- [x] 🤖 Every kind comes in from Apple Health, with or without a distance.
+- [x] 🤖 History's Cardio page in time a week; runs and walks keep their miles.
+- [x] 🤖 `get_sessions` gives cardio its minutes, heart rate zones and effort.
 
 ## How to do each exercise
 

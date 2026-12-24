@@ -22,7 +22,7 @@ struct MilesCard: View {
         } else {
             let light = TrailLight(at: .now)
             MilesRidge(
-                weeks: page.chart.map(\.metres), months: Self.months(page.chart), light: light,
+                weeks: page.chart.map(\.metres), months: Self.months(page.chart.map(\.monday)), light: light,
                 onTap: { onTap(page.chart[$0].monday) }
             ) {
                 ProfileAvatar(size: 34) {
@@ -76,12 +76,12 @@ struct MilesCard: View {
         return before > 0 && last > before
     }
 
-    /// Each month's name under its first whole week on the ridge. The last
+    /// Each month's name under its first whole week on a chart. The last
     /// week never starts one, because its name would run off the edge.
-    static func months(_ weeks: [RunWeek]) -> [RidgeMonth] {
-        let starts = weeks.map { LocalDate.date(from: $0.monday) }
+    static func months(_ mondays: [String]) -> [RidgeMonth] {
+        let starts = mondays.map { LocalDate.date(from: $0) }
         return zip(starts, starts.dropFirst()).enumerated().compactMap { index, pair in
-            guard let before = pair.0, let start = pair.1, index + 2 < weeks.count,
+            guard let before = pair.0, let start = pair.1, index + 2 < mondays.count,
                 !Calendar.current.isDate(before, equalTo: start, toGranularity: .month)
             else { return nil }
             return .init(week: index + 1, name: start.formatted(.dateTime.month(.abbreviated)))

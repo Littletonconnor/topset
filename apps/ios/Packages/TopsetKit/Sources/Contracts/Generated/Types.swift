@@ -30220,6 +30220,17 @@ extension Components {
                 package var elevationGainM: Swift.Double?
                 /// - Remark: Generated from `#/components/schemas/SessionExercise/run/steps`.
                 package var steps: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/effort`.
+                @frozen package enum EffortPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case easy = "easy"
+                    case moderate = "moderate"
+                    case hard = "hard"
+                    case allOut = "all_out"
+                }
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/effort`.
+                package var effort: Components.Schemas.SessionExercise.RunPayload.EffortPayload?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/zone_seconds`.
+                package var zoneSeconds: [Swift.Int]?
                 /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload`.
                 package struct SplitsPayloadPayload: Codable, Hashable, Sendable {
                     /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload/meters`.
@@ -30280,18 +30291,24 @@ extension Components {
                 ///   - maxBpm:
                 ///   - elevationGainM:
                 ///   - steps:
+                ///   - effort:
+                ///   - zoneSeconds:
                 ///   - splits:
                 package init(
                     avgBpm: Swift.Int? = nil,
                     maxBpm: Swift.Int? = nil,
                     elevationGainM: Swift.Double? = nil,
                     steps: Swift.Int? = nil,
+                    effort: Components.Schemas.SessionExercise.RunPayload.EffortPayload? = nil,
+                    zoneSeconds: [Swift.Int]? = nil,
                     splits: Components.Schemas.SessionExercise.RunPayload.SplitsPayload
                 ) {
                     self.avgBpm = avgBpm
                     self.maxBpm = maxBpm
                     self.elevationGainM = elevationGainM
                     self.steps = steps
+                    self.effort = effort
+                    self.zoneSeconds = zoneSeconds
                     self.splits = splits
                 }
                 package enum CodingKeys: String, CodingKey {
@@ -30299,6 +30316,8 @@ extension Components {
                     case maxBpm = "max_bpm"
                     case elevationGainM = "elevation_gain_m"
                     case steps
+                    case effort
+                    case zoneSeconds = "zone_seconds"
                     case splits
                 }
                 package init(from decoder: any Swift.Decoder) throws {
@@ -30319,6 +30338,14 @@ extension Components {
                         Swift.Int.self,
                         forKey: .steps
                     )
+                    self.effort = try container.decodeIfPresent(
+                        Components.Schemas.SessionExercise.RunPayload.EffortPayload.self,
+                        forKey: .effort
+                    )
+                    self.zoneSeconds = try container.decodeIfPresent(
+                        [Swift.Int].self,
+                        forKey: .zoneSeconds
+                    )
                     self.splits = try container.decode(
                         Components.Schemas.SessionExercise.RunPayload.SplitsPayload.self,
                         forKey: .splits
@@ -30328,6 +30355,8 @@ extension Components {
                         "max_bpm",
                         "elevation_gain_m",
                         "steps",
+                        "effort",
+                        "zone_seconds",
                         "splits"
                     ])
                 }

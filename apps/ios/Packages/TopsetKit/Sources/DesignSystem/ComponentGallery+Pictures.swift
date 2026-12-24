@@ -41,6 +41,43 @@ extension ComponentGallery {
         .frame(height: 630)
     }
 
+    /// A gym, a pool and a road bike, and a scene that runs on behind a button.
+    @MainActor static var cardioScenes: some View {
+        VStack(spacing: Space.s3) {
+            LiftScene("spin-bike", light: .dusk, clear: 90).frame(height: 320)
+            LiftScene("rowing-machine", light: .day)
+            LiftScene("swimming", light: .day)
+            LiftScene("swimming", light: .night)
+            LiftScene("outdoor-cycling", light: .day)
+            LiftScene("hiit-class", light: .night)
+        }
+        .frame(height: 1100)
+    }
+
+    /// What a finished class shows: its figures, how hard it was and its zones.
+    @MainActor static var cardioCards: some View {
+        VStack(spacing: Space.s3) {
+            RunFiguresCard(
+                time: "45:00", distance: nil, unit: "",
+                figures: [
+                    .init(label: "Avg heart rate", value: "146", unit: "bpm", isHeart: true),
+                    .init(label: "Max heart rate", value: "171", unit: "bpm", isHeart: true),
+                ])
+            Card {
+                PillChoice(
+                    "How hard was it?",
+                    options: ["Easy", "Moderate", "Hard", "All out"].map { .init(id: $0, title: $0) },
+                    selected: "Hard"
+                ) { _ in }
+            }
+            ZoneBars([
+                .init(zone: 5, share: 0.24, time: "4 min"), .init(zone: 4, share: 0.94, time: "16 min"),
+                .init(zone: 3, share: 1, time: "17 min"), .init(zone: 2, share: 0.35, time: "6 min"),
+                .init(zone: 1, share: 0.12, time: "2 min"),
+            ])
+        }
+    }
+
     @MainActor static var sceneCards: some View {
         VStack(spacing: Space.s3) {
             SceneCard(

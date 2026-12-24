@@ -6,8 +6,8 @@ import SwiftData
 import Training
 import os
 
-// Runs, walks and hikes other apps save to Apple Health (Strava, Garmin, Nike
-// Run Club, Apple Watch): read on each refresh and, once allowed, the moment
+// Runs, walks, rides, classes and swims other apps save to Apple Health (Strava,
+// Garmin, Peloton, Apple Watch): read on each refresh and, once allowed, the moment
 // Health has a new one, so a Strava runner's miles count in clubs without
 // opening Topset. The same outing saved by two apps comes in once.
 extension HealthService {
@@ -24,7 +24,7 @@ extension HealthService {
         if let onNewRuns { self.onNewRuns = onNewRuns }
         guard isAvailable, hasAsked, runObserver == nil else { return }
         Task {
-            guard await !needsAsking(), runObserver == nil else { return }
+            guard await !needsAsking(toRead: Self.runReadTypes), runObserver == nil else { return }
             startRunObserver()
         }
     }
@@ -53,7 +53,7 @@ extension HealthService {
         if count > 0 { await onNewRuns?() }
     }
 
-    /// Saves each run, walk and hike another app recorded that the phone
+    /// Saves each run, class or other cardio another app recorded that the phone
     /// doesn't have yet, as a finished workout. Leaves out apps the lifter
     /// turned off; of two recordings of one outing keeps the richer, even when
     /// it arrives later. Runs tracked here get the heart rate Health has gained
@@ -72,27 +72,30 @@ extension HealthService {
     private func importRunsNow(since: Date, now: Date) async -> Int {
         let log = WorkoutLog(context: container.mainContext)
         let known = log.healthRunIDs(since: since)
-        let entries = await RunImport(store: store).runs(
-            since: since, now: now, skipping: known, unit: RunUnit(.current))
+        let zones = HeartZones(birthYear: Profile(context: container.mainContext).current()?.birthYear, now: now)
+        let entries = await RunImport(store: store, unit: RunUnit(.current), zones: zones).runs(
+            since: since, now: now, skipping: known)
         // Checked again: a run saved while Health was being read is not saved twice.
         let saved = log.healthRunIDs(since: since)
         let skipped = RunSources.skipped()
-        let from = since.addingTimeInterval(-RunMatch.startWindow)
-        let here =
-            RunQuery.runs(in: container.mainContext, since: from)
-            + RunQuery.runs(in: container.mainContext, walks: true, since: from)
+        // A class can be under way before `since` and still overlap the first one read.
+        let here = RunQuery.cardio(in: container.mainContext, since: since.addingTimeInterval(-3 * 3600))
+        let lifting = log.liftingTimes(since: since.addingTimeInterval(-6 * 3600), now: now)
         let fresh = entries.filter { entry in
             !saved.contains(entry.health?.id ?? "") && !skipped.contains(entry.health?.source ?? "")
+                && !Self.isLifting(entry, during: lifting)
         }
         let plan = RunMatch.plan(
             fresh: fresh.map {
                 RunRecording(
-                    start: $0.startedAt, metres: $0.metres, detail: Self.detailScore($0.detail), replaceable: true)
+                    start: $0.startedAt, metres: $0.metres, seconds: $0.seconds,
+                    isOnFoot: CardioExercises.isOnFoot($0.exerciseID),
+                    detail: Self.detailScore($0.detail, metres: $0.metres), replaceable: true)
             },
             here: here.map {
                 RunRecording(
-                    start: $0.startedAt, metres: $0.metres, detail: Self.detailScore($0.detail),
-                    replaceable: $0.source != nil)
+                    start: $0.startedAt, metres: $0.metres, seconds: $0.seconds ?? 0, isOnFoot: $0.isOnFoot,
+                    detail: Self.detailScore($0.detail, metres: $0.metres), replaceable: $0.source != nil)
             },
             limit: Self.runBatch)
         for index in plan.replace {
@@ -105,7 +108,7 @@ extension HealthService {
             await Task.yield()
         }
         let kept = plan.save.count
-        let filled = await LateHeartRate(store: store, log: log).fill(now: now)
+        let filled = await LateHeartRate(store: store, log: log, zones: zones).fill(now: now)
         if kept > 0 {
             Diagnostics.note(
                 "runs imported", area: "health", ["count": .int(kept), "replaced": .int(plan.replace.count)])
@@ -113,9 +116,19 @@ extension HealthService {
         return kept + filled
     }
 
-    /// Splits plus one for heart rate: of two recordings of one outing, the higher comes in.
-    private static func detailScore(_ detail: RunDetailRecord?) -> Int {
-        (detail?.splits.count ?? 0) + (detail?.avgBpm == nil ? 0 : 1)
+    /// Splits plus one each for heart rate and a distance: of two recordings of one outing, the higher comes in.
+    private static func detailScore(_ detail: RunDetailRecord?, metres: Double) -> Int {
+        (detail?.splits.count ?? 0) + (detail?.avgBpm == nil ? 0 : 1) + (metres > 0 ? 1 : 0)
+    }
+
+    /// A watch left on "HIIT" or "Mixed cardio" beside a workout logged here
+    /// recorded the lifting, not a class.
+    private static func isLifting(_ entry: RunEntry, during lifting: [DateInterval]) -> Bool {
+        guard ["hiit-class", "mixed-cardio"].contains(entry.exerciseID) else { return false }
+        let entryTime = DateInterval(start: entry.startedAt, duration: entry.seconds)
+        return lifting.contains { workout in
+            (workout.intersection(with: entryTime)?.duration ?? 0) >= entry.seconds * RunMatch.overlapShare
+        }
     }
 
     /// HealthKit calls these off the main thread, so they are built outside the main actor.

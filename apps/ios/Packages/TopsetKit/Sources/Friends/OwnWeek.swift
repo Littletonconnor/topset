@@ -41,10 +41,8 @@ struct OwnWeek: Equatable {
         return plan.days.count
     }
 
-    /// Whether a workout has more in it than walking and running.
+    /// Whether a workout has more in it than cardio.
     static func lifted(_ workout: Workout) -> Bool {
-        workout.exercises.contains {
-            !RunExercises.isRun($0.exerciseID) && !RunExercises.isWalk($0.exerciseID)
-        }
+        workout.exercises.contains { !CardioExercises.isCardio($0.exerciseID) }
     }
 }

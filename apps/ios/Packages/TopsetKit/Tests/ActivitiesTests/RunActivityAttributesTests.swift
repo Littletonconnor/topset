@@ -23,6 +23,15 @@ struct RunActivityAttributesTests {
         #expect(RunActivityAttributes(startedAt: now, walking: false, treadmill: false).title == "Outdoor run")
     }
 
+    @Test("a class goes by its own name, and one started before there were classes still reads")
+    func names() throws {
+        let spin = RunActivityAttributes(
+            startedAt: now, walking: false, treadmill: false, exerciseID: "spin-bike", name: "Spin class")
+        #expect(spin.title == "Spin class")
+        let old = Data(#"{"startedAt":0,"walking":true,"treadmill":false}"#.utf8)
+        #expect(try JSONDecoder().decode(RunActivityAttributes.self, from: old).title == "Outdoor walk")
+    }
+
     @Test("the state stays far under ActivityKit's 4 KB")
     func size() throws {
         #expect(try JSONEncoder().encode(state()).count < 300)

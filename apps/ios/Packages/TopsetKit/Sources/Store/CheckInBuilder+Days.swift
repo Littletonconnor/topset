@@ -20,7 +20,7 @@ extension CheckInBuilder {
     func daysTrained(plan: ProgramSpec, schedule: ProgramCalendar, through week: Int) -> [Int: Int] {
         let span = DateInterval(start: schedule.firstDate(week: 1), end: schedule.firstDate(week: week + 1))
         let workouts = (Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: span)) } ?? [])
-            .filter { workout in workout.exercises.contains { !Self.isRunOrWalk($0.exerciseID) } }
+            .filter { workout in workout.exercises.contains { !CardioExercises.isCardio($0.exerciseID) } }
         var done: [Int: Int] = [:]
         for workout in workouts { done[schedule.week(of: workout.startedAt), default: 0] += 1 }
         return done.mapValues { min($0, plan.days.count) }

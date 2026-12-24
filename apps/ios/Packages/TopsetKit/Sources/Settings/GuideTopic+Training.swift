@@ -99,9 +99,9 @@ extension GuideTopic {
                     GuideRow(title: "This morning", trail: .value(GuidePicture.load(lb: 183, kg: 83))),
                 ])),
             GuideTopic(
-                id: "run", symbol: "figure.run", lift: "outdoor-run", title: "Track a run or a walk",
-                text: "Record distance, time and pace as you go.",
-                place: "Programs › Run or walk", picture: .run),
+                id: "run", symbol: "figure.run", lift: "outdoor-run", title: "Track your cardio",
+                text: "Time and heart rate for a class, distance and pace for a run or a walk.",
+                place: "Programs › Cardio", picture: .run),
         ]
     }
 }
