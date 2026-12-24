@@ -4,14 +4,14 @@ import SwiftData
 import Training
 
 extension WorkoutLog {
-    /// Saves a run as a finished workout of one exercise with one set, worked
-    /// out like any other workout: its bests, and the outbox for sync. Returns
-    /// nil when the entry has no distance or no time.
+    /// Saves a run, walk or other cardio as a finished workout of one exercise
+    /// with one set, worked out like any other workout: its bests, and the
+    /// outbox for sync. Returns nil when the entry has no time, or is on foot with no distance.
     @discardableResult
     public func logRun(_ entry: RunEntry) -> Workout? {
         guard entry.isComplete, let exercise = Catalog.exercise(entry.exerciseID) else { return nil }
         let end = entry.startedAt.addingTimeInterval(entry.seconds)
-        let workout = Workout(name: exercise.name, startedAt: entry.startedAt)
+        let workout = Workout(name: Self.name(of: exercise), startedAt: entry.startedAt)
         workout.healthWorkoutID = entry.health?.id
         workout.healthSource = entry.health?.source
         context.insert(workout)
@@ -22,7 +22,9 @@ extension WorkoutLog {
         context.insert(row)
         let set = WorkoutSet(
             position: 1,
-            row: Prefill.Row(type: .working, loadLb: nil, reps: nil, durationS: entry.seconds, distanceM: entry.metres))
+            row: Prefill.Row(
+                type: .working, loadLb: nil, reps: nil, durationS: entry.seconds,
+                distanceM: entry.metres > 0 ? entry.metres : nil))
         set.completedAt = end
         set.createdAt = end
         set.updatedAt = end
@@ -30,6 +32,25 @@ extension WorkoutLog {
         _ = finish(workout, at: end)
         Diagnostics.note("run saved", area: "workout", ["from": .name(entry.health == nil ? "phone" : "health")])
         return workout
+    }
+
+    /// "Spin class" as the lifter picked it, where the catalog says "Spin Bike".
+    private static func name(of exercise: CatalogExercise) -> String {
+        guard let activity = CardioActivity(rawValue: exercise.id), !activity.isOnFoot else { return exercise.name }
+        return activity.title
+    }
+
+    /// Keeps how hard it felt on a finished piece of cardio, or takes it off with nil.
+    public func setEffort(_ effort: CardioEffort?, on workout: Workout, exerciseID: String) {
+        guard let row = workout.orderedExercises.first(where: { $0.exerciseID == exerciseID }) else {
+            return
+        }
+        var detail = row.run ?? RunDetailRecord(avgBpm: nil, maxBpm: nil, elevationGainM: nil, splits: [])
+        guard detail.effort != effort?.rawValue else { return }
+        detail.effort = effort?.rawValue
+        row.run = detail
+        commit(workout)
+        Diagnostics.note("cardio effort set", area: "workout", ["cleared": .bool(effort == nil)])
     }
 
     /// A finished run by its workout's id, to replace with a richer recording.

@@ -4,9 +4,10 @@ import Store
 import SwiftUI
 import Training
 
-/// The way into Runs and walks at the top of History: the runner or walker of
-/// the last one in the landscape, with how far this week over the sky.
-struct RunsAndWalksRow: View {
+/// The way into Cardio at the top of History: the lifter doing the last one in
+/// its scene, with this week over the sky: how far for a lifter who only runs
+/// and walks, how long once they do anything else.
+struct CardioCard: View {
     /// What the row says, worked out once per load off the main actor.
     nonisolated struct Figures: Equatable, Sendable {
         let title: String
@@ -19,11 +20,22 @@ struct RunsAndWalksRow: View {
 
         init?(_ outings: [RunSummary], now: Date, calendar: Calendar = .current) {
             guard let last = outings.max(by: { $0.startedAt < $1.startedAt }) else { return nil }
+            exerciseID = last.exerciseID
+            let day = CardioCard.day(last.startedAt, now: now, calendar: calendar)
+            let today = LocalDate.string(for: now, calendar: calendar)
+            guard outings.allSatisfy(\.isOnFoot) else {
+                let words = RunningWords()
+                let length = last.seconds.map { ", \(lengthText($0))" } ?? ""
+                let latest = String(localized: "\(words.title(last.exerciseID)) \(day)") + length
+                let week = CardioWeek.last(1, of: outings.compactMap(\.piece), through: today).last?.seconds ?? 0
+                title = week >= 60 ? String(localized: "\(lengthText(week)) this week") : latest
+                detail = week >= 60 ? latest : String(localized: "Your time each week, and every session")
+                return
+            }
             let scale = DistanceUnit.long
             let weeks = RunWeek.last(
                 RunsAndWalksPage.chartWeeks, of: outings.map(\.outing),
-                through: LocalDate.string(for: now, calendar: calendar))
-            let day = RunsAndWalksRow.day(last.startedAt, now: now, calendar: calendar)
+                through: today)
             let distance = scale.text(last.metres)
             let latest =
                 last.isWalk
@@ -36,7 +48,6 @@ struct RunsAndWalksRow: View {
                 ? String(localized: "Distance, mile times and splits")
                 : String(localized: "Distance, km times and splits")
             detail = week > 0 ? latest : offers
-            exerciseID = last.exerciseID
         }
     }
 
@@ -58,6 +69,6 @@ struct RunsAndWalksRow: View {
         )
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows your runs and walks")
+        .accessibilityHint("Shows your cardio")
     }
 }

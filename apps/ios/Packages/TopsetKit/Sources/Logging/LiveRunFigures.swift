@@ -4,16 +4,14 @@ import Training
 
 /// The first page, read at a glance mid-stride, most important first: time
 /// largest, then distance, then mile time and speed side by side, then heart
-/// rate, then steps on walks and treadmills. Each figure is a number with its unit and at most two words under
+/// rate, then steps on walks and treadmills. A ride leaves out the mile time.
+/// Each figure is a number with its unit and at most two words under
 /// it, one VoiceOver element each, the same for runs and walks. Mile time is
 /// the one now (the average waits for the summary); speed is the average. A
 /// figure with nothing to show yet (no pace, no heart rate) is left out.
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
-    /// Walks and treadmills count steps; outdoor runs leave them out.
-    let showsSteps: Bool
-    let walking: Bool
-    let treadmill: Bool
+    let activity: CardioActivity
     /// Takes the treadmill's own distance; nil outdoors.
     let onDistance: ((Double) -> Void)?
     let header: Header
@@ -22,13 +20,10 @@ struct LiveRunFigures<Header: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.bottom, Space.s2)
-                LiftScene(
-                    RunExercises.logged(walking: walking, treadmill: treadmill), light: TrailLight(at: .now),
-                    across: 0.5
-                )
-                .frame(height: 104)
-                .clipShape(.rect(cornerRadius: Radius.xl))
-                .padding(.bottom, Space.s2)
+                LiftScene(activity.exerciseID, light: TrailLight(at: .now), across: 0.5)
+                    .frame(height: 104)
+                    .clipShape(.rect(cornerRadius: Radius.xl))
+                    .padding(.bottom, Space.s2)
                 RunFigureLine(
                     timeText(reading.seconds), label: nil, spoken: Text("Time"), lead: true, paused: reading.paused)
                 RunFigureLine(
@@ -36,16 +31,19 @@ struct LiveRunFigures<Header: View>: View {
                     paused: reading.paused
                 )
                 .overlay(alignment: .trailing) {
-                    if let onDistance { TreadmillFix(metres: reading.metres, onFix: onDistance) }
+                    if let onDistance {
+                        DistanceFix(activity: activity, metres: max(reading.metres, 1), onFix: onDistance)
+                    }
                 }
                 HStack(alignment: .bottom, spacing: Space.s4) {
-                    paceFigure
+                    if activity.isOnFoot { paceFigure }
                     RunFigureLine(
                         reading.speedText(reading.avgSpeed), unit: reading.speedUnitText, label: Text("Avg speed"),
                         paused: reading.paused)
                 }
-                heartLine
-                if showsSteps {
+                LiveHeartLine(reading: reading)
+                // Outdoor runs leave steps out.
+                if activity.isWalk || activity.isTreadmill {
                     RunFigureLine(
                         reading.steps.formatted(), label: Text("Steps"), paused: reading.paused)
                 }
@@ -63,9 +61,14 @@ struct LiveRunFigures<Header: View>: View {
             label: reading.unit == .mi ? Text("Mile time") : Text("Km time"), paused: reading.paused)
     }
 
-    /// The beat now with its zone, and under it the trace beating at that
-    /// rate. Left out until something sends a heart rate.
-    @ViewBuilder private var heartLine: some View {
+}
+
+/// The beat now with its zone, and under it the trace beating at that
+/// rate. Left out until something sends a heart rate.
+struct LiveHeartLine: View {
+    let reading: LiveRunReading
+
+    var body: some View {
         if let heart = reading.heart {
             VStack(spacing: 0) {
                 RunFigureLine(

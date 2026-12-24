@@ -1,19 +1,23 @@
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
-/// One run or walk, read as it was when it finished: time largest, then
+/// One run, class or other cardio, read as it was when it finished: time largest, then
 /// distance, then mile (or km) time, speed, heart rate, steps and climb small.
 /// Under it, the records it still holds, each split when it brought them, then
-/// who the lifter ran it with. One from Apple Health names the app that recorded it.
+/// who the lifter ran it with. Anything but a run or a walk has how hard it was,
+/// which can still be said here, and the time in each heart rate zone. One from Apple Health names the app that recorded it.
 struct RunScreen: View {
     let run: RunSummary
     /// The records it still holds; empty for most.
     let records: [RunsAndWalksPage.Record]
+    @Environment(\.modelContext) private var context
+    /// How hard it was, a `CardioEffort`'s raw value.
+    @State private var effort: String?
     private let words = RunningWords()
-    private let scale = DistanceUnit.long
 
     var body: some View {
         ScrollView {
@@ -25,14 +29,38 @@ struct RunScreen: View {
                 if !records.isEmpty {
                     HighlightRows(records.map { .init(title: $0.title, detail: $0.value, isRecord: true) })
                 }
+                if !run.isOnFoot {
+                    Card {
+                        PillChoice(
+                            "How hard was it?",
+                            options: CardioEffort.allCases.map { .init(id: $0.rawValue, title: $0.title) },
+                            selected: effort, onPick: keep)
+                    }
+                    if !zones.isEmpty { ZoneBars(zones) }
+                }
                 if !run.splits.isEmpty { SplitBars(splits) }
-                if !run.isWalk { RanWithCard(run: run) }
+                if run.isOnFoot, !run.isWalk { RanWithCard(run: run) }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .titleOnScroll(words.title(run.exerciseID), after: 48)
         .background(Palette.bg)
+        // The list behind can still hold it as it was before an answer given here.
+        .onAppear { effort = RunQuery.effort(of: run, in: context) }
+    }
+
+    private func keep(_ answer: String?) {
+        let log = WorkoutLog(context: context)
+        guard let workout = log.workout(run.workoutID) else { return }
+        effort = answer
+        log.setEffort(answer.flatMap(CardioEffort.init(rawValue:)), on: workout, exerciseID: run.exerciseID)
+    }
+
+    private var zones: [ZoneBars.Row] {
+        HeartZones.bars(run.detail?.zoneSeconds ?? []).map {
+            ZoneBars.Row(zone: $0.zone, share: $0.share, time: $0.text)
+        }
     }
 
     private var subtitle: String {
@@ -42,11 +70,12 @@ struct RunScreen: View {
     }
 
     private var figures: some View {
-        RunFiguresCard(
-            time: run.seconds.map(timeText), distance: String(format: "%.2f", scale.value(ofMetres: run.metres)),
-            unit: words.unit.rawValue,
+        let distance = RunFigure.distance(run.metres, exerciseID: run.exerciseID)
+        return RunFiguresCard(
+            time: run.seconds.map(timeText), distance: distance?.value, unit: distance?.unit ?? "",
             figures: RunFigure.all(
-                metres: run.metres, seconds: run.seconds, detail: run.detail, unit: words.unit
+                .init(exerciseID: run.exerciseID, metres: run.metres, seconds: run.seconds, detail: run.detail),
+                unit: words.unit
             )
             .map { RunCardFigure(label: $0.label, value: $0.value, unit: $0.unit, isHeart: $0.isHeart) })
     }

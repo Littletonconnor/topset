@@ -1,11 +1,13 @@
 import Contracts
 import Foundation
+import Training
 
-/// A run tracked live, typed on Add a past run, or brought in from Apple Health.
+/// A run, a walk or any other cardio, tracked live, typed on Add past cardio, or brought in from Apple Health.
 public struct RunEntry: Sendable {
-    /// Outdoor Run or Treadmill Run.
+    /// The catalog exercise it is logged as, "outdoor-run" or "spin-bike".
     public var exerciseID: String
     public var startedAt: Date
+    /// 0 when nothing measured a distance, as in a class.
     public var metres: Double
     public var seconds: Double
     public var detail: RunDetailRecord?
@@ -24,6 +26,8 @@ public struct RunEntry: Sendable {
         self.health = health
     }
 
-    /// True when there is a run to save: some distance and some time.
-    public var isComplete: Bool { metres > 0 && seconds >= 1 }
+    /// True when there is something to save: some time, and on foot some distance.
+    public var isComplete: Bool {
+        seconds >= 1 && (metres > 0 || !CardioExercises.isOnFoot(exerciseID))
+    }
 }

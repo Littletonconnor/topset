@@ -6,7 +6,7 @@ import Training
 import UIKit
 import os
 
-/// The run or walk being tracked, on the Lock Screen and in the Dynamic
+/// The run, class or other cardio being tracked, on the Lock Screen and in the Dynamic
 /// Island. Started with the run, brought up to date as readings arrive, ended
 /// when the run is saved or discarded.
 public enum RunActivity {
@@ -16,17 +16,17 @@ public enum RunActivity {
     private static var startedFor: Date?
 
     /// What it shows at `now`: the live screen's own figures.
-    static func state(of track: RunTrack, at now: Date, unit: RunUnit = RunUnit(.current))
-        -> RunActivityAttributes.ContentState
-    {
+    static func state(
+        of track: RunTrack, activity: CardioActivity, at now: Date, unit: RunUnit = RunUnit(.current)
+    ) -> RunActivityAttributes.ContentState {
         // Zones aren't shown, so any will do.
         let reading = LiveRunReading(track: track, at: now, unit: unit, zones: HeartZones(maxBpm: 190))
         return .init(
             clockStart: track.clockStart,
             pausedAt: track.isPaused ? timeText(reading.seconds) : nil,
-            distance: reading.distanceText,
+            distance: activity.measure == .time ? nil : reading.distanceText,
             unit: reading.unitText,
-            pace: (reading.recentPace ?? reading.avgPace).map(timeText),
+            pace: activity.isOnFoot ? (reading.recentPace ?? reading.avgPace).map(timeText) : nil,
             // A watch's reading from minutes ago would pass for one now.
             bpm: reading.heart.flatMap { $0.age <= 60 ? $0.bpm : nil }
         )
@@ -36,8 +36,8 @@ public enum RunActivity {
     /// seconds. iOS starts one only while the app is on screen, so a run
     /// reopened in the background picks up the one still there, or gets one
     /// when the lifter opens the app.
-    public static func sync(_ track: RunTrack, walking: Bool, treadmill: Bool, now: Date = .now) {
-        let current = state(of: track, at: now)
+    public static func sync(_ track: RunTrack, activity: CardioActivity, now: Date = .now) {
+        let current = state(of: track, activity: activity, at: now)
         guard gate.lets(current, at: now) else { return }
         let content = ActivityContent(state: current, staleDate: current.staleDate(at: now))
         let startedAt = track.startedAt
@@ -49,7 +49,9 @@ public enum RunActivity {
             UIApplication.shared.applicationState != .background
         else { return }
         do {
-            let attributes = RunActivityAttributes(startedAt: startedAt, walking: walking, treadmill: treadmill)
+            let attributes = RunActivityAttributes(
+                startedAt: startedAt, walking: activity.isWalk, treadmill: activity.isTreadmill,
+                exerciseID: activity.exerciseID, name: activity.title)
             _ = try Activity.request(attributes: attributes, content: content)
             startedFor = startedAt
         } catch {

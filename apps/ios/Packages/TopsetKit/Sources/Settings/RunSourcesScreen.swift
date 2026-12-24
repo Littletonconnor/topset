@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Apple Health › Runs from your apps: record with Strava, Garmin, Nike Run Club or
-/// Apple Watch and the run counts here, in History, the trail and races,
+/// You › Apple Health › Cardio from your apps: record with Strava, Garmin, Peloton or
+/// Apple Watch and the run, ride or class counts here, in History, the trail and races,
 /// through Apple Health and without opening Topset. Each app that has sent
 /// one has a switch; the others say the one setting to turn on.
 struct RunSourcesScreen: View {
@@ -19,15 +19,15 @@ struct RunSourcesScreen: View {
         Form {
             SceneSection(
                 SceneCard(
-                    "outdoor-run",
-                    title: recent.first.map { Text(verbatim: $0.title) } ?? Text("Every run counts"),
+                    recent.first?.exerciseID ?? "outdoor-run",
+                    title: recent.first.map { Text(verbatim: $0.title) } ?? Text("All your cardio counts"),
                     detail: recent.first.map { Text(verbatim: $0.detail) }
-                        ?? Text("Runs you record anywhere count here.")))
+                        ?? Text("Runs, rides, classes and swims you record anywhere count here.")))
             if !sources.isEmpty {
                 Section(label: "Bringing in") {
                     ForEach(sources, id: \.self) { source in
                         Toggle(isOn: binding(source)) {
-                            SettingsLabel(LocalizedStringKey(source), symbol: "figure.run")
+                            SettingsLabel(LocalizedStringKey(source), symbol: "figure.mixed.cardio")
                         }
                     }
                 }
@@ -39,18 +39,18 @@ struct RunSourcesScreen: View {
             } header: {
                 SectionLabel(sources.isEmpty ? "Add an app" : "Add another app")
             } footer: {
-                Text("They come in through Apple Health, count in History and move you up the trail with friends.")
+                Text(
+                    "They come in through Apple Health and count in History. Runs and walks move you up the trail with friends."
+                )
             }
             if !recent.isEmpty { lastIn }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("Runs from your apps")
+        .navigationTitle("Cardio from your apps")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            let runs = (RunQuery.runs(in: context) + RunQuery.runs(in: context, walks: true))
-                .filter { $0.source != nil }
-                .sorted { $0.startedAt > $1.startedAt }
+            let runs = RunQuery.cardio(in: context).filter { $0.source != nil }
             sources = Set(runs.compactMap(\.source)).sorted()
             recent = runs.prefix(3).map(recentRun)
         }
@@ -77,11 +77,14 @@ struct RunSourcesScreen: View {
         let unit = RunUnit(.current)
         let value = String(format: "%.2f", DistanceUnit.long.value(ofMetres: run.metres))
         let paceUnit = unit == .mi ? "/mi" : "/km"
+        // A class has only its time, and a mile time is for on foot.
+        let measured = run.isOnFoot || (run.scale == .long && run.metres > 0)
+        let size = measured ? "\(value) \(unit == .mi ? "mi" : "km")" : timeText(run.seconds ?? 0)
         return RecentRun(
-            id: run.workoutID,
-            title: "\(run.name) · \(value) \(unit == .mi ? "mi" : "km")",
+            id: run.id, exerciseID: run.exerciseID,
+            title: "\(run.name) · \(size)",
             detail: "\(run.startedAt.formatted(.relative(presentation: .named))) · \(run.source ?? "")",
-            pace: run.pace(unit).map { "\(timeText($0)) \(paceUnit)" } ?? "")
+            pace: (run.isOnFoot ? run.pace(unit) : nil).map { "\(timeText($0)) \(paceUnit)" } ?? "")
     }
 
     private func binding(_ source: String) -> Binding<Bool> {
@@ -97,12 +100,13 @@ struct RunSourcesScreen: View {
 /// One row of Last brought in, its words already formatted.
 private struct RecentRun: Identifiable {
     let id: String
+    let exerciseID: String
     let title: String
     let detail: String
     let pace: String
 }
 
-/// A running app that saves to Apple Health, and the one setting that turns it on.
+/// An app that saves to Apple Health, and the one setting that turns it on.
 private struct RunApp: Identifiable {
     let name: LocalizedStringKey
     /// Part of the name Health gives its runs.
@@ -120,6 +124,9 @@ private struct RunApp: Identifiable {
         RunApp(
             name: "Garmin Connect", match: "Garmin",
             setting: "In Garmin Connect: More › Settings › Connected apps › Apple Health", symbol: "figure.run"),
+        RunApp(
+            name: "Peloton", match: "Peloton", setting: "In Peloton: turn on Apple Health in settings",
+            symbol: "figure.indoor.cycle"),
         RunApp(
             name: "Nike Run Club", match: "Nike", setting: "In Nike Run Club: Settings › Apple Health",
             symbol: "figure.run"),

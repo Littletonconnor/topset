@@ -3,7 +3,7 @@ import Logging
 import Store
 import SwiftUI
 
-/// Puts the closed workout, or the run or walk put away, above the tab bar on
+/// Puts the closed workout, or the cardio put away, above the tab bar on
 /// every tab. Only iOS versions with `tabViewBottomAccessory(isEnabled:)` can
 /// hide it again in place; on older ones it stays off, Home's "Workout still
 /// open" card is the way back to a workout, and a run can't be put away.
@@ -21,7 +21,7 @@ struct WorkoutAccessoryBar: ViewModifier {
             content.tabViewBottomAccessory(isEnabled: isShown) {
                 if let run = awayRun, let tracker = run.tracker {
                     RunAccessory(
-                        track: tracker.track, walking: run.walking, onOpen: onOpenRun,
+                        track: tracker.track, activity: run.activity, onOpen: onOpenRun,
                         onPause: { tracker.pause() }, onResume: { tracker.resume() })
                 } else if let workout {
                     WorkoutAccessory(workout: workout, athlete: athlete, onOpen: onOpen)

@@ -7,15 +7,22 @@ import Foundation
 public struct RunRecording: Sendable, Equatable {
     public var start: Date
     public var metres: Double
+    public var seconds: Double
+    /// A run, walk or hike; false for rides, classes, machines and swims.
+    public var isOnFoot: Bool
     /// Splits plus one for heart rate: the recording with more wins.
     public var detail: Int
     /// True for a run brought in from another app, which a richer recording
     /// of the same outing may take the place of. Runs tracked in Topset stay.
     public var replaceable: Bool
 
-    public init(start: Date, metres: Double, detail: Int, replaceable: Bool) {
+    public init(
+        start: Date, metres: Double, seconds: Double = 0, isOnFoot: Bool = true, detail: Int, replaceable: Bool
+    ) {
         self.start = start
         self.metres = metres
+        self.seconds = seconds
+        self.isOnFoot = isOnFoot
         self.detail = detail
         self.replaceable = replaceable
     }
@@ -42,7 +49,7 @@ extension RunMatch {
         }
         for index in order where plan.save.count < limit {
             let run = fresh[index]
-            let match = kept.firstIndex { same(($0.run.start, $0.run.metres), (run.start, run.metres)) }
+            let match = kept.firstIndex { same($0.run, run) }
             if let match {
                 let old = kept[match]
                 guard old.run.replaceable, run.detail > old.run.detail, let oldIndex = old.index else { continue }

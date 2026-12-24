@@ -4,6 +4,7 @@
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
+import { isCardio } from "@topset/training/cardio.ts";
 import type { RunDay } from "@topset/training/milesScore.ts";
 import { isRun, isWalk } from "@topset/training/runRecords.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
@@ -91,7 +92,7 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
       ),
     )
     .orderBy(desc(sessions.localDate), desc(sessions.startedAt));
-  const byLifter = new Map<AthleteID, Omit<WorkoutHead, "outingMetres">[]>();
+  const byLifter = new Map<AthleteID, Omit<WorkoutHead, "outingMetres" | "lifted">[]>();
   for (const row of rows) {
     const heads = byLifter.get(row.athleteId) ?? [];
     byLifter.set(row.athleteId, heads);
@@ -156,10 +157,13 @@ export async function loadLifters(
     const own = (loaded.get(row.id) ?? []).filter(
       (session) => session.local_date >= historyFrom && session.local_date <= today,
     );
-    const lifting = own.filter((session) => session.exercises.some((entry) => !isOuting(entry.exercise_id)));
+    const lifting = own.filter((session) => session.exercises.some((entry) => !isCardio(entry.exercise_id)));
+    const cardioOnly = new Set<string>(
+      own.filter((session) => !lifting.includes(session)).map((session) => session.id),
+    );
     const outings = new Map<string, number>(
       own
-        .filter((session) => !lifting.includes(session))
+        .filter((session) => session.exercises.every((entry) => isOuting(entry.exercise_id)))
         .map((session) => [session.id, runsOf([session], isOuting).reduce((sum, run) => sum + run.metres, 0)]),
     );
     const history = historyOf(own);
@@ -178,7 +182,9 @@ export async function loadLifters(
       plan,
       recent: (recent.get(row.id) ?? [])
         .filter((head) => head.localDate >= latestFrom && head.localDate <= today)
-        .map((head) => Object.assign(head, { outingMetres: outings.get(head.id) ?? null })),
+        .map((head) =>
+          Object.assign(head, { outingMetres: outings.get(head.id) ?? null, lifted: !cardioOnly.has(head.id) }),
+        ),
     };
   });
 }

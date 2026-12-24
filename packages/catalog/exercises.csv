@@ -1745,6 +1745,9 @@ kickboard-swim,Kickboard Swim,kick set; flutter kick swim,cardio,cardio,quads; g
 climbing,Climbing,rock climbing; bouldering; sport climbing,cardio,cardio,forearms; lats; biceps; upper_back,bodyweight,time,compound,bilateral,time,,cardio,bodyweight
 versa-climber-intervals,Versa Climber Intervals,versaclimber sprints,cardio,cardio,quads; front_delts; lats; calves,cardio_machine; vertical_climber,time,compound,bilateral,distance_time,long,cardio,cardio
 step-aerobics,Step Aerobics,step class; aerobic step,cardio,cardio,quads; glutes; calves,aerobic_step,time,compound,bilateral,time,,cardio,cardio
+hiit-class,HIIT Class,hiit; interval class; circuit class; bootcamp; orangetheory; f45,cardio,cardio,quads; glutes; calves,bodyweight,time,compound,bilateral,time,,cardio,bodyweight
+dance-class,Dance Class,zumba; dance cardio; dance fitness,cardio,cardio,calves; quads; glutes,bodyweight,time,compound,bilateral,time,,cardio,bodyweight
+mixed-cardio,Mixed Cardio,cardio class; gym class; cardio circuit,cardio,cardio,quads; glutes; calves,bodyweight,time,compound,bilateral,time,,cardio,bodyweight
 sandbag-drag,Sandbag Drag,sandbag ground drag,cardio,cardio,glutes; quads; hamstrings; forearms,sandbag,time,compound,bilateral,distance_time,short,cardio,other
 mini-trampoline-bounce,Mini-Trampoline Bounce,rebounder; trampoline jogging,cardio,cardio,calves; quads,trampoline,time,compound,bilateral,time,,cardio,cardio
 row-and-burpee,Row and Burpee,burpee over rower,cardio,cardio,quads; upper_back; chest; lats,cardio_machine; rowing_machine,bodyweight,compound,bilateral,reps,,cardio,cardio

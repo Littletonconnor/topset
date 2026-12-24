@@ -11,34 +11,36 @@ import Training
 /// A tracked run the log refused to save.
 nonisolated struct RunNotSaved: Error {}
 
-/// A run or walk to start, from Programs › Run or walk.
+/// What to start, from the Cardio sheet.
 struct RunStart: Identifiable, Hashable {
     let id = UUID()
-    let walking: Bool
-    let treadmill: Bool
+    let activity: CardioActivity
 }
 
-/// The run or walk under way. `RunKeeper` holds it above the cover, so putting
+/// The run, class or other cardio under way. `RunKeeper` holds it above the cover, so putting
 /// it away to use the rest of the app keeps it tracking: the bar above the tab
 /// bar reads it.
 @MainActor
 @Observable
 final class LiveRun {
-    let walking: Bool
-    let treadmill: Bool
+    let activity: CardioActivity
     /// Nil while the 3-2-1 counts down.
     var tracker: RunTracker?
     var saved: RunEntry?
     var review: RunReview?
+    /// How a row or a ride compares with the last few, which have no mile time or records.
+    var cardioReview: CardioReview?
     var workout: Workout?
 
-    init(walking: Bool, treadmill: Bool) {
-        self.walking = walking
-        self.treadmill = treadmill
+    init(activity: CardioActivity) {
+        self.activity = activity
     }
+
+    /// The lifter can type its distance once it ends: a treadmill's or a rower's display says.
+    var takesDistance: Bool { activity.isTreadmill || activity.typedDistance != nil }
 }
 
-/// The live run or walk over everything: a 3-2-1, the live screen while it
+/// The live run, class or other cardio over everything: a 3-2-1, the live screen while it
 /// runs, then the summary of the saved run. Ending one that went nowhere keeps nothing.
 struct LiveRunCover: ViewModifier {
     let runs: RunKeeper
@@ -70,12 +72,15 @@ private struct LiveRunFlow: View {
         Group {
             if let saved = run.saved {
                 RunSummaryScreen(
-                    entry: saved, review: run.review, onFix: run.treadmill ? { fix(to: $0) } : nil,
-                    trail: AnyView(TrailAfterRun(metres: saved.metres)), onDone: onClose)
+                    entry: saved, review: run.review, cardioReview: run.cardioReview,
+                    onFix: run.takesDistance ? { fix(to: $0) } : nil,
+                    onEffort: run.activity.isOnFoot ? nil : { setEffort($0) },
+                    trail: run.activity.isOnFoot ? AnyView(TrailAfterRun(metres: saved.metres)) : nil,
+                    onDone: onClose)
             } else if let tracker = run.tracker {
                 live(tracker)
             } else {
-                RunCountdown(walking: run.walking, treadmill: run.treadmill) { runs.begin() }
+                RunCountdown(activity: run.activity) { runs.begin() }
             }
         }
         .pageWidth()
@@ -88,7 +93,7 @@ private struct LiveRunFlow: View {
     private func live(_ tracker: RunTracker) -> some View {
         let metres = tracker.track.metres
         return LiveRunScreen(
-            track: tracker.track, walking: tracker.walking, treadmill: tracker.treadmill,
+            track: tracker.track, activity: tracker.activity,
             locationDenied: tracker.locationDenied,
             zones: HeartZones(birthYear: athletes.first?.birthYear, now: .now), onPause: { tracker.pause() },
             onResume: { tracker.resume() }, onEnd: { end() },
@@ -96,7 +101,7 @@ private struct LiveRunFlow: View {
                 runs.discard()
                 onClose()
             },
-            onDistance: tracker.treadmill ? { tracker.setDistance($0) } : nil,
+            onDistance: tracker.activity.isTreadmill ? { tracker.setDistance($0) } : nil,
             onPutAway: RunAccessoryBar.available ? onPutAway : nil,
             trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil)
     }
@@ -107,21 +112,42 @@ private struct LiveRunFlow: View {
             return
         }
         run.workout = workout
-        run.review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
+        compare(entry, in: workout)
         run.saved = entry
     }
 
-    /// The treadmill's display replaces the distance from steps, and the stride learns from it.
+    /// The display's distance replaces the one from steps, whose stride learns from it, or adds a rower's.
     private func fix(to metres: Double) {
         guard var entry = run.saved, let set = run.workout?.orderedExercises.first?.orderedSets.first else { return }
-        run.tracker?.correct(to: metres)
+        if run.activity.isTreadmill { run.tracker?.correct(to: metres) }
         WorkoutLog(context: context).measure(set, durationS: set.durationS, distanceM: metres)
         entry.metres = metres
         run.saved = entry
-        if let workout = run.workout {
+        if let workout = run.workout { compare(entry, in: workout) }
+        Diagnostics.note("cardio distance typed", area: "health", ["kind": .name(run.activity.rawValue)])
+    }
+
+    private func setEffort(_ effort: CardioEffort?) {
+        guard var entry = run.saved, let workout = run.workout else { return }
+        WorkoutLog(context: context).setEffort(effort, on: workout, exerciseID: entry.exerciseID)
+        var detail = entry.detail ?? RunDetailRecord(avgBpm: nil, maxBpm: nil, elevationGainM: nil, splits: [])
+        detail.effort = effort?.rawValue
+        entry.detail = detail
+        run.saved = entry
+    }
+
+    /// Reads it against the lifter's earlier ones of the same kind.
+    private func compare(_ entry: RunEntry, in workout: Workout) {
+        if run.activity.isOnFoot {
             run.review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
+        } else {
+            let earlier = RunQuery.cardio(in: context).filter {
+                $0.exerciseID == entry.exerciseID && $0.workoutID != workout.id
+            }
+            run.cardioReview = CardioReview(
+                metres: entry.metres, seconds: entry.seconds,
+                earlier: earlier.map { (metres: $0.metres, seconds: $0.seconds ?? 0) })
         }
-        Diagnostics.note("treadmill distance fixed", area: "health")
     }
 
     /// The saved run against the earlier ones of the same kind (outdoor run, treadmill walk, …).

@@ -149,17 +149,13 @@ public struct CheckInBuilder {
         Set((defaults.array(forKey: Self.openedKey(programID)) as? [Int]) ?? [])
     }
 
-    static func isRunOrWalk(_ exerciseID: String) -> Bool {
-        RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
-    }
-
     /// Hard sets logged between two dates, on the program or not: a set rated RPE 7 or harder, or unrated.
     private func hardSets(from start: Date, to end: Date) -> Double {
         let window = DateInterval(start: start, end: max(start, end))
         return (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: window)) } ?? [])
             .filter { set in
                 set.isLogged && set.exercise?.workout?.status == .completed
-                    && !Self.isRunOrWalk(set.exercise?.exerciseID ?? "")
+                    && !CardioExercises.isCardio(set.exercise?.exerciseID ?? "")
             }
             .reduce(0) { $0 + SetMath.hardSetCredit($1.input) }
     }

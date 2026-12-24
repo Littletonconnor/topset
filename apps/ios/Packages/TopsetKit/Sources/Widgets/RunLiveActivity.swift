@@ -5,9 +5,9 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// The run or walk being tracked, on the Lock Screen and in the Dynamic
+/// The run, class or other cardio being tracked, on the Lock Screen and in the Dynamic
 /// Island: a runner on the same land as the trail, in the light of the hour.
-/// Three lines, read in a glance mid-stride: the distance, the time largest,
+/// Three lines, read in a glance mid-stride: the distance (or a class's name), the time largest,
 /// then the mile time and heart rate, with one round Pause or Resume. End
 /// stays in the app.
 public struct RunLiveActivity: Widget {
@@ -36,7 +36,9 @@ public struct RunLiveActivity: Widget {
             }
             DynamicIslandExpandedRegion(.bottom) {
                 IslandScene(exerciseID: run.sceneID) {
-                    Text(verbatim: state.distanceText).font(.liveFigure).lineLimit(1)
+                    if let distance = state.distanceText {
+                        Text(verbatim: distance).font(.liveFigure).lineLimit(1)
+                    }
                     RunPace(state: state, stale: stale)
                 } action: {
                     PauseCircle(paused: state.isPaused)
@@ -79,12 +81,12 @@ struct RunLockScreenView: View {
     var body: some View {
         LiveScene(exerciseID: run.sceneID) {
             VStack(alignment: .leading, spacing: 0) {
-                if state.isPaused || stale {
-                    RunStatus(run: run, state: state, stale: stale)
-                } else {
-                    Text(verbatim: state.distanceText).font(.topsetCallout.weight(.semibold))
+                if let distance = state.distanceText, !state.isPaused, !stale {
+                    Text(verbatim: distance).font(.topsetCallout.weight(.semibold))
                         .accessibilityLabel(Text("Distance"))
-                        .accessibilityValue(Text(verbatim: state.distanceText))
+                        .accessibilityValue(Text(verbatim: distance))
+                } else {
+                    RunStatus(run: run, state: state, stale: stale)
                 }
                 RunClock(state: state, font: .liveTimer, alignment: .leading)
                 RunPace(state: state, stale: stale, leadsWithDistance: state.isPaused || stale)
@@ -111,8 +113,8 @@ struct RunPace: View {
 }
 
 nonisolated extension RunActivityAttributes.ContentState {
-    /// "2.71 mi".
-    var distanceText: String { "\(distance) \(unit)" }
+    /// "2.71 mi"; nil for a class or a machine.
+    var distanceText: String? { distance.map { "\($0) \(unit)" } }
 
     /// The figures that are known, in one line.
     func paceLine(leadsWithDistance: Bool) -> String {
@@ -124,7 +126,7 @@ nonisolated extension RunActivityAttributes.ContentState {
 
 nonisolated extension RunActivityAttributes {
     /// The drawing of who is out there.
-    var sceneID: String { (treadmill ? "treadmill-" : "") + (walking ? "walk" : "run") }
+    var sceneID: String { exerciseID ?? (treadmill ? "treadmill-" : "") + (walking ? "walk" : "run") }
 }
 
 /// "Outdoor run", "Paused", or what to do when its figures have stopped moving.

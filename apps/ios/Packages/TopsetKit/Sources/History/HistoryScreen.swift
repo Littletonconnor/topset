@@ -3,7 +3,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The History tab: your runs and walks in one row once you have some, what
+/// The History tab: your cardio in one row once you have some, what
 /// you lifted lately, then every lift A to Z, each opening its page. Search
 /// comes up beside the shrunken tab bar as you scroll (`LiftSearch`); the
 /// calendar button in the bar pushes the month, with the days you trained and
@@ -44,10 +44,10 @@ public struct HistoryScreen: View {
             opened.append(HistoryCalendar.Route())
             _path = State(initialValue: opened)
         }
-        // `history-runs` opens on Runs and walks.
+        // `history-runs` opens on Cardio.
         if ScreenTour.page(in: "history") == "runs" {
             var opened = NavigationPath()
-            opened.append(RunsAndWalksScreen.Route())
+            opened.append(CardioScreen.Route())
             _path = State(initialValue: opened)
         }
     }
@@ -75,7 +75,7 @@ public struct HistoryScreen: View {
             .navigationDestination(for: HistoryCalendar.Route.self) { _ in
                 HistoryCalendar(onAgain: onAgain, links: links)
             }
-            .navigationDestination(for: RunsAndWalksScreen.Route.self) { _ in RunsAndWalksScreen() }
+            .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }

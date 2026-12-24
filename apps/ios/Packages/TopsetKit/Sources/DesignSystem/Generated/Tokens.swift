@@ -97,6 +97,11 @@ public enum Palette {
     public static let dataRun = dynamic(dark: (0x0A84FF, 1), light: (0x0071E3, 1))
     /// Miles walked, drawn as bars beside runs. Data colour.
     public static let dataWalk = dynamic(dark: (0x2BB59A, 1), light: (0x1FA58A, 1))
+    /// Time on a bike, drawn as bars beside runs and walks. Data colour.
+    public static let dataRide = dynamic(dark: (0xE0801F, 1), light: (0xC2620A, 1))
+    /// Time in every other class, machine and swim, drawn as bars beside rides, runs and walks.
+    /// Data colour.
+    public static let dataCardio = dynamic(dark: (0xBF5AF2, 1), light: (0xAF52DE, 1))
     /// A widget verdict that is good news: up, on track, met. Always with a symbol and words.
     public static let statusUp = dynamic(
         dark: (0x30D158, 1), light: (0x248A3D, 1),
