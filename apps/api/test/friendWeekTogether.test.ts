@@ -127,6 +127,19 @@ describe("the week friends share", () => {
     expect(metresOf(week, ben)).toBe(0);
   });
 
+  it("shows only the walk for a walk on the day of a workout, and only the lifts for the workout", async () => {
+    const { ana, ben } = await pair();
+    await train(ben, TUESDAY);
+    await train(ben, TUESDAY, { exercise: "walk", metres: 3000 });
+    const { latest } = await friendsTab(deps(), ana);
+    const [walk, ...others] = latest.filter((each) => each.athlete_id === ben.athleteId && each.metres !== null);
+    expect(others).toEqual([]);
+    expect(walk?.lifts.map((lift) => lift.exercise_id)).toEqual(["walk"]);
+    const workout = latest.find((each) => each.local_date === TUESDAY && each.metres === null);
+    expect(workout?.lifts).toHaveLength(1);
+    expect(workout?.lifts[0]?.exercise_id).not.toBe("walk");
+  });
+
   it("sends the reader's own workouts back with who cheered them", async () => {
     const { ana, ben } = await pair();
     const [mine] = (await friendsTab(deps(), ben)).mine;

@@ -78,7 +78,8 @@ struct FriendWorkoutCard: View {
                 }
             }
         } trailing: {
-            if let onCheer, !mine { CheerButton(workout: workout, action: onCheer) }
+            // A cheer is for a workout: a walk or a run gets none.
+            if let onCheer, !mine, workout.metres == nil { CheerButton(workout: workout, action: onCheer) }
         }
         .frame(minHeight: HitTarget.min)
         .padding(.horizontal, Space.s4)
