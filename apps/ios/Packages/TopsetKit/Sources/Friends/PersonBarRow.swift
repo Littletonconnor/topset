@@ -5,8 +5,8 @@ import SwiftUI
 /// and the bar. In the largest text the bar makes way for the words, which hold its count.
 struct PersonBarRow<Trailing: View>: View {
     let bar: PersonBar
-    /// What they did last, under the count.
-    let line: String?
+    /// What they did last and when, under the count.
+    let last: [String]
     /// A chevron where nothing else follows the bar.
     let isLink: Bool
     let onOpen: () -> Void
@@ -24,7 +24,7 @@ struct PersonBarRow<Trailing: View>: View {
             trailing
         }
         .padding(.leading, Space.s4)
-        .padding(.trailing, isLink ? Space.s4 : Space.s3)
+        .padding(.trailing, Space.s3)
         .padding(.vertical, Space.s2)
     }
 
@@ -35,8 +35,16 @@ struct PersonBarRow<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: bar.name).font(.topsetHeadline).maxLines(1)
                 Text(verbatim: bar.count).font(.topsetBody).monospacedDigit()
-                if let line {
-                    Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
+                // On one line, or a line each beside a bar that leaves too little room.
+                if !last.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        Text(verbatim: last.joined(separator: " · ")).maxLines(1)
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(last, id: \.self) { Text(verbatim: $0).maxLines(1) }
+                        }
+                    }
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
                 }
             }
             .foregroundStyle(Palette.ink)
@@ -44,7 +52,8 @@ struct PersonBarRow<Trailing: View>: View {
             if !typeSize.isAccessibilitySize {
                 LoadedBar(plates: bar.plates, planned: bar.room, leading: 8).frame(width: 100, height: 76)
             }
-            if isLink { Chevron() }
+            // As wide as Cheer, so every bar in the list lines up.
+            if isLink { Chevron().frame(width: typeSize.isAccessibilitySize ? nil : 48) }
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
