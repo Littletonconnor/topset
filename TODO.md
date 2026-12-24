@@ -940,7 +940,7 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 
 Friends on Today (the Friends tab left in PR 470, 21 Dec): who did their
 plan this week, named levels on squat, bench and deadlift, friends'
-workouts, challenges and a share card that adds the sender as a friend.
+workouts, challenges and a share card.
 Design: the canvas Friends page. Decision: [RFC 0030](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0030-friends.md)
 (Connor said build, 19 Dec). Friends are part of the one Topset Pro plan like
 everything else (Connor, 21 Dec).
@@ -975,7 +975,7 @@ everything else (Connor, 21 Dec).
       invites and running challenges on the Friends tab, the result screen,
       Past challenges, the trophy case and the record on a friend's page.
 - [x] 🤖 Share card from Workout complete (biggest new best, or the workout):
-      square or story, blue or black, Show weights, sent with the friend link.
+      square or story, blue or black, Show weights. Only the picture goes.
 - [x] 🤖 Month recap from History and the Friends tab: days against the month
       before, workouts, sets, new bests, lifts that moved; Friends in the month
       with three awards (`GET /v1/friends/month`); Share as a card.
