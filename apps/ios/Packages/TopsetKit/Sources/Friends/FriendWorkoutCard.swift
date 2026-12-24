@@ -4,14 +4,11 @@ import Store
 import SwiftUI
 
 /// A finished workout on Friends or a friend's page: the best lift in the
-/// landscape with who and what over the sky, the lifts with their top sets when shared, and Cheer. The reader's own
-/// workouts show who cheered them, with no Cheer button.
+/// landscape with who and what over the sky, and the lifts with their top sets when shared.
 struct FriendWorkoutCard: View {
     let workout: FriendWorkoutRecord
     let meID: String?
     var color: PlateColor?
-    /// Nil on the reader's own workout.
-    let onCheer: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -23,8 +20,8 @@ struct FriendWorkoutCard: View {
             ForEach(workout.lifts, id: \.exerciseID) { lift in
                 FriendLiftRow(lift: lift)
             }
-            footer
         }
+        .padding(.bottom, Space.s3)
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .contain)
@@ -66,25 +63,6 @@ struct FriendWorkoutCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var footer: some View {
-        SideBySide {
-            HStack(spacing: Space.s2) {
-                if let line = FriendsText.cheered(workout.cheeredBy, meID: meID) {
-                    FaceStack(people: workout.cheeredBy, meID: meID)
-                    Text(verbatim: line)
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .maxLines(1)
-                }
-            }
-        } trailing: {
-            if let onCheer, !mine { CheerButton(workout: workout, action: onCheer) }
-        }
-        .frame(minHeight: HitTarget.min)
-        .padding(.horizontal, Space.s4)
-        .padding(.top, Space.s1)
-        .padding(.bottom, Space.s3)
-    }
 }
 
 /// One lift in a friend's workout: its drawing, a star for a new best, and the top set when they share weights.

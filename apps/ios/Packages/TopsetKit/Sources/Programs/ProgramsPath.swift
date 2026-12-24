@@ -1,5 +1,6 @@
 import Foundation
 import Store
+import SwiftData
 
 /// The running program opened on one of its weeks. Its own id, so asking for the same week again opens it anew.
 struct OpenedWeek: Hashable {

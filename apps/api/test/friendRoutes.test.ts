@@ -5,15 +5,16 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { athletes } from "../src/db/athletes.ts";
+import { cheers } from "../src/db/friends.ts";
 import { silentLogger } from "../src/log.ts";
 import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { deleteAccount } from "../src/services/deleteAccount.ts";
-import { cheerWorkout } from "../src/services/friendCheers.ts";
 import { acceptFriendInvite, getFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
 import { friendsTab } from "../src/services/friendReads.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { newId } from "../src/services/ids.ts";
+import { writeMeta } from "../src/services/rows.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { supabaseVerifier } from "../src/services/supabaseTokens.ts";
 import { createTestDatabase } from "./database.ts";
@@ -85,9 +86,14 @@ describe("the routes", () => {
     if (workout === undefined) {
       throw new Error("Ben has a recent workout");
     }
-    expect(await cheerWorkout(deps(), cal, { owner: ben.athleteId, sessionId: workout.session_id })).toBeNull();
+    // A cheer from before they were taken out: nothing makes one now, but the rows leave with the account.
+    const now = deps().now();
+    await deps()
+      .db.insert(cheers)
+      .values({ ...writeMeta(cal, now), ownerId: ben.athleteId, sessionId: workout.session_id, cheeredAt: now });
     await deleteAccount(deps(), ben);
     expect((await friendsTab(deps(), cal)).people).toEqual([]);
+    expect(await deps().db.select().from(cheers).where(eq(cheers.ownerId, ben.athleteId))).toEqual([]);
   });
 
   it("open a friend link typed in lower case, or with O for 0 and I or L for 1", async () => {
@@ -96,6 +102,22 @@ describe("the routes", () => {
     const retyped = code.toLowerCase().replaceAll("0", "o").replaceAll("1", "l");
     expect(await getFriendInvite(deps(), ana, retyped)).toMatchObject({ athlete_id: ben.athleteId });
     expect((await fetch(`${served.url}/f/${retyped}`)).status).toBe(200);
+  });
+});
+
+describe("a cheer from an older app", () => {
+  it("is answered as done, and nothing is kept", async () => {
+    const [ben, cal] = [await lifter("Ben"), await lifter("Cal")];
+    const { code } = await getFriendLink(deps(), cal);
+    await acceptFriendInvite(deps(), ben, code);
+    const [workout] = (await friendsTab(deps(), cal)).latest;
+    if (workout === undefined) {
+      throw new Error("Ben has a recent workout");
+    }
+    const url = `${served.url}/v1/friends/${ben.athleteId}/workouts/${workout.session_id}/cheer`;
+    const headers = { authorization: `Bearer ${devToken(cal.athleteId)}` };
+    expect((await fetch(url, { method: "PUT", headers })).status).toBe(204);
+    expect((await friendsTab(deps(), cal)).latest[0]).toMatchObject({ cheered: false, cheered_by: [] });
   });
 });
 

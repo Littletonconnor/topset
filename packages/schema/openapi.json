@@ -4192,7 +4192,7 @@
     "/v1/friends/{id}/workouts/{sessionId}/cheer": {
       "put": {
         "operationId": "cheerWorkout",
-        "summary": "Cheers a friend's finished workout. Idempotent.",
+        "summary": "Retired: cheers are gone. Answers as done for older apps and changes nothing.",
         "parameters": [
           {
             "name": "id",
@@ -4213,7 +4213,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Cheered."
+            "description": "Nothing changed."
           },
           "401": {
             "description": "No valid bearer token. Sign in again.",
@@ -4234,16 +4234,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": "Not friends, or no such workout.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -4254,7 +4244,7 @@
       },
       "delete": {
         "operationId": "uncheerWorkout",
-        "summary": "Takes a cheer back. Idempotent.",
+        "summary": "Retired: cheers are gone. Answers as done for older apps and changes nothing.",
         "parameters": [
           {
             "name": "id",
@@ -4275,7 +4265,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Taken back."
+            "description": "Nothing changed."
           },
           "401": {
             "description": "No valid bearer token. Sign in again.",

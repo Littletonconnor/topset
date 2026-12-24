@@ -8,7 +8,7 @@ import SwiftUI
 /// invite card that ✕ hides for good (You › Friends stays); from the first
 /// friend on, one card that can't be hidden: a bar each for this week,
 /// the trail everyone is on, and one line: the closest race, or whoever trained
-/// last with Cheer beside them. What a friend is waiting for sits higher on
+/// last. What a friend is waiting for sits higher on
 /// Today, in `FriendsWaitingSection`.
 public struct FriendsHomeSection: View {
     private let sync: SyncService
@@ -76,17 +76,10 @@ public struct FriendsHomeSection: View {
     @ViewBuilder
     private func content(_ home: FriendsHome) -> some View {
         if state?.hasFriends == true {
-            FriendsCard(home: home, onOpen: { opened = $0 }, onCheer: { cheer($0, tab: home.tab) })
+            FriendsCard(home: home) { opened = $0 }
         } else if FriendsHome.showsInvite(hasFriends: false, closed: inviteClosed, finished: finished.count) {
             FriendsInviteCard(onInvite: { adding = true }, onClose: { inviteClosed = true })
         }
-    }
-
-    private func cheer(_ workout: FriendWorkoutRecord, tab: FriendsTabRecord) {
-        guard let me = tab.people.first(where: \.me) else { return }
-        FriendsBook(context: context).toggleCheer(
-            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
-        sync.schedule()
     }
 }
 

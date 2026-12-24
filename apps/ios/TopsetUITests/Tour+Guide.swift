@@ -28,7 +28,7 @@ extension Tour {
     private static let topics = [
         "log-set", "rate-set", "fix-set", "rest", "warm-up", "order", "swap", "supersets", "lock-screen", "siri",
         "how-to", "program", "weights", "change-day", "missed-day", "undo", "find-lift", "look-back", "pinned", "body",
-        "run", "add-friend", "bar-and-trail", "cheer", "race-workouts", "race-distance", "call-off", "trophies",
+        "run", "add-friend", "bar-and-trail", "race-workouts", "race-distance", "call-off", "trophies",
         "connect-ai", "review-draft", "offline", "import", "export", "gym", "health",
     ]
 }

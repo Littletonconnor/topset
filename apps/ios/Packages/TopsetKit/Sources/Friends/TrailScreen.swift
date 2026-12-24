@@ -22,7 +22,6 @@ struct TrailScreen: View {
     /// `seen` as it was when the screen opened, so a pass stays up while it is read.
     @State private var before: Set<String> = []
     @State private var panelHeight: CGFloat = 220
-    @State private var cheers = 0
 
     private struct Page {
         var tab = FriendsTabRecord.empty
@@ -67,7 +66,6 @@ struct TrailScreen: View {
         }
         .onChange(of: states.first?.version) { read() }
         .onDisappear { seen = "\(FriendsWeek.monday())|\(page.standing.behind.sorted().joined(separator: ","))" }
-        .cue(.lightTap, trigger: cheers)
     }
 
     private func read() {
@@ -120,22 +118,7 @@ struct TrailScreen: View {
                 .foregroundStyle(Palette.ink2)
         }
         .accessibilityElement(children: .combine)
-        HStack(spacing: Space.s2) {
-            CardButton("Start", systemImage: "figure.walk", action: onStart)
-            if let outing {
-                CardButton(outing.cheered ? "Cheered" : "Cheer", .gray, systemImage: "hands.clap") {
-                    cheer(outing, tab: tab)
-                }
-            }
-        }
-    }
-
-    private func cheer(_ workout: FriendWorkoutRecord, tab: FriendsTabRecord) {
-        guard let me = tab.people.first(where: \.me) else { return }
-        if !workout.cheered { cheers += 1 }
-        FriendsBook(context: context).toggleCheer(
-            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
-        sync.schedule()
+        CardButton("Start a walk or run", systemImage: "figure.walk", action: onStart)
     }
 }
 

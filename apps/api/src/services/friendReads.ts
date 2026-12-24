@@ -12,7 +12,6 @@ import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendChallengeResults.ts";
-import { cheerKey, cheersOn } from "./friendCheers.ts";
 import { levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
@@ -23,7 +22,7 @@ import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 
 const LATEST_MAX = 30;
-/** The reader's own workouts sent back with their cheers. */
+/** The reader's own workouts sent back. */
 const OWN_MAX = 5;
 
 const topSetOf = (set: Exposure["top_set"]) =>
@@ -76,23 +75,16 @@ interface Workouts {
   /** Whose workouts to show. */
   readonly people: readonly Person[];
   readonly limit: number;
-  /** Every friend of the reader: only their cheers show. */
-  readonly friendIds: readonly AthleteID[];
 }
 
-/** Their latest workouts, newest first, with the cheers of the reader and their friends. */
-async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<FriendWorkout[]> {
-  const { people, limit } = shown;
+/** Their latest workouts, newest first. */
+function workoutsOf({ people, limit }: Workouts): FriendWorkout[] {
   const heads = people
     .filter((person) => person.shares.workouts)
     .flatMap((person) => person.lifter.recent.map((head) => ({ person, head })))
     .toSorted((a, b) => b.head.localDate.localeCompare(a.head.localDate))
     .slice(0, limit);
-  const targets = heads.map(({ person, head }) => ({ owner: person.lifter.id, sessionId: head.id }));
-  const cheered = await cheersOn(deps, caller, { targets, visible: new Set(shown.friendIds) });
-  const reader = caller.athleteId;
   return heads.map(({ person, head }) => {
-    const by = cheered.get(cheerKey({ owner: person.lifter.id, sessionId: head.id })) ?? [];
     // This session's own lifts: a walk on the day of a workout shows only the walk.
     const lifts = (person.lifter.lifts.get(head.id) ?? []).map((lift) => ({
       exercise_id: lift.exercise_id,
@@ -108,8 +100,8 @@ async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<
       minutes: head.minutes,
       metres: head.outingMetres,
       lifts,
-      cheered_by: by,
-      cheered: by.some((cheerer) => cheerer.athlete_id === reader),
+      cheered_by: [],
+      cheered: false,
     };
   });
 }
@@ -124,15 +116,11 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
   const [me, ...friends] = people.map(friendOf);
   const own = people.filter((person) => person.me);
   const others = people.filter((person) => !person.me);
-  const [latest, mine] = await Promise.all([
-    workoutsOf(deps, caller, { people: others, limit: LATEST_MAX, friendIds }),
-    workoutsOf(deps, caller, { people: own, limit: OWN_MAX, friendIds }),
-  ]);
   const ordered = friends.toSorted((a, b) => shareOfPlan(b) - shareOfPlan(a));
   return {
     people: me === undefined ? ordered : [me, ...ordered],
-    latest,
-    mine,
+    latest: workoutsOf({ people: others, limit: LATEST_MAX }),
+    mine: workoutsOf({ people: own, limit: OWN_MAX }),
     week: weekTogether(people),
     strength: strengthOf(people),
   };
@@ -155,10 +143,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     return notFriends();
   }
   const month = addDays(`${friend.lifter.today.slice(0, 7)}-01`, -1).slice(0, 7);
-  const [workouts, together] = await Promise.all([
-    workoutsOf(deps, caller, { people: [friend], limit: PAGE_WORKOUTS, friendIds }),
-    togetherThisMonth(deps, caller, { friendId, month: me.lifter.today.slice(0, 7) }),
-  ]);
+  const together = await togetherThisMonth(deps, caller, { friendId, month: me.lifter.today.slice(0, 7) });
   const mine = liftsLogged(me.lifter);
   const theirs = friend.shares.strength ? liftsLogged(friend.lifter) : [];
   return {
@@ -167,7 +152,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     lifts: mine
       .filter((id) => theirs.includes(id))
       .map((id) => ({ exercise_id: id, mine: levelOf(me.lifter, id), theirs: levelOf(friend.lifter, id) })),
-    workouts,
+    workouts: workoutsOf({ people: [friend], limit: PAGE_WORKOUTS }),
     ...rivalry,
     runs_together: together,
   };

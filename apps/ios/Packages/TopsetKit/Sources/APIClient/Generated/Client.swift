@@ -8550,7 +8550,7 @@ package struct Client: APIProtocol {
             }
         )
     }
-    /// Cheers a friend's finished workout. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)`.
@@ -8625,28 +8625,6 @@ package struct Client: APIProtocol {
                         preconditionFailure("bestContentType chose an invalid content type.")
                     }
                     return .forbidden(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.CheerWorkout.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.HttpError.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
                 default:
                     return .undocumented(
                         statusCode: response.status.code,
@@ -8659,7 +8637,7 @@ package struct Client: APIProtocol {
             }
         )
     }
-    /// Takes a cheer back. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `DELETE /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)`.
