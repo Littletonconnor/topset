@@ -18,6 +18,23 @@ struct PrefillTests {
         #expect(rows.allSatisfy { $0.loadLb == 185 && $0.type == .working })
     }
 
+    @Test("a set that fell short last time aims for the bottom of the range, never under it")
+    func neverUnder() {
+        let last = [
+            SetInput(type: .working, loadLb: 25, reps: 8, rpe: 9),
+            SetInput(type: .working, loadLb: 25, reps: 11, rpe: 9),
+        ]
+        let rows = Prefill.workingSets(sets: 3, reps: Bounds(min: 10, max: 14), loadLb: 25, last: last)
+        #expect(rows.map(\.reps) == [10, 11, 11])
+    }
+
+    @Test("reps past the top stay, since a big step up waits for them")
+    func pastTheTop() {
+        let last = [SetInput(type: .working, loadLb: 20, reps: 9, rpe: 8)]
+        let rows = Prefill.workingSets(sets: 1, reps: range, loadLb: 20, last: last)
+        #expect(rows.map(\.reps) == [9])
+    }
+
     @Test("at a new load, every set starts at the bottom of the range")
     func newLoad() {
         let last = [SetInput(type: .working, loadLb: 185, reps: 8, rpe: 8)]
@@ -37,6 +54,7 @@ struct PrefillTests {
         let row = Prefill.nextRow(after: [Prefill.Row(type: .working, loadLb: 185, reps: 8)])
         #expect(row == Prefill.Row(type: .working, loadLb: 185, reps: 8))
         #expect(Prefill.nextRow(after: []).loadLb == nil)
+        #expect(Prefill.nextRow(after: [row], reps: Bounds(min: 10, max: 14)).reps == 10)
     }
 
     @Test("last time reads 185 × 8, 8, 7 @ 9, an old 8.5 rounded up")

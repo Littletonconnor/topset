@@ -1,0 +1,349 @@
+{
+  "about": "The opening load when a lift comes back at another rep range than last time. Each last set's e1RM is Epley with reps in reserve (RIR 10 - RPE, 0 unrated), its reps to failure capped at 12 or today's aim, whichever is higher; the best one decides. When the reps it predicts at load_lb and today's top RPE are within half a rep of the range, null: the load fits. Else the load for the middle of the range (rounded up) at that RPE, lighter unless that is a big kit step, heavier rounded down to the gym, and the predicted reps there rounded down and kept inside the range. Bodyweight, timed and assisted lifts never move.",
+  "cases": [
+    {
+      "name": "machine curl, 25 x 8 @ 9 last time, now 10-14 @ 9: 20",
+      "input": {
+        "load_lb": 25,
+        "last": [
+          {
+            "load_lb": 25,
+            "reps": 8,
+            "rpe": 9
+          },
+          {
+            "load_lb": 25,
+            "reps": 8,
+            "rpe": 9
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 10,
+            "max": 14
+          },
+          "rpe_max": 9
+        }
+      },
+      "kit": {
+        "loading_type": "machine"
+      },
+      "expected": {
+        "load_lb": 20,
+        "reps": 14,
+        "because": "Set for 10–14 reps, from your 25 × 8 last time."
+      }
+    },
+    {
+      "name": "the load already fits the new range",
+      "input": {
+        "load_lb": 185,
+        "last": [
+          {
+            "load_lb": 185,
+            "reps": 8,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "bench at 4-6, then a light 8-10 day",
+      "input": {
+        "load_lb": 220,
+        "last": [
+          {
+            "load_lb": 220,
+            "reps": 5,
+            "rpe": 8
+          },
+          {
+            "load_lb": 220,
+            "reps": 5,
+            "rpe": 9
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 195,
+        "reps": 9,
+        "because": "Set for 8–10 reps, from your 220 × 5 last time."
+      }
+    },
+    {
+      "name": "light 8-10 day, then 4-6: heavier",
+      "input": {
+        "load_lb": 195,
+        "last": [
+          {
+            "load_lb": 195,
+            "reps": 9,
+            "rpe": 8
+          },
+          {
+            "load_lb": 195,
+            "reps": 8,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 215,
+        "reps": 5,
+        "because": "Set for 4–6 reps, from your 195 × 9 last time."
+      }
+    },
+    {
+      "name": "15 reps count as 12 to failure when today is heavy",
+      "input": {
+        "load_lb": 100,
+        "last": [
+          {
+            "load_lb": 100,
+            "reps": 15,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 110,
+        "reps": 6,
+        "because": "Set for 4–6 reps, from your 100 × 15 last time."
+      }
+    },
+    {
+      "name": "15 reps count in full when today is as high",
+      "input": {
+        "load_lb": 100,
+        "last": [
+          {
+            "load_lb": 100,
+            "reps": 15,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 20,
+            "max": 30
+          },
+          "rpe_max": 9
+        }
+      },
+      "kit": {
+        "loading_type": "machine"
+      },
+      "expected": {
+        "load_lb": 80,
+        "reps": 27,
+        "because": "Set for 20–30 reps, from your 100 × 15 last time."
+      }
+    },
+    {
+      "name": "the best set decides, not the first or a back-off",
+      "input": {
+        "load_lb": 200,
+        "last": [
+          {
+            "load_lb": 200,
+            "reps": 6,
+            "rpe": 9
+          },
+          {
+            "load_lb": 200,
+            "reps": 7,
+            "rpe": 9
+          },
+          {
+            "load_lb": 180,
+            "reps": 6,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 10,
+            "max": 12
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 175,
+        "reps": 11,
+        "because": "Set for 10–12 reps, from your 200 × 7 last time."
+      }
+    },
+    {
+      "name": "10 lb dumbbells: half the load is too far, so the load holds and the reps start at the bottom",
+      "input": {
+        "load_lb": 10,
+        "last": [
+          {
+            "load_lb": 10,
+            "reps": 8,
+            "rpe": 9
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 15,
+            "max": 20
+          },
+          "rpe_max": 9
+        }
+      },
+      "kit": {
+        "loading_type": "dumbbell"
+      },
+      "expected": {
+        "load_lb": 10,
+        "reps": 15,
+        "because": "Set for 15–20 reps, from your 10 × 8 last time."
+      }
+    },
+    {
+      "name": "unrated sets count as all out",
+      "input": {
+        "load_lb": 185,
+        "last": [
+          {
+            "load_lb": 185,
+            "reps": 5,
+            "rpe": null
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 155,
+        "reps": 9,
+        "because": "Set for 8–10 reps, from your 185 × 5 last time."
+      }
+    },
+    {
+      "name": "a single rep target reads as one number",
+      "input": {
+        "load_lb": 225,
+        "last": [
+          {
+            "load_lb": 225,
+            "reps": 5,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 10,
+            "max": 10
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 195,
+        "reps": 10,
+        "because": "Set for 10 reps, from your 225 × 5 last time."
+      }
+    },
+    {
+      "name": "an assisted lift keeps its help",
+      "input": {
+        "load_lb": 60,
+        "last": [
+          {
+            "load_lb": 60,
+            "reps": 8,
+            "rpe": 8
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": null
+    },
+    {
+      "name": "no sets last time: nothing to work from",
+      "input": {
+        "load_lb": 200,
+        "last": [],
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe_max": 8
+        }
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    }
+  ]
+}

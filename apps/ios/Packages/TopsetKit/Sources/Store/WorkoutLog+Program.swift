@@ -77,7 +77,30 @@ extension WorkoutLog {
         return parts.isEmpty ? week : "\(week): \(parts.joined(separator: ", "))"
     }
 
-    private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int) {
+    /// A lift swapped in for one the program planned keeps that slot's reps
+    /// and effort, at a load that fits them. Nil when the old lift wasn't
+    /// planned in reps, or the new one has no load to fit: a pull-up in for a
+    /// pulldown keeps the reps the lifter does pull-ups for.
+    func addPlanned(_ replacement: CatalogExercise, sets: Int, from old: WorkoutExercise, for athlete: Athlete?)
+        -> WorkoutExercise?
+    {
+        guard let workout = old.workout, let slotKey = old.slotKey, let reps = old.repRange,
+            replacement.tracking == .weightReps, replacement.loadingType != .bodyweight
+        else { return nil }
+        let prescription = Prescription(
+            slotKey: slotKey, exerciseID: replacement.id, sets: sets, reps: WireRange(min: reps.min, max: reps.max),
+            target: .rpe, rpe: old.rpeRange.map { WireRange(min: $0.min, max: $0.max) })
+        let last = workout.exercises.map(\.position).max() ?? 0
+        let slot = SessionPlan.Slot(prescription: prescription, loadLb: nil, loadPct: 0)
+        let entry = add(replacement, to: workout, slot: slot, position: last + 1)
+        if athlete?.preferences?.suggestWarmups == true { fillWarmUps(entry) }
+        return entry
+    }
+
+    @discardableResult
+    private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int)
+        -> WorkoutExercise
+    {
         let prescription = slot.prescription
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
@@ -117,7 +140,7 @@ extension WorkoutLog {
         context.insert(entry)
         var rows =
             measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
-            ?? Prefill.workingSets(sets: plan.sets, reps: reps, loadLb: load, last: stats?.lastSets ?? [])
+            ?? opening.rows(plan, stats: stats)
         // A top set and back-offs: the sets after the first go lighter by the program's percent.
         entry.takeStyle(SchemeSettings(prescription))
         if prescription.scheme == .topBackoff, let pct = prescription.backoffPct {
@@ -126,5 +149,6 @@ extension WorkoutLog {
         for (index, row) in rows.enumerated() {
             insertSet(WorkoutSet(position: index + 1, row: row), into: entry)
         }
+        return entry
     }
 }

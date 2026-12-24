@@ -78,6 +78,7 @@ On every lift, a working set harder than its target eases the sets still to come
 
 ## Between sessions
 
+- A new rep range gets a new weight: when a lift comes back at a range its last weight doesn't fit (25 × 8 last time, 10–14 today), the app opens it at the weight its last best set predicts for the middle of the new range. So change a slot's reps freely, without working out its load.
 - Double progression: reach the top of the rep range on every set, then add the smallest step the gym allows. Reps past the top count against effort: 12 reps at RPE 10 on a target of 8–10 at RPE 8 is on target. The next step waits for 2 extra reps when it would add more than 10% of the load, 4 once a try at that load has missed.
 - Effort counts: Topset reads the median RPE of the last 2–3 sessions at the same load. With 2 or more points left in reserve it moves two steps; 2 or more points over target, it drops 4% per point, up to 20%; when every set still reached the top of the range, it holds until each of the last 3 rated sessions at that load reads that hard. Calibrated lifts move at most 5% a session, others 10%.
 - Ratings are trusted after 4 sessions with a set at RPE 9 or 10. Before that, load moves on reps alone: top reps earn the step even at up to 2 points over target, and no rating earns two steps or a drop.

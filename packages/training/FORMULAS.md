@@ -146,6 +146,16 @@ The working load is `e1RM × 30 / (30 + reps + RIR)`. It uses the light end of t
 
 A lift can be swapped for another that trains the same main muscle group, is logged the same way, fits the gym and avoids the lifter's limits. Swaps are ranked by the same main muscle, the same movement, whether the lifter has done it, whether it loads the muscle at a long length, and the same kind of equipment. A related lift starts from the old one's estimate.
 
+### A new rep range
+
+A weight earned at 6–8 reps is wrong for 10–14. When a lift comes back at another range (a new program, a changed plan, heavy and light days), its opening weight is worked out again:
+
+1. Take the best estimated max among last time's working sets. Sets more than 12 reps from failure count as 12, unless today's reps are as high.
+2. If the reps it predicts at the next weight, at the top of today's RPE, are within half a rep of today's range, the weight stays.
+3. Else open at the weight for the middle of the range, rounded down to what the gym has, and aim for the reps it predicts there. The reps always stay inside the range. When the lighter weight is a far bigger step, as from 10 to 5 lb dumbbells, the weight stays and the reps start at the bottom.
+
+A lift that fell short of the same range last time keeps its weight and aims for the bottom of the range.
+
 ## Warm-ups
 
 Warm-ups follow the first working set:
