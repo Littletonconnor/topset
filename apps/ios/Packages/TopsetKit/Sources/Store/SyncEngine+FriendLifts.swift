@@ -28,5 +28,7 @@ extension SyncEngine {
             lifts.friends = kept
             stored.apply(lifts, at: now)
         }
+        // Off the phone at once, before the reads after this one that can fail.
+        if modelContext.hasChanges { save() }
     }
 }
