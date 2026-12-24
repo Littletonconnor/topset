@@ -109,6 +109,8 @@ On the next TestFlight build.
       and runs. Finish a workout and check your face climbs the mountain on
       Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
+      With two friends, tap both faces: it starts when one says yes, everyone
+      has a place, and ⋯ Leave goes without ending it for them.
 - [ ] 🙋 **Friends on Today** (since 24 Dec): with a challenge on, its picture
       shows there and opens it; with none on, your friends' faces do. See all
       opens Friends, and What friends see has no Workouts switch any more.

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   duelScore,
   goalReached,
+  groupOutcomes,
   headToHead,
   outcomes,
   planPoints,
@@ -37,6 +38,25 @@ describe("planPoints", () => {
     [1, 0, 0],
   ])("%i of %i scores %i", (trained, planned, expected) => {
     expect(planPoints(trained, planned)).toBe(expected);
+  });
+});
+
+describe("groupOutcomes", () => {
+  test.each([
+    [
+      [300, 120, 300],
+      ["won", "lost", "won"],
+    ],
+    [
+      [1.9, 3.2, 0],
+      ["lost", "won", "lost"],
+    ],
+    [
+      [0, 0, 0],
+      ["tied", "tied", "tied"],
+    ],
+  ])("%j ends %j", (scores, expected) => {
+    expect(groupOutcomes(scores)).toEqual(expected);
   });
 });
 

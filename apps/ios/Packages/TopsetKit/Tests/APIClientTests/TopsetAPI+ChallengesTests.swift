@@ -25,7 +25,9 @@ extension TopsetAPITests {
         let request = try #require(transport.sent.withLock { $0.first })
         #expect(request.httpMethod == "PUT")
         #expect(request.url?.path() == "/v1/friends/challenges/chl_1")
-        #expect(request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes", "or the server leaves all cardio out")
+        #expect(
+            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several",
+            "or the server leaves out all cardio and challenges with several friends")
     }
 
     @Test("pausing a challenge that already ended counts as done")

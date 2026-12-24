@@ -3,7 +3,7 @@ import Foundation
 import Training
 
 /// The demo lifter's challenges: one on workouts, one on one lift, one on walks
-/// and runs, one asked for, one waiting on a friend with both at the start, two older Weeks together, one of them unanswered, and results from the last weeks.
+/// and runs, one on all cardio with three friends, one asked for, one waiting on a friend with both at the start, two older Weeks together, one of them unanswered, and results from the last weeks.
 extension DemoFriends {
     var challenges: ChallengesRecord? {
         read([
@@ -22,7 +22,7 @@ extension DemoFriends {
                     [member(Self.sam, ["trained": 2, "planned": 4]), member(Self.theo, state: "invited")]),
             ],
             // With a full bar no walks and runs challenge is on, so Friends shows everyone's trail.
-            "running": [workoutsRace, liftRace] + (barIsFull ? [] : [distanceRace]) + [together],
+            "running": [workoutsRace, liftRace] + (barIsFull ? [] : [distanceRace]) + [cardioRace, together],
             "past": [lastWeekWon, workoutsLost, duelLost],
             "trophies": trophies,
         ])
@@ -55,6 +55,17 @@ extension DemoFriends {
         challenge(
             "miles", "miles", (0, 6, Self.sam),
             [member(Self.sam, ["metres": 10_300.0]), member(Self.jo, ["metres": 8200.0])])
+    }
+
+    /// Second of three, with Theo still to answer.
+    private var cardioRace: JSON {
+        challenge(
+            "cardio", "minutes", (0, 6, Self.maya),
+            [
+                member(Self.sam, ["score": 95]), member(Self.maya, ["score": 140]), member(Self.priya, ["score": 60]),
+                member(Self.theo, state: "invited"),
+            ]
+        ).merging(["state": "running", "can_pause": false, "several": true]) { $1 }
     }
 
     private var together: JSON {
@@ -102,7 +113,7 @@ extension DemoFriends {
 
     /// - Parameters:
     ///   - run: its first and last days, counted from this Monday, and who started it.
-    ///   - members: the two in it.
+    ///   - members: everyone in it.
     private func challenge(
         _ id: String, _ kind: String, _ run: (from: Int, to: Int, by: Person), _ members: [JSON]
     ) -> JSON {

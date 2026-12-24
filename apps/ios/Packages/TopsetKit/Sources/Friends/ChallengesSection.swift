@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The challenges that are on: a card each, with both of you in its picture.
+/// The challenges that are on: a card each, with everyone in its picture.
 /// With none on, what one is and the way to start. The kinds that came before
 /// these sit under them, by name, until they end.
 struct ChallengesSection: View {
@@ -49,7 +49,7 @@ struct ChallengesSection: View {
             TrainingTogether().frame(height: 130)
             VStack(alignment: .leading, spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Challenge a friend").font(.topsetTitle3).foregroundStyle(Palette.ink)
+                    Text("Challenge your friends").font(.topsetTitle3).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text("Take on the week’s workouts or one lift, see who goes furthest, or who does the most cardio.")
                         .font(.topsetFootnote)

@@ -29,7 +29,7 @@ public struct ChallengesBook {
         commit("challenges.pause")
     }
 
-    /// Leaves a league or a goal.
+    /// Leaves a league, a goal or a challenge with several friends.
     public func leave(_ id: String, at date: Date = .now) {
         drop(id)
         Outbox.enqueue(.leaveChallenge, recordID: id, in: context, at: date)

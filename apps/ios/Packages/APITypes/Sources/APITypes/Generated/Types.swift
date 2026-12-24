@@ -37066,6 +37066,8 @@ extension Components {
             package var goalM: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/Challenge/even`.
             package var even: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Challenge/several`.
+            package var several: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Challenge/members`.
             package var members: [Components.Schemas.ChallengeMember]
             /// - Remark: Generated from `#/components/schemas/Challenge/last_week`.
@@ -37205,6 +37207,7 @@ extension Components {
             ///   - canPause:
             ///   - goalM:
             ///   - even:
+            ///   - several:
             ///   - members:
             ///   - lastWeek:
             package init(
@@ -37218,6 +37221,7 @@ extension Components {
                 canPause: Swift.Bool,
                 goalM: Swift.Double? = nil,
                 even: Swift.Bool,
+                several: Swift.Bool,
                 members: [Components.Schemas.ChallengeMember],
                 lastWeek: Components.Schemas.Challenge.LastWeekPayload? = nil
             ) {
@@ -37231,6 +37235,7 @@ extension Components {
                 self.canPause = canPause
                 self.goalM = goalM
                 self.even = even
+                self.several = several
                 self.members = members
                 self.lastWeek = lastWeek
             }
@@ -37245,6 +37250,7 @@ extension Components {
                 case canPause = "can_pause"
                 case goalM = "goal_m"
                 case even
+                case several
                 case members
                 case lastWeek = "last_week"
             }
@@ -37290,6 +37296,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .even
                 )
+                self.several = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .several
+                )
                 self.members = try container.decode(
                     [Components.Schemas.ChallengeMember].self,
                     forKey: .members
@@ -37309,6 +37319,7 @@ extension Components {
                     "can_pause",
                     "goal_m",
                     "even",
+                    "several",
                     "members",
                     "last_week"
                 ])
@@ -37600,6 +37611,8 @@ extension Components {
             package var outcome: Components.Schemas.ChallengeOutcome
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/trophies`.
             package var trophies: [Components.Schemas.TrophyKind]
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/several`.
+            package var several: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/members`.
             package var members: [Components.Schemas.ResultMember]
             /// Creates a new `ChallengeResult`.
@@ -37612,6 +37625,7 @@ extension Components {
             ///   - to:
             ///   - outcome:
             ///   - trophies:
+            ///   - several:
             ///   - members:
             package init(
                 challengeId: Components.Schemas.ChallengeID,
@@ -37621,6 +37635,7 @@ extension Components {
                 to: Swift.String,
                 outcome: Components.Schemas.ChallengeOutcome,
                 trophies: [Components.Schemas.TrophyKind],
+                several: Swift.Bool,
                 members: [Components.Schemas.ResultMember]
             ) {
                 self.challengeId = challengeId
@@ -37630,6 +37645,7 @@ extension Components {
                 self.to = to
                 self.outcome = outcome
                 self.trophies = trophies
+                self.several = several
                 self.members = members
             }
             package enum CodingKeys: String, CodingKey {
@@ -37640,6 +37656,7 @@ extension Components {
                 case to
                 case outcome
                 case trophies
+                case several
                 case members
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -37672,6 +37689,10 @@ extension Components {
                     [Components.Schemas.TrophyKind].self,
                     forKey: .trophies
                 )
+                self.several = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .several
+                )
                 self.members = try container.decode(
                     [Components.Schemas.ResultMember].self,
                     forKey: .members
@@ -37684,6 +37705,7 @@ extension Components {
                     "to",
                     "outcome",
                     "trophies",
+                    "several",
                     "members"
                 ])
             }

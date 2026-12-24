@@ -13,7 +13,7 @@ enum ChallengeText {
     /// "Challenge with Alex", "Bench Press challenge with Alex", "12-week race": what a result was for.
     static func what(_ result: ChallengeResultRecord) -> String {
         let others = result.members.filter { !$0.me }
-        let with = others.count == 1 ? others.first.map { " with \(FriendsText.firstName($0.displayName))" } ?? "" : ""
+        let with = others.isEmpty ? "" : " with \(RaceText.who(others.map { FriendsText.firstName($0.displayName) }))"
         switch result.kind {
         case .week, .miles, .minutes: return "Challenge\(with)"
         case .both: return "Week together\(with)"
@@ -78,8 +78,8 @@ enum ChallengeText {
         case .won: return "You won \(what)"
         case .tied: return "Tied \(what)"
         case .lost:
-            let winner = result.members.first { $0.outcome == .won }
-            return winner.map { "\(FriendsText.firstName($0.displayName)) won \(what)" } ?? "You lost \(what)"
+            let winners = result.members.filter { $0.outcome == .won }.map { FriendsText.firstName($0.displayName) }
+            return winners.isEmpty ? "You lost \(what)" : "\(RaceText.who(winners)) won \(what)"
         }
     }
 

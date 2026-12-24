@@ -21,8 +21,8 @@ public struct RaceResultScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
     @State private var result: RaceResult?
-    /// The friend is still a friend, so it can go again.
-    @State private var canRace = false
+    /// Everyone in it who is still a friend, so it can go again.
+    @State private var friends: [Race.Side] = []
     @State private var again = Again.offered
     @State private var refusal: String?
     @State private var sharing: ShareMoment?
@@ -78,7 +78,9 @@ public struct RaceResultScreen: View {
                     },
                     me: result.me.id, covered: panelHeight, title: result.title, detail: result.detail
                 ) { walker, size in
-                    RaceFace(side: walker.id == result.me.id ? result.me : result.friend, size: size)
+                    if let side = result.sides.first(where: { $0.id == walker.id }) {
+                        RaceFace(side: side, size: size)
+                    }
                 }
             case .workouts:
                 ClimbScene(sides: result.sides.map { $0.arriving(ready) }, light: .dusk, covered: panelHeight) {
@@ -114,21 +116,21 @@ public struct RaceResultScreen: View {
     private func panel(_ result: RaceResult) -> some View {
         Card {
             VStack(spacing: Space.s3) {
-                RaceFigures(kind: result.kind, sides: result.sides)
+                RaceStandings(kind: result.kind, sides: result.sides, inPanel: true)
                 if let wins = result.wins {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
                 if let refusal {
                     Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
                 }
-                if canRace {
+                if !friends.isEmpty {
                     if again == .sent {
-                        Label("\(result.friend.firstName) has your invite", systemImage: "checkmark")
+                        Label(RaceResult.sent(friends), systemImage: "checkmark")
                             .font(.topsetHeadline)
                             .foregroundStyle(Palette.ink)
                             .frame(minHeight: HitTarget.button)
                     } else {
-                        PrimaryButton(String(localized: "Challenge \(result.friend.firstName) again"), detail: nil) {
+                        PrimaryButton(RaceResult.again(friends, of: result.others), detail: nil) {
                             race(result)
                         }
                         .working(again == .sending)
@@ -143,7 +145,8 @@ public struct RaceResultScreen: View {
         guard let state = states.first else { return }
         result = state.challenges.past.first { $0.id == resultID }
             .flatMap { RaceResult($0, past: state.challenges.past, colors: FriendsWeek.colors(state.tab.people)) }
-        canRace = state.tab.people.contains { $0.athleteID == result?.friend.id }
+        let people = Set(state.tab.people.map(\.athleteID))
+        friends = result?.others.filter { people.contains($0.id) } ?? []
     }
 
     /// The same again from this week, one tap.
@@ -152,10 +155,12 @@ public struct RaceResultScreen: View {
         Task {
             let answer = await sync.startChallenge(
                 ChallengeSpecRecord(
-                    id: "chl_\(ULID.make())", kind: result.kind.challenge, friendIDs: [result.friend.id],
+                    id: "chl_\(ULID.make())", kind: result.kind.challenge, friendIDs: friends.map(\.id),
                     exerciseID: result.kind == .lift ? result.exerciseID : nil,
                     weeks: result.kind == .lift ? result.weeks : nil,
-                    starts: result.kind == .lift ? .now : .thisWeek, rematchOf: result.challengeID))
+                    starts: result.kind == .lift ? .now : .thisWeek,
+                    // A rematch is the same people; without someone it is a new challenge.
+                    rematchOf: friends.count == result.others.count ? result.challengeID : nil))
             refusal = RaceText.refusal(answer)
             again = refusal == nil ? .sent : .offered
         }

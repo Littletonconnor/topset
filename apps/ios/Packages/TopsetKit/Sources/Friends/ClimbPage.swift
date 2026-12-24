@@ -1,9 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-/// A workouts challenge over the whole screen: the two of you on one
-/// mountain, each as far up as your own finished sets, and one panel with
-/// both counts, what is left and Start.
+/// A workouts challenge over the whole screen: everyone in it on one
+/// mountain, each as far up as their own finished sets, and one panel with
+/// every count, what is left and Start.
 struct ClimbPage: View {
     let race: Race
     /// Whether the faces have set off from the foot.
@@ -28,7 +28,7 @@ struct ClimbPage: View {
     private var panel: some View {
         Card {
             VStack(alignment: .leading, spacing: Space.s3) {
-                RaceFigures(kind: .workouts, sides: race.sides)
+                RacePagePeople(race: race, inPanel: true)
                 Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 if race.me.share < 1, !liveBarShown {
                     CardButton("Start workout", systemImage: "play.fill", action: onStart)
@@ -44,7 +44,7 @@ struct ClimbPage: View {
     }
 }
 
-/// The mountain over a whole screen with two people on it, and its words at
+/// The mountain over a whole screen with everyone on it, and its words at
 /// the top, however tall they are, with the summit under them.
 struct ClimbScene<Words: View>: View {
     let sides: [Race.Side]

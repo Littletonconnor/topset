@@ -1,0 +1,68 @@
+// What a duel or an evened miles duel is judged from, fixed as each side starts:
+// their best est. max and level, or their usual week. The first yes fixes the
+// lifter who asked too; someone who joins several friends later fixes only their own.
+import { and, eq } from "drizzle-orm";
+import type { AthleteID } from "@topset/schema/ids.ts";
+import { USUAL_WEEKS, usualWeek } from "@topset/training/milesScore.ts";
+import { addDays } from "@topset/training/weeks.ts";
+import { challengeMembers } from "../db/challenges.ts";
+import type { Caller, Deps } from "./caller.ts";
+import type { Failure } from "./failures.ts";
+import type { ChallengeRow } from "./friendChallengeLoad.ts";
+import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
+import { loadLifters } from "./friendLoad.ts";
+
+export interface Starting {
+  readonly challenge: ChallengeRow;
+  readonly startsOn: string;
+  /** Everyone whose start is fixed with the caller's. */
+  readonly others: readonly AthleteID[];
+}
+
+const place = (challenge: ChallengeRow, id: AthleteID) =>
+  and(eq(challengeMembers.athleteId, id), eq(challengeMembers.challengeId, challenge.id));
+
+/** Fixes the starts of a duel, or refuses when a side has no recent heavy set. */
+async function fixDuelStarts(deps: Deps, caller: Caller, starting: Starting): Promise<Failure | null> {
+  const { challenge, startsOn, others } = starting;
+  const starts = await duelStarts(deps, caller, { exerciseId: challenge.exerciseId ?? "", startsOn, others });
+  const problem = duelRefusal(starts);
+  if (problem !== null) {
+    return problem;
+  }
+  await Promise.all(
+    starts.map((start) =>
+      deps.db
+        .update(challengeMembers)
+        .set({ startLb: start.startLb, level: start.level, monthsLogged: start.monthsLogged })
+        .where(place(challenge, start.athleteId)),
+    ),
+  );
+  return null;
+}
+
+/** Fixes each side's usual week for an evened miles duel: the 4 weeks before it starts. */
+async function fixUsualWeeks(deps: Deps, caller: Caller, starting: Starting) {
+  const { challenge, startsOn, others } = starting;
+  const lifters = await loadLifters(deps, caller, { friendIds: [...others], appOnly: true });
+  const before = { from: addDays(startsOn, -USUAL_WEEKS * 7), to: addDays(startsOn, -1) };
+  await Promise.all(
+    lifters.map((lifter) =>
+      deps.db
+        .update(challengeMembers)
+        .set({ usualM: usualWeek(lifter.moved, before) })
+        .where(place(challenge, lifter.id)),
+    ),
+  );
+}
+
+/** Fixes what a duel or an evened miles duel is judged from; the other kinds need nothing. */
+export async function fixStarts(deps: Deps, caller: Caller, starting: Starting): Promise<Failure | null> {
+  if (starting.challenge.kind === "duel") {
+    return fixDuelStarts(deps, caller, starting);
+  }
+  if (starting.challenge.kind === "miles" && starting.challenge.even) {
+    await fixUsualWeeks(deps, caller, starting);
+  }
+  return null;
+}

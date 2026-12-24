@@ -11,9 +11,9 @@ struct RaceStart: Identifiable {
     var id: String { friendID ?? "" }
 }
 
-/// Start a challenge on one screen: tap a face, tap what it is on, lifting
-/// or cardio, send. Each picture shows where the two of you stand now, which is where one over this
-/// week begins. One lift starts you both at zero, and asks which on a second page.
+/// Start a challenge on one screen: tap a face or several, tap what it is on, lifting
+/// or cardio, send. Each picture shows where everyone picked stands now, which is where one over this
+/// week begins. One lift starts everyone at zero, and asks which on a second page.
 struct RaceStartSheet: View {
     let sync: SyncService
     let onSignIn: (() -> Void)?
@@ -22,13 +22,18 @@ struct RaceStartSheet: View {
     @Environment(\.practice) private var practice
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
-    @State private var friendID: String?
+    /// Everyone in it besides the lifter, in the order they were tapped.
+    @State private var picked: [String]
+    /// The first friend is in it until the lifter picks for themselves.
+    @State private var hasOpened = false
     @State private var kind: Race.Kind
     @State private var starts: ChallengeSpecRecord.Starts = .thisWeek
     @State private var week = FriendsWeek.empty
     @State private var sending = false
     @State private var refusal: String?
     @State private var inviting = false
+    /// Friends whose lifts were read since the sheet opened.
+    @State private var fresh: Set<String> = []
     /// Which lift, after One lift is picked.
     @State private var pickingLift = false
     @Query private var pages: [FriendPageState]
@@ -37,7 +42,7 @@ struct RaceStartSheet: View {
     init(start: RaceStart, sync: SyncService, onSignIn: (() -> Void)? = nil) {
         self.sync = sync
         self.onSignIn = onSignIn
-        _friendID = State(initialValue: start.friendID)
+        _picked = State(initialValue: [start.friendID].compactMap { $0 })
         _kind = State(initialValue: start.kind)
     }
 
@@ -55,27 +60,29 @@ struct RaceStartSheet: View {
                 .sheet(isPresented: $inviting) { AddFriendsSheet(sync: sync, onSignIn: onSignIn ?? {}) }
                 .navigationDestination(isPresented: $pickingLift) {
                     RaceLiftPicker(
-                        friend: name(friends) ?? "", lifts: lifts, sending: sending, refusal: refusal
+                        friends: names(friends), lifts: lifts, sending: sending, refusal: refusal
                     ) { lift, weeks in send(lift: lift, weeks: weeks) }
                 }
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
             week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
-            friendID = friendID ?? tab.people.first { !$0.me }?.athleteID
+            if !hasOpened, picked.isEmpty { picked = tab.people.first { !$0.me }.map { [$0.athleteID] } ?? [] }
+            hasOpened = hasOpened || !picked.isEmpty
         }
-        // The lifts you both train, for One lift's picture and its page.
-        .task(id: friendID) {
-            if practice == nil, let friendID { await sync.refreshFriend(friendID) }
-        }
+        // The lifts you all train, for One lift's picture and its page.
+        .task(id: picked) { await readLifts() }
         .cue(.selection, trigger: kind)
-        .cue(.selection, trigger: friendID)
+        .cue(.selection, trigger: picked)
     }
 
     private func page(_ friends: [FriendRecord]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: Space.s5) {
-                    RaceFriendPicker(friends: friends, colors: week.colors, picked: $friendID) { inviting = true }
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        TitledSection("Who’s in?") {}.padding(.horizontal, Space.s4)
+                        RaceFriendPicker(friends: friends, colors: week.colors, picked: $picked) { inviting = true }
+                    }
                     TitledSection("Lifting") { choices(Race.Kind.lifting) }.padding(.horizontal, Space.s4)
                     TitledSection("Cardio") { choices(Race.Kind.cardio) }.padding(.horizontal, Space.s4)
                     if kind != .lift { when }
@@ -93,7 +100,7 @@ struct RaceStartSheet: View {
                     if kind == .lift { pickingLift = true } else { send() }
                 }
                 .working(sending)
-                .disabled(friendID == nil)
+                .disabled(picked.isEmpty)
                 .practiceRing(.sendRace)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
@@ -113,21 +120,32 @@ struct RaceStartSheet: View {
     }
 
     private func sendTitle(_ friends: [FriendRecord]) -> String {
-        guard let name = name(friends) else { return String(localized: "Pick a friend") }
-        return kind == .lift ? String(localized: "Pick a lift") : String(localized: "Challenge \(name)")
+        let who = names(friends)
+        guard !who.isEmpty else { return String(localized: "Pick a friend") }
+        return kind == .lift ? String(localized: "Pick a lift") : RaceText.challenge(who)
     }
 
-    private func name(_ friends: [FriendRecord]) -> String? {
-        friends.first { $0.athleteID == friendID }.map { FriendsText.firstName($0.displayName) }
+    private func names(_ friends: [FriendRecord]) -> [String] {
+        friends.filter { picked.contains($0.athleteID) }.map { FriendsText.firstName($0.displayName) }
     }
 
-    /// The lifts both train hard enough to challenge each other on.
+    /// The lifts everyone in it trains hard enough to be challenged on.
     private var lifts: [SharedLiftRecord] {
-        (pages.first { $0.id == friendID }?.page?.lifts ?? []).filter(\.canRace)
+        Race.lifts(picked.map { id in pages.first { $0.id == id }?.page?.lifts ?? [] })
+    }
+
+    /// Reads the lifts of anyone just picked; those already on the phone show at once.
+    private func readLifts() async {
+        guard practice == nil else { return }
+        for id in picked where !fresh.contains(id) {
+            await sync.refreshFriend(id)
+            guard !Task.isCancelled else { return }
+            fresh.insert(id)
+        }
     }
 
     private var sides: [Race.Side] {
-        tab.people.filter { $0.me || $0.athleteID == friendID }.sorted { $0.me && !$1.me }.map { person in
+        tab.people.filter { $0.me || picked.contains($0.athleteID) }.sorted { $0.me && !$1.me }.map { person in
             Race.Side(person.athleteID, name: person.displayName, me: person.me, week: week)
         }
     }
@@ -150,13 +168,13 @@ struct RaceStartSheet: View {
 
     /// - Parameter lift: which lift, for how many weeks; nil for the kinds that run to Sunday.
     private func send(lift: String? = nil, weeks: Int? = nil) {
-        guard let friendID else { return }
+        guard !picked.isEmpty else { return }
         guard practice == nil else { return dismiss() }
         sending = true
         Task {
             let answer = await sync.startChallenge(
                 ChallengeSpecRecord(
-                    id: "chl_\(ULID.make())", kind: kind.challenge, friendIDs: [friendID], exerciseID: lift,
+                    id: "chl_\(ULID.make())", kind: kind.challenge, friendIDs: picked, exerciseID: lift,
                     weeks: weeks,
                     starts: lift == nil ? starts : .now))
             sending = false

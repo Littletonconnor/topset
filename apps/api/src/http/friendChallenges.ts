@@ -16,6 +16,7 @@ import {
 import { getChallenges } from "../services/friendChallengeReads.ts";
 import { startChallenge } from "../services/friendChallengeStart.ts";
 import type { Failure } from "../services/failures.ts";
+import { addToEvent } from "../requestEvent.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { knownChallenges } from "./friendChallengeKinds.ts";
@@ -52,6 +53,7 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
       if (!id.success || !spec.success || spec.data.id !== id.data) {
         return c.json({ error: "invalid_input", message: "Send a ChallengeSpec whose id matches the path." }, 400);
       }
+      addToEvent({ friends_asked: spec.data.friend_ids.length });
       const refused = await startChallenge(deps, c.get("caller"), spec.data);
       if (refused !== null) {
         return refuse(c, refused);

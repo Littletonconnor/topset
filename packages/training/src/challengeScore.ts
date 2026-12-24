@@ -100,6 +100,13 @@ export function outcomes(scores: readonly number[]): Outcome[] {
   return scores.map((score) => (score === top ? atTopOutcome : "lost"));
 }
 
+/** Among several friends, everyone level at the top wins together; with nothing done by anyone, nobody does. */
+export function groupOutcomes(scores: readonly number[]): Outcome[] {
+  const top = Math.max(...scores);
+  const atTopOutcome: Outcome = top > 0 ? "won" : "tied";
+  return scores.map((score) => (score === top ? atTopOutcome : "lost"));
+}
+
 /** A season's points: the sum of a member's best 10 weeks. */
 export function seasonPoints(weekly: readonly number[]): number {
   return weekly
