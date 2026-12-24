@@ -205,6 +205,9 @@ Before a program starts, it is checked against the lifter's week, in this order:
 4. **Limits:** no lift loads an area they need to protect.
 5. **Sets a week:** each muscle group is inside its range, with a lower minimum for new lifters and very short blocks. A strength block is never marked low.
 6. **Focus:** a muscle to bring up gets at least 10, 12 or 14 sets a week, by experience, and comes early in a day.
+
+   Bringing up a muscle in a running program (on the phone, `Training/BringUp.swift`) runs 6 weeks. The muscle gains 2 to 6 sets a week, up to that floor. Others give a set for each one added that day, while they stay in their own range and above half of what they had (two thirds from age 60). A day never grows by more than 3 sets.
+
 7. **New lifts:** lifts never logged start light.
 
 Each problem comes with one fix where there is one. Nothing stops the lifter from starting anyway.

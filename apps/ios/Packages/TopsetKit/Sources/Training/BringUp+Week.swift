@@ -4,23 +4,43 @@ extension BringUp {
         var days: [Day]
         let muscles: [Muscle]
         let lifter: Lifter
-        /// The fewest sets each group may drop to.
-        private let floors: [MuscleGroup: Double]
+        /// The fewest sets each group may drop to from its own lifts, and as a helper on others'.
+        private let floors: [MuscleGroup: (own: Double, helper: Double)]
+        /// Each day's sets before anything moved.
+        private let counts: [Int]
 
         init(days: [Day], muscles: [Muscle], lifter: Lifter) {
             self.days = days
             self.muscles = muscles
             self.lifter = lifter
+            counts = days.map(\.count)
             let share = (lifter.age ?? 0) >= 60 ? BringUp.heldPast60 : BringUp.held
             floors = BringUp.groups(in: days, exercise: lifter.exercise)
-                .mapValues { min($0, max(ProgramFit.keepSets, $0 * share)) }
+                .reduce(into: [:]) { floors, now in
+                    let hold = max(ProgramFit.keepSets, now.value * share)
+                    let range = PeriodVolume.groupTargets[now.key]?.min ?? 0
+                    floors[now.key] = (own: min(now.value, max(hold, range)), helper: min(now.value, hold))
+                }
         }
 
-        mutating func raise(_ muscle: Muscle) {
+        /// Parts of one muscle share the most it may gain.
+        mutating func raise(_ parts: [Muscle]) {
+            let most = BringUp.added.max
+            guard parts.count > 1, let group = parts.first?.group else {
+                for part in parts { raise(part) { _ in true } }
+                return
+            }
+            let now = BringUp.groups(in: days, exercise: lifter.exercise)[group] ?? 0
+            for part in parts {
+                raise(part) { (BringUp.groups(in: $0.days, exercise: $0.lifter.exercise)[group] ?? 0) < now + most }
+            }
+        }
+
+        private mutating func raise(_ muscle: Muscle, while mayGrow: (Week) -> Bool) {
             let now = sets(of: muscle)
             let floor = ProgramFit.focusFloor[lifter.experience] ?? 12
             let goal = min(max(floor, now + BringUp.added.min), now + BringUp.added.max)
-            while sets(of: muscle) < goal {
+            while sets(of: muscle) < goal, mayGrow(self) {
                 let before = days.map(\.count)
                 guard addSet(muscle) || addLift(muscle) else { return }
                 for day in days.indices {
@@ -53,7 +73,7 @@ extension BringUp {
         /// One more set on the muscle's lift with the fewest.
         private mutating func addSet(_ muscle: Muscle) -> Bool {
             var best: (day: Int, lift: Int)?
-            for day in days.indices {
+            for day in days.indices where canGrow(day, by: 1) {
                 for (index, lift) in days[day].lifts.enumerated()
                 where trains(muscle, with: lift.exercise) && lift.sets < BringUp.liftSets.upperBound
                     && hasRoom(for: lift.exercise, sets: 1)
@@ -72,12 +92,18 @@ extension BringUp {
             let free = lifter.liftsToAdd(muscle).first { id in
                 hasRoom(for: id, sets: sets) && !days.contains { $0.lifts.contains { $0.exercise == id } }
             }
-            let open = days.indices.filter { days[$0].lifts.count < BringUp.mostLifts }
+            let open = days.indices.filter {
+                days[$0].lifts.count < BringUp.mostLifts && canGrow($0, by: sets)
+            }
             let near = open.filter { suits(muscle, day: days[$0]) }
             let day = (near.isEmpty ? open : near).min { days[$0].lifts.count < days[$1].lifts.count }
             guard let free, let day else { return false }
             days[day].lifts.append(Lift(slotKey: nil, exercise: free, sets: sets))
             return true
+        }
+
+        private func canGrow(_ day: Int, by sets: Int) -> Bool {
+            days[day].count + sets <= counts[day] + BringUp.longer
         }
 
         private func suits(_ muscle: Muscle, day: Day) -> Bool {
@@ -101,7 +127,8 @@ extension BringUp {
             guard lift.sets > BringUp.liftSets.lowerBound, !comesUp(lift), let input = lifter.exercise(lift.exercise)
             else { return nil }
             let left = MuscleCredits(input).groups.map { group, credit in
-                (totals[group] ?? 0) - credit - (floors[group] ?? 0)
+                let floor = floors[group].map { credit == MuscleCredits.primary ? $0.own : $0.helper } ?? 0
+                return (totals[group] ?? 0) - credit - floor
             }
             return left.min().flatMap { $0 >= 0 ? $0 : nil }
         }

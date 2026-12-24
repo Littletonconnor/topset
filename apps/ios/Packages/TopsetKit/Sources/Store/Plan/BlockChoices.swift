@@ -13,7 +13,7 @@ public struct BlockChoices: Hashable, Sendable {
         case chest, back
         case sideDelts = "side_delts"
         case rearDelts = "rear_delts"
-        case biceps, triceps, quads, hamstrings, calves
+        case biceps, triceps, quads, hamstrings, glutes, calves
 
         public var id: String { rawValue }
 
@@ -29,6 +29,7 @@ public struct BlockChoices: Hashable, Sendable {
             case .triceps: [.triceps]
             case .quads: [.quads]
             case .hamstrings: [.hamstrings]
+            case .glutes: [.glutes]
             case .calves: [.calves]
             }
         }
@@ -42,8 +43,14 @@ public struct BlockChoices: Hashable, Sendable {
             case .biceps, .triceps: .arms
             case .quads: .quads
             case .hamstrings: .hamstrings
+            case .glutes: .glutes
             case .calves: .calves
             }
+        }
+
+        /// The lift that pictures it.
+        public var liftID: String {
+            muscles.first.flatMap { ReadyPrograms.focusLifts[$0] } ?? group.liftID
         }
 
         /// "Side delts".
@@ -57,6 +64,7 @@ public struct BlockChoices: Hashable, Sendable {
             case .triceps: String(localized: "Triceps")
             case .quads: String(localized: "Quads")
             case .hamstrings: String(localized: "Hamstrings")
+            case .glutes: String(localized: "Glutes")
             case .calves: String(localized: "Calves")
             }
         }

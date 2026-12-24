@@ -11,6 +11,8 @@ public struct ReadyProgram: Hashable, Sendable {
     /// What fitting reads about the lifter.
     public struct Input: Sendable {
         public var experience: Experience
+        /// Nil when they never gave a birth year.
+        public var age: Int?
         /// The days they train, in order.
         public var weekdays: [Weekday]
         /// Minutes a workout may take; nil for no limit.
@@ -46,6 +48,7 @@ public struct ReadyProgram: Hashable, Sendable {
                 sessionMinutes: athlete?.sessionMinutes, gymName: gym?.name,
                 kit: gym?.kit ?? Gym.commercialKit,
                 avoid: Set(Swaps.avoidedPatterns((athlete?.limits ?? []).map { ($0.area, $0.note) })))
+            age = athlete?.birthYear.map { Calendar.current.component(.year, from: .now) - $0 }
         }
 
         /// The gym can load it and no limit rules it out.

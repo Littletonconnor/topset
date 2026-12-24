@@ -84,6 +84,14 @@ extension WaitingItem {
             button: String(localized: "See"), mark: symbol("arrow.down.right"), open: open)
     }
 
+    /// What six weeks of extra sets did for a muscle.
+    static func bringUp(_ run: BringUpRun, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "bring-up", title: BringUpText.progress(run), detail: BringUpText.detail(run),
+            button: String(localized: "See"),
+            mark: ExerciseIcon(run.muscles.first?.liftID ?? "", size: WaitingRow.mark), open: open)
+    }
+
     /// An AI's draft: its name, who wrote it and what it is.
     static func draft(_ draft: Proposal, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

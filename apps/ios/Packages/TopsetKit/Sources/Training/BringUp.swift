@@ -1,7 +1,8 @@
 /// Six weeks that put one or two muscles first. They get more sets and open
 /// their workouts, while other muscles give up a set for each one added on the
 /// day, so a workout takes about as long as before. A muscle keeps its size on
-/// far fewer sets than it took to build, so the ones that give stay well above that.
+/// far fewer sets than it took to build, so the ones that give stay in the range
+/// they grow on, or above half of what they had.
 public struct BringUp: Hashable, Sendable {
     public struct Lift: Hashable, Sendable {
         /// Nil for a lift the program didn't have.
@@ -52,7 +53,7 @@ public struct BringUp: Hashable, Sendable {
     /// The fewest and most sets a week a muscle gains: enough to matter, and few enough to recover from.
     static let added = Bounds(min: 2, max: 6)
     /// The share of its sets a muscle keeps while it holds.
-    static let held = 0.5
+    public static let held = 0.5
     /// Past 60, size goes sooner on fewer sets, so less of it is given up.
     static let heldPast60 = 2.0 / 3
     /// Sets one lift may hold in a day.
@@ -60,10 +61,14 @@ public struct BringUp: Hashable, Sendable {
     /// A day this full gets no more lifts.
     static let mostLifts = 8
 
+    /// The most sets a day grows by once the others have given theirs.
+    static let longer = 3
+
     /// The week with the muscles brought up. The same week back when nothing can move.
-    public static func plan(_ days: [Day], muscles: [Muscle], for lifter: Lifter) -> [Day] {
-        var week = Week(days: days, muscles: muscles, lifter: lifter)
-        for muscle in muscles { week.raise(muscle) }
+    /// - Parameter muscles: each muscle to bring up, or the parts of one trained together, as the back's are.
+    public static func plan(_ days: [Day], muscles: [[Muscle]], for lifter: Lifter) -> [Day] {
+        var week = Week(days: days, muscles: muscles.flatMap(\.self), lifter: lifter)
+        for parts in muscles { week.raise(parts) }
         return week.days == days ? days : week.ordered
     }
 

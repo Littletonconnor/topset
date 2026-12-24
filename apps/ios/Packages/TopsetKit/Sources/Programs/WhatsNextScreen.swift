@@ -155,7 +155,7 @@ extension WhatsNextScreen {
 }
 
 /// One of two answers: a radio mark, what it is and what it means.
-private struct NextChoiceRow: View {
+struct NextChoiceRow: View {
     let title: String
     let detail: String
     let isSelected: Bool

@@ -15,7 +15,7 @@ extension ProgramScreen {
     @ViewBuilder var weekFollowUp: some View {
         if isWeekOver {
             WeekReview(program: program, week: week, onRoute: onRoute).id(week)
-        } else if showsGoalsRow || lastWeek != nil {
+        } else if showsGoalsRow || lastWeek != nil || showsBringUp {
             VStack(spacing: 0) {
                 if let lastWeek, let next = lastWeek.nextBlock {
                     PageRow(
@@ -27,17 +27,30 @@ extension ProgramScreen {
                 if showsGoalsRow {
                     PageRow("Goals", systemImage: "flag", detail: goalsText) { showingGoals = true }
                 }
+                if showsBringUp {
+                    if lastWeek != nil || showsGoalsRow { Divider().padding(.leading, PageRow.inset) }
+                    bringUpRow
+                }
             }
             .cardSurface()
         }
     }
+
+    /// Six weeks on one muscle: the offer, or how far along it is.
+    private var bringUpRow: some View {
+        PageRow(bringUp.title, systemImage: "arrow.up.circle", detail: bringUp.detail) {
+            onRoute(.bringUp(programID: program.id))
+        }
+    }
+
+    private var showsBringUp: Bool { isActive && !startsLater && bringUp != .none }
 
     /// Changes when a goal is set or removed, the program's dates move, a workout is logged, or
     /// the lifter answers what's next.
     var goalsKey: [String] {
         blockGoals.compactMap(\.exerciseID) + [
             program.startedOn, "\(program.resumes.count)", "\(program.calendar?.weeks ?? 0)", "\(workouts.count)",
-            "\(isActive)", "\(nextAnsweredAt)",
+            "\(isActive)", "\(nextAnsweredAt)", "\(program.current?.number ?? 0)",
         ]
     }
 
@@ -49,6 +62,8 @@ extension ProgramScreen {
 
     /// The Goals row's line, and what's next once the last week is here: both worked out off the main actor.
     func loadGoals() async {
+        bringUp = BringUpRow(
+            BringUpRun.current(for: program), experience: Profile(context: context).current()?.experience)
         let end = program.calendar.map { $0.lastDate(week: program.current?.plan.lastFullWeek ?? $0.weeks) }
         let names = blockGoals.compactMap { $0.exerciseID.map(Catalog.name) }
         // The pace takes a moment: the lifts stand in for it only until the first one is here.
@@ -84,5 +99,29 @@ extension ProgramScreen {
         answered
             ? String(localized: "\(next.programName) keeps going \(next.startsOn.formatted(.dateTime.weekday(.wide)))")
             : String(localized: "\(next.programName) ends \(next.endsText(now: now))")
+    }
+}
+
+/// What the program says about bringing up a muscle: the offer, or how far along it is.
+enum BringUpRow: Equatable {
+    case none
+    case offer
+    case running(BringUpRun)
+
+    /// In a lifter's first year everything grows on the same plan, so nothing needs bringing up yet.
+    init(_ run: BringUpRun?, experience: Experience?) {
+        self = run.map(BringUpRow.running) ?? (experience == .new ? .none : .offer)
+    }
+
+    var title: String.LocalizationValue {
+        guard case .running(let run) = self else { return "Bring up a muscle" }
+        return "\(BringUpText.progress(run))"
+    }
+
+    var detail: String {
+        guard case .running(let run) = self else {
+            return String(localized: "More sets for one or two, for \(BringUp.weeks) weeks")
+        }
+        return BringUpText.detail(run)
     }
 }

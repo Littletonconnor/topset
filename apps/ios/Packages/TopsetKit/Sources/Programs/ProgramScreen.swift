@@ -65,6 +65,8 @@ struct ProgramScreen: View {
     @State var showingGoals = false
     /// The Goals row's line, worked out when the goals or the program's dates change, never in `body`.
     @State var goalsText = ""
+    /// The row for bringing up a muscle, read when the program changes, never in `body`.
+    @State var bringUp = BringUpRow.none
     /// The program's last week while it runs, which asks what's next; nil before it.
     @State var lastWeek: WeeklyCheckIn?
     /// When the lifter last answered what's next, so its row says so.

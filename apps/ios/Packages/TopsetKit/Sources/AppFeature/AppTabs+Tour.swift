@@ -45,6 +45,7 @@ extension AppTabs {
         case "exercise": return .exercise("barbell-bench-press")
         case "changelog": return .changeLog
         case "connect": return .connectAI
+        case "bring-up": return ProgramBook(context: context).activeProgram().map { .bringUp($0.id) }
         case "review":
             let drafts = Diagnostics.attempt { try context.fetch(ProgramQuery.pendingProposals()) }
             return (drafts?.first).map { .review($0.id) }
