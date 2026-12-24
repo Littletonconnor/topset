@@ -124,6 +124,20 @@ function runsOf(logged: readonly LoggedSession[], counts: (exerciseId: string) =
   );
 }
 
+/** Which workouts had lifting, which were cardio alone, and how far each run or walk went, by id. */
+function sortWorkouts(own: readonly LoggedSession[]) {
+  const lifting = own.filter((session) => session.exercises.some((entry) => !isCardio(entry.exercise_id)));
+  const cardio = own.filter((session) => !lifting.includes(session));
+  const onFoot = cardio.filter((session) => session.exercises.every((entry) => isOuting(entry.exercise_id)));
+  return {
+    lifting,
+    cardioOnly: new Set<string>(cardio.map((session) => session.id)),
+    outings: new Map<string, number>(
+      onFoot.map((session) => [session.id, runsOf([session], isOuting).reduce((sum, run) => sum + run.metres, 0)]),
+    ),
+  };
+}
+
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
 export async function loadLifters(
   deps: Deps,
@@ -157,15 +171,7 @@ export async function loadLifters(
     const own = (loaded.get(row.id) ?? []).filter(
       (session) => session.local_date >= historyFrom && session.local_date <= today,
     );
-    const lifting = own.filter((session) => session.exercises.some((entry) => !isCardio(entry.exercise_id)));
-    const cardioOnly = new Set<string>(
-      own.filter((session) => !lifting.includes(session)).map((session) => session.id),
-    );
-    const outings = new Map<string, number>(
-      own
-        .filter((session) => session.exercises.every((entry) => isOuting(entry.exercise_id)))
-        .map((session) => [session.id, runsOf([session], isOuting).reduce((sum, run) => sum + run.metres, 0)]),
-    );
+    const { lifting, outings, cardioOnly } = sortWorkouts(own);
     const history = historyOf(own);
     const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
     return {
