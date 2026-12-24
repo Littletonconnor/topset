@@ -28,15 +28,6 @@ struct TrailDepthTests {
         #expect(trail.point(trail.edge).y >= 874)
     }
 
-    @Test("words at the top stand clear of the plate", arguments: [0, 120, 180, 210])
-    func words(bottom: CGFloat) {
-        let size = CGSize(width: 402, height: 874)
-        let horizon = TrailDepth.horizon(in: size, under: bottom)
-        let trail = TrailDepth(size: size, horizon: horizon, foot: 690, furthest: 5000)
-        #expect(ValleyPainter.sun(over: trail).minY >= bottom)
-        #expect(horizon <= size.height * 0.45)
-    }
-
     @Test("a face far ahead is still big enough to know")
     func faces() {
         #expect(trail(5000).face(50, at: 0.86) >= 32)

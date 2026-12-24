@@ -9,7 +9,7 @@ import Training
 struct SetTyping {
     let set: WorkoutSet
     var entry: SetEntry
-    /// The set takes an RPE: a working set, as Settings › Training asks.
+    /// The set takes an RPE: a working set, as the effort setting asks.
     let asksRPE: Bool
     /// True when the set can't log without a weight: a bodyweight lift's added weight can stay blank.
     let needsWeight: Bool

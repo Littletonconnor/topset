@@ -13,7 +13,7 @@ struct RampToggle: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Build week to week")
                 Text(
-                    "Target RPE rises each week toward the deload, and a muscle gains a set once its lifts hit their targets."
+                    "Each week asks for a little more effort until the lighter week, and a muscle gains a set once its lifts hit their targets."
                 )
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)

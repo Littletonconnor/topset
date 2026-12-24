@@ -87,7 +87,7 @@ extension LiveWorkoutScreen {
         let which = WorkoutProgress.title(ofLabel: label)
         var figure = WorkoutProgress.figure(of: set)
         if !warmUp, let rpe = set.rpe {
-            figure += effort == .rpe ? " @ \(decimalText(rpe))" : ", \(effort.rated(rpe))"
+            figure += effort.after(rpe)
         }
         return UpNext(
             exerciseID: set.exercise?.exerciseID ?? "other", lift: set.exercise?.name ?? "",

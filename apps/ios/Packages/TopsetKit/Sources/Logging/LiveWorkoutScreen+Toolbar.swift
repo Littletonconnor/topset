@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// The live workout's toolbar (Minimize, the workout's clock, Ask your AI on a
 /// program day once one is connected, Finish) and its empty state.

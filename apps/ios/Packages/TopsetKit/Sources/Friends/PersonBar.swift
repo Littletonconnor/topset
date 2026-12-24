@@ -55,11 +55,9 @@ struct PersonBar: Identifiable, Equatable {
     /// "2 of 4 workouts", or "2 workouts" with no plan.
     var countOfWorkouts: String { planned == nil ? count : String(localized: "\(count) workouts") }
 
-    /// "Upper · Yesterday", the newest plate; nil on an empty bar.
-    func lastLine(now: Date = .now) -> String? {
-        guard let date = dates.last else { return nil }
-        let day = FriendsText.day(date, now: now)
-        return lastName.map { "\($0) · \(day)" } ?? day
+    /// "Upper" and "Yesterday", the newest plate; empty on an empty bar.
+    func lastWorkout(now: Date = .now) -> [String] {
+        dates.last.map { [lastName, FriendsText.day($0, now: now)].compactMap { $0 } } ?? []
     }
 
     /// "Your week" or "Riley’s week".

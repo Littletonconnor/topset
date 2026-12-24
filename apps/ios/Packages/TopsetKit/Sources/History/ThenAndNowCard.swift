@@ -62,7 +62,7 @@ struct ThenAndNowCard: View {
         switch load {
         case .bar(let plates):
             let metric = WeightUnit.current == .kilograms
-            WeightBar(plates: plates.map { WeightPlate($0, metric: metric) }, gold: gold, leading: 152)
+            WeightBar(plates: plates.map { WeightPlate($0, metric: metric) }, gold: gold, leading: 116)
         case .dumbbell(let label): weight(GymWeight(.dumbbell, label: label))
         case .kettlebell(let label): weight(GymWeight(.kettlebell, label: label))
         case .stack(let label, let share): weight(GymWeight(.stack, label: label, share: share))

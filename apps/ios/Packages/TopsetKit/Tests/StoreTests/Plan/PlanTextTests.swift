@@ -1,5 +1,6 @@
 import Contracts
 import Testing
+import Training
 
 @testable import Store
 
@@ -16,7 +17,18 @@ struct PlanTextTests {
         #expect(PlanText.line(backOffs) == "3 × 6–8 · 185 lb · back-offs 10% lighter")
         #expect(PlanText.rest(150) == "2:30")
         #expect(PlanText.rest(60) == "1:00")
-        #expect(PlanText.rpe(WireRange(min: 7, max: 8)) == "@ 7–8")
+    }
+
+    @Test("a plan's effort reads as RPE, or as reps left in a lifter's first year")
+    func effort() {
+        let slot = Prescription(
+            slotKey: "a.4", exerciseID: "x", sets: 3, reps: WireRange(min: 4, max: 6), target: .rpe,
+            rpe: WireRange(min: 6, max: 6))
+        #expect(PlanText.work(slot, effort: .rpe) == "3 × 4–6 @ 6")
+        #expect(PlanText.work(slot, effort: .repsLeft) == "3 × 4–6, 4+ left")
+        #expect(PlanText.load(slot, effort: .repsLeft) == "4+ left")
+        #expect(PlanText.start(slot, lastLb: nil, effort: .repsLeft) == "4+ left")
+        #expect(PlanText.startWeight(slot, lastLb: nil) == nil)
     }
 
     @Test("a starting weight comes from your own sets first, then the plan, then the RPE to aim for")
@@ -45,5 +57,21 @@ struct PlanTextTests {
         #expect(PlanText.deload(nil) == "When lifts stall")
         #expect(PlanText.deload(PlanDeload(weeks: [6])) == "Week 6")
         #expect(PlanText.deload(PlanDeload(weeks: [8, 4])) == "Weeks 4 and 8")
+    }
+
+    @Test("length, deload and progression read as one line")
+    func shape() {
+        var plan = ProgramSpec(
+            name: "", goal: "muscle", weeks: 8, deload: PlanDeload(weeks: [6]), progression: .double(), days: [])
+        #expect(PlanText.shape(plan) == "8 weeks, lighter in week 6, Topset raises the weights")
+        plan.deload = nil
+        plan.progression = .fixed
+        #expect(PlanText.shape(plan) == "8 weeks, lighter when lifts stall, weights stay where you set them")
+        plan.weeks = 1
+        plan.deload = PlanDeload(weeks: [1])
+        plan.ramp = true
+        plan.progression = .ai()
+        #expect(
+            PlanText.shape(plan) == "1 week, lighter in week 1, effort builds each week, your AI raises the weights")
     }
 }

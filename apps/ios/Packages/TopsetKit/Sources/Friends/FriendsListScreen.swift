@@ -18,7 +18,6 @@ struct FriendsListScreen: View {
         let tab = states.first?.tab ?? .empty
         ScrollView {
             FriendNewsSection(
-                tab: tab,
                 week: FriendsWeek(
                     tab: tab, own: own, monday: FriendsWeek.monday(), sharesDays: states.first?.sharing.days ?? true),
                 everyone: true, sync: sync

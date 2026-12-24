@@ -54,8 +54,10 @@ public struct AppScene: Scene {
         UNUserNotificationCenter.current().delegate = router
         _notifications = State(initialValue: router)
         // The Live Activity's button, Siri, Shortcuts and the controls run in this process, even in
-        // the background, where no screen has set the lifter's unit.
-        WeightUnitSetting.shared.unit = Profile(context: container.mainContext).current()?.preferences?.units ?? .pounds
+        // the background, where no screen has set the lifter's unit and effort scale.
+        let lifter = Profile(context: container.mainContext).current()
+        WeightUnitSetting.shared.unit = lifter?.preferences?.units ?? .pounds
+        EffortScaleSetting.shared.scale = EffortScale(lifter?.experience)
         WorkoutActivity.install(container: container)
         QuickStart.install(container: container, router: router)
         // A run the app closed on goes on tracking, also when iOS relaunches Topset with no screen.

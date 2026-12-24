@@ -15,14 +15,14 @@ struct WidgetView: View {
         // Retired: each lift's page in History charts its est. max. Home drops it on load.
         case .strength: EmptyView()
         case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
-        case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.history) }
+        case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.calendar) }
         case .records:
             RecordsWidget(data: data, size: sizeClass)
                 .onTapGesture { if let id = data.latestRecord?.exerciseID { onRoute(.exercise(id: id)) } }
                 .zoomSource(data.latestRecord.flatMap { HomeRoute.exercise(id: $0.exerciseID).zoomID })
         case .volume: VolumeWidget(data: data, size: sizeClass)
         case .program: ProgramWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
-        case .consistency: ConsistencyWidget(data: data, size: sizeClass).onTapGesture { onRoute(.history) }
+        case .consistency: ConsistencyWidget(data: data, size: sizeClass).onTapGesture { onRoute(.calendar) }
         case .recovery: RecoveryWidget(data: data, size: sizeClass) { onRoute(.connectHealth) }
         case .bodyweight:
             BodyweightWidget(data: data, size: sizeClass).onTapGesture { onRoute(.body) }

@@ -2,9 +2,8 @@ import SwiftUI
 
 /// The whole screen of the trail: one path across a valley to the plate on
 /// the horizon, everyone's face where their week has taken them, and the
-/// lifter's own stretch in blue. It fills its frame, keeps clear of `covered`
-/// points at the bottom, where a panel floats, and holds the plate below
-/// `words` points at the top, where a title stands on the sky.
+/// lifter's own stretch in blue. It fills its frame and keeps clear of
+/// `covered` points at the bottom, where a panel floats.
 public struct TrailValley<Face: View>: View {
     private let walkers: [TrailWalker]
     /// Whose stretch of the path is blue.
@@ -15,7 +14,9 @@ public struct TrailValley<Face: View>: View {
     private let face: (TrailWalker, CGFloat) -> Face
     @State private var memo = TrailCrowdMemo<TrailDepth>()
 
-    /// - Parameter face: a person's round picture, drawn at the size it is given.
+    /// - Parameters:
+    ///   - words: points at the top that words take, so the sun stands under them, never behind.
+    ///   - face: a person's round picture, drawn at the size it is given.
     public init(
         walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat, words: CGFloat = 0,
         @ViewBuilder face: @escaping (TrailWalker, CGFloat) -> Face
@@ -33,8 +34,7 @@ public struct TrailValley<Face: View>: View {
         GeometryReader { proxy in
             let size = proxy.size
             let trail = TrailDepth(
-                size: size, horizon: TrailDepth.horizon(in: size, under: words),
-                foot: max(size.height - covered + 20, size.height * 0.5),
+                size: size, horizon: size.height * 0.33, foot: max(size.height - covered + 20, size.height * 0.5),
                 furthest: walkers.first?.metres ?? 0)
             let crowd = memo.crowd(walkers, on: trail) {
                 TrailCrowd(walkers, width: size.width) { metres in
@@ -44,12 +44,15 @@ public struct TrailValley<Face: View>: View {
             }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    ValleyPainter(trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres)
-                        .paint(in: context)
+                    ValleyPainter(
+                        trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres, words: words
+                    )
+                    .paint(in: context)
                 }
                 .clipped()
                 TrailFaces(
-                    walkers: walkers, crowd: crowd, me: me, light: light, sun: ValleyPainter.sun(over: trail).midX,
+                    walkers: walkers, crowd: crowd, me: me, light: light,
+                    sun: ValleyPainter.sun(over: trail, under: words).midX,
                     face: face)
             }
         }
@@ -59,11 +62,13 @@ public struct TrailValley<Face: View>: View {
 }
 
 /// Draws the sky, the valley, the path and its trees.
-struct ValleyPainter {
+private struct ValleyPainter {
     let trail: TrailDepth
     let light: TrailLight
     /// How far the lifter has been.
     let mine: Double?
+    /// How much of the top the page's words take.
+    let words: CGFloat
 
     private var width: CGFloat { trail.size.width }
     private var height: CGFloat { trail.size.height }
@@ -78,16 +83,18 @@ struct ValleyPainter {
         Peak(0.1, 0.8, 0.35, 0.4), Peak(0.9, 0.79, 0.4, 0.35), Peak(0.34, 0.86, 0.3, 0.3), Peak(0.7, 0.86, 0.3, 0.3),
     ]
 
-    /// The plate, on the horizon and clear of the words at the top.
-    static func sun(over trail: TrailDepth) -> CGRect {
-        let radius = trail.sunRadius
+    /// The plate, on the horizon and clear of the words at the top: more of
+    /// them sinks it further behind the mountains.
+    static func sun(over trail: TrailDepth, under words: CGFloat) -> CGRect {
+        let radius = min(trail.size.width * 0.23, trail.horizon * 0.33)
         return CGRect(
-            x: trail.size.width * 0.6 - radius, y: trail.horizon * 0.8 - radius, width: radius * 2, height: radius * 2)
+            x: trail.size.width * 0.6 - radius, y: max(trail.horizon * 0.8 - radius, words), width: radius * 2,
+            height: radius * 2)
     }
 
     func paint(in context: GraphicsContext) {
         let backdrop = CGSize(width: width, height: trail.horizon * 1.16)
-        let painter = LandPainter(size: backdrop, light: light, sun: Self.sun(over: trail))
+        let painter = LandPainter(size: backdrop, light: light, sun: Self.sun(over: trail, under: words))
         painter.sky(in: context)
         painter.mountains(.init(peaks: Self.far, inks: light.far, foot: trail.horizon + 8, seed: 11), in: context)
         painter.mountains(.init(peaks: Self.near, inks: light.near, foot: trail.horizon + 8, seed: 50), in: context)

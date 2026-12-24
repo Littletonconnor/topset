@@ -124,22 +124,19 @@ build_destination="generic/platform=iOS Simulator"
 # One set of settings for the tests and the app build. Xcode builds remote
 # packages with warnings suppressed, a flag the Swift driver refuses next to
 # warnings-as-errors; turning suppression off lets both apply, so Apple's
-# runtime packages must build warning-free too. Compilation caching stays
-# off: writing every compiler output to its store costs time, and CI saw no
-# faster compiles from restoring it. The index store only serves Xcode's editor, so
+# runtime packages must build warning-free too. Compilation caching is
+# off unless COMPILE_CACHE is set (below). The index store only serves Xcode's editor, so
 # command-line builds skip it. Each build ends with Xcode's timing summary:
 # the time spent in each kind of build step, so CI logs show where it goes.
 #
-# Explicitly built modules stay off: the driver's dependency scan before
+# Explicitly built modules stay off without the cache: the driver's dependency scan before
 # every module cost more than it saved (a clean build on a Mac took 99 s
 # with them, 68 s without).
 settings=(
   ARCHS=arm64
   CODE_SIGNING_ALLOWED=NO
   SWIFT_TREAT_WARNINGS_AS_ERRORS=NO SWIFT_SUPPRESS_WARNINGS=NO
-  COMPILATION_CACHE_ENABLE_CACHING=NO
   COMPILER_INDEX_STORE_ENABLE=NO
-  SWIFT_ENABLE_EXPLICIT_MODULES=NO
   # Warnings are errors, set here rather than by SWIFT_TREAT_WARNINGS_AS_ERRORS
   # because the compiler takes the last of these flags and Xcode puts that
   # setting's flag after these. Swift 6.4 warns about swift-openapi-runtime
@@ -153,6 +150,22 @@ settings=(
 # a later build recompiles just the files that changed, as on a Mac.
 if [[ -n "${CI:-}" ]]; then
   settings+=(SWIFT_COMPILATION_MODE=wholemodule)
+fi
+# The iOS check keeps what the compiler produced in build/CompileCache, which
+# the workflow carries from one run to the next, so a module is compiled again
+# only when its own code or a module it uses changed. Swift caches only
+# explicitly built modules. The remarks say whether each compile was found in
+# the cache; compile() counts them.
+if [[ -n "${COMPILE_CACHE:-}" ]]; then
+  settings+=(
+    COMPILATION_CACHE_ENABLE_CACHING=YES
+    COMPILATION_CACHE_CAS_PATH="$PWD/build/CompileCache"
+    COMPILATION_CACHE_LIMIT_SIZE=1G
+    COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES
+    SWIFT_ENABLE_EXPLICIT_MODULES=YES
+  )
+else
+  settings+=(COMPILATION_CACHE_ENABLE_CACHING=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO)
 fi
 
 # Boots the simulator unless it is already up. xcodebuild leaves a simulator
@@ -172,6 +185,10 @@ compile() {
   mkdir -p "$PWD/build"
   xcodebuild "$@" -showBuildTimingSummary 2>&1 | tee "$PWD/build/$name.log" |
     awk '/Build Timing Summary/ { summary = 1 } summary || /: (error|warning): / || /\*\* [A-Z -]+ FAILED \*\*/'
+  if [[ -n "${COMPILE_CACHE:-}" ]]; then
+    echo "ios: compile cache: $(grep -ciE 'cache hit' "$PWD/build/$name.log" || true) lines say hit," \
+      "$(grep -ciE 'cache miss' "$PWD/build/$name.log" || true) say miss; $(du -sh "$PWD/build/CompileCache" | cut -f1) kept"
+  fi
 }
 
 # Siri, Shortcuts and the controls only see intents that Xcode wrote into the
@@ -381,6 +398,34 @@ print_new_baselines() {
     done
 }
 
+# Prints how long each test target ran and its slowest tests, because the
+# tests take a third of the CI job and xcodebuild -quiet says nothing of where.
+slowest_tests() {
+  xcrun xcresulttool get test-results tests --path "$1" --compact | python3 -c '
+import json, sys
+bundles, cases = {}, []
+def walk(node, bundle):
+    kind = node.get("nodeType", "")
+    if kind.endswith("test bundle"):
+        bundle = node["name"]
+    if kind == "Test Case":
+        seconds = node.get("durationInSeconds") or 0
+        bundles[bundle] = bundles.get(bundle, 0) + seconds
+        cases.append((seconds, bundle, node["name"]))
+        return
+    for child in node.get("children", []):
+        walk(child, bundle)
+for root in json.load(sys.stdin)["testNodes"]:
+    walk(root, "?")
+print("ios: seconds of tests in each target (they overlap, so they add up to more than the wait):")
+for bundle, seconds in sorted(bundles.items(), key=lambda item: -item[1]):
+    print(f"  {seconds:7.1f}  {bundle}")
+print("ios: slowest tests:")
+for seconds, bundle, name in sorted(cases, reverse=True)[:25]:
+    print(f"  {seconds:7.1f}  {bundle}  {name}")
+'
+}
+
 case "${1:-}" in
   boot)
     find_simulator
@@ -443,6 +488,7 @@ case "${1:-}" in
       exit 65
     fi
     echo "ios: tests passed, ${SECONDS}s in"
+    slowest_tests "$results" || echo "ios: could not read how long each test took"
     exit $intents
     ;;
   screenshots)

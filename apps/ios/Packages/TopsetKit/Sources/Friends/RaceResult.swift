@@ -15,7 +15,8 @@ struct RaceResult: Equatable, Identifiable {
     let title: String
     /// "by 2.3 mi", or "4 of 4 workouts to 3 of 4".
     let detail: String
-    /// The winner's races won against the other, this one with them: "First win", "3 wins".
+    /// The winner's races won against the other, this one with them, and whose
+    /// they are: "Your first win against Jo", "Jo has won 3 against you".
     let wins: String?
 
     /// Nil for any result that is not a race between two people.
@@ -60,14 +61,19 @@ struct RaceResult: Equatable, Identifiable {
             kinds[other.kind] != nil && other.to <= result.to && other.outcome == result.outcome
                 && other.members.contains { $0.athleteID == theirs.athleteID }
         }
+        let name = friend.firstName
         wins =
-            result.outcome == .tied
-            ? nil : count <= 1 ? String(localized: "First win") : String(localized: "\(count) wins")
-    }
-
-    /// The wins on their own line, with the friend's name when they are the friend's.
-    var winsLine: String? {
-        wins.map { outcome == .won ? $0 : String(localized: "\($0) for \(friend.firstName)") }
+            switch result.outcome {
+            case .tied: nil
+            case .won:
+                count <= 1
+                    ? String(localized: "Your first win against \(name)")
+                    : String(localized: "You’ve won \(count) against \(name)")
+            case .lost:
+                count <= 1
+                    ? String(localized: "\(name)’s first win against you")
+                    : String(localized: "\(name) has won \(count) against you")
+            }
     }
 
     /// The card it shares: the lifter's own figure, and the friend only as "a friend".

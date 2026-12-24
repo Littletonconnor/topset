@@ -45,23 +45,24 @@ enum FriendsText {
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    /// "Alex cheered", "Alex and Maya cheered", "Alex, Maya and 2 others cheered"; the reader is "You".
-    static func cheered(_ cheerers: [CheererRecord], meID: String?) -> String? {
-        let names = cheerers.map { $0.athleteID == meID ? "You" : firstName($0.displayName) }
+    /// "Alex", "Alex and Maya", "Alex, Maya and 2 others"; nil for nobody.
+    static func everyone(_ names: [String]) -> String? {
         switch names.count {
-        case 0: return nil
-        case 1: return "\(names[0]) cheered"
-        case 2: return "\(names[0]) and \(names[1]) cheered"
-        case 3: return "\(names[0]), \(names[1]) and \(names[2]) cheered"
-        default: return "\(names[0]), \(names[1]) and \(names.count - 2) others cheered"
+        case 0: nil
+        case 1: names[0]
+        case 2: "\(names[0]) and \(names[1])"
+        case 3: "\(names[0]), \(names[1]) and \(names[2])"
+        default: "\(names[0]), \(names[1]) and \(names.count - 2) others"
         }
     }
 
-    /// "245 lb × 6 @ 8", in the reader's unit.
-    static func topSet(_ top: FriendLiftRecord.TopSet, unit: WeightUnit = .current) -> String {
+    /// "245 lb × 6 @ 8", in the reader's unit and effort scale.
+    static func topSet(
+        _ top: FriendLiftRecord.TopSet, unit: WeightUnit = .current, effort: EffortScale = .current
+    ) -> String {
         let base = "\(loadLabel(top.loadLb, unit: unit)) × \(top.reps)"
         guard let rpe = top.rpe else { return base }
-        return "\(base) @ \(rpe)"
+        return base + effort.after(Double(rpe))
     }
 
     /// The first word of a display name, for tight rows: "Alex".
@@ -84,15 +85,15 @@ enum FriendsText {
 
     /// What the lifter's own level waits on: their sex in the profile first,
     /// then a heavy enough set and a body weight.
-    static func levelHint(sex: String?) -> String {
+    static func levelHint(sex: String?, effort: EffortScale = .current) -> String {
         guard sex == "female" || sex == "male" else {
             return String(
                 localized: "Set your sex in You › Profile to see your level on each lift. Friends see only its name.")
         }
+        let hard = effort == .rpe ? String(localized: "at RPE 8 or harder") : String(localized: "with 2 or fewer left")
         return String(
             localized:
-                "Your level shows after a set of 10 reps or fewer at RPE 8 or harder, with a body weight logged in You › Body."
-        )
+                "Your level shows after a set of 10 reps or fewer \(hard), with a body weight logged in You › Body.")
     }
 
     /// "6 lifts to compare".

@@ -7,17 +7,10 @@ import SwiftUI
 struct RaceResultMissing: View {
     let older: ChallengeResultRecord?
 
-    /// How far down the page the words reach.
-    @State private var wordsBottom: CGFloat = 0
-
     var body: some View {
-        TrailValley(walkers: [], me: nil, light: .dusk, covered: 0, words: wordsBottom) { _, _ in EmptyView() }
-            .ignoresSafeArea()
-            .overlay(alignment: .top) {
-                RaceTitle(
-                    older.map { ChallengeText.outcome($0) } ?? String(localized: "Result on its way"),
-                    detail: older.map(ChallengeText.what) ?? String(localized: "It shows here once Topset syncs."),
-                    bottom: $wordsBottom)
-            }
+        RaceValley(
+            title: older.map { ChallengeText.outcome($0) } ?? String(localized: "Result on its way"),
+            detail: older.map(ChallengeText.what) ?? String(localized: "It shows here once Topset syncs.")
+        ) { _, _ in EmptyView() }
     }
 }

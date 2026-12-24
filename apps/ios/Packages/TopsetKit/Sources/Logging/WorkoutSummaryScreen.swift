@@ -64,11 +64,12 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if let week, showsOwnBar(week) { OwnBarAfterWorkout(week: week) }
-                if let moment = summary.moment { SummaryMoment(moment: moment) }
-                if let week = summary.week {
-                    SummaryWeek(week: week, showsCount: !(self.week.map(showsOwnBar) ?? false))
+                if let bar = ownBar {
+                    OwnBarAfterWorkout(week: bar, next: summary.week?.next)
                 }
+                if let moment = summary.moment { SummaryMoment(moment: moment) }
+                // The bar above already counts the week, so the seven discs would say it twice.
+                if ownBar == nil, let week = summary.week { SummaryWeek(week: week) }
                 if let deload {
                     DeloadOfferCard(
                         headline: deload.headline, detail: deload.detail,
@@ -122,8 +123,8 @@ struct WorkoutSummaryScreen: View {
         .onAppear { deload = result.earlyDeload }
     }
 
-    /// The lifter's own bar, once this workout has a plate on it.
-    private func showsOwnBar(_ week: FinishWeek) -> Bool { week.plates.last?.isToday == true }
+    /// The week for the lifter's own bar, once this workout has a plate on it.
+    private var ownBar: FinishWeek? { week.flatMap { $0.plates.last?.isToday == true ? $0 : nil } }
 
     private var shareMoments: [ShareMoment] {
         let bests = Set(result.bests.map(\.exerciseID))

@@ -1,19 +1,17 @@
 // Friends: a friendship is made only through a friend link, both ways at
 // once; each friend's figures pass through their sharing switches; remove,
-// block and report end it; a stranger reads and cheers nothing.
+// block and report end it; a stranger reads nothing.
 import { FriendPage, FriendsTab } from "@topset/schema/friends.ts";
 import { AthleteID, FriendReportID } from "@topset/schema/ids.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { athletes } from "../src/db/athletes.ts";
 import { userCaller } from "../src/services/caller.ts";
-import { cheerWorkout, uncheerWorkout } from "../src/services/friendCheers.ts";
 import { acceptFriendInvite, getFriendInvite, getFriendLink, replaceFriendLink } from "../src/services/friendLinks.ts";
 import { friendPage, friendsTab } from "../src/services/friendReads.ts";
 import { blockFriend, putFriendSharing, removeFriend, reportFriend } from "../src/services/friendships.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { newId } from "../src/services/ids.ts";
-import { listSessions } from "../src/services/sessions.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
@@ -45,14 +43,6 @@ async function pair() {
   const ben = await lifter("Ben");
   await befriend(ana, ben);
   return { ana, ben };
-}
-
-async function firstSession(of: Lifter) {
-  const [session] = await listSessions(deps(), of, { from: "2026-12-01", to: "2026-12-31" });
-  if (session === undefined) {
-    throw new Error("week3 seeds sessions");
-  }
-  return session.id;
 }
 
 beforeAll(async () => {
@@ -121,8 +111,6 @@ describe("the Friends tab", () => {
     expect(tab.people.find((p) => p.athlete_id === ben.athleteId)?.week).toBeNull();
     expect(tab.latest).toEqual([]);
     expect(tab.strength).toEqual([]);
-    const refused = await cheerWorkout(deps(), ana, { owner: ben.athleteId, sessionId: await firstSession(ben) });
-    expect(isFailure(refused)).toBe(true);
   });
 
   it("gives levels once the lifter's standards and body weight are known", async () => {
@@ -133,29 +121,6 @@ describe("the Friends tab", () => {
     expect(bens.length).toBeGreaterThan(0);
     expect(bens.some((row) => row.level !== null)).toBe(true);
     expect(rows.filter((r) => r.athlete_id === ana.athleteId).every((r) => r.level === null)).toBe(true);
-  });
-});
-
-describe("cheers", () => {
-  it("show on the friend's workout, and can be taken back", async () => {
-    const { ana, ben } = await pair();
-    const sessionId = (await friendsTab(deps(), ana)).latest[0]?.session_id;
-    if (sessionId === undefined) {
-      throw new Error("Ben has a recent workout");
-    }
-    expect(await cheerWorkout(deps(), ana, { owner: ben.athleteId, sessionId })).toBeNull();
-    expect(await cheerWorkout(deps(), ana, { owner: ben.athleteId, sessionId })).toBeNull();
-    const cheered = (await friendsTab(deps(), ana)).latest.find((w) => w.session_id === sessionId);
-    expect(cheered?.cheered).toBe(true);
-    expect(cheered?.cheered_by).toEqual([{ athlete_id: ana.athleteId, display_name: "Ana" }]);
-    await uncheerWorkout(deps(), ana, { owner: ben.athleteId, sessionId });
-    expect((await friendsTab(deps(), ana)).latest.find((w) => w.session_id === sessionId)?.cheered).toBe(false);
-  });
-
-  it("can't reach a stranger's workout", async () => {
-    const [ana, cal] = [await lifter("Ana"), await lifter("Cal")];
-    const refused = await cheerWorkout(deps(), ana, { owner: cal.athleteId, sessionId: await firstSession(cal) });
-    expect(isFailure(refused) && refused.error.code).toBe("not_found");
   });
 });
 

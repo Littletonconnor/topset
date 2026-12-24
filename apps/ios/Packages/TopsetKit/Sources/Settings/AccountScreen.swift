@@ -5,14 +5,13 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Account: your photo, how you signed in, sync, signing out and deleting the
+/// You › Account: your photo, how you signed in, signing out and deleting the
 /// account. Signing out syncs first and says what would be left behind. Deleting
 /// asks first, in the same place, and removes the account on the server too,
 /// as the App Store requires. A lifter who started without an account signs
 /// in here instead, and Delete my data clears this iPhone.
 struct AccountScreen: View {
     let athlete: Athlete
-    let syncStatus: SyncService.Status
     /// Opens the sign-in sheet, for a lifter without an account.
     let onSignIn: () -> Void
     /// Sends what is waiting and says what is still only on this phone.
@@ -45,7 +44,7 @@ struct AccountScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Whose training this is, and that it's only here until they sign in; the Sync row says the rest. The face is the same as beside your edits in Programs.
+    /// Whose training this is, and that it's only here until they sign in. The face is the same as beside your edits in Programs.
     private var scene: some View {
         SceneSection(
             SceneCard(
@@ -75,15 +74,6 @@ struct AccountScreen: View {
             } label: {
                 SettingsLabel("Member since", symbol: "calendar")
             }
-        }
-        Section {
-            NavigationLink(value: SettingsPage.sync) {
-                SettingsLabel(
-                    "Sync", verbatimDetail: SettingsScreen.text(for: syncStatus),
-                    symbol: "externaldrive.badge.checkmark")
-            }
-        } footer: {
-            Text("Logging works offline. Changes sync when you're back online.")
         }
         SignOutSection(check: onCheckSignOut, signOut: onSignOut)
         DeleteSection(

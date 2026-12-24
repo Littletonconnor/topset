@@ -80,6 +80,10 @@ struct RootView: View {
         .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in
             WeightUnitSetting.shared.unit = unit ?? .pounds
         }
+        // And every effort, RPE or the reps left.
+        .onChange(of: athletes.first?.experience, initial: true) { _, experience in
+            EffortScaleSetting.shared.scale = EffortScale(experience)
+        }
         // System blue as text is under 4.5:1 in light mode, so tinted controls use
         // the accent-text token, which deepens there.
         .tint(Palette.accentText)
