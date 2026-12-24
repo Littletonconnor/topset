@@ -46,6 +46,9 @@ struct LiftSceneLayout: Equatable {
     /// On a treadmill, in a gym.
     var indoors = false
 
+    /// The lifter stands so far to one side that words go on the other, over the sky.
+    var hasWordsBeside: Bool { across > 0.65 }
+
     /// The drawing's square side.
     var figure: CGFloat { min(size.height * share, size.width * 0.8) }
     /// Where the lifter's feet are.
