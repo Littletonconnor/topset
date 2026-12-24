@@ -20,11 +20,21 @@ struct RunningWordsTests {
         #expect(words.week(walk) == "1 walk")
     }
 
-    @Test("length reads in hours and minutes")
-    func length() {
-        #expect(words.length(49 * 60) == "49 min")
-        #expect(words.length(3 * 3600) == "3 h")
-        #expect(words.length(3599) == "1 h")
+    @Test("a week in time counts rides first, and names only what it holds")
+    func cardioWeek() throws {
+        func week(_ families: [CardioFamily]) throws -> String {
+            let pieces = families.map { CardioWeek.Piece(localDate: "2026-12-21", seconds: 1800, family: $0) }
+            return words.week(try #require(CardioWeek.last(1, of: pieces, through: "2026-12-22").first))
+        }
+        #expect(try week([.walk, .run, .ride, .ride]) == "2 rides, 1 run, 1 walk")
+        #expect(try week([.ride, .other, .other]) == "1 ride, 2 other")
+        #expect(try week([.other, .other]) == "2 sessions")
+    }
+
+    @Test("a kind goes by its name on the Cardio sheet, or the catalog's")
+    func titles() {
+        #expect(words.title("spin-bike") == "Spin class")
+        #expect(words.title("open-water-swim") == "Open-Water Swim")
     }
 
     @Test("a row leaves out a time that was not logged")

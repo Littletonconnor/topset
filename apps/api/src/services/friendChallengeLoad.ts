@@ -11,13 +11,20 @@ export type ChallengeRow = typeof challenges.$inferSelect;
 export type MemberRow = typeof challengeMembers.$inferSelect;
 export type ResultRow = typeof challengeResults.$inferSelect;
 
+/** What a member planned in one week, as it stood when that week began. */
+export interface FrozenPlan {
+  readonly days: number;
+  /** Working sets; null in weeks frozen before races counted sets. */
+  readonly sets: number | null;
+}
+
 export interface ChallengeWorld {
   readonly challenges: readonly ChallengeRow[];
   /** Every member row of those challenges, declined ones included. */
   readonly members: readonly MemberRow[];
   readonly people: ReadonlyMap<AthleteID, { name: string; tz: string }>;
-  /** Frozen planned days by `${athleteId}:${challengeId}:${weekOf}`. */
-  readonly plans: ReadonlyMap<string, number>;
+  /** Frozen plans by `${athleteId}:${challengeId}:${weekOf}`. */
+  readonly plans: ReadonlyMap<string, FrozenPlan>;
   readonly results: readonly ResultRow[];
 }
 
@@ -52,7 +59,9 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
     challenges: rows,
     members,
     people: new Map(named.map((row) => [row.id, { name: row.name, tz: row.tz }])),
-    plans: new Map(plans.map((p) => [planKey(p.athleteId, p.challengeId, p.weekOf), p.planned])),
+    plans: new Map(
+      plans.map((p) => [planKey(p.athleteId, p.challengeId, p.weekOf), { days: p.planned, sets: p.plannedSets }]),
+    ),
     results,
   };
 }

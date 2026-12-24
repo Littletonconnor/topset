@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { ExerciseID, SessionID } from "../ids.ts";
 import { LocalDate, Rpe } from "../primitives.ts";
-import { ReadinessBand, SetType } from "../log.ts";
+import { CardioEffort, ReadinessBand, SetType } from "../log.ts";
 import { Muscle } from "../vocab.ts";
 import { Cursor, ExerciseRef, Period, PrKind, readEnvelope } from "./envelope.ts";
 import { AdjustedDay } from "./readPlan.ts";
@@ -55,13 +55,17 @@ export const GetSessionsOutput = z.object({
           display: z.string(),
           prs: z.array(PrKind),
           note: z.string().nullable(),
-          /** A run's or walk's pace and heart rate; null for every other exercise. */
+          /** Cardio's heart rate and how hard it felt, with a run's or walk's pace; null for a lift. */
           run: z
             .object({
-              /** "8:43 /mi", in the lifter's unit; null without both distance and time. */
+              /** Runs and walks: "8:43 /mi", in the lifter's unit; null without both distance and time. */
               pace: z.string().nullable(),
               avg_bpm: z.number().int().nullable(),
               max_bpm: z.number().int().nullable(),
+              /** In the lifter's words, not RPE; null when they didn't say. */
+              effort: CardioEffort.nullable(),
+              /** Seconds in heart rate zones 1 to 5, easiest first; left out when nothing measured them. */
+              zone_seconds: z.array(z.number().int().min(0)).length(5).optional(),
               /** detail "sets" only: each split, "Mile 1 · 8:58 · 141 bpm". */
               splits: z.array(z.string()).optional(),
             })

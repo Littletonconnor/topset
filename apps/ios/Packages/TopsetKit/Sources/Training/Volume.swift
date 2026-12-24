@@ -33,8 +33,10 @@ public struct WeekVolume: Codable, Hashable, Sendable {
     mutating func add(_ entry: SessionExerciseInput, _ exercise: ExerciseInput, bodyweightLb: Double?) {
         var hardSets = 0.0
         var tonnage = 0.0
+        // Cardio is a day trained, never a hard set.
+        let lifts = !CardioExercises.isCardio(entry.exerciseId)
         for set in entry.sets {
-            hardSets += SetMath.hardSetCredit(set)
+            if lifts { hardSets += SetMath.hardSetCredit(set) }
             tonnage += SetMath.tonnage(set, exercise.traits, bodyweightLb: bodyweightLb)
         }
         if hardSets > 0 {

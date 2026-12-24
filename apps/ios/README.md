@@ -26,7 +26,7 @@ Leave out `--seed` to start from onboarding, or choose another lifter:
 | `layoff`      | Back after five weeks away                               |
 | `no-program`  | Three weeks logged without a program or an AI            |
 | `year`        | A year of training                                       |
-| `runner`      | Lifting, with 12 weeks of runs and walks                 |
+| `runner`      | Lifting, with 12 weeks of runs, walks and spin classes   |
 | `friends`     | `week3`, with friends and races                          |
 
 The full list is in [`DemoSeed.swift`](Packages/TopsetKit/Sources/Store/DemoSeed.swift).

@@ -2,7 +2,7 @@
   "meta": {
     "version": "0.7.0",
     "generated": "2026-12-23",
-    "count": 1749,
+    "count": 1752,
     "vocab": {
       "movement_pattern": [
         "ankle_dorsiflexion",
@@ -45286,6 +45286,93 @@
       "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "cardio"
+    },
+    {
+      "id": "hiit-class",
+      "name": "HIIT Class",
+      "aliases": [
+        "hiit",
+        "interval class",
+        "circuit class",
+        "bootcamp",
+        "orangetheory",
+        "f45"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "cardio",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "dance-class",
+      "name": "Dance Class",
+      "aliases": [
+        "zumba",
+        "dance cardio",
+        "dance fitness"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "quads",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "cardio",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "mixed-cardio",
+      "name": "Mixed Cardio",
+      "aliases": [
+        "cardio class",
+        "gym class",
+        "cardio circuit"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "cardio",
+      "equipment_badge": "bodyweight"
     },
     {
       "id": "sandbag-drag",

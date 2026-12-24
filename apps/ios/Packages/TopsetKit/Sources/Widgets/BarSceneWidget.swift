@@ -33,6 +33,6 @@ struct BarSceneWidget<Bar: View, Words: View>: View {
                 words(plain ? Palette.ink : light.ink, plain ? Palette.ink2 : light.ink)
                     .frame(maxWidth: small ? .infinity : 136, maxHeight: .infinity, alignment: .topLeading)
             }
-            .containerBackground(for: .widget) { Landscape(light: light) }
+            .containerBackground(for: .widget) { Landscape(light: light, hasLowHills: !small) }
     }
 }

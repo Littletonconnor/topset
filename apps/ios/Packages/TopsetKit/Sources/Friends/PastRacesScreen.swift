@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Past races, and the challenges from before them: the reader's trophy case, then every result of the last
+/// Past challenges: the reader's trophy case, then every result of the last
 /// year by month, newest first, each as the picture it ended with, who won and everyone's score. A row
 /// opens that result's page, and a trophy its story.
 struct PastRacesScreen: View {
@@ -16,7 +16,7 @@ struct PastRacesScreen: View {
     @State private var story: TrophyCountRecord?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
-    /// The results that were races, by id; older kinds of challenge have no picture.
+    /// The results between two people, by id; older kinds of challenge have no picture.
     @State private var races: [String: RaceResult] = [:]
 
     private var challenges: ChallengesRecord { states.first?.challenges ?? .empty }
@@ -44,7 +44,7 @@ struct PastRacesScreen: View {
         .sheet(item: $story) { trophy in
             TrophyStorySheet(kind: trophy.kind, count: trophy.count, past: challenges.past, sync: sync)
         }
-        .navigationTitle("Past races")
+        .navigationTitle("Past challenges")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -86,11 +86,11 @@ struct PastRacesScreen: View {
         .buttonStyle(.plain)
     }
 
-    /// How the race ended, or for an older challenge its lift, or the land everyone was on.
+    /// How it ended, or for an older challenge its lift, or the land everyone was on.
     @ViewBuilder
     private func picture(_ result: ChallengeResultRecord) -> some View {
         if let race = races[result.id] {
-            RacePicture(kind: race.kind, sides: [race.me, race.friend], faceSize: 32)
+            RacePicture(kind: race.kind, sides: race.sides, faceSize: 32)
         } else {
             LiftScene(result.exerciseID ?? "back-squat", light: TrailLight(at: .now))
         }

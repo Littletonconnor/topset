@@ -7,8 +7,8 @@ import Training
 
 /// One lift's page, the one every way into a lift lands on: the History
 /// tab's Lifts list, a lift on a day, or a lift's History pill in a workout.
-/// A lift reads top to bottom in the order a lifter asks: what's my max,
-/// how often do I do it, and at what weights and reps, then every session.
+/// A lift opens on one chart that answers how its weight has moved and how
+/// often it is done, then next time and every session.
 /// A hold, carry or piece of cardio charts its own best
 /// over two tabs instead. The figures load off the main thread; the screen
 /// draws at once.
@@ -34,15 +34,13 @@ public struct ExerciseScreen: View {
 
     @Environment(\.modelContext) var context
     @State var history: ExerciseHistory?
-    /// The window's steps, gaps and bests, built off the main actor.
-    @State var figures = ExerciseHistory.Figures.empty
-    @State var period: Period = .sixMonths
+    /// The lift's chart for the range, built off the main actor.
+    @State var dots: LiftDots?
+    /// The workout the lift's chart is touched on, or the day the page was opened from.
+    @State var selectedDot: LiftDots.Dot?
+    @State var period: Period = .year
     @State var tab: Tab = .measure
-    /// In how many recent weeks the lift was done, for How often.
-    @State var weeks: LiftWeeks?
-    /// The most reps at the weights done most lately, for Reps at your weights.
-    @State var repsAtWeight: RepsAtWeight?
-    /// The session the chart is touched on, or the day the page was opened from.
+    /// The session a hold's, carry's or cardio's chart is touched on.
     @State var selected: TrendChart.Point?
     /// Every session as a row, worked out once on load.
     @State var rows: [SessionRows.Row] = []
@@ -50,13 +48,10 @@ public struct ExerciseScreen: View {
     @State var weekSets = WeekSets([], since: .distantPast)
     /// The note pinned to this exercise ("Seat 4, pin 6"), shown under its name.
     @State var pinned: String?
-    /// How sure Topset is of the lift: "Finding its weight" while it learns,
-    /// and the range strength is likely in.
+    /// How sure Topset is of the lift: "Finding its weight" while it learns.
     @State var calibration: Calibration?
-    /// Last time, records and strength, worked out once on load.
-    @State var lift = LiftPageFigures(ExerciseHistory(sessions: []), calibration: nil)
-    /// The gym its plates come from.
-    @State var gym = WeightUnit.current.standardGym
+    /// The latest workout with it.
+    @State var lastTime: LastTime?
     /// What the progression rule has you do next time.
     @State var nextTime: (target: String, because: String)?
     @State var showsSessions = false
@@ -74,9 +69,9 @@ public struct ExerciseScreen: View {
     }
 
     public var body: some View {
-        // Every run and walk leads to Runs and walks: distance by week, not a lift's charts.
+        // Every run and walk leads to Cardio: distance by week, not a lift's charts.
         if RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID) {
-            RunsAndWalksScreen()
+            CardioScreen()
         } else {
             liftBody
         }
@@ -87,16 +82,14 @@ public struct ExerciseScreen: View {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header
                 if let history {
-                    if !history.sessions.isEmpty { guideRow }
-                    if let nextTime {
-                        NextTimeCard(target: nextTime.target, because: nextTime.because)
-                    }
-                    if let last = lift.lastTime { LastTimeCard(last: last) }
                     if history.sessions.isEmpty {
+                        NextTimeCard(next: nextTime, last: nil)
                         firstTime
                     } else if measureBest == nil {
-                        liftPage(history)
+                        liftPage
                     } else {
+                        guideRow
+                        NextTimeCard(next: nextTime, last: lastTime)
                         Picker("Chart", selection: $tab) {
                             ForEach(tabs, id: \.self) { Text(verbatim: title(of: $0)).tag($0) }
                         }
@@ -132,47 +125,41 @@ public struct ExerciseScreen: View {
         .task(id: period) {
             // Cancelled when the period changes again, so a slow window never lands late.
             guard let history else { return }
-            let fresh = await ExerciseHistory.figures(history, since: period.start())
+            let fresh = await chart(history, period)
             guard !Task.isCancelled else { return }
-            figures = fresh
+            dots = fresh
             weekSets = WeekSets(history.sessions, since: period.start())
             selected = nil
+            selectedDot = nil
         }
     }
 
     private func load() async {
         let athlete = Profile(context: context).current()
         pinned = athlete?.pinnedNote(for: exerciseID)
-        if let own = athlete?.defaultGym?.input { gym = own }
         calibration = WorkoutLog(context: context).calibration(of: exerciseID)
         if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context) {
             let opening = ProgramBook(context: context).nextOpening(of: exerciseID)
             nextTime = NextTimeCard.target(stats, opening: opening).map { ($0, opening?.because ?? stats.because) }
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
-        let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
-        let often = await LiftWeeks.make(loaded)
-        let atWeight = await RepsAtWeight.make(loaded)
         if !Period.available(since: loaded.sessions.last?.date).contains(period) { period = .all }
         let asked = period
-        var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
+        var fresh = await chart(loaded, asked)
         // The period may have changed while this loaded; build that window instead.
-        if asked != period { fresh = await ExerciseHistory.figures(loaded, since: period.start()) }
+        if asked != period { fresh = await chart(loaded, period) }
         guard !Task.isCancelled else { return }
-        figures = fresh
+        dots = fresh
         rows = SessionRows.rows(loaded, exerciseID: exerciseID)
         records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
-        lift = page
-        weeks = often
-        repsAtWeight = atWeight
+        lastTime = LastTime(loaded, exerciseID: exerciseID)
         weekSets = WeekSets(loaded.sessions, since: period.start())
-        if let day, let step = figures.steps.first(where: { LocalDate.string(for: $0.date) == day }),
-            figures.steps.count >= LiftPageFigures.lineFrom
-        {
-            selected = TrendChart.Point(
-                id: step.id, date: step.date, value: WeightUnit.current.fromPounds(step.trendLb))
-        }
+        if let day { selectedDot = fresh.dots.first { LocalDate.string(for: $0.date) == day } }
         history = loaded
+    }
+
+    private func chart(_ history: ExerciseHistory, _ period: Period) async -> LiftDots {
+        await LiftDots.make(history, since: period.start(), bodyweight: exercise?.loadingType == .bodyweight)
     }
 
     /// The ranges worth offering for this lift.

@@ -1,23 +1,27 @@
-// One member's score in one period of a challenge: plan
-// points for a week or a league week, pace for a duel, and
+// One member's score in one period of a challenge: sets done of sets planned for
+// a week between two, plan points for a league week, pace for a duel, and
 // days trained against days planned for a goal. Planned days come from the
 // week's frozen plan, or from the plan as it stands for a week not yet frozen
 // or a program that has grown since.
 import { duelScore, planPoints } from "@topset/training/challengeScore.ts";
 import { metresIn, milesScore } from "@topset/training/milesScore.ts";
-import { daysBetween } from "@topset/training/weeks.ts";
+import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import type { Period } from "./friendChallengeDates.ts";
 import { weeksIn } from "./friendChallengeDates.ts";
 import { planKey } from "./friendChallengeLoad.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow } from "./friendChallengeLoad.ts";
 import type { Lifter } from "./friendFigures.ts";
-import { plannedIn, programmedIn } from "./friendPlan.ts";
+import { plannedIn, programmedIn, programmedSetsIn } from "./friendPlan.ts";
 
 /** Kinds scored by distance run, challenges and results alike. */
 const RUN_KINDS: ReadonlySet<string> = new Set(["miles", "miles_goal", "miles_week", "miles_race"]);
 
 /** Days a week assumed for a lifter with no program and no usual days set. */
 const DEFAULT_DAYS = 3;
+/** Sets a workout assumed for a lifter with no program and no recent workouts. */
+const DEFAULT_SETS = 15;
+/** How far back a lifter with no program shows how many sets they usually do. */
+const USUAL_SETS_DAYS = 56;
 
 export interface MemberScore {
   readonly score: number;
@@ -26,6 +30,9 @@ export interface MemberScore {
   readonly planned: number;
   /** Metres run in the span, for a miles duel or miles goal; null otherwise. */
   readonly metres: number | null;
+  /** Working sets done and planned in the span, for a week between two. */
+  readonly sets?: number;
+  readonly plannedSets?: number;
   /** The days trained in the span, "2026-12-16", for a result's replay. */
   readonly days?: readonly string[];
 }
@@ -45,7 +52,26 @@ export function planFor(lifter: Lifter, week: Pick<Week, "from" | "to">): number
  */
 function plannedFor(context: Pick<Context, "world" | "challenge">, lifter: Lifter, week: Week): number {
   const frozen = context.world.plans.get(planKey(lifter.id, context.challenge.id, week.weekOf));
-  return frozen === undefined ? planFor(lifter, week) : Math.max(frozen, programmedIn(lifter.plan, week) ?? 0);
+  return frozen === undefined ? planFor(lifter, week) : Math.max(frozen.days, programmedIn(lifter.plan, week) ?? 0);
+}
+
+/** The middle day's sets over the 8 weeks before a week: what a workout is for a lifter with no program. */
+function usualSets(lifter: Lifter, before: string): number {
+  const since = addDays(before, -USUAL_SETS_DAYS);
+  const days = [...lifter.liftSets].filter(([day, sets]) => day >= since && day < before && sets > 0);
+  const sorted = days.map(([, sets]) => sets).toSorted((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? DEFAULT_SETS;
+}
+
+/** Working sets for one week: the program's, or the days planned at the lifter's usual sets a workout. */
+function setsPlanFor(lifter: Lifter, week: Week): number {
+  return programmedSetsIn(lifter.plan, week) ?? Math.round(planFor(lifter, week) * usualSets(lifter, week.from));
+}
+
+/** The week's planned sets, under the same rule as its days: they never shrink, and grow with the program. */
+function plannedSetsFor(context: Pick<Context, "world" | "challenge">, lifter: Lifter, week: Week): number {
+  const frozen = context.world.plans.get(planKey(lifter.id, context.challenge.id, week.weekOf))?.sets ?? null;
+  return frozen === null ? setsPlanFor(lifter, week) : Math.max(frozen, programmedSetsIn(lifter.plan, week) ?? 0);
 }
 
 interface Context {
@@ -54,11 +80,11 @@ interface Context {
   readonly period: Period;
 }
 
-function plannedOver(context: Context, lifter: Lifter): number {
+function plannedOver(context: Context, lifter: Lifter, plan: typeof plannedFor = plannedFor): number {
   const { challenge, period } = context;
   return weeksIn({ from: challenge.startsOn, to: challenge.endsOn })
     .filter((week) => week.to >= period.from && week.from <= period.to)
-    .reduce((sum, week) => sum + plannedFor(context, lifter, week), 0);
+    .reduce((sum, week) => sum + plan(context, lifter, week), 0);
 }
 
 /** Whether a member counts in a period: joined, or left on or after its first day. */
@@ -117,6 +143,14 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
     const counted = member.state === "left" ? Math.min(planned, trained) : planned;
     return { score: trained, gainPct: null, trained, planned: counted, metres: null, days };
   }
+  if (period.kind === "week") {
+    const done = days.reduce((sum, day) => sum + (lifter.liftSets.get(day) ?? 0), 0);
+    const plannedSets = plannedOver(context, lifter, plannedSetsFor);
+    // Sets past the plan never count, so nobody wins a week by overdoing it.
+    const sets = Math.min(Math.round(done), plannedSets);
+    const score = planPoints(sets, plannedSets);
+    return { score, gainPct: null, trained, planned, metres: null, days, sets, plannedSets };
+  }
   return {
     score: planPoints(trained, planned),
     gainPct: null,
@@ -132,7 +166,7 @@ export function plansToFreeze(
   world: Pick<ChallengeWorld, "plans">,
   challenge: ChallengeRow,
   lifters: readonly { member: MemberRow; lifter: Lifter }[],
-): { athleteId: Lifter["id"]; weekOf: string; planned: number }[] {
+): { athleteId: Lifter["id"]; weekOf: string; planned: number; plannedSets: number }[] {
   // Only plan points freeze a plan; distance and a duel's gain need none.
   if (challenge.kind === "duel" || RUN_KINDS.has(challenge.kind)) {
     return [];
@@ -141,6 +175,11 @@ export function plansToFreeze(
     weeksIn({ from: challenge.startsOn, to: challenge.endsOn })
       .filter((week) => week.from <= lifter.today && member.state === "joined")
       .filter((week) => !world.plans.has(planKey(lifter.id, challenge.id, week.weekOf)))
-      .map((week) => ({ athleteId: lifter.id, weekOf: week.weekOf, planned: planFor(lifter, week) })),
+      .map((week) => ({
+        athleteId: lifter.id,
+        weekOf: week.weekOf,
+        planned: planFor(lifter, week),
+        plannedSets: setsPlanFor(lifter, week),
+      })),
   );
 }

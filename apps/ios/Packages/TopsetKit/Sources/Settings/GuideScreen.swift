@@ -51,7 +51,7 @@ struct GuideScreen: View {
         Button(action: onPractice) {
             SceneCard(
                 "barbell-bench-press", title: Text("Practice the basics"),
-                detail: Text("Log, rate, swap and race a friend")
+                detail: Text("Log, rate, swap and challenge a friend")
             ) {
                 Image(systemName: "play.fill")
                     .font(.topsetHeadline)

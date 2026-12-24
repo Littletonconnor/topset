@@ -2,7 +2,23 @@ import Contracts
 import Foundation
 import Training
 
-/// A small figure under a run's or walk's time and distance, already in
+/// What was measured of one piece of cardio.
+public struct CardioMeasures: Sendable {
+    public var exerciseID: String
+    /// 0 when nothing measured a distance.
+    public var metres: Double
+    public var seconds: Double?
+    public var detail: RunDetailRecord?
+
+    public init(exerciseID: String, metres: Double, seconds: Double?, detail: RunDetailRecord?) {
+        self.exerciseID = exerciseID
+        self.metres = metres
+        self.seconds = seconds
+        self.detail = detail
+    }
+}
+
+/// A small figure under a run's, ride's or other cardio's time and distance, already in
 /// words. The finished page and a past one read the same ones in the same order.
 public struct RunFigure: Identifiable, Equatable, Sendable {
     public var label: String
@@ -12,17 +28,24 @@ public struct RunFigure: Identifiable, Equatable, Sendable {
     public var isHeart = false
     public var id: String { label }
 
-    /// Mile time and speed, then heart rate, steps and climb, each only when
-    /// it was measured.
-    public static func all(
-        metres: Double, seconds: Double?, detail: RunDetailRecord?, unit: RunUnit
-    ) -> [RunFigure] {
+    /// Mile time and speed on foot, speed on a ride, 500 m time on a rower;
+    /// then heart rate, steps and climb, each only when it was measured.
+    public static func all(_ measured: CardioMeasures, unit: RunUnit) -> [RunFigure] {
+        let (exerciseID, metres) = (measured.exerciseID, measured.metres)
+        let (seconds, detail) = (measured.seconds, measured.detail)
         let mile = unit == .mi
         var out: [RunFigure] = []
-        if let pace = RunRecords.pace(metres: metres, seconds: seconds, unit: unit), pace > 0 {
-            out.append(
-                RunFigure(
-                    label: mile ? String(localized: "Mile time") : String(localized: "Km time"), value: timeText(pace)))
+        if scale(of: exerciseID) == .metres {
+            if let seconds, seconds > 0, metres > 0 {
+                out.append(RunFigure(label: String(localized: "500 m time"), value: timeText(seconds / metres * 500)))
+            }
+        } else if let pace = RunRecords.pace(metres: metres, seconds: seconds, unit: unit), pace > 0 {
+            if CardioExercises.isOnFoot(exerciseID) {
+                out.append(
+                    RunFigure(
+                        label: mile ? String(localized: "Mile time") : String(localized: "Km time"),
+                        value: timeText(pace)))
+            }
             out.append(
                 RunFigure(
                     label: String(localized: "Avg speed"), value: String(format: "%.1f", 3600 / pace),
@@ -46,5 +69,19 @@ public struct RunFigure: Identifiable, Equatable, Sendable {
                     label: String(localized: "Climb"), value: "\(Int(climb.rounded()))", unit: mile ? "ft" : "m"))
         }
         return out
+    }
+
+    /// Miles or km for a run or a ride, metres for a rower or a swim.
+    public static func scale(of exerciseID: String) -> DistanceUnit {
+        Catalog.exercise(exerciseID)?.distanceUnit ?? .long
+    }
+
+    /// The distance as one large figure, "9.60" and "mi" or "4,180" and "m"; nil when nothing measured one.
+    public static func distance(_ metres: Double, exerciseID: String) -> (value: String, unit: String)? {
+        guard metres > 0 else { return nil }
+        let scale = scale(of: exerciseID)
+        let value = scale.value(ofMetres: metres)
+        let text = scale == .long ? String(format: "%.2f", value) : Int(value).formatted()
+        return (text, scale.symbol().rawValue)
     }
 }

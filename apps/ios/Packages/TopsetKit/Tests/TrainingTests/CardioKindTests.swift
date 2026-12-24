@@ -14,6 +14,12 @@ struct CardioKindTests {
         #expect(CardioKind(exerciseID: "rowing-machine", tracking: .distanceTime) == .rowing)
         #expect(CardioKind(exerciseID: "arc-trainer", tracking: .distanceTime) == .elliptical)
         #expect(CardioKind(exerciseID: "ski-erg", tracking: .distanceTime) == .skiing)
+        #expect(CardioKind(exerciseID: "stair-climber", tracking: .time) == .stairs)
+        #expect(CardioKind(exerciseID: "jump-rope", tracking: .time) == .jumpRope)
+        #expect(CardioKind(exerciseID: "hiit-class", tracking: .time) == .intervals)
+        #expect(CardioKind(exerciseID: "dance-class", tracking: .time) == .dance)
+        #expect(CardioKind(exerciseID: "heavy-bag", tracking: .time) == .boxing)
+        #expect(CardioKind(exerciseID: "mixed-cardio", tracking: .time) == .other)
         #expect(CardioKind(exerciseID: "custom-sled-thing", tracking: .distanceTime) == .other)
     }
 

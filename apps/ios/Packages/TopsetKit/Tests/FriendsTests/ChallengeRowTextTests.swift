@@ -26,12 +26,12 @@ struct ChallengeRowTextTests {
             invitedBy: members[0].athleteID, canPause: false, members: members)
     }
 
-    @Test("a race is named by the friend, and older kinds by what they are")
+    @Test("a challenge is named by the friend, and older kinds by what they are")
     func titles() {
         let two = [member("Ana", me: true), member("Ben Cole")]
-        #expect(ChallengeRowText.title(challenge("a", .week, members: two)) == "Race with Ben")
-        #expect(ChallengeRowText.title(challenge("b", .miles, members: two)) == "Race with Ben")
-        #expect(ChallengeRowText.title(challenge("c", .duel, members: two)) == "Lift duel with Ben")
+        #expect(ChallengeRowText.title(challenge("a", .week, members: two)) == "Challenge with Ben")
+        #expect(ChallengeRowText.title(challenge("b", .miles, members: two)) == "Challenge with Ben")
+        #expect(ChallengeRowText.title(challenge("c", .duel, members: two)) == "One lift challenge with Ben")
         #expect(
             ChallengeRowText.title(challenge("d", .league, members: two + [member("Cy")]))
                 == "12-week race with Ben and 1 more")

@@ -102,43 +102,47 @@ enum Tour {
         Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
         Start(name: "program-checkins", screen: "programs-program", path: ["Check-ins"]),
         Start(name: "programs-all", screen: "programs-library"),
-        Start(name: "programs-run", screen: "programs", path: ["Run or walk"]),
+        Start(name: "programs-run", screen: "programs", path: ["Cardio"]),
         Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
         Start(name: "you-body", screen: "you", path: ["Body"]),
         Start(name: "you-friends", screen: "you", path: ["Friends"]),
-        Start(name: "you-runs", screen: "you", path: ["Apple Health", "Runs from your apps"]),
+        Start(name: "you-runs", screen: "you", path: ["Apple Health", "Cardio from your apps"]),
     ]
 
-    /// Every friends screen and sheet: Friends, a friend, strength, both kinds
-    /// of race, results, trophies, the recap, sharing and adding, then the
+    /// Every friends screen and sheet: Friends, a friend, strength, every kind
+    /// of challenge, results, trophies, the recap, sharing and adding, then the
     /// full bar, a friend's link, one friend with nothing running and no friends.
     static let friends =
         [
-            friend("friends", ["Friends"]), friend("friends-trail", ["Friends", "Trail"]),
-            friend("friends-week", ["Friends", "Riley"]), friend("friends-own-week", ["Friends", "You, "]),
-            friend("friends-workout", ["Friends", "Riley", "Push"]),
-            friend("friends-page", ["Friends", "Riley", "Riley’s page"]),
-            friend("friends-all", ["Friends", "All 7 friends"]),
+            friend("friends", ["Friends"]),
+            friend("friends-page", ["Friends", "Riley, 3 of 4"]),
             friend("friends-strength", ["Friends", "Strength"]),
             friend("friends-board", ["Friends", "Strength", "See all"]),
-            friend("friends-latest", ["Friends", "Latest workouts"]),
-            friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add friends"]),
+            friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add", "Add friends"]),
             friend("friends-recap-share", ["Friends", lastMonth, "Share"]),
-            friend("friends-sharing", ["Friends", "Add friends", "What friends see"]),
-            friend("races-start", ["Friends", "Start"]), friend("races-workouts", ["Friends", "Riley · Workouts"]),
-            friend("races-distance", ["Friends", "Jo · Walks and runs"]),
+            friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),
+            friend("races-start", ["Friends", "Add", "New challenge"]),
+            friend("races-pick-lift", ["Friends", "Add", "New challenge", "One lift", "Pick a lift"]),
+            friend("races-invite", ["Friends", "Answer"]),
+            friend("races-workouts", ["Friends", "Riley is ahead of you"]),
+            friend("races-lift", ["Friends", "You’re ahead of Maya"]),
+            friend("races-distance", ["Friends", "1.3 mi ahead of Jo"]),
             friend("races-together", ["Friends", "Week together with Jo"]),
             friend("races-together-waiting", ["Friends", "Week together with Theo"]),
-            friend("races-result", ["Your race with Jo is in"]), friend("races-past", ["Friends", "Past races"]),
-            friend("races-result-share", ["Your race with Jo is in", "Share"]),
-            friend("races-lost", ["Friends", "Past races", "Riley won"]),
-            friend("friends-trophy", ["Friends", "Past races", "Plan kept"]),
+            friend("races-result", ["Your challenge with Jo is over"]),
+            friend("races-past", ["Friends", "Past challenges"]),
+            friend("races-result-share", ["Your challenge with Jo is over", "Share"]),
+            friend("races-lost", ["Friends", "Past challenges", "Riley won"]),
+            friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),
         ]
         + [
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(
                 name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false,
-                path: ["Friends", "You, ", "See your full bar"]),
+                path: ["You filled your bar"]),
+            Start(
+                name: "friends-trail", screen: "home", seed: "full-bar", taps: false,
+                path: ["Friends", "This week’s trail"]),
             Start(name: "friends-invite", screen: "friend-invite", taps: false),
             Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),
@@ -173,7 +177,7 @@ enum Tour {
     static let largestText =
         (friends + quiet).map { start in
             var start = start
-            // Friends runs long in the largest text, and its races sit at the end.
+            // Friends runs long in the largest text, and its links sit at the end.
             start.pages = start.name == "friends" ? 12 : nil
             start.name += "-largest-text"
             start.textSize = Launch.largestText

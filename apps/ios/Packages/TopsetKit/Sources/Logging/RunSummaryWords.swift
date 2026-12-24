@@ -1,9 +1,10 @@
 import Contracts
 import DesignSystem
 import Foundation
+import Store
 import Training
 
-/// The finished run's words: titles, records and how it compares, in miles
+/// The finished run's, class's or other cardio's words: titles, records and how it compares, in miles
 /// for a lifter on pounds and km on kilograms.
 struct RunSummaryWords {
     let exerciseID: String
@@ -12,20 +13,19 @@ struct RunSummaryWords {
 
     var walking: Bool { RunExercises.isWalk(exerciseID) }
     var mile: Bool { unit == .mi }
-    var unitText: String { mile ? "mi" : "km" }
 
-    var title: String {
-        let treadmill = exerciseID != RunExercises.outdoor && exerciseID != RunExercises.walk
-        switch (walking, treadmill) {
-        case (false, false): return String(localized: "Outdoor run")
-        case (false, true): return String(localized: "Treadmill run")
-        case (true, false): return String(localized: "Outdoor walk")
-        case (true, true): return String(localized: "Treadmill walk")
+    var title: String { CardioActivity(rawValue: exerciseID)?.title ?? Catalog.exercise(exerciseID)?.name ?? "" }
+
+    var againstUsual: String {
+        switch CardioActivity(rawValue: exerciseID) {
+        case .outdoorWalk, .treadmillWalk: String(localized: "Against your last walks")
+        case .hike: String(localized: "Against your last hikes")
+        case .outdoorRide, .spinClass, .stationaryBike, .airBike: String(localized: "Against your last rides")
+        case .rower: String(localized: "Against your last rows")
+        case .poolSwim: String(localized: "Against your last swims")
+        case .outdoorRun, .treadmillRun: String(localized: "Against your last runs")
+        default: String(localized: "Against your last few")
         }
-    }
-
-    var againstUsual: LocalizedStringResource {
-        walking ? "Against your last walks" : "Against your last runs"
     }
 
     /// "Your longest run since October".
@@ -76,6 +76,40 @@ struct RunSummaryWords {
         // A lower heart rate is better, so its arrow points the other way.
         let rose = change.kind == .heartRate ? !better : better
         return Verdict(text: text, symbol: rose ? "arrow.up" : "arrow.down", better: better)
+    }
+
+    /// One line of the comparison: what it is, and how it went.
+    struct Row: Equatable {
+        var label: String
+        var verdict: Verdict
+    }
+
+    func row(_ change: RunReview.Change) -> Row { Row(label: changeLabel(change.kind), verdict: verdict(change)) }
+
+    /// A rower's or a ski erg's 500 m time and distance, or a ride's distance alone.
+    func rows(_ review: CardioReview) -> [Row] {
+        let scale = RunFigure.scale(of: exerciseID)
+        var rows: [Row] = []
+        if scale == .metres, let split = review.split {
+            let amount = abs(split) < 60 ? "\(Int(abs(split))) s" : timeText(abs(split))
+            let text = split > 0 ? String(localized: "\(amount) faster") : String(localized: "\(amount) slower")
+            rows.append(
+                Row(
+                    label: String(localized: "500 m time"),
+                    verdict: abs(split) < 1
+                        ? same : Verdict(text: text, symbol: split > 0 ? "arrow.up" : "arrow.down", better: split > 0)))
+        }
+        if let metres = review.distance {
+            let amount = scale.text(abs(metres))
+            let text = metres > 0 ? String(localized: "\(amount) further") : String(localized: "\(amount) shorter")
+            rows.append(
+                Row(
+                    label: String(localized: "Distance"),
+                    verdict: scale.value(ofMetres: abs(metres)) < (scale == .long ? 0.05 : 1)
+                        ? same
+                        : Verdict(text: text, symbol: metres > 0 ? "arrow.up" : "arrow.down", better: metres > 0)))
+        }
+        return rows
     }
 
     private var same: Verdict {

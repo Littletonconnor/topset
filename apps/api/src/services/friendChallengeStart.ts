@@ -1,11 +1,9 @@
 // Starting a challenge: it invites friends and
 // waits 3 days; two people run one of each kind at a time, a lifter is in at
-// most 3 leagues, and a duel's starts are its best max in the 12 weeks before.
+// most 3 leagues.
 import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
-import { qualifyingBest } from "@topset/training/challengeScore.ts";
-import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -13,8 +11,7 @@ import { exerciseById } from "./catalog.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { INVITE_DAYS, firstDay, lastDay } from "./friendChallengeDates.ts";
-import { GAIN_DAYS, levelOf } from "./friendFigures.ts";
-import { loadLifters } from "./friendLoad.ts";
+import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
 import { groupGoal } from "./friendMilesGoal.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
 import { friendIdsOf } from "./friendships.ts";
@@ -22,10 +19,6 @@ import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
 
 export const LEAGUES_MAX = 3;
-/** A duel lift must have been logged this often in the last 8 weeks by both. */
-const DUEL_MIN_SESSIONS = 3;
-const DUEL_RECENT_DAYS = 56;
-const DUEL_START_RPE = 8;
 
 const refused = (message: string, fix: string): Failure => failure("not_allowed", { message, fix });
 const invalid = (message: string): Failure => failure("invalid_input", { message, fix: "Send a whole ChallengeSpec." });
@@ -48,7 +41,7 @@ function shapeProblem(spec: ChallengeSpec): Failure | null {
     return invalid(max === 1 ? "This kind is with one friend." : `This kind takes ${min} to ${max} friends.`);
   }
   if (spec.kind === "duel" && (spec.exercise_id === null || spec.weeks === null)) {
-    return invalid("A duel needs a lift and 4 or 8 weeks.");
+    return invalid("A challenge on one lift needs the lift and 4 or 8 weeks.");
   }
   return null;
 }
@@ -131,7 +124,16 @@ async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pro
     return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to start another.");
   }
   if (spec.kind === "duel" && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
-    return refused("Duels are on lifts with weight and reps.", "Pick a barbell, dumbbell, machine or cable lift.");
+    return refused(
+      "A challenge on one lift needs weight and reps.",
+      "Pick a barbell, dumbbell, machine or cable lift.",
+    );
+  }
+  const [other] = spec.friend_ids;
+  if (spec.kind === "duel" && other !== undefined) {
+    // Checked before the friend is asked, not only when they say yes.
+    const startsOn = firstDay(spec.kind, spec.starts, await todayOf(deps, caller));
+    return duelRefusal(await duelStarts(deps, caller, { exerciseId: spec.exercise_id ?? "", startsOn, other }));
   }
   return null;
 }
@@ -174,27 +176,4 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       ]);
   });
   return null;
-}
-
-/** Each side's start in a duel: best est. max in the 12 weeks before, level and months logged. */
-export async function duelStarts(
-  deps: Deps,
-  caller: Caller,
-  challenge: { exerciseId: string; startsOn: string; other: AthleteID },
-) {
-  const lifters = await loadLifters(deps, caller, { friendIds: [challenge.other], appOnly: true });
-  return lifters.map((lifter) => {
-    const exposures = lifter.history.get(challenge.exerciseId) ?? [];
-    const before = exposures.filter(
-      (e) => e.local_date < challenge.startsOn && e.local_date >= addDays(challenge.startsOn, -GAIN_DAYS),
-    );
-    const recent = exposures.filter((e) => e.local_date >= addDays(lifter.today, -DUEL_RECENT_DAYS));
-    const first = exposures[0]?.local_date ?? lifter.today;
-    return {
-      athleteId: lifter.id,
-      startLb: recent.length >= DUEL_MIN_SESSIONS ? qualifyingBest(before, DUEL_START_RPE) : null,
-      level: levelOf(lifter, challenge.exerciseId),
-      monthsLogged: Math.floor(daysBetween(first, lifter.today) / 30),
-    };
-  });
 }

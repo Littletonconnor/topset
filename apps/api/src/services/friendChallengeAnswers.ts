@@ -11,7 +11,8 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { firstDay, lastDay } from "./friendChallengeDates.ts";
-import { LEAGUES_MAX, alreadyRunning, duelStarts, leaguesOf, todayOf } from "./friendChallengeStart.ts";
+import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeStart.ts";
+import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
 import { loadLifters } from "./friendLoad.ts";
 
 const noChallenge = (): Failure =>
@@ -57,11 +58,9 @@ async function fixDuelStarts(deps: Deps, caller: Caller, found: Found & { starts
   const { challenge, startsOn } = found;
   const scope = { exerciseId: challenge.exerciseId ?? "", startsOn, other: challenge.athleteId };
   const starts = await duelStarts(deps, caller, scope);
-  if (starts.some((start) => start.startLb === null)) {
-    return refused(
-      "A duel needs 3 workouts with this lift in the last 8 weeks, each of you, with a set at RPE 8 or harder.",
-      "Pick a lift you both train often.",
-    );
+  const problem = duelRefusal(starts);
+  if (problem !== null) {
+    return problem;
   }
   await Promise.all(
     starts.map((start) =>

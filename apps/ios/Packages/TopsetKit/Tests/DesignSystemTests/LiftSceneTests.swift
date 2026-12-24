@@ -44,6 +44,13 @@ struct LiftSceneTests {
         #expect(place.height > -layout.figure * 0.03)
     }
 
+    @Test("a lifter standing above a button keeps their head in the picture", arguments: [60, 90, 160])
+    func clearOfButton(clear: CGFloat) {
+        let layout = LiftSceneLayout(size: CGSize(width: 370, height: 320), across: 0.5, clear: clear, place: .gym)
+        #expect(layout.ground <= layout.size.height - clear)
+        #expect(layout.place(feet: 1).height > 0)
+    }
+
     @Test("the plate stands behind the lifter, whole and as tall as they are", arguments: [0.3, 0.5, 0.7])
     func sun(across: CGFloat) {
         let layout = LiftSceneLayout(size: CGSize(width: 370, height: 148), across: across)
@@ -56,5 +63,14 @@ struct LiftSceneTests {
     func words(height: CGFloat) {
         let layout = LiftSceneLayout(size: CGSize(width: 358, height: height), across: 0.79)
         #expect(layout.sun.minX > 220 && layout.sun.maxX < layout.size.width)
+    }
+
+    @Test("three lines of words on a small widget end above the plate", arguments: [158, 170])
+    func smallWidget(side: CGFloat) {
+        let layout = LiftSceneLayout(
+            size: CGSize(width: side, height: side), across: SmallScene.across, share: SmallScene.share)
+        // 16 of margin, then 17, 27 and 17: the plate's very top may touch the last line's descenders.
+        #expect(layout.sun.minY >= 72)
+        #expect(layout.sun.maxX < side)
     }
 }

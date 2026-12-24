@@ -45,7 +45,7 @@ extension AppNotificationsTests {
                 ResultMemberRecord(athleteID: "ath_a", displayName: "Alex Kim", me: false, score: 200, outcome: .lost),
             ])
         let message = AppNotifications.challengeResult(result)
-        #expect(message.title == "Your race with Alex is over")
+        #expect(message.title == "Your challenge with Alex is over")
         #expect(message.body == "See how it went.")
         #expect(message.link == "topset://results/chl_1:week:2026-12-14")
     }

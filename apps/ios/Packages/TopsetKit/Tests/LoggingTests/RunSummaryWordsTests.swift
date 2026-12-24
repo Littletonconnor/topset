@@ -32,6 +32,17 @@ struct RunSummaryWordsTests {
                 == .init(text: "4 bpm higher", symbol: "arrow.up", better: false))
     }
 
+    @Test("a rower compares its 500 m time and meters, a ride only its distance")
+    func cardio() throws {
+        let earlier = [(metres: 4000.0, seconds: 1200.0), (metres: 4000.0, seconds: 1200.0)]
+        let review = try #require(CardioReview(metres: 4100, seconds: 1200, earlier: earlier))
+        let row = RunSummaryWords(exerciseID: "rowing-machine", unit: .mi)
+        #expect(row.title == "Rower" && row.againstUsual == "Against your last rows")
+        #expect(row.rows(review).map(\.label) == ["500 m time", "Distance"])
+        #expect(row.rows(review).map(\.verdict.text) == ["4 s faster", "100 m further"])
+        #expect(RunSummaryWords(exerciseID: "stationary-bike", unit: .mi).rows(review).map(\.label) == ["Distance"])
+    }
+
     @Test("records come first, and the longest in a while shows only without one")
     func highlights() {
         var review = RunReview(

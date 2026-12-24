@@ -154,12 +154,12 @@ nonisolated extension HomeData {
         _ thisWeek: [Workout], recent: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]
     ) -> [Volume] {
         var sets: [MuscleGroup: Double] = [:]
-        for exercise in thisWeek.flatMap(\.exercises) {
+        for exercise in thisWeek.flatMap(\.exercises) where !CardioExercises.isCardio(exercise.exerciseID) {
             let done = (logged[exercise.persistentModelID] ?? []).reduce(0) { $0 + SetMath.hardSetCredit($1.input) }
             guard done > 0, let input = Catalog.exercise(exercise.exerciseID)?.input else { continue }
             for (group, credit) in MuscleCredits(input).groups { sets[group, default: 0] += credit * done }
         }
-        for exercise in recent.flatMap(\.exercises) {
+        for exercise in recent.flatMap(\.exercises) where !CardioExercises.isCardio(exercise.exerciseID) {
             guard let input = Catalog.exercise(exercise.exerciseID)?.input,
                 (logged[exercise.persistentModelID] ?? []).contains(where: { SetMath.isHardSet($0.input) })
             else { continue }

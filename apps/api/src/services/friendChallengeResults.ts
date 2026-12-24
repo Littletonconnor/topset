@@ -29,6 +29,8 @@ function lostTheFirst(world: ChallengeWorld, challenge: ChallengeRow, athleteId:
   );
 }
 
+const NO_SCORE: MemberScore = { score: 0, gainPct: null, trained: 0, planned: 0, metres: null };
+
 type Scored = Pick<ResultRow, "challengeId" | "kind" | "athleteId" | "score">;
 
 interface PeriodContext {
@@ -52,7 +54,12 @@ function scored(context: PeriodContext, counted: readonly { member: MemberRow; l
   return counted.map(({ member, lifter }) => memberScore(context, member, lifter));
 }
 
-function outcomesOf(challenge: ChallengeRow, period: Period, scores: readonly MemberScore[]): Outcome[] {
+/** Who won a period, in the order of the scores. */
+export function outcomesOf(
+  challenge: Pick<ChallengeRow, "goalM">,
+  period: Period,
+  scores: readonly MemberScore[],
+): Outcome[] {
   if (period.kind === "miles_goal") {
     const reached = milesGoalReached(
       scores.reduce((total, s) => total + (s.metres ?? 0), 0),
@@ -66,14 +73,15 @@ function outcomesOf(challenge: ChallengeRow, period: Period, scores: readonly Me
     return scores.map(() => (both ? "won" : "lost"));
   }
   if (period.kind === "goal") {
-    const sum = (pick: (s: MemberScore) => number) => scores.reduce((total, s) => total + pick(s), 0);
+    const trained = scores.reduce((total, s) => total + s.trained, 0);
     const reached = goalReached(
-      sum((s) => s.trained),
-      sum((s) => s.planned),
+      trained,
+      scores.reduce((total, s) => total + s.planned, 0),
     );
     return scores.map(() => (reached ? "won" : "lost"));
   }
-  return outcomes(scores.map((s) => s.score));
+  // The biggest gain wins a duel; the pace beside it is for the app from before.
+  return outcomes(scores.map((s) => (period.kind === "duel" ? (s.gainPct ?? 0) : s.score)));
 }
 
 /** The members who count in a period and still have an account. */
@@ -86,12 +94,10 @@ function countedIn(context: PeriodContext, lifters: ReadonlyMap<AthleteID, Lifte
     });
 }
 
-/** A week's, league week's or goal's days trained and planned, kept for the result's replay. */
-function dayCounts(score: MemberScore | undefined): Pick<NewResult, "trained" | "planned" | "days"> {
-  if (score?.days === undefined) {
-    return { trained: null, planned: null, days: null };
-  }
-  return { trained: score.trained, planned: score.planned, days: [...score.days] };
+/** A week's, league week's or goal's days trained and planned, and a week's sets, kept for the result's replay. */
+function planCounts(score: MemberScore): Pick<NewResult, "trained" | "planned" | "days" | "sets" | "plannedSets"> {
+  const { trained, planned, days, sets = null, plannedSets = null } = score;
+  return days === undefined ? { sets, plannedSets } : { trained, planned, days: [...days], sets, plannedSets };
 }
 
 /** One period's rows, or none while it is not due or fewer than two people count. */
@@ -110,8 +116,8 @@ function periodResults(
   const results = outcomesOf(challenge, period, scores);
   const { createdAt, createdBy, updatedAt, updatedBy } = context.meta;
   return counted.map(({ member }, i) => {
-    const kept = dayCounts(scores[i]);
-    return {
+    const score = scores[i] ?? NO_SCORE;
+    return Object.assign(planCounts(score), {
       createdAt,
       createdBy,
       updatedAt,
@@ -122,15 +128,12 @@ function periodResults(
       athleteId: member.athleteId,
       exerciseId: challenge.exerciseId,
       toDate: period.to,
-      score: scores[i]?.score ?? 0,
-      gainPct: scores[i]?.gainPct ?? null,
-      metres: scores[i]?.metres ?? null,
+      score: score.score,
+      gainPct: score.gainPct,
+      metres: score.metres,
       outcome: results[i] ?? "lost",
       rematch: challenge.rematchOf !== null && lostTheFirst(world, challenge, member.athleteId),
-      trained: kept.trained,
-      planned: kept.planned,
-      days: kept.days,
-    };
+    });
   });
 }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A gym round a lifter on a treadmill: the same land, now through a window,
-/// its light on the floor, and the treadmill under their feet.
+/// A gym round a lifter on a machine or in a class: the same land, now through
+/// a window, its light on the floor, and on a treadmill the belt under their feet.
 struct GymPainter {
     let layout: LiftSceneLayout
     let light: TrailLight
@@ -9,12 +9,12 @@ struct GymPainter {
     private var width: CGFloat { layout.size.width }
     private var height: CGFloat { layout.size.height }
     /// Where the window meets the floor.
-    private var sill: CGFloat { height * 0.8 }
+    private var sill: CGFloat { layout.floor }
     private var wall: Color { light == .day ? light.ground : light.line }
 
     func paint(in context: GraphicsContext) {
         window(in: context)
-        treadmill(in: context)
+        if layout.place == .treadmill { treadmill(in: context) }
     }
 
     private func window(in context: GraphicsContext) {

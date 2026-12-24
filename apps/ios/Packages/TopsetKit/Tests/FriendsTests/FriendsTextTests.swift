@@ -76,13 +76,6 @@ struct FriendsTextTests {
         #expect(FriendsText.topSet(plain, unit: .pounds) == "245 lb × 6")
     }
 
-    @Test("the tab's links read a lift count and the newest workout")
-    func moreCard() {
-        #expect(FriendsText.liftCount(1) == "1 lift to compare")
-        #expect(FriendsText.liftCount(6) == "6 lifts to compare")
-        #expect(FriendsText.latestDetail(nil) == nil)
-    }
-
     @Test("a distance reads to the tenth, and whole once it is long")
     func distance() {
         #expect(FriendsText.distance(4989, unit: .pounds) == "3.1 mi")

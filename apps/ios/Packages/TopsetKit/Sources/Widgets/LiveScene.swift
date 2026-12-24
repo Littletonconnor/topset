@@ -20,10 +20,12 @@ struct LiveScene<Words: View, Action: View>: View {
             // The lifter stands past here.
             .frame(maxWidth: 180, alignment: .leading)
             .padding(.leading, 18)
-            .frame(maxWidth: .infinity, minHeight: 136, maxHeight: 136, alignment: .leading)
+            .padding(.top, 10)
+            // From the top, so the last line ends in the sky.
+            .frame(maxWidth: .infinity, minHeight: 136, maxHeight: 136, alignment: .topLeading)
             .overlay(alignment: .bottomTrailing) { action.padding(14) }
             .background {
-                LiftScene(exerciseID, light: light, across: 0.67, share: 0.76)
+                LiftScene(exerciseID, light: light, across: 0.67, share: 0.76, hasLowHills: true)
                     .overlay { if light != .day { SkyShade(from: .leading) } }
             }
             .environment(\.colorScheme, light == .day ? .light : .dark)

@@ -5,13 +5,14 @@ import Training
 
 /// What other people, and an AI, put in front of the practice lifter.
 extension PracticeSeed {
-    /// Five friends, their week on the bar and the trail, and their races.
+    /// Five friends, their week and the trail, and their challenges.
     func addFriends() {
         let demo = DemoFriends(now: now)
         let state = FriendsState(at: now)
         context.insert(state)
         if let tab = demo.tab { state.apply(tab, at: now) }
         if let challenges = demo.challenges { state.apply(challenges) }
+        if let page = demo.rileyPage { context.insert(FriendPageState(page, at: now)) }
         save()
     }
 

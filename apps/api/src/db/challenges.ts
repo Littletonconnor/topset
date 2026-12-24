@@ -86,6 +86,8 @@ export const challengePlans = topset
       challengeId: text("challenge_id").$type<ChallengeID>().notNull(),
       weekOf: date("week_of", { mode: "string" }).notNull(),
       planned: integer("planned").notNull(),
+      /** Working sets planned; null in weeks frozen before races counted sets. */
+      plannedSets: integer("planned_sets"),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.challengeId, table.weekOf] }),
@@ -126,6 +128,9 @@ export const challengeResults = topset
       trained: integer("trained"),
       planned: integer("planned"),
       days: date("days", { mode: "string" }).array(),
+      /** Working sets done, never past the plan, and planned, for a week between two. */
+      sets: integer("sets"),
+      plannedSets: integer("planned_sets"),
       outcome: text("outcome", { enum: ["won", "lost", "tied"] }).notNull(),
       /** A rematch against the member who won the first one. */
       rematch: boolean("rematch").notNull(),
