@@ -19,6 +19,17 @@ public struct RunSummary: Hashable, Sendable, Identifiable {
     public var detail: RunDetailRecord?
     /// The app that recorded it, for a run from Apple Health.
     public var source: String?
+    /// True when the lifter's AI logged it knowing only the day, so its start is made up.
+    public var isTimeAssumed = false
+
+    /// True when its start may be hours off: assumed, or typed in later.
+    public var isLoose: Bool { isTimeAssumed || (source == nil && !hasReadings) }
+
+    /// True with what only a recording leaves: a typed one has an average heart rate and an effort at most.
+    private var hasReadings: Bool {
+        guard let detail else { return false }
+        return !detail.splits.isEmpty || detail.maxBpm != nil || detail.zoneSeconds != nil || detail.steps != nil
+    }
 
     /// The run as the records math reads it.
     public var input: RunInput {
@@ -132,7 +143,7 @@ public enum RunQuery {
             workoutID: workout.id, exerciseID: row.exerciseID, name: row.name, localDate: workout.localDate,
             startedAt: start(of: work, in: workout), metres: metres,
             seconds: seconds, detail: row.run,
-            source: workout.healthSource)
+            source: workout.healthSource.map(RunSources.title), isTimeAssumed: workout.isTimeAssumed)
     }
 
     /// When it began: the workout's own start when it was all of it, and inside

@@ -14,8 +14,8 @@ enum SettingsPage: Hashable {
     /// One AI connection, by id, so Apple Health's rows can open it too.
     case connection(String)
     case health
-    /// Strava, Garmin and other apps whose runs come in through Health.
-    case runSources
+    /// What the lifter wears, connected through Apple Health.
+    case wearables
     case notifications
     case sounds
     case appearance
@@ -35,7 +35,7 @@ enum SettingsPage: Hashable {
         let pages: [String: SettingsPage] = [
             "profile": .profile, "body": .body, "photos": .photos, "units": .units, "training": .training,
             "connections": .connections,
-            "health": .health, "run-sources": .runSources, "notifications": .notifications, "sounds": .sounds,
+            "health": .health, "wearables": .wearables, "notifications": .notifications, "sounds": .sounds,
             "appearance": .appearance,
             "data": .data,
             "guide": .guide, "guide-topic": .topic("missed-day"),

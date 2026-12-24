@@ -57,8 +57,9 @@ extension HealthService {
     /// doesn't have yet, as a finished workout. Leaves out apps the lifter
     /// turned off; of two recordings of one outing keeps the richer, even when
     /// it arrives later. Runs tracked here get the heart rate Health has gained
-    /// since. Returns how many came in or changed. One import at a time: a
-    /// second waits for the first, so one outing is never saved twice.
+    /// since, and one typed in or logged by an AI is filled in, never doubled.
+    /// Returns how many came in or changed. One import at a time: a second
+    /// waits for the first, so one outing is never saved twice.
     func importRuns(since: Date, now: Date) async -> Int {
         let previous = runImport
         let task = Task { @MainActor in
@@ -81,25 +82,20 @@ extension HealthService {
         // A class can be under way before `since` and still overlap the first one read.
         let here = RunQuery.cardio(in: container.mainContext, since: since.addingTimeInterval(-3 * 3600))
         let lifting = log.liftingTimes(since: since.addingTimeInterval(-6 * 3600), now: now)
-        let fresh = entries.filter { entry in
-            !saved.contains(entry.health?.id ?? "") && !skipped.contains(entry.health?.source ?? "")
+        let candidates = entries.filter { entry in
+            !saved.contains(entry.health?.id ?? "") && !skipped.contains(RunSources.title(entry.health?.source ?? ""))
                 && !Self.isLifting(entry, during: lifting)
+                && !SettledCardio.covers(entry.startedAt, seconds: entry.seconds)
         }
+        // What the lifter tracked, typed in or had their AI log stays, and takes the recording's heart rate.
+        let claimed = await claim(candidates, for: here, log: log)
+        let fresh = claimed.fresh
+        let imported = claimed.imported
         let plan = RunMatch.plan(
-            fresh: fresh.map {
-                RunRecording(
-                    start: $0.startedAt, metres: $0.metres, seconds: $0.seconds,
-                    isOnFoot: CardioExercises.isOnFoot($0.exerciseID),
-                    detail: Self.detailScore($0.detail, metres: $0.metres), replaceable: true)
-            },
-            here: here.map {
-                RunRecording(
-                    start: $0.startedAt, metres: $0.metres, seconds: $0.seconds ?? 0, isOnFoot: $0.isOnFoot,
-                    detail: Self.detailScore($0.detail, metres: $0.metres), replaceable: $0.source != nil)
-            },
-            limit: Self.runBatch)
+            fresh: fresh.map(Self.recording),
+            here: imported.map(Self.recording), limit: Self.runBatch)
         for index in plan.replace {
-            if let old = log.workout(here[index].workoutID) { log.delete(old) }
+            if let old = log.workout(imported[index].workoutID) { log.discard(old) }
         }
         // Each save its own short turn on the main actor, so a first import
         // never holds the screen; the rest come next refresh.
@@ -113,12 +109,7 @@ extension HealthService {
             Diagnostics.note(
                 "runs imported", area: "health", ["count": .int(kept), "replaced": .int(plan.replace.count)])
         }
-        return kept + filled
-    }
-
-    /// Splits plus one each for heart rate and a distance: of two recordings of one outing, the higher comes in.
-    private static func detailScore(_ detail: RunDetailRecord?, metres: Double) -> Int {
-        (detail?.splits.count ?? 0) + (detail?.avgBpm == nil ? 0 : 1) + (metres > 0 ? 1 : 0)
+        return kept + filled + claimed.changed
     }
 
     /// A watch left on "HIIT" or "Mixed cardio" beside a workout logged here

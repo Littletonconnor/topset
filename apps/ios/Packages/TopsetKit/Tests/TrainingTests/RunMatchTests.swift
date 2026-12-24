@@ -32,4 +32,12 @@ struct RunMatchTests {
         #expect(!RunMatch.same(spin(0, minutes: 45), spin(0, minutes: 0)))
         #expect(!RunMatch.same(spin(0, minutes: 45, isOnFoot: true), spin(0, minutes: 45, isOnFoot: true)))
     }
+
+    @Test("a treadmill run on the belt and the wrist is one run, whatever each says it measured")
+    func sameTreadmill() {
+        let belt = RunRecording(start: start, metres: 5000, seconds: 1800, detail: 0, replaceable: false)
+        let wrist = RunRecording(
+            start: start.addingTimeInterval(200), metres: 4300, seconds: 1700, detail: 2, replaceable: true)
+        #expect(RunMatch.same(belt, wrist))
+    }
 }

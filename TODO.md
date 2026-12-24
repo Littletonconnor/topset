@@ -109,10 +109,10 @@ On the next TestFlight build.
       train and tap their face at the top. Their dots show in their colour with
       yours in grey behind, in percent unless they share weights.
 - [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
-      and mileage challenges"): in Strava, go to You › Settings › Applications,
-      Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it
+      and mileage challenges"): in Strava, go to Settings › Manage Apps and
+      Devices › Health › Send to Health. Record a run with Strava while Topset is closed; it
       should appear in History "· Strava" and on the friends' trail without
-      opening Topset. You › Apple Health › Cardio from your apps lists Strava. If
+      opening Topset. You › Wearables lists Strava. If
       the TestFlight upload fails on signing, enable HealthKit Background
       Delivery on the app id at developer.apple.com.
 - [ ] 🙋 **Treadmill distance from steps** (since 20 Dec; thread "Design running

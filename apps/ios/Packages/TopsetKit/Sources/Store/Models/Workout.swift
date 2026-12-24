@@ -75,6 +75,14 @@ public final class Workout {
         set { statusRaw = newValue.rawValue }
     }
 
+    /// `log_session` on the server puts a workout an AI logs at noon UTC on its
+    /// day: it starts then, or with no length given only its sets say so.
+    var isTimeAssumed: Bool {
+        [startedAt, endedAt].contains { date in
+            date.map { $0.timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400) == 43_200 } ?? false
+        }
+    }
+
     /// The exercises in the order the lifter does them.
     public var orderedExercises: [WorkoutExercise] {
         exercises.sorted { $0.position < $1.position }

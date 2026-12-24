@@ -80,6 +80,16 @@ extension GuideTopic {
                     GuideRow(lead: .symbol("scalemass"), title: "Weight", detail: "Read from Health"),
                     GuideRow(lead: .symbol("bed.double"), title: "Sleep", detail: "Read from Health"),
                 ])),
+            GuideTopic(
+                id: "wearables", symbol: "applewatch", lift: "outdoor-run", title: "Connect a wearable",
+                text:
+                    "Turn on Apple Health in your wearable's own app. Your cardio, heart rate and sleep then come in by themselves.",
+                place: "You › Wearables",
+                picture: .rows([
+                    GuideRow(lead: .step(1), title: "Your wearable"),
+                    GuideRow(lead: .step(2), title: "Apple Health"),
+                    GuideRow(lead: .step(3), title: "Topset", trail: .check),
+                ])),
         ]
     }
 }

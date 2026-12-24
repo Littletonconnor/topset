@@ -46,4 +46,13 @@ struct RunImportPlanTests {
         let fresh = [run(0, detail: 1), run(4000, detail: 5), run(8000, detail: 3)]
         #expect(RunMatch.plan(fresh: fresh, here: [], limit: 2) == RunImportPlan(save: [1, 2], replace: []))
     }
+
+    @Test("a stretch of a run with heart rate never takes the place of the whole run")
+    func wholeRunStays() {
+        let whole = RunRecording(start: start, metres: 10_000, seconds: 3600, detail: 1, replaceable: true)
+        let part = RunRecording(
+            start: start.addingTimeInterval(600), metres: 2500, seconds: 900, detail: 3, replaceable: true)
+        #expect(RunMatch.plan(fresh: [part], here: [whole], limit: 20) == RunImportPlan())
+        #expect(RunMatch.plan(fresh: [part, whole], here: [], limit: 20) == RunImportPlan(save: [1], replace: []))
+    }
 }
