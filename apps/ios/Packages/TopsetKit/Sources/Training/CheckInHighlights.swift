@@ -213,7 +213,8 @@ public struct CheckInHighlights: Codable, Hashable, Sendable {
                 answer == .add
                 ? Swift.min(muscle.sets + BlockVolume.step, band.max)
                 : Swift.max(muscle.sets - BlockVolume.step, band.min)
-            guard to != muscle.sets else { return nil }
+            // Already past that end of the band: the clamp would turn the change around.
+            guard answer == .add ? to > muscle.sets : to < muscle.sets else { return nil }
             let kind: CheckInHighlight.Kind = answer == .add ? .muscleAdd : .muscleRemove
             return CheckInHighlight(
                 kind: kind, key: "\(kind.rawValue):\(muscle.group.rawValue):\(decimalText(muscle.sets))",

@@ -506,6 +506,25 @@
       }
     },
     {
+      "name": "a strained muscle under its band loses no sets, and one over it gets none",
+      "input": {
+        "goals": [],
+        "muscles": [
+          { "group": "chest", "sets": 4, "answer": "remove" },
+          { "group": "back", "sets": 23, "answer": "add" }
+        ],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": { "all": [], "top": [] }
+    },
+    {
       "name": "one lift rated harder is not a harder week",
       "input": {
         "goals": [],
