@@ -69,8 +69,7 @@ struct ReadyDayScreen: View {
     /// "Monday · ~45 min" over "6 exercises · 18 sets": two short lines, because
     /// one long one broke after a "·" beside the lifter.
     static func line(_ day: ProgramDay) -> String {
-        let when = [day.weekday?.name, "~\(PlanText.minutes(day)) min"].compactMap { $0 }.joined(separator: " · ")
-        let count = day.prescriptions.count
-        return "\(when)\n\(count) exercise\(count == 1 ? "" : "s") · \(PlanText.sets(in: day)) sets"
+        let when = [day.weekday?.name, PlanText.duration(day)].compactMap { $0 }.joined(separator: " · ")
+        return "\(when)\n\(PlanText.contents(day))"
     }
 }

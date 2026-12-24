@@ -103,9 +103,19 @@ public enum PlanText {
 
     /// "5 exercises · 15 sets · ~55 min".
     public static func summary(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> String {
+        "\(contents(day)) · \(duration(day, defaultRest: defaultRest))"
+    }
+
+    /// "5 exercises · 15 sets".
+    public static func contents(_ day: ProgramDay) -> String {
         let count = day.prescriptions.count
         let exercises = count == 1 ? "1 exercise" : "\(count) exercises"
-        return "\(exercises) · \(sets(in: day)) sets · ~\(minutes(day, defaultRest: defaultRest)) min"
+        return "\(exercises) · \(sets(in: day)) sets"
+    }
+
+    /// "~55 min".
+    public static func duration(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> String {
+        "~\(minutes(day, defaultRest: defaultRest)) min"
     }
 
     /// "Weeks 3–8", or "Week 8" for one week.
