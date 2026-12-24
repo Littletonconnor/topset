@@ -225,10 +225,7 @@ public struct HomeScreen: View {
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await rebuild() }
             .onChange(of: recapsOpened) { highlights = found() }
-            .onChange(of: highlights) { arrangeProgress() }
-            .onChange(of: items) { arrangeProgress() }
-            .onChange(of: connections.isEmpty) { arrangeProgress() }
-            .onChange(of: athletes.first?.sex) { arrangeProgress() }
+            .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
                 items = HomeStarter.withoutRetired(layouts.first?.items ?? [])
