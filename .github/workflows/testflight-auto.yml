@@ -1,0 +1,48 @@
+name: TestFlight auto
+
+# Starts a TestFlight upload when main has gained changes to the app, so nobody
+# has to remember to. It looks after each iPhone check on main and twice an
+# hour: scripts/src/testflightDue.ts holds the rules (app changes only, tests
+# passed, two hours apart). The upload itself is testflight.yml, which this
+# starts on main, so its secrets never reach this job.
+
+on:
+  workflow_run:
+    workflows: [iOS]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+# Two at once could both start an upload.
+concurrency:
+  group: testflight-auto
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The whole history, without file contents: the rules read which files
+      # each commit changed.
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Upload if main has something new for the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/testflightDue.ts

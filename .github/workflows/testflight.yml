@@ -1,8 +1,9 @@
 name: TestFlight
+run-name: TestFlight ${{ inputs.commit || github.event.pull_request.head.sha || github.sha }}
 
-# Uploads an iPhone build to TestFlight only when asked, so no macOS runner is
-# spent on builds nobody installs and the iOS check never waits behind one:
+# Uploads an iPhone build to TestFlight:
 #
+# - testflight-auto.yml starts it on main when the app has changed.
 # - Add the `testflight` label to a pull request to upload its latest commit.
 #   When Apple has processed the build, its TestFlight "What to Test" note
 #   names the pull request, the pull request gets a comment with the build
@@ -23,6 +24,11 @@ on:
   pull_request:
     types: [labeled]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: The full commit to upload. Leave empty for the branch's newest.
+      notes:
+        description: The build's What to Test note. Leave empty to name the branch.
   push:
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
 
@@ -57,11 +63,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
-          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SHA: ${{ inputs.commit || github.event.pull_request.head.sha || github.sha }}
           PR: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The commit must be a full 40-character hash."
+            exit 1
+          fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "pr=$PR" >> "$GITHUB_OUTPUT"
 
@@ -166,6 +176,7 @@ jobs:
           PR: ${{ needs.gate.outputs.pr }}
           SHA: ${{ needs.gate.outputs.sha }}
           REF: ${{ github.head_ref || github.ref_name }}
+          NOTES: ${{ inputs.notes }}
           REF_TYPE: ${{ github.event_name == 'push' && github.ref_type || 'branch' }}
           VERSION: ${{ needs.upload.outputs.version }}
           BUILD: ${{ needs.upload.outputs.build }}
@@ -178,6 +189,10 @@ jobs:
             title=$(gh api "repos/$REPO/pulls/$PR" --jq .title)
             notes="PR #$PR: $title
           https://github.com/$REPO/pull/$PR
+          Commit ${SHA:0:7}"
+          elif [[ -n "$NOTES" ]]; then
+            notes="$NOTES
+
           Commit ${SHA:0:7}"
           elif [[ "$REF_TYPE" == "tag" ]]; then
             notes="Release $REF
