@@ -52,12 +52,16 @@ final class PerfTests: XCTestCase {
     @MainActor func testTabSwitches() {
         let app = Launch.app(.init(perfFile: file))
         Launch.settle(2)
+        // Found before the window opens: XCTest reads the screen on the app's main thread.
+        // An open iPhone Duo stands the tabs in a bar at the side, which is no tab bar to XCTest.
+        let bar = app.tabBars.firstMatch.exists ? app.tabBars.buttons : app.buttons
+        let tabs = ["Programs", "History", "You", "Today"].map { bar[$0].firstMatch.place(in: app) }
         var worstTurn: [Double] = []
         var worstDropped: [Double] = []
         for _ in 0..<runs {
             let seen = window {
-                for tab in ["Programs", "History", "You", "Today"] {
-                    app.tabBars.buttons[tab].tap()
+                for tab in tabs {
+                    tab.tap()
                     Launch.settle(0.5)
                 }
             }
@@ -106,9 +110,7 @@ final class PerfTests: XCTestCase {
             let checks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'"))
             guard let check = checks.allElementsBoundByIndex.first(where: \.isHittable) else { break }
             // Found before the window opens: XCTest reads the screen on the app's main thread.
-            let place = check.frame
-            let point = app.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: place.midX, dy: place.midY))
+            let point = check.place(in: app)
             let seen = window {
                 point.tap()
                 Launch.settle(0.5)
@@ -192,5 +194,12 @@ final class PerfTests: XCTestCase {
         add(attachment)
         let within = inclusive ? median <= limit : median < limit
         XCTAssertTrue(within, "\(id): \(label) \(shown) is over the budget of \(limit).")
+    }
+}
+
+extension XCUIElement {
+    /// Where it is now, to tap without XCTest looking for it again.
+    @MainActor fileprivate func place(in app: XCUIApplication) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
     }
 }
