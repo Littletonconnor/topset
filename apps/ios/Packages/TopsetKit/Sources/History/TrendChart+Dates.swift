@@ -26,4 +26,11 @@ extension TrendChart {
         if let dates { return dates.upperBound.timeIntervalSince(dates.lowerBound) > 60 * 86_400 }
         return Self.isLong(points)
     }
+
+    /// Room above and below a chart's lowest and highest value.
+    static func domain(_ values: ClosedRange<Double>) -> ClosedRange<Double> {
+        let (low, high) = (values.lowerBound, values.upperBound)
+        let pad = max((high - low) * 0.15, max(abs(high) * 0.02, 1))
+        return (low - pad)...(high + pad)
+    }
 }
