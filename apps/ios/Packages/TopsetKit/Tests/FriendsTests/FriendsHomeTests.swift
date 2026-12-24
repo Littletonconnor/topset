@@ -15,7 +15,10 @@ struct FriendsHomeTests {
         #expect(!FriendsHome.showsInvite(hasFriends: true, closed: false, finished: 2))
     }
 
-    private func challenge(_ id: String, state: ChallengeRecord.State, invitedMe: Bool) -> ChallengeRecord {
+    private func challenge(
+        _ id: String, state: ChallengeRecord.State, invitedMe: Bool,
+        days: (from: String, to: String) = ("2026-12-14", "2026-12-20")
+    ) -> ChallengeRecord {
         let me = ChallengeMemberRecord(
             athleteID: "me", displayName: "Sam", me: true, state: invitedMe ? .invited : .joined, score: nil,
             gainPct: nil, level: nil, trained: nil, planned: nil)
@@ -23,7 +26,7 @@ struct FriendsHomeTests {
             athleteID: "r", displayName: "Riley", me: false, state: invitedMe ? .joined : .invited, score: nil,
             gainPct: nil, level: nil, trained: nil, planned: nil)
         return ChallengeRecord(
-            id: id, kind: .week, exerciseID: nil, startsOn: "2026-12-14", endsOn: "2026-12-20", state: state,
+            id: id, kind: .week, exerciseID: nil, startsOn: days.from, endsOn: days.to, state: state,
             invitedBy: invitedMe ? "r" : "me", canPause: false, members: [me, friend])
     }
 
@@ -36,8 +39,8 @@ struct FriendsHomeTests {
             FriendsTabRecord.self, from: Data(#"{"people": \#(people), "latest": [], "strength": []}"#.utf8))
     }
 
-    @Test("a friend asking to race is on Today; a race sent or running stays on Friends")
-    func invites() throws {
+    @Test("the card's race is one under way, never one sent, asked for or still to start")
+    func race() throws {
         let home = FriendsHome(
             key: 1, tab: try tab(),
             challenges: ChallengesRecord(
@@ -45,10 +48,12 @@ struct FriendsHomeTests {
                     challenge("sent", state: .invited, invitedMe: false),
                     challenge("mine", state: .invited, invitedMe: true),
                 ],
-                running: [challenge("run", state: .running, invitedMe: false)], past: [], trophies: []),
+                running: [
+                    challenge("next", state: .running, invitedMe: false, days: ("2026-12-21", "2026-12-27")),
+                    challenge("run", state: .running, invitedMe: false),
+                ], past: [], trophies: []),
             today: "2026-12-17")
-        #expect(home.invites.map(\.id) == ["mine"])
-        #expect(home.result == nil)
+        #expect(home.race?.id == "run")
     }
 
     private func result(_ kind: ChallengeResultRecord.Kind) -> ChallengeResultRecord {

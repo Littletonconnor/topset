@@ -95,14 +95,14 @@ struct LiftPageFiguresTests {
         #expect(LiftPageFigures.strength(three.steps(since: .distantPast), settling: settling) == .line)
     }
 
-    @Test("bodyweight reps give records and strength nothing to show")
+    @Test("bodyweight reps give records nothing to show, and strength follows the most reps")
     func bodyweight() {
         let pullUps = ExerciseHistory(
             [(id: "a", date: day(0), sets: [SetInput(type: .working, loadLb: nil, reps: 8, rpe: 8)])],
             traits: ExerciseTraits(tracking: .reps, loadingType: .bodyweight, laterality: .bilateral))
         let figures = LiftPageFigures(pullUps, calibration: nil)
         #expect(figures.records.isEmpty)
-        #expect(figures.strength == .noEstimate)
+        #expect(figures.strength == .climb(.reps))
         #expect(figures.lastTime?.line.groups.first?.load == "BW")
     }
 

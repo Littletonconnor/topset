@@ -36,6 +36,11 @@ extension AppTabs {
         case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
         case .recap(let period): closable(RecapScreen(period: period))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
+        case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
+        case .health:
+            NavigationStack {
+                HealthPrimerScreen(athlete: athlete, request: allowHealth) { self.sheet = nil }
+            }
         case .logRun: LogRunSheet()
         case .startRun:
             StartRunSheet(
@@ -157,6 +162,10 @@ enum AppSheet: Identifiable, Hashable {
     case report(String)
     /// Body weight, measurements and photos.
     case body
+    /// The lifter's gym, from Today.
+    case gym
+    /// Apple Health, once the first workout is done.
+    case health
     /// Type in a past run or walk that nothing recorded.
     case logRun
     /// Start a tracked run or walk, from Programs.

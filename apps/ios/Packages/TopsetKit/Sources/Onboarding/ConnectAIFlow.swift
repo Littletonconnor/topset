@@ -1,9 +1,8 @@
 import Store
 import SwiftUI
 
-/// Connect your AI outside onboarding: the same three screens (choose your
-/// app, steps, connected), shown as a sheet from You › AI connections and
-/// from Home. `AppFeature` presents it.
+/// Connect your AI: three screens (choose your app, steps, connected) in a
+/// sheet, from Today, Programs and You › AI connections. `AppFeature` presents it.
 public struct ConnectAIFlow: View {
     private enum Route: Hashable {
         case steps(AIClient)

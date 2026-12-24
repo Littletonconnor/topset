@@ -11,6 +11,8 @@ import Training
 public final class Program {
     public enum Status: String, Codable, Sendable {
         case active
+        /// Starts on a later day, while the program running now keeps going until then.
+        case waiting
         /// Replaced by another program before it finished.
         case inactive
         case ended
@@ -63,6 +65,9 @@ public final class Program {
         get { Status(rawValue: statusRaw) ?? .inactive }
         set { statusRaw = newValue.rawValue }
     }
+
+    /// Running, or accepted and waiting for its first day.
+    public var isInUse: Bool { status == .active || status == .waiting }
 
     /// The live version: the highest number.
     public var current: ProgramVersion? {

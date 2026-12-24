@@ -46,7 +46,7 @@ public struct LevelHill<Face: View>: View {
             let layout = LevelHillLayout(size: proxy.size, levels: levels.count, faceSize: faceSize)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    ClimbPainter(shape: layout.shape, light: light, reached: nil, flagged: false).paint(in: context)
+                    ClimbPainter(shape: layout.shape, light: light, reached: nil).paint(in: context)
                 }
                 ForEach(levels.indices, id: \.self) { level in
                     Text(verbatim: levels[level])

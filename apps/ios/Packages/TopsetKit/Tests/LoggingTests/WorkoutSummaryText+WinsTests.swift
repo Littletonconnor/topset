@@ -62,10 +62,10 @@ struct WorkoutSummaryTextWinsTests {
         #expect(lines.last?.detail == "6 of 6")
     }
 
-    @Test("a day with nothing else still counts its sets under went well")
-    func wentWellFallback() {
+    @Test("a day with neither has nothing under went well")
+    func wentWellEmpty() {
         let short = lift("Row", sets: [set(195, 5), set(195, 5)], last: [set(195, 8)])
-        #expect(WorkoutSummaryText.wentWell(result([short], sets: 2)).map(\.title) == ["2 sets done"])
+        #expect(WorkoutSummaryText.wentWell(result([short], sets: 2)).isEmpty)
     }
 
     @Test("work on lists lifts short of the plan with why, and drops with the rule's reason")

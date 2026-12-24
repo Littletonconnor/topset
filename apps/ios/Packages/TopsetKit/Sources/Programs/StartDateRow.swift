@@ -26,6 +26,14 @@ struct StartDateRow: View {
         }
     }
 
+    /// What happens to the program running now: "Strength Base keeps running
+    /// until then, then moves to All programs."
+    static func replaced(_ running: Program, by start: Date, now: Date = .now) -> String {
+        ProgramBook.keepsRunning(running, untilStartOn: start, now: now)
+            ? String(localized: "\(running.name) keeps running until then, then moves to All programs.")
+            : String(localized: "\(running.name) moves to All programs.")
+    }
+
     /// "Week 1 starts with Push on Wednesday", or "Week 1 starts today with Push".
     static func note(for date: Date, days: [ProgramDay]) -> String? {
         guard let calendar = ProgramCalendar(startedOn: LocalDate.string(for: date), weeks: 1),

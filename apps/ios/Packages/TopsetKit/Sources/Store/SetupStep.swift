@@ -1,39 +1,18 @@
-import Training
-
-/// The skippable onboarding steps after the two required questions, in order.
-/// The athlete keeps the one to reopen on, so quitting mid-way resumes there.
+/// What is left of onboarding once the lifter's record exists. The athlete
+/// keeps the step to reopen on, so quitting mid-way resumes there. Setup asks
+/// only what the first workout needs: the week, the gym, Apple Health,
+/// notifications, an AI and old history each wait for the moment they help.
 public enum SetupStep: String, Codable, CaseIterable, Sendable {
-    case week
-    case gym
-    case progression
-    case health
-    case notifications
-    case connectAI = "connect_ai"
-    case importHistory = "import"
+    /// The goal and experience again, from Show the welcome again. A new
+    /// lifter answers it before they have a record, so setup never resumes here for them.
+    case aboutYou = "about_you"
     case firstProgram = "first_program"
-
-    public static let first = SetupStep.week
 
     /// The step after this one; nil after the last.
     public var next: SetupStep? {
-        let all = Self.allCases
-        guard let index = all.firstIndex(of: self), index + 1 < all.count else { return nil }
-        return all[index + 1]
-    }
-
-    /// The step after this one for a lifter: a new lifter skips the gym and
-    /// how weights go up, which start on sensible defaults and stay in You.
-    /// Without an account there is nothing for an AI to reach, so Connect
-    /// your AI waits until the lifter signs in.
-    public func next(for experience: Experience, hasAccount: Bool = true) -> SetupStep? {
-        var step = next
-        while let skipped = step,
-            (experience == .new && Self.skippedWhenNew.contains(skipped)) || (!hasAccount && skipped == .connectAI)
-        {
-            step = skipped.next
+        switch self {
+        case .aboutYou: .firstProgram
+        case .firstProgram: nil
         }
-        return step
     }
-
-    static let skippedWhenNew: Set<SetupStep> = [.gym, .progression]
 }

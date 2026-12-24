@@ -6,8 +6,8 @@ import SwiftData
 import SwiftUI
 
 /// The Programs tab, a hub: the program running or about to start, drafts
-/// from your AI waiting for a decision, then All programs and the change
-/// log. Each program holds its own goals and weekly check-ins. With nothing running it offers the ways to start one.
+/// from your AI waiting for a decision, then All programs once there
+/// are two. Each program holds its own goals and weekly check-ins. With nothing running it offers the ways to start one.
 public struct ProgramsScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
@@ -18,6 +18,8 @@ public struct ProgramsScreen: View {
     @Query private var recent: [Workout]
     /// The hero card's next day, worked out when the workouts or the program change, never in `body`.
     @State private var cardNext: ProgramCard.Next?
+    /// The workouts done in each week of its program, for the card's stacks.
+    @State private var doneByWeek: [Int] = []
     @Binding var newProgram: ProgramStart?
     @State private var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
@@ -52,7 +54,8 @@ public struct ProgramsScreen: View {
                 .navigationDestination(for: Program.self) { program in
                     ProgramScreen(
                         program: program, onRoute: onRoute, onDelete: delete,
-                        onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 })
+                        onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 },
+                        onChangeLog: { path.append(ProgramsPath.changeLog) })
                 }
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
                 .toolbar { newProgramMenu }
@@ -67,7 +70,10 @@ public struct ProgramsScreen: View {
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
         .task { await makeHistoryPlan() }
-        .onChange(of: nextKey, initial: true) { cardNext = nextForCard() }
+        .onChange(of: nextKey, initial: true) {
+            cardNext = nextForCard()
+            doneByWeek = stacksForCard()
+        }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
@@ -123,7 +129,7 @@ public struct ProgramsScreen: View {
                     Button {
                         path.append(current)
                     } label: {
-                        ProgramCard(program: current, next: cardNext).contentShape(.rect)
+                        ProgramCard(program: current, next: cardNext, done: doneByWeek).contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(Text("Opens the program"))
@@ -146,33 +152,10 @@ public struct ProgramsScreen: View {
                     }
                 }
             }
+            upNext
             runOrWalk
             records
         }
-    }
-
-    /// Changes when a recent workout or the running program's start or version does.
-    /// Plain numbers and ids, so comparing it on each draw formats nothing.
-    private struct NextKey: Equatable {
-        let workouts: Int
-        let newest: String?
-        let revs: Int
-        let program: String?
-        let startedOn: String?
-        let resumes: Int
-        let version: Int
-    }
-
-    private var nextKey: NextKey {
-        NextKey(
-            workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
-            program: current?.id, startedOn: current?.startedOn,
-            resumes: current?.resumes.count ?? 0, version: current?.current?.number ?? 0)
-    }
-
-    private func nextForCard() -> ProgramCard.Next? {
-        guard let current, let plan = current.current?.plan, let calendar = current.calendar else { return nil }
-        return ProgramCard.next(plan, calendar: calendar, log: ProgramLog(programID: current.id, workouts: recent))
     }
 
     var current: Program? {
@@ -182,6 +165,45 @@ public struct ProgramsScreen: View {
     private var waiting: [Proposal] {
         let now = Date.now
         return proposals.filter { $0.isPending(now: now) }
+    }
+}
+
+/// What the running program's card shows, worked out apart from `body`.
+extension ProgramsScreen {
+    /// Changes when a recent workout or the running program's start or version does.
+    /// Plain numbers and ids, so comparing it on each draw formats nothing.
+    fileprivate struct NextKey: Equatable {
+        let workouts: Int
+        let newest: String?
+        let revs: Int
+        let program: String?
+        let startedOn: String?
+        let resumes: Int
+        let version: Int
+    }
+
+    fileprivate var nextKey: NextKey {
+        NextKey(
+            workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
+            program: current?.id, startedOn: current?.startedOn,
+            resumes: current?.resumes.count ?? 0, version: current?.current?.number ?? 0)
+    }
+
+    fileprivate func stacksForCard() -> [Int] {
+        guard let current, let plan = current.current?.plan, let calendar = current.calendar else { return [] }
+        let all = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: calendar.interval)) } ?? []
+        return calendar.doneByWeek(days: plan.days, log: ProgramLog(programID: current.id, workouts: all))
+    }
+
+    fileprivate func nextForCard() -> ProgramCard.Next? {
+        guard let current, let plan = current.current?.plan, let calendar = current.calendar else { return nil }
+        guard
+            let next = ProgramCard.next(
+                plan, calendar: calendar, log: ProgramLog(programID: current.id, workouts: recent))
+        else { return nil }
+        // As its workout opens, a deload week's fewer sets included, so its minutes match Today's.
+        let opened = ProgramBook(context: context).opening(next.day, in: current, on: next.date).day
+        return ProgramCard.Next(day: opened, date: next.date, label: next.label)
     }
 }
 

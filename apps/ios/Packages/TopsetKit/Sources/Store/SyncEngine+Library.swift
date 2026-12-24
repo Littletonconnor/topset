@@ -79,7 +79,10 @@ extension SyncEngine {
         program.resumes = header.resumes ?? []
         switch header.status {
         case .active: program.status = canBeActive ? Program.Status.active : Program.Status.inactive
-        case .inactive: program.status = .inactive
+        case .inactive:
+            // Accepted for a later day on another phone: it still waits for that day.
+            let waits = header.endedOn == nil && program.startedOn > LocalDate.string(for: .now)
+            program.status = waits ? .waiting : .inactive
         case .ended: program.status = .ended
         }
         modelContext.insert(program)

@@ -76,8 +76,8 @@ struct WorkoutSummaryScreen: View {
                         dismiss: { answer(deload, take: false) })
                 }
                 links.content(.countsFor(localDate: workout.localDate)) { _ in }
-                SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) {
-                    opened = $0
+                if !summary.wentWell.isEmpty {
+                    SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) { opened = $0 }
                 }
                 if !summary.next.isEmpty {
                     if practice != nil {
@@ -96,6 +96,9 @@ struct WorkoutSummaryScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
+        .navigationTitle("Workout complete")
+        .navigationBarTitleDisplayMode(.inline)
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .navigationBarBackButtonHidden()
         .safeAreaBar(edge: .bottom) {
             // The guide's card has the way on, so Done would only repeat it.
@@ -141,7 +144,6 @@ struct WorkoutSummaryScreen: View {
     private var header: some View {
         HStack(alignment: .top, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: Space.s1) {
-                SectionLabel("Workout complete")
                 Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
                 Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
                     .font(.topsetBody)

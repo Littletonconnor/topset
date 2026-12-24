@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The top of a page or a sheet: the lifter in the landscape at this hour,
 /// with the first thing the page has to say over the sky. It grows with its
-/// words. At the largest text sizes the picture goes and the words stand on
-/// a card.
+/// words. At the largest text sizes the picture and the card go, so the words
+/// are a plain heading and what the page is for fits on the screen.
 public struct SceneCard<Badge: View>: View {
     private let exerciseID: String
     private let title: Text
@@ -34,8 +34,7 @@ public struct SceneCard<Badge: View>: View {
         if typeSize.isAccessibilitySize {
             words(title: Palette.ink, detail: Palette.ink2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Space.s4)
-                .cardSurface()
+                .padding(.vertical, Space.s1)
         } else {
             words(title: light.ink, detail: light.ink)
                 // The lifter stands on the other side.
@@ -50,7 +49,8 @@ public struct SceneCard<Badge: View>: View {
     private func words(title ink: Color, detail quiet: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             badge.padding(.bottom, Space.s1)
-            title.font(size == .card ? .topsetTitle2 : .topsetHeadline).foregroundStyle(ink)
+            title.font(size == .card && !typeSize.isAccessibilitySize ? .topsetTitle2 : .topsetHeadline)
+                .foregroundStyle(ink)
                 .accessibilityAddTraits(.isHeader)
             detail?.font(.topsetFootnote).foregroundStyle(quiet)
         }

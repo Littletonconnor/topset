@@ -11,15 +11,10 @@ import SwiftData
 import SwiftUI
 
 /// The practice pages of the guide: the app's own screens on a practice
-/// database, with one floating card saying what to try. In place of the tabs
-/// the first time, over them when opened again from You.
+/// database, with one floating card saying what to try.
 struct GuideFlow: View {
     let athlete: Athlete
-    let start: GuidePage
-    /// Opened from You: Close in place of Skip, and no Today page.
-    var isReplaying = false
-    /// A page came up. `.today` asks for the real tabs.
-    var onTurn: (GuidePage) -> Void = { _ in }
+    let start: PracticeStart
     let onLeave: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -39,8 +34,8 @@ struct GuideFlow: View {
     private func begin() async {
         guard model == nil else { return }
         let lifter = GuideModel.Lifter(
-            athlete: athlete, ai: GuideModel.connectedAI(in: context) ?? ScreenTour.guideAI, isReplaying: isReplaying)
-        guard let made = await GuideModel.make(lifter, startingOn: start, onTurn: onTurn, onLeave: onLeave) else {
+            athlete: athlete, ai: GuideModel.connectedAI(in: context) ?? ScreenTour.guideAI, hasRace: start.hasRace)
+        guard let made = await GuideModel.make(lifter, startingOn: start.page, onLeave: onLeave) else {
             return onLeave()
         }
         model = made

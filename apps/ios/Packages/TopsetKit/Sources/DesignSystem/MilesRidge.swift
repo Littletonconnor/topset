@@ -43,7 +43,7 @@ public struct MilesRidge<Marker: View>: View {
             let end = shape.point(Double(weeks.count - 1))
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    ClimbPainter(shape: shape, light: light, reached: Double(weeks.count - 2), flagged: false)
+                    ClimbPainter(shape: shape, light: light, reached: Double(weeks.count - 2))
                         .paint(in: context)
                 }
                 let across = TrailPin<Marker>.across(end.x, faceSize: 34, width: proxy.size.width)

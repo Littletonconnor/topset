@@ -25,7 +25,9 @@ public struct CheerGreeting: View {
 
     private func banner(_ cheers: CheerWaiting) -> some View {
         HStack(spacing: Space.s3) {
-            FaceStack(people: cheers.faces, size: 40, ring: Palette.accent)
+            FaceStack(
+                people: cheers.faces, size: 40, ring: Palette.onAccent,
+                colors: FriendsWeek.colors(states.first?.tab.people ?? []))
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: cheers.title).font(.topsetHeadline)
                 Text(verbatim: cheers.detail).font(.topsetFootnote)

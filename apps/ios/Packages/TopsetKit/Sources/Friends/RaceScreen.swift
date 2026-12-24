@@ -14,6 +14,7 @@ struct RaceScreen: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var states: [FriendsState]
     @State private var race: Race?
     @State private var ending = false
@@ -77,14 +78,12 @@ struct RaceScreen: View {
 
     private func title(_ race: Race) -> some View {
         let today = LocalDate.string(for: .now)
-        let time =
-            race.stage == .on
-            ? RaceText.timing(race, today: today) : String(localized: "waiting for \(race.friend.firstName)")
+        let time = RaceText.timing(race, today: today)
         return VStack(alignment: .leading, spacing: Space.s1) {
             Text("\(RaceText.name(race.kind)) with \(race.friend.firstName) · \(time)")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
-            Text(verbatim: RaceText.standing(race)).font(.topsetTitle1).foregroundStyle(Palette.ink)
+            Text(verbatim: RaceText.headline(race)).font(.topsetTitle1).foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -94,23 +93,25 @@ struct RaceScreen: View {
     }
 
     private func bar(_ side: Race.Side) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // In the largest text the count stands over the bar, never on its plates.
+        let isLarge = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Space.s2) {
                 RaceFace(side: side, size: 36)
-                Text(verbatim: side.me ? String(localized: "You") : side.firstName)
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: side.me ? String(localized: "You") : side.firstName)
+                        .font(.topsetHeadline)
+                        .foregroundStyle(Palette.ink)
+                    if isLarge {
+                        Text("\(side.done) of \(side.planned)").font(.topsetHeadline).foregroundStyle(Palette.ink2)
+                    }
+                }
             }
             .padding([.horizontal, .top], Space.s4)
-            LoadedBar(plates: side.arriving(ready).plates, planned: side.planned, leading: 100)
+            LoadedBar(plates: side.arriving(ready).plates, planned: side.planned, leading: isLarge ? 12 : 100)
                 .frame(height: 156)
                 .overlay(alignment: .leading) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: "\(side.done)").numberStyle(.xl).foregroundStyle(Palette.ink)
-                        Text("of \(side.planned)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                    .inFixedShape()
-                    .padding(.leading, Space.s4)
+                    if !isLarge { count(side) }
                 }
         }
         .cardSurface()
@@ -120,6 +121,15 @@ struct RaceScreen: View {
             side.me
                 ? Text("You, \(side.done) of \(side.planned) workouts")
                 : Text("\(side.firstName), \(side.done) of \(side.planned) workouts"))
+    }
+
+    private func count(_ side: Race.Side) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: "\(side.done)").numberStyle(.xl).foregroundStyle(Palette.ink)
+            Text("of \(side.planned)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        }
+        .inFixedShape()
+        .padding(.leading, Space.s4)
     }
 
     private func trail(_ race: Race) -> some View {

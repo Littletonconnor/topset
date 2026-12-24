@@ -135,29 +135,40 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
 
     public var writtenAt: Date
     public var next: Session?
+    /// The sessions after it for two weeks, by date, so a widget can move on without the app.
+    public var later: [Session]?
     public var week: Week
     /// Most-trained first; the One lift widget starts on the first.
     public var lifts: [Lift]
     /// The workout running now, so Next workout can offer Resume.
     public var running: Running?
-    /// The workout finished today, so Next workout can say it's done.
+    /// The day's finished workout, so Next workout can say it's done.
     public var doneToday: Done?
-    /// The program's name once its last week has passed.
+    /// The program's name once its last week has passed, or will have by `finishedOn`.
     public var finishedProgram: String?
+    /// The local day from which the program is over; nil when it already was.
+    public var finishedOn: String?
 
     public var workoutRunning: Bool { running != nil }
 
     public init(
-        writtenAt: Date, next: Session?, week: Week, lifts: [Lift], running: Running? = nil, doneToday: Done? = nil,
-        finishedProgram: String? = nil
+        writtenAt: Date, next: Session?, later: [Session]? = nil, week: Week, lifts: [Lift],
+        running: Running? = nil, doneToday: Done? = nil, finishedProgram: String? = nil, finishedOn: String? = nil
     ) {
         self.writtenAt = writtenAt
         self.next = next
+        self.later = later
         self.week = week
         self.lifts = lifts
         self.running = running
         self.doneToday = doneToday
         self.finishedProgram = finishedProgram
+        self.finishedOn = finishedOn
+    }
+
+    /// The session to show on a local day, "2026-12-11": that day's, or the next one after it.
+    public func session(on localDate: String) -> Session? {
+        ([next].compactMap(\.self) + (later ?? [])).first { $0.localDate.isEmpty || $0.localDate >= localDate }
     }
 
     /// What a widget shows before the app has written anything.

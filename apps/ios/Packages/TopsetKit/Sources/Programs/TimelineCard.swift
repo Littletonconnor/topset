@@ -51,6 +51,7 @@ struct TimelineCard: View {
     private var status: String {
         switch program.status {
         case .active: "Running"
+        case .waiting: "Starts soon"
         case .inactive: "Replaced"
         case .ended: "Ended"
         }

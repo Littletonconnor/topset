@@ -48,17 +48,29 @@ extension ProgramFit {
         let high = mins.max() ?? 0
         let span = low == high ? "\(low)" : "\(low)–\(high)"
         guard let limit = input.lifter.sessionMinutes else { return ok(.time, "Time", "About \(span) min a day") }
-        let long = input.days.filter { $0.minutes > limit }
-        // The longest day, the first of any tie.
-        let worst = long.reduce(nil) { (best: Day?, day) in day.minutes > (best?.minutes ?? 0) ? day : best }
-        guard let worst else { return ok(.time, "Time", "About \(span) min a day. Yours are \(limit).") }
-        let more = long.count > 1 ? " and \(long.count - 1) more" : ""
-        let sets = worst.exercises.reduce(0) { $0 + $1.sets }
-        let perSet = sets == 0 ? 0 : Double(worst.minutes) / Double(sets)
-        let drop = perSet == 0 ? 0 : Int((Double(worst.minutes - limit) / perSet).rounded(.up))
-        let change = drop > 0 && drop < sets ? "Drop \(drop) \(drop == 1 ? "set" : "sets") from \(worst.name)" : nil
+        guard let worst = longest(input, over: limit) else {
+            return ok(.time, "Time", "About \(span) min a day. Yours are \(limit).")
+        }
+        let count = input.days.filter { $0.minutes > limit }.count
+        let more = count > 1 ? " and \(count - 1) more" : ""
+        let drop = trim(worst, to: limit)
+        let change = drop.map { "Drop \($0) \($0 == 1 ? "set" : "sets") from \(worst.name)" }
         let detail = "About \(worst.minutes) min on \(worst.name)\(more). Yours are \(limit)."
         return fix(.time, "Time", detail, fix: change)
+    }
+
+    /// The day that runs longest past the lifter's session, the first of any tie.
+    static func longest(_ input: Input, over limit: Int) -> Day? {
+        input.days.filter { $0.minutes > limit }
+            .reduce(nil) { (best: Day?, day) in day.minutes > (best?.minutes ?? 0) ? day : best }
+    }
+
+    /// How many sets bring a day back to the lifter's session; nil when no number short of all of them does.
+    static func trim(_ day: Day, to limit: Int) -> Int? {
+        let sets = day.exercises.reduce(0) { $0 + $1.sets }
+        guard sets > 0, day.minutes > 0 else { return nil }
+        let drop = Int((Double(day.minutes - limit) / (Double(day.minutes) / Double(sets))).rounded(.up))
+        return drop > 0 && drop < sets ? drop : nil
     }
 
     static func kitRow(_ input: Input) -> Row? {

@@ -66,11 +66,11 @@ extension ProgramScreen {
                 }
                 if isFinished || !recap.rows.isEmpty {
                     VStack(spacing: 0) {
-                        // The end of the block gets its own picture: the lifter at the top of the climb.
+                        // The end of the block gets its own picture: the lifter with the block behind them.
                         if isFinished {
                             LiftSceneHeader(
                                 recap.rows.first?.id ?? "overhead-press", eyebrow: headline,
-                                title: String(localized: "Top of the block"), light: .dusk)
+                                title: String(localized: "Block done"), light: .dusk)
                         }
                         VStack(spacing: Space.s3) {
                             ForEach(recap.rows) { row in

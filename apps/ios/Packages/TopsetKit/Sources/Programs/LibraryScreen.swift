@@ -42,7 +42,10 @@ struct LibraryScreen: View {
                     row(current)
                 }
             }
-            let others = programs.filter { $0.status != .active && $0.id != pending?.id }
+            if let next = programs.first(where: { $0.status == .waiting }) {
+                Section(label: "Starts soon") { row(next) }
+            }
+            let others = programs.filter { !$0.isInUse && $0.id != pending?.id }
             let stopped = others.filter { resumeAt[$0.id] != nil }
             let finished = others.filter { resumeAt[$0.id] == nil }
             if !stopped.isEmpty {
@@ -87,13 +90,13 @@ struct LibraryScreen: View {
         }
         .listRowBackground(Palette.surface1)
         .swipeActions(edge: .trailing) {
-            if program.status != .active {
+            if !program.isInUse {
                 Button("Delete", systemImage: "trash", role: .destructive) { deleteWithUndo(program) }
             }
         }
         .contextMenu {
-            if program.status == .active {
-                if program.calendar?.hasStarted() == true {
+            if program.isInUse {
+                if program.status == .active, program.calendar?.hasStarted() == true {
                     Button("Stop program", systemImage: "stop.circle") { ProgramBook(context: context).stop(program) }
                 }
             } else if let week = resumeAt[program.id] {

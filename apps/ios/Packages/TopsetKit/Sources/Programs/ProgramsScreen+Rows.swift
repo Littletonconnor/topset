@@ -6,8 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The Programs tab's records: All programs above the change log.
-/// No counts beside the rows; the line under All programs says what's running.
+/// The Programs tab's rows under the running program, and its + menu.
 extension ProgramsScreen {
     /// Makes the program the last 4 weeks make, off the main actor, by the
     /// lifter's goal, experience and rest, ready before From your last 4
@@ -39,9 +38,30 @@ extension ProgramsScreen {
         }
     }
 
-    var records: some View {
-        Section {
-            if !programs.isEmpty {
+    /// The program that takes over next, under the one running until then.
+    @ViewBuilder var upNext: some View {
+        if let next = programs.first(where: { $0.status == .waiting }), let calendar = next.calendar {
+            Section {
+                NavigationLink(value: next) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: next.name).foregroundStyle(Palette.ink)
+                            Text(verbatim: ProgramCard.eyebrow(calendar))
+                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        }
+                    } icon: {
+                        RowIcon("calendar")
+                    }
+                }
+                .listRowBackground(Palette.surface1)
+            }
+        }
+    }
+
+    /// All programs, once there is one the card above doesn't show. The change log is in a program's ⋯.
+    @ViewBuilder var records: some View {
+        if programs.count > 1 || (current == nil && !programs.isEmpty) {
+            Section {
                 NavigationLink(value: ProgramsPath.library) {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
@@ -56,31 +76,21 @@ extension ProgramsScreen {
                 }
                 .listRowBackground(Palette.surface1)
             }
-            NavigationLink(value: ProgramsPath.changeLog) {
-                Label {
-                    Text("Change log")
-                } icon: {
-                    RowIcon("clock.arrow.circlepath")
-                }
-            }
-            .listRowBackground(Palette.surface1)
         }
     }
 
-    /// + in the bar, a menu of the ways to start a program. The empty card
-    /// offers the same, so + waits until a program runs.
-    @ViewBuilder var newProgramMenu: some View {
-        if current != nil {
-            Menu {
-                Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
-                Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
-                if !programs.isEmpty {
-                    Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
-                }
-                Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
-            } label: {
-                Label("New program", systemImage: "plus").labelStyle(.iconOnly)
+    /// + in the bar, a menu of the ways to start a program, and the one place that
+    /// offers an AI to a lifter who has none connected.
+    var newProgramMenu: some View {
+        Menu {
+            Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
+            Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
+            if !programs.isEmpty {
+                Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
             }
+            Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
+        } label: {
+            Label("New program", systemImage: "plus").labelStyle(.iconOnly)
         }
     }
 
@@ -88,19 +98,21 @@ extension ProgramsScreen {
     /// "1 running · 3 finished" once there are several.
     static func librarySummary(_ programs: [Program], now: Date = .now) -> String? {
         let active = programs.first { $0.status == .active }
-        let finished = programs.count - (active == nil ? 0 : 1)
+        let finished = programs.count { !$0.isInUse }
         if let active, let calendar = active.calendar, !calendar.hasStarted(now: now), finished == 0 {
             return "\(active.name) starts \(calendar.firstDay.formatted(.dateTime.weekday(.wide)))"
         }
         guard programs.count > 1 else { return nil }
         guard let active else { return "\(finished) finished" }
-        let state = active.calendar?.hasStarted(now: now) == false ? "1 starting" : "1 running"
-        return "\(state) · \(finished) finished"
+        var parts = [active.calendar?.hasStarted(now: now) == false ? "1 starting" : "1 running"]
+        if programs.contains(where: { $0.status == .waiting }) { parts.append("1 starting") }
+        if finished > 0 { parts.append("\(finished) finished") }
+        return parts.joined(separator: " · ")
     }
 }
 
 /// Nothing running or starting: what a program does for you, and the ways to
-/// start one: two questions lead to a ready-made one, Topset makes it from your last 4 weeks, you build it, or your AI does. Logging works the same with no
+/// start one: two questions lead to a ready-made one, Topset makes it from your last 4 weeks, you build it, or a connected AI does. Logging works the same with no
 /// program at all.
 struct EmptyProgramCard: View {
     /// The AI Ask names, once one is connected.
@@ -125,8 +137,6 @@ struct EmptyProgramCard: View {
             if let ai {
                 CardButton(verbatim: String(localized: "Ask \(ai.name)"), .gray) { onStart(.ask) }
                     .leading(AIMark(client: ai.rawValue, size: 24))
-            } else {
-                CardButton("Ask your AI", .gray, systemImage: "sparkles") { onStart(.ask) }
             }
         }
     }

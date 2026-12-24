@@ -21,11 +21,8 @@ struct RunAgainSheet: View {
                 Section {
                     StartDateRow(date: $startOn, note: StartDateRow.note(for: startOn, days: days))
                     if let replaced {
-                        LabeledContent {
-                            Text("Moves to All programs")
-                        } label: {
-                            Text(verbatim: "\(replaced.name) stops")
-                        }
+                        Text(verbatim: StartDateRow.replaced(replaced, by: startOn))
+                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 } header: {
                     SceneCard(

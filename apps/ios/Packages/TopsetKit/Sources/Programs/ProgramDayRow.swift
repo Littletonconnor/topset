@@ -5,13 +5,18 @@ import Store
 import SwiftUI
 
 /// A day of the selected week: its first lift, its date, name, what it holds, and whether
-/// it is done, today, or still to come. Opens the day.
+/// it is done, today, or still to come. A day done says the top set it came to, and one gone
+/// by that wasn't says so, never the plan as if it were still ahead. Opens the day.
 struct ProgramDayRow: View {
     let day: ProgramDay
     let date: Date?
     /// On any days, the day's place in the week, in place of the date.
     var place: Int?
     let done: Bool
+    /// "Back Squat 255 × 6", once done.
+    var result: String?
+    /// Its date has gone by and it wasn't trained.
+    var missed = false
     /// The day as the selected week runs it: deload and that week's changes.
     let thisWeek: DayWeek
     let onOpen: () -> Void
@@ -63,11 +68,14 @@ struct ProgramDayRow: View {
         date.map { Calendar.current.isDateInToday($0) } ?? false
     }
 
+    /// The day's top set once done, "Not trained" once missed; still to come,
     /// "Back squat 235 × 6 · 5 exercises", or "5 exercises · ~45 min" with no
     /// main weight; "Rest day this week" or "Changed this week" first when
     /// the week changed it.
     private var detail: String {
+        if done, let result { return result }
         if let whole = thisWeek.whole { return DayScreen.wholeText(whole) }
+        if missed { return String(localized: "Not trained") }
         let running = thisWeek.running
         let count = running.count
         let exercises = count == 1 ? "1 exercise" : "\(count) exercises"

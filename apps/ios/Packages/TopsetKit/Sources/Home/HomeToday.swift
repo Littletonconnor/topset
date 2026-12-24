@@ -8,6 +8,12 @@ import Store
 enum HomeToday: Equatable {
     /// No active program: point at the two ways to get one.
     case noProgram
+    /// No active program, and workouts behind the lifter: the one trained
+    /// longest ago is the next to do again.
+    case again(NextAgain)
+    /// Back after two weeks away: the program waits at the week it was left
+    /// in. `day` is its first day, for the picture.
+    case back(Layoff, day: ProgramDay)
     /// The program's last week has passed: ask for the next block.
     case ended(name: String)
     /// The program begins later: preview its first day.
@@ -52,7 +58,8 @@ enum HomeToday: Equatable {
         at moment: Moment
     ) -> HomeToday {
         let now = moment.now
-        guard let program, let calendar else { return .noProgram }
+        guard let program, let calendar else { return moment.again.map(HomeToday.again) ?? .noProgram }
+        if let layoff = moment.layoff, let day = program.days.first { return .back(layoff, day: day) }
         if ProgramCalendar.runsOnAnyDays(program.days) {
             return anyDays(program: program, calendar: calendar, log: log, now: now)
         }
@@ -133,6 +140,7 @@ extension HomeToday {
         switch self {
         case .done(_, _, let next), .weekDone(_, let next): next?.day
         case .today(let day, _), .upNext(let day, _, _), .startsLater(let day, _): day
+        case .again(let next): next.day
         default: nil
         }
     }
@@ -143,7 +151,8 @@ extension HomeToday {
         switch self {
         case .today(let day, _), .upNext(let day, _, _), .startsLater(let day, _): Next(day: day, date: now)
         case .done(_, _, let next), .weekDone(_, let next), .rest(let next): next
-        case .off, .noProgram, .ended: nil
+        case .again(let again): Next(day: again.day, date: now)
+        case .off, .noProgram, .ended, .back: nil
         }
     }
 }

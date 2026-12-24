@@ -62,6 +62,8 @@ extension AppSheet {
         case .changeLog: "changeLog"
         case .report: "report"
         case .body: "body"
+        case .gym: "gym"
+        case .health: "health"
         case .logRun: "logRun"
         case .startRun: "startRun"
         case .checkIn: "checkIn"

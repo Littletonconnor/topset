@@ -1,7 +1,6 @@
 import CoreGraphics
 
-/// A block of training as land: each week a point on a ridge, higher the more
-/// work it asks for, with a dip where an easy week is planned.
+/// Weeks or levels as land: each a point on a ridge, higher the more it holds.
 struct ClimbShape: Equatable {
     let size: CGSize
     /// How high each week is, from 0 to 1.
@@ -28,7 +27,7 @@ struct ClimbShape: Equatable {
         if week <= 0 {
             share = max(0, first + week * 0.4)
         } else if week >= Double(weeks.count - 1) {
-            // The last week is a summit: the land falls away past it.
+            // The last one is a summit: the land falls away past it.
             share = max(0, last - (week - Double(weeks.count - 1)) * 0.3)
         } else {
             let index = Int(week)
@@ -54,17 +53,5 @@ struct ClimbShape: Equatable {
         let step = (size.width - column) / CGFloat(weeks.count - 1)
         let over = Double(column / 2 / step) + 0.05
         return -over...Double(weeks.count - 1) + over
-    }
-
-    /// Each week's height for a plan: training weeks climb as the work builds
-    /// to the last one, and an easy week drops below them all.
-    static func heights(weeks: Int, easy: Set<Int>) -> [Double] {
-        let count = max(weeks, 1)
-        let training = (1...count).filter { !easy.contains($0) }
-        return (1...count).map { week in
-            guard let place = training.firstIndex(of: week) else { return 0.08 }
-            guard training.count > 1 else { return 0.6 }
-            return 0.3 + 0.7 * Double(place) / Double(training.count - 1)
-        }
     }
 }

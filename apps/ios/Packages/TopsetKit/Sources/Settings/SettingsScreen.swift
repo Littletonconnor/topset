@@ -103,8 +103,7 @@ public struct SettingsScreen: View {
         }
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
-            row(.health, "Apple Health", detail: "Workouts, body weight and recovery", symbol: "heart")
-            row(.runSources, "Runs from your apps", detail: "Strava, Garmin, Apple Watch", symbol: "figure.run")
+            row(.health, "Apple Health", detail: "Workouts, runs, body weight and recovery", symbol: "heart")
         }
         Section(label: "App") {
             row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")
@@ -146,7 +145,7 @@ public struct SettingsScreen: View {
             ConnectionLookup(id: id) { onRoute(.changeLog) }
         case .body, .measurement, .photos: BodyPages(page: page, permissions: permissions)
         case .health: HealthScreen(permissions: permissions)
-        case .runSources: RunSourcesScreen(permissions: permissions)
+        case .runSources: RunSourcesScreen()
         case .notifications:
             NotificationsScreen(preferences: preferences(of: athlete), permissions: permissions)
         case .sounds: SoundsScreen(preferences: preferences(of: athlete))

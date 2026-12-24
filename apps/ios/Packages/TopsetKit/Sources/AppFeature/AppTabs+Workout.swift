@@ -83,6 +83,23 @@ extension AppTabs {
         zoomSource = nil
         openWaitingRun()
         openConnectAfterWorkout()
+        offerHealth()
+    }
+
+    /// Apple Health, asked once: after the first finished workout, when there is something to save to it.
+    private func offerHealth() {
+        guard minimized == nil, !(athlete.preferences?.askedForHealth ?? false), WorkoutQuery.count(in: context) > 0
+        else { return }
+        Task {
+            guard await permissions.healthNeedsAsking(), sheet == nil, workout == nil, !runShown else { return }
+            sheet = .health
+        }
+    }
+
+    /// Health's own sheet, then the workout just finished goes in.
+    func allowHealth() async {
+        await permissions.requestHealth()
+        await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
     }
 
     /// Connect your AI, once the workout has closed after Ask your AI found none.

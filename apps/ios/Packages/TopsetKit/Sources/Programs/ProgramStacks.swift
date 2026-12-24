@@ -2,17 +2,18 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// A program's block as a climb, with its words over the sky: the program or
-/// the week on top and the detail under it. At the largest text sizes the
-/// words stand above the picture instead.
-struct ProgramClimb: View {
+/// A program's block as stacks of plates, one for each workout done, with its
+/// words over the sky: the program or the week on top and the detail under it.
+/// At the largest text sizes the words stand above the picture instead.
+struct ProgramStacks: View {
     let plan: ProgramSpec
+    /// The workouts done in each week; empty for a plan not yet started.
+    var done: [Int] = []
     /// The calendar's week now, or nil before it starts or once stopped.
     let current: Int?
-    var done = false
     let title: String
     let detail: String
-    /// The week whose days show below, when a tap on the climb picks one.
+    /// The week whose days show below, when a tap on a stack picks one.
     var selected: Binding<Int>?
 
     static let height: CGFloat = 224
@@ -25,25 +26,23 @@ struct ProgramClimb: View {
             if typeSize.isAccessibilitySize {
                 words(title: Palette.ink, detail: Palette.ink2).padding(.bottom, Space.s3)
             }
-            BlockClimb(
-                weeks: plan.weeks, easy: Set(plan.deload?.weeks ?? []), current: current, done: done, light: light,
+            BlockStacks(
+                done: done.count == plan.weeks ? done : Array(repeating: 0, count: plan.weeks),
+                planned: plan.days.count, easy: Set(plan.deload?.weeks ?? []), current: current, light: light,
                 selected: selected
-            ) {
-                ProfileAvatar(size: 34) {
-                    Image(systemName: "figure.strengthtraining.traditional")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(Palette.onPlate)
-                        .frame(width: 34, height: 34)
-                        .background(Palette.plateBlue, in: .circle)
-                }
-            }
+            )
             .frame(height: Self.height)
             .overlay(alignment: .topLeading) {
                 if !typeSize.isAccessibilitySize {
-                    words(title: light.ink, detail: light.ink).padding(.trailing, 56).allowsHitTesting(false)
+                    words(title: light.ink, detail: light.ink).allowsHitTesting(false)
                 }
             }
         }
+    }
+
+    /// "9 of 40 workouts".
+    static func tally(_ done: [Int], of plan: ProgramSpec) -> String {
+        String(localized: "\(done.reduce(0, +)) of \(plan.weeks * plan.days.count) workouts")
     }
 
     private func words(title titleInk: Color, detail detailInk: Color) -> some View {

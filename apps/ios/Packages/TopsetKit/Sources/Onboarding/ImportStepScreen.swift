@@ -4,12 +4,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Bring your history: share an export to Topset, or pick one from Files,
-/// check what it holds, and import it. The setup step after Connect your AI,
-/// and the first screen of Import from You › Your data.
+/// check what it holds, and import it. Opened from Today while someone is new,
+/// and from You › Your data.
 struct ImportStepScreen: View {
-    /// The quiet button under Choose a file during setup ("Not now"). Nil in
-    /// the sheet, which has Cancel in its navigation bar instead.
-    let secondary: LocalizedStringKey?
     let onDone: () -> Void
 
     @State private var picking = false
@@ -38,8 +35,6 @@ struct ImportStepScreen: View {
             subtitle: "Your bests and first targets start where you left off.",
             scene: "trap-bar-deadlift",
             primary: "Choose a file",
-            secondary: secondary,
-            onSecondary: onDone,
             onPrimary: { picking = true }
         ) {
             Section {
@@ -99,8 +94,7 @@ struct ImportStepScreen: View {
     }
 }
 
-/// Import outside setup: the same screens in a sheet. `AppFeature` presents it
-/// from You › Your data, and with the file when one is shared to Topset.
+/// Import in a sheet. `AppFeature` presents it from Today and You › Your data, and with the file when one is shared to Topset.
 public struct ImportHistoryFlow: View {
     private let file: URL?
     @Environment(\.dismiss) private var dismiss
@@ -117,7 +111,7 @@ public struct ImportHistoryFlow: View {
         NavigationStack {
             Group {
                 if file == nil {
-                    ImportStepScreen(secondary: nil) { dismiss() }
+                    ImportStepScreen { dismiss() }
                 } else if let shared {
                     ImportReviewScreen(choice: shared) { dismiss() }
                 } else if openFailed {

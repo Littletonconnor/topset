@@ -57,8 +57,9 @@ On the next TestFlight build.
 - [ ] 🙋 **The first-day guide** (since 23 Dec; thread "Build a first
       sign-in guide"): open You › Guide › Practice the basics and go through
       every page, then read a few topics. Say if a card covers what it points
-      at. To see it as a new lifter does, delete all data in You › Your data
-      on a test account and set up again.
+      at. To see it as a new lifter does, sign up with a test account: setup is
+      now two short pages, and Today offers the practice, your old workouts,
+      your gym and your AI under the workout.
 - [ ] 🙋 **Kilograms**: switch to Kilograms in You › Units and equipment and
       log a set; loads, plates and widgets should read in kilograms.
 - [ ] 🙋 **Workout pace**: log a lift's last set and see whether the short
@@ -95,7 +96,7 @@ On the next TestFlight build.
       and mileage challenges"): in Strava, go to You › Settings › Applications,
       Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it
       should appear in History "· Strava" and on the friends' trail without
-      opening Topset. You › Runs from your apps lists Strava. If
+      opening Topset. You › Apple Health › Runs from your apps lists Strava. If
       the TestFlight upload fails on signing, enable HealthKit Background
       Delivery on the app id at developer.apple.com.
 - [ ] 🙋 **Treadmill distance from steps** (since 20 Dec; thread "Design running

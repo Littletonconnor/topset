@@ -58,7 +58,8 @@ extension Program.Status {
     var upload: ProgramUpload.Status {
         switch self {
         case .active: .active
-        case .inactive: .inactive
+        // The server has one program running at a time; this one is sent again as active on its first day.
+        case .waiting, .inactive: .inactive
         case .ended: .ended
         }
     }

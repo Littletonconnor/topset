@@ -12,7 +12,7 @@ extension ExerciseScreen {
         if let best = measureBest {
             let points = figures.measurePoints
             ChartCard(
-                period: $period,
+                period: $period, periods: periods,
                 label:
                     "\(best.title) · \(selected.map { $0.date.formatted(.dateTime.month(.abbreviated).day()) } ?? period.words)",
                 value: (selected?.value ?? points.last?.value).map { best.text($0, scale: history.scale) }

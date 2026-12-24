@@ -17,7 +17,7 @@ extension WorkoutLog {
         commit(workout)
     }
 
-    private func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
+    func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
         let left = exercise.orderedSets.filter { !$0.isLogged && $0.type.isWork }
         let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
         switch change {

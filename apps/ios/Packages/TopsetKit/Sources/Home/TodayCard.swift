@@ -73,7 +73,7 @@ struct TodayCard: View {
         switch today {
         case .done, .weekDone, .rest, .off:
             if let bar, !bar.isShared, !bar.plates.isEmpty { return .week(bar) }
-        case .noProgram, .ended, .startsLater, .today, .upNext: break
+        case .noProgram, .again, .back, .ended, .startsLater, .today, .upNext: break
         }
         return .lift(firstLift ?? "overhead-press")
     }
@@ -83,6 +83,7 @@ struct TodayCard: View {
         let next: ProgramDay? =
             switch today {
             case .rest(let next), .off(_, _, let next): next?.day
+            case .back(_, let day): day
             default: opening?.day ?? today.lineupDay
             }
         return next?.prescriptions.first?.exerciseID

@@ -22,7 +22,7 @@ extension WorkoutSummaryText {
     /// One line under Went well or Work on.
     struct Line: Equatable, Identifiable {
         enum Kind: Equatable {
-            /// Every planned set done, or the sets done today.
+            /// Every planned set done.
             case done
             /// A top set that beat last time's.
             case gain
@@ -96,7 +96,7 @@ extension WorkoutSummaryText {
 
     /// What today showed: every planned set done, and gains on last time the
     /// moment didn't already name. Next time's weights have their own section.
-    /// Never empty: a day with neither still counts its sets.
+    /// Empty on a day with neither: the sets are counted under the title already.
     static func wentWell(_ result: WorkoutResult) -> [Line] {
         var lines: [Line] = []
         if let done = allPlannedDone(result.nextTimes) {
@@ -112,10 +112,6 @@ extension WorkoutSummaryText {
                 Line(
                     kind: .gain, title: "\(gains.count) lifts beat last time",
                     detail: gains.map(\.name).joined(separator: ", ")))
-        }
-        if lines.isEmpty {
-            let sets = result.figures.workingSets
-            lines.append(Line(kind: .done, title: sets == 1 ? "1 set done" : "\(sets) sets done"))
         }
         return Array(lines.prefix(wellLimit))
     }
@@ -167,6 +163,8 @@ extension WorkoutSummaryText {
         /// The lifts whose weight moves, each with a row of its own.
         var moving: [WorkoutResult.NextTime] { up + down }
         var isEmpty: Bool { moving.isEmpty && same.isEmpty }
+        /// Whether the lifts that stay the same fold behind one row: a single one is as short as its row.
+        var foldsSame: Bool { same.count > 1 }
     }
 
     /// "1 lift stays the same", "3 lifts stay the same".

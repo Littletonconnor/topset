@@ -26,10 +26,10 @@ public final class Practice {
         /// The page's thing was tried, so Next turns blue. Next works before that too.
         public var isTried: Bool
         public var hasBack: Bool
-        /// "Next", or where the last page goes: "Open Today".
+        /// "Next", or "Done" on the last page.
         public var next: String
-        /// "Skip" or "Close"; nil on the last page, whose button already leaves.
-        public var leave: String?
+        /// "Close".
+        public var leave: String
 
         public init(
             step: String, words: (title: String, text: String), isTried: Bool, hasBack: Bool, buttons: Buttons
@@ -46,9 +46,9 @@ public final class Practice {
         /// The words on the card's two text buttons.
         public struct Buttons: Equatable, Sendable {
             public var next: String
-            public var leave: String?
+            public var leave: String
 
-            public init(next: String, leave: String?) {
+            public init(next: String, leave: String) {
                 self.next = next
                 self.leave = leave
             }

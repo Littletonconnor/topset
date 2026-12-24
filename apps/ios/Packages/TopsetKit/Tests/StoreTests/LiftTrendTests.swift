@@ -33,8 +33,30 @@ struct LiftTrendTests {
                 .init(exerciseID: "leg-press", workoutID: "b", date: day(7), sets: fifteens(205)),
             ], exercise: { _ in (traits, .short) })
         #expect(trends["leg-press"]?.values == [190, 205])
-        #expect(trends["leg-press"]?.topSet == true)
+        #expect(trends["leg-press"]?.climb == .topSet)
         #expect(trends["leg-press"]?.change == 15)
+    }
+
+    @Test("a lift's number is its page's: the best of three workouts, so one easy day never reads as lost strength")
+    func easyDay() {
+        let rows: [LiftTrend.Entry] = [(0, 370), (7, 376), (14, 350)].map { offset, load in
+            .init(
+                exerciseID: "bench", workoutID: "\(offset)", date: day(offset), sets: [single(Double(load))])
+        }
+        #expect(LiftTrend.build(rows, exercise: { _ in (traits, .short) })["bench"]?.values == [370, 376, 376])
+    }
+
+    @Test("a lift with no weight on it follows its most reps")
+    func mostReps() {
+        let bodyweight = ExerciseTraits(tracking: .reps, loadingType: .bodyweight, laterality: .bilateral)
+        let rows: [LiftTrend.Entry] = [(0, [8, 7]), (7, [9, 8])].map { offset, reps in
+            .init(
+                exerciseID: "pull-up", workoutID: "\(offset)", date: day(offset),
+                sets: reps.map { SetInput(type: .working, loadLb: nil, reps: $0, rpe: nil) })
+        }
+        let trend = LiftTrend.build(rows, exercise: { _ in (bodyweight, .short) })["pull-up"]
+        #expect(trend?.climb == .reps)
+        #expect(trend?.values == [8, 9])
     }
 
     @Test("an assisted lift's estimate counts the lifter's bodyweight")

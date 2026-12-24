@@ -33,6 +33,26 @@ struct HomeTodayTests {
                 == .noProgram)
     }
 
+    @Test("no program, with workouts behind the lifter, offers one again")
+    func again() {
+        let next = NextAgain(workoutID: "ses_1", day: HomeFixtures.day("Lower", nil, sets: [3]), last: date(12))
+        let today = HomeToday.resolve(
+            program: nil, calendar: nil, log: ProgramLog(programID: "", logged: []),
+            at: HomeToday.Moment(now: date(16), again: next))
+        #expect(today == .again(next))
+        #expect(today.lineupDay?.name == "Lower")
+    }
+
+    @Test("back from a break, the week to pick up comes before the day the calendar says")
+    func layoff() {
+        let layoff = Layoff(week: 1, of: 8)
+        let today = HomeToday.resolve(
+            program: plan, calendar: calendar, log: ProgramLog(programID: "prg", logged: []),
+            at: HomeToday.Moment(now: date(30), layoff: layoff))
+        #expect(today == .back(layoff, day: plan.days[0]))
+        #expect(today.lineupDay == nil)
+    }
+
     @Test("before the start date it previews the first day")
     func startsLater() {
         let today = HomeToday.resolve(
@@ -187,11 +207,10 @@ struct HomeTodayAnyDaysTests {
     func weekDone() {
         let all = log([("Squat", 14), ("Deadlift", 15), ("Upper", 16)])
         let today = HomeToday.resolve(program: plan, calendar: calendar, log: all, now: date(18))
-        guard case .weekDone(let count, let next) = today else {
+        guard case .weekDone(3, let next) = today else {
             Issue.record("got \(today)")
             return
         }
-        #expect(count == 3)
         #expect(next?.day.name == "Squat")
         #expect(next.map { Calendar.current.isDate($0.date, inSameDayAs: date(21)) } == true)
     }
@@ -199,11 +218,10 @@ struct HomeTodayAnyDaysTests {
     @Test("a day trained today shows as done today")
     func doneToday() {
         let today = HomeToday.resolve(program: plan, calendar: calendar, log: log([("Squat", 16)]), now: date(16))
-        guard case .done(let name, _, let next) = today else {
+        guard case .done("Squat", _, let next) = today else {
             Issue.record("got \(today)")
             return
         }
-        #expect(name == "Squat")
         #expect(next?.day.name == "Deadlift")
     }
 }

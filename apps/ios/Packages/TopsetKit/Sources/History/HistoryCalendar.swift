@@ -18,11 +18,11 @@ struct HistoryCalendar: View {
     @Query private var earliest: [Workout]
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
-    /// The share card for a past workout.
-    private let share: (ShareMoment) -> AnyView
+    /// A past workout's share card and Edit sets.
+    private let links: PastWorkoutLinks
 
-    init(onAgain: @escaping (Workout) -> Void, share: @escaping (ShareMoment) -> AnyView) {
-        self.share = share
+    init(onAgain: @escaping (Workout) -> Void, links: PastWorkoutLinks) {
+        self.links = links
         self.onAgain = onAgain
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
@@ -64,7 +64,7 @@ struct HistoryCalendar: View {
                 ForEach(months, id: \.self) { start in
                     MonthView(
                         month: start, isNew: latest.isEmpty, hasEarlier: start != months.first, onMove: move,
-                        onAgain: onAgain, share: share
+                        onAgain: onAgain, links: links
                     )
                     .padding(.horizontal, Space.s4)
                     .containerRelativeFrame(.horizontal)

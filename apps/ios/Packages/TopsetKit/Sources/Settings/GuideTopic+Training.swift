@@ -53,7 +53,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "undo", symbol: "arrow.uturn.backward", lift: "romanian-deadlift", title: "Undo a change",
                 text: "Every edit is kept as a version, whether you made it or your AI did. Undo any of them.",
-                place: "Programs › Change log",
+                place: "Programs › your program › ⋯ › Change log",
                 picture: .rows([
                     GuideRow(title: "Bench Press, 3 to 4 sets", detail: "You, today", trail: .button("Undo")),
                     GuideRow(title: "Squat moved to Thursday", detail: "You, Monday", trail: .button("Undo")),
@@ -77,7 +77,8 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "look-back", symbol: "clock.arrow.circlepath", lift: "pull-up", title: "Look back at a day",
-                text: "Open the calendar and tap a day to see its sets. Do this again starts the same workout today.",
+                text:
+                    "Open the calendar and tap a day to see its sets. Do this again starts the same workout today, and Edit sets in ⋯ fixes a number you typed wrong.",
                 place: "History › Calendar", picture: .week),
             GuideTopic(
                 id: "pinned", symbol: "pin", lift: "overhead-press", title: "Pin the numbers you care about",

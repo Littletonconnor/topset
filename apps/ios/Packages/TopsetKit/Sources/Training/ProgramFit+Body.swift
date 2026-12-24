@@ -25,9 +25,25 @@ extension ProgramFit {
         let under: Bool
     }
 
-    static func volumeRow(_ input: Input) -> Row {
+    /// Strength is built on fewer sets than growth, so a strength program under
+    /// the bands still fits. It says which muscles are under all the same,
+    /// since Today counts the week against the same bands.
+    static func inRangeDetail(_ light: [MuscleGroup]) -> String {
+        guard let first = light.first else { return "Every muscle in its range" }
+        let name = capitalized(first.rawValue)
+        let who =
+            switch light.count {
+            case 1: "\(name) is"
+            case 2: "\(name) and \(light[1].rawValue) are"
+            default: "\(light.count) muscles are"
+            }
+        return "Strength needs fewer sets. \(who) under the range for growth."
+    }
+
+    /// Every group outside its band, in MuscleGroup order.
+    static func offBand(_ input: Input) -> [OffBand] {
         let groups = setsPerMuscle(input).groups
-        let off: [OffBand] = MuscleGroup.allCases.compactMap { group in
+        return MuscleGroup.allCases.compactMap { group in
             let sets = groups[group] ?? 0
             guard let range = PeriodVolume.groupTargets[group] else { return nil }
             let floor = groupFloor(range, weeks: input.weeks, experience: input.lifter.experience)
@@ -36,8 +52,18 @@ extension ProgramFit {
             }
             return sets > range.max ? OffBand(group: group, sets: sets, gap: sets - range.max, under: false) : nil
         }
+    }
+
+    static func volumeRow(_ input: Input) -> Row {
+        let groups = setsPerMuscle(input).groups
+        let off = offBand(input)
         guard let first = off.first, let range = PeriodVolume.groupTargets[first.group] else {
-            return ok(.volume, "Sets per muscle", "Every muscle in its range")
+            let light = MuscleGroup.allCases.filter { group in
+                guard let range = PeriodVolume.groupTargets[group] else { return false }
+                return (groups[group] ?? 0)
+                    < groupFloor(range, weeks: input.weeks, experience: input.lifter.experience)
+            }
+            return ok(.volume, "Sets per muscle", inRangeDetail(light))
         }
         let more = off.count > 1 ? " \(off.count - 1) more outside theirs." : ""
         let name = capitalized(first.group.rawValue)

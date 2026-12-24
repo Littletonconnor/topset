@@ -4,9 +4,10 @@ import Store
 import SwiftUI
 
 /// Friends on Today, in one card: a bar each for the lifter and the
-/// last two to train, this week's trail, and one line about a person. The
-/// pictures open Friends; the line opens the workout it is about, with Cheer beside it. Cheers on the lifter's own workout come
-/// before a friend's news, because that is what the lifter came to find.
+/// last two to train, this week's trail, and one line. The pictures open
+/// Friends; the line opens what it is about. Cheers on the lifter's own
+/// workout come first, because that is what they came to find, then their
+/// closest race, then whoever trained last with Cheer beside them.
 struct FriendsCard: View {
     let home: FriendsHome
     let onOpen: (FriendWorkoutRecord) -> Void
@@ -40,6 +41,8 @@ struct FriendsCard: View {
                 fullLine(full)
             } else if let cheered = home.cheers {
                 cheersLine(cheered)
+            } else if let race = home.race {
+                ClosestRaceLine(race: race, today: home.today)
             } else if let latest = home.latest {
                 newsLine(latest)
             }
@@ -134,7 +137,7 @@ struct FriendsCard: View {
     private func cheersLine(_ cheered: CheersText) -> some View {
         NavigationLink(value: FriendsScreenRoute()) {
             HStack(spacing: Space.s3) {
-                FaceStack(people: cheered.faces)
+                FaceStack(people: cheered.faces, colors: week.colors)
                 Text(verbatim: cheered.line)
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.ink)
@@ -170,5 +173,35 @@ struct CheerButton: View {
                 : Text("Cheer \(FriendsText.firstName(workout.displayName))")
         )
         .accessibilityHint(workout.cheered ? "Takes your cheer back" : "Tells them you saw it")
+    }
+}
+
+/// The race with least between the two of you, on Today: "You’re level", and what it is on.
+private struct ClosestRaceLine: View {
+    let race: Race
+    let today: String
+
+    var body: some View {
+        NavigationLink(value: RaceRoute(raceID: race.id)) {
+            HStack(spacing: Space.s3) {
+                RaceFace(side: race.friend, size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: RaceText.standing(race)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(
+                        "\(RaceText.name(race.kind)) with \(race.friend.firstName) · \(RaceText.timing(race, today: today))"
+                    )
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+                }
+                .maxLines(2)
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
+            .frame(minHeight: 60)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }

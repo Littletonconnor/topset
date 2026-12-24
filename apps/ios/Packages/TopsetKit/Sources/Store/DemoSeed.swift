@@ -59,6 +59,8 @@ public enum DemoSeed {
         let athlete = profile.create(
             name: "Sam", account: .init(email: nil, appleUserID: nil), goal: .strength, experience: .intermediate)
         athlete.setupStep = nil
+        // Health's page comes after a first workout, and these lifters are past theirs.
+        profile.preferences(of: athlete).askedForHealth = true
         switch scenario {
         case .week3, .kilograms, .midWorkout, .friends, .fullBar:
             importHistory(csv(now: now), into: context, at: now)

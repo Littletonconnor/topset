@@ -46,7 +46,8 @@ struct DraftReview {
             isStale = false
             acceptTitle = "Accept · starts \(day)"
             footer =
-                running == nil ? "Undo it from the change log." : "Your current program keeps running until then."
+                running == nil || Calendar.current.isDateInToday(start) || start < .now
+                ? "Undo it from the change log." : "Your current program keeps running until then."
         case .programChange(let change):
             let review = after.map { PlanReview(from: before, to: $0, exercise: input) }
             title = record.title

@@ -36,7 +36,10 @@ nonisolated struct LiftPageFigures: Hashable, Sendable {
         case about(Double)
         /// Three sessions or more: the chart card.
         case line
-        /// No set gives an estimate: bodyweight reps, or lifts past 10 reps.
+        /// No set gives an estimate, so the heaviest set or the most reps are
+        /// followed: bodyweight reps, or sets too long for one.
+        case climb(ExerciseHistory.Climb.Kind)
+        /// Nothing to follow: no sessions, or a lift done with help and no body weight.
         case noEstimate
     }
 
@@ -72,7 +75,9 @@ nonisolated struct LiftPageFigures: Hashable, Sendable {
         let settling = calibration.flatMap {
             $0.state == .calibrated ? nil : Settling(e1rmLb: $0.e1rmLb, spread: $0.spread)
         }
-        strength = Self.strength(history.steps(since: .distantPast), settling: settling)
+        strength =
+            history.climb(since: .distantPast).map { .climb($0.kind) }
+            ?? Self.strength(history.steps(since: .distantPast), settling: settling)
     }
 
     /// Topset's estimate of a lift it is still learning, and its spread: 0.06 is ±6%.

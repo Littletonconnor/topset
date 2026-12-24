@@ -7,6 +7,8 @@ import SwiftUI
 /// race with Jo is in", under both your faces. Who won waits for the page.
 struct RaceResultRow: View {
     let result: ChallengeResultRecord
+    /// Each person's colour by athlete id, the one they had during the race.
+    let colors: [String: PlateColor]
     let onOpen: () -> Void
 
     var body: some View {
@@ -16,7 +18,7 @@ struct RaceResultRow: View {
                     ForEach(result.members.sorted { $0.me && !$1.me }.prefix(2), id: \.athleteID) { member in
                         FriendFace(
                             id: member.athleteID, name: member.displayName, me: member.me, size: 44,
-                            color: member.me ? .blue : .red)
+                            color: colors[member.athleteID] ?? (member.me ? .blue : .red))
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {

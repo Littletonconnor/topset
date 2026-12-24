@@ -64,6 +64,9 @@ struct LiftsListTests {
         #expect(LiftListRow.figure(stat, trend: nil) == nil)
         stat.bestE1RMLb = 332
         #expect(LiftListRow.figure(stat, trend: nil) == .init(value: "332 lb", caption: "Est. max"))
+        var pullUps = LiftTrend(exerciseID: "pull-up", values: [8, 9], best: nil, scale: .short)
+        pullUps.climb = .reps
+        #expect(LiftListRow.figure(stat, trend: pullUps) == .init(value: "9", caption: "Most reps"))
     }
 
     @Test("the day reads Today, Yesterday, a weekday within the week, then a date")

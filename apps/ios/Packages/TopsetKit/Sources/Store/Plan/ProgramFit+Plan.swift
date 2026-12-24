@@ -27,6 +27,11 @@ extension ProgramFit {
 
     /// The fit check for `plan` against `context`.
     public init(plan: ProgramSpec, context: Context) {
+        self.init(Self.input(for: plan, context: context))
+    }
+
+    /// What the check reads, from the plan and the lifter.
+    static func input(for plan: ProgramSpec, context: Context) -> Input {
         let kit = context.gymName == nil ? nil : context.kit
         let days = plan.days.map { day in
             Day(
@@ -43,11 +48,10 @@ extension ProgramFit {
                 })
         }
         let ids = Set(plan.days.flatMap { $0.prescriptions.map(\.exerciseID) })
-        self.init(
-            Input(
-                weeks: plan.weeks, goal: Goal(rawValue: plan.goal) ?? .general, schedule: plan.schedule.rawValue,
-                days: days, lifter: context.lifter, gym: context.gymName.map { Gym(name: $0) },
-                focus: plan.focus.compactMap(Muscle.init(rawValue:)), newLifts: ids.subtracting(context.logged).count))
+        return Input(
+            weeks: plan.weeks, goal: Goal(rawValue: plan.goal) ?? .general, schedule: plan.schedule.rawValue,
+            days: days, lifter: context.lifter, gym: context.gymName.map { Gym(name: $0) },
+            focus: plan.focus.compactMap(Muscle.init(rawValue:)), newLifts: ids.subtracting(context.logged).count)
     }
 
     /// The lifter, their default gym and which of the plan's lifts they have logged, from the store.

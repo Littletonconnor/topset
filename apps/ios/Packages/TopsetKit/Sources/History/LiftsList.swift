@@ -4,7 +4,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Your lifts, the way History opens: a row into Runs and walks for someone
+/// Your lifts, the way History opens: whether you are stronger than two months
+/// ago, once there is enough to say; a row into Runs and walks for someone
 /// who has some, then Recent, what you did in the two weeks
 /// up to your last workout, newest first with the day you did it; then All
 /// lifts, A to Z. Each row names the lift and its est. max (or a hold's,
@@ -20,6 +21,8 @@ struct LiftsList: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
+    /// "Stronger than in October"; nil until two lifts go back far enough.
+    @State private var strength: StrengthAnswer?
     /// The plates each barbell lift's best set had on each side.
     @State private var bars: [String: [Double]] = [:]
     /// The Runs and walks card's words; nil until they load.
@@ -30,7 +33,7 @@ struct LiftsList: View {
     /// How far back from the last workout Recent reaches.
     static let recentDays = 14
     /// The window each lift's latest figure comes from.
-    static let months = 3
+    static let months = 6
 
     var body: some View {
         if stats.isEmpty {
@@ -46,6 +49,13 @@ struct LiftsList: View {
                         rows(lists.all, showsDay: true)
                     }
                 } else {
+                    if let strength {
+                        NavigationLink(value: ExerciseScreen.Route(strength.exerciseID)) {
+                            StrengthAnswerCard(answer: strength)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, Space.s4)
+                    }
                     if lists.hasRuns {
                         header("Runs and walks")
                         NavigationLink(value: RunsAndWalksScreen.Route()) { RunsAndWalksRow(figures: runs) }
@@ -67,6 +77,7 @@ struct LiftsList: View {
             .task(id: stats.map(\.lastPerformedAt)) {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
+                strength = StrengthAnswer(Array(trends.values), now: .now)
                 let best: [String: Double] = stats.reduce(into: [:]) { loads, stat in
                     loads[stat.exerciseID] = stat.bestLoadLb
                 }

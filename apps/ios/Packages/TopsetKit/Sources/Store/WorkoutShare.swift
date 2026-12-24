@@ -34,6 +34,16 @@ public enum WorkoutShare {
             name: workout.name, startedAt: workout.startedAt, seconds: figures.durationSeconds, lifts: lifts)
     }
 
+    /// "Back Squat 255 × 6 @ 8": a workout's first lift with a working set, and its top set.
+    public static func lead(_ workout: Workout) -> String? {
+        for exercise in workout.orderedExercises {
+            let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+            let set = topSet(Lift(exerciseID: exercise.exerciseID, name: exercise.name, sets: sets))
+            if !set.isEmpty { return "\(exercise.name) \(set)" }
+        }
+        return nil
+    }
+
     /// - Parameter seconds: the workout's length; 0 for an imported one that has none.
     static func moment(name: String, startedAt: Date, seconds: Int, lifts: [Lift]) -> ShareMoment {
         let done = merged(lifts).filter { !working($0.sets).isEmpty }

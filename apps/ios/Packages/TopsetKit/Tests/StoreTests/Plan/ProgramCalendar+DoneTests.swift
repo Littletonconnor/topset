@@ -97,6 +97,14 @@ struct ProgramCalendarDoneTests {
         #expect(ProgramCalendar.position(of: loose[1], in: loose) == 2)
     }
 
+    @Test("each week counts its own days done, and weeks to come have none")
+    func doneByWeek() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 3, calendar: calendar))
+        let log = ProgramLog(
+            programID: "prg", logged: [logged("a", on: 14), logged("c", on: 18), logged("a", on: 21)])
+        #expect(program.doneByWeek(days: days, log: log) == [2, 1, 0])
+    }
+
     @Test("a week picked up again after a stop starts over: days done before the stop don't count")
     func resumedWeekStartsOver() throws {
         // Weeks run from Monday 30 November; stopped Wednesday 2 December, picked week 1 up again Thursday 17.

@@ -62,6 +62,14 @@ public struct ShareMoment: Hashable, Sendable, Identifiable {
 
     public var id: String { "\(kind.rawValue):\(kicker):\(title):\(headline)" }
 
+    /// Whether the card says a weight that Show weights could hide. A race's and a recap's say none.
+    public var hasWeights: Bool {
+        switch kind {
+        case .best, .workout: true
+        case .month, .year, .challenge: false
+        }
+    }
+
     /// A card that lists its lifts, rather than one big number beside a drawing.
     public var isList: Bool {
         switch kind {

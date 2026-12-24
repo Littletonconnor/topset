@@ -91,6 +91,7 @@ public struct ExerciseScreen: View {
                     if let nextTime {
                         NextTimeCard(target: nextTime.target, because: nextTime.because)
                     }
+                    if let last = lift.lastTime { LastTimeCard(last: last) }
                     if history.sessions.isEmpty {
                         firstTime
                     } else if measureBest == nil {
@@ -152,6 +153,7 @@ public struct ExerciseScreen: View {
         let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
         let often = await LiftWeeks.make(loaded)
         let atWeight = await RepsAtWeight.make(loaded)
+        if !Period.available(since: loaded.sessions.last?.date).contains(period) { period = .all }
         let asked = period
         var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
         // The period may have changed while this loaded; build that window instead.
@@ -172,6 +174,9 @@ public struct ExerciseScreen: View {
         }
         history = loaded
     }
+
+    /// The ranges worth offering for this lift.
+    var periods: [Period] { Period.available(since: history?.sessions.last?.date) }
 
     var exercise: CatalogExercise? { Catalog.exercise(exerciseID) }
     var measureBest: MeasureBest? { exercise.flatMap { MeasureBest($0.tracking) } }

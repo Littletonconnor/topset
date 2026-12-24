@@ -13,7 +13,7 @@ extension GuideModel {
             step: Self.step(page, in: pages), words: words, isTried: isTried, hasBack: page != pages.first,
             buttons: Practice.Card.Buttons(
                 next: isLast ? String(localized: "Done") : String(localized: "Next"),
-                leave: lifter.isReplaying ? String(localized: "Close") : String(localized: "Skip")))
+                leave: String(localized: "Close")))
     }
 
     /// "Practice · 2 of 6".
@@ -29,7 +29,6 @@ extension GuideModel {
         case .swap: script.swap(swap)
         case .race: script.race(race)
         case .draft: script.draft(draft, author: lifter.ai ?? "")
-        case .today: script.today
         }
     }
 
@@ -43,7 +42,6 @@ extension GuideModel {
         case .swap: stage.swappedLift != nil
         case .race: race == .done
         case .draft: draft != .open
-        case .today: true
         }
     }
 
@@ -62,7 +60,6 @@ extension GuideModel {
             case .done: nil
             }
         case .draft: draft == .open ? .accept : nil
-        case .today: nil
         }
     }
 

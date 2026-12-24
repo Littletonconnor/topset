@@ -5,18 +5,15 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Runs from your apps: record with Strava, Garmin, Nike Run Club or
+/// You › Apple Health › Runs from your apps: record with Strava, Garmin, Nike Run Club or
 /// Apple Watch and the run counts here, in History, the trail and races,
 /// through Apple Health and without opening Topset. Each app that has sent
 /// one has a switch; the others say the one setting to turn on.
 struct RunSourcesScreen: View {
-    let permissions: SystemPermissions
-
     @Environment(\.modelContext) private var context
     @State private var skipped = RunSources.skipped()
     @State private var sources: [String] = []
     @State private var recent: [RecentRun] = []
-    @State private var needsAsking = false
 
     var body: some View {
         Form {
@@ -26,20 +23,6 @@ struct RunSourcesScreen: View {
                     title: recent.first.map { Text(verbatim: $0.title) } ?? Text("Every run counts"),
                     detail: recent.first.map { Text(verbatim: $0.detail) }
                         ?? Text("Runs you record anywhere count here.")))
-            if needsAsking {
-                Section {
-                    Button("Allow Apple Health") {
-                        Task {
-                            await permissions.requestHealth()
-                            needsAsking = await permissions.healthNeedsAsking()
-                        }
-                    }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.accentText)
-                } footer: {
-                    Text("Your apps' runs reach Topset through Apple Health.")
-                }
-            }
             if !sources.isEmpty {
                 Section(label: "Bringing in") {
                     ForEach(sources, id: \.self) { source in
@@ -56,7 +39,7 @@ struct RunSourcesScreen: View {
             } header: {
                 SectionLabel(sources.isEmpty ? "Add an app" : "Add another app")
             } footer: {
-                Text("They count in History and move you up the trail with friends.")
+                Text("They come in through Apple Health, count in History and move you up the trail with friends.")
             }
             if !recent.isEmpty { lastIn }
         }
@@ -65,7 +48,6 @@ struct RunSourcesScreen: View {
         .navigationTitle("Runs from your apps")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            needsAsking = await permissions.healthNeedsAsking()
             let runs = (RunQuery.runs(in: context) + RunQuery.runs(in: context, walks: true))
                 .filter { $0.source != nil }
                 .sorted { $0.startedAt > $1.startedAt }

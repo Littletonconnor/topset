@@ -19,6 +19,8 @@ struct FriendsWeek: Equatable {
     let friends: [FriendNews]
     /// Each person's own plan this week, where they have one.
     let plans: [String: Int]
+    /// The lifter's plan as this phone has it, which a race counts against.
+    let ownPlan: Int?
     let walkers: [TrailWalker]
     /// Everyone's walks and runs since Monday.
     let metres: Double
@@ -43,6 +45,7 @@ struct FriendsWeek: Equatable {
         let colors = Self.colors(tab.people)
         self.colors = colors
         self.monday = monday
+        ownPlan = own.planned
 
         var week = tab.week?.current(monday: monday)
         if let me, sharesDays {

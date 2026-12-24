@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The fit check that heads every program review: one row each for days,
 /// time, equipment, every limit, sets a week, muscles to bring up and new
-/// lifts. A row to fix names its one fix under it; the footer counts them and
-/// says the program can still start as is.
+/// lifts. A row to fix has its one fix under it, as a button where the review
+/// can make the change; the footer says the program can still start as is.
 public struct FitCheckCard: View {
     /// As the fit check names it: "ok", "fix" or "note".
     public enum Status: String, Sendable {
@@ -35,11 +35,18 @@ public struct FitCheckCard: View {
     private let rows: [Row]
     private let toFix: Int
     private let asIs: LocalizedStringKey
+    private let onFix: (Int) -> (() -> Void)?
 
-    /// - Parameter asIs: under the rows when something is left to fix: the review's main action still works.
-    public init(rows: [Row], asIs: LocalizedStringKey = "You can still start it as is.") {
+    /// - Parameters:
+    ///   - asIs: under the rows when something is left to fix: the review's main action still works.
+    ///   - onFix: what the button of the row at this place does; nil shows the fix as text.
+    public init(
+        rows: [Row], asIs: LocalizedStringKey = "You can still start it as is.",
+        onFix: @escaping (Int) -> (() -> Void)? = { _ in nil }
+    ) {
         self.rows = rows
         self.asIs = asIs
+        self.onFix = onFix
         toFix = rows.filter { $0.status == .fix }.count
     }
 
@@ -55,7 +62,7 @@ public struct FitCheckCard: View {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
-                    FitCheckRow(row).padding(.horizontal, Space.s4)
+                    FitCheckRow(row, onFix: onFix(index)).padding(.horizontal, Space.s4)
                 }
             }
             .cardSurface()
@@ -77,9 +84,12 @@ public struct FitCheckCard: View {
 /// one, and a check or a mark to fix in a fixed frame. In a card or a list.
 public struct FitCheckRow: View {
     private let row: FitCheckCard.Row
+    private let onFix: (() -> Void)?
 
-    public init(_ row: FitCheckCard.Row) {
+    /// - Parameter onFix: makes the row's fix; nil shows it as text.
+    public init(_ row: FitCheckCard.Row, onFix: (() -> Void)? = nil) {
         self.row = row
+        self.onFix = onFix
     }
 
     public var body: some View {
@@ -87,7 +97,9 @@ public struct FitCheckRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: row.title).font(.topsetCallout).foregroundStyle(Palette.ink)
                 Text(verbatim: row.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                if let fix = row.fix {
+                if let fix = row.fix, let onFix {
+                    Button(action: onFix) { Text(verbatim: fix) }.buttonStyle(.pill).padding(.top, Space.s1)
+                } else if let fix = row.fix {
                     Text(verbatim: fix).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink)
                 }
             }

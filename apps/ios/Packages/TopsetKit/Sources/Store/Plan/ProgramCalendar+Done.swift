@@ -63,6 +63,12 @@ extension ProgramCalendar {
         return done
     }
 
+    /// How many of its days each week had done, week 1 first.
+    public func doneByWeek(days: [ProgramDay], log: ProgramLog) -> [Int] {
+        guard weeks > 0 else { return [] }
+        return (1...weeks).map { done(week: $0, days: days, log: log).count }
+    }
+
     /// The next planned day still to do, from a date on: that day's own day
     /// unless it is done in its week, else the next planned day not yet done
     /// in its week. Before the program starts, its first day. Nil once the

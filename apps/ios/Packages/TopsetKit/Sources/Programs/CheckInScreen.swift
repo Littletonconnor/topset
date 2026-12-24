@@ -28,10 +28,22 @@ public struct CheckInScreen: View {
     @State var showingNextBlock = false
     @State var asking: AskTopic?
     /// The last change made here, with the change-log line that undoes it.
-    @State var done: (text: String, entry: ChangeEntry?)?
+    @State var done: Done?
+    /// The highlight whose sets are being changed in the sheet.
+    @State var opened: CheckInHighlight?
+    /// The highlights whose button changed the program, by key.
+    @State var acted: Set<String>
+
+    /// A change made here: what it did, how to undo it and the highlight that offered it.
+    struct Done {
+        var text: String
+        var entry: ChangeEntry?
+        var highlight: String?
+    }
 
     public init(checkIn: WeeklyCheckIn, onRoute: @escaping (ProgramsRoute) -> Void) {
         _checkIn = State(initialValue: checkIn)
+        _acted = State(initialValue: CheckInBuilder.acted(on: checkIn))
         self.onRoute = onRoute
         let id = checkIn.programID
         _programs = Query(filter: #Predicate<Program> { $0.id == id })
@@ -56,7 +68,7 @@ public struct CheckInScreen: View {
         .sheet(item: $editing) { suggestion in
             GoalSheet(suggestion: suggestion) { set in save(set, for: suggestion) }
         }
-        .sheet(item: $muscle) { choice in
+        .sheet(item: $muscle, onDismiss: { opened = nil }) { choice in
             MuscleSetsSheet(choice: choice) { change in changeSets(choice, by: change) }
         }
         .sheet(isPresented: $showingNextBlock) {
@@ -87,8 +99,11 @@ public struct CheckInScreen: View {
         Section {
             VStack(alignment: .leading, spacing: Space.s1) {
                 SectionLabel(verbatim: checkIn.title)
-                Text(verbatim: checkIn.verdict).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Without goals the verdict is the days trained, which the bar below says.
+                if checkIn.hasGoalProgress {
+                    Text(verbatim: checkIn.verdict).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .listRowBackground(Color.clear)
         }
@@ -111,7 +126,9 @@ public struct CheckInScreen: View {
         Section {
             FigureRow {
                 StatFigure("Hard sets", value: HouseText.sets(checkIn.hardSets))
-                StatFigure("Ratings", value: CheckInText.ratings(checkIn.ratingShift))
+                if checkIn.ratingShift != nil {
+                    StatFigure("Ratings", value: CheckInText.ratings(checkIn.ratingShift))
+                }
             }
             .padding(.vertical, Space.s1)
         } header: {
@@ -135,11 +152,11 @@ public struct CheckInScreen: View {
         }
     }
 
-    private func doneNotice(_ done: (text: String, entry: ChangeEntry?)) -> some View {
+    private func doneNotice(_ done: Done) -> some View {
         Section {
             Notice(.info, systemImage: "checkmark.circle", title: Text(verbatim: done.text)) {
                 if let entry = done.entry {
-                    Button("Undo") { undo(entry) }.buttonStyle(.pill)
+                    Button("Undo") { undo(entry, highlight: done.highlight) }.buttonStyle(.pill)
                 }
             }
         }

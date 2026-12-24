@@ -9,9 +9,8 @@ import SwiftUI
 struct AIShareConsentScreen: View {
     let client: AIClient
     let onAllow: () -> Void
-    /// Back to choosing an app, or past connecting during setup.
+    /// Back to choosing an app.
     let onDecline: () -> Void
-    let declineTitle: LocalizedStringKey
 
     var body: some View {
         List {
@@ -39,7 +38,7 @@ struct AIShareConsentScreen: View {
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Space.s2) {
                 PrimaryButton("Allow", action: onAllow)
-                Button(declineTitle, action: onDecline)
+                Button("Don’t allow", action: onDecline)
                     .font(.topsetHeadline)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             }

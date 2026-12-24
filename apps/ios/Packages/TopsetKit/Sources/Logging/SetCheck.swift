@@ -11,8 +11,8 @@ enum SetCheck {
         guard let exercise = set.exercise else { return nil }
         let columns = exercise.columns
         let input = set.input
-        if columns.isComplete(input, needsWeight: SetTyping.needsWeight(set)) { return nil }
-        if columns.hasLoad, input.loadLb == nil, SetTyping.needsWeight(set) { return .weight }
+        if columns.isComplete(input, needsWeight: SetTyping.needsWeight(set.exercise)) { return nil }
+        if columns.hasLoad, input.loadLb == nil, SetTyping.needsWeight(set.exercise) { return .weight }
         return columns.columns.lazy.map(SetEntry.Field.init).first { $0 != .weight } ?? .reps
     }
 

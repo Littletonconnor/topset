@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import SwiftData
 import Training
@@ -5,7 +6,8 @@ import Training
 /// Do this again: a past workout started fresh. Not a template: the lifts,
 /// their order, their supersets and how many sets each had carry over, and
 /// every weight and rep comes from the lift's latest numbers, the same way a
-/// lift added by hand gets them, never the old loads.
+/// lift added by hand gets them, never the old loads. In the program's deload
+/// week it is a lighter session, as every workout that week is.
 extension WorkoutLog {
     /// Starts a workout like `past`, or nil while another is running: there is
     /// only ever one. Lifts with no working set logged in `past` are left out.
@@ -22,11 +24,36 @@ extension WorkoutLog {
             entry.superset = old.superset
             entry.supersetRestSeconds = old.supersetRestSeconds
         }
+        if let deload = deloadWeek(on: date) { ease(workout, by: deload, wasLighter: past.deload) }
         commit(workout, at: date)
         Diagnostics.timing(
             "workout started again", area: "workout", watch.wait(budget: Budget.openWorkout),
             ["lifts": .int(workout.exercises.count)])
         return workout
+    }
+
+    /// The running program's deload, when the date is in a week that has one.
+    private func deloadWeek(on date: Date) -> PlanDeload? {
+        guard let program = ProgramBook(context: context).activeProgram(), let calendar = program.calendar,
+            calendar.isInProgram(date), let deload = program.current?.plan.deload,
+            deload.weeks.contains(calendar.week(of: date))
+        else { return nil }
+        return deload
+    }
+
+    /// The deload's lighter weights, fewer sets and easier effort, with the reason on each lift.
+    private func ease(_ workout: Workout, by deload: PlanDeload, wasLighter: Bool) {
+        workout.deload = true
+        for entry in workout.orderedExercises {
+            for change in SessionPlan.deloadChanges(deload) {
+                // A lighter workout repeated already has the fewer sets.
+                if wasLighter, case .changeSets = change { continue }
+                apply(change, to: entry)
+            }
+            entry.rpeMin = entry.rpeMin.map { min($0, Prescription.easedRPE) }
+            entry.rpeMax = entry.rpeMax.map { min($0, Prescription.easedRPE) }
+            entry.targetReason = Self.deloadReason(deload)
+        }
     }
 
     /// More sets copy the last; fewer drop working sets from the end.

@@ -54,6 +54,18 @@ struct WorkoutReminderPlanTests {
         #expect(found == [.init(at: at(8), day: "Push"), .init(at: at(17), day: "Pull")])
     }
 
+    @Test("a program that starts later takes over the reminders from its first day")
+    func waiting() throws {
+        var plan = try plan([.mon, .thu])
+        let schedule = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 1, calendar: calendar))
+        plan.waiting = .init(
+            days: [ProgramDay(dayKey: "x", name: "Legs", weekday: .tue, prescriptions: [])], calendar: schedule,
+            changes: [], log: ProgramLog(programID: "q", logged: []))
+        let found = plan.reminders(now: at(7, 9), trainedToday: false, calendar: calendar)
+        #expect(
+            found == [.init(at: at(7), day: "Push"), .init(at: at(10), day: "Pull"), .init(at: at(15), day: "Legs")])
+    }
+
     @Test("on any days the training days name each week's days in order, and stop once they are done")
     func anyDays() throws {
         let found = try plan([nil, nil], done: [("a", 7)], training: [.tue, .wed])

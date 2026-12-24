@@ -13,12 +13,6 @@ extension View {
         modifier(PracticeSheetCard())
     }
 
-    /// The card over a real screen, not a practice one: the guide's last page,
-    /// above the tab bar.
-    public func guideCard(_ practice: Practice?) -> some View {
-        modifier(GuideCardDock(practice: practice, overTabBar: true))
-    }
-
     /// Lifts this screen's own bar, and the end of its scroll, over the
     /// guide's card. Goes inside the screen's navigation stack, after its bar:
     /// a stack passes no safe area in. Does nothing outside the guide.
@@ -47,7 +41,7 @@ private struct PracticeCard: ViewModifier {
     func body(content: Content) -> some View {
         // Never changes while a screen is up, so the screen keeps its state.
         if let practice {
-            content.modifier(GuideCardDock(practice: practice, overTabBar: false))
+            content.modifier(GuideCardDock(practice: practice))
         } else {
             content
         }
@@ -62,7 +56,7 @@ private struct PracticeSheetCard: ViewModifier {
     func body(content: Content) -> some View {
         if let practice {
             content
-                .modifier(GuideCardDock(practice: practice, overTabBar: false))
+                .modifier(GuideCardDock(practice: practice))
                 .onAppear { practice.sheetOpened { dismiss() } }
                 .onDisappear { practice.sheetClosed() }
         } else {
@@ -73,7 +67,6 @@ private struct PracticeSheetCard: ViewModifier {
 
 private struct GuideCardDock: ViewModifier {
     let practice: Practice?
-    let overTabBar: Bool
 
     /// The system keyboard is up, as when searching for a lift: the card waits.
     @State private var isTyping = false
@@ -90,7 +83,7 @@ private struct GuideCardDock: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .environment(\.guideCardHeight, isAtFoot ? cardHeight + Space.s2 * (overTabBar ? 2 : 1) : 0)
+            .environment(\.guideCardHeight, isAtFoot ? cardHeight + Space.s2 : 0)
             .overlay(alignment: .bottom) {
                 if let practice, let card = practice.card, isAtFoot {
                     GuideCard(practice: practice, card: card)
@@ -99,10 +92,9 @@ private struct GuideCardDock: ViewModifier {
                         } action: {
                             cardHeight = $0
                         }
-                        .background { surface(followsScreen: !overTabBar) }
+                        .background { surface(followsScreen: true) }
                         .environment(\.colorScheme, .dark)
                         .padding(.horizontal, Self.inset)
-                        .padding(.bottom, overTabBar ? Space.s2 : 0)
                         .motionTransition(.slide(.bottom))
                 }
             }

@@ -20,10 +20,13 @@ struct ProgramScreen: View {
     let onDelete: (Program) -> Void
     let onCopy: (Program) -> Void
     let onRunAgain: (Program) -> Void
+    /// Opens every program's change log.
+    let onChangeLog: () -> Void
 
     @Environment(\.modelContext) var context
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @Query(ProgramQuery.changes()) var changes: [ChangeEntry]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query var workouts: [Workout]
@@ -38,6 +41,10 @@ struct ProgramScreen: View {
     @State var openDay: ProgramDay?
     /// The selected week's days as their workouts would open, by day key: worked out when what they read changes.
     @State var openings: [String: OpeningDay] = [:]
+    /// The top set of each of the selected week's days done, by day key.
+    @State var results: [String: String] = [:]
+    /// The workouts done in each week, for the stacks.
+    @State var doneByWeek: [Int] = []
     @State private var editing = false
     @State private var confirmingDelete = false
     @State private var asking: AskTopic?
@@ -61,13 +68,15 @@ struct ProgramScreen: View {
 
     init(
         program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void,
-        onCopy: @escaping (Program) -> Void, onRunAgain: @escaping (Program) -> Void
+        onCopy: @escaping (Program) -> Void, onRunAgain: @escaping (Program) -> Void,
+        onChangeLog: @escaping () -> Void
     ) {
         self.program = program
         self.onRoute = onRoute
         self.onDelete = onDelete
         self.onCopy = onCopy
         self.onRunAgain = onRunAgain
+        self.onChangeLog = onChangeLog
         let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
         _workouts = Query(WorkoutQuery.completed(in: span))
         _blockGoals = Query(CheckInBuilder.goalQuery(program.id))
@@ -82,7 +91,7 @@ struct ProgramScreen: View {
                 if startsLater {
                     startCard
                 }
-                if !isActive {
+                if !program.isInUse {
                     finishedSection
                 }
                 if let plan, let calendar {
@@ -100,22 +109,11 @@ struct ProgramScreen: View {
         .titleOnScroll(program.name)
         .background(Palette.bg)
         .toolbar {
-            if isActive {
+            if program.isInUse {
                 Button("Edit") { editing = true }
             }
             MoreMenu {
-                if isActive {
-                    Button("Ask your AI to change it", systemImage: "sparkles") {
-                        asking = .program(programID: program.id)
-                    }
-                    if !startsLater {
-                        Button("Stop program", systemImage: "stop.circle") {
-                            ProgramBook(context: context).stop(program)
-                        }
-                    }
-                }
-                Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
-                Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                moreActions
             }
             // On the button that asked, so iOS points the dialog at More.
             .confirmationDialog(
@@ -127,13 +125,14 @@ struct ProgramScreen: View {
             }
         }
         .safeAreaBar(edge: .bottom) {
-            if isActive, running.isEmpty, let next = nextDay {
+            // Only over the week it starts in: looking ahead or back is not training.
+            if isActive, running.isEmpty, week == currentWeek || startsLater, let next = nextDay {
                 PrimaryButton("Start \(next.name)", systemImage: "play.fill", detail: nil) {
                     onRoute(.startDay(next))
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
-            } else if !isActive {
+            } else if !program.isInUse {
                 finishedDock
             }
         }
@@ -181,6 +180,25 @@ struct ProgramScreen: View {
 }
 
 extension ProgramScreen {
+    /// What the ⋯ menu holds.
+    @ViewBuilder fileprivate var moreActions: some View {
+        if isActive {
+            if !connections.isEmpty {
+                Button("Ask your AI to change it", systemImage: "sparkles") {
+                    asking = .program(programID: program.id)
+                }
+            }
+            if !startsLater {
+                Button("Stop program", systemImage: "stop.circle") {
+                    ProgramBook(context: context).stop(program)
+                }
+            }
+        }
+        Button("Change log", systemImage: "clock.arrow.circlepath", action: onChangeLog)
+        Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
+        Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+    }
+
     var isActive: Bool { program.status == .active }
 
     /// Selects the calendar's week now.
@@ -200,7 +218,7 @@ extension ProgramScreen {
     }
 
     /// In use but before its first day: one start card in place of the week bar's card.
-    var startsLater: Bool { isActive && program.calendar?.hasStarted() == false }
+    var startsLater: Bool { program.isInUse && program.calendar?.hasStarted() == false }
 
     private func openConnectIfAsked() {
         guard connectAfterAsk else { return }

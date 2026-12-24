@@ -32,6 +32,14 @@ extension ExerciseScreen {
             }
         }
 
+        /// The ranges that show something different for a lift first done on
+        /// `first`: each one shorter than its history, then All. None while All is the only one.
+        static func available(since first: Date?, now: Date = .now) -> [Period] {
+            guard let first else { return [] }
+            let shorter = allCases.filter { $0.months != nil && $0.start(from: now) > first }
+            return shorter.isEmpty ? [] : shorter + [.all]
+        }
+
         func start(from now: Date = .now) -> Date {
             guard let months else { return .distantPast }
             return Calendar.current.date(byAdding: .month, value: -months, to: now) ?? now

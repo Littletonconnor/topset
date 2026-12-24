@@ -35,6 +35,8 @@ struct RecordsWidgetTests {
         #expect(
             VolumeWidget.verdict([HomeData.Volume(group: "Back", sets: 12, target: 12)], isLastWeek: true)
                 == .up("Every muscle got enough"))
+        // Strength needs fewer sets, so its card names the range and asks for nothing, as the fit check does.
+        #expect(VolumeWidget.verdict(volume, isStrength: true) == .neutral("Chest under the range for growth"))
         #expect(VolumeWidget.verdict(volume, isDeload: true) == .neutral("Deload week: fewer sets on purpose"))
     }
 

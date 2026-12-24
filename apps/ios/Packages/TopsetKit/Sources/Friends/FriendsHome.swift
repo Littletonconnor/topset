@@ -4,7 +4,7 @@ import Store
 
 /// What Friends on Today shows, worked out once from the stored tab and
 /// challenges rather than on every redraw of Home (RFC 0008): everyone's
-/// bar, the trail, the last friend who trained, a race asked for, and one just won or lost.
+/// bar, the trail, the closest race and the last friend who trained.
 struct FriendsHome: Equatable {
     /// Finished workouts before the invite card first shows: never on day one.
     static let workoutsBeforeInvite = 2
@@ -13,10 +13,8 @@ struct FriendsHome: Equatable {
     /// The day the rows were worked out for, which their lines read.
     let today: String
     let tab: FriendsTabRecord
-    /// Friends asking the lifter to race.
-    let invites: [Race]
-    /// A race that just ended and hasn't been opened.
-    let result: ChallengeResultRecord?
+    /// The race under way with the least between the two of you.
+    let race: Race?
     let own: OwnWeek
     let week: FriendsWeek
     /// Fresh cheers on the lifter's own workout, which lead the card's last line.
@@ -32,7 +30,7 @@ struct FriendsHome: Equatable {
 
     init(
         key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, today: String,
-        seen: Set<String> = [], own: OwnWeek = OwnWeek(), sharesDays: Bool = true
+        own: OwnWeek = OwnWeek(), sharesDays: Bool = true
     ) {
         self.key = key
         self.today = today
@@ -40,8 +38,8 @@ struct FriendsHome: Equatable {
         self.own = own
         week = FriendsWeek(tab: tab, own: own, monday: Self.monday(of: today), sharesDays: sharesDays)
         let week = self.week
-        invites = challenges.invites.compactMap { Race($0, week: week) }.filter { $0.stage == .asked }
-        result = Self.unseen(challenges, seen: seen, today: today)
+        race = challenges.running.compactMap { Race($0, week: week) }.filter { $0.from <= today && $0.to >= today }
+            .min { $0.gap < $1.gap }
         cheers = CheersText(tab, today: today)
         let landed = FriendNews.landed(tab, today: today)
         self.landed = landed != nil

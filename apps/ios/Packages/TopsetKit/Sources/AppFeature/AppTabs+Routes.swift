@@ -13,11 +13,21 @@ extension AppTabs {
         case .startWorkout: workout = log.start()
         case .programs: selection = .programs
         case .startDay(let day): workout = log.start(day, for: athlete)
+        case .doAgain(let id): workout = log.again(id, for: athlete)
+        case .pickUp:
+            let book = ProgramBook(context: context)
+            if let program = book.activeProgram() { book.pickUp(program) }
+        case .startFresh:
+            let book = ProgramBook(context: context)
+            if let program = book.activeProgram() { book.start(program, on: .now) }
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
         case .exerciseDay(let id, let day): sheet = .exerciseDay(id, day: day)
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
+        case .practice: practice = PracticeStart(hasRace: false)
+        case .importHistory: sheet = .importHistory
+        case .gym: sheet = .gym
         case .report(let id): sheet = .report(id)
         case .history: selection = .history
         case .body: sheet = .body
@@ -62,7 +72,8 @@ extension AppTabs {
         }
     }
 
-    /// Opens what onboarding's last step picked: the builder or Ask your AI.
+    /// Opens what onboarding's last step picked: a program to find or build,
+    /// Ask your AI, or a workout to log the first set in.
     func openHandoff() {
         guard let handoff else { return }
         self.handoff = nil
@@ -73,6 +84,8 @@ extension AppTabs {
         case .askAI:
             selection = .programs
             programStart = .ask
+        case .workout:
+            open(HomeRoute.startWorkout)
         case .home:
             break
         }

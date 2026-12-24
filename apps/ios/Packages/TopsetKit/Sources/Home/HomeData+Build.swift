@@ -39,6 +39,7 @@ nonisolated extension HomeData {
         weekRanges = (0..<12).map { back in
             DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
         }
+        isStrength = inputs.program?.goal == .strength
         if let plan = inputs.program?.current?.plan, let calendar = inputs.program?.calendar {
             let started = calendar.hasStarted(now: now)
             // A program that starts later plans nothing yet: this week counts sessions alone.
@@ -125,9 +126,10 @@ nonisolated extension HomeData {
             let history = ExerciseHistory(entry.value, traits: traits)
             let points = history.sessions.reversed().compactMap { session in session.e1rmLb.map { (session.date, $0) } }
             guard let last = points.last else { return }
+            let trend = history.steps(since: .distantPast).map(\.trendLb)
             result[entry.key] = Lift(
-                exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key), e1rmLb: last.1,
-                points: points.map(\.1), trend: history.steps(since: .distantPast).map(\.trendLb), asOf: last.0,
+                exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key), e1rmLb: trend.last ?? last.1,
+                points: points.map(\.1), trend: trend, asOf: last.0,
                 dates: points.map(\.0))
         }
     }

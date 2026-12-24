@@ -11,14 +11,17 @@ struct ProgramCard: View {
     /// The day up next, from `next(_:calendar:log:now:)`. The tab works it out
     /// when its workouts or the program change, so `body` only reads it.
     var next: Next?
+    /// The workouts done in each week, worked out with `next`.
+    var done: [Int] = []
 
     var body: some View {
         let plan = program.current?.plan
         return VStack(alignment: .leading, spacing: 0) {
             if let plan, let calendar = program.calendar {
-                ProgramClimb(
-                    plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil, title: program.name,
-                    detail: "\(Self.eyebrow(calendar)) · \(meta)")
+                let started = calendar.hasStarted()
+                ProgramStacks(
+                    plan: plan, done: done, current: started ? calendar.currentWeek() : nil, title: program.name,
+                    detail: "\(Self.eyebrow(calendar)) · \(started ? ProgramStacks.tally(done, of: plan) : meta)")
                 if let next { nextRow(next) }
             } else {
                 VStack(alignment: .leading, spacing: Space.s1) {

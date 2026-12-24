@@ -8,8 +8,7 @@ enum Screens {
 
     /// With the week3 lifter on the phone.
     static let seeded = [
-        "setup-week", "setup-gym", "setup-progression", "setup-health", "setup-notifications",
-        "setup-connect_ai", "setup-import", "setup-first_program",
+        "setup-about_you", "setup-first_program", "health", "gym", "import", "connect",
         "home", "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
         "programs-library",
         "checkin",
@@ -17,7 +16,7 @@ enum Screens {
         "you", "settings-profile", "settings-units", "settings-training", "settings-connections",
         "settings-health", "settings-notifications", "settings-appearance", "settings-data",
         "settings-guide", "settings-guide-topic", "settings-account", "settings-feedback", "settings-about",
-        "guide-log", "guide-rate", "guide-weight", "guide-swap", "guide-race", "guide-today",
-        "workout", "workout-keypad",
+        "guide-log", "guide-rate", "guide-weight", "guide-swap", "guide-race",
+        "workout", "workout-keypad", "workout-taken",
     ]
 }

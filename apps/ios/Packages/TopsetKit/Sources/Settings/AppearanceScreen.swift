@@ -21,7 +21,7 @@ struct AppearanceScreen: View {
                 }
                 .padding(.vertical, Space.s2)
             } footer: {
-                Text("Automatic follows iOS. The Live Activity on the Lock Screen is always dark.")
+                Text("Automatic follows iOS.")
             }
         }
         .scrollContentBackground(.hidden)

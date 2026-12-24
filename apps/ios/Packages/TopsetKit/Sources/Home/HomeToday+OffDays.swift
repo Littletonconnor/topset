@@ -6,10 +6,14 @@ import Store
 /// set for one week changes what today shows and when the next session is.
 extension HomeToday {
     /// A moment Home is worked out for, with the program's dated changes
-    /// from that week on.
+    /// from that week on, and what their log says to offer.
     struct Moment {
         let now: Date
         var changes: [DatedChange] = []
+        /// The break the lifter is coming back from, when they are.
+        var layoff: Layoff?
+        /// The workout to offer again, for a lifter without a program.
+        var again: NextAgain?
     }
 
     /// The next session from a date on, with rest days passed over and moved

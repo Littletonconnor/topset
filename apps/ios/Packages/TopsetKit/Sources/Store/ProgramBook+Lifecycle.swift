@@ -6,11 +6,10 @@ import SwiftData
 extension ProgramBook {
     /// Makes the program the active one from a day on: running a finished or
     /// stopped program again from the top, or moving the start of one that
-    /// hasn't begun. Week 1 starts that day. The program it replaces stops and
-    /// moves to All programs, keeping its place.
+    /// hasn't begun. Week 1 starts that day. The program it replaces runs until
+    /// then, stops and moves to All programs, keeping its place.
     public func start(_ program: Program, on day: Date, at date: Date = .now, calendar: Calendar = .current) {
-        stopActive(besides: program, at: date)
-        program.status = .active
+        program.status = makeWay(for: program, forStartOn: day, at: date) ? .waiting : .active
         program.endedAt = nil
         program.startedOn = LocalDate.string(for: day, calendar: calendar)
         program.resumes = []
@@ -28,6 +27,7 @@ extension ProgramBook {
             ChangeEntry(
                 action: .programEnded, actorName: Actor.you.name, title: "You: stopped \(program.name)",
                 detail: "Moved to All programs", programID: program.id, at: date))
+        startWaiting(at: date)
         save()
     }
 
@@ -35,10 +35,16 @@ extension ProgramBook {
     /// that week's first day, or the next one when every day of it was done.
     /// Nil once no week is left, or for the program running now.
     public func resumeWeek(of program: Program) -> Int? {
-        guard program.status != .active, let plan = program.current?.plan, let calendar = program.calendar,
-            calendar.hasStarted(now: program.endedAt ?? .now)
+        guard program.status == .inactive || program.status == .ended else { return nil }
+        return nextWeek(of: program, stoppedAt: program.endedAt ?? .now)
+    }
+
+    /// The week a program stopped at `date` goes on from: that week, or the
+    /// next when every day of it was done. Nil once no week is left.
+    func nextWeek(of program: Program, stoppedAt date: Date) -> Int? {
+        guard let plan = program.current?.plan, let calendar = program.calendar, calendar.hasStarted(now: date)
         else { return nil }
-        let stopped = max(1, calendar.week(of: program.endedAt ?? .now))
+        let stopped = max(1, calendar.week(of: date))
         guard stopped <= calendar.weeks else { return nil }
         let first = calendar.firstDate(week: stopped)
         let last = calendar.lastDate(week: stopped).addingTimeInterval(86_400)
@@ -63,12 +69,8 @@ extension ProgramBook {
         guard let week = resumeWeek(of: program), let weeks = program.calendar else { return }
         stopActive(besides: program, at: date)
         let stopped = program.endedAt ?? date
-        let carriesOn = weeks.week(of: day) == week && !weeks.isStopped(on: day)
-        if !carriesOn {
-            program.resumes.append(
-                ProgramResume(
-                    stoppedOn: LocalDate.string(for: min(stopped, day), calendar: calendar),
-                    resumedOn: LocalDate.string(for: day, calendar: calendar), week: week))
+        if weeks.week(of: day) != week || weeks.isStopped(on: day) {
+            carryOn(program, from: week, stoppedOn: stopped, on: day)
         }
         program.status = .active
         program.endedAt = nil
@@ -78,10 +80,73 @@ extension ProgramBook {
         Diagnostics.note("program resumed", area: "programs", ["week": .int(week)])
     }
 
+    /// Starts week `week` again on a day; the days since `stopped` count in no week.
+    func carryOn(_ program: Program, from week: Int, stoppedOn stopped: Date, on day: Date) {
+        let calendar = Calendar.current
+        program.resumes.append(
+            ProgramResume(
+                stoppedOn: LocalDate.string(for: min(stopped, day), calendar: calendar),
+                resumedOn: LocalDate.string(for: day, calendar: calendar), week: week))
+    }
+
     /// Stops whichever program runs now, other than `program`.
-    private func stopActive(besides program: Program, at date: Date) {
-        guard let previous = activeProgram(), previous.id != program.id else { return }
+    private func stopActive(besides program: Program?, at date: Date) {
+        guard let previous = activeProgram(), previous.id != program?.id else { return }
         markStopped(previous, at: date)
+    }
+
+    /// Clears the way for a program starting on a day, and says whether it
+    /// waits for it. With nothing running, or a start today, the new one takes
+    /// over at once.
+    func makeWay(for program: Program? = nil, forStartOn day: Date, at date: Date) -> Bool {
+        if let other = waitingProgram(), other.id != program?.id { markStopped(other, at: date) }
+        guard let running = activeProgram(), running.id != program?.id,
+            Self.keepsRunning(running, untilStartOn: day, now: date)
+        else {
+            stopActive(besides: program, at: date)
+            return false
+        }
+        // An accepted draft makes the server stop it, so it hears again that this one still runs.
+        upload(running, at: date)
+        return true
+    }
+
+    /// Whether a program goes on until another one's first day: it is in one of its weeks, and that day is still ahead.
+    public static func keepsRunning(_ program: Program, untilStartOn day: Date, now: Date = .now) -> Bool {
+        let calendar = Calendar.current
+        guard let weeks = program.calendar, weeks.hasStarted(now: now), weeks.week(of: now) <= weeks.weeks else {
+            return false
+        }
+        return calendar.startOfDay(for: day) > calendar.startOfDay(for: now)
+    }
+
+    /// The program that starts on a later day, while another runs until then.
+    public func waitingProgram() -> Program? {
+        let waiting = Program.Status.waiting.rawValue
+        var descriptor = FetchDescriptor<Program>(
+            predicate: #Predicate { $0.statusRaw == waiting }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        descriptor.fetchLimit = 1
+        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
+    }
+
+    /// Hands over to the waiting program: on its first day, or before it once
+    /// nothing else runs. The one before it ends the day before. Returns true
+    /// when a program took over.
+    @discardableResult
+    public func startWaiting(at date: Date = .now) -> Bool {
+        guard let next = waitingProgram(), let calendar = next.calendar else { return false }
+        if let running = activeProgram() {
+            let isOver = running.calendar.map { $0.week(of: date) > $0.weeks } ?? true
+            guard isOver || calendar.hasStarted(now: date) else { return false }
+            markStopped(running, at: min(date, calendar.firstDay.addingTimeInterval(-1)))
+            running.updatedAt = date
+        }
+        next.status = .active
+        next.updatedAt = date
+        upload(next, at: date)
+        save()
+        Diagnostics.note("waiting program started", area: "programs", ["weeks": .int(calendar.weeks)])
+        return true
     }
 
     private func markStopped(_ program: Program, at date: Date) {
@@ -126,6 +191,7 @@ extension ProgramBook {
     public func delete(_ program: Program, at date: Date = .now) {
         Outbox.enqueue(.deleteProgram, recordID: program.id, in: context, at: date)
         context.delete(program)
+        startWaiting(at: date)
         save()
     }
 }

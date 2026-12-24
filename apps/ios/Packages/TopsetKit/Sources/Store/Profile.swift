@@ -5,8 +5,7 @@ import Training
 import os
 
 /// The lifter's own record, their preferences and gyms: made at the end of
-/// onboarding's required questions, filled in by its skippable steps, then
-/// edited from Settings. Every write saves at once.
+/// onboarding's required questions on sensible defaults, then edited from Settings. Every write saves at once.
 @MainActor
 public struct Profile {
     let context: ModelContext
@@ -73,22 +72,22 @@ public struct Profile {
 
     // MARK: Setup
 
-    /// Moves onboarding past a step, whether it was answered or skipped.
+    /// Moves onboarding past a step.
     /// After the last step, setup is finished and the tabs open.
     public func finish(_ step: SetupStep, for athlete: Athlete) {
-        athlete.setupStep = step.next(for: athlete.experience, hasAccount: athlete.hasAccount)
+        athlete.setupStep = step.next
         save()
     }
 
-    /// Show the welcome again: setup reopens on its first step. Nothing is deleted.
+    /// Show the welcome again: setup reopens on its two questions. Nothing is deleted.
     public func replaySetup(for athlete: Athlete) {
-        athlete.setupStep = .first
+        athlete.setupStep = .aboutYou
         save()
     }
 
     // MARK: Gyms
 
-    /// Sets where they train from onboarding's first question. "Both" keeps a
+    /// Sets where they train, from Find my program. "Both" keeps a
     /// commercial gym as the default and adds a home gym.
     public func setGyms(commercial: Bool, home: Bool, for athlete: Athlete) {
         let primary = defaultGym(of: athlete)

@@ -32,6 +32,11 @@ struct ExerciseScreenTests {
         #expect(ExerciseScreen.change(10, since: day(0), of: 300) == .note("Flat since \(since)"))
         #expect(
             ExerciseScreen.change(15, since: day(0), of: 300) == .change("15 lb", up: true, since: "since \(since)"))
+        // Unless the bar itself got heavier, which is no swing.
+        #expect(
+            ExerciseScreen.change(10, since: day(0), of: 400, topSetLb: 15)
+                == .change("15 lb on your top set", up: true, since: "since \(since)"))
+        #expect(ExerciseScreen.change(10, since: day(0), of: 400, topSetLb: 0) == .note("Flat since \(since)"))
     }
 
     @Test("back after three weeks off under the best, the card says the best still stands")
@@ -62,5 +67,29 @@ struct ExerciseScreenTests {
         let date = day(0).formatted(.dateTime.month(.abbreviated).day())
         let why = "The line keeps your best of 3 workouts, so one off day won't drop it."
         #expect(ExerciseScreen.pointNote(steps[1], set: "280 × 1") == "From your \(date) set, 280 × 1. \(why)")
+    }
+
+    @Test("a lift with no estimate says how its reps or its heaviest set moved")
+    func climbDetail() {
+        func points(_ values: [Double]) -> [TrendChart.Point] {
+            values.enumerated().map {
+                TrendChart.Point(id: "\($0.offset)", date: day($0.offset * 7), value: $0.element)
+            }
+        }
+        let since = ExerciseScreen.since(day(0))
+        #expect(
+            ExerciseScreen.climbDetail(points([360, 370]), kind: .topSet) == .change("10 lb", up: true, since: since))
+        #expect(
+            ExerciseScreen.climbDetail(points([9, 8]), kind: .reps) == .change("1 rep lower", up: false, since: since))
+        #expect(ExerciseScreen.climbDetail(points([9, 9]), kind: .reps) == .note("Flat \(since)"))
+    }
+
+    @Test("only the ranges shorter than a lift's history are offered, then All")
+    func ranges() {
+        #expect(ExerciseScreen.Period.available(since: nil, now: day(0)).isEmpty)
+        #expect(ExerciseScreen.Period.available(since: day(-14), now: day(0)).isEmpty)
+        #expect(
+            ExerciseScreen.Period.available(since: day(-120), now: day(0)) == [.oneMonth, .threeMonths, .all])
+        #expect(ExerciseScreen.Period.available(since: day(-800), now: day(0)) == ExerciseScreen.Period.allCases)
     }
 }

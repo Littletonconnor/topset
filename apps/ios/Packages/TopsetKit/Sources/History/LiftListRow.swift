@@ -59,15 +59,17 @@ struct LiftListRow: View {
         }
     }
 
-    /// "127 lb" as "Est. max", "205 lb" as "Top set", "1:05" as "Longest hold", or "25 × 15" as "Best set".
+    /// "127 lb" as "Est. max", "205 lb" as "Top set", "12" as "Most reps", "1:05" as "Longest hold", or "25 × 15" as "Best set".
     static func figure(_ stat: ExerciseStats, trend: LiftTrend?) -> Figure? {
         if let trend, let latest = trend.latest {
             if let best = trend.best {
                 return Figure(value: best.text(latest, scale: trend.scale), caption: best.title)
             }
-            return Figure(
-                value: loadLabel(latest, whole: true),
-                caption: trend.topSet ? String(localized: "Top set") : String(localized: "Est. max"))
+            return switch trend.climb {
+            case nil: Figure(value: loadLabel(latest, whole: true), caption: String(localized: "Est. max"))
+            case .topSet: Figure(value: loadLabel(latest, whole: true), caption: String(localized: "Top set"))
+            case .reps: Figure(value: decimalText(latest), caption: String(localized: "Most reps"))
+            }
         }
         if let best = stat.bestE1RMLb {
             return Figure(value: loadLabel(best, whole: true), caption: String(localized: "Est. max"))

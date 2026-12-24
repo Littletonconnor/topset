@@ -19,8 +19,8 @@ public struct HistoryScreen: View {
     private let bottomTaken: Bool
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
-    /// The share card for a past workout, drawn by `AppFeature`.
-    private let share: (ShareMoment) -> AnyView
+    /// A past workout's share card and Edit sets, drawn by `AppFeature`.
+    private let links: PastWorkoutLinks
     /// A finished month's or year's recap, drawn by `AppFeature`.
     private let recap: (RecapPeriod) -> AnyView
 
@@ -28,13 +28,13 @@ public struct HistoryScreen: View {
         onStart: @escaping () -> Void = {}, onImport: @escaping () -> Void = {},
         bottomTaken: Bool = false,
         onAgain: @escaping (Workout) -> Void = { _ in },
-        share: @escaping (ShareMoment) -> AnyView = { _ in AnyView(EmptyView()) },
+        links: PastWorkoutLinks = .none,
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
         self.onStart = onStart
         self.onImport = onImport
         self.bottomTaken = bottomTaken
-        self.share = share
+        self.links = links
         self.recap = recap
         self.onAgain = onAgain
         // Debug builds launched with `-TopsetScreen history-calendar` or
@@ -73,7 +73,7 @@ public struct HistoryScreen: View {
             }
             .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
             .navigationDestination(for: HistoryCalendar.Route.self) { _ in
-                HistoryCalendar(onAgain: onAgain, share: share)
+                HistoryCalendar(onAgain: onAgain, links: links)
             }
             .navigationDestination(for: RunsAndWalksScreen.Route.self) { _ in RunsAndWalksScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in

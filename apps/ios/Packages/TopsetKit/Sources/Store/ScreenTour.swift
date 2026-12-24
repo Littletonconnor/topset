@@ -49,7 +49,7 @@ public enum ScreenTour {
                 try? FileManager.default.removeItem(at: folder.appending(path: "default.store" + suffix))
             }
             try? FileManager.default.removeItem(at: folder.appending(path: "run-in-progress.txt"))
-            GuideProgress().forget()
+            StarterRow.forget()
         #endif
     }
 

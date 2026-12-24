@@ -3,22 +3,34 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Topset's own Apple Health screen before iOS asks: what it saves, what it
-/// reads and why, so the system sheet's switches make sense. Its one button
-/// always leads to iOS's sheet, where the lifter turns off anything they
-/// don't want; Health can be changed later from You › Apple Health.
-struct HealthPrimerScreen: View {
-    let athlete: Athlete
-    let request: @MainActor @Sendable () async -> Void
-    let onDone: () -> Void
+/// Topset's own Apple Health screen before iOS asks, once the first workout is
+/// done and there is something to save: what it saves, what it reads and why,
+/// so the system sheet's switches make sense. Its one button always leads to
+/// iOS's sheet, where the lifter turns off anything they don't want. It is
+/// shown once; Health can be connected later from You › Apple Health.
+public struct HealthPrimerScreen: View {
+    private let athlete: Athlete
+    private let request: @MainActor @Sendable () async -> Void
+    private let onDone: () -> Void
 
     @Environment(\.modelContext) private var context
     @State private var gate = PromptGate()
 
-    var body: some View {
+    /// - Parameters:
+    ///   - request: shows Health's own sheet and returns once it's answered.
+    ///   - onDone: closes this page.
+    public init(
+        athlete: Athlete, request: @escaping @MainActor @Sendable () async -> Void, onDone: @escaping () -> Void
+    ) {
+        self.athlete = athlete
+        self.request = request
+        self.onDone = onDone
+    }
+
+    public var body: some View {
         SetupScaffold(
-            title: "Connect Apple Health",
-            subtitle: "Workouts save to Health. Sleep shows against your usual on Today.",
+            title: "Save workouts to Health",
+            subtitle: "They count in Fitness, and your sleep shows on Today.",
             scene: "outdoor-run",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
@@ -44,15 +56,20 @@ struct HealthPrimerScreen: View {
                 Text("Your AI sees health data only if you turn on Health for that connection.")
             }
         }
+        // Put away with a swipe, it isn't shown again.
+        .onAppear(perform: markAsked)
+    }
+
+    private func markAsked() {
+        let profile = Profile(context: context)
+        profile.preferences(of: athlete).askedForHealth = true
+        profile.save()
     }
 
     private func allow() {
         Task {
             await gate.run {
                 await request()
-                let profile = Profile(context: context)
-                profile.preferences(of: athlete).askedForHealth = true
-                profile.save()
                 onDone()
             }
         }

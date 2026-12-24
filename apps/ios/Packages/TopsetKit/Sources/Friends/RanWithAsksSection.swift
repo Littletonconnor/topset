@@ -3,9 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Friends asking whether the lifter ran with them, at the top of Friends, the
-/// two of you on the trail: Yes links the lifter's own run, or adds one with the same distance and
-/// time; Not me says no, and nobody is told. Nothing shows when none wait.
+/// Friends asking whether the lifter ran with them, at the top of Friends: Yes
+/// links the lifter's own run, or adds one with the same distance and time; Not me says no, and nobody is told. Nothing shows when none wait.
 struct RanWithAsksSection: View {
     let asks: [RanWithAskRecord]
     let colors: [String: PlateColor]
@@ -28,15 +27,7 @@ struct RanWithAsksSection: View {
 
     /// The first ask's Yes is the page's one solid blue button; the rest are tinted.
     private func row(_ ask: RanWithAskRecord, leads: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ComingAlong(
-                friend: .init(id: ask.fromID, name: ask.fromName, color: colors[ask.fromID] ?? .red), faceSize: 40
-            )
-            .frame(height: 120)
-            answers(ask, leads: leads).padding(Space.s4)
-        }
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
+        answers(ask, leads: leads).padding(Space.s4).cardSurface()
     }
 
     private func answers(_ ask: RanWithAskRecord, leads: Bool) -> some View {

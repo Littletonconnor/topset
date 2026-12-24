@@ -3,8 +3,10 @@ import DesignSystem
 import Foundation
 import WidgetKit
 
-/// Today and This week: the latest snapshot, redrawn when the light
-/// on the landscape changes and at midnight, so "today" moves on, and sooner whenever the app writes.
+/// Today and This week: the latest snapshot, redrawn when the light on the
+/// landscape changes and at midnight, so "today" moves on, and sooner whenever
+/// the app writes. Tomorrow's first picture is ready ahead, since iOS may
+/// ask for a new timeline late.
 nonisolated struct SnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> SnapshotEntry {
         .sample
@@ -16,7 +18,7 @@ nonisolated struct SnapshotProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let now = Date.now
-        let entries = Self.moments(from: now).map { entry(at: $0) }
+        let entries = (Self.moments(from: now) + [Self.nextDay(after: now)]).map { entry(at: $0) }
         completion(Timeline(entries: entries, policy: .after(Self.nextDay(after: now))))
     }
 
