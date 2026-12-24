@@ -11,8 +11,8 @@ struct RaceStart: Identifiable {
     var id: String { friendID ?? "" }
 }
 
-/// Start a challenge on one screen: tap a face, tap what it is on, send. Each
-/// picture shows where the two of you stand now, which is where one over this
+/// Start a challenge on one screen: tap a face, tap what it is on, lifting
+/// or cardio, send. Each picture shows where the two of you stand now, which is where one over this
 /// week begins. One lift asks which on a second page.
 struct RaceStartSheet: View {
     let sync: SyncService
@@ -74,14 +74,10 @@ struct RaceStartSheet: View {
     private func page(_ friends: [FriendRecord]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: Space.s4) {
+                VStack(spacing: Space.s5) {
                     RaceFriendPicker(friends: friends, colors: week.colors, picked: $friendID) { inviting = true }
-                    ForEach(Race.Kind.allCases, id: \.self) { option in
-                        RaceChoice(kind: option, sides: sides, picked: kind == option) {
-                            Motion.animate(.tap) { kind = option }
-                            refusal = nil
-                        }
-                    }
+                    TitledSection("Lifting") { choices(Race.Kind.lifting) }.padding(.horizontal, Space.s4)
+                    TitledSection("Cardio") { choices(Race.Kind.cardio) }.padding(.horizontal, Space.s4)
                     if kind != .lift { when }
                     if let refusal {
                         Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
@@ -102,6 +98,15 @@ struct RaceStartSheet: View {
             }
             .practiceScroll(to: .race) { proxy.scrollTo(Race.Kind.distance) }
             .practiceSpot(.racePicked, when: kind == .distance)
+        }
+    }
+
+    private func choices(_ kinds: [Race.Kind]) -> some View {
+        ForEach(kinds, id: \.self) { option in
+            RaceChoice(kind: option, sides: sides, picked: kind == option) {
+                Motion.animate(.tap) { kind = option }
+                refusal = nil
+            }
         }
     }
 

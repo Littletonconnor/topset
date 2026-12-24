@@ -1449,7 +1449,7 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 
 ### More cardio
 
-- [ ] 🤖 A weekly minutes goal; friends' races on minutes. Cardio stays out of
+- [ ] 🤖 A weekly minutes goal. Cardio stays out of
       programs and workouts (Connor, 24 Dec).
 
 Not planned: resistance, cadence or power from the bike, which need a
@@ -1522,6 +1522,8 @@ first, everything below" on 24 Dec.
       of them live, or add a past one from its minutes.
 - [x] 🤖 Every kind comes in from Apple Health, with or without a distance.
 - [x] 🤖 History's Cardio page in time a week; runs and walks keep their miles.
+- [x] 🤖 All cardio, a friend challenge on minutes; New challenge is in Lifting
+      and Cardio.
 - [x] 🤖 `get_sessions` gives cardio its minutes, heart rate zones and effort.
 - [x] 🤖 A bike's, rower's, class's or swim's own page: a dot each time at its
       speed (500 m time, or time a week for a class), every one opening from its

@@ -11,6 +11,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { firstDay, lastDay } from "./friendChallengeDates.ts";
+import { pairKind } from "./friendChallengePast.ts";
 import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeStart.ts";
 import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
 import { loadLifters } from "./friendLoad.ts";
@@ -33,9 +34,6 @@ const mineOnly = (caller: Caller, id: ChallengeID) =>
 
 type Found = NonNullable<Awaited<ReturnType<typeof membership>>>;
 
-const isPair = (kind: Found["challenge"]["kind"]) =>
-  kind === "week" || kind === "duel" || kind === "miles" || kind === "both";
-
 /** Why the invite can't be accepted now, or null. */
 async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today: string }): Promise<Failure | null> {
   const { challenge, today } = found;
@@ -44,7 +42,7 @@ async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today:
   }
   const other = challenge.athleteId;
   const pair = { friend: other, kind: challenge.kind, except: challenge.id };
-  if (isPair(challenge.kind) && (await alreadyRunning(deps, caller, pair))) {
+  if (pairKind(challenge) && (await alreadyRunning(deps, caller, pair))) {
     return refused("You already have one of these going.", "Finish it first.");
   }
   if (challenge.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
@@ -114,7 +112,7 @@ export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeI
   if (problem !== null) {
     return problem;
   }
-  const late = isPair(challenge.kind) && challenge.startsOn < today;
+  const late = pairKind(challenge) && challenge.startsOn < today;
   const startsOn = late ? firstDay(challenge.kind, challenge.starts, today) : challenge.startsOn;
   const notFixed = await fixStarts(deps, caller, { ...found, startsOn });
   if (notFixed !== null) {
@@ -169,7 +167,7 @@ export async function leaveChallenge(deps: Deps, caller: Caller, id: ChallengeID
   if (found === null || found.member.state === "declined") {
     return noChallenge();
   }
-  if (isPair(found.challenge.kind)) {
+  if (pairKind(found.challenge)) {
     return refused("A week or a duel can be paused, not left.", "Pause it for illness or injury.");
   }
   if (found.member.state !== "left") {

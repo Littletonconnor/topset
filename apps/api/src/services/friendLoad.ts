@@ -13,7 +13,7 @@ import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
-import { isOuting, runsOf, setsByDay, sortWorkouts } from "./friendOutings.ts";
+import { cardioTimeOf, isOuting, runsOf, setsByDay, sortWorkouts } from "./friendOutings.ts";
 import { plannedIn } from "./friendPlan.ts";
 import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
 import { localDate } from "./periods.ts";
@@ -157,6 +157,7 @@ export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope):
       liftSets: setsByDay(lifting),
       moved: runsOf(own, isOuting),
       runs: runsOf(own, isRun),
+      cardio: cardioTimeOf(own),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
       recent: (recent.get(row.id) ?? [])

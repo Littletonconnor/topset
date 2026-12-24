@@ -62,6 +62,7 @@ const lifter = (sets: Record<string, number>): Lifter => ({
   liftSets: new Map(Object.entries(sets)),
   moved: [],
   runs: [],
+  cardio: [],
   planned: null,
   plan: { active: null, usualDays: 3 },
   recent: [],

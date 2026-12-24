@@ -90,9 +90,27 @@ struct RaceTests {
     @Test("walks and runs come from the server, and kinds that aren't between two are left out")
     func kinds() {
         #expect(race(.miles, [member("me", metres: 1000), member("r", metres: 5000)])?.friend.metres == 5000)
-        for kind in ChallengeKind.allCases where ![.week, .duel, .miles].contains(kind) {
+        for kind in ChallengeKind.allCases where ![.week, .duel, .miles, .minutes].contains(kind) {
             #expect(race(kind, [member("me"), member("r")]) == nil)
         }
+    }
+
+    @Test("all cardio is minutes from the server, or from the phone when it has more")
+    func minutes() throws {
+        var (me, friend) = (member("me"), member("r"))
+        (me.score, friend.score) = (45, 60)
+        let race = try #require(race(.minutes, [me, friend]))
+        #expect(race.me.minutes == 45 && race.friend.minutes == 60)
+        #expect(race.gap == 0.25)
+        #expect(self.race(.minutes, own: OwnWeek(cardioMinutes: 70), [me, friend])?.me.minutes == 70)
+        let next = self.race(
+            .minutes, from: "2026-12-28", own: OwnWeek(cardioMinutes: 70), [member("me"), member("r")])
+        #expect(next?.me.minutes == 0, "next week starts at none")
+    }
+
+    @Test("every kind is picked from lifting or cardio, once")
+    func sections() {
+        #expect(Race.Kind.lifting + Race.Kind.cardio == Race.Kind.allCases)
     }
 
     @Test("the climb counts sets of each person's own plan, never past it, and only when both are counted")

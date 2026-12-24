@@ -17,9 +17,10 @@ struct RacePicture: View {
             ) { climber, size in face(climber.id, size: size) }
         case .lift:
             GainLines(lines: sides.map(\.line), faceSize: faceSize) { line in face(line.id, size: faceSize) }
-        case .distance:
+        case .distance, .minutes:
             TrailStrip(
-                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.metres) }, me: me, light: TrailLight(at: .now),
+                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.along(kind)) }, me: me,
+                light: TrailLight(at: .now),
                 faceSize: faceSize
             ) { walker in face(walker.id, size: faceSize) }
         }

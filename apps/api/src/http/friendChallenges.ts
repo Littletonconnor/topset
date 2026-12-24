@@ -18,6 +18,7 @@ import { startChallenge } from "../services/friendChallengeStart.ts";
 import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { knownChallenges } from "./friendChallengeKinds.ts";
 import { readBody } from "./readBody.ts";
 
 type Answer = (deps: Deps, caller: Caller, id: ChallengeID) => Promise<Failure | null>;
@@ -44,7 +45,7 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
     return refused === null ? c.body(null, 204) : refuse(c, refused);
   };
   return new Hono<HttpEnv>()
-    .get("/challenges", async (c) => c.json(await getChallenges(deps, c.get("caller"))))
+    .get("/challenges", async (c) => c.json(knownChallenges(c, await getChallenges(deps, c.get("caller")))))
     .put("/challenges/:challengeId", async (c) => {
       const id = ChallengeID.safeParse(c.req.param("challengeId"));
       const spec = await readBody(c, ChallengeSpec);

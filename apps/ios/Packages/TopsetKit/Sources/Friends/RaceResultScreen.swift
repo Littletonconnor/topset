@@ -71,10 +71,10 @@ public struct RaceResultScreen: View {
     private func page(_ result: RaceResult) -> some View {
         ZStack(alignment: .top) {
             switch result.kind {
-            case .distance:
+            case .distance, .minutes:
                 RaceValley(
                     walkers: result.sides.map {
-                        TrailWalker(id: $0.id, metres: $0.arriving(ready).metres)
+                        TrailWalker(id: $0.id, metres: $0.arriving(ready).along(result.kind))
                     },
                     me: result.me.id, covered: panelHeight, title: result.title, detail: result.detail
                 ) { walker, size in

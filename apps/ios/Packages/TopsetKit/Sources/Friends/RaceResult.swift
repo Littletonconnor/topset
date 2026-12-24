@@ -29,7 +29,7 @@ struct RaceResult: Equatable, Identifiable {
     /// - Parameter past: every result on the phone, for how often the winner has won.
     init?(_ result: ChallengeResultRecord, past: [ChallengeResultRecord], colors: [String: PlateColor]) {
         let kinds: [ChallengeResultRecord.Kind: Race.Kind] = [
-            .week: .workouts, .duel: .lift, .miles: .distance,
+            .week: .workouts, .duel: .lift, .miles: .distance, .minutes: .minutes,
         ]
         guard let kind = kinds[result.kind], let mine = result.members.first(where: \.me),
             let theirs = result.members.first(where: { !$0.me })
@@ -50,6 +50,7 @@ struct RaceResult: Equatable, Identifiable {
             if let sets = member.sets, let plan = member.plannedSets, plan > 0 {
                 side.sets = Race.Side.Sets(done: min(sets, plan), planned: plan)
             }
+            if kind == .minutes { side.minutes = Int(member.score) }
             side.gains = [.start, .init(along: 0.9, gain: member.gainPct ?? 0)]
             return side
         }
@@ -95,7 +96,7 @@ struct RaceResult: Equatable, Identifiable {
     private static func detail(
         _ outcome: ChallengeOutcome, kind: Race.Kind, me: Race.Side, friend: Race.Side
     ) -> String {
-        guard kind == .distance else {
+        guard Race.Kind.cardio.contains(kind) else {
             let mine = RaceText.figure(me, kind: kind)
             let theirs = RaceText.figure(friend, kind: kind)
             return kind == .workouts && me.sets != nil
@@ -103,8 +104,8 @@ struct RaceResult: Equatable, Identifiable {
                 : String(localized: "You \(mine), \(friend.firstName) \(theirs)")
         }
         return outcome == .tied
-            ? String(localized: "\(FriendsText.distance(me.metres)) each")
-            : String(localized: "by \(FriendsText.distance(abs(me.metres - friend.metres)))")
+            ? String(localized: "\(RaceText.figure(me, kind: kind)) each")
+            : String(localized: "by \(RaceText.apart(me, friend, kind: kind))")
     }
 
     /// The card it shares: the lifter's own figure, and the friend only as "a friend".
@@ -118,6 +119,7 @@ struct RaceResult: Equatable, Identifiable {
         let line =
             switch kind {
             case .distance: String(localized: "walked and run")
+            case .minutes: String(localized: "of cardio")
             case .workouts:
                 me.sets == nil ? String(localized: "workouts of my plan") : String(localized: "sets of my plan")
             case .lift:

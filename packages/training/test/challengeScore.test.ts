@@ -92,6 +92,7 @@ describe("trophies and the record", () => {
     expect(trophiesOf({ kind: "duel", outcome: "won", rematch: true })).toEqual(["duel_won", "rematch_won"]);
     expect(trophiesOf({ kind: "goal", outcome: "won", rematch: false })).toEqual(["goal_reached"]);
     expect(trophiesOf({ kind: "miles", outcome: "won", rematch: false })).toEqual(["miles_won"]);
+    expect(trophiesOf({ kind: "minutes", outcome: "won", rematch: false })).toEqual(["cardio_won"]);
     expect(trophiesOf({ kind: "miles_goal", outcome: "won", rematch: false })).toEqual(["miles_goal_reached"]);
     expect(trophiesOf({ kind: "miles_race", outcome: "won", rematch: false })).toEqual(["miles_race_won"]);
     expect(trophiesOf({ kind: "miles_week", outcome: "won", rematch: false })).toEqual([]);

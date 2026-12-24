@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// What a challenge is on: its picture with the two of you as you stand now.
+/// What a challenge is on: its picture with the two of you as you stand now,
+/// or for all cardio the lifter on a bike, since a friend's minutes show once it starts.
 struct RaceChoice: View {
     let kind: Race.Kind
     let sides: [Race.Side]
@@ -28,7 +29,6 @@ struct RaceChoice: View {
         }
         .buttonStyle(.plain)
         .practiceRing(kind == .distance ? .race : nil, in: .rect(cornerRadius: Radius.xl))
-        .padding(.horizontal, Space.s4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(RaceText.name(kind)). \(RaceText.rule(kind))"))
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
@@ -40,6 +40,10 @@ struct RaceChoice: View {
         switch kind {
         case .workouts, .distance:
             RacePicture(kind: kind, sides: sides, faceSize: 32)
+                .frame(height: 160)
+                .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
+        case .minutes:
+            LiftScene("spin-bike", light: TrailLight(at: .now), across: 0.76)
                 .frame(height: 160)
                 .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
         case .lift:

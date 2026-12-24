@@ -4,12 +4,13 @@ import Store
 
 /// What challenges between two people say, apart from the views so each line is tested.
 enum RaceText {
-    /// "Workouts", "One lift", "Walks and runs".
+    /// "Workouts", "One lift", "Walks and runs", "All cardio".
     static func name(_ kind: Race.Kind) -> String {
         switch kind {
         case .workouts: String(localized: "Workouts")
         case .lift: String(localized: "One lift")
         case .distance: String(localized: "Walks and runs")
+        case .minutes: String(localized: "All cardio")
         }
     }
 
@@ -18,12 +19,13 @@ enum RaceText {
         race.kind == .lift ? race.exerciseID.map { Catalog.name($0) } ?? name(race.kind) : name(race.kind)
     }
 
-    /// "Highest climb wins", "Biggest gain wins", "Furthest wins".
+    /// "Highest climb wins", "Biggest gain wins", "Furthest wins", "Most minutes wins".
     static func rule(_ kind: Race.Kind) -> String {
         switch kind {
         case .workouts: String(localized: "Highest climb wins")
         case .lift: String(localized: "Biggest gain wins")
         case .distance: String(localized: "Furthest wins")
+        case .minutes: String(localized: "Most minutes wins")
         }
     }
 
@@ -37,26 +39,34 @@ enum RaceText {
             case .workouts: (race.me.share, race.friend.share)
             // To the tenth, as both are written.
             case .lift: ((race.me.gain * 10).rounded(), (race.friend.gain * 10).rounded())
-            case .distance: (race.me.metres, race.friend.metres)
+            case .distance, .minutes: (race.me.along(race.kind), race.friend.along(race.kind))
             }
         let isLevel =
             race.kind == .distance ? apart(race) == FriendsText.distance(0) : abs(mine - theirs) < 0.001
         return isLevel ? .level : mine > theirs ? .me : .friend
     }
 
-    private static func apart(_ race: Race) -> String {
-        FriendsText.distance(abs(race.me.metres - race.friend.metres))
+    private static func apart(_ race: Race) -> String { apart(race.me, race.friend, kind: race.kind) }
+
+    /// "1.3 mi" or "25 min" between the two, for a challenge on cardio.
+    static func apart(_ me: Race.Side, _ friend: Race.Side, kind: Race.Kind) -> String {
+        kind == .minutes
+            ? FriendsText.minutes(abs(me.minutes - friend.minutes))
+            : FriendsText.distance(abs(me.metres - friend.metres))
     }
+
+    /// Cardio is said by how much; a climb or a gain only by who is ahead.
+    private static func saysHowMuch(_ race: Race) -> Bool { Race.Kind.cardio.contains(race.kind) }
 
     /// On its own page, which names the friend already: "You’re ahead", "Riley is ahead", "You’re 1.3 mi behind".
     static func standing(_ race: Race) -> String {
         switch lead(race) {
         case .level: level(race)
         case .me:
-            race.kind == .distance
+            saysHowMuch(race)
                 ? String(localized: "You’re \(apart(race)) ahead") : String(localized: "You’re ahead")
         case .friend:
-            race.kind == .distance
+            saysHowMuch(race)
                 ? String(localized: "You’re \(apart(race)) behind")
                 : String(localized: "\(race.friend.firstName) is ahead")
         }
@@ -70,10 +80,10 @@ enum RaceText {
             return race.kind == .workouts && race.me.share == 1
                 ? String(localized: "You and \(name) reached the top") : String(localized: "You’re level with \(name)")
         case .me:
-            return race.kind == .distance
+            return saysHowMuch(race)
                 ? String(localized: "\(apart(race)) ahead of \(name)") : String(localized: "You’re ahead of \(name)")
         case .friend:
-            return race.kind == .distance
+            return saysHowMuch(race)
                 ? String(localized: "\(apart(race)) behind \(name)") : String(localized: "\(name) is ahead of you")
         }
     }
@@ -124,8 +134,10 @@ enum RaceText {
         switch (race.kind, race.from > today) {
         case (.workouts, false): what = String(localized: "Highest climb by Sunday, each on your own plan.")
         case (.distance, false): what = String(localized: "Furthest by Sunday, walks and runs.")
+        case (.minutes, false): what = String(localized: "Most minutes of cardio by Sunday, any kind.")
         case (.workouts, true): what = String(localized: "Highest climb next week, each on your own plan.")
         case (.distance, true): what = String(localized: "Furthest next week, walks and runs.")
+        case (.minutes, true): what = String(localized: "Most minutes of cardio next week, any kind.")
         case (.lift, _):
             return String(
                 localized:
@@ -137,7 +149,7 @@ enum RaceText {
 
     // MARK: What each has done
 
-    /// The big figure beside a face: "31 of 52", "+3.2%", "6.4 mi".
+    /// The big figure beside a face: "31 of 52", "+3.2%", "6.4 mi", "95 min".
     static func figure(_ side: Race.Side, kind: Race.Kind) -> String {
         switch kind {
         case .workouts:
@@ -145,6 +157,7 @@ enum RaceText {
                 ?? String(localized: "\(side.done) of \(side.planned)")
         case .lift: gain(side.gain)
         case .distance: FriendsText.distance(side.metres)
+        case .minutes: FriendsText.minutes(side.minutes)
         }
     }
 

@@ -25,6 +25,7 @@ import { isFailure } from "../services/failures.ts";
 import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { knownTrophies } from "./friendChallengeKinds.ts";
 import { challengeRoutes } from "./friendChallenges.ts";
 import { clubRoutes } from "./clubs.ts";
 import { friendPhotoRoutes } from "./friendPhotos.ts";
@@ -90,7 +91,7 @@ function friendRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
         return notFound(c);
       }
       const page = await friendPage(deps, c.get("caller"), id.data);
-      return isFailure(page) ? refuse(c, page) : c.json(page);
+      return isFailure(page) ? refuse(c, page) : c.json({ ...page, trophies: knownTrophies(c, page.trophies) });
     })
     .delete("/:id", async (c) => {
       const id = AthleteID.safeParse(c.req.param("id"));

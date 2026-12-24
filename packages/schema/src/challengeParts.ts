@@ -16,11 +16,12 @@ export const TrophyKind = z.enum([
   "miles_race_won",
   "plan_kept",
   "week_together",
+  "cardio_won",
 ]);
 
 export const TrophyCount = z.object({ kind: TrophyKind, count: z.number().int().min(1) });
 
-/** Wins, losses and ties in weeks, duels and miles duels between two lifters. */
+/** Wins, losses and ties in weeks, duels, miles duels and cardio minutes between two lifters. */
 export const HeadToHead = z.object({ won: z.number().int(), lost: z.number().int(), tied: z.number().int() });
 
 export type Outcome = z.infer<typeof Outcome>;

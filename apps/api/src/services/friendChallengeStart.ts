@@ -32,7 +32,7 @@ export async function todayOf(deps: Deps, caller: Caller): Promise<string> {
 const PAIR = { min: 1, max: 1 };
 const GROUP = { min: 2, max: 11 };
 const RUN = { min: 1, max: 29 };
-const PAIRS = { week: PAIR, duel: PAIR, miles: PAIR, both: PAIR };
+const PAIRS = { week: PAIR, duel: PAIR, miles: PAIR, both: PAIR, minutes: PAIR };
 const FRIENDS = { ...PAIRS, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
 
 function shapeProblem(spec: ChallengeSpec): Failure | null {

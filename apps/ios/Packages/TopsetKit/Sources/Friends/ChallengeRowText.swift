@@ -20,7 +20,7 @@ enum ChallengeRowText {
             default: " with \(names[0]) and \(names.count - 1) more"
             }
         switch challenge.kind {
-        case .week, .miles: return "Challenge\(with)"
+        case .week, .miles, .minutes: return "Challenge\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.duel(challenge.exerciseID))\(with)"
         case .league: return "12-week race\(with)"
@@ -96,6 +96,7 @@ enum ChallengeRowText {
         case .week: RaceText.rule(.workouts)
         case .duel: RaceText.rule(.lift)
         case .miles: RaceText.rule(.distance)
+        case .minutes: RaceText.rule(.minutes)
         }
     }
 

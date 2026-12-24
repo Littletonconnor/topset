@@ -4,21 +4,21 @@ import Foundation
 // challengeParts.ts. Ids stay strings. Codable both ways, so the phone keeps
 // the last answer and the Friends tab opens with it.
 
-/// A week, a lift duel, a weekly league, a goal together, a miles duel, a miles goal, a miles race or
-/// Week together, a week two people play on the same side.
+/// A week, a lift duel, a weekly league, a goal together, a miles duel, a miles goal, a miles race,
+/// Week together, a week two people play on the same side, or a week of cardio minutes.
 public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
     case week, duel, league, goal, miles
     case milesGoal = "miles_goal"
     case milesRace = "miles_race"
-    case both
+    case both, minutes
 
-    /// A week, a duel, a miles duel and Week together are between two people; the rest take more.
-    public var isPair: Bool { self == .week || self == .duel || self == .miles || self == .both }
+    /// A week, a duel, a miles duel, Week together and cardio minutes are between two people; the rest take more.
+    public var isPair: Bool { friends == 1...1 }
 
     /// The friends besides you each kind takes.
     public var friends: ClosedRange<Int> {
         switch self {
-        case .week, .duel, .miles, .both: 1...1
+        case .week, .duel, .miles, .both, .minutes: 1...1
         case .league, .goal: 2...11
         case .milesGoal, .milesRace: 1...29
         }
@@ -92,7 +92,7 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var me: Bool
     public var state: State
-    /// Points so far (week, league), or pace so far (duel); nil for a goal or before it starts.
+    /// Points so far (week, league), pace so far (duel) or whole minutes (minutes); nil for a goal or before it starts.
     public var score: Double?
     /// A duel's gain above the start, in percent.
     public var gainPct: Double?
@@ -181,6 +181,7 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case planKept = "plan_kept"
     /// Both of you trained your whole plan in a week together.
     case weekTogether = "week_together"
+    case cardioWon = "cardio_won"
 }
 
 /// One member's line in a finished challenge.
@@ -188,6 +189,7 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var athleteID: String
     public var displayName: String
     public var me: Bool
+    /// As a running challenge's: whole minutes for cardio minutes.
     public var score: Double
     /// A duel's gain, or an evened miles duel's percent of the runner's usual week.
     public var gainPct: Double?
@@ -222,7 +224,7 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
         case milesGoal = "miles_goal"
         case milesWeek = "miles_week"
         case milesRace = "miles_race"
-        case both
+        case both, minutes
     }
 
     public var challengeID: String
