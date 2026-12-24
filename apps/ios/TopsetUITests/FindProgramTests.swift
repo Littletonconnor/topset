@@ -16,7 +16,7 @@ final class FindProgramTests: XCTestCase {
         }
         XCTAssertTrue(
             app.staticTexts["Why it fits you"].waitForExistence(timeout: 10), "The program's page opened empty")
-        let day = starting("Upper A", in: app)
+        let day = starting("Mon, Upper A", in: app)
         XCTAssertTrue(day.waitForExistence(timeout: 5), "The program shows no days")
         for _ in 0..<4 where !day.isHittable { app.swipeUp() }
         day.tap()
