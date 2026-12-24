@@ -3,7 +3,8 @@ import SwiftUI
 /// The lifter throwing a medicine ball to a friend in front of the plate in
 /// the sky, each under a pin with their own face. Until there is a friend the
 /// lifter holds the ball, and a pin with a plus stands on the place kept for
-/// whoever is next. It says nothing to VoiceOver: the words beside it do.
+/// whoever is next. The lifters and the ball are pictures; the land is the one
+/// every scene has. It says nothing to VoiceOver: the words beside it do.
 public struct BallPass<Face: View>: View {
     private let isOpen: Bool
     private let light: TrailLight
@@ -29,7 +30,7 @@ public struct BallPass<Face: View>: View {
         GeometryReader { proxy in
             let shape = BallPassShape(size: proxy.size)
             ZStack(alignment: .topLeading) {
-                land
+                Landscape(light: light, plate: shape.plate)
                 lifter(.me, in: shape)
                 if isOpen {
                     openPlace(in: shape)
@@ -43,12 +44,6 @@ public struct BallPass<Face: View>: View {
         .motion(.layout, value: thrown)
         .onAppear { thrown = true }
         .accessibilityHidden(true)
-    }
-
-    /// Wider than any phone needs, so its middle fills the picture and the
-    /// ground stays under the lifters' feet.
-    private var land: some View {
-        Color.clear.overlay(alignment: .bottom) { light.picture("land").resizable().scaledToFill() }
     }
 
     @ViewBuilder

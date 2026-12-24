@@ -7,6 +7,7 @@ public struct Landscape: View {
     private let light: TrailLight
     private let layout: LiftSceneLayout?
     private let leading: LeadingLand
+    private let plate: CGRect?
 
     /// - Parameters:
     ///   - light: the hour it is.
@@ -15,11 +16,17 @@ public struct Landscape: View {
         self.init(light: light, layout: nil, leading: leading)
     }
 
+    /// The land with its plate where a picture of its own needs it.
+    init(light: TrailLight, plate: CGRect) {
+        self.init(light: light, layout: nil, leading: .hills, plate: plate)
+    }
+
     /// The land round a lifter who stands where `layout` says.
-    init(light: TrailLight, layout: LiftSceneLayout?, leading: LeadingLand) {
+    init(light: TrailLight, layout: LiftSceneLayout?, leading: LeadingLand, plate: CGRect? = nil) {
         self.light = light
         self.layout = layout
         self.leading = leading
+        self.plate = plate
     }
 
     public var body: some View {
@@ -28,7 +35,7 @@ public struct Landscape: View {
             let low = CGRect(
                 x: size.width * 0.72 - size.height * 0.24, y: size.height * 0.46, width: size.height * 0.48,
                 height: size.height * 0.48)
-            let painter = LandPainter(size: size, light: light, sun: layout?.sun ?? low)
+            let painter = LandPainter(size: size, light: light, sun: plate ?? layout?.sun ?? low)
             let floor = layout?.floor ?? size.height * 0.86
             let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
             painter.sky(in: context)

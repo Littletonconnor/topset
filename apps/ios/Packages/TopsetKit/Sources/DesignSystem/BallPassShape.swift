@@ -17,7 +17,7 @@ struct BallPassShape: Equatable {
     let size: CGSize
 
     /// A lifter's picture, in units: they stand `figureGround` below its top.
-    static let figure = CGSize(width: 110, height: 130)
+    static let figure = CGSize(width: 122, height: 130)
     private static let figureGround: CGFloat = 120
     /// The ball's picture is a little larger than the ball.
     static let ball: CGFloat = 28
@@ -25,6 +25,12 @@ struct BallPassShape: Equatable {
     /// Narrow pictures shrink the people, so both stay in.
     var unit: CGFloat { min(size.height / 170, size.width / 290) }
     var ground: CGFloat { size.height * 0.935 }
+    /// The plate in the sky, between the two of them.
+    var plate: CGRect {
+        let radius = size.height * 0.4
+        return CGRect(
+            x: size.width / 2 - radius, y: size.height * 0.52 - radius, width: radius * 2, height: radius * 2)
+    }
     var faceSize: CGFloat { 34 * unit }
     var openFaceSize: CGFloat { 46 * unit }
 
@@ -45,8 +51,8 @@ struct BallPassShape: Equatable {
 
     /// From the lifter's hands, where the ball waits, to over the middle.
     private var hands: CGPoint { CGPoint(x: across(.me) + 37 * unit, y: ground - 78.5 * unit) }
-    private var top: CGPoint { CGPoint(x: size.width / 2 + 5 * unit, y: ground - 93.5 * unit) }
-    private var bend: CGPoint { CGPoint(x: size.width / 2 - 20 * unit, y: ground - 95 * unit) }
+    private var top: CGPoint { CGPoint(x: size.width / 2 + 5 * unit, y: ground - 109 * unit) }
+    private var bend: CGPoint { CGPoint(x: size.width / 2 - 24 * unit, y: ground - 107 * unit) }
 
     /// The ball's middle, from 0 in the lifter's hands to 1 on its way to the friend.
     func ball(thrown: Double) -> CGPoint {
