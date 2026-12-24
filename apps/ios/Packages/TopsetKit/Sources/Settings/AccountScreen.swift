@@ -45,13 +45,13 @@ struct AccountScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Whose training this is, and where it is kept. The face is the same as beside your edits in Programs.
+    /// Whose training this is, and that it's only here until they sign in; the Sync row says the rest. The face is the same as beside your edits in Programs.
     private var scene: some View {
         SceneSection(
             SceneCard(
                 athlete.goal.liftID,
                 title: athlete.displayName.isEmpty ? Text("Your account") : Text(verbatim: athlete.displayName),
-                detail: athlete.hasAccount ? Text("Syncs to your account") : Text("Only on this iPhone")
+                detail: athlete.hasAccount ? nil : Text("Only on this iPhone")
             ) { ReviewAvatar(.you, size: 64) })
     }
 
