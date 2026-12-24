@@ -126,7 +126,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Log a workout",
     scope: "log:write",
     description:
-      "Logs a workout done away from the app, such as at a hotel or a friend's gym. Lands at once, attributed to this connection, with undo. Loads go in pounds. It can't change sets the lifter logged in the app.",
+      "Logs a workout done away from the app, such as at a hotel or a friend's gym. Lands at once, attributed to this connection, with undo. Loads go in pounds; cardio takes time, distance, heart rate and effort. It can't change sets the lifter logged in the app.",
     input: log.LogSessionInput,
     output: log.LogSessionOutput,
   }),

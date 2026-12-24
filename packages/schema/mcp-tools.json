@@ -9763,7 +9763,7 @@
     {
       "name": "log_session",
       "title": "Log a workout",
-      "description": "Logs a workout done away from the app, such as at a hotel or a friend's gym. Lands at once, attributed to this connection, with undo. Loads go in pounds. It can't change sets the lifter logged in the app.",
+      "description": "Logs a workout done away from the app, such as at a hotel or a friend's gym. Lands at once, attributed to this connection, with undo. Loads go in pounds; cardio takes time, distance, heart rate and effort. It can't change sets the lifter logged in the app.",
       "scope": "log:write",
       "audience": "lifter",
       "annotations": {
@@ -9860,6 +9860,32 @@
                         "type": "number",
                         "minimum": 0
                       }
+                    }
+                  }
+                },
+                "cardio": {
+                  "description": "Runs, rides, classes, swims and cardio machines only: heart rate and effort, when the lifter gave them.",
+                  "type": "object",
+                  "properties": {
+                    "avg_bpm": {
+                      "type": "integer",
+                      "minimum": 30,
+                      "maximum": 250
+                    },
+                    "max_bpm": {
+                      "type": "integer",
+                      "minimum": 30,
+                      "maximum": 250
+                    },
+                    "effort": {
+                      "description": "How hard the lifter said it felt; never guess.",
+                      "type": "string",
+                      "enum": [
+                        "easy",
+                        "moderate",
+                        "hard",
+                        "all_out"
+                      ]
                     }
                   }
                 }

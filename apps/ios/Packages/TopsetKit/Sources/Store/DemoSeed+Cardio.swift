@@ -5,7 +5,8 @@ import Training
 
 /// runner's cardio.
 extension DemoSeed {
-    /// 12 weeks of cardio up to today: a spin class on Wednesdays, an outdoor run that grows on
+    /// 12 weeks of cardio up to today: a bike ride that speeds up on Mondays, a spin class on
+    /// Wednesdays, an outdoor run that grows on
     /// Saturdays, a shorter one on Tuesdays and two treadmill walks most
     /// Thursdays, with one week off. Each mile run is a split.
     static func logRuns(in context: ModelContext, at now: Date) {
@@ -30,6 +31,18 @@ extension DemoSeed {
                         exerciseID: outing.id, startedAt: start, metres: outing.miles * RunUnit.mi.metres,
                         seconds: (outing.miles * outing.mile).rounded(),
                         detail: detail(miles: outing.miles, mile: outing.mile, bpm: outing.mile > 900 ? 104 : 148)))
+            }
+            // Mondays: 40 minutes on the bike, a little faster most weeks.
+            let ride = DateComponents(day: (week - 11) * 7, hour: 7, minute: week)
+            if let start = Calendar.iso.date(byAdding: ride, to: monday), start < now {
+                let mph = 11.8 + Double(week) * 0.15 - (week.isMultiple(of: 4) ? 0.3 : 0)
+                log.logRun(
+                    RunEntry(
+                        exerciseID: "stationary-bike", startedAt: start, metres: mph * 2 / 3 * RunUnit.mi.metres,
+                        seconds: 2400,
+                        detail: RunDetailRecord(
+                            avgBpm: 149 - week / 2, maxBpm: 168, elevationGainM: nil, effort: "moderate",
+                            zoneSeconds: [180, 540, 1080, 540, 60], splits: [])))
             }
             // Wednesdays: a spin class of 45 minutes, with time in every zone.
             let spin = DateComponents(day: (week - 11) * 7 + 2, hour: 18, minute: week)

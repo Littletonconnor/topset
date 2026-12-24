@@ -2,7 +2,7 @@
 // at once, attributed to the AI, and can be undone.
 import { z } from "zod";
 import { ChangeID, ExerciseID, NoteID, ProposalID, ReportID, SessionID } from "../ids.ts";
-import { SetType } from "../log.ts";
+import { CardioEffort, SetType } from "../log.ts";
 import { NoteKind, NoteTarget, ReportFigures, ReportKind, ReportLift } from "../notes.ts";
 import { DayKey, Lb, LocalDate, NoteBody, Rpe } from "../primitives.ts";
 import { Period, PrKind, writeInput, writeResult } from "./envelope.ts";
@@ -19,6 +19,18 @@ export const LogSetInput = z.object({
   distance_m: z.number().min(0).optional(),
 });
 
+/** What the lifter read off their watch or the machine after a ride, run, class or swim. */
+export const LogCardioInput = z
+  .object({
+    avg_bpm: z.number().int().min(30).max(250).optional(),
+    max_bpm: z.number().int().min(30).max(250).optional(),
+    effort: CardioEffort.optional().describe("How hard the lifter said it felt; never guess."),
+  })
+  .refine((cardio) => (cardio.avg_bpm ?? 0) <= (cardio.max_bpm ?? 250), {
+    message: "avg_bpm can't be above max_bpm",
+    path: ["avg_bpm"],
+  });
+
 /** A workout done away from the app. */
 export const LogSessionInput = z.object({
   date: LocalDate.describe("The day it was done: today or earlier, within a year, in the lifter's time zone."),
@@ -28,7 +40,15 @@ export const LogSessionInput = z.object({
   ),
   duration_min: z.number().int().min(1).max(600).optional().describe("Only when the lifter said how long it took."),
   exercises: z
-    .array(z.object({ exercise_id: ExerciseID, sets: z.array(LogSetInput).min(1).max(30) }))
+    .array(
+      z.object({
+        exercise_id: ExerciseID,
+        sets: z.array(LogSetInput).min(1).max(30),
+        cardio: LogCardioInput.optional().describe(
+          "Runs, rides, classes, swims and cardio machines only: heart rate and effort, when the lifter gave them.",
+        ),
+      }),
+    )
     .min(1)
     .max(30)
     .describe("Each exercise in the order done, with its sets. Ids come from search_exercises."),

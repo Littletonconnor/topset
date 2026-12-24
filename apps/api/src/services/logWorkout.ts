@@ -25,7 +25,7 @@ import { readContext } from "./readContext.ts";
 import { exerciseSetsLine } from "./setMeasures.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
-import { checkSets } from "./logWorkoutChecks.ts";
+import { checkCardio, checkSets } from "./logWorkoutChecks.ts";
 import { buildSession, UNPLANNED } from "./logWorkoutSession.ts";
 import type { Planned } from "./logWorkoutSession.ts";
 import { lifterName } from "./athletes.ts";
@@ -110,7 +110,7 @@ export async function logWorkout(deps: Deps, caller: Caller, input: Input): Prom
     return unknownExercise(unknown.exercise_id);
   }
   const context = await readContext(deps, caller);
-  const invalid = dateProblem(input, context.today) ?? checkSets(input);
+  const invalid = dateProblem(input, context.today) ?? checkSets(input) ?? checkCardio(input);
   if (invalid !== null) {
     return invalid;
   }

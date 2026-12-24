@@ -21,6 +21,8 @@ struct CardioScreen: View {
     @State private var pages: [RunKind: RunsAndWalksPage]?
     /// In time; nil until loaded, and for a lifter who only runs and walks.
     @State private var inTime: CardioPage?
+    /// Every piece of it, newest first.
+    @State private var cardio: [RunSummary] = []
     @State private var kind = RunKind.all
     @State private var opened: RunSummary?
     @State private var openedDay: RunDay?
@@ -72,10 +74,10 @@ struct CardioScreen: View {
             }
         }
         .navigationDestination(item: $opened) { run in
-            RunScreen(run: run, records: records(run))
+            page(run)
         }
         .navigationDestination(item: $openedDay) { day in
-            RunDayScreen(day: day, records: { records($0) })
+            RunDayScreen(day: day) { page($0) }
         }
         .task { await load() }
     }
@@ -83,13 +85,18 @@ struct CardioScreen: View {
     private func load() async {
         let cardio = await RunQuery.loadCardio(from: context.container)
         let today = LocalDate.string(for: .now)
+        self.cardio = cardio
         inTime = await CardioPage.page(cardio, unit: words.unit, today: today)
         pages = await RunsAndWalksPage.pages(cardio, unit: words.unit, today: today)
     }
 
-    private func records(_ run: RunSummary) -> [RunsAndWalksPage.Record] {
-        guard run.isOnFoot else { return [] }
-        return pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? []
+    private func page(_ run: RunSummary) -> RunScreen {
+        guard !run.isOnFoot else {
+            let held = pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? []
+            return RunScreen(run: run, records: held)
+        }
+        let kind = cardio.filter { $0.exerciseID == run.exerciseID }
+        return RunScreen(run: run, records: CardioPiece.records(heldBy: run, among: kind), total: kind.count)
     }
 
     /// Everything, then runs and walks when there are some. The filter shows

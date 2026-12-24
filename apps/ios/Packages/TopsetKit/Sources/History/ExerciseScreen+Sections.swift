@@ -30,7 +30,7 @@ extension ExerciseScreen {
         .accessibilityElement(children: .combine)
     }
 
-    /// A hold's, carry's or cardio's own best, then Sets a week.
+    /// A hold's or carry's own best, then Sets a week.
     var tabs: [Tab] { [.measure, .sets] }
 
     func title(of tab: Tab) -> String {

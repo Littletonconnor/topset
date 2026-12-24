@@ -41,18 +41,7 @@ struct SessionRows: View {
             }
             if let more {
                 Divider().overlay(Palette.separator).padding(.leading, Space.s4)
-                Button(action: onMore) {
-                    HStack {
-                        Text(verbatim: more.label).foregroundStyle(.tint)
-                        Spacer(minLength: Space.s2)
-                        Chevron()
-                    }
-                    .font(.topsetBody)
-                    .padding(.horizontal, Space.s4)
-                    .frame(minHeight: HitTarget.min)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
+                AllRow(label: more.label, action: onMore)
             }
         }
         .cardSurface()

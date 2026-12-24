@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// A dot for every workout at the weight lifted, over a quiet line that steps
-/// as the weight does: dots close together mean often, a gap means time off.
+/// as the weight does, or for every ride at its speed over one that joins them: dots close together mean often, a gap means time off.
 /// Touch and hold to read a workout; the card above shows it. `LiftDots` works
 /// everything out beforehand, so a touch only draws.
 struct DotChart: View {
@@ -73,7 +73,7 @@ struct DotChart: View {
             LineMark(
                 x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value), series: .value("Lifter", name)
             )
-            .interpolationMethod(.stepEnd)
+            .interpolationMethod(lift.measure.isSteady ? .stepEnd : .linear)
             .foregroundStyle(color.opacity(0.45))
             .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }

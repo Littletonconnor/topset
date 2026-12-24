@@ -1,6 +1,6 @@
 // The session log_session writes: built as the app would have logged it, so
 // history, PRs and the change log read it like any other workout.
-import type { LoggedSet, Session } from "@topset/schema/log.ts";
+import type { LoggedSet, RunDetail, Session } from "@topset/schema/log.ts";
 import { SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import type { LogSessionInput } from "@topset/schema/mcp/writeLog.ts";
 import type { z } from "zod";
@@ -8,6 +8,16 @@ import { newId } from "./ids.ts";
 import type { ReadContext } from "./readContext.ts";
 
 type Input = z.infer<typeof LogSessionInput>;
+type Cardio = Input["exercises"][number]["cardio"];
+
+/** Heart rate and effort as a tracked ride keeps them; null when the lifter gave neither. */
+function runOf(cardio: Cardio): RunDetail | null {
+  const { avg_bpm = null, max_bpm = null, effort = null } = cardio ?? {};
+  if (avg_bpm === null && max_bpm === null && effort === null) {
+    return null;
+  }
+  return { avg_bpm, max_bpm, elevation_gain_m: null, effort, splits: [] };
+}
 
 /** The program day a logged workout counts toward, when it names one planned on its date. */
 export interface Planned {
@@ -42,7 +52,7 @@ function exercisesOf(input: Input, meta: ReturnType<typeof draftMeta>, completed
     superset: null,
     prescribed: null,
     note: null,
-    run: null,
+    run: runOf(entry.cardio),
     sets: entry.sets.map((set, j): LoggedSet => ({
       id: newId("set", SetID),
       ...meta,

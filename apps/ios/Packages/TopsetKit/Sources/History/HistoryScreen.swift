@@ -53,6 +53,12 @@ public struct HistoryScreen: View {
             opened.append(CardioScreen.Route())
             _path = State(initialValue: opened)
         }
+        // `history-bike` and `history-spin` open on a kind of cardio, with distance and without.
+        if let id = ["bike": "stationary-bike", "spin": "spin-bike"][ScreenTour.page(in: "history") ?? ""] {
+            var opened = NavigationPath()
+            opened.append(ExerciseScreen.Route(id))
+            _path = State(initialValue: opened)
+        }
     }
 
     public var body: some View {

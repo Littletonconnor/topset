@@ -11,13 +11,17 @@ import Training
 /// Under it, the records it still holds, each split when it brought them, then
 /// who the lifter ran it with. Anything but a run or a walk has how hard it was,
 /// which can still be said here, and the time in each heart rate zone. One from Apple Health names the app that recorded it.
+/// Opened from a week or a day, a ride leads on to every ride of its kind.
 struct RunScreen: View {
     let run: RunSummary
     /// The records it still holds; empty for most.
     let records: [RunsAndWalksPage.Record]
+    /// How many rides, classes or swims of its kind there are, for the row that leads to them; nil leaves it out.
+    var total: Int?
     @Environment(\.modelContext) private var context
     /// How hard it was, a `CardioEffort`'s raw value.
     @State private var effort: String?
+    @State private var showsAll = false
     private let words = RunningWords()
 
     var body: some View {
@@ -41,12 +45,16 @@ struct RunScreen: View {
                 }
                 if !run.splits.isEmpty { SplitBars(splits) }
                 if run.isOnFoot, !run.isWalk { RanWithCard(run: run) }
+                if let total, total > 1 {
+                    AllRow(label: SessionNoun.of(run.exerciseID).all(total)) { showsAll = true }.cardSurface()
+                }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .titleOnScroll(words.title(run.exerciseID), after: 48)
         .background(Palette.bg)
+        .navigationDestination(isPresented: $showsAll) { CardioKindScreen(exerciseID: run.exerciseID) }
         // The list behind can still hold it as it was before an answer given here.
         .onAppear { effort = RunQuery.effort(of: run, in: context) }
     }

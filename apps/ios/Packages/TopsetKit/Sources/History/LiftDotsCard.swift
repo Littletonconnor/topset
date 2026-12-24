@@ -13,6 +13,8 @@ struct LiftDotsCard: View {
     /// The lifter's own dots behind a friend's, and the friend's colour.
     var behind: LiftDots?
     var color = Palette.statusUp
+    /// The fewest dots worth a chart.
+    var fewest = 1
     @Binding var selected: LiftDots.Dot?
 
     var body: some View {
@@ -29,7 +31,7 @@ struct LiftDotsCard: View {
                     figures.opacity(selected == nil ? 1 : 0).accessibilityHidden(selected != nil)
                     if let selected { day(selected) }
                 }
-                if !lift.dots.isEmpty {
+                if lift.dots.count >= fewest {
                     DotChart(
                         lift: lift, color: color, behind: behind, selected: $selected)
                 }
@@ -39,56 +41,20 @@ struct LiftDotsCard: View {
 
     private var figures: some View {
         FigureRow {
-            Figure(
+            ChartFigure(
                 title: lift.measure.title, value: lift.now.map(lift.measure.number) ?? "\u{2013}",
-                unit: lift.now.flatMap { lift.measure.unit($0) }, detail: change)
-            Figure(
+                unit: lift.now.flatMap { lift.measure.unit($0) },
+                detail: ChartFigure.text(lift.change, goesDown: lift.measure.lessIsBetter))
+            ChartFigure(
                 title: String(localized: "Frequency"), value: lift.frequency.value, unit: lift.frequency.unit,
                 detail: Text(verbatim: lift.frequency.detail).foregroundStyle(Palette.ink2))
         }
     }
 
-    private var change: Text {
-        switch lift.change {
-        case .better(let size, let since):
-            let arrow = Image(systemName: lift.measure == .help ? "arrow.down" : "arrow.up")
-            let gain = Text("\(arrow) \(size)").fontWeight(.semibold).foregroundStyle(Palette.statusUp)
-            return Text("\(gain) \(Text(verbatim: since).foregroundStyle(Palette.ink2))")
-        case .note(let text):
-            return Text(verbatim: text).foregroundStyle(Palette.ink2)
-        }
-    }
-
     private func day(_ dot: LiftDots.Dot) -> some View {
-        Figure(
+        ChartFigure(
             title: dot.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()),
             value: lift.measure.number(dot.value), unit: lift.measure.unit(dot.value),
             detail: Text(verbatim: dot.sets).foregroundStyle(Palette.ink2))
-    }
-
-    /// "Weight", "215 lb" and how it moved.
-    private struct Figure: View {
-        let title: String
-        let value: String
-        let unit: String?
-        let detail: Text
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                SectionLabel(verbatim: title)
-                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                    Text(verbatim: value)
-                        .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                        .contentTransition(.numericText())
-                    if let unit {
-                        Text(verbatim: unit).font(.topsetHeadline).foregroundStyle(Palette.ink2)
-                    }
-                }
-                detail.font(.topsetCallout.weight(.regular)).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-        }
     }
 }

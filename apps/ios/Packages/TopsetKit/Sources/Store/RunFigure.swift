@@ -36,8 +36,8 @@ public struct RunFigure: Identifiable, Equatable, Sendable {
         let mile = unit == .mi
         var out: [RunFigure] = []
         if scale(of: exerciseID) == .metres {
-            if let seconds, seconds > 0, metres > 0 {
-                out.append(RunFigure(label: String(localized: "500 m time"), value: timeText(seconds / metres * 500)))
+            if let split = splitTime(metres: metres, seconds: seconds) {
+                out.append(RunFigure(label: String(localized: "500 m time"), value: timeText(split)))
             }
         } else if let pace = RunRecords.pace(metres: metres, seconds: seconds, unit: unit), pace > 0 {
             if CardioExercises.isOnFoot(exerciseID) {
@@ -46,10 +46,11 @@ public struct RunFigure: Identifiable, Equatable, Sendable {
                         label: mile ? String(localized: "Mile time") : String(localized: "Km time"),
                         value: timeText(pace)))
             }
-            out.append(
-                RunFigure(
-                    label: String(localized: "Avg speed"), value: String(format: "%.1f", 3600 / pace),
-                    unit: mile ? "mph" : "km/h"))
+            if let speed = speed(metres: metres, seconds: seconds, unit: unit) {
+                out.append(
+                    RunFigure(
+                        label: String(localized: "Avg speed"), value: speedText(speed), unit: speedUnit(unit)))
+            }
         }
         if let bpm = detail?.avgBpm {
             out.append(
@@ -69,6 +70,24 @@ public struct RunFigure: Identifiable, Equatable, Sendable {
                     label: String(localized: "Climb"), value: "\(Int(climb.rounded()))", unit: mile ? "ft" : "m"))
         }
         return out
+    }
+
+    /// Miles or km an hour, to the tenth it is shown in, so two rides that read the same are the same.
+    public static func speed(metres: Double, seconds: Double?, unit: RunUnit) -> Double? {
+        guard let seconds, seconds > 0, metres > 0 else { return nil }
+        return (metres / unit.metres / seconds * 36_000).rounded() / 10
+    }
+
+    /// "13.4".
+    public static func speedText(_ speed: Double) -> String { String(format: "%.1f", speed) }
+
+    /// "mph" or "km/h".
+    public static func speedUnit(_ unit: RunUnit) -> String { unit == .mi ? "mph" : "km/h" }
+
+    /// Whole seconds each 500 m took.
+    public static func splitTime(metres: Double, seconds: Double?) -> Double? {
+        guard let seconds, seconds > 0, metres > 0 else { return nil }
+        return (seconds / metres * 500).rounded()
     }
 
     /// Miles or km for a run or a ride, metres for a rower or a swim.
