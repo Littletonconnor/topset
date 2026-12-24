@@ -179,7 +179,9 @@ extension WorkoutLog {
         } else {
             let rows = sets.map(\.row)
             let position = (sets.map(\.position).max() ?? 0) + 1
-            insertSet(WorkoutSet(position: position, row: Prefill.nextRow(after: rows)), into: exercise)
+            insertSet(
+                WorkoutSet(position: position, row: Prefill.nextRow(after: rows, reps: exercise.repRange)),
+                into: exercise)
         }
     }
 

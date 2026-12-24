@@ -5,13 +5,16 @@ import Training
 /// The load a program day's lift opens at, and why: the week's own load when
 /// it names one, else the next load from the lifter's log, else the plan's,
 /// else a light first guess for a lift with no history, made lighter in a
-/// deload or after weeks away. The workout, Today, the program's week and the
+/// deload or after weeks away. A load earned at another rep range is worked
+/// out again for today's. The workout, Today, the program's week and the
 /// Home Screen widget all read it, so a lift has one weight everywhere on the
 /// same day.
 @MainActor
 struct OpeningLoad {
     var loadLb: Double?
     var because: String?
+    /// The reps to aim for when the load was worked out for a new range.
+    private var aim: Int?
 
     init(
         _ slot: SessionPlan.Slot, exercise: CatalogExercise, stats: ExerciseStats?, gym: GymInput, on date: Date,
@@ -20,14 +23,22 @@ struct OpeningLoad {
         var first: String?
         var known = stats?.nextLoadLb ?? slot.prescription.target.loadLb
         // Read only for a lift with no history and no load in the plan.
+        let plan = slot.prescription
         if known == nil, stats == nil, slot.loadLb == nil {
-            let plan = slot.prescription
             known = log.firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: date)
             if known != nil { first = WorkoutLog.firstLoadReason }
         }
+        // The rule's load belongs to the range it was earned at.
+        let target = plan.reps.map {
+            RangeFit.Target(reps: Bounds(min: $0.min, max: $0.max), rpeMax: plan.rpe?.max ?? 9)
+        }
+        let fit = target.flatMap { stats?.fit($0, exercise: exercise, gym: gym) }
+        known = fit?.loadLb ?? known
         let planned = slot.load(from: known)
         loadLb = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
-        because = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil ? stats?.because : first
+        let isRule = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil
+        because = isRule ? fit?.because ?? stats?.because : first
+        aim = loadLb == fit?.loadLb ? fit?.reps : nil
         // Weeks away: the first load back is lighter, and says why.
         guard let base = loadLb, let last = stats?.lastPerformedAt else { return }
         let back = SessionStart.afterLayoff(
@@ -36,6 +47,30 @@ struct OpeningLoad {
         guard back.because != nil else { return }
         loadLb = back.loadLb
         because = back.because
+        aim = nil
+    }
+
+    /// The rows the lift opens with: last time's reps at last time's load,
+    /// or, at another range than last time's, reps that fit today's.
+    func rows(_ plan: PrescriptionInput, stats: ExerciseStats?) -> [Prefill.Row] {
+        let rows = Prefill.workingSets(
+            sets: plan.sets, reps: plan.reps, loadLb: loadLb, last: stats?.lastSets ?? [])
+        guard let reps = plan.reps, let stats, stats.nextReps != reps else { return rows }
+        return rows.map { row in
+            var fitted = row
+            fitted.reps = aim ?? row.reps.map { min($0, Int(reps.max)) }
+            return fitted
+        }
+    }
+}
+
+extension ExerciseStats {
+    /// The load and reps for a range the lift wasn't last done in, or nil
+    /// when it was, or when the next load fits the new range as it is.
+    func fit(_ target: RangeFit.Target, exercise: CatalogExercise, gym: GymInput) -> RangeFit.Fit? {
+        guard let nextLoadLb, exercise.tracking == .weightReps, target.reps != nextReps else { return nil }
+        return RangeFit.fit(
+            nextLoadLb, last: lastSets, target: target, kit: InSession.Kit(exercise.loadingType, gym))
     }
 }
 

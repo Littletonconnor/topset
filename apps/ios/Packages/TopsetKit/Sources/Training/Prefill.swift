@@ -19,8 +19,10 @@ public enum Prefill {
     }
 
     /// Working sets for the next exposure. At the same load as last time, each
-    /// set starts from what that set hit, so beating it is one nudge away. At a
-    /// new load, every set starts at the bottom of the range.
+    /// set starts from what that set hit, so beating it is one nudge away, but
+    /// never under today's range: a set that fell short aims for the bottom of
+    /// it. At a new load, every set starts at the bottom of the range. Reps
+    /// past the top stay, since a big step up waits for them.
     ///
     /// - Parameters:
     ///   - sets: how many working sets to plan.
@@ -34,7 +36,7 @@ public enum Prefill {
         return (0..<max(sets, 1)).map { index in
             let previous = index < lastWork.count ? lastWork[index].reps : lastWork.last?.reps
             let start = sameLoad ? (previous ?? floor) : (floor ?? previous)
-            return Row(type: .working, loadLb: loadLb, reps: start)
+            return Row(type: .working, loadLb: loadLb, reps: start.map { max($0, floor ?? $0) })
         }
     }
 
@@ -60,10 +62,12 @@ public enum Prefill {
         return Array(repeating: row, count: max(sets, 1))
     }
 
-    /// The row "Add set" appends: a copy of the last row, or an empty working set.
-    public static func nextRow(after rows: [Row]) -> Row {
+    /// The row "Add set" appends: a copy of the last row, or an empty working
+    /// set. After a set that fell short it aims for the bottom of the range.
+    public static func nextRow(after rows: [Row], reps: Bounds? = nil) -> Row {
         guard var last = rows.last else { return Row(type: .working, loadLb: nil, reps: nil) }
         last.type = last.type == .warmup ? .warmup : .working
+        if last.type == .working, let reps { last.reps = last.reps.map { max($0, Int(reps.min)) } }
         return last
     }
 
