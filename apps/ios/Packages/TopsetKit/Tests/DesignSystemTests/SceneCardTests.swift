@@ -18,6 +18,13 @@ struct SceneCardTests {
         #expect(114 <= height * SceneSize.sky)
     }
 
+    @Test("a choice grows only when its words would reach the ground")
+    func choices() {
+        #expect(SceneChoice.height(words: 79, isShort: false) == SceneChoice.height)
+        #expect(SceneChoice.height(words: 75, isShort: true) == SceneChoice.shortHeight)
+        #expect(104 <= SceneChoice.height(words: 104, isShort: false) * SceneChoice.land)
+    }
+
     @Test("every hill on the words' side starts below them")
     func hills() {
         let onTheirSide = (LandPainter.farUnderWords + LandPainter.near).filter { $0.x < 0.6 }
