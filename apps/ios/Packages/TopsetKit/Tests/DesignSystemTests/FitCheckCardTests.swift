@@ -19,7 +19,5 @@ struct FitCheckCardTests {
     @Test("what fits is named in one line")
     func fits() {
         #expect(FitCheckCard.fits([days, time]) == "Days and time fit")
-        #expect(FitCheckCard.fits([time]) == "Time fits")
-        #expect(FitCheckCard.fits([days]) == "Days fit")
     }
 }

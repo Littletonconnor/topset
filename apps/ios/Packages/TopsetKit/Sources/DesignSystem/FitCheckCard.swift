@@ -71,7 +71,7 @@ public struct FitCheckCard: View {
                 }
                 if !fitting.isEmpty {
                     if !shown.isEmpty { divider }
-                    FitCheckFold(fitting).padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
+                    FitCheckFold(fitting).padding(.horizontal, Space.s4)
                 }
             }
             .cardSurface()
@@ -93,15 +93,12 @@ public struct FitCheckCard: View {
         rows.indices.filter { rows[$0].status == .fix } + rows.indices.filter { rows[$0].status == .note }
     }
 
-    /// "Days, time and equipment fit".
+    /// "Days, time and equipment fit", for two or more rows.
     static func fits(_ rows: [Row]) -> String {
         let names = rows.enumerated().map { index, row in
             index == 0 ? row.title : row.title.prefix(1).lowercased() + row.title.dropFirst()
         }
-        let list = names.formatted(.list(type: .and))
-        // Days, and a plural muscle such as "Side delts", take "fit"; one thing takes "fits".
-        return names.count == 1 && !list.hasSuffix("s")
-            ? String(localized: "\(list) fits") : String(localized: "\(list) fit")
+        return String(localized: "\(names.formatted(.list(type: .and))) fit")
     }
 
     private var headline: String {
@@ -109,25 +106,34 @@ public struct FitCheckCard: View {
     }
 }
 
-/// Everything that fits in one line, which opens to what each check found. In a card or a list.
+/// Everything that fits in one line, which opens to what each check found. One
+/// row is as short as its line, so it shows as it is. In a card or a list.
 public struct FitCheckFold: View {
     private let rows: [FitCheckCard.Row]
+    private let line: String
 
     /// - Parameter rows: the rows that fit, in the fit check's order.
     public init(_ rows: [FitCheckCard.Row]) {
         self.rows = rows
+        line = rows.count > 1 ? FitCheckCard.fits(rows) : ""
     }
 
     public var body: some View {
-        DisclosureGroup {
-            ForEach(rows) { FitCheckRow($0) }
-        } label: {
-            Label {
-                Text(verbatim: FitCheckCard.fits(rows)).font(.topsetCallout).foregroundStyle(Palette.ink)
-            } icon: {
-                Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.statusUp)
+        if let only = rows.first, rows.count == 1 {
+            FitCheckRow(only)
+        } else {
+            DisclosureGroup {
+                ForEach(rows) { FitCheckRow($0) }
+            } label: {
+                Label {
+                    Text(verbatim: line).font(.topsetCallout).foregroundStyle(Palette.ink)
+                } icon: {
+                    Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.statusUp)
+                }
+                .multilineTextAlignment(.leading)
             }
-            .multilineTextAlignment(.leading)
+            .frame(minHeight: HitTarget.min)
+            .padding(.vertical, Space.s1)
         }
     }
 }
