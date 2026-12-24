@@ -6,10 +6,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Step 3 of building: the block at a glance, when it starts and its days,
-/// then Save. It starts today when today is one of its days.
+/// Step 3 of building: the block at a glance, its name, already filled in,
+/// when it starts and its days, then Save. It starts today when today is one of its days.
 struct BuildReviewScreen: View {
-    let draft: PlanDraft
+    @Bindable var draft: PlanDraft
     /// Above the name: the builder's last step, or a program Topset built.
     var label: String = String(localized: "Step 3 of 3 · Review")
     /// Find my program skips the basics, so its review offers set days or any days.
@@ -37,6 +37,11 @@ struct BuildReviewScreen: View {
         let plan = draft.plan
         List {
             overviewSection
+            Section(label: "Name") {
+                TextField("Name", text: $draft.plan.name, prompt: Text(verbatim: draft.suggestedName))
+                    .textInputAutocapitalization(.words)
+                    .listRowBackground(Palette.surface1)
+            }
             if !fit.isEmpty { fitSection }
             if choosesSchedule {
                 Section {
@@ -73,7 +78,7 @@ struct BuildReviewScreen: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .titleOnScroll(draft.plan.name, after: 72)
+        .titleOnScroll(draft.displayName, after: 72)
         .background(Palette.bg)
         .scrollEdgeEffectStyle(.hard, for: .bottom)
         .onChange(of: draft.plan, initial: true) { fit = ProgramFit.findings(draft.plan, in: context) }
@@ -82,7 +87,7 @@ struct BuildReviewScreen: View {
         }
         .safeAreaBar(edge: .bottom) {
             PrimaryButton(saveTitle, detail: nil) { onSave(startOn) }
-                .disabled(!draft.isComplete)
+                .disabled(!draft.isFilled)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
@@ -100,7 +105,7 @@ struct BuildReviewScreen: View {
             .padding(.vertical, Space.s1)
         } header: {
             SceneCard(
-                plan.leadLift ?? draft.goal.liftID, title: Text(verbatim: plan.name),
+                plan.leadLift ?? draft.goal.liftID, title: Text(verbatim: draft.displayName),
                 detail: Text(verbatim: "\(label)\n\(subtitle)")
             )
             .padding(.bottom, Space.s3)
@@ -111,9 +116,12 @@ struct BuildReviewScreen: View {
     /// The fit check heads the review, as on every program review.
     private var fitSection: some View {
         Section {
-            ForEach(Array(fit.enumerated()), id: \.offset) { _, finding in
-                FitCheckRow(finding.row.card, onFix: draft.fixing(finding)).listRowBackground(Palette.surface1)
+            let rows = fit.map(\.row.card)
+            ForEach(FitCheckCard.shown(rows), id: \.self) { index in
+                FitCheckRow(rows[index], onFix: draft.fixing(fit[index])).listRowBackground(Palette.surface1)
             }
+            let fitting = fit.filter { $0.row.status == .ok }.map(\.row.card)
+            if !fitting.isEmpty { FitCheckFold(fitting).listRowBackground(Palette.surface1) }
         } header: {
             SectionLabel(verbatim: "Fit check · \(fit.headline)")
         } footer: {

@@ -28,7 +28,7 @@ struct RaceResultTests {
         let result = try #require(RaceResult(won, past: [won], colors: [:]))
         #expect(result.title == "You won")
         #expect(result.detail == "by \(FriendsText.distance(3000))")
-        #expect(result.wins == "First win")
+        #expect(result.wins == "Your first win against Jo")
         #expect(result.share.title == "Challenge with a friend", "a shared card never names them")
     }
 
@@ -39,7 +39,13 @@ struct RaceResultTests {
         let result = try #require(RaceResult(lost, past: past, colors: [:]))
         #expect(result.title == "Jo won")
         #expect(result.detail == "You 3 of 3, Jo 3 of 4", "days past the plan don't count")
-        #expect(result.wins == "2 wins")
+        #expect(result.wins == "Jo has won 2 against you")
+    }
+
+    @Test("a first loss says whose win it is")
+    func firstLoss() throws {
+        let lost = record(.week, .lost)
+        #expect(try #require(RaceResult(lost, past: [lost], colors: [:])).wins == "Jo’s first win against you")
     }
 
     @Test("a tie has no wins, and only challenges between two people have a page")

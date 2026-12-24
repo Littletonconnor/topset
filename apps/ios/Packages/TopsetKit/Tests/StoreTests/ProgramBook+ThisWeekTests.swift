@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 extension ProgramBookTests {
     @Test("This week only writes an override and a change-log line, not a version")
@@ -45,7 +46,10 @@ extension ProgramBookTests {
         #expect(plan.slots.map(\.loadPct) == [-10, -10])
         #expect(plan.slots.map(\.prescription.sets) == [2, 2])
         #expect(
-            WorkoutLog.deloadReason(PlanDeload(weeks: [6]))
+            WorkoutLog.deloadReason(PlanDeload(weeks: [6]), effort: .rpe)
+                == "Deload week: 10% lighter, 1 set fewer. Stop at RPE 6.")
+        #expect(
+            WorkoutLog.deloadReason(PlanDeload(weeks: [6]), effort: .repsLeft)
                 == "Deload week: 10% lighter, 1 set fewer. Stop with 4 or more reps left.")
     }
 

@@ -72,18 +72,18 @@ public struct RaceResultScreen: View {
         ZStack(alignment: .top) {
             switch result.kind {
             case .distance:
-                TrailValley(
+                RaceValley(
                     walkers: result.sides.map {
                         TrailWalker(id: $0.id, metres: $0.arriving(ready).metres)
                     },
-                    me: result.me.id, light: .dusk, covered: panelHeight
+                    me: result.me.id, covered: panelHeight, title: result.title, detail: result.detail
                 ) { walker, size in
                     RaceFace(side: walker.id == result.me.id ? result.me : result.friend, size: size)
                 }
-                .ignoresSafeArea()
             case .workouts:
                 ClimbScene(sides: result.sides.map { $0.arriving(ready) }, light: .dusk, covered: panelHeight)
                     .ignoresSafeArea()
+                RaceWords(title: result.title, detail: result.detail)
             case .lift:
                 Palette.bg.ignoresSafeArea()
                 LiftRaceChart(
@@ -91,15 +91,8 @@ public struct RaceResultScreen: View {
                 )
                 .padding(.horizontal, Space.s4)
                 .padding(.top, 130)
+                RaceWords(title: result.title, detail: result.detail)
             }
-            VStack(spacing: Space.s1) {
-                Text(verbatim: result.title).font(.topsetLargeTitle)
-                Text(verbatim: result.detail).font(.topsetBody)
-            }
-            .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Space.s4)
-            .accessibilityElement(children: .combine)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .bottom) {
@@ -114,11 +107,12 @@ public struct RaceResultScreen: View {
     }
 
     private func panel(_ result: RaceResult) -> some View {
-        let winner = result.outcome == .won ? result.me.id : result.friend.id
-        return Card {
+        Card {
             VStack(spacing: Space.s3) {
-                RaceFigures(
-                    kind: result.kind, sides: result.sides, details: result.wins.map { [winner: $0] } ?? [:])
+                RaceFigures(kind: result.kind, sides: result.sides)
+                if let wins = result.wins {
+                    Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                }
                 if let refusal {
                     Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
                 }

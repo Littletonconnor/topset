@@ -41,6 +41,14 @@ struct TrailStandingTests {
         #expect(waiting.gaps == "Jo is \(FriendsText.distance(3000)) up the trail.")
     }
 
+    @Test("the small trail says whose miles they are, and nothing for a lifter who isn't on it")
+    func own() {
+        let miles = FriendsText.distance(10_000)
+        #expect(TrailStanding.own(week(["me": 10_000, "m": 14_000, "j": 8000]), me: "me") == "You: \(miles), 2nd of 3")
+        #expect(TrailStanding.own(week(["me": 10_000]), me: "me") == "You: \(miles), first out this week")
+        #expect(TrailStanding.own(week(["j": 3000]), me: nil) == nil)
+    }
+
     @Test("someone who was behind last time and is ahead now has passed you")
     func pass() {
         let now = week(["me": 10_000, "m": 14_000, "j": 13_000])

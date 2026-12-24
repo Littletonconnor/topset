@@ -26,6 +26,7 @@ import { audienceIncludes, mayUse } from "./calls.ts";
 import type { BoundTool, CallContext } from "./calls.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
 import { SERVER_INSTRUCTIONS } from "./instructions.ts";
+import { messageRefusal } from "./messageRefusal.ts";
 import { registerPrompts } from "./prompts.ts";
 import { registerResources } from "./resources.ts";
 
@@ -74,7 +75,12 @@ function buildServer(context: CallContext): McpServer {
   registerPrompts(mcp, context.caller);
   const { server } = mcp;
   server.onerror = (error) => {
-    context.logger.log("warn", "mcp message refused", { kind: error.name });
+    const reason = messageRefusal(error);
+    addToEvent({ message_refusal: reason });
+    // A known reason is the client's, and the request's own line now says it. Anything else is ours to look at.
+    if (reason === "other") {
+      context.logger.log("warn", "mcp message failed", { kind: error.name });
+    }
   };
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {

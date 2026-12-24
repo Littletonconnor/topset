@@ -108,10 +108,15 @@ final class PlanDraft {
     }
 
     /// Every day has an exercise and the program has a name: it can be saved.
-    var isComplete: Bool {
-        !plan.name.trimmingCharacters(in: .whitespaces).isEmpty && !plan.days.isEmpty
-            && plan.days.allSatisfy { !$0.prescriptions.isEmpty }
-    }
+    var isComplete: Bool { !isNameless && isFilled }
+
+    /// Every day has an exercise. The builder saves it: a name left blank is filled in.
+    var isFilled: Bool { !plan.days.isEmpty && plan.days.allSatisfy { !$0.prescriptions.isEmpty } }
+
+    private var isNameless: Bool { plan.name.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// The name, or the one it gets when left blank.
+    var displayName: String { isNameless ? suggestedName : plan.name }
 
     /// "8-week strength": what a program left without a name is called.
     var suggestedName: String {
@@ -122,8 +127,13 @@ final class PlanDraft {
         }
     }
 
+    /// The name `nameIfBlank` gave, so it follows a new length or goal until the lifter types their own.
+    @ObservationIgnored private var filledName: String?
+
     func nameIfBlank() {
-        if plan.name.trimmingCharacters(in: .whitespaces).isEmpty { plan.name = suggestedName }
+        guard isNameless || plan.name == filledName else { return }
+        filledName = suggestedName
+        plan.name = suggestedName
     }
 
     var weekdays: [Weekday] { plan.days.compactMap(\.weekday).sorted() }

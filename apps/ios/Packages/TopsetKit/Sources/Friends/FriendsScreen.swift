@@ -110,7 +110,10 @@ public struct FriendsScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Trail, \(week.distance) walked and run this week"))
+        .accessibilityLabel(Text("This week’s trail"))
+        .accessibilityValue(
+            Text(verbatim: TrailStanding.own(week, me: people.first(where: \.me)?.athleteID) ?? "")
+        )
         .accessibilityAddTraits(.isButton)
     }
 }

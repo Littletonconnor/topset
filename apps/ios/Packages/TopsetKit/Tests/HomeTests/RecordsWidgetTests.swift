@@ -10,6 +10,7 @@ struct RecordsWidgetTests {
     func dropsRPE() {
         #expect(RecordsWidget.loadAndReps("65 × 11 @ 8") == "65 × 11")
         #expect(RecordsWidget.loadAndReps("BW × 12") == "BW × 12")
+        #expect(RecordsWidget.loadAndReps("65 × 11, 2 left") == "65 × 11")
     }
 
     @MainActor
@@ -19,19 +20,19 @@ struct RecordsWidgetTests {
             HomeData.Volume(group: "Back", sets: 12, target: 12), HomeData.Volume(group: "Chest", sets: 7, target: 10),
             HomeData.Volume(group: "Legs", sets: 8, target: 10),
         ]
-        #expect(VolumeWidget.verdict(volume) == .neutral("3 more sets for chest"))
+        #expect(VolumeWidget.verdict(volume) == .neutral("3 sets of chest to go this week"))
         #expect(
             VolumeWidget.verdict([HomeData.Volume(group: "Back", sets: 12, target: 12)]) == .up("Every muscle on track")
         )
         // The verdict reads every muscle, not only the three a medium card shows.
         let fourth = volume + [HomeData.Volume(group: "Arms", sets: 2, target: 10)]
-        #expect(VolumeWidget.verdict(fourth) == .neutral("8 more sets for arms"))
+        #expect(VolumeWidget.verdict(fourth) == .neutral("8 sets of arms to go this week"))
         #expect(
             VolumeWidget.verdict([HomeData.Volume(group: "Calves", sets: 7.5, target: 8)])
-                == .neutral("1 more set for calves"))
+                == .neutral("1 set of calves to go this week"))
         #expect(VolumeWidget.verdict([]) == nil)
-        // Before the week's first workout the card shows last week, in the past tense.
-        #expect(VolumeWidget.verdict(volume, isLastWeek: true) == .neutral("Chest came up 3 sets short"))
+        // Before the week's first workout the card shows last week, and says what to add this one, 2 sets at most.
+        #expect(VolumeWidget.verdict(volume, isLastWeek: true) == .neutral("Add 2 sets of chest this week"))
         #expect(
             VolumeWidget.verdict([HomeData.Volume(group: "Back", sets: 12, target: 12)], isLastWeek: true)
                 == .up("Every muscle got enough"))
@@ -50,6 +51,29 @@ struct RecordsWidgetTests {
         #expect(HomeData.behindFirst(volume).map(\.group) == ["Arms", "Legs", "Chest", "Back"])
         // A half set still short shows as the whole sets done, so a bar never reads met early.
         #expect(VolumeBar.whole(9.5) == "9")
+    }
+
+    @MainActor
+    @Test("a muscle's count says what to aim for until it gets there")
+    func volumeAmount() {
+        #expect(VolumeBar.amount(HomeData.Volume(group: "Arms", sets: 6, target: 16)) == "6, aim for 16")
+        #expect(VolumeBar.amount(HomeData.Volume(group: "Back", sets: 12, target: 10)) == "12")
+        #expect(VolumeBar.amount(HomeData.Volume(group: "Core", sets: 4, target: 0)) == "4")
+    }
+
+    @MainActor
+    @Test("after its first day a record says what it is and when, with no count of others")
+    func recordVerdict() {
+        var data = HomeData()
+        let record = HomeData.Record(
+            exerciseID: "back-squat", name: "Back squat", setText: "255 × 6 @ 7",
+            date: data.now.addingTimeInterval(-3 * 86_400))
+        data.latestRecord = record
+        #expect(
+            RecordsWidget(data: data, size: .medium).verdict == .neutral("Strongest set yet · \(record.dayText)"))
+        data.latestRecord = HomeData.Record(
+            exerciseID: "back-squat", name: "Back squat", setText: "255 × 6 @ 7", date: data.now)
+        #expect(RecordsWidget(data: data, size: .medium).verdict == .up("New best"))
     }
 
     @MainActor

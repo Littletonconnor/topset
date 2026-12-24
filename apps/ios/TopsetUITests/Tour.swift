@@ -129,9 +129,9 @@ enum Tour {
             friend("races-distance", ["Friends", "1.3 mi ahead of Jo"]),
             friend("races-together", ["Friends", "Week together with Jo"]),
             friend("races-together-waiting", ["Friends", "Week together with Theo"]),
-            friend("races-result", ["Your challenge with Jo is in"]),
+            friend("races-result", ["Your challenge with Jo is over"]),
             friend("races-past", ["Friends", "Past challenges"]),
-            friend("races-result-share", ["Your challenge with Jo is in", "Share"]),
+            friend("races-result-share", ["Your challenge with Jo is over", "Share"]),
             friend("races-lost", ["Friends", "Past challenges", "Riley won"]),
             friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),
         ]
@@ -140,7 +140,9 @@ enum Tour {
             Start(
                 name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false,
                 path: ["You filled your bar"]),
-            Start(name: "friends-trail", screen: "home", seed: "full-bar", taps: false, path: ["Friends", "Trail"]),
+            Start(
+                name: "friends-trail", screen: "home", seed: "full-bar", taps: false,
+                path: ["Friends", "This week’s trail"]),
             Start(name: "friends-invite", screen: "friend-invite", taps: false),
             Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),

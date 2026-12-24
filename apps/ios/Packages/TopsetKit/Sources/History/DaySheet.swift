@@ -114,7 +114,8 @@ struct DaySheet: View {
             labels = Dictionary(
                 uniqueKeysWithValues: workouts.map { ($0.id, "\($0.name) · \(time($0)) · \(setsText($0))") })
         }
-        .task(id: summary.lifts.map(\.id)) { await loadChanges() }
+        // The sets too, so an edited weight compares again.
+        .task(id: summary.lifts.map { Logged(id: $0.id, sets: $0.lines.flatMap(\.sets)) }) { await loadChanges() }
         .onChange(of: stats.map(\.bestAt), initial: true) {
             let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
             bests = Set(onDay.map(\.exerciseID))
@@ -158,6 +159,12 @@ struct DaySheet: View {
         .cardSurface()
     }
 
+    /// A lift and its sets that day, to tell when what moved has to be worked out again.
+    private struct Logged: Equatable {
+        let id: String
+        let sets: [SetInput]
+    }
+
     /// Each lift's day against its last session before the day: the day's
     /// first workout of it, so two workouts of one lift compare once.
     private func loadChanges() async {
@@ -170,7 +177,8 @@ struct DaySheet: View {
             let today = lift.lines.flatMap(\.sets)
             let tracking = Catalog.exercise(lift.id)?.tracking ?? .weightReps
             found[lift.id] = SessionChange.between(
-                today, before?.sets, measure: SessionChange.measure(history, tracking: tracking))
+                today, before?.sets, measure: SessionChange.measure(history, tracking: tracking),
+                assisted: history.isAssisted)
         }
         changes = found
     }

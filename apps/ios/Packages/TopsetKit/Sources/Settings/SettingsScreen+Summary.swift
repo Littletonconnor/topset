@@ -71,14 +71,15 @@ extension SettingsScreen {
         return ([unit] + (gym.isEmpty ? [] : [gym])).joined(separator: " · ")
     }
 
-    /// "Double progression · RPE on working sets".
-    static func trainingSummary(_ preferences: Preferences?) -> String {
+    /// "Double progression · RPE on working sets", or "reps left on working sets" in a lifter's first year.
+    static func trainingSummary(_ preferences: Preferences?, effort: EffortScale = .current) -> String {
         let progression = (preferences?.progression ?? .double).title
+        let asked = effort == .rpe ? "RPE" : "reps left"
         let rpe: String =
             switch preferences?.rpePrompt ?? .working {
-            case .never: "no RPE"
-            case .working: "RPE on working sets"
-            case .every: "RPE on every set"
+            case .never: effort == .rpe ? "no RPE" : "effort not asked"
+            case .working: "\(asked) on working sets"
+            case .every: "\(asked) on every set"
             }
         return "\(progression) · \(rpe)"
     }

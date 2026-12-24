@@ -27,11 +27,11 @@ public struct PersonalBest: Hashable, Sendable {
         return PersonalBest(e1rmLb: best.e1rmLb, fromSet: setText(sets[best.setIndex]))
     }
 
-    /// "185 × 8 @ 8", the house way to write a set.
+    /// "185 × 8 @ 8", the house way to write a set; "185 × 8, 2 left" in a lifter's first year.
     public static func setText(_ set: SetInput) -> String {
         let load = set.loadLb.map { loadText($0) } ?? "BW"
         let reps = set.reps.map(String.init) ?? "–"
-        let rpe = set.rpe.map { " @ \(decimalText($0))" } ?? ""
+        let rpe = set.rpe.map(EffortScale.current.after) ?? ""
         return "\(load) × \(reps)\(rpe)"
     }
 }

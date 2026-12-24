@@ -28,13 +28,17 @@ struct OwnWeekTests {
                 metres: metres, seconds: metres))
     }
 
-    /// Brings in one lifting day through the importer, as a file would.
-    private func lift(daysAgo: Double, sets: Int = 1) throws {
-        let day = LocalDate.string(for: now.addingTimeInterval(-daysAgo * 86_400))
-        let rows = (0..<sets).map { "\(day) 07:00:00,Upper,Bench Press (Barbell),\(135 + $0),8" }
+    /// Brings in lifting days through the importer, as one file would.
+    private func lift(daysAgo: [Double], sets: Int = 1) throws {
+        let rows = daysAgo.flatMap { ago in
+            let day = LocalDate.string(for: now.addingTimeInterval(-ago * 86_400))
+            return (0..<sets).map { "\(day) 07:00:00,Upper,Bench Press (Barbell),\(135 + $0),8" }
+        }
         let text = (["Date,Workout Name,Exercise Name,Weight (lbs),Reps"] + rows).joined(separator: "\n")
-        HistoryImporter(context: container.mainContext).apply(try HistoryFile.read(text), fileName: "\(day).csv")
+        HistoryImporter(context: container.mainContext).apply(try HistoryFile.read(text), fileName: "history.csv")
     }
+
+    private func lift(daysAgo: Double) throws { try lift(daysAgo: [daysAgo]) }
 
     @Test("counts lifting days on the bar and walks on the trail, since Monday only")
     func week() throws {
@@ -59,7 +63,10 @@ struct OwnWeekTests {
 
     @Test("a full week reads inside its budget with 80 workouts on the phone")
     func budget() throws {
-        for week in 0..<20 { for day in 0..<4 { try lift(daysAgo: Double(week * 7 + day), sets: 15) } }
+        // One file, not one per day: each import works out the whole history again, so 80 took two minutes.
+        try lift(daysAgo: (0..<20).flatMap { week in (0..<4).map { Double(week * 7 + $0) } }, sets: 15)
+        let saved = try container.mainContext.fetchCount(FetchDescriptor<Workout>())
+        #expect(saved == 80)
         for day in 0..<4 { walk(daysAgo: Double(day), metres: 3000) }
         let limit = try Self.budget("own_week")
         _ = OwnWeek.read(in: container.mainContext, now: now)
