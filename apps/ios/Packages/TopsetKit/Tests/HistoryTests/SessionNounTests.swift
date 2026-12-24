@@ -12,5 +12,6 @@ struct SessionNounTests {
         #expect(SessionNoun.of("rowing-machine") == .session)
         #expect(SessionNoun.class.count(1) == "1 class")
         #expect(SessionNoun.class.all(14) == "All 14 classes")
+        #expect(SessionNoun.workout.all(1) == "1 workout")
     }
 }

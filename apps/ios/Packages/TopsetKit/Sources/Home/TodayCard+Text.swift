@@ -94,8 +94,8 @@ extension TodayCard {
             )
         case .back(let layoff, _):
             return layoff.isLighter
-                ? String(localized: "Pick up at week \(layoff.week), a little lighter to start.")
-                : String(localized: "Pick up at week \(layoff.week), at the weights you left off with.")
+                ? String(localized: "The weights start a little lighter.")
+                : String(localized: "The weights are where you left them.")
         case .ended:
             return String(
                 localized: "Same days from Monday, with weights from what you logged.")
@@ -103,7 +103,9 @@ extension TodayCard {
         case .again, .startsLater, .today, .done, .weekDone: return nil
         case .rest(let next): return next.map { PlanText.summary(opening?.day ?? $0.day) }
         case .upNext(_, let place, let of): return "Day \(place) of \(of)"
-        case .off(_, _, let next):
+        case .off(let day, _, let next):
+            // A moved day's title already says when it runs.
+            guard next?.day.dayKey != day.dayKey else { return nil }
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
         }
     }

@@ -14,9 +14,9 @@ extension ExerciseScreen {
         allSessionsRow
     }
 
-    /// All N workouts, a row at the end of the page.
+    /// All N workouts, or the one there is, a row at the end of the page.
     private var allSessionsRow: some View {
-        AllRow(label: "All \(rows.count) \(rows.count == 1 ? "workout" : "workouts")") { showsSessions = true }
+        AllRow(label: SessionNoun.workout.all(rows.count)) { showsSessions = true }
             .cardSurface()
     }
 }

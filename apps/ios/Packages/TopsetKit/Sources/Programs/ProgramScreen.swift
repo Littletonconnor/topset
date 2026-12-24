@@ -228,11 +228,13 @@ extension ProgramScreen {
         return proposals.first { $0.kind == .programChange && $0.isPending(now: now) }
     }
 
-    /// Today's day if it is still to do, else the next one not yet done.
+    /// Today's day if it is still to do, else the next one not yet done, with
+    /// this week's rest and moved days counted.
     private var nextDay: ProgramDay? {
         guard let plan = program.current?.plan, let calendar = program.calendar else { return nil }
         let log = ProgramLog(programID: program.id, workouts: workouts)
-        return calendar.upNext(plan.days, log: log, from: .now)?.day
+        let changes = ProgramBook(context: context).changesAhead(in: program)
+        return calendar.upNext(plan.days, log: log, from: .now, changes: changes)?.day
             ?? ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar)
     }
 }
