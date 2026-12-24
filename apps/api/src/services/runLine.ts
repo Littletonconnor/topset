@@ -1,6 +1,6 @@
-// Cardio as get_sessions reads it: heart rate and how hard it felt, and for a
-// run or a walk the pace over the whole of it and each split on request, in
-// the lifter's unit. A lift gets null.
+// Cardio as get_sessions reads it: heart rate, time in its zones and how hard
+// it felt, and for a run or a walk the pace over the whole of it and each split
+// on request, in the lifter's unit. A lift gets null.
 import type { CardioEffort, RunDetail } from "@topset/schema/log.ts";
 import { isCardio } from "@topset/training/cardio.ts";
 import { timeText } from "@topset/training/measures.ts";
@@ -13,6 +13,7 @@ export interface RunLine {
   readonly avg_bpm: number | null;
   readonly max_bpm: number | null;
   readonly effort: CardioEffort | null;
+  readonly zone_seconds?: number[];
   readonly splits?: string[];
 }
 
@@ -42,6 +43,15 @@ function totals(sets: RunEntry["sets"]): { metres: number; seconds: number | nul
   return { metres, seconds: timed ? work.reduce((total, set) => total + (set.duration_s ?? 0), 0) : null };
 }
 
+/** What was measured and said about cardio of any kind; zones are left out when nothing measured them. */
+function heartAndEffort(run: RunDetail | null): Omit<RunLine, "pace" | "splits"> {
+  if (run === null) {
+    return { avg_bpm: null, max_bpm: null, effort: null };
+  }
+  const { avg_bpm, max_bpm, effort, zone_seconds } = run;
+  return { avg_bpm, max_bpm, effort: effort ?? null, ...(zone_seconds ? { zone_seconds } : {}) };
+}
+
 /** Cardio's heart rate and effort, with pace and splits (when `withSplits`) on foot; null for a lift. */
 export function runLine(entry: RunEntry, withSplits: boolean): RunLine | null {
   if (!isCardio(entry.exercise_id)) {
@@ -50,12 +60,10 @@ export function runLine(entry: RunEntry, withSplits: boolean): RunLine | null {
   const onFoot = isRun(entry.exercise_id) || isWalk(entry.exercise_id);
   const unit: RunUnit = displayUnit() === "lb" ? "mi" : "km";
   const pace = onFoot ? runPace(totals(entry.sets), unit) : null;
-  const detail = entry.run ?? { avg_bpm: null, max_bpm: null, splits: [] };
+  const splits = entry.run?.splits ?? [];
   return {
     pace: pace === null ? null : `${timeText(pace)} /${unit}`,
-    avg_bpm: detail.avg_bpm,
-    max_bpm: detail.max_bpm,
-    effort: entry.run?.effort ?? null,
-    ...(withSplits ? { splits: detail.splits.map((split, i) => splitText(split, i, unit)) } : {}),
+    ...heartAndEffort(entry.run),
+    ...(withSplits ? { splits: splits.map((split, i) => splitText(split, i, unit)) } : {}),
   };
 }

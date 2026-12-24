@@ -40,8 +40,10 @@ describe("runLine", () => {
 
   it("gives a spin class its heart rate and how hard it felt, never a pace", () => {
     const run = { avg_bpm: 146, max_bpm: 171, elevation_gain_m: null, effort: "hard" as const, splits: [] };
+    const zone_seconds = [120, 480, 900, 960, 240];
     const spin = { exercise_id: "spin-bike", sets: [set(20_000, 2700)], run };
     expect(runLine(spin, false)).toEqual({ pace: null, avg_bpm: 146, max_bpm: 171, effort: "hard" });
+    expect(runLine({ ...spin, run: { ...run, zone_seconds } }, false)).toMatchObject({ zone_seconds });
   });
 
   it("reads per km for a lifter on kilograms, and no pace without a time", () => {

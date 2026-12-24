@@ -64,6 +64,8 @@ export const GetSessionsOutput = z.object({
               max_bpm: z.number().int().nullable(),
               /** In the lifter's words, not RPE; null when they didn't say. */
               effort: CardioEffort.nullable(),
+              /** Seconds in heart rate zones 1 to 5, easiest first; left out when nothing measured them. */
+              zone_seconds: z.array(z.number().int().min(0)).length(5).optional(),
               /** detail "sets" only: each split, "Mile 1 · 8:58 · 141 bpm". */
               splits: z.array(z.string()).optional(),
             })
