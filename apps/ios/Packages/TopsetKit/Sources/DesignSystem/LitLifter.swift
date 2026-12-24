@@ -39,7 +39,8 @@ struct LitLifter: View {
             inked.addFilter(.colorMatrix(change.matrix))
             inked.draw(drawn, in: frame)
             figure.fill(all, with: form(in: frame))
-            for plate in DrawingPlate.held[drawing] ?? [] { plate.paint(on: frame, light: light, in: figure) }
+            // Not clipped: a drawing leaves its plates' middles open, and the hub closes them.
+            for plate in DrawingPlate.held[drawing] ?? [] { plate.paint(on: frame, light: light, in: context) }
         } symbols: {
             // The light drawing whatever the phone's appearance: `InkChange` starts from its inks.
             image.renderingMode(.original).resizable().scaledToFit().square(layout.figure).tag(Copy.drawn)
@@ -66,7 +67,7 @@ struct LitLifter: View {
         _ solid: GraphicsContext.ResolvedSymbol, in frame: CGRect, color: Color, _ context: GraphicsContext
     ) {
         var closed = context
-        closed.addFilter(.alphaThreshold(min: 0.32, color: color))
+        closed.addFilter(.alphaThreshold(min: 0.26, color: color))
         closed.addFilter(.blur(radius: layout.figure * 0.012))
         closed.drawLayer { $0.draw(solid, in: frame) }
         // A bar thinner than the blur would be gone without this.

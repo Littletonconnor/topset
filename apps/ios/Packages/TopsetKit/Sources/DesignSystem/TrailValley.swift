@@ -157,12 +157,14 @@ private struct ValleyPainter {
             return CGPoint(x: point.x + side * half * trail.scale(depth), y: point.y)
         }
         let (tip, wide) = (trail.point(end), half * trail.scale(end))
-        // Lying on the ground, the round end looks flat.
-        let cap = (1..<8).map { step -> CGPoint in
-            let turn = CGFloat(step) / 8 * .pi
-            return CGPoint(x: tip.x - wide * cos(turn), y: tip.y - wide * 0.45 * sin(turn))
+        var path = LandPainter.shape(depths.map { side($0, -1) } + depths.reversed().map { side($0, 1) })
+        // Lying on the ground, the round end looks flat. It turns the same way as the path, so the two are one shape.
+        let end = (0..<24).map { step -> CGPoint in
+            let turn = CGFloat(step) / 12 * .pi
+            return CGPoint(x: tip.x + wide * cos(turn), y: tip.y + wide * 0.45 * sin(turn))
         }
-        return LandPainter.shape(depths.map { side($0, -1) } + cap + depths.reversed().map { side($0, 1) })
+        path.addPath(LandPainter.shape(end))
+        return path
     }
 }
 
