@@ -56,6 +56,7 @@ export const FriendLift = z.object({
   new_best: z.boolean(),
 });
 
+/** Retired with cheers; kept because the app from before reads the list. */
 export const Cheerer = z.object({ athlete_id: AthleteID, display_name: z.string() });
 
 export const FriendWorkout = z.object({
@@ -68,8 +69,9 @@ export const FriendWorkout = z.object({
   /** Metres covered, when the workout was only a run or a walk; null for one with a lift in it. */
   metres: z.number().nullable().default(null),
   lifts: z.array(FriendLift),
+  /** Retired: always empty. The app from before won't read a workout without it. */
   cheered_by: z.array(Cheerer),
-  /** The reader cheered it. */
+  /** Retired: always false. */
   cheered: z.boolean(),
 });
 
@@ -125,7 +127,7 @@ export const FriendsTab = z.object({
   /** The reader first, then friends by share of plan. Empty when there are no friends. */
   people: z.array(Friend),
   latest: z.array(FriendWorkout),
-  /** The reader's own last workouts, newest first, with who cheered each. */
+  /** The reader's own last workouts, newest first. */
   mine: z.array(FriendWorkout).default([]),
   week: WeekTogether.default({ from: null, planned: 0, plates: [], distances: [] }),
   strength: z.array(StrengthBoard),

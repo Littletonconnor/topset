@@ -75,6 +75,19 @@ struct SyncEngineTests {
         #expect(entries == 0)
     }
 
+    @Test("a cheer an older version left waiting is let go, and nothing is sent")
+    func leftoverCheer() async throws {
+        let entry = OutboxEntry(kind: .putFriendSharing, recordID: "ath_alex:ses_1")
+        entry.kindRaw = "cheer_workout"
+        container.mainContext.insert(entry)
+        try container.mainContext.save()
+        // Refuses whatever is sent, so an entry that went up would still be waiting.
+        let transport = FailingTransport(error: APIError.rejected(status: 422, message: nil))
+        let api = TopsetAPI(baseURL: URL(filePath: "/"), token: "dev", transport: transport)
+        _ = await SyncEngine(modelContainer: container).drain(using: api, athleteID: AthleteID())
+        #expect(entries == 0)
+    }
+
     @Test("a change made while the request is out is kept and sent next")
     func editDuringSend() async throws {
         let workout = log.start(at: .now.addingTimeInterval(-60))

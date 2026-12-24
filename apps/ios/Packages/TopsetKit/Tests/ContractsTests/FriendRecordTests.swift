@@ -23,7 +23,6 @@ struct FriendRecordTests {
         #expect(tab.people[1].week == nil)
         #expect(tab.people[1].friendsSince != nil)
         #expect(tab.latest.first?.lifts.first?.newBest == true)
-        #expect(tab.latest.first?.cheeredBy == [CheererRecord(athleteID: "ath_1", displayName: "Ana")])
         #expect(tab.strength.first?.rows.first?.gainPct == 6.5)
         let again = try WireFormat.decoder().decode(
             FriendsTabRecord.self, from: try WireFormat.encoder().encode(tab))

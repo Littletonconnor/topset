@@ -116,12 +116,9 @@ struct LiveWorkoutScreen: View {
     /// the compiler type-checks each chain of modifiers on its own.
     private func screen(_ progress: WorkoutProgress) -> some View {
         VStack(spacing: Space.s2) {
-            // A cheer greets the first set, and leaves once it is logged.
-            if !hasLogged { links.content(.cheers) { _ in }.motionTransition(.slide(.top)) }
             if !progress.entries.isEmpty { strip(progress) }
             pager(progress)
         }
-        .motion(.exit, value: hasLogged)
         .overlay {
             if progress.entries.isEmpty { emptyState }
         }

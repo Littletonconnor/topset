@@ -47,24 +47,16 @@ struct FriendFace: View {
     }
 }
 
-/// Up to three faces, overlapped, for who cheered a workout.
+/// Up to three faces, overlapped, each in the colour of their bar.
 struct FaceStack: View {
-    let people: [CheererRecord]
-    var meID: String?
-    var size: CGFloat = 22
-    /// What they sit on, drawn as the gap between them.
-    var ring: Color = Palette.surface1
-    /// Each person's colour by athlete id, so an initial wears the same one as on the bar and the trail.
-    var colors: [String: PlateColor] = [:]
+    let people: [PersonBar]
+    var size: CGFloat = 36
 
     var body: some View {
         HStack(spacing: -size / 3) {
-            ForEach(people.prefix(3), id: \.athleteID) { person in
-                FriendFace(
-                    id: person.athleteID, name: person.displayName, me: person.athleteID == meID, size: size,
-                    color: colors[person.athleteID]
-                )
-                .overlay(Circle().stroke(ring, lineWidth: 2))
+            ForEach(people.prefix(3)) { person in
+                FriendFace(id: person.id, name: person.displayName, me: person.me, size: size, color: person.color)
+                    .overlay(Circle().stroke(Palette.surface1, lineWidth: 2))
             }
         }
         .accessibilityHidden(true)

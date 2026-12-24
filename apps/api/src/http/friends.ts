@@ -1,11 +1,11 @@
 // /v1/friends: the lifter's friend link, adding through someone
-// else's, the Friends tab, a friend's page, cheers, the sharing switches, and
+// else's, the Friends tab, a friend's page, the sharing switches, and
 // remove, block and report, challenges and running clubs. Thin: parse, call a service. An AI's token is
 // refused on every route, and MCP has no friends tools.
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { FriendCode, FriendReportSpec, FriendSharing } from "@topset/schema/friends.ts";
-import { AthleteID, SessionID } from "@topset/schema/ids.ts";
+import { AthleteID } from "@topset/schema/ids.ts";
 import {
   acceptFriendInvite,
   getFriendInvite,
@@ -13,7 +13,6 @@ import {
   needsProfile,
   replaceFriendLink,
 } from "../services/friendLinks.ts";
-import { cheerWorkout, uncheerWorkout } from "../services/friendCheers.ts";
 import { friendPage, friendsTab } from "../services/friendReads.ts";
 import {
   blockFriend,
@@ -120,31 +119,10 @@ function friendRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     });
 }
 
-function target(c: Context<HttpEnv>) {
-  const owner = AthleteID.safeParse(c.req.param("id"));
-  const sessionId = SessionID.safeParse(c.req.param("sessionId"));
-  return owner.success && sessionId.success ? { owner: owner.data, sessionId: sessionId.data } : null;
-}
-
-function cheerRoutes(options: Pick<HttpOptions, "deps">) {
-  const { deps } = options;
-  return new Hono<HttpEnv>()
-    .put("/:id/workouts/:sessionId/cheer", async (c) => {
-      const found = target(c);
-      if (found === null) {
-        return notFound(c);
-      }
-      const refused = await cheerWorkout(deps, c.get("caller"), found);
-      return refused === null ? c.body(null, 204) : refuse(c, refused);
-    })
-    .delete("/:id/workouts/:sessionId/cheer", async (c) => {
-      const found = target(c);
-      if (found !== null) {
-        await uncheerWorkout(deps, c.get("caller"), found);
-      }
-      return c.body(null, 204);
-    });
-}
+/** Cheers are gone. An app from before still sends them, so they answer as done and change nothing. */
+const retiredCheerRoutes = new Hono<HttpEnv>()
+  .put("/:id/workouts/:sessionId/cheer", (c) => c.body(null, 204))
+  .delete("/:id/workouts/:sessionId/cheer", (c) => c.body(null, 204));
 
 export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
   const { deps } = options;
@@ -157,6 +135,6 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .route("/", clubRoutes(options))
     .route("/", ranWithRoutes(options))
     .route("/", linkRoutes(options))
-    .route("/", cheerRoutes(options))
+    .route("/", retiredCheerRoutes)
     .route("/", friendRoutes(options));
 }

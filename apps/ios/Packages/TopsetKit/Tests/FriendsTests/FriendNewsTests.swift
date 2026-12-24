@@ -14,7 +14,7 @@ struct FriendNewsTests {
     ) -> FriendWorkoutRecord {
         FriendWorkoutRecord(
             sessionID: "ses_\(athlete)", athleteID: athlete, displayName: "Riley Chen", name: "Push", localDate: date,
-            minutes: 50, metres: metres, lifts: lifts, cheeredBy: [], cheered: false)
+            minutes: 50, metres: metres, lifts: lifts)
     }
 
     private func friend(_ id: String) -> FriendRecord {
@@ -57,26 +57,5 @@ struct FriendNewsTests {
             people: [me, friend("a"), friend("b"), friend("c")], latest: [workout("c"), workout("a"), workout("c")],
             strength: [])
         #expect(FriendNews.all(tab).map(\.id) == ["c", "a", "b"])
-    }
-
-    @Test("a friend who trained after your cheer trained with it, until the day after")
-    func landed() {
-        let next = workout("r", date: "2026-12-20")
-        var before = workout("r", date: "2026-12-18")
-        before.sessionID = "ses_before"
-        let tab = { (cheered: Bool) in
-            before.cheered = cheered
-            return FriendsTabRecord(people: [friend("r")], latest: [next, before], strength: [])
-        }
-        #expect(FriendNews.landed(tab(true), today: "2026-12-21") == next)
-        #expect(FriendNews.landed(tab(true), today: "2026-12-22") == nil)
-        #expect(FriendNews.landed(tab(false), today: "2026-12-21") == nil)
-        let walk = workout("r", metres: 3000, date: "2026-12-19")
-        var walked = tab(true)
-        walked.latest = [next, walk, before]
-        #expect(FriendNews.landed(walked, today: "2026-12-21") == next)
-        walked.latest = [walk, before]
-        #expect(FriendNews.landed(walked, today: "2026-12-20") == nil)
-        #expect(FriendNews.withCheer(next) == "Riley trained with your cheer")
     }
 }

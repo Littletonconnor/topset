@@ -33,14 +33,4 @@ extension TopsetAPITests {
         let sent = try #require(request.httpBody.map { String(decoding: $0, as: UTF8.self) })
         #expect(sent == #"{"days":true,"strength":true,"weights":false,"workouts":true}"#)
     }
-
-    @Test("cheering a workout that is gone counts as done")
-    func cheerGone() async throws {
-        let transport = StubTransport(status: 404, body: #"{"error":"not_found"}"#)
-        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
-        try await api.cheer(friend: "ath_2", session: "ses_1")
-        let request = try #require(transport.sent.withLock { $0.first })
-        #expect(request.httpMethod == "PUT")
-        #expect(request.url?.path() == "/v1/friends/ath_2/workouts/ses_1/cheer")
-    }
 }
