@@ -9,7 +9,7 @@ import { addDays } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
-import { rivalryWith } from "./friendChallengeResults.ts";
+import { rivalryWith } from "./friendRivalry.ts";
 import { duelStartLb } from "./friendDuelStarts.ts";
 import { gainOf, levelOf, liftsLogged, topSetOf, weekOf } from "./friendFigures.ts";
 import { liftsToCompare, sharesLifts, showsLoad } from "./friendLifts.ts";

@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// A challenge on Friends and on Today: its picture with the two of you in it, who is
+/// A challenge on Friends and on Today: its picture with everyone in it, who is
 /// winning and how long is left. It opens the challenge.
 struct RaceCard: View {
     let race: Race

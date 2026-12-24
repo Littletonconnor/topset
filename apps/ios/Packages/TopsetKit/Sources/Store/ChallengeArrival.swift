@@ -18,12 +18,13 @@ public enum ChallengeArrival {
     /// "Miles" or "Km", to start a name: "Miles together".
     public static var distanceTitle: String { DistanceUnit.long.symbol() == .miles ? "Miles" : "Km" }
 
-    /// "Your challenge with Alex is over", "This week of your 12-week race is over".
+    /// "Your challenge with Alex is over", "Your challenge with 3 friends is over", "This week of your 12-week race is over".
     public static func title(_ result: ChallengeResultRecord) -> String {
         let others = result.members.filter { !$0.me }
         let with =
             others.count == 1
-            ? others.first.map { " with \($0.displayName.split(separator: " ").first ?? "")" } ?? "" : ""
+            ? others.first.map { " with \($0.displayName.split(separator: " ").first ?? "")" } ?? ""
+            : others.isEmpty ? "" : " with \(others.count) friends"
         switch result.kind {
         case .week, .miles, .minutes: return String(localized: "Your challenge\(with) is over")
         case .both: return String(localized: "Your week together\(with) is over")

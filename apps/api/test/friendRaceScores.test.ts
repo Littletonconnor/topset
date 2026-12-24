@@ -33,6 +33,7 @@ const challenge: ChallengeRow = {
   rematchOf: null,
   goalM: null,
   even: false,
+  several: false,
   invitedUntil: new Date("2026-12-17T00:00:00Z"),
   pausedBy: null,
   starts: "now",

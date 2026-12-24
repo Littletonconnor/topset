@@ -53,7 +53,8 @@ struct ChallengeTextTests {
     func distances() {
         #expect(ChallengeText.ran(metres: 8046.72, ofUsual: nil, unit: .pounds) == "5 mi")
         #expect(ChallengeText.ran(metres: 5000, ofUsual: 62.4, unit: .kilograms) == "5 km · 62% of usual")
-        #expect(ChallengeKind.miles.isPair)
+        #expect(ChallengeKind.both.isPair)
+        #expect(ChallengeKind.miles.friends == 1...9)
         #expect(ChallengeKind.milesGoal.friends == 1...29)
     }
 

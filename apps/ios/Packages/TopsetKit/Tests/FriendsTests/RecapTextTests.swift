@@ -45,20 +45,7 @@ struct RecapTextTests {
         #expect(RecapText.name(recap.period) == "2026")
         #expect(RecapText.versus(recap) == "21 more than 2025")
         #expect(RecapText.figures(recap) == "141 workouts · 2,204 sets")
-        #expect(RecapText.bars(recap) == [ShareMoment.Bar(label: "J", value: 11)])
-    }
-
-    @Test("the share card lists the lifts that moved in percent, over a bar for each week")
-    func card() {
-        let lift = TrainingRecap.Lift(exerciseID: "back-squat", name: "Back Squat", fromLb: 225, toLb: 235, percent: 4)
-        let moment = RecapText.moment(recap(days: 12, before: 9, bests: 3, lifts: [lift]))
-        #expect(moment.kicker == "November")
-        #expect(moment.title == "12 days")
-        #expect(moment.bars.map(\.label) == ["Nov 1", "Nov 2"])
-        #expect(moment.lines.map(\.figureWithoutWeights) == ["+4%"])
-        #expect(
-            moment.text(weights: true)
-                == "November: 12 days\n14 workouts · 212 sets · 3 new bests\n\nBack Squat: +4%")
+        #expect(RecapText.bars(recap) == [RecapBars.Bar(label: "J", value: 11)])
     }
 
     @Test("a lift that moved shows both est. maxes in the lifter's unit")

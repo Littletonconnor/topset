@@ -24,7 +24,7 @@ export const ChallengeKind = z.enum([
 export const ChallengeSpec = z.object({
   id: ChallengeID,
   kind: ChallengeKind,
-  /** One friend for a week, duel, miles duel or cardio minutes; 2 to 11 for a league or goal; 1 to 29 for a miles goal or miles race. */
+  /** 1 to 9 friends for a week, duel, miles duel or cardio minutes; one for a week together; 2 to 11 for a league or goal; 1 to 29 for a miles goal or miles race. */
   friend_ids: z.array(AthleteID).min(1).max(29),
   /** The duel's lift; null otherwise. */
   exercise_id: z.string().nullable(),
@@ -104,6 +104,8 @@ export const Challenge = z.object({
   goal_m: z.number().nullable().default(null),
   /** A miles duel scored as a percent of each runner's usual week. */
   even: z.boolean().default(false),
+  /** A week, duel, miles duel or cardio minutes started with more than one friend: it starts with the first yes, and each member leaves on their own. */
+  several: z.boolean().default(false),
   members: z.array(ChallengeMember),
   /** A league's or miles race's last finished week, once one has finished; null otherwise. */
   last_week: LastWeek.nullable().default(null),
@@ -152,6 +154,8 @@ export const ChallengeResult = z.object({
   /** The reader's outcome; for a goal, won means reached. */
   outcome: Outcome,
   trophies: z.array(TrophyKind),
+  /** Started with more than one friend: everyone level at the top won it. */
+  several: z.boolean().default(false),
   members: z.array(ResultMember),
 });
 

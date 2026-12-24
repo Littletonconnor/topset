@@ -21,14 +21,14 @@ enum RecapText {
     }
 
     /// The bars over a recap's weeks or months: "Nov 2" for a week, "N" for a month.
-    static func bars(_ recap: TrainingRecap) -> [ShareMoment.Bar] {
+    static func bars(_ recap: TrainingRecap) -> [RecapBars.Bar] {
         recap.parts.map { part in
             let label =
                 switch recap.period {
                 case .month: part.start.formatted(.dateTime.month(.abbreviated).day())
                 case .year: part.start.formatted(.dateTime.month(.narrow))
                 }
-            return ShareMoment.Bar(label: label, value: part.days)
+            return RecapBars.Bar(label: label, value: part.days)
         }
     }
 
@@ -148,24 +148,5 @@ enum RecapText {
     /// "3.4%", "12%": a tenth under 10, whole above.
     static func percent(_ value: Double) -> String {
         value < 10 ? "\(value.formatted(.number.precision(.fractionLength(0...1))))%" : "\(Int(value.rounded()))%"
-    }
-
-    /// The share card for a recap: "November", "12 days", its bars and the lifts that moved, in percent.
-    static func moment(_ recap: TrainingRecap) -> ShareMoment {
-        let kind: ShareMoment.Kind =
-            switch recap.period {
-            case .month: .month
-            case .year: .year
-            }
-        let title = days(recap.days)
-        let detail = figures(recap)
-        return ShareMoment(
-            kind: kind, kicker: name(recap.period), title: title, exerciseID: recap.lifts.first?.exerciseID,
-            headline: title, headlineWithoutWeights: title, detail: detail, detailWithoutWeights: detail,
-            lines: recap.lifts.map { lift in
-                ShareMoment.Line(
-                    name: lift.name, figure: "+\(lift.percent)%", figureWithoutWeights: "+\(lift.percent)%")
-            },
-            bars: bars(recap))
     }
 }

@@ -1,0 +1,107 @@
+import DesignSystem
+import SwiftUI
+
+/// What everyone has done: two side by side, or several from first place down
+/// with whoever hasn't answered yet under them.
+struct RaceStandings: View {
+    let kind: Race.Kind
+    let sides: [Race.Side]
+    var waiting: [Race.Side] = []
+    /// In a card over a picture, so a long list scrolls inside it.
+    var inPanel = false
+
+    var body: some View {
+        if sides.count + waiting.count > 2 {
+            RacePeople(rows: Self.rows(sides, waiting: waiting, kind: kind), inPanel: inPanel)
+        } else {
+            RaceFigures(kind: kind, sides: sides)
+        }
+    }
+
+    static func rows(_ sides: [Race.Side], waiting: [Race.Side], kind: Race.Kind) -> [RacePeople.Row] {
+        Race.placed(sides, kind: kind).map { placed in
+            RacePeople.Row(side: placed.side, place: placed.place, detail: RaceText.counted(placed.side, kind: kind))
+        }
+            + waiting.map { RacePeople.Row(side: $0, detail: String(localized: "Hasn’t answered")) }
+    }
+}
+
+/// The people on a challenge's page: how they stand once it is on, or who has
+/// answered while several friends are still being waited for.
+struct RacePagePeople: View {
+    let race: Race
+    var inPanel = false
+
+    var body: some View {
+        if race.stage == .on || race.more.isEmpty {
+            RaceStandings(kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel)
+        } else {
+            RacePeople(rows: RaceText.answers(race), inPanel: inPanel)
+        }
+    }
+}
+
+/// Everyone in a challenge, a line each: their place, their face and what they
+/// have done or whether they have answered.
+struct RacePeople: View {
+    struct Row: Identifiable, Equatable {
+        let side: Race.Side
+        /// Nil before it starts, and for someone who isn't in it yet.
+        var place: Int?
+        let detail: String
+        var id: String { side.id }
+    }
+
+    let rows: [Row]
+    var inPanel = false
+
+    @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 44
+    /// Half a row shows that there are more.
+    private static let shown = 4.5
+
+    var body: some View {
+        if inPanel, Double(rows.count) > Self.shown {
+            ScrollView { list }.frame(height: min(rowHeight * Self.shown, 260)).scrollIndicators(.visible)
+        } else {
+            list
+        }
+    }
+
+    private var list: some View {
+        let numbered = rows.contains { $0.place != nil }
+        return VStack(spacing: 0) {
+            ForEach(rows) { row in
+                HStack(spacing: Space.s3) {
+                    if numbered {
+                        Text(verbatim: row.place.map { "\($0)" } ?? "")
+                            .font(.topsetHeadline)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                            .frame(minWidth: Space.s4)
+                    }
+                    RaceFace(side: row.side, size: 32)
+                    SideBySide {
+                        Text(verbatim: row.side.me ? String(localized: "You") : row.side.firstName)
+                            .font(.topsetHeadline)
+                            .foregroundStyle(Palette.ink)
+                    } trailing: {
+                        Text(verbatim: row.detail)
+                            .font(.topsetBody)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                    }
+                    .maxLines(1)
+                }
+                .frame(minHeight: rowHeight)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: Self.spoken(row)))
+            }
+        }
+    }
+
+    /// "2nd, You, 31 of 52 sets".
+    static func spoken(_ row: Row) -> String {
+        [row.place.map(RaceText.ordinal), row.side.me ? String(localized: "You") : row.side.firstName, row.detail]
+            .compactMap { $0 }.joined(separator: ", ")
+    }
+}

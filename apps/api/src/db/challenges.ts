@@ -42,6 +42,8 @@ export const challenges = topset
       goalM: doublePrecision("goal_m"),
       /** A miles duel scored as a percent of each runner's usual week. */
       even: boolean("even").notNull().default(false),
+      /** A week, duel, miles duel or cardio minutes started with more than one friend. */
+      several: boolean("several").notNull().default(false),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

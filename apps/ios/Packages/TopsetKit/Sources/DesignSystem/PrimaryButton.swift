@@ -93,22 +93,20 @@ public struct PrimaryShareLink: View {
     }
 }
 
-/// `PrimaryShareLink` for a picture, drawn when the share sheet asks for it.
-public struct PrimaryPictureShareLink<Picture: Transferable>: View {
-    private let title: LocalizedStringKey
+/// The system share sheet for a picture, drawn when the sheet asks for it. Only
+/// the picture goes. The preview has no title because Messages puts a title in
+/// the message as text; the picture stands for itself at the top of the sheet.
+public struct PictureShareLink<Picture: Transferable, Label: View>: View {
     private let picture: Picture
-    private let named: LocalizedStringKey
+    private let label: Label
 
-    /// - Parameter named: what the share sheet calls the picture.
-    public init(_ title: LocalizedStringKey, picture: Picture, named: LocalizedStringKey) {
-        self.title = title
+    public init(picture: Picture, @ViewBuilder label: () -> Label) {
         self.picture = picture
-        self.named = named
+        self.label = label()
     }
 
     public var body: some View {
-        ShareLink(item: picture, preview: SharePreview(Text(named))) { ShareLabel(title: title) }
-            .buttonStyle(SolidAccentStyle())
+        ShareLink(item: picture, preview: SharePreview(Text(verbatim: ""), image: picture)) { label }
     }
 }
 

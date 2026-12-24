@@ -1,0 +1,66 @@
+import CoreGraphics
+import Foundation
+
+/// Which of the two people it is.
+public enum PartnerSide: CaseIterable, Sendable {
+    /// The lifter, on the left.
+    case me
+    case friend
+
+    /// Which way from the middle.
+    var sign: CGFloat { self == .me ? -1 : 1 }
+}
+
+/// Where everything goes in the picture of two people passing a ball. It is
+/// drawn on a picture 170 points tall, and `unit` is one of those points.
+struct BallPassShape: Equatable {
+    let size: CGSize
+
+    /// A lifter's picture, in units: they stand `figureGround` below its top.
+    static let figure = CGSize(width: 110, height: 130)
+    private static let figureGround: CGFloat = 120
+    /// The ball's picture is a little larger than the ball.
+    static let ball: CGFloat = 28
+
+    /// Narrow pictures shrink the people, so both stay in.
+    var unit: CGFloat { min(size.height / 170, size.width / 290) }
+    var ground: CGFloat { size.height * 0.935 }
+    var faceSize: CGFloat { 34 * unit }
+    var openFaceSize: CGFloat { 46 * unit }
+
+    func across(_ side: PartnerSide) -> CGFloat { size.width / 2 + side.sign * 86 * unit }
+
+    /// The middle of a lifter's picture.
+    func figure(_ side: PartnerSide) -> CGPoint {
+        CGPoint(x: across(side), y: ground + (Self.figure.height / 2 - Self.figureGround) * unit)
+    }
+
+    /// Where a person's pin points: just above their head, which is behind their feet's middle.
+    func head(_ side: PartnerSide) -> CGPoint {
+        CGPoint(x: across(side) + side.sign * 20 * unit, y: ground - 103 * unit)
+    }
+
+    /// Where the open pin touches the ground.
+    var spot: CGPoint { CGPoint(x: across(.friend), y: ground - 2 * unit) }
+
+    /// From the lifter's hands, where the ball waits, to over the middle.
+    private var hands: CGPoint { CGPoint(x: across(.me) + 37 * unit, y: ground - 78.5 * unit) }
+    private var top: CGPoint { CGPoint(x: size.width / 2 + 5 * unit, y: ground - 93.5 * unit) }
+    private var bend: CGPoint { CGPoint(x: size.width / 2 - 20 * unit, y: ground - 95 * unit) }
+
+    /// The ball's middle, from 0 in the lifter's hands to 1 on its way to the friend.
+    func ball(thrown: Double) -> CGPoint {
+        let there = CGFloat(thrown)
+        let back = 1 - there
+        func along(_ part: KeyPath<CGPoint, CGFloat>) -> CGFloat {
+            back * back * hands[keyPath: part] + 2 * back * there * bend[keyPath: part]
+                + there * there * top[keyPath: part]
+        }
+        return CGPoint(x: along(\.x), y: along(\.y))
+    }
+
+    /// The dots behind the ball, ending short of it.
+    func trail(thrown: Double) -> [CGPoint] {
+        stride(from: 0, through: thrown - 0.3, by: 0.1).map { ball(thrown: $0) }
+    }
+}

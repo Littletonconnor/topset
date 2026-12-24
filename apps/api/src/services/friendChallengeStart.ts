@@ -1,10 +1,7 @@
-// Starting a challenge: it invites friends and
-// waits 3 days; two people run one of each kind at a time, a lifter is in at
-// most 3 leagues.
-import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
+// Starting a challenge: it invites friends and waits 3 days. The same people
+// run one of each kind at a time, and a lifter is in at most 3 leagues.
+import { eq } from "drizzle-orm";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
-import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
-import { athletes } from "../db/athletes.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
@@ -14,26 +11,21 @@ import { INVITE_DAYS, firstDay, lastDay } from "./friendChallengeDates.ts";
 import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
 import { groupGoal } from "./friendMilesGoal.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
+import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeRunning.ts";
 import { friendIdsOf } from "./friendships.ts";
-import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
-
-export const LEAGUES_MAX = 3;
 
 const refused = (message: string, fix: string): Failure => failure("not_allowed", { message, fix });
 const invalid = (message: string): Failure => failure("invalid_input", { message, fix: "Send a whole ChallengeSpec." });
-
-export async function todayOf(deps: Deps, caller: Caller): Promise<string> {
-  const [row] = await deps.db.select({ tz: athletes.tz }).from(athletes).where(eq(athletes.id, caller.athleteId));
-  return localDate(deps.now(), row?.tz ?? "UTC");
-}
 
 /** How many friends each kind takes. */
 const PAIR = { min: 1, max: 1 };
 const GROUP = { min: 2, max: 11 };
 const RUN = { min: 1, max: 29 };
-const PAIRS = { week: PAIR, duel: PAIR, miles: PAIR, both: PAIR, minutes: PAIR };
-const FRIENDS = { ...PAIRS, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
+/** Won by one person, against one friend or several. */
+const RIVALS = { min: 1, max: 9 };
+const RACES = { week: RIVALS, duel: RIVALS, miles: RIVALS, minutes: RIVALS };
+const FRIENDS = { ...RACES, both: PAIR, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
 
 function shapeProblem(spec: ChallengeSpec): Failure | null {
   const { min, max } = FRIENDS[spec.kind];
@@ -44,54 +36,6 @@ function shapeProblem(spec: ChallengeSpec): Failure | null {
     return invalid("A challenge on one lift needs the lift and 4 or 8 weeks.");
   }
   return null;
-}
-
-/** A running challenge, or an invite not yet run out, of this kind between the caller and the friend, other than `except`. */
-export async function alreadyRunning(
-  deps: Deps,
-  caller: Caller,
-  pair: { friend: AthleteID; kind: ChallengeSpec["kind"]; except: ChallengeID },
-): Promise<boolean> {
-  const today = await todayOf(deps, caller);
-  const live = (id: AthleteID) =>
-    deps.db
-      .select({ id: challenges.id, state: challengeMembers.state, until: challenges.invitedUntil })
-      .from(challengeMembers)
-      .innerJoin(challenges, eq(challenges.id, challengeMembers.challengeId))
-      .where(
-        and(
-          eq(challengeMembers.athleteId, id),
-          inArray(challengeMembers.state, ["invited", "joined"]),
-          eq(challenges.kind, pair.kind),
-          ne(challenges.id, pair.except),
-          isNull(challenges.pausedBy),
-          gte(challenges.endsOn, today),
-        ),
-      );
-  const [mine, theirs] = await Promise.all([live(caller.athleteId), live(pair.friend)]);
-  const joined = new Map(mine.map((row) => [row.id, row.state === "joined"]));
-  // An invite still waiting blocks a second one; once it runs out, only a challenge both joined does.
-  return theirs.some(
-    (row) => joined.has(row.id) && ((row.state === "joined" && joined.get(row.id) === true) || row.until > deps.now()),
-  );
-}
-
-export async function leaguesOf(deps: Deps, caller: Caller): Promise<number> {
-  const today = await todayOf(deps, caller);
-  const rows = await deps.db
-    .select({ id: challenges.id })
-    .from(challengeMembers)
-    .innerJoin(challenges, eq(challenges.id, challengeMembers.challengeId))
-    .where(
-      and(
-        eq(challengeMembers.athleteId, caller.athleteId),
-        eq(challengeMembers.state, "joined"),
-        eq(challenges.kind, "league"),
-        isNull(challenges.pausedBy),
-        gte(challenges.endsOn, today),
-      ),
-    );
-  return rows.length;
 }
 
 /** Why the spec can't start, or null. */
@@ -110,9 +54,8 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
       fix: "Add them with their friend link first.",
     });
   }
-  const [friend] = spec.friend_ids;
-  const pair = { friend: friend ?? caller.athleteId, kind: spec.kind, except: spec.id };
-  if (spec.friend_ids.length === 1 && (await alreadyRunning(deps, caller, pair))) {
+  const asked = { friends: spec.friend_ids, kind: spec.kind, except: spec.id };
+  if ((spec.friend_ids.length === 1 || spec.kind in RACES) && (await alreadyRunning(deps, caller, asked))) {
     return refused("You already have one of these going.", "Finish it, or pick another kind.");
   }
   return (await kindProblem(deps, caller, spec)) ?? rematchProblem(deps, caller, spec);
@@ -129,11 +72,11 @@ async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pro
       "Pick a barbell, dumbbell, machine or cable lift.",
     );
   }
-  const [other] = spec.friend_ids;
-  if (spec.kind === "duel" && other !== undefined) {
-    // Checked before the friend is asked, not only when they say yes.
+  if (spec.kind === "duel") {
+    // Checked before anyone is asked, not only when they say yes.
     const startsOn = firstDay(spec.kind, spec.starts, await todayOf(deps, caller));
-    return duelRefusal(await duelStarts(deps, caller, { exerciseId: spec.exercise_id ?? "", startsOn, other }));
+    const duel = { exerciseId: spec.exercise_id ?? "", startsOn, others: spec.friend_ids };
+    return duelRefusal(await duelStarts(deps, caller, duel));
   }
   return null;
 }
@@ -167,6 +110,7 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
           ? (spec.goal_m ?? (await groupGoal(deps, caller, { friendIds: spec.friend_ids, startsOn })))
           : null,
       even: spec.kind === "miles" && spec.even,
+      several: spec.kind in RACES && spec.friend_ids.length > 1,
     });
     await tx
       .insert(challengeMembers)

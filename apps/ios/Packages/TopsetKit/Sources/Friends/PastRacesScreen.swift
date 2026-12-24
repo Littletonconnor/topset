@@ -16,7 +16,7 @@ struct PastRacesScreen: View {
     @State private var story: TrophyCountRecord?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
-    /// The results between two people, by id; older kinds of challenge have no picture.
+    /// The results people raced for, by id; older kinds of challenge have no picture.
     @State private var races: [String: RaceResult] = [:]
 
     private var challenges: ChallengesRecord { states.first?.challenges ?? .empty }

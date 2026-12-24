@@ -8,7 +8,7 @@ import SwiftUI
 /// over it, against the one before, a bar
 /// for each week or month, workouts, sets and new bests, and the lifts whose
 /// est. max moved most, all built on the phone. With friends, Friends in the
-/// month follows a month, with three awards. Share turns the recap into a card.
+/// month follows a month, with three awards.
 public struct RecapScreen: View {
     private let period: RecapPeriod
 
@@ -16,7 +16,6 @@ public struct RecapScreen: View {
     @Query private var states: [FriendsState]
     /// Built once when the screen opens, never in `body`.
     @State private var recap: TrainingRecap?
-    @State private var sharing: ShareMoment?
 
     public init(period: RecapPeriod) {
         self.period = period
@@ -63,14 +62,6 @@ public struct RecapScreen: View {
         }
         .background(Palette.bg)
         .navigationTitle(RecapText.name(period))
-        .toolbar {
-            if let recap, !recap.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Share", systemImage: "square.and.arrow.up") { sharing = RecapText.moment(recap) }
-                }
-            }
-        }
-        .sheet(item: $sharing) { moment in ShareSheet(moments: [moment]) }
         .task(id: period) {
             RecapOffer.markOpened(period)
             recap = await TrainingRecapReader(modelContainer: context.container).build(period)

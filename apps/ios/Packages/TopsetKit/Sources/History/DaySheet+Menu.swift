@@ -88,10 +88,10 @@ extension DaySheet {
         Button("Share workout", systemImage: "square.and.arrow.up") { startSharing(workout) }
     }
 
-    /// A past workout's share card, a star on each lift whose best was set that day.
+    /// A past workout's share picture, a PR tag on each lift whose best was set that day.
     func startSharing(_ workout: Workout) {
         let marked = bests.filter { changes[$0]?.marksRecord(true) ?? false }
-        sharing = WorkoutShare.moment(of: workout, bests: marked)
+        sharing = .workout(WorkoutShare.moment(of: workout, bests: marked))
     }
 
     private func deleteButton(_ workout: Workout, from source: String?) -> some View {

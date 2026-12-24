@@ -1,113 +1,104 @@
 import Foundation
 import Training
 
-/// One moment a lifter can share as a card: a new best, a whole workout, a month, a year or a
-/// challenge's result, with its words already written, so the card only lays them out. Every
-/// number has a form without weights, for a lifter who keeps loads private.
-public struct ShareMoment: Hashable, Sendable, Identifiable {
-    public enum Kind: String, Hashable, Sendable {
-        case best, workout, month, year, challenge
-    }
+/// What a lifter can share as a picture: a finished workout, or one new best
+/// from it. The words are already written, so the picture only lays them out,
+/// and every weight has a form without it for a lifter who keeps loads private.
+public enum ShareMoment: Hashable, Sendable, Identifiable {
+    case workout(SharedWorkout)
+    case best(SharedBest)
 
-    /// One lift on a workout's, month's or year's card.
+    public var id: Self { self }
+}
+
+/// A finished workout to share: its name, one line of figures, then every lift.
+public struct SharedWorkout: Hashable, Sendable {
+    /// One lift and its top set.
     public struct Line: Hashable, Sendable {
+        /// The lift whose drawing the row shows.
+        public var exerciseID: String
         /// "Back Squat".
         public var name: String
-        /// Its top set, "245 × 6 @ 8", or how far it moved, "+5%".
+        /// Its top set as text writes it, with the effort: "245 × 6 @ 8".
+        public var set: String
+        /// Its top set as the picture writes it, read by people who don't lift: "245 lb × 6".
         public var figure: String
         /// The same with no load in it: "4 sets".
         public var figureWithoutWeights: String
-        /// A new best in the workout, marked with the gold star.
+        /// A new best in the workout, tagged PR.
         public var isBest: Bool
 
-        public init(name: String, figure: String, figureWithoutWeights: String, isBest: Bool = false) {
+        public init(
+            exerciseID: String, name: String, set: String, figure: String, figureWithoutWeights: String,
+            isBest: Bool = false
+        ) {
+            self.exerciseID = exerciseID
             self.name = name
+            self.set = set
             self.figure = figure
             self.figureWithoutWeights = figureWithoutWeights
             self.isBest = isBest
         }
     }
 
-    /// Days trained in one week or month, for a recap's bars.
-    public struct Bar: Hashable, Sendable {
-        /// "Nov 2", or "N" for a year's November.
-        public var label: String
-        public var value: Int
-
-        public init(label: String, value: Int) {
-            self.label = label
-            self.value = value
-        }
-    }
-
-    public var kind: Kind
-    /// "New best", the workout's day ("Thursday, December 18"), the month ("November") or the year ("2026").
-    public var kicker: String
-    /// The lift or workout name: "Back Squat", "Upper A", or a recap's "12 days".
-    public var title: String
-    /// The lift whose drawing the card shows.
-    public var exerciseID: String?
-    /// The one big number: "245 × 6 @ 8", "48 min".
-    public var headline: String
-    /// The big number with no load in it: "+5%", "48 min".
-    public var headlineWithoutWeights: String
-    /// One line under it: "Est. max 300 lb, up 15 lb".
+    /// "Lower A".
+    public var name: String
+    /// "Thursday, December 18"; in the text only, as the message a picture is in has its own date.
+    public var day: String
+    /// "48 min · 18 sets · 1 PR".
     public var detail: String
-    /// The same line with no load in it.
-    public var detailWithoutWeights: String
-    /// Every lift, for a workout; the lifts that moved, for a month or year.
+    /// Every lift, in the order it was done.
     public var lines: [Line]
-    /// The days trained each week or month, for a month or year.
-    public var bars: [Bar]
 
-    public var id: String { "\(kind.rawValue):\(kicker):\(title):\(headline)" }
-
-    /// Whether the card says a weight that Show weights could hide. A race's and a recap's say none.
-    public var hasWeights: Bool {
-        switch kind {
-        case .best, .workout: true
-        case .month, .year, .challenge: false
-        }
+    public init(name: String, day: String, detail: String, lines: [Line]) {
+        self.name = name
+        self.day = day
+        self.detail = detail
+        self.lines = lines
     }
 
-    /// A card that lists its lifts, rather than one big number beside a drawing.
-    public var isList: Bool {
-        switch kind {
-        case .workout, .month, .year: true
-        case .best, .challenge: false
-        }
-    }
-
-    /// The moment as plain text, one lift a line, for a message or a notes app.
+    /// The workout as plain text, one lift a line, for a message or a notes app.
     /// - Parameter unit: named once over the sets, as sets are written without it.
     public func text(weights: Bool, unit: WeightUnit = .current) -> String {
-        let top = [
-            kind == .workout ? title : "\(kicker): \(title)", kind == .workout ? kicker : nil,
-            weights ? detail : detailWithoutWeights,
-        ]
         var rows = lines.map { line in
-            let figure = "\(line.name): \(weights ? line.figure : line.figureWithoutWeights)"
-            return line.isBest ? "\(figure), new best" : figure
+            "\(line.name): \(weights ? line.set : line.figureWithoutWeights)\(line.isBest ? ", PR" : "")"
         }
-        if kind == .workout, weights, !rows.isEmpty { rows.insert("Top sets, weights in \(unit.symbol)", at: 0) }
-        return ([top.compactMap { $0 }.joined(separator: "\n")] + (rows.isEmpty ? [] : [rows.joined(separator: "\n")]))
+        if weights, !rows.isEmpty { rows.insert("Top sets, weights in \(unit.symbol)", at: 0) }
+        return ([[name, day, detail].joined(separator: "\n")] + (rows.isEmpty ? [] : [rows.joined(separator: "\n")]))
             .joined(separator: "\n\n")
     }
+}
 
-    public init(
-        kind: Kind, kicker: String, title: String, exerciseID: String?, headline: String,
-        headlineWithoutWeights: String, detail: String, detailWithoutWeights: String, lines: [Line] = [],
-        bars: [Bar] = []
-    ) {
-        self.kind = kind
-        self.kicker = kicker
-        self.title = title
+/// One new best to share: the lift and the set that did it, as one big number
+/// over a short line.
+public struct SharedBest: Hashable, Sendable {
+    /// The big number and what it counts: "245" over "lb × 6".
+    public struct Figure: Hashable, Sendable {
+        public var number: String
+        public var measure: String
+
+        public init(number: String, measure: String) {
+            self.number = number
+            self.measure = measure
+        }
+    }
+
+    public var exerciseID: String
+    /// "Back Squat".
+    public var name: String
+    public var figure: Figure
+    /// The same with no load in it: "6" over "reps".
+    public var figureWithoutWeights: Figure
+
+    /// - Parameter set: the set the best came from.
+    public init(exerciseID: String, name: String, set: SetInput, unit: WeightUnit = .current) {
         self.exerciseID = exerciseID
-        self.headline = headline
-        self.headlineWithoutWeights = headlineWithoutWeights
-        self.detail = detail
-        self.detailWithoutWeights = detailWithoutWeights
-        self.lines = lines
-        self.bars = bars
+        self.name = name
+        let reps = set.reps.map(String.init) ?? "–"
+        figureWithoutWeights = Figure(number: reps, measure: set.reps == 1 ? "rep" : "reps")
+        let columns =
+            Catalog.exercise(exerciseID)?.columns(of: [set]) ?? SetColumns(tracking: .weightReps, loadMode: .weight)
+        let load = columns.weightText(of: set, unit: unit)
+        figure = load.map { Figure(number: $0, measure: "\(unit.symbol) × \(reps)") } ?? figureWithoutWeights
     }
 }

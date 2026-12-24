@@ -88,9 +88,9 @@ public struct TopsetAPI: Sendable {
         try await send(request(route, query: query), as: route, accepting: route.success.union(alsoAccepting))
     }
 
-    /// Kinds of challenge added since the first apps, which the server leaves
-    /// out unless an app says it can read them.
-    static let knows = "minutes"
+    /// What challenges have gained since the first apps, all cardio and more
+    /// than one friend, which the server leaves out unless an app says it can read them.
+    static let knows = "minutes,several"
 
     func request(_ route: Route, query: [URLQueryItem]) -> URLRequest {
         var url = baseURL.appending(path: route.path)

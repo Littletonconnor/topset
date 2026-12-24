@@ -15,25 +15,30 @@ struct RaceResult: Equatable, Identifiable {
     let to: String
     let outcome: ChallengeOutcome
     let me: Race.Side
+    /// The one it was against, or with several friends the first of them in the result.
     let friend: Race.Side
-    /// "You reached the top", "You won", "Jo won", "It’s a tie".
+    /// Everyone else, when it was with several friends.
+    let more: [Race.Side]
+    /// "You reached the top", "You won", "Jo won", "Maya and Jo won", "It’s a tie".
     let title: String
-    /// "by 2.3 mi", "You 52 of 52 sets, Riley 41 of 45", "You +3.2%, Jo +1.9%".
+    /// "by 2.3 mi", "You 52 of 52 sets, Riley 41 of 45", "You +3.2%, Jo +1.9%", "You came 3rd of 4".
     let detail: String
     /// The winner's challenges won against the other, this one with them, and whose
     /// they are: "Your first win against Jo", "Jo has won 3 against you".
     let wins: String?
 
-    /// Nil for any result that is not between two people.
+    /// Nil for a result that nobody raced for.
     ///
     /// - Parameter past: every result on the phone, for how often the winner has won.
     init?(_ result: ChallengeResultRecord, past: [ChallengeResultRecord], colors: [String: PlateColor]) {
         let kinds: [ChallengeResultRecord.Kind: Race.Kind] = [
             .week: .workouts, .duel: .lift, .miles: .distance, .minutes: .minutes,
         ]
-        guard let kind = kinds[result.kind], let mine = result.members.first(where: \.me),
-            let theirs = result.members.first(where: { !$0.me })
+        let others = result.members.filter { !$0.me }
+        guard let kind = kinds[result.kind], let mine = result.members.first(where: \.me), let theirs = others.first
         else { return nil }
+        let several = result.several
+        let colors = several ? Race.colors(others.map(\.athleteID), known: colors) : colors
         id = result.id
         challengeID = result.challengeID
         self.kind = kind
@@ -56,15 +61,25 @@ struct RaceResult: Equatable, Identifiable {
         }
         me = side(mine)
         friend = side(theirs)
+        more = others.dropFirst().map(side)
+        guard more.isEmpty else {
+            let winners = result.members.filter { $0.outcome == .won }
+            title = Self.title(result.outcome, winners: winners, reachedTop: kind == .workouts && me.share == 1)
+            detail = Self.place(result.outcome, kind: kind, sides: [me, friend] + more)
+            wins = nil
+            return
+        }
         title = Self.title(result.outcome, kind: kind, me: me, friend: friend)
         detail = Self.detail(result.outcome, kind: kind, me: me, friend: friend)
         let count = past.count { other in
-            kinds[other.kind] != nil && other.to <= result.to && other.outcome == result.outcome
+            kinds[other.kind] != nil && !other.several && other.to <= result.to
+                && other.outcome == result.outcome
                 && other.members.contains { $0.athleteID == theirs.athleteID }
         }
         let name = friend.firstName
+        // One with several friends that only two finished is nobody's record.
         wins =
-            switch result.outcome {
+            switch several ? ChallengeOutcome.tied : result.outcome {
             case .tied: nil
             case .won:
                 count <= 1
@@ -77,7 +92,8 @@ struct RaceResult: Equatable, Identifiable {
             }
     }
 
-    var sides: [Race.Side] { [me, friend] }
+    var others: [Race.Side] { [friend] + more }
+    var sides: [Race.Side] { [me] + others }
 
     /// How many weeks it ran, for going again on the same lift.
     var weeks: Int { max(1, (ChallengeText.days(from: from, to: to) + 1) / 7) }
@@ -106,28 +122,5 @@ struct RaceResult: Equatable, Identifiable {
         return outcome == .tied
             ? String(localized: "\(RaceText.figure(me, kind: kind)) each")
             : String(localized: "by \(RaceText.apart(me, friend, kind: kind))")
-    }
-
-    /// The card it shares: the lifter's own figure, and the friend only as "a friend".
-    var share: ShareMoment {
-        let kicker =
-            switch outcome {
-            case .won: String(localized: "Won")
-            case .tied: String(localized: "Tied")
-            case .lost: String(localized: "Finished")
-            }
-        let line =
-            switch kind {
-            case .distance: String(localized: "walked and run")
-            case .minutes: String(localized: "of cardio")
-            case .workouts:
-                me.sets == nil ? String(localized: "workouts of my plan") : String(localized: "sets of my plan")
-            case .lift:
-                String(localized: "est. max on \(exerciseID.map { Catalog.name($0) } ?? RaceText.name(kind))")
-            }
-        let figure = RaceText.figure(me, kind: kind)
-        return ShareMoment(
-            kind: .challenge, kicker: kicker, title: String(localized: "Challenge with a friend"), exerciseID: nil,
-            headline: figure, headlineWithoutWeights: figure, detail: line, detailWithoutWeights: line)
     }
 }

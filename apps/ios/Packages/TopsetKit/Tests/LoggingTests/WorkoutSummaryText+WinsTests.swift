@@ -39,7 +39,8 @@ struct WorkoutSummaryTextWinsTests {
     @Test("new bests are the moment, with how far each est. max moved")
     func momentBests() {
         let best = WorkoutResult.Best(
-            exerciseID: "Bench", name: "Bench", best: PersonalBest(e1rmLb: 247, fromSet: "195 × 8 @ 8"),
+            exerciseID: "Bench", name: "Bench",
+            best: PersonalBest(e1rmLb: 247, set: SetInput(type: .working, loadLb: 195, reps: 8, rpe: 8)),
             previousLb: 240)
         let moment = WorkoutSummaryText.moment(result([lift("Bench", .addLoad, sets: full)], bests: [best]))
         #expect(moment == .init(kind: .best, title: "New best", lines: ["Bench, est. max up 7 lb."]))

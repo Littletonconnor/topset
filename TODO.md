@@ -109,6 +109,8 @@ On the next TestFlight build.
       and runs. Finish a workout and check your face climbs the mountain on
       Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
+      With two friends, tap both faces: it starts when one says yes, everyone
+      has a place, and ⋯ Leave goes without ending it for them.
 - [ ] 🙋 **Friends on Today** (since 24 Dec): with a challenge on, its picture
       shows there and opens it; with none on, your friends' faces do. See all
       opens Friends, and What friends see has no Workouts switch any more.
@@ -940,7 +942,7 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 
 Friends on Today (the Friends tab left in PR 470, 21 Dec): who did their
 plan this week, named levels on squat, bench and deadlift, friends'
-workouts, challenges and a share card that adds the sender as a friend.
+workouts, challenges and a share card.
 Design: the canvas Friends page. Decision: [RFC 0030](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0030-friends.md)
 (Connor said build, 19 Dec). Friends are part of the one Topset Pro plan like
 everything else (Connor, 21 Dec).
@@ -974,18 +976,17 @@ everything else (Connor, 21 Dec).
 - [x] 🤖 Challenges in the app: the Challenge sheet on a friend's page,
       invites and running challenges on the Friends tab, the result screen,
       Past challenges, the trophy case and the record on a friend's page.
-- [x] 🤖 Share card from Workout complete (biggest new best, or the workout):
-      square or story, blue or black, Show weights, sent with the friend link.
+- [x] 🤖 Share a workout or its biggest PR as a picture: square or story, white
+      or black, Show weights. Only workouts and PRs are shared, and only the picture goes.
 - [x] 🤖 Month recap from History and the Friends tab: days against the month
       before, workouts, sets, new bests, lifts that moved; Friends in the month
-      with three awards (`GET /v1/friends/month`); Share as a card.
+      with three awards (`GET /v1/friends/month`).
 - [x] 🤖 Challenges explain themselves the first time: a Challenges section
       on the tab (running above This week, an explainer below it before the
       first game), a start sheet with one line of rules per kind, How it works
       once per kind with ⓘ always, one row shape (Needs you, Running,
       Waiting), and a card for the first friend.
-- [ ] 🤖 Share from a lift page and the week on Today; a week card; the
-      over-a-photo size.
+- [ ] 🤖 Share a PR from a lift page; the over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
       Review notes say how to report and block.
 - [ ] 🤖 Logs count friends added, challenges and reports; never

@@ -88,14 +88,13 @@ public struct SetColumns: Hashable, Sendable {
 
     /// A whole set in one line: "185 × 8", "0:45", "25 × 0:45", "70 × 40 yd",
     /// "500 m in 1:58", "−40 × 8". Effort is left to the caller.
-    public func figure(of set: SetInput, unit: WeightUnit = .current) -> String {
-        var load: String?
+    /// - Parameter namesUnit: write the weight's unit too, "185 lb × 8", for someone outside the app.
+    public func figure(of set: SetInput, unit: WeightUnit = .current, namesUnit: Bool = false) -> String {
+        let load = weightText(of: set, unit: unit).map { namesUnit ? "\($0) \(unit.symbol)" : $0 }
         var parts: [String] = []
         for column in columns {
             switch column {
-            case .load:
-                let text = text(column, of: set, unit: unit)
-                load = text == "–" ? nil : text
+            case .load: break
             case .reps:
                 let reps = set.reps.map(String.init) ?? "–"
                 parts.append(load == nil ? (set.reps == 1 ? "1 rep" : "\(reps) reps") : reps)
@@ -107,6 +106,15 @@ public struct SetColumns: Hashable, Sendable {
         }
         let measured = parts.joined(separator: " in ")
         return load.map { "\($0) × \(measured)" } ?? measured
+    }
+
+    /// The set's weight alone, "185", "+25" or "−40"; nil when it has none.
+    public func weightText(of set: SetInput, unit: WeightUnit = .current) -> String? {
+        for case .load(let sign) in columns {
+            let text = text(.load(sign), of: set, unit: unit)
+            return text == "–" ? nil : text
+        }
+        return nil
     }
 
     /// True when the set holds everything it needs to log: its measure above

@@ -12750,6 +12750,10 @@
             "default": false,
             "type": "boolean"
           },
+          "several": {
+            "default": false,
+            "type": "boolean"
+          },
           "members": {
             "type": "array",
             "items": {
@@ -12824,6 +12828,7 @@
           "can_pause",
           "goal_m",
           "even",
+          "several",
           "members",
           "last_week"
         ],
@@ -13038,6 +13043,10 @@
               "$ref": "#/components/schemas/TrophyKind"
             }
           },
+          "several": {
+            "default": false,
+            "type": "boolean"
+          },
           "members": {
             "type": "array",
             "items": {
@@ -13053,6 +13062,7 @@
           "to",
           "outcome",
           "trophies",
+          "several",
           "members"
         ],
         "additionalProperties": false

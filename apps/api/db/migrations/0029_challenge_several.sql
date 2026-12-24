@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."challenges" ADD COLUMN "several" boolean DEFAULT false NOT NULL;

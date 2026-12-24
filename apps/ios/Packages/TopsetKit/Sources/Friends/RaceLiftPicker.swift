@@ -3,11 +3,11 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Which lift a challenge is on, from the ones both of you train, and for how
+/// Which lift a challenge is on, from the ones everyone in it trains, and for how
 /// long. Strength shows over weeks, so it runs for four or eight.
 struct RaceLiftPicker: View {
-    /// The friend's first name.
-    let friend: String
+    /// Each friend's first name.
+    let friends: [String]
     let lifts: [SharedLiftRecord]
     let sending: Bool
     let refusal: String?
@@ -17,6 +17,8 @@ struct RaceLiftPicker: View {
     @State private var picked: String?
     @State private var weeks = 4
 
+    private var several: Bool { friends.count > 1 }
+
     /// The first lift until another is tapped.
     private var lift: String? { picked ?? lifts.first?.exerciseID }
 
@@ -25,12 +27,14 @@ struct RaceLiftPicker: View {
             VStack(alignment: .leading, spacing: Space.s4) {
                 if lifts.isEmpty {
                     Text(
-                        "A lift shows here once you have both trained it three times in 8 weeks, with a set at RPE 8 or harder."
+                        several
+                            ? "A lift shows here once you have all trained it three times in 8 weeks, with a set at RPE 8 or harder."
+                            : "A lift shows here once you have both trained it three times in 8 weeks, with a set at RPE 8 or harder."
                     )
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink2)
                 } else {
-                    SectionLabel("Lifts you both train")
+                    SectionLabel(several ? "Lifts you all train" : "Lifts you both train")
                     VStack(spacing: 0) {
                         ForEach(lifts, id: \.exerciseID) { shared in
                             if shared.exerciseID != lifts.first?.exerciseID { Divider().padding(.leading, 72) }
@@ -40,7 +44,9 @@ struct RaceLiftPicker: View {
                     .cardSurface()
                     length
                     RaceNote(
-                        "You both start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
+                        several
+                            ? "You all start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
+                            : "You both start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
                     )
                     if let refusal {
                         Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
@@ -51,10 +57,10 @@ struct RaceLiftPicker: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .navigationTitle("One lift with \(friend)")
+        .navigationTitle("One lift with \(RaceText.who(friends))")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton(String(localized: "Challenge \(friend)"), detail: nil) {
+            PrimaryButton(friends.isEmpty ? "" : RaceText.challenge(friends), detail: nil) {
                 if let lift { onSend(lift, weeks) }
             }
             .working(sending)
@@ -87,9 +93,12 @@ struct RaceLiftPicker: View {
                 ExerciseIcon(shared.exerciseID, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: Catalog.name(shared.exerciseID)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: SharedLiftText.line(shared, friend: friend))
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
+                    // How the lifter and one friend compare; several have no one line for it.
+                    if let friend = friends.first, !several {
+                        Text(verbatim: SharedLiftText.line(shared, friend: friend))
+                            .font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
+                    }
                 }
                 .maxLines(2)
                 .multilineTextAlignment(.leading)
