@@ -66,8 +66,10 @@ struct ReadyDayScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "Monday · 6 exercises · 18 sets · ~45 min".
+    /// "Monday · ~45 min" over "6 exercises · 18 sets": two short lines, because
+    /// one long one broke after a "·" beside the lifter.
     static func line(_ day: ProgramDay) -> String {
-        [day.weekday?.name, PlanText.summary(day)].compactMap { $0 }.joined(separator: " · ")
+        let when = [day.weekday?.name, PlanText.duration(day)].compactMap { $0 }.joined(separator: " · ")
+        return "\(when)\n\(PlanText.contents(day))"
     }
 }
