@@ -109,7 +109,10 @@ extension FriendsScreen {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Trail, \(week.distance) walked and run this week"))
+            .accessibilityLabel(Text("This week’s trail"))
+            .accessibilityValue(
+                Text(verbatim: TrailStanding.own(week, me: tab.people.first(where: \.me)?.athleteID) ?? "")
+            )
             .accessibilityAddTraits(.isButton)
         }
     }

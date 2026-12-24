@@ -44,6 +44,8 @@ struct AppTabs: View {
     /// A shared export that arrived while a sheet or the workout was open.
     @State var pendingImport: URL?
     @State var programStart: ProgramStart?
+    /// A day on Today was tapped: History opens its calendar on this month.
+    @State var calendarAsked = false
     /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.
     @State var connectAfterWorkout = false
     /// The Today card the open sheet or workout zoomed out of; fixed until it closes.
@@ -93,7 +95,7 @@ struct AppTabs: View {
             Tab(value: AppTab.history) {
                 HistoryScreen(
                     onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
-                    bottomTaken: accessoryBar.isShown,
+                    calendarAsked: $calendarAsked, bottomTaken: accessoryBar.isShown,
                     onAgain: startAgain,
                     links: PastWorkoutLinks(
                         share: { AnyView(ShareSheet(moments: [$0])) }, edit: { AnyView(EditSetsScreen(workout: $0)) }),

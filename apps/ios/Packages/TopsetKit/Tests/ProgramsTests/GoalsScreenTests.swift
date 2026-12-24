@@ -20,4 +20,10 @@ struct GoalsScreenTests {
         #expect(GoalsScreen.value(suggestion(start: start, current: start)) == CheckInText.set(start))
         #expect(GoalsScreen.value(suggestion(start: nil)) == "Set")
     }
+
+    @Test("where the lift was when the program started reads as a sentence")
+    func atStart() {
+        let start = GoalSet(loadLb: 280, reps: 4)
+        #expect(GoalsScreen.atStart(start) == "You could do about \(CheckInText.set(start)) when this started")
+    }
 }

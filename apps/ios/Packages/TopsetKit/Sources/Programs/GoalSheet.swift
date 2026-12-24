@@ -63,7 +63,7 @@ struct GoalSheet: View {
             }
             if let start = suggestion.start {
                 Section {
-                    LabeledContent("Block start", value: CheckInText.set(start))
+                    Text(verbatim: GoalsScreen.atStart(start))
                     LabeledContent("Suggested", value: CheckInText.set(suggestion.suggested))
                     if goal != suggestion.suggested {
                         Button("Use suggested") {
@@ -72,7 +72,7 @@ struct GoalSheet: View {
                         }
                     }
                 } footer: {
-                    Text("Suggested from this lift's pace over the block's weeks.")
+                    Text("Suggested from how fast this lift has been going up.")
                 }
             }
         }

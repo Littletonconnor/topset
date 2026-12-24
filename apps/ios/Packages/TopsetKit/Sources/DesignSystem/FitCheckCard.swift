@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The fit check that heads every program review: one row each for days,
-/// time, equipment, every limit, sets a week, muscles to bring up and new
-/// lifts. A row to fix has its one fix under it, as a button where the review
-/// can make the change; the footer says the program can still start as is.
+/// The fit check that heads every program review: days, time, equipment, every
+/// limit, sets a week, muscles to bring up and new lifts. What to fix comes
+/// first, then what to know, and everything that fits folds into one line. A
+/// row to fix has its one fix under it, as a button where the review can make
+/// the change; the footer says the program can still start as is.
 public struct FitCheckCard: View {
     /// As the fit check names it: "ok", "fix" or "note".
     public enum Status: String, Sendable {
@@ -33,6 +34,8 @@ public struct FitCheckCard: View {
     }
 
     private let rows: [Row]
+    private let shown: [Int]
+    private let fitting: [Row]
     private let toFix: Int
     private let asIs: LocalizedStringKey
     private let onFix: (Int) -> (() -> Void)?
@@ -47,6 +50,8 @@ public struct FitCheckCard: View {
         self.rows = rows
         self.asIs = asIs
         self.onFix = onFix
+        shown = Self.shown(rows)
+        fitting = rows.filter { $0.status == .ok }
         toFix = rows.filter { $0.status == .fix }.count
     }
 
@@ -60,9 +65,13 @@ public struct FitCheckCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                    if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
-                    FitCheckRow(row, onFix: onFix(index)).padding(.horizontal, Space.s4)
+                ForEach(shown, id: \.self) { index in
+                    if index != shown.first { divider }
+                    FitCheckRow(rows[index], onFix: onFix(index)).padding(.horizontal, Space.s4)
+                }
+                if !fitting.isEmpty {
+                    if !shown.isEmpty { divider }
+                    FitCheckFold(fitting).padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
                 }
             }
             .cardSurface()
@@ -75,8 +84,51 @@ public struct FitCheckCard: View {
         }
     }
 
+    private var divider: some View {
+        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+    }
+
+    /// The places of the rows on show: the ones to fix, then the notes. The rest fit.
+    public static func shown(_ rows: [Row]) -> [Int] {
+        rows.indices.filter { rows[$0].status == .fix } + rows.indices.filter { rows[$0].status == .note }
+    }
+
+    /// "Days, time and equipment fit".
+    static func fits(_ rows: [Row]) -> String {
+        let names = rows.enumerated().map { index, row in
+            index == 0 ? row.title : row.title.prefix(1).lowercased() + row.title.dropFirst()
+        }
+        let list = names.formatted(.list(type: .and))
+        // Days, and a plural muscle such as "Side delts", take "fit"; one thing takes "fits".
+        return names.count == 1 && !list.hasSuffix("s")
+            ? String(localized: "\(list) fits") : String(localized: "\(list) fit")
+    }
+
     private var headline: String {
         toFix == 0 ? "Fits your week" : "\(toFix) \(toFix == 1 ? "thing" : "things") to fix"
+    }
+}
+
+/// Everything that fits in one line, which opens to what each check found. In a card or a list.
+public struct FitCheckFold: View {
+    private let rows: [FitCheckCard.Row]
+
+    /// - Parameter rows: the rows that fit, in the fit check's order.
+    public init(_ rows: [FitCheckCard.Row]) {
+        self.rows = rows
+    }
+
+    public var body: some View {
+        DisclosureGroup {
+            ForEach(rows) { FitCheckRow($0) }
+        } label: {
+            Label {
+                Text(verbatim: FitCheckCard.fits(rows)).font(.topsetCallout).foregroundStyle(Palette.ink)
+            } icon: {
+                Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.statusUp)
+            }
+            .multilineTextAlignment(.leading)
+        }
     }
 }
 

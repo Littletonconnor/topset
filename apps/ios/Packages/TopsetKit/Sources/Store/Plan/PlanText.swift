@@ -31,13 +31,19 @@ public enum PlanText {
         return prescription.amrapLast ? text + "+" : text
     }
 
+    /// "3 × 6–8 @ 8", or "3 × 6–8, 2 left" in a lifter's first year.
+    public static func work(_ prescription: Prescription, effort: EffortScale = .current) -> String {
+        let target = prescription.rpe.map { effort.after(Bounds(min: $0.min, max: $0.max)) } ?? ""
+        return setsAndReps(prescription) + target
+    }
+
     /// "185 lb", "BW + 25 lb", "RPE 8", "75% of est. max", or nil when there is nothing to say.
-    public static func load(_ prescription: Prescription) -> String? {
+    public static func load(_ prescription: Prescription, effort: EffortScale = .current) -> String? {
         switch prescription.target {
         case .load(let lb): "\(loadLabel(lb))"
         case .bodyweight(let added): added.map { "BW + \(loadLabel($0))" } ?? "BW"
         case .percentOfE1RM(let pct): "\(decimalText(pct))% of est. max"
-        case .rpe: prescription.rpe.map { "RPE \(decimalText($0.max))" }
+        case .rpe: prescription.rpe.map { effort.rated($0.max) }
         case .time(_, _, let load), .distance(_, _, let load, _): load.map { loadLabel($0) }
         case .assisted(let help): "−\(loadLabel(help)) help"
         }
@@ -45,17 +51,28 @@ public enum PlanText {
 
     /// Where an exercise's first workout starts, as a review lists it:
     /// "185 lb" from the lifter's own sets when there are some, else the
-    /// plan's load; "BW + 25 lb"; "@ 8" when the lifter picks a weight that
-    /// lands that RPE; a weighted hold's or carry's load; nil for an unloaded
+    /// plan's load; "BW + 25 lb"; "@ 8" or "2 left" when the lifter picks a
+    /// weight that lands that effort; a weighted hold's or carry's load; nil for an unloaded
     /// hold or when nothing is set.
     /// - Parameter lastLb: the next load the lifter's history gives, which a
     ///   workout pre-fills before the plan's own.
-    public static func start(_ prescription: Prescription, lastLb: Double?) -> String? {
+    public static func start(_ prescription: Prescription, lastLb: Double?, effort: EffortScale = .current) -> String? {
+        if let weight = startWeight(prescription, lastLb: lastLb) { return weight }
         switch prescription.target {
-        case .time, .distance, .bodyweight, .assisted: return load(prescription)
+        case .time, .distance, .bodyweight, .assisted: return nil
         case .load, .percentOfE1RM, .rpe:
-            if let lb = lastLb ?? prescription.target.loadLb { return "\(loadLabel(lb))" }
-            return rpe(prescription.rpe)
+            return prescription.rpe.map {
+                let target = Bounds(min: $0.min, max: $0.max)
+                return effort == .rpe ? String(effort.after(target).dropFirst()) : effort.range(target)
+            }
+        }
+    }
+
+    /// The weight alone, as above; nil when the lifter picks it by effort.
+    public static func startWeight(_ prescription: Prescription, lastLb: Double?) -> String? {
+        switch prescription.target {
+        case .time, .distance, .bodyweight, .assisted: load(prescription)
+        case .load, .percentOfE1RM, .rpe: (lastLb ?? prescription.target.loadLb).map { loadLabel($0) }
         }
     }
 
@@ -69,14 +86,6 @@ public enum PlanText {
     static func backOffs(_ prescription: Prescription) -> String? {
         guard prescription.scheme == .topBackoff, let pct = prescription.backoffPct else { return nil }
         return String(localized: "back-offs \(pct)% lighter")
-    }
-
-    /// "@ 8" or "@ 7–8".
-    public static func rpe(_ range: WireRange?) -> String? {
-        guard let range else { return nil }
-        let text =
-            range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
-        return "@ \(text)"
     }
 
     /// Working sets in a day.
@@ -111,6 +120,25 @@ public enum PlanText {
         case .fixed: "Fixed"
         case .ai: "Your AI adjusts"
         }
+    }
+
+    /// "8 weeks, lighter in week 6, Topset raises the weights": the length, the
+    /// deload and the progression in one line, with "effort builds" when it does.
+    public static func shape(_ plan: ProgramSpec) -> String {
+        let length = plan.weeks == 1 ? "1 week" : "\(plan.weeks) weeks"
+        let weeks = plan.deload?.weeks ?? []
+        let lighter =
+            weeks.isEmpty
+            ? "lighter when lifts stall"
+            : "lighter in \(deload(plan.deload).prefix(1).lowercased() + deload(plan.deload).dropFirst())"
+        let weights =
+            switch plan.progression {
+            case .double: "Topset raises the weights"
+            case .fixed: "weights stay where you set them"
+            case .ai: "your AI raises the weights"
+            }
+        return ([length, lighter] + (plan.ramp ? ["effort builds each week"] : []) + [weights])
+            .joined(separator: ", ")
     }
 
     /// "Builds week to week" for a ramping program, "Same each week" otherwise.

@@ -27,6 +27,12 @@ struct RestDockTests {
         #expect(RestDock.clock(240) == "4:00")
     }
 
+    @Test("the bar says it is counting a rest, whatever follows it")
+    func label() {
+        #expect(RestDock.label(hasNext: true) == "Rest, then")
+        #expect(RestDock.label(hasNext: false) == "Rest")
+    }
+
     @Test("the bar is blue for a moment, then settles")
     func blueMoment() {
         #expect(RestDock.blueSeconds == 3)

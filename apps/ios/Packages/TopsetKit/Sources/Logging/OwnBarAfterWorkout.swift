@@ -4,18 +4,26 @@ import SwiftUI
 
 /// On Workout complete: the week's bar as it was, then the plate for the
 /// workout just finished slides on, lettered with its name. A new best gives
-/// it a gold band, and the week's last planned workout puts the clip on.
+/// it a gold band, and the week's last planned workout puts the clip on. The
+/// program's next workout is named under the bar.
 struct OwnBarAfterWorkout: View {
     let week: FinishWeek
+    /// "Next: Lower A, Wednesday".
+    var next: String?
 
     @State private var landed = false
 
     var body: some View {
         let plates = Self.plates(week, landed: landed)
-        WeekLoadBar(plates: plates, planned: week.planned)
-            .cardSurface()
-            .clipShape(.rect(cornerRadius: Radius.xl))
-            .onAppear { landed = true }
+        VStack(alignment: .leading, spacing: Space.s3) {
+            WeekLoadBar(plates: plates, planned: week.planned)
+                .cardSurface()
+                .clipShape(.rect(cornerRadius: Radius.xl))
+            if let next {
+                Text(verbatim: next).font(.topsetBody).foregroundStyle(Palette.ink).padding(.horizontal, Space.s1)
+            }
+        }
+        .onAppear { landed = true }
     }
 
     /// The week's plates, without today's until it lands.

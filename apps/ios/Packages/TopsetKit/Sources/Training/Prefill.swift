@@ -69,8 +69,8 @@ public enum Prefill {
 
     /// "185 × 8, 8, 7 @ 9": last time's working sets, for the exercise
     /// subtitle. When the weight changed, each weight leads its own run:
-    /// "240 × 4 · 235 × 4, 4, 4".
-    public static func lastTimeText(_ sets: [SetInput]) -> String? {
+    /// "240 × 4 · 235 × 4, 4, 4". Reps left stand apart from the reps: "185 × 8, 8, 7 · 1 left".
+    public static func lastTimeText(_ sets: [SetInput], effort: EffortScale = .current) -> String? {
         let work = sets.filter { $0.type != .warmup && !$0.type.isPart && $0.reps != nil }
         guard work.first?.loadLb != nil else { return nil }
         var runs: [(loadLb: Double?, reps: [Int])] = []
@@ -86,8 +86,10 @@ public enum Prefill {
             let reps = run.reps.map(String.init).joined(separator: ", ")
             return run.loadLb.map { "\(loadText($0)) × \(reps)" } ?? reps
         }
-        let hardest = work.compactMap { $0.rpe.flatMap(RPE.whole) }.max().map { " @ \(decimalText($0))" } ?? ""
-        return text.joined(separator: " · ") + hardest
+        let hardest = work.compactMap { $0.rpe.flatMap(RPE.whole) }.max().map {
+            effort == .rpe ? effort.after($0) : " · \(effort.rated($0))"
+        }
+        return text.joined(separator: " · ") + (hardest ?? "")
     }
 
     /// Last time's working sets in their own columns: "0:45, 0:50" for a

@@ -64,6 +64,15 @@ struct TrailStanding: Equatable {
         ].compactMap { $0 }.joined(separator: ", ")
     }
 
+    /// The words on a small trail, so its figure has an owner: "You: 6.4 mi, 2nd of 4".
+    /// Nil for a lifter who isn't on it, because friends don't see their days.
+    static func own(_ week: FriendsWeek, me: String?) -> String? {
+        guard week.walkers.contains(where: { $0.id == me }) else { return nil }
+        let standing = TrailStanding(week, me: me, names: [:])
+        guard let place = standing.place else { return String(localized: "You: \(standing.distance)") }
+        return String(localized: "You: \(standing.distance), \(place.prefix(1).lowercased() + place.dropFirst())")
+    }
+
     private static let ordinals: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .ordinal

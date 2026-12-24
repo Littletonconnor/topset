@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// A lift's working sets as one line per weight, "100 lb × 6, 6, 5 · 95 lb ×
-/// 8", with each set's RPE on a second line, "RPE 8, 8, 9". Warm-ups are
+/// 8", with each set's effort on a second line, "RPE 8, 8, 9" or "2, 2, 1 left". Warm-ups are
 /// left out; mini sets join their set ("50 lb × 12+4+3") and drops follow
 /// it ("60 lb × 9 ↓ 45 lb × 6"). Holds, carries and cardio read in their own figures, "0:55,
 /// 1:05". Plain values, so it is tested without a screen.
@@ -29,7 +29,7 @@ nonisolated struct SetLine: Hashable, Sendable {
 
     /// - Parameter columns: a hold's, carry's, cardio's or assisted lift's
     ///   columns (`DaySummary.measuredColumns`), nil for weight and reps.
-    init(_ sets: [SetInput], columns: SetColumns? = nil) {
+    init(_ sets: [SetInput], columns: SetColumns? = nil, effort: EffortScale = .current) {
         let work = sets.filter { $0.type != .warmup }
         if let columns {
             groups =
@@ -44,12 +44,12 @@ nonisolated struct SetLine: Hashable, Sendable {
                     runs.append([set])
                 }
             }
-            groups = runs.map(Self.group)
+            groups = runs.map { Self.group($0, effort: effort) }
         }
         // One RPE a set: its mini sets and drops are part of it.
         let sets = work.filter { !$0.type.isPart }
         let rated = sets.contains { $0.rpe != nil }
-        rpe = rated ? "RPE " + sets.map { $0.rpe.map(decimalText) ?? "–" }.joined(separator: ", ") : nil
+        rpe = rated ? effort.list(sets.map(\.rpe)) : nil
     }
 
     /// "100 lb × 6, 6, 5 · 95 lb × 8", for VoiceOver and plain text. A
@@ -77,7 +77,7 @@ nonisolated struct SetLine: Hashable, Sendable {
 
     /// Sets in a row at one weight as a group. A rest-pause or myo-reps
     /// mini set joins the set before with "+": "50 lb × 12+4+3".
-    private static func group(_ run: [SetInput]) -> Group {
+    private static func group(_ run: [SetInput], effort: EffortScale) -> Group {
         let load = run.first?.loadLb
         let figures = run.enumerated().map { index, set in
             let reps = set.reps.map(String.init) ?? "–"
@@ -85,10 +85,7 @@ nonisolated struct SetLine: Hashable, Sendable {
             return (set.type == .mini ? "+" : ", ") + reps
         }
         let rated = run.compactMap(\.rpe)
-        let rpe = rated.min().map { low in
-            let high = rated.max() ?? low
-            return "RPE " + (low == high ? decimalText(low) : "\(decimalText(low))–\(decimalText(high))")
-        }
+        let rpe = rated.min().map { low in effort.range(Bounds(min: low, max: rated.max() ?? low)) }
         return Group(
             load: load.map { loadText($0) } ?? "BW", hasUnit: load != nil, figures: figures.joined(),
             done: run.count(where: { $0.reps != nil && !$0.type.isPart }), rpe: rpe,

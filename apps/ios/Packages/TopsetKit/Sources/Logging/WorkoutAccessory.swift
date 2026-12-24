@@ -26,7 +26,7 @@ public struct WorkoutAccessory: View {
 
     public var body: some View {
         // Worked out when the workout changes, not on every tick of the clock.
-        let next = nextText
+        let next = nextFigure
         return TimelineView(.periodic(from: .now, by: 1)) { timeline in
             let now = timeline.date
             HStack(spacing: Space.s3) {
@@ -38,12 +38,12 @@ public struct WorkoutAccessory: View {
                             Text(verbatim: RestDock.clock(seconds))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
-                            detail(next, or: String(localized: "Rest"))
+                            detail(next.map { String(localized: "Rest, then \($0)") } ?? String(localized: "Rest"))
                         } else {
                             Image(systemName: "figure.strengthtraining.traditional").foregroundStyle(Palette.accentText)
                             Text(verbatim: RestDock.clock(max(0, Int(now.timeIntervalSince(workout.startedAt)))))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
-                            detail(next, or: workout.name)
+                            detail(next.map { String(localized: "Next · \($0)") } ?? workout.name)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -67,17 +67,15 @@ public struct WorkoutAccessory: View {
         }
     }
 
-    /// "Next · Back Squat · 240 × 4", or nil once every set is logged.
-    private var nextText: String? {
-        WorkoutProgress(workout).current.map {
-            "\(String(localized: "Next")) · \($0.exercise?.name ?? "") · \(WorkoutProgress.figure(of: $0))"
-        }
+    /// "Back Squat · 240 × 4", or nil once every set is logged.
+    private var nextFigure: String? {
+        WorkoutProgress(workout).current.map { "\($0.exercise?.name ?? "") · \(WorkoutProgress.figure(of: $0))" }
     }
 
     @ViewBuilder
-    private func detail(_ next: String?, or label: String) -> some View {
+    private func detail(_ text: String) -> some View {
         if placement != .inline {
-            Text(verbatim: next ?? label)
+            Text(verbatim: text)
                 .font(.topsetFootnote).monospacedDigit()
                 .foregroundStyle(Palette.ink2)
                 .lineLimit(1)

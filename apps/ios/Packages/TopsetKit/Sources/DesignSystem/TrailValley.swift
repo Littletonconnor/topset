@@ -10,12 +10,15 @@ public struct TrailValley<Face: View>: View {
     private let me: String?
     private let light: TrailLight
     private let covered: CGFloat
+    private let words: CGFloat
     private let face: (TrailWalker, CGFloat) -> Face
     @State private var memo = TrailCrowdMemo<TrailDepth>()
 
-    /// - Parameter face: a person's round picture, drawn at the size it is given.
+    /// - Parameters:
+    ///   - words: points at the top that words take, so the sun stands under them, never behind.
+    ///   - face: a person's round picture, drawn at the size it is given.
     public init(
-        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat,
+        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat, words: CGFloat = 0,
         @ViewBuilder face: @escaping (TrailWalker, CGFloat) -> Face
     ) {
         // The furthest is drawn first, so nearer faces stand in front.
@@ -23,6 +26,7 @@ public struct TrailValley<Face: View>: View {
         self.me = me
         self.light = light
         self.covered = covered
+        self.words = words
         self.face = face
     }
 
@@ -40,12 +44,15 @@ public struct TrailValley<Face: View>: View {
             }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    ValleyPainter(trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres)
-                        .paint(in: context)
+                    ValleyPainter(
+                        trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres, words: words
+                    )
+                    .paint(in: context)
                 }
                 .clipped()
                 TrailFaces(
-                    walkers: walkers, crowd: crowd, me: me, light: light, sun: ValleyPainter.sun(over: trail).midX,
+                    walkers: walkers, crowd: crowd, me: me, light: light,
+                    sun: ValleyPainter.sun(over: trail, under: words).midX,
                     face: face)
             }
         }
@@ -60,6 +67,8 @@ private struct ValleyPainter {
     let light: TrailLight
     /// How far the lifter has been.
     let mine: Double?
+    /// How much of the top the page's words take.
+    let words: CGFloat
 
     private var width: CGFloat { trail.size.width }
     private var height: CGFloat { trail.size.height }
@@ -74,16 +83,18 @@ private struct ValleyPainter {
         Peak(0.1, 0.8, 0.35, 0.4), Peak(0.9, 0.79, 0.4, 0.35), Peak(0.34, 0.86, 0.3, 0.3), Peak(0.7, 0.86, 0.3, 0.3),
     ]
 
-    /// The plate, on the horizon and clear of the words at the top.
-    static func sun(over trail: TrailDepth) -> CGRect {
+    /// The plate, on the horizon and clear of the words at the top: more of
+    /// them sinks it further behind the mountains.
+    static func sun(over trail: TrailDepth, under words: CGFloat) -> CGRect {
         let radius = min(trail.size.width * 0.23, trail.horizon * 0.33)
         return CGRect(
-            x: trail.size.width * 0.6 - radius, y: trail.horizon * 0.8 - radius, width: radius * 2, height: radius * 2)
+            x: trail.size.width * 0.6 - radius, y: max(trail.horizon * 0.8 - radius, words), width: radius * 2,
+            height: radius * 2)
     }
 
     func paint(in context: GraphicsContext) {
         let backdrop = CGSize(width: width, height: trail.horizon * 1.16)
-        let painter = LandPainter(size: backdrop, light: light, sun: Self.sun(over: trail))
+        let painter = LandPainter(size: backdrop, light: light, sun: Self.sun(over: trail, under: words))
         painter.sky(in: context)
         painter.mountains(.init(peaks: Self.far, inks: light.far, foot: trail.horizon + 8, seed: 11), in: context)
         painter.mountains(.init(peaks: Self.near, inks: light.near, foot: trail.horizon + 8, seed: 50), in: context)
