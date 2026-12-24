@@ -111,7 +111,8 @@ On the next TestFlight build.
 - [ ] 🙋 **Challenges** (since 24 Dec): with a friend on Topset, tap + on
       Friends and start one of each: the week's workouts, one lift, and walks
       and runs. Finish a workout and check your face climbs the mountain on
-      Workout complete.
+      Workout complete. On a run's page tap Add who you ran with; they see
+      the "ran with you?" ask on Friends.
 - [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
       and mileage challenges"): in Strava, go to You › Settings › Applications,
       Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it
