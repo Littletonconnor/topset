@@ -10,9 +10,9 @@ struct SharingPreviewTests {
     private let lift = FriendLiftRecord(
         exerciseID: "back-squat", topSet: .init(loadLb: 225, reps: 5, rpe: 8), newBest: true)
 
-    private func line(days: Bool = false, workouts: Bool = true, strength: Bool = false, weights: Bool) -> String {
+    private func line(days: Bool = false, strength: Bool = true, weights: Bool) -> String {
         SharingPreview.line(
-            FriendSharingRecord(days: days, workouts: workouts, strength: strength, weights: weights), lift: lift,
+            FriendSharingRecord(days: days, workouts: true, strength: strength, weights: weights), lift: lift,
             unit: .pounds)
     }
 
@@ -22,10 +22,10 @@ struct SharingPreviewTests {
         #expect(line(weights: false) == "Back Squat")
     }
 
-    @Test("with workouts off nothing of them is left, whatever Weights says")
+    @Test("with strength off no lift is left, whatever Weights says")
     func off() {
-        #expect(line(days: true, workouts: false, weights: true) == "Workouts kept private")
-        #expect(line(workouts: false, weights: true) == "Friends see only your name")
+        #expect(line(days: true, strength: false, weights: true) == "Lifts kept private")
+        #expect(line(strength: false, weights: true) == "Friends see only your name")
     }
 
     @Test("before the first shared workout an example stands in")

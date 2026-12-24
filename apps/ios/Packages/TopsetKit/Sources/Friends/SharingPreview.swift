@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// You as a friend sees you, over the switches: turn one off and that part
-/// leaves the card. It shows your newest workout, and an example before
+/// leaves the card. It shows a lift from your newest workout, and an example before
 /// there is one.
 struct SharingPreview: View {
     let tab: FriendsTabRecord
@@ -39,7 +39,7 @@ struct SharingPreview: View {
                 )
                 .motionTransition(.fade)
             }
-            if sharing.workouts {
+            if sharing.strength {
                 LiftScene(lift.exerciseID, light: TrailLight(at: .now), across: 0.7)
                     .frame(height: 120)
                     .clipShape(.rect(cornerRadius: Radius.md))
@@ -60,9 +60,9 @@ struct SharingPreview: View {
 
     /// "Bench Press 135 lb × 8", with the weight only while friends see it.
     static func line(_ sharing: FriendSharingRecord, lift: FriendLiftRecord, unit: WeightUnit) -> String {
-        guard sharing.workouts else {
-            return sharing.days || sharing.strength
-                ? String(localized: "Workouts kept private") : String(localized: "Friends see only your name")
+        guard sharing.strength else {
+            return sharing.days
+                ? String(localized: "Lifts kept private") : String(localized: "Friends see only your name")
         }
         var shown = lift
         if !sharing.weights { shown.topSet = nil }

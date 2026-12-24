@@ -12,12 +12,6 @@ struct FriendNews: Identifiable, Equatable {
     var id: String { friend.athleteID }
     var name: String { FriendsText.firstName(friend.displayName) }
 
-    /// The best thing in the workout: a lift with a new best, else its first lift; nil for a run or a walk.
-    var lift: FriendLiftRecord? {
-        guard let workout, workout.metres == nil else { return nil }
-        return workout.lifts.first(where: \.newBest) ?? workout.lifts.first
-    }
-
     /// Everyone the lifter added: whoever trained last first, then by the
     /// server's order, how much of their plan they have done.
     ///
@@ -42,18 +36,6 @@ struct FriendNews: Identifiable, Equatable {
         guard let metres = workout.metres else { return workout.name }
         let distance = FriendsText.distance(metres)
         return walked(workout) ? String(localized: "\(distance) walk") : String(localized: "\(distance) run")
-    }
-
-    /// "Riley trained Push", "Riley trained" for a workout with no name of its own, "Maya walked 3.1 mi" or "Maya ran 3.1 mi".
-    static func headline(_ workout: FriendWorkoutRecord) -> String {
-        let name = FriendsText.firstName(workout.displayName)
-        guard let metres = workout.metres else {
-            return workout.name == WorkoutLog.unnamed
-                ? String(localized: "\(name) trained") : String(localized: "\(name) trained \(workout.name)")
-        }
-        let distance = FriendsText.distance(metres)
-        return walked(workout)
-            ? String(localized: "\(name) walked \(distance)") : String(localized: "\(name) ran \(distance)")
     }
 
     /// "Bench Press 205 × 6", or the lift alone for a friend who hides weights.

@@ -22,7 +22,10 @@ export const FriendInvite = z.object({
   already_friends: z.boolean(),
 });
 
-/** What every friend may see, one switch each, for all friends at once. */
+/**
+ * What every friend may see, for all friends at once. The app has a switch for each but workouts,
+ * which goes with days and strength; an app from before may still turn it off.
+ */
 export const FriendSharing = z.object({
   days: z.boolean(),
   workouts: z.boolean(),
@@ -102,7 +105,7 @@ export const StrengthBoard = z.object({ exercise_id: z.string(), rows: z.array(S
 export const WeekPlate = z.object({
   athlete_id: AthleteID,
   local_date: LocalDate,
-  /** A new best was set that day, and its lifter shares their workouts. */
+  /** A new best was set that day, and its lifter shares their strength. */
   new_best: z.boolean(),
 });
 

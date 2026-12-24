@@ -6,9 +6,8 @@ import SwiftUI
 
 /// Friends on Today, its last section, in place of a Friends tab. Before the first friend, one
 /// invite row that ✕ hides for good (You › Friends stays); from the first
-/// friend on, one card that can't be hidden: a bar each for this week,
-/// the trail everyone is on, and one line: the closest challenge, or whoever trained
-/// last. What a friend is waiting for sits higher on
+/// friend on, the closest challenge, or everyone's faces while none is on, with See all to the
+/// Friends screen. What a friend is waiting for sits higher on
 /// Today, in `FriendsWaiting`.
 public struct FriendsHomeSection: View {
     private let sync: SyncService
@@ -23,7 +22,6 @@ public struct FriendsHomeSection: View {
     @AppStorage("friends.homeInvite.closed") private var inviteClosed = false
     @Environment(\.modelContext) private var context
     @State private var adding = false
-    @State private var opened: FriendWorkoutRecord?
     /// The lifter's own training this week, read when a workout is saved.
     @State private var own = OwnWeek()
     @State private var kept = FriendsHome.empty
@@ -72,7 +70,6 @@ public struct FriendsHomeSection: View {
                     lift: lift, sex: athletes.first?.sex)
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
-            .sheet(item: $opened) { workout in FriendWorkoutSheet(workout: workout, week: home.week, sync: sync) }
             .onChange(of: home, initial: true) { _, now in kept = now }
             .onChange(of: finished.first?.updatedAt, initial: true) { own = OwnWeek.read(in: context) }
             .onChange(of: today) { own = OwnWeek.read(in: context) }
@@ -86,7 +83,13 @@ public struct FriendsHomeSection: View {
     @ViewBuilder
     private func content(_ home: FriendsHome) -> some View {
         if state?.hasFriends == true {
-            TitledSection("Friends") { FriendsCard(home: home) { opened = $0 } }
+            TitledSection("Friends") {
+                NavigationLink("See all", value: FriendsScreenRoute())
+                    .accessibilityLabel("Friends, See all")
+                    .accessibilityInputLabels(["See all", "Friends"])
+            } content: {
+                FriendsCard(home: home)
+            }
         } else if FriendsHome.showsInvite(hasFriends: false, closed: inviteClosed, finished: finished.count) {
             TitledSection("Friends") {
                 FriendsInviteRow(onInvite: { adding = true }, onClose: { inviteClosed = true })
@@ -95,5 +98,5 @@ public struct FriendsHomeSection: View {
     }
 }
 
-/// Friends, pushed from its card on Today.
+/// Friends, pushed from its section on Today.
 struct FriendsScreenRoute: Hashable {}

@@ -77,6 +77,8 @@ describe("friends in the month", () => {
     expect(friend?.days).toBeNull();
     expect(friend?.planned).toBeNull();
     expect(friend?.strength_pct).toBeNull();
-    expect(friend?.new_bests).not.toBeNull();
+    expect(friend?.new_bests).toBeNull();
+    await putFriendSharing(database.deps, ben, { days: false, workouts: true, strength: true, weights: false });
+    expect((await friendsMonth(database.deps, ana)).people[1]?.new_bests).not.toBeNull();
   });
 });

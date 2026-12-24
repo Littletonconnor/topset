@@ -24,8 +24,6 @@ struct FriendsWeek: Equatable {
     /// Working sets the lifter has finished this week, as this phone has them.
     let ownSets: Int
     let walkers: [TrailWalker]
-    /// Everyone's walks and runs since Monday.
-    let metres: Double
     /// A group that only walks and runs has no bars.
     let showsBar: Bool
     /// A group that only lifts has no trail.
@@ -75,7 +73,6 @@ struct FriendsWeek: Equatable {
             }
             .filter { $0.done > 0 || $0.planned != nil } : []
         var walkers = (week?.distances ?? []).map { TrailWalker(id: $0.athleteID, metres: $0.metres) }
-        metres = walkers.map(\.metres).reduce(0, +)
         let goesOut = !walkers.isEmpty || (tab.latest + (tab.mine ?? [])).contains { $0.metres != nil }
         showsBar = !bars.isEmpty
         showsTrail = week != nil && (goesOut || planned == 0)
@@ -93,20 +90,6 @@ struct FriendsWeek: Equatable {
 
     /// Someone's own bar; nil when they hide their days.
     func bar(of id: String) -> PersonBar? { bars.first { $0.id == id } }
-
-    /// "23 mi" for everyone together.
-    var distance: String { FriendsText.distance(metres) }
-
-    /// What VoiceOver says for the pictures on Today: "Workouts this week: You 2 of 4, Riley 1 of 3. 23 mi walked and run together."
-    var spoken: String {
-        var lines: [String] = []
-        if showsBar {
-            let each = bars.prefix(WeekBars.shown).map { "\($0.name) \($0.count)" }
-            lines.append(String(localized: "Workouts this week: \(each.joined(separator: ", "))."))
-        }
-        if showsTrail { lines.append(String(localized: "\(distance) walked and run together.")) }
-        return lines.joined(separator: " ")
-    }
 
     /// This week's Monday, "2026-12-21".
     static func monday(of now: Date = .now) -> String {

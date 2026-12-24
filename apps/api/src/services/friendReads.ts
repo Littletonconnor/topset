@@ -74,16 +74,20 @@ interface Workouts {
   readonly limit: number;
 }
 
-/** Their latest workouts, newest first. */
+/**
+ * Their latest workouts, newest first. The app shows no friend's workouts any more, so it has no
+ * switch for them: one says when they trained, so it goes with Days, and its lifts go with Strength.
+ */
 function workoutsOf({ people, limit }: Workouts): FriendWorkout[] {
   const heads = people
-    .filter((person) => person.shares.workouts)
+    .filter((person) => person.shares.workouts && person.shares.days)
     .flatMap((person) => person.lifter.recent.map((head) => ({ person, head })))
     .toSorted((a, b) => b.head.localDate.localeCompare(a.head.localDate))
     .slice(0, limit);
   return heads.map(({ person, head }) => {
     // This session's own lifts: a walk on the day of a workout shows only the walk.
-    const lifts = (person.lifter.lifts.get(head.id) ?? []).map((lift) => ({
+    const done = person.shares.strength || head.outingMetres !== null ? person.lifter.lifts.get(head.id) : undefined;
+    const lifts = (done ?? []).map((lift) => ({
       exercise_id: lift.exercise_id,
       top_set: person.shares.weights && showsLoad(lift.exercise_id) ? topSetOf(lift.top_set) : null,
       new_best: lift.prs.some((hit) => hit.kind === "e1rm"),
