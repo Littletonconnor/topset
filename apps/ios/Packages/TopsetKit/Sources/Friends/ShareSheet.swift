@@ -6,14 +6,13 @@ import SwiftUI
 
 /// Share a moment: the card as it will look, its size and background, and Show
 /// weights; then the system share sheet. A workout with a new best offers
-/// both, the workout first, and a card that lists lifts can go as text instead. With an account the share carries
-/// the lifter's friend link, so Messages shows a card that opens "Add Sam as
-/// a friend?"; without one, only the image goes.
+/// both, the workout first, and a card that lists lifts can go as text instead.
+/// Only the picture goes, with no link and no words beside it: a friend link is
+/// sent from Add friends, where sending it is the point.
 public struct ShareSheet: View {
     private let moments: [ShareMoment]
 
     @Environment(\.dismiss) private var dismiss
-    @Query private var states: [FriendsState]
     @Query private var athletes: [Athlete]
     /// The moment picked, by its place in `moments`.
     @State private var picked = 0
@@ -27,7 +26,6 @@ public struct ShareSheet: View {
     }
 
     private var name: String { athletes.first.map { FriendsText.firstName($0.displayName) } ?? "" }
-    private var link: String? { states.first?.link?.url }
     private func card(_ moment: ShareMoment) -> ShareCard {
         ShareCard(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)
     }
@@ -84,8 +82,6 @@ public struct ShareSheet: View {
                 Text("Black").tag(ShareCard.Backdrop.black)
             }
             if moment.hasWeights { Toggle("Show weights", isOn: $weights) }
-        } footer: {
-            Text(link == nil ? "Sends the image." : "Sends the image and your friend link.")
         }
         if moment.isList {
             Section {
@@ -96,17 +92,11 @@ public struct ShareSheet: View {
         }
     }
 
-    /// The system share sheet with the card's image, and the friend link when there is one.
-    @ViewBuilder
     private func imageLink(_ moment: ShareMoment) -> some View {
-        let item = ShareImage(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)
-        let preview = SharePreview("\(moment.kicker) · \(moment.title)")
-        if let link, let url = URL(string: link) {
-            ShareLink(item: item, message: Text(url.absoluteString), preview: preview) {
-                Label("Share", systemImage: "square.and.arrow.up")
-            }
-        } else {
-            ShareLink(item: item, preview: preview) { Label("Share", systemImage: "square.and.arrow.up") }
+        PictureShareLink(
+            picture: ShareImage(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights)
+        ) {
+            Label("Share", systemImage: "square.and.arrow.up")
         }
     }
 }

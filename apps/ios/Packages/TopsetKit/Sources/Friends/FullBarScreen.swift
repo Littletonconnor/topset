@@ -33,7 +33,7 @@ struct FullBarScreen: View {
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Space.s2) {
-                PrimaryPictureShareLink("Share", picture: FullBarImage(full: full), named: "Your full bar")
+                PrimaryPictureShareLink("Share", picture: FullBarImage(full: full))
                 SecondaryButton("Done") { dismiss() }
             }
             .padding(.horizontal, Space.s4)
