@@ -59,6 +59,26 @@ struct WorkoutExport {
         }
     }
 
+    /// Takes back a workout Topset wrote, by its id in Health, with the
+    /// distance in it. Another app's workout is never touched.
+    func remove(id: String) async {
+        guard let uuid = UUID(uuidString: id) else { return }
+        let mine = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObject(with: uuid), HKQuery.predicateForObjects(from: HKSource.default()),
+        ])
+        let query = HKSampleQueryDescriptor(
+            predicates: [.workout(mine)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
+        do {
+            guard let workout = try await query.result(for: store).first else { return }
+            for (type, _) in workout.allStatistics where store.authorizationStatus(for: type) == .sharingAuthorized {
+                _ = try await store.deleteObjects(of: type, predicate: HKQuery.predicateForObjects(from: workout))
+            }
+            try await store.delete(workout)
+        } catch {
+            Diagnostics.report(error, area: "health.remove-workout")
+        }
+    }
+
     /// A workout this app wrote earlier for the Topset workout `id`. HealthKit
     /// always lets an app read the samples it saved itself.
     private func written(id: String) async -> UUID? {

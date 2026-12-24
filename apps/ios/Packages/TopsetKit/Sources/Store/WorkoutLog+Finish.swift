@@ -85,6 +85,10 @@ extension WorkoutLog {
     @discardableResult
     public func delete(_ workout: Workout) -> Set<String> {
         let lifts = Set(workout.exercises.map(\.exerciseID))
+        // Its recording is still in Apple Health, and stays there.
+        if let run = RunQuery.run(workout.id, in: context), let seconds = run.seconds {
+            SettledCardio.add(run.startedAt, seconds: seconds)
+        }
         discard(workout)
         return lifts
     }

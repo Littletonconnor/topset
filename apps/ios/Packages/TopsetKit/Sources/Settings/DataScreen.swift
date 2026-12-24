@@ -4,7 +4,7 @@ import SwiftData
 import SwiftUI
 
 /// You › Your data: sync (opens `SyncScreen`), export, import and Delete all data. The change log
-/// lives in Programs.
+/// lives in Train.
 struct DataScreen: View {
     /// "Synced just now", "Sending 1 change": the Sync row's second line.
     let syncDetail: String

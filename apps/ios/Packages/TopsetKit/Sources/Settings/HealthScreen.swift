@@ -7,8 +7,9 @@ import SwiftUI
 import Training
 
 /// You › Apple Health: what Topset saves to Health, the latest of what it
-/// really reads from Health, the apps whose runs come in through it, and one way to change access. Which AI sees health data is on each
-/// AI's own connection screen, so this page is about Health alone.
+/// really reads from Health, and one way to change access. What the lifter
+/// wears is in You › Wearables, and which AI sees health data is on each AI's
+/// own connection screen, so this page is about Health alone.
 struct HealthScreen: View {
     let permissions: SystemPermissions
 
@@ -44,13 +45,6 @@ struct HealthScreen: View {
                 SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
             }
             if !rows.isEmpty { readings(rows) }
-            Section {
-                NavigationLink(value: SettingsPage.runSources) {
-                    SettingsLabel(
-                        "Cardio from your apps", detail: "Strava, Garmin, Peloton, Apple Watch",
-                        symbol: "figure.mixed.cardio")
-                }
-            }
             if !needsAsking { access }
         }
         .scrollContentBackground(.hidden)

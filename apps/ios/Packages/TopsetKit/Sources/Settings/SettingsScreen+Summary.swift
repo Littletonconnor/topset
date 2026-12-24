@@ -109,4 +109,12 @@ extension SettingsScreen {
         case .device: String(localized: "Only on this iPhone")
         }
     }
+
+    static func notificationsSummary(_ preferences: Preferences?) -> String {
+        guard let preferences else { return "" }
+        return notificationsSummary(
+            drafts: preferences.notifyAIDrafts,
+            reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
+            weekly: preferences.notifyWeeklySummary)
+    }
 }

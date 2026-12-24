@@ -44,7 +44,7 @@ struct AccountScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Whose training this is, and that it's only here until they sign in. The face is the same as beside your edits in Programs.
+    /// Whose training this is, and that it's only here until they sign in. The face is the same as beside your edits in Train.
     private var scene: some View {
         SceneSection(
             SceneCard(

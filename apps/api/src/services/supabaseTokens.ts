@@ -1,7 +1,8 @@
 // Checks a Supabase Auth access token without asking Supabase: its signature
 // against the project's published keys (ES256), its issuer and its expiry.
-// The keys are fetched once and again only when a token names a key not seen
-// yet, at most once a minute, so a rotated key is picked up within a minute.
+// The keys are fetched once, before the server listens (src/server.ts), and
+// again only when a token names a key not seen yet, at most once a minute, so
+// a rotated key is picked up within a minute.
 import { webcrypto } from "node:crypto";
 import { z } from "zod";
 import { silentLogger } from "../log.ts";
@@ -18,6 +19,9 @@ export interface TokenClaims {
 }
 
 export type TokenVerifier = (token: string) => Promise<TokenClaims | null>;
+
+/** A verifier that can fetch its keys before the first token arrives. */
+export type SupabaseVerifier = TokenVerifier & { readonly fetchKeys: () => Promise<void> };
 
 /** Fetches the project's JSON Web Key Set. Tests pass their own. */
 export type KeySource = () => Promise<unknown>;
@@ -84,7 +88,7 @@ function keyCache(source: KeySource, now: () => number, logger: Logger) {
       fetching = null;
     }
   };
-  return async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
+  const keyFor = async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
     if (!keys.has(kid)) {
       if (fetching === null && now() - fetchedAt >= REFETCH_AFTER_MS) {
         fetchedAt = now();
@@ -94,6 +98,16 @@ function keyCache(source: KeySource, now: () => number, logger: Logger) {
     }
     return keys.get(kid);
   };
+  /** The first fetch, before any token needs it. One that fails leaves the first token free to try again at once. */
+  const fetchKeys = async (): Promise<void> => {
+    fetchedAt = now();
+    fetching = refetch();
+    await fetching;
+    if (keys.size === 0) {
+      fetchedAt = Number.NEGATIVE_INFINITY;
+    }
+  };
+  return { keyFor, fetchKeys };
 }
 
 /** The parts of a well-formed, unexpired token from this issuer, before its signature is checked. */
@@ -129,10 +143,10 @@ export interface VerifierOptions {
 }
 
 /** Verifies Supabase access tokens: ES256 signature, issuer, expiry, a signed-in user. Anything else is null. */
-export function supabaseVerifier(options: VerifierOptions): TokenVerifier {
+export function supabaseVerifier(options: VerifierOptions): SupabaseVerifier {
   const now = options.now ?? (() => Date.now() / 1000);
-  const keyFor = keyCache(options.keys, () => now() * 1000, options.logger ?? silentLogger);
-  return async (token) => {
+  const { keyFor, fetchKeys } = keyCache(options.keys, () => now() * 1000, options.logger ?? silentLogger);
+  const verify: TokenVerifier = async (token) => {
     const decoded = decode(token, options.issuer, now());
     if (decoded === null) {
       return null;
@@ -147,4 +161,5 @@ export function supabaseVerifier(options: VerifierOptions): TokenVerifier {
     }
     return decoded.claims;
   };
+  return Object.assign(verify, { fetchKeys });
 }
