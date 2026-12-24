@@ -89,6 +89,11 @@ file_name:
   suffix_pattern: "\\+.*"
 
 custom_rules:
+  key_path_in_expect:
+    name: "Key path in #expect"
+    regex: "#(expect|require)\\([^\\n]*\\.(allSatisfy\\(|contains\\(where: )\\\\\\."
+    message: "Swift can't compile a key path here inside #expect, and only a Mac says so. Write a closure: .allSatisfy { $0.isLogged }."
+    severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
     regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("
