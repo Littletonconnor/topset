@@ -33,14 +33,6 @@ struct FriendsTextTests {
         #expect(FriendsText.level("legend") == "No level yet")
     }
 
-    @Test("only a gain of half a percent or more shows, rounded")
-    func gain() {
-        #expect(FriendsText.gain(6.4) == "6% in 12 weeks")
-        #expect(FriendsText.gain(0.4) == nil)
-        #expect(FriendsText.gain(-2) == nil)
-        #expect(FriendsText.gain(nil) == nil)
-    }
-
     @Test("a workout's day reads Today, Yesterday, or the date")
     func day() {
         #expect(FriendsText.day("2026-12-19", now: now, calendar: calendar) == "Today")

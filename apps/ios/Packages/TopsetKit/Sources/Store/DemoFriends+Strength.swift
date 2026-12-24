@@ -1,6 +1,6 @@
 import Foundation
 
-/// Everyone's levels and gains on the lifts the demo friends share, for the Strength screen.
+/// Everyone's levels and gains on the lifts the demo friends share, for the rack on a lift's page.
 extension DemoFriends {
     var strength: [JSON] {
         [

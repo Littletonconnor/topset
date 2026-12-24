@@ -3,10 +3,10 @@ import Store
 import Testing
 import Training
 
-@testable import Friends
+@testable import History
 
 @MainActor
-@Suite("The Strength screen's words")
+@Suite("A lift's level in words")
 struct StrengthTextTests {
     private func lift(_ change: (inout OwnStrength.Lift) -> Void) -> LiftStanding {
         LiftStandingTests.standing(LiftStandingTests.lift(LiftStandingTests.bench, change))
@@ -45,6 +45,22 @@ struct StrengthTextTests {
         }
         #expect(header { $0.gain = 9.2 } == .init(title: "9% stronger", detail: "In 12 weeks"))
         #expect(header { $0.bestE1RMLb = 400 } == .init(title: "400 lb", detail: "Est. max"))
+    }
+
+    @Test("the card says what to do next, and a lift without levels how much stronger it got")
+    func card() {
+        let missing = LiftStandingTests.standing(nil, details: LifterDetails())
+        #expect(StrengthText.card(missing) == .init(title: "Find your level", detail: "Add your details"))
+        let known = lift { $0.levelSet = LiftStandingTests.set(230) }
+        #expect(StrengthText.card(known) == StrengthText.header(known))
+        #expect(StrengthText.stronger(9.2) == "9% stronger in 12 weeks")
+        #expect(StrengthText.stronger(0.4) == nil && StrengthText.stronger(nil) == nil)
+    }
+
+    @Test("only a gain of half a percent or more shows, rounded")
+    func gain() {
+        #expect(StrengthText.gain(6.4) == "6% in 12 weeks")
+        #expect(StrengthText.gain(0.4) == nil && StrengthText.gain(-2) == nil && StrengthText.gain(nil) == nil)
     }
 
     @Test("the question about a set names its day once that isn't today")

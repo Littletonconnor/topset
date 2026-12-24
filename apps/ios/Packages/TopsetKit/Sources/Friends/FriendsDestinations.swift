@@ -39,7 +39,6 @@ struct FriendsDestinations: ViewModifier {
             }
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {
-                case .strength: StrengthScreen(sync: sync, onSignIn: onSignIn)
                 case .past: PastRacesScreen(sync: sync)
                 case .recap(let month): RecapScreen(period: .month(of: month))
                 }

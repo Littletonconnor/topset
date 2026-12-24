@@ -48,7 +48,7 @@ nonisolated struct FriendLift: Hashable, Sendable {
         lastTime = record.days.last?.topSet.map {
             SetLine([Self.set($0.loadLb, reps: $0.reps, rpe: $0.rpe)]).text
         }
-        level = record.level.flatMap(LiftLevel.Level.init(rawValue:)).map { $0.rawValue.capitalized }
+        level = record.level.flatMap(LiftLevel.Level.init(rawValue:)).map(StrengthText.levelName)
     }
 
     private static func set(_ load: Double, reps: Int, rpe: Int?) -> SetInput {

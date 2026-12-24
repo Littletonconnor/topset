@@ -1,7 +1,7 @@
 import Contracts
 import Testing
 
-@testable import Friends
+@testable import History
 
 @MainActor
 @Suite("Who the Strength panel lists")

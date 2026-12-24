@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The three things a level compares, asked for right on the Strength screen:
+/// The three things a level compares, asked for right on a lift's rack:
 /// saved to the profile, so nobody has to go and find them in You.
 struct StrengthDetailsSheet: View {
     let details: LifterDetails

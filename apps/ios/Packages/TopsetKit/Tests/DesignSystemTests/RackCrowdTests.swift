@@ -23,7 +23,7 @@ struct RackCrowdTests {
                 x: face.middle.x - edge, y: face.middle.y - edge, width: edge * 2, height: edge * 2)
             #expect(crowd.outline.frame.insetBy(dx: -0.01, dy: -0.01).contains(box))
         }
-        #expect(crowd.outline.frame.minX >= layout.middle - layout.half - RackLayout.collar - 0.01)
+        #expect(crowd.outline.frame.minX >= layout.middle - layout.half - layout.collar - 0.01)
         #expect(crowd.outline.frame.height < layout.step)
     }
 

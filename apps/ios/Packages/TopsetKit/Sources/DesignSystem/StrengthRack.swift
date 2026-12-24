@@ -110,7 +110,7 @@ public struct StrengthRack<Face: View>: View {
 
 /// The sky, the plate behind a level's bar and two low hills, with the plate
 /// part of the way up while it climbs.
-private struct RackLand: View, Animatable {
+struct RackLand: View, Animatable {
     let layout: RackLayout
     let light: TrailLight
     var level: Double

@@ -49,14 +49,16 @@ struct OwnStrengthTests {
         return workout
     }
 
-    private func read() -> OwnStrength { OwnStrength.read(in: container.mainContext, now: now) }
+    private func read(_ id: String = "barbell-bench-press") -> OwnStrength.Lift? {
+        OwnStrength.read(id, in: container.mainContext, now: now).lift
+    }
 
     @Test("the level's set, what it was before today, and the gain come from this phone's workouts")
     func figures() throws {
         try train(daysAgo: 90, load: 180)
         try train(daysAgo: 10, load: 190)
         try train(daysAgo: 0, load: 200)
-        let lift = try #require(read().lifts.first)
+        let lift = try #require(read())
         #expect(lift.levelSet?.loadLb == 200)
         #expect(lift.before?.loadLb == 190)
         #expect(lift.best?.loadLb == 200)
@@ -64,23 +66,23 @@ struct OwnStrengthTests {
         #expect(lift.ask == nil)
     }
 
-    @Test("the lift trained last comes first, and cardio isn't among them")
-    func order() throws {
+    @Test("another lift's workouts aren't counted, and one never logged has nothing")
+    func one() throws {
         try train(daysAgo: 9, load: 180)
         try train("back-squat", daysAgo: 2, load: 250)
-        container.mainContext.insert(
-            ExerciseStats(exerciseID: "treadmill-run", name: "Treadmill Run", performedAt: now))
-        #expect(read().lifts.map(\.id) == ["back-squat", "barbell-bench-press"])
+        #expect(read()?.levelSet?.loadLb == 180)
+        #expect(read("back-squat")?.levelSet?.loadLb == 250)
+        #expect(read("deadlift") == nil)
     }
 
     @Test("a set with no RPE asks for one, and the answer gives the level")
     func rating() async throws {
         try train(daysAgo: 1, load: 185, rpe: nil)
-        let ask = try #require(read().lifts.first?.ask)
+        let ask = try #require(read()?.ask)
         #expect(ask.loadLb == 185 && ask.reps == 5)
         let lift = WorkoutLog(context: container.mainContext).rate(setID: ask.setID, rpe: 9)
         #expect(lift == "barbell-bench-press")
-        let after = try #require(await OwnStrength.load(from: container, now: now).lifts.first)
+        let after = try #require(await OwnStrength.load("barbell-bench-press", from: container, now: now).lift)
         #expect(after.levelSet?.loadLb == 185 && after.ask == nil)
         #expect(WorkoutLog(context: container.mainContext).rate(setID: "set_gone", rpe: 9) == nil)
     }
@@ -89,7 +91,8 @@ struct OwnStrengthTests {
     func quiet() throws {
         try train(daysAgo: 8, load: 185, rpe: nil)
         try train("back-squat", daysAgo: 1, load: 250, rpe: 6)
-        for lift in read().lifts {
+        for id in ["barbell-bench-press", "back-squat"] {
+            let lift = try #require(read(id))
             #expect(lift.ask == nil && lift.levelSet == nil)
         }
     }

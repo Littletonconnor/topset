@@ -3,10 +3,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The foot of Friends: a row for each place a tap away. Past challenges,
-/// strength beside friends, and last month.
+/// The foot of Friends: a row for each place a tap away. Past challenges
+/// and last month.
 struct FriendsLinks: View {
-    let tab: FriendsTabRecord
     let challenges: ChallengesRecord
     /// Friends in last month, for the recap.
     var month: FriendsMonthRecord?
@@ -19,15 +18,11 @@ struct FriendsLinks: View {
     }
 
     /// The rows that have something behind them.
-    static func links(tab: FriendsTabRecord, challenges: ChallengesRecord, month: String?) -> [Link] {
+    static func links(challenges: ChallengesRecord, month: String?) -> [Link] {
         var links: [Link] = []
         if !challenges.past.isEmpty || !challenges.trophies.isEmpty {
             links.append(
                 Link(id: "past", symbol: "trophy", title: String(localized: "Past challenges"), route: .past))
-        }
-        if tab.people.contains(where: { !$0.me }) {
-            links.append(
-                Link(id: "strength", symbol: "dumbbell", title: String(localized: "Strength"), route: .strength))
         }
         if let month, let start = LocalDate.date(from: "\(month)-01", calendar: .iso) {
             links.append(
@@ -39,7 +34,7 @@ struct FriendsLinks: View {
     }
 
     var body: some View {
-        let links = Self.links(tab: tab, challenges: challenges, month: month?.month)
+        let links = Self.links(challenges: challenges, month: month?.month)
         if !links.isEmpty {
             VStack(spacing: 0) {
                 ForEach(links) { link in
@@ -69,7 +64,7 @@ struct FriendsLinks: View {
 
 /// Where each row goes.
 enum FriendsMoreRoute: Hashable {
-    case strength, past
+    case past
     /// The month recap for the month that starts on this day.
     case recap(Date)
 }
