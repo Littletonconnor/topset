@@ -45,7 +45,7 @@ struct WorkoutLogInSessionTests {
         let last = try #require(entry.orderedSets.last { $0.type == .warmup })
         done(last, reps: 5, rpe: 6)
         #expect(last.rpe == nil)
-        #expect(log.adjustLoads(after: last) == nil)
+        #expect(log.adjustLoads(after: last, learning: true) == nil)
         #expect(working(entry).allSatisfy { $0.loadLb == 100 })
     }
 
@@ -55,7 +55,7 @@ struct WorkoutLogInSessionTests {
         let sets = working(entry)
         // Two reps past the 8–10 range with 4+ left: three points under target.
         done(sets[0], reps: 12, rpe: 6)
-        let change = try #require(log.adjustLoads(after: sets[0]))
+        let change = try #require(log.adjustLoads(after: sets[0], learning: true))
         #expect(sets[0].loadLb == 100)
         #expect(sets.dropFirst().allSatisfy { ($0.loadLb ?? 0) > 100 })
         log.undo(change)
@@ -67,7 +67,7 @@ struct WorkoutLogInSessionTests {
         let entry = try press()
         let sets = working(entry)
         done(sets[0], reps: 8, rpe: 10)
-        let change = try #require(log.adjustLoads(after: sets[0]))
+        let change = try #require(log.adjustLoads(after: sets[0], learning: true))
         #expect(change.because.hasPrefix("That was RPE 10."))
         #expect(sets[0].loadLb == 100)
         #expect(sets.dropFirst().allSatisfy { ($0.loadLb ?? 0) < 100 })
@@ -80,10 +80,10 @@ struct WorkoutLogInSessionTests {
         let entry = try press()
         let sets = working(entry)
         done(sets[0], reps: 9, rpe: 8)
-        #expect(log.adjustLoads(after: sets[0]) == nil)
+        #expect(log.adjustLoads(after: sets[0], learning: true) == nil)
         log.update(sets[2], loadLb: 110, reps: 8)
         done(sets[1], reps: 8, rpe: 10)
-        #expect(log.adjustLoads(after: sets[1]) == nil)
+        #expect(log.adjustLoads(after: sets[1], learning: true) == nil)
         #expect(sets[2].loadLb == 110)
     }
 
@@ -92,8 +92,8 @@ struct WorkoutLogInSessionTests {
         let entry = try press()
         let sets = working(entry)
         done(sets[0], reps: 8, rpe: 10)
-        #expect(log.adjustLoads(after: sets[0]) != nil)
-        #expect(log.adjustLoads(after: sets[0]) == nil)
+        #expect(log.adjustLoads(after: sets[0], learning: true) != nil)
+        #expect(log.adjustLoads(after: sets[0], learning: true) == nil)
     }
 }
 
@@ -104,9 +104,46 @@ extension WorkoutLogInSessionTests {
         entry.workout?.deload = true
         let sets = working(entry)
         done(sets[0], reps: 12, rpe: 6)
-        #expect(log.adjustLoads(after: sets[0]) == nil)
+        #expect(log.adjustLoads(after: sets[0], learning: true) == nil)
         done(sets[1], reps: 8, rpe: 10)
-        #expect(log.adjustLoads(after: sets[1]) != nil)
+        #expect(log.adjustLoads(after: sets[1], learning: true) != nil)
         #expect((sets[2].loadLb ?? 0) < 100)
+    }
+
+    @Test("one point over eases a lift Topset knows, though the first set was on target, and an easy set holds")
+    func knownLift() throws {
+        let entry = try press()
+        log.addSet(to: entry)
+        entry.repsMin = 5
+        entry.repsMax = 7
+        let sets = working(entry)
+        for set in sets { log.update(set, loadLb: 115, reps: 7) }
+        done(sets[0], reps: 7, rpe: 8)
+        #expect(log.adjustLoads(after: sets[0], learning: false) == nil)
+        done(sets[1], reps: 7, rpe: 9)
+        let change = try #require(log.adjustLoads(after: sets[1], learning: false))
+        #expect(change.because == "That was RPE 9. Next set 110.")
+        #expect(sets.map(\.loadLb) == [115, 115, 110, 110])
+        #expect(sets.map(\.reps) == [7, 7, 7, 7])
+        done(sets[2], reps: 7, rpe: 5)
+        #expect(log.adjustLoads(after: sets[2], learning: false) == nil)
+        // Rating an earlier set again moves nothing: a later one has already answered.
+        #expect(log.adjustLoads(after: sets[1], learning: false) == nil)
+    }
+
+    @Test("a hard bodyweight set takes reps off the sets still to come, and Undo puts them back")
+    func fewerReps() throws {
+        let entry = log.add(try #require(Catalog.exercise("pull-up")), to: log.start(), for: nil)
+        (entry.repsMin, entry.repsMax, entry.rpeMin, entry.rpeMax) = (6, 10, 7, 8)
+        while entry.orderedSets.count < 3 { log.addSet(to: entry) }
+        let sets = working(entry)
+        for set in sets { log.update(set, loadLb: nil, reps: 10) }
+        done(sets[0], reps: 10, rpe: 9)
+        let change = try #require(log.adjustLoads(after: sets[0], learning: false))
+        #expect(change.reps == 8)
+        #expect(sets.map(\.reps) == [10, 8] + sets.dropFirst(2).map { _ in 8 })
+        #expect(sets.allSatisfy { $0.loadLb == nil })
+        log.undo(change)
+        #expect(sets.allSatisfy { $0.reps == 10 })
     }
 }

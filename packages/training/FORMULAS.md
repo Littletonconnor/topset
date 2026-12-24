@@ -161,9 +161,13 @@ Dumbbells and machines start lighter. A compound whose muscles have already work
 
 ## During a workout
 
-**Set to set.** While a lift is finding its weight, a working set 2 or more points off target moves the next one 4% a point, at most 10% up or 15% down. Each rep outside the range counts as a point. A first set 3 or more reps short, or at RPE 10 and short of the range, drops the full 15%. A lift changes at most twice in a workout.
+**Set to set, too hard.** On every lift, a working set harder than its target eases the sets still to come: 4% lighter for each point, at most 15%. A point is one RPE over the target or one rep short of the range. A first set 3 or more reps short, or at RPE 10 and short of the range, drops the full 15%. When the next weight down is a much bigger step, as from 40 to 35 lb dumbbells, or the lift has no weight, reps come off first: one for each point and one more for fatigue, never under the range.
 
-**A lighter day.** When a first working set feels 2 or more points harder than expected, Topset offers 5% off the sets still to come. The lifter decides.
+**Set to set, too easy.** Only while a lift is finding its weight, a set 2 or more points too easy makes the next one 4% a point heavier, at most 10%. It stops after two changes, or once a set lands on target.
+
+**Next time.** A weight eased partway earns no step up. The lift starts at the same weight again until every set holds it.
+
+**A lighter day.** When a first working set meets its plan but feels 2 or more points harder than expected, Topset offers 5% off the sets still to come. The lifter decides.
 
 **Reading the day.** When the first two lifts both read 5% or more under their estimates, later lifts for the same muscle groups start 5% lighter. A good day adds nothing extra.
 

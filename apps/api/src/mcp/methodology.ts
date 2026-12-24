@@ -70,7 +70,11 @@ Every exercise has a calibration state, rebuilt from the logged sets (get_exerci
 - settling: closer, still moving.
 - calibrated: within about 6%, backed by 3 rated sets over 2 sessions.
 
-While a lift is finding its weight, the app starts it light. Warm-ups are never rated, so the first working set is the first signal: after each working set the app moves the next one 4% per point when the set was 2 or more points off target (each rep short of the range, or past its top, is a point, and reps past the top offset RPE over target; RPE 6 at the top of the range, 4 or more left, counts one point further under), up to +10% or −15%, at most twice. On an assisted lift the help moves the other way. Never propose a load for a lift that is still finding its weight: propose reps and RPE, and let the app ramp.
+While a lift is finding its weight, the app starts it light. Warm-ups are never rated, so the first working set is the first signal: a working set 2 or more points too easy moves the next one up 4% per point (each rep past the top of the range is a point; RPE 6 at the top of the range, 4 or more left, counts one point further under), up to +10%, at most twice. Never propose a load for a lift that is still finding its weight: propose reps and RPE, and let the app ramp.
+
+## Between sets
+
+On every lift, a working set harder than its target eases the sets still to come: 4% lighter per point, up to 15%. A point is one RPE over the target or one rep short of the range, and reps past the top offset it. When the gym has no lighter load close enough, or the lift has none, the reps come down inside the range instead. On an assisted lift the help goes up. So later sets lighter than the first are the app fitting the day, not a missed plan, and the next session starts at the first weight again.
 
 ## Between sessions
 

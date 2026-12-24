@@ -110,18 +110,18 @@ extension LiveWorkoutScreen {
 
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
     func commit(_ set: WorkoutSet, _ values: SetEntry.Values) {
-        let firstRating = save(set, values, keepingBlanks: false)
+        let movesNext = save(set, values, keepingBlanks: false)
         guard !set.isLogged else {
-            // RPE added after the check moves the sets still to come, as logging
-            // does. A correction never moves them again.
-            if firstRating, set.rpe != nil { adjustLoads(after: set) }
+            // RPE added after the check, or corrected to a harder one, moves the
+            // sets still to come, as logging does.
+            if movesNext { adjustLoads(after: set) }
             return
         }
         if hold?.setID == set.id { hold = nil }
         toggle(set, via: .row, timing: false)
     }
 
-    /// Writes the typed numbers to the set; true when it gave the set its first RPE.
+    /// Writes the typed numbers to the set; true when its new RPE may move the sets to come.
     @discardableResult
     private func save(_ set: WorkoutSet, _ values: SetEntry.Values, keepingBlanks: Bool) -> Bool {
         let values = keepingBlanks ? Self.filled(values, from: set.input) : values
@@ -134,10 +134,10 @@ extension LiveWorkoutScreen {
         {
             log.measure(set, durationS: values.durationS, distanceM: values.distanceM)
         }
-        let firstRating = Self.isFirstRating(was: set.rpe, now: values.rpe)
+        let movesNext = Self.ratingMovesNext(was: set.rpe, now: values.rpe)
         if values.rpe != set.rpe { log.rate(set, rpe: values.rpe) }
         if let loadLb = values.loadLb { log.carry(loadLb, from: planned, after: set) }
-        return firstRating
+        return movesNext
     }
 
     /// The typed values with each blank number taken from the set, so
@@ -151,9 +151,11 @@ extension LiveWorkoutScreen {
             rpe: values.rpe ?? set.rpe)
     }
 
-    /// True when the keypad gives a set its first RPE, not a correction.
-    static func isFirstRating(was: Double?, now: Double?) -> Bool {
-        was == nil && now != nil
+    /// True when the keypad gives a set its first RPE, or a harder one than
+    /// it had: an 8 corrected to 9 eases the next set as a 9 would have.
+    static func ratingMovesNext(was: Double?, now: Double?) -> Bool {
+        guard let now else { return false }
+        return was.map { now > $0 } ?? true
     }
 
     /// Which lifts are still finding their weight and each lift's best so

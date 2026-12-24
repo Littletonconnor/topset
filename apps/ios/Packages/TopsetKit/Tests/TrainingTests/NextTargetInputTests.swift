@@ -92,7 +92,7 @@ enum NextTargetInputTests {
         let name: String
         let input: InSessionTests.SetInputCase
         let kit: Kit
-        let expected: InSession.Load
+        let expected: InSession.Next
     }
 
     struct LayoffCase: Decodable, Sendable {

@@ -186,12 +186,22 @@ extension DoubleProgression {
         return judged.result(load, .drop, "Hit \(judged.hit) at RPE \(felt). Dropping to \(loadText(load)).")
     }
 
+    /// Whether a later set was lifted lighter: the load was eased during the
+    /// workout, so not every set held it.
+    private static func eased(_ judged: Judged) -> Bool {
+        let loads = judged.sets.map { $0.loadLb ?? 0 }
+        return zip(loads, loads.dropFirst()).contains { judged.input.isAssisted ? $1 > $0 : $1 < $0 }
+    }
+
     /// Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops once each of three
     /// sessions at this load reads too hard. Every rep was made, so hard days may just be a bad week, and dropping on
-    /// them makes loads bounce.
+    /// them makes loads bounce. A load eased partway earned no step, trusted or not: the reps that hit the top were
+    /// lifted lighter.
     static func onHeavy(_ judged: Judged) -> NextTargetResult {
         let top = judged.input.prescription.rpe?.max ?? 10
-        if !trustedRatings(judged), hardestForTarget(judged) - top <= untrustedTolerance { return onTop(judged) }
+        if !trustedRatings(judged), !eased(judged), hardestForTarget(judged) - top <= untrustedTolerance {
+            return onTop(judged)
+        }
         if let lighter = tooHard(judged, every: true) { return dropping(judged, lighter) }
         let felt = decimalText(hardest(judged))
         let load = loadText(judged.load)

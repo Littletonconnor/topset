@@ -145,14 +145,21 @@ function tooHard(judged: Judged, every = false): number | null {
   return room > -2 ? null : dropFor(judged, -room);
 }
 
+/** Whether a later set was lifted lighter: the load was eased during the workout, so not every set held it. */
+function eased(judged: Judged): boolean {
+  const loads = judged.sets.map((s) => s.load_lb ?? 0);
+  return loads.some((load, i) => i > 0 && (judged.assisted ? load > (loads[i - 1] ?? 0) : load < (loads[i - 1] ?? 0)));
+}
+
 /**
  * Top reps above the RPE range: moves on reps until ratings are trusted, then holds, and drops once each of three
  * sessions at this load reads too hard. Every rep was made, so hard days may just be a bad week; dropping bounces loads.
+ * A load eased partway earned no step, trusted or not: the reps that hit the top were lifted lighter.
  */
 export function onHeavy(judged: Judged): NextTargetResult {
   const { input, load, hit } = judged;
   const top = input.prescription.rpe?.max ?? 10;
-  if (!trustedRatings(judged) && hardestForTarget(judged) - top <= UNTRUSTED_TOLERANCE) {
+  if (!trustedRatings(judged) && !eased(judged) && hardestForTarget(judged) - top <= UNTRUSTED_TOLERANCE) {
     return onTop(judged);
   }
   const lighter = tooHard(judged, true);

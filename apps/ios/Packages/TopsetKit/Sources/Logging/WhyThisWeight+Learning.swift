@@ -9,10 +9,12 @@ extension WhyThisWeight {
             facts.effort == .rpe
             ? String(
                 localized:
-                    "Rate each working set. If one lands 2 or more RPE off target, the next set's weight moves to fit.")
+                    "Rate each working set. One that's too hard makes the next lighter, and one that's far too easy makes it heavier."
+            )
             : String(
                 localized:
-                    "Say how many reps you had left on each working set: 2 or more off target moves the next one.")
+                    "Say how many reps you had left on each working set. Too few makes the next lighter, and far too many makes it heavier."
+            )
         switch state {
         case .finding:
             guard facts.hasLoad else {
@@ -25,11 +27,11 @@ extension WhyThisWeight {
                 detail: facts.effort == .rpe
                     ? String(
                         localized:
-                            "One or two more sets near your target RPE lock this in. Until then, a set 2 or more RPE off moves the next one."
+                            "One or two more sets near your target RPE lock this in. Until then, one that's far too easy makes the next heavier."
                     )
                     : String(
                         localized:
-                            "One or two more sets near your target reps left lock this in. Until then, a set 2 or more off moves the next one."
+                            "One or two more sets near your target reps left lock this in. Until then, one that's far too easy makes the next heavier."
                     ))
         case .calibrated:
             return nil
