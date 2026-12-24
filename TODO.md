@@ -1353,6 +1353,8 @@ when only a feature target changed, and Linux CI in under 2.**
 - [x] 🤖 Retry the iOS check when GitHub has no Mac for it
       (`.github/workflows/ios-retry.yml`). All ten of main's red iOS
       runs on 22 Dec were jobs GitHub dropped before they started.
+- [x] 🤖 Retry a TestFlight upload the same way. All four uploads asked for
+      on 24 Dec were dropped before they started.
 - [x] 🤖 Measure where the time goes now (21 to 24 Dec): a push took 43
       minutes to go green in the middle, and 112 for the slowest tenth. The
       job itself was 26 of them (compile 17, tests 9), twice the time of

@@ -93,8 +93,18 @@ jobs:
         with:
           ref: ${{ needs.gate.outputs.sha }}
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      # The Xcode the iOS check builds and tests with, not the runner's default:
+      # code proven on one version can fail to compile on another.
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          if [[ ! -d "$xcode" ]]; then
+            echo "::error::.xcode-version names an Xcode this runner does not have: $xcode"
+            ls -d /Applications/Xcode_*.app
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
 
       - name: Archive and upload
         id: upload

@@ -1,9 +1,10 @@
 name: iOS retry
 
-# Puts the iOS check back in the queue when GitHub had no Mac for it. GitHub
-# drops a job that waits too long for a runner and marks the run failed, so
-# main and pull requests showed red for code that was never built. A build or
-# a test that really failed is left alone. The photo sets (the flows job) go
+# Puts the iOS check or a TestFlight upload back in the queue when GitHub had
+# no Mac for it. GitHub drops a job that waits too long for a runner and marks
+# the run failed, so main and pull requests showed red for code that was never
+# built, and an upload had to be asked for again by hand. A build, a test or an
+# upload that really failed is left alone. The photo sets (the flows job) go
 # back in the queue the same way once build-and-test has had its Mac.
 #
 # workflow_run always runs the copy of this file on main, and it checks out no
@@ -11,7 +12,7 @@ name: iOS retry
 
 on:
   workflow_run:
-    workflows: [iOS]
+    workflows: [iOS, TestFlight]
     types: [completed]
 
 permissions:
@@ -42,7 +43,9 @@ jobs:
               | select(.conclusion == "cancelled" and (.steps | length) == 0)
               | select(.name | startswith($name)) | .id' <<< "$jobs"
           }
+          # An iOS run has build-and-test and a TestFlight run has upload.
           job=$(dropped build-and-test)
+          [[ -n "$job" ]] || job=$(dropped upload)
           photos=$(dropped flows)
           failed=$(jq '[.jobs[] | select(.conclusion == "failure")] | length' <<< "$jobs")
           if [[ -z "$job" && ( -z "$photos" || "$failed" != 0 ) ]]; then
@@ -53,6 +56,7 @@ jobs:
           # A newer run covers this code too, and on a pull request running
           # the old one again would cancel it. Merging or closing a pull
           # request also starts a run, which is skipped and covers nothing.
+          # A newer TestFlight request replaces an older one the same way.
           newest=$(gh api --method GET "repos/$REPO/actions/workflows/$WORKFLOW/runs" \
             -f branch="$BRANCH" -f event="$EVENT" -f per_page=20 \
             --jq 'first(.workflow_runs[] | select(.conclusion != "skipped")) | .id')
@@ -63,7 +67,7 @@ jobs:
 
           if [[ -n "$job" ]]; then
             gh api --method POST "repos/$REPO/actions/jobs/$job/rerun"
-            echo "No Mac was free. build-and-test is back in the queue."
+            echo "No Mac was free. The build is back in the queue."
           else
             gh api --method POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
             echo "No Mac was free. The dropped photo sets are back in the queue."
