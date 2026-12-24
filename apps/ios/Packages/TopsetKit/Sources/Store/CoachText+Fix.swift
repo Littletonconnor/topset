@@ -7,8 +7,8 @@ import Training
 extension CoachText {
     /// "Incline Dumbbell Bench Press" and "4 × 8–12 @ 8–9 · Friday, +10 min".
     public static func fix(_ advice: CoachAdvice) -> (title: String, detail: String) {
-        let lift = lift(advice.answer)
         let fix = advice.fix
+        let lift = fix.replaced.map(Catalog.name) ?? lift(advice.answer)
         switch fix.step {
         case .swap(let id):
             return (Catalog.name(id), String(localized: "In place of \(lift) · \(when(fix))"))
@@ -62,7 +62,7 @@ extension CoachText {
         switch answer.kind {
         case .limit: String(localized: "Keep \(lift(answer))")
         case .losingWeight: String(localized: "I’m losing on purpose")
-        case .missed, .stoppingEarly, .shortRest, .tired, .moreSets, .newLift: String(localized: "Not now")
+        case .missed, .gap, .stoppingEarly, .shortRest, .tired, .moreSets, .newLift: String(localized: "Not now")
         }
     }
 

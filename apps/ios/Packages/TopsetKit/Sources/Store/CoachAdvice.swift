@@ -20,7 +20,7 @@ public struct CoachAdvice: Codable, Hashable, Sendable {
     public var proof: GoalSet? {
         switch answer.kind {
         case .moreSets, .stoppingEarly, .shortRest: answer.set.map { GoalSet(loadLb: $0.loadLb, reps: $0.reps + 1) }
-        case .limit, .missed, .losingWeight, .tired, .newLift: nil
+        case .limit, .missed, .gap, .losingWeight, .tired, .newLift: nil
         }
     }
 }
@@ -95,7 +95,7 @@ extension CoachAdvice {
     public var problemLift: String? {
         switch answer.kind {
         case .losingWeight, .tired: nil
-        case .limit, .missed, .stoppingEarly, .shortRest, .moreSets, .newLift: answer.exerciseId ?? pictured
+        case .limit, .missed, .gap, .stoppingEarly, .shortRest, .moreSets, .newLift: answer.exerciseId ?? pictured
         }
     }
 

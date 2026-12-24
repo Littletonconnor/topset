@@ -32,6 +32,8 @@ public struct CoachFix: Codable, Hashable, Sendable {
     }
 
     public var step: Step
+    /// The lift a swap takes out.
+    public var replaced: String?
     public var changes: [ChangeOp] = []
     public var days: [Day] = []
     /// Minutes added to each of those days.

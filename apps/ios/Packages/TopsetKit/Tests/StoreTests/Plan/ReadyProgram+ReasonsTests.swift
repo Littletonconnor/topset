@@ -32,6 +32,15 @@ struct ReadyProgramReasonsTests {
         #expect(ready.reasons(for: ready.plan, input: input).contains { $0.title == "2 days covers it" })
     }
 
+    @Test("two days say what waits, unless the lifter asked to bring it up")
+    func later() throws {
+        let ready = try #require(ReadyProgram.make(.lessTime, for: input))
+        #expect(ready.reasons(for: ready.plan, input: input).contains { $0.title == "Big muscles first" })
+        var focused = input
+        focused.focus = [.rearDelts]
+        #expect(!ready.reasons(for: ready.plan, input: focused).contains { $0.title == "Big muscles first" })
+    }
+
     @Test("the line under the name")
     func line() throws {
         let ready = try #require(ReadyProgram.make(.muscle, for: input))

@@ -1,11 +1,13 @@
 // One answer from the coach's read: what holds the lifter back, the numbers
 // that show it, and what was looked at and is fine.
 import type { GoalSet } from "./blockGoals.ts";
+import type { MuscleJob } from "./muscleJobs.ts";
 import type { Muscle, MuscleGroup } from "./muscles.ts";
 
 export type CoachKind =
   | "limit"
   | "missed"
+  | "gap"
   | "losing_weight"
   | "stopping_early"
   | "short_rest"
@@ -27,6 +29,8 @@ export interface CoachAnswer {
   readonly key: string;
   readonly group: MuscleGroup | null;
   readonly muscle: Muscle | null;
+  /** What no lift in the program does. */
+  readonly job: MuscleJob | null;
   readonly exercise_id: string | null;
   readonly slot_key: string | null;
   readonly area: string | null;
@@ -45,6 +49,7 @@ export type Draft = Pick<CoachAnswer, "kind" | "key"> & Partial<Omit<CoachAnswer
 export const EMPTY = {
   group: null,
   muscle: null,
+  job: null,
   exercise_id: null,
   slot_key: null,
   area: null,
