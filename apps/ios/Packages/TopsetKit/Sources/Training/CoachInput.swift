@@ -78,6 +78,8 @@ public struct CoachInput: Codable, Hashable, Sendable {
     public var limits: [Limit] = []
     /// Muscles the lifter wants to bring up that no lift trains directly.
     public var missed: [Muscle] = []
+    /// Jobs no lift in the program does, most useful first; empty for a program that leaves them out on purpose.
+    public var gaps: [MuscleJob] = []
     /// Groups the lifter wants to bring up.
     public var focus: [MuscleGroup] = []
     public var weight: Weight?

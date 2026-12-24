@@ -38,6 +38,7 @@ struct CoachFixer {
         switch answer.kind {
         case .limit, .newLift: swap(answer)
         case .missed: answer.muscle.flatMap(bringIn)
+        case .gap: answer.job.flatMap(fill)
         case .losingWeight: CoachFix(.gainWeight)
         case .stoppingEarly: answer.group.flatMap(pushHarder)
         case .shortRest: answer.exerciseId.flatMap(restLonger)
@@ -50,12 +51,17 @@ struct CoachFixer {
 
     /// The same job done by another lift, wherever the program has this one.
     private func swap(_ answer: CoachAnswer) -> CoachFix? {
-        guard let id = answer.exerciseId, let old = Catalog.exercise(id) else { return nil }
-        let used = held { $0.exerciseID == id }
-        guard !used.isEmpty, let new = standIn(for: id) else { return nil }
+        guard let id = answer.exerciseId, let new = standIn(for: id) else { return nil }
+        return swap(held { $0.exerciseID == id }, for: new)
+    }
+
+    /// These slots of one lift, given to a new one.
+    func swap(_ used: [Prescription], for new: CatalogExercise) -> CoachFix? {
+        guard let id = used.first?.exerciseID, let old = Catalog.exercise(id) else { return nil }
         // A small lift in a big one's place: more reps, less rest.
         let smaller = old.mechanic == .compound && new.mechanic == .isolation
         var fix = CoachFix(.swap(to: new.id))
+        fix.replaced = id
         fix.changes = used.map { slot in
             // The old lift's weight says nothing about the new one: the first workout finds it.
             var patch = PrescriptionPatch(target: slot.reps == nil ? nil : .rpe)
@@ -86,7 +92,7 @@ struct CoachFixer {
         return others.first { ReadyProgram.library.lifts[$0.id] != nil } ?? others.first
     }
 
-    private func isFree(_ id: String) -> Bool {
+    func isFree(_ id: String) -> Bool {
         fit.canDo(id) && !plan.days.contains { $0.prescriptions.contains { $0.exerciseID == id } }
     }
 
@@ -121,7 +127,7 @@ struct CoachFixer {
         return fix
     }
 
-    private func add(_ id: String, sets: Int, group: MuscleGroup, dayCount: Int) -> CoachFix? {
+    func add(_ id: String, sets: Int, group: MuscleGroup, dayCount: Int) -> CoachFix? {
         let isBig = Catalog.exercise(id)?.mechanic == .compound
         let lift = Prescription(
             slotKey: "", exerciseID: id, sets: sets, reps: isBig ? Self.bigReps : Self.smallReps, target: .rpe,
@@ -189,7 +195,7 @@ struct CoachFixer {
 // MARK: Reading the program
 
 extension CoachFixer {
-    private func held(_ matches: (Prescription) -> Bool) -> [Prescription] {
+    func held(_ matches: (Prescription) -> Bool) -> [Prescription] {
         plan.days.flatMap(\.prescriptions).filter(matches)
     }
 

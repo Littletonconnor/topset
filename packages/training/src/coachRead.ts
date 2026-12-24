@@ -2,11 +2,13 @@
 // most. It rules causes out in the order a coach does. A lift that a limit
 // points away from, a wanted muscle nothing trains, eating, effort, rest and
 // tiredness all come before more sets, because extra sets fix none of them.
+// Then comes a job no lift does, first of all for a muscle to bring up.
 // Answers carry ids and numbers, never words. Worked in the same order in Swift.
 import { VOLUME_STEP } from "./blockVolume.ts";
 import { HARDER_LIFTS, HARDER_RPE } from "./checkInHighlights.ts";
 import { EMPTY } from "./coachAnswer.ts";
 import type { CoachAnswer, CoachCleared, Draft } from "./coachAnswer.ts";
+import { gaps } from "./coachGaps.ts";
 import { readLift } from "./coachInput.ts";
 import type { CoachInput, CoachLift, StuckLift } from "./coachInput.ts";
 import type { MuscleGroup } from "./muscles.ts";
@@ -117,10 +119,6 @@ function tired(input: CoachInput): Draft[] {
 
 /** More sets for a stuck muscle with room for them; past that, or stuck for long, another lift. */
 function work(input: CoachInput, stuck: readonly StuckGroup[]): Draft[] {
-  // Less food means less to build with: holding steady is the win, so extra work waits.
-  if (input.losing_on_purpose || underfed(input)) {
-    return [];
-  }
   return stuck.flatMap((g): Draft[] => {
     const muscle = input.muscles.find((m) => m.group === g.group);
     if (muscle === undefined || muscle.answer === "remove") {
@@ -164,6 +162,8 @@ function tenth(value: number): number {
 /** Every cause found, the first one the answer. The caller moves to the next when it has no fix to offer. */
 export function coachRead(input: CoachInput): readonly CoachAnswer[] {
   const stuck = stuckGroups(input);
+  // Less food means less to build with: holding steady is the win, so extra work waits.
+  const cutting = input.losing_on_purpose || underfed(input);
   const drafts: Draft[] = [
     ...input.limits.map((l): Draft => ({
       kind: "limit",
@@ -173,11 +173,13 @@ export function coachRead(input: CoachInput): readonly CoachAnswer[] {
       area: l.area,
     })),
     ...input.missed.map((muscle): Draft => ({ kind: "missed", key: `missed:${muscle}`, muscle })),
+    ...(cutting ? [] : gaps(input, true)),
     ...eating(input, stuck),
     ...effort(stuck),
     ...rest(stuck),
     ...tired(input),
-    ...work(input, stuck),
+    ...(cutting ? [] : work(input, stuck)),
+    ...(cutting ? [] : gaps(input, false)),
   ];
   const answers: CoachAnswer[] = [];
   for (const draft of drafts) {

@@ -14,6 +14,10 @@ extension ReadyProgram {
         } else if let focus = focusReason(input) {
             lines.append(focus)
         }
+        // Bringing up a muscle can add the very lift the words say is left for later.
+        if input.focus.isEmpty, let later = program.versions.first(where: { $0.days.count == plan.days.count })?.later {
+            lines.append(later)
+        }
         if plan.days.count < min(Self.maxDays, input.weekdays.count) {
             lines.append(
                 ReadyPrograms.Reason(

@@ -30,10 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **How far to take the new coaching** (since 24 Dec; thread "Make
-      Topset's coaching world class";
-      [the plan](https://claude.ai/artifact/7KxiLgmz92Sr1TWJKBbjGM)).
-      Recommended: all seven parts, in order. The weekly answer is built.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
@@ -243,7 +239,9 @@ included, without finding anything he wants fixed.** In this order:
       asks for more sets, shows the proof and fixes it in one tap (Connor
       picked A · One answer, with the proof, 24 Dec). Try it with
       `pnpm ios:run --seed stuck`.
-- [ ] 🤖 Every muscle covered from every angle, in the ready-made programs.
+- [x] 🤖 **Every muscle covered from every angle**: the ready-made muscle
+      programs train every job a muscle has, or say what waits, and a running
+      program that leaves one out gets an offer after a week.
 - [ ] 🤖 Bring up a muscle, and a plan for gaining, holding or losing weight.
 - [ ] 🤖 Each lifter's own number of sets for each muscle.
 - [ ] 🤖 "This hurts" on a lift mid-workout: swap it, ease back in over the

@@ -145,7 +145,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "later": {
+            "title": "The big lifts first",
+            "text": "Abs and rear delts get their own lifts in your next program. Learn these first."
+          }
         },
         {
           "days": [
@@ -326,7 +330,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "later": {
+            "title": "The big lifts first",
+            "text": "Abs and rear delts get their own lifts in your next program. Learn these first."
+          }
         },
         {
           "days": [
@@ -512,7 +520,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "later": {
+            "title": "The big lifts first",
+            "text": "Abs and rear delts get their own lifts in your next program. Learn these first."
+          }
         }
       ]
     },
@@ -520,7 +532,7 @@
       "id": "muscle-all-over",
       "name": "Muscle All Over",
       "goal": "muscle",
-      "summary": "Every muscle twice a week or more, with six lifts at most in a workout.",
+      "summary": "Every muscle gets a lift of its own, with seven lifts at most in a workout.",
       "reasons": [
         {
           "title": "Every muscle at least twice a week",
@@ -642,6 +654,15 @@
                   "rest": 75
                 },
                 {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
                   "exercise": "standing-calf-raise",
                   "sets": 4,
                   "reps": {
@@ -706,6 +727,15 @@
                   "reps": {
                     "min": 12,
                     "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
                   },
                   "rest": 75
                 }
@@ -2240,6 +2270,15 @@
                     "max": 20
                   },
                   "rest": 75
+                },
+                {
+                  "exercise": "dumbbell-curl",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
                 }
               ]
             },
@@ -2292,6 +2331,15 @@
                   "rest": 75
                 },
                 {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
                   "exercise": "standing-calf-raise",
                   "sets": 3,
                   "reps": {
@@ -2302,7 +2350,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "later": {
+            "title": "Big muscles first",
+            "text": "With two days, abs and rear delts wait. Squats and rows work them a little."
+          }
         },
         {
           "days": [
@@ -2407,6 +2459,24 @@
                 {
                   "exercise": "dumbbell-curl",
                   "sets": 4,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
                   "reps": {
                     "min": 10,
                     "max": 15
@@ -2625,6 +2695,15 @@
                     "max": 20
                   },
                   "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
                 }
               ]
             },
@@ -2660,6 +2739,15 @@
                 },
                 {
                   "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
                   "sets": 3,
                   "reps": {
                     "min": 12,
@@ -2718,6 +2806,15 @@
                   "reps": {
                     "min": 12,
                     "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
                   },
                   "rest": 75
                 }
@@ -2846,6 +2943,15 @@
                 },
                 {
                   "exercise": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
                   "sets": 3,
                   "reps": {
                     "min": 12,
@@ -3063,7 +3169,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "later": {
+            "title": "Big muscles first",
+            "text": "With two days, abs and rear delts wait. Squats and rows work them a little."
+          }
         },
         {
           "days": [
@@ -3090,7 +3200,7 @@
                 },
                 {
                   "exercise": "incline-dumbbell-bench-press",
-                  "sets": 4,
+                  "sets": 3,
                   "reps": {
                     "min": 8,
                     "max": 12
@@ -3109,6 +3219,15 @@
                 {
                   "exercise": "cable-lateral-raise",
                   "sets": 4,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
                   "reps": {
                     "min": 12,
                     "max": 20
@@ -3226,7 +3345,7 @@
                 },
                 {
                   "exercise": "cable-curl",
-                  "sets": 3,
+                  "sets": 2,
                   "reps": {
                     "min": 10,
                     "max": 15
@@ -3257,6 +3376,15 @@
                   "reps": {
                     "min": 12,
                     "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
                   },
                   "rest": 75
                 }
@@ -3361,6 +3489,15 @@
                   "reps": {
                     "min": 12,
                     "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
                   },
                   "rest": 75
                 }
@@ -3570,6 +3707,15 @@
                 },
                 {
                   "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
                   "sets": 3,
                   "reps": {
                     "min": 10,
@@ -3887,7 +4033,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "later": {
+            "title": "Big muscles first",
+            "text": "With two days, abs and rear delts wait. Squats and rows work them a little."
+          }
         }
       ]
     }

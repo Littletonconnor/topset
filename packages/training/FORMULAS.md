@@ -261,13 +261,17 @@ The server computes every figure in a weekly check-in or block review. An AI may
 
 1. A lift that one of the lifter's limits points away from: swap it
 2. A muscle they want to bring up that no lift trains directly: add a lift
-3. On a muscle goal, body weight down 1% or more in 4 weeks while a muscle is stuck: gain about 0.25% a week
-4. A stuck muscle whose rated sets mostly end at RPE 6 or under, where the program allows it: go to RPE 8–9
-5. A stuck compound lift with a median rest under 2 minutes: rest 3
-6. The same weights at least 1 RPE harder across two or more lifts: a lighter week
-7. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
+3. A job no lift in the program does, for a muscle they want to bring up: add the lift
+4. On a muscle goal, body weight down 1% or more in 4 weeks while a muscle is stuck: gain about 0.25% a week
+5. A stuck muscle whose rated sets mostly end at RPE 6 or under, where the program allows it: go to RPE 8–9
+6. A stuck compound lift with a median rest under 2 minutes: rest 3
+7. The same weights at least 1 RPE harder across two or more lifts: a lighter week
+8. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
+9. A job no lift does, for any other muscle: add the lift
 
 A lift is _stuck_ when three or more sessions over three or more weeks have not beaten its best estimate from the last 6 weeks. A muscle is stuck when more than half its lifts are. A lift done once a week counts, which the two-week check above misses. The furthest under its range goes first, after any muscle the lifter wants to bring up. A lifter losing weight on purpose is never told to add sets: holding steady is the win.
+
+**Jobs** are what a muscle's lifts have to cover between them: a leg curl and a hinge for the hamstrings, a leg extension, a pulldown and a row, an incline press, side and rear raises, an overhead triceps extension and a curl, calves and abs. The offer is for muscle programs of three days or more, past the lifter's first year, while weeks are left and they aren't losing weight. It adds 3 sets a week when the muscle has room, or swaps a pushdown for an overhead extension. One "Not now" ends it for that job, and two end it for the program. Ready-made programs cover every job, except the first program and the two-day ones, which say what waits.
 
 Effort and rest need 4 readings each before they are judged. What was looked at and is fine is listed beside the answer; what was never logged is left out.
 
