@@ -32,6 +32,20 @@ struct RunQueryTests {
         #expect(RunQuery.run(latest.id, in: container.mainContext)?.seconds == 1020)
     }
 
+    @Test("one kind of cardio reads only its own, newest first")
+    func oneKind() async throws {
+        let start = Date.now.addingTimeInterval(-86_400)
+        for (hours, metres) in [(0.0, 4000.0), (3, 4200)] {
+            log.logRun(
+                RunEntry(
+                    exerciseID: "rowing-machine", startedAt: start.addingTimeInterval(hours * 3600), metres: metres,
+                    seconds: 1200))
+        }
+        log.logRun(RunEntry(exerciseID: "spin-bike", startedAt: start, metres: 0, seconds: 2700))
+        try container.mainContext.save()
+        #expect(await RunQuery.loadCardio(of: "rowing-machine", from: container).map(\.metres) == [4200, 4000])
+    }
+
     @Test("all cardio reads runs, classes and a row inside a workout, and no lifts")
     func everyKind() throws {
         let start = Date.now.addingTimeInterval(-86_400)

@@ -141,13 +141,20 @@ private struct LiveRunFlow: View {
         if run.activity.isOnFoot {
             run.review = Self.review(of: workout.id, kind: entry.exerciseID, in: context)
         } else {
-            let earlier = RunQuery.cardio(in: context).filter {
-                $0.exerciseID == entry.exerciseID && $0.workoutID != workout.id
-            }
-            run.cardioReview = CardioReview(
-                metres: entry.metres, seconds: entry.seconds,
-                earlier: earlier.map { (metres: $0.metres, seconds: $0.seconds ?? 0) })
+            let (workoutID, container) = (workout.id, context.container)
+            Task { await compareCardio(entry, workoutID: workoutID, from: container) }
         }
+    }
+
+    /// Reads the earlier ones off the main actor: the page shows at once, and how this one compares joins it.
+    private func compareCardio(_ entry: RunEntry, workoutID: String, from container: ModelContainer) async {
+        let earlier = await RunQuery.loadCardio(of: entry.exerciseID, from: container)
+            .filter { $0.workoutID != workoutID }
+        // A distance typed meanwhile has its own comparison on the way.
+        guard run.saved?.metres == entry.metres else { return }
+        run.cardioReview = CardioReview(
+            metres: entry.metres, seconds: entry.seconds,
+            earlier: earlier.map { (metres: $0.metres, seconds: $0.seconds ?? 0) })
     }
 
     /// The saved run against the earlier ones of the same kind (outdoor run, treadmill walk, …).

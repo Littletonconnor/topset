@@ -79,6 +79,12 @@ public enum RunQuery {
         cardio(in: ModelContext(container))
     }
 
+    /// Every one of one kind, such as each row on the rower, off the main actor too.
+    @concurrent
+    public static func loadCardio(of exerciseID: String, from container: ModelContainer) async -> [RunSummary] {
+        fetch([exerciseID], in: ModelContext(container), since: .distantPast)
+    }
+
     private static func fetch(_ ids: [String], in context: ModelContext, since: Date) -> [RunSummary] {
         let descriptor = FetchDescriptor<WorkoutExercise>(
             predicate: #Predicate { row in
