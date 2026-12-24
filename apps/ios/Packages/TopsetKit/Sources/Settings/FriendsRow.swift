@@ -27,7 +27,7 @@ struct FriendsRow: View {
     static func summary(_ state: FriendsState?) -> String {
         let count = state?.tab.people.filter { !$0.me }.count ?? 0
         switch count {
-        case 0: return "Add friends to cheer and compare"
+        case 0: return "Add friends to race and compare"
         case 1: return "1 friend"
         default: return "\(count) friends"
         }

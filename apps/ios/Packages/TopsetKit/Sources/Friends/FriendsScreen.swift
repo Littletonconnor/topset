@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// Friends, pushed from its card on Today once the lifter has a friend: everyone's
-/// week, each on their own bar with Cheer, races, the trail, and links
+/// week, each on their own bar, races, the trail, and links
 /// to strength, the latest workouts and past races. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
@@ -73,7 +73,7 @@ public struct FriendsScreen: View {
             {
                 RaceResultRow(result: result, colors: week.colors) { revealing = RaceResultRoute(id: result.id) }
             }
-            FriendNewsSection(tab: tab, week: week, sync: sync)
+            FriendNewsSection(week: week, sync: sync)
             // With no race on, the week's trail says more than an offer to start one.
             let racing = races.contains { $0.stage != .asked }
             if !racing { trail(week, tab: tab) }
@@ -83,9 +83,6 @@ public struct FriendsScreen: View {
                 groups: (states.first?.clubs.clubs ?? []).filter { $0.state == .joined }, colors: week.colors,
                 sync: sync,
                 onStart: { self.racing = RaceStart() })
-            if let cheers = CheersText(tab, today: LocalDate.string(for: .now)) {
-                CheersCard(cheers: cheers, colors: week.colors)
-            }
             if racing { trail(week, tab: tab) }
             FriendsMoreCard(
                 tab: tab, challenges: challenges, month: states.first?.month)
@@ -147,7 +144,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {
                 case .strength: StrengthScreen(sex: sex)
-                case .latest: LatestScreen(sync: sync)
+                case .latest: LatestScreen()
                 case .past: PastRacesScreen(sync: sync)
                 case .recap(let month): RecapScreen(period: .month(of: month))
                 }

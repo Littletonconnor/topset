@@ -5,24 +5,17 @@ import SwiftData
 import SwiftUI
 
 /// Everyone's week, one row each: who, how much of their own plan they have
-/// done and their bar, with Cheer beside a friend. The lifter comes first, then
-/// whoever trained last. A row opens that person's week. A friend who hides
+/// done and their bar. The lifter comes first, then whoever trained last. A row opens that person's week. A friend who hides
 /// their days has no bar, and their row opens their workout or their page.
 struct FriendNewsSection: View {
     /// Friends on the Friends screen before "All friends" takes over.
     static let shown = 4
 
-    let tab: FriendsTabRecord
     let week: FriendsWeek
     /// Every friend and not the lifter, for the whole list.
     var everyone = false
     let sync: SyncService
 
-    @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var cheers = 0
-    /// The friend just cheered: a line under their row says where the cheer goes.
-    @State private var cheered: String?
     @State private var opened: Opened?
 
     /// What a row opens over the screen.
@@ -66,7 +59,6 @@ struct FriendNewsSection: View {
             }
         }
         .cardSurface()
-        .cue(.lightTap, trigger: cheers)
         .sheet(item: $opened) { opened in
             switch opened {
             case .week(let person): PersonWeekSheet(personID: person, sync: sync)
@@ -78,65 +70,48 @@ struct FriendNewsSection: View {
     @ViewBuilder
     private func rows(_ friends: [FriendNews], mine: PersonBar?) -> some View {
         if let mine {
-            barRow(mine, line: mine.lastLine(), workout: nil)
+            barRow(mine, last: mine.lastWorkout())
         }
         ForEach(Array(friends.enumerated()), id: \.element.id) { index, item in
             VStack(spacing: 0) {
                 if index > 0 || mine != nil { Divider().padding(.leading, 68) }
                 if let bar = week.bar(of: item.id) {
-                    barRow(bar, line: item.workout == nil ? nil : item.line(), workout: item.workout)
+                    barRow(bar, last: item.lastWorkout())
                 } else {
                     plainRow(item)
-                }
-                if cheered == item.id, item.workout?.cheered == true {
-                    CheerWaitsLine(name: item.name).motionTransition(.fade)
                 }
             }
         }
     }
 
-    private func barRow(_ bar: PersonBar, line: String?, workout: FriendWorkoutRecord?) -> some View {
-        PersonBarRow(bar: bar, line: line, isLink: workout == nil) {
-            opened = .week(bar.id)
-        } trailing: {
-            if let workout { cheerButton(workout, compact: !typeSize.isAccessibilitySize) }
-        }
+    private func barRow(_ bar: PersonBar, last: [String]) -> some View {
+        PersonBarRow(bar: bar, last: last) { opened = .week(bar.id) }
     }
 
     /// A friend with no bar to show.
     private func plainRow(_ item: FriendNews) -> some View {
         Group {
             if let workout = item.workout {
-                SideBySide {
-                    Button {
-                        opened = .workout(workout)
-                    } label: {
-                        words(item)
-                    }
-                    .buttonStyle(.plain)
-                } trailing: {
-                    cheerButton(workout)
+                Button {
+                    opened = .workout(workout)
+                } label: {
+                    link(item)
                 }
             } else {
                 NavigationLink(value: FriendPageRoute(friendID: item.id)) {
-                    HStack(spacing: Space.s2) {
-                        words(item)
-                        Chevron()
-                    }
+                    link(item)
                 }
-                .buttonStyle(.plain)
             }
         }
+        .buttonStyle(.plain)
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s2)
     }
 
-    private func cheerButton(_ workout: FriendWorkoutRecord, compact: Bool = false) -> some View {
-        CheerButton(workout: workout, compact: compact) {
-            if !workout.cheered { cheers += 1 }
-            Motion.animate(.layout) { cheered = workout.cheered ? nil : workout.athleteID }
-            FriendsBook(context: context).toggleCheer(workout, in: tab)
-            sync.schedule()
+    private func link(_ item: FriendNews) -> some View {
+        HStack(spacing: Space.s2) {
+            words(item)
+            Chevron()
         }
     }
 
@@ -162,22 +137,5 @@ struct FriendNewsSection: View {
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Where a cheer goes, under a row just cheered.
-private struct CheerWaitsLine: View {
-    let name: String
-
-    var body: some View {
-        Label("\(name) sees it on Today, and before their next workout", systemImage: "hands.clap.fill")
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.onAccentTint)
-            .padding(Space.s3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.accentTint, in: .rect(cornerRadius: Radius.md))
-            .padding(.leading, 68)
-            .padding(.trailing, Space.s4)
-            .padding(.bottom, Space.s3)
     }
 }

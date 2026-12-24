@@ -348,12 +348,12 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
     func reportFriend(_ input: Operations.ReportFriend.Input) async throws -> Operations.ReportFriend.Output
-    /// Cheers a friend's finished workout. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)`.
     func cheerWorkout(_ input: Operations.CheerWorkout.Input) async throws -> Operations.CheerWorkout.Output
-    /// Takes a cheer back. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `DELETE /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)`.
@@ -1203,7 +1203,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Cheers a friend's finished workout. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)`.
@@ -1216,7 +1216,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Takes a cheer back. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `DELETE /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)`.
@@ -20249,7 +20249,7 @@ package enum Operations {
             }
         }
     }
-    /// Cheers a friend's finished workout. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)`.
@@ -20306,13 +20306,13 @@ package enum Operations {
                 /// Creates a new `NoContent`.
                 package init() {}
             }
-            /// Cheered.
+            /// Nothing changed.
             ///
             /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.CheerWorkout.Output.NoContent)
-            /// Cheered.
+            /// Nothing changed.
             ///
             /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)/responses/204`.
             ///
@@ -20439,57 +20439,6 @@ package enum Operations {
                     }
                 }
             }
-            package struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/workouts/{sessionId}/cheer/PUT/responses/404/content`.
-                @frozen package enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/friends/{id}/workouts/{sessionId}/cheer/PUT/responses/404/content/application\/json`.
-                    case json(Components.Schemas.HttpError)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    package var json: Components.Schemas.HttpError {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                package var body: Operations.CheerWorkout.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                package init(body: Operations.CheerWorkout.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// Not friends, or no such workout.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/put(cheerWorkout)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.CheerWorkout.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            package var notFound: Operations.CheerWorkout.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
             /// Undocumented response.
             ///
             /// A response with a code that is not documented in the OpenAPI document.
@@ -20521,7 +20470,7 @@ package enum Operations {
             }
         }
     }
-    /// Takes a cheer back. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `DELETE /v1/friends/{id}/workouts/{sessionId}/cheer`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)`.
@@ -20578,13 +20527,13 @@ package enum Operations {
                 /// Creates a new `NoContent`.
                 package init() {}
             }
-            /// Taken back.
+            /// Nothing changed.
             ///
             /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.UncheerWorkout.Output.NoContent)
-            /// Taken back.
+            /// Nothing changed.
             ///
             /// - Remark: Generated from `#/paths//v1/friends/{id}/workouts/{sessionId}/cheer/delete(uncheerWorkout)/responses/204`.
             ///

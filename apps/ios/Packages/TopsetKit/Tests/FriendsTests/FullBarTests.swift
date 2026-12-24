@@ -40,6 +40,14 @@ struct FullBarTests {
         #expect(full(mine: 1, friends: 1)?.others.map(\.name) == ["Jo"])
     }
 
+    @Test("friends who filled theirs are named, up to three")
+    func names() {
+        #expect(FriendsText.everyone([]) == nil)
+        #expect(FriendsText.everyone(["Jo"]) == "Jo")
+        #expect(FriendsText.everyone(["Jo", "Riley", "Maya"]) == "Jo, Riley and Maya")
+        #expect(FriendsText.everyone(["Jo", "Riley", "Maya", "Theo"]) == "Jo, Riley and 2 others")
+    }
+
     @Test("waits for every workout the lifter planned")
     func short() {
         #expect(full(mine: 2, friends: 1) == nil)

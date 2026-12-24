@@ -20,7 +20,7 @@ struct PersonBarTests {
     private func workout(_ date: String, _ name: String, metres: Double? = nil) -> FriendWorkoutRecord {
         FriendWorkoutRecord(
             sessionID: "ses_\(date)", athleteID: "r", displayName: "Riley Chen", name: name, localDate: date,
-            minutes: 50, metres: metres, lifts: [], cheeredBy: [], cheered: false)
+            minutes: 50, metres: metres, lifts: [])
     }
 
     private func tab(_ latest: [FriendWorkoutRecord]) -> FriendsTabRecord {

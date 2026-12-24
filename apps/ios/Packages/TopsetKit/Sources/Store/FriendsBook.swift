@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import os
 
-/// Every write the Friends screens make: cheers, the sharing switches, and
+/// Every write the Friends screens make: the sharing switches, and
 /// remove, block and report. Each lands in the phone's copy first and is
 /// queued in the outbox in the same save, so the tab changes at once.
 @MainActor
@@ -28,30 +28,6 @@ public struct FriendsBook {
         var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == friendID })
         descriptor.fetchLimit = 1
         return Diagnostics.attempt { try context.fetch(descriptor) }?.first?.page
-    }
-
-    /// Cheers a friend's workout, or takes the cheer back.
-    public func toggleCheer(_ workout: FriendWorkoutRecord, me: CheererRecord, at date: Date = .now) {
-        guard let state = state() else { return }
-        let on = !workout.cheered
-        var tab = state.tab
-        tab.latest = tab.latest.map { $0.id == workout.id ? Self.cheering($0, on: on, by: me) : $0 }
-        state.apply(tab, at: date)
-        if let stored = pageState(of: workout.athleteID), var page = stored.page {
-            page.workouts = page.workouts.map { $0.id == workout.id ? Self.cheering($0, on: on, by: me) : $0 }
-            stored.apply(page, at: date)
-        }
-        let recordID = "\(workout.athleteID):\(workout.sessionID)"
-        Outbox.enqueue(on ? .cheerWorkout : .uncheerWorkout, recordID: recordID, in: context, at: date)
-        commit("friends.cheer")
-    }
-
-    static func cheering(_ workout: FriendWorkoutRecord, on: Bool, by me: CheererRecord) -> FriendWorkoutRecord {
-        var changed = workout
-        changed.cheered = on
-        changed.cheeredBy.removeAll { $0.athleteID == me.athleteID }
-        if on { changed.cheeredBy.append(me) }
-        return changed
     }
 
     /// Sets what every friend sees.
