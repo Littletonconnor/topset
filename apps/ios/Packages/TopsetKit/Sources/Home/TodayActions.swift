@@ -29,6 +29,8 @@ struct TodayActions: View {
                 .buttonStyle(.plain)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+                // Two names side by side: any larger and each is cut to a few letters.
+                .inFixedShape()
                 .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 .padding(.top, Space.s1)
             }

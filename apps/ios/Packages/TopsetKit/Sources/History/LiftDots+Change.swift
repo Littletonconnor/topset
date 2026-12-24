@@ -18,6 +18,8 @@ nonisolated extension LiftDots {
             }
             return .note(String(localized: "On \(day)"))
         }
+        // The percent is already counted from the first workout, so it only needs the day.
+        if measure == .gain { return .note(ExerciseScreen.since(first.date)) }
         if let best = bestBeforeBreak(dots, now: now, measure) {
             let day = best.date.formatted(.dateTime.month(.abbreviated).day())
             return .note(String(localized: "Your best is \(text(best.value, measure)), from \(day)"))
@@ -54,7 +56,7 @@ nonisolated extension LiftDots {
 
     /// "60 lb" or "2 reps".
     static func text(_ value: Double, _ measure: Measure) -> String {
-        "\(decimalText(value)) \(measure.unit(value))"
+        [measure.number(value), measure.unit(value)].compactMap { $0 }.joined(separator: " ")
     }
 
     static func labelled(_ dots: [Dot]) -> [Dot] {

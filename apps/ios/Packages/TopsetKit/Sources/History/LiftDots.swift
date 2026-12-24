@@ -16,6 +16,8 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case help
         /// Most reps in a set, where no weight is logged.
         case reps
+        /// Percent the est. max moved from the range's first workout, for a friend who keeps weights private.
+        case gain
 
         var title: String {
             switch self {
@@ -23,13 +25,22 @@ nonisolated struct LiftDots: Hashable, Sendable {
             case .added: String(localized: "Added weight")
             case .help: String(localized: "Help")
             case .reps: String(localized: "Most reps")
+            case .gain: String(localized: "Gain")
             }
         }
 
-        /// "lb", "kg", "reps" or "rep".
-        func unit(_ value: Double) -> String {
-            guard self == .reps else { return WeightUnit.current.symbol }
-            return value == 1 ? String(localized: "rep") : String(localized: "reps")
+        /// "lb", "kg", "reps" or "rep"; nil for a percent, which carries its own sign.
+        func unit(_ value: Double) -> String? {
+            switch self {
+            case .weight, .added, .help: WeightUnit.current.symbol
+            case .reps: value == 1 ? String(localized: "rep") : String(localized: "reps")
+            case .gain: nil
+            }
+        }
+
+        /// "215", or "+6.1%".
+        func number(_ value: Double) -> String {
+            self == .gain ? "\(value > 0 ? "+" : "")\(decimalText(value))%" : decimalText(value)
         }
     }
 
@@ -88,6 +99,12 @@ nonisolated struct LiftDots: Hashable, Sendable {
                     isLight: light.contains(session.id))
             }
         }
+        self.init(
+            measure, all, since: start, frequency: LiftFrequency(history, since: start, now: today))
+    }
+
+    /// Dots worked out beforehand, oldest first; the ones from before `start` only say there is more to see.
+    init(_ measure: Measure, _ all: [Dot], since start: Date, frequency: LiftFrequency) {
         let dots = all.filter { $0.date >= start }
         self.measure = measure
         self.dots = dots
@@ -102,7 +119,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         now = current
         change =
             current.map { Self.change(line, now: $0, measure) } ?? .note(all.isEmpty ? Self.startNote : Self.emptyNote)
-        frequency = LiftFrequency(history, since: start, now: today)
+        self.frequency = frequency
     }
 
     static var startNote: String { String(localized: "Your first working set starts the chart.") }
@@ -129,6 +146,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case .added: return shown(work.map { $0.loadLb ?? 0 }.max() ?? 0)
         case .help: return shown(work.map { $0.loadLb ?? 0 }.min() ?? 0)
         case .reps: return work.compactMap(\.reps).max().map(Double.init)
+        case .gain: return nil
         }
     }
 

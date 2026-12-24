@@ -1,4 +1,4 @@
-// The limits a new insight must fit: the lifter's dismissals, Highlights'
+// The limits a new insight must fit: the lifter's dismissals, Your progress's
 // three slots, the daily posting limit and one open question per connection.
 import { and, count, eq, gte } from "drizzle-orm";
 import type { InsightSeries } from "@topset/schema/insight.ts";
@@ -78,7 +78,7 @@ export function limitRefusal(
     return failure(
       "stack_full",
       {
-        message: `Highlights holds ${STACK_SLOTS} AI findings and is full.`,
+        message: `Your progress holds ${STACK_SLOTS} AI findings and is full.`,
         fix: "update_insight or resolve_insight one of yours first, or post nothing.",
       },
       { active },

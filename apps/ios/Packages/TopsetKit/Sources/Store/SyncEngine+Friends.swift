@@ -51,6 +51,7 @@ extension SyncEngine {
         let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
         let pages = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<FriendPageState>()) } ?? []
         for page in pages where !friendIDs.contains(page.id) { modelContext.delete(page) }
+        pruneFriendLifts(to: tab, now: now)
         if let pulledFriendDetailsAt, now.timeIntervalSince(pulledFriendDetailsAt) < Self.friendDetailsInterval {
             return
         }

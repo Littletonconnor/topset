@@ -31,7 +31,7 @@ struct DotChart: View {
                 PointMark(x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value))
                     .symbolSize(0)
                     .annotation(position: .top, spacing: Space.s2) {
-                        Text(verbatim: decimalText(dot.value))
+                        Text(verbatim: lift.measure.number(dot.value))
                             .font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
                     }
             }
@@ -49,7 +49,7 @@ struct DotChart: View {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
                 AxisValueLabel(horizontalSpacing: Space.s2) {
-                    if let number = value.as(Double.self) { Text(verbatim: decimalText(number)) }
+                    if let number = value.as(Double.self) { Text(verbatim: lift.measure.number(number)) }
                 }
                 .foregroundStyle(Palette.ink2)
             }

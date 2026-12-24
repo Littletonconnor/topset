@@ -82,6 +82,8 @@ export const Friend = z.object({
   friends_since: Instant.nullable(),
   /** null when this friend doesn't share days trained. */
   week: FriendWeek.nullable(),
+  /** Every lift they trained in the last 12 weeks, so History knows whose it can show; empty unless they share days and strength. */
+  lifts: z.array(z.string()).default([]),
 });
 
 export const StrengthRow = z.object({
@@ -166,6 +168,7 @@ export const FriendReportSpec = z.object({
   reason: z.enum(["name", "photo", "pretending", "spam", "other"]),
 });
 
+export type FriendTopSet = z.infer<typeof FriendTopSet>;
 export type FriendLink = z.infer<typeof FriendLink>;
 export type FriendInvite = z.infer<typeof FriendInvite>;
 export type FriendSharing = z.infer<typeof FriendSharing>;

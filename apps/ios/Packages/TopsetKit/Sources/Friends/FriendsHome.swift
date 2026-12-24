@@ -6,7 +6,7 @@ import Store
 /// challenges rather than on every redraw of Home (RFC 0008): everyone's
 /// bar, the trail, the closest challenge and the last friend who trained.
 struct FriendsHome: Equatable {
-    /// Finished workouts before the invite card first shows: never on day one.
+    /// Finished workouts before the invite row first shows: never on day one.
     static let workoutsBeforeInvite = 2
 
     let key: Int
@@ -46,7 +46,7 @@ struct FriendsHome: Equatable {
         LocalDate.date(from: today).map { FriendsWeek.monday(of: $0) } ?? ""
     }
 
-    /// The invite card shows before the first friend, from the second
+    /// The invite row shows before the first friend, from the second
     /// finished workout, until the lifter closes it.
     static func showsInvite(hasFriends: Bool, closed: Bool, finished: Int) -> Bool {
         !hasFriends && !closed && finished >= workoutsBeforeInvite

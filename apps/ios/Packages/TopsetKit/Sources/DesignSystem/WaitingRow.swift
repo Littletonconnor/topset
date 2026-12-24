@@ -1,0 +1,89 @@
+import SwiftUI
+
+/// One thing waiting for the lifter's answer on Today: a check-in, an AI's
+/// draft, a race to answer. Each feature makes its own, and Home lists them
+/// together, so every one reads and works the same way.
+public struct WaitingItem: Identifiable {
+    public let id: String
+    public let title: String
+    public let detail: String
+    /// The pill's one word: "See", "Review", "Answer".
+    public let button: String
+    let mark: AnyView
+    let open: () -> Void
+
+    /// - Parameter mark: who or what it is from, drawn at `WaitingRow.mark` points square.
+    public init(
+        id: String, title: String, detail: String, button: String, mark: some View,
+        open: @escaping () -> Void
+    ) {
+        self.id = id
+        self.title = title
+        self.detail = detail
+        self.button = button
+        self.open = open
+        self.mark = AnyView(mark)
+    }
+}
+
+/// A `WaitingItem` as a row: its mark, what it is, one line under it and one
+/// pill. Tapping anywhere on the row does what the pill does.
+public struct WaitingRow: View {
+    /// The mark's side, so every row's words line up.
+    public static let mark: CGFloat = 36
+
+    private let item: WaitingItem
+
+    public init(_ item: WaitingItem) {
+        self.item = item
+    }
+
+    /// At the accessibility text sizes the button moves under the words.
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
+    public var body: some View {
+        let layout =
+            stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s3))
+            : AnyLayout(HStackLayout(spacing: Space.s3))
+        layout {
+            HStack(spacing: Space.s3) {
+                item.mark.frame(width: Self.mark, height: Self.mark).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: item.title).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
+                    Text(verbatim: item.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            if !stacked { Spacer(minLength: Space.s2) }
+            Button(item.button, action: item.open).buttonStyle(.pillProminent)
+        }
+        .padding(.vertical, stacked ? Space.s4 : Space.s2)
+        .padding(.leading, Space.s4)
+        .padding(.trailing, Space.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+        .onTapGesture(perform: item.open)
+        // One element: the row reads as its text, and its one action is the button.
+        .accessibilityElement(children: .combine)
+    }
+}
+
+#Preview {
+    VStack(spacing: 0) {
+        WaitingRow(
+            WaitingItem(
+                id: "1", title: "Week 3 check-in", detail: "2 of 4 days", button: "Read",
+                mark: Image(systemName: "checklist")
+            ) {})
+        WaitingRow(
+            WaitingItem(
+                id: "2", title: "A new program", detail: "Claude · new program", button: "Review",
+                mark: AIMark(client: "claude", size: WaitingRow.mark)
+            ) {})
+    }
+    .cardSurface()
+    .padding()
+    .background(Palette.bg)
+}

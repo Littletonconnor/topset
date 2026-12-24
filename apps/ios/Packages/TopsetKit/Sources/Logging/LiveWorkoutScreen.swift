@@ -175,6 +175,8 @@ struct LiveWorkoutScreen: View {
             .task(id: workout.id) {
                 await log.learnRatingOffset(for: workout)
                 loadCalibration()
+                // After the first lift opens, which puts a keypad away.
+                if ScreenTour.current == "workout-keypad", let set = progress.current { type(set, .weight) }
             }
             .onChange(of: open) {
                 leaving = nil
@@ -186,7 +188,6 @@ struct LiveWorkoutScreen: View {
             .onAppear {
                 loadPlan()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
-                if ScreenTour.current == "workout-keypad", let set = progress.current { type(set, .weight) }
             }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
