@@ -52,7 +52,7 @@ export const AddNoteInput = z.object({
     "What the note sits on: an exercise id, a session id from get_sessions, a program id, a day_key, or the athlete id.",
   ),
   kind: NoteKind.exclude(["block_review"]).describe(
-    "note for anything the lifter tells you; debrief after a session; check_in for a weekly check-in you don't save as a report.",
+    "note for anything the lifter tells you; debrief after a session; check_in for a weekly recap you don't save as a report.",
   ),
   body: NoteBody.describe("The note, in the lifter's words where you have them."),
   pinned: z
@@ -81,7 +81,7 @@ export const SaveReportInput = z
       .min(1)
       .max(6)
       .describe(
-        "1–3 lifts for a weekly report, up to 6 for a block, each trained in the period, with one comment each.",
+        "1–3 lifts for a weekly report, up to 6 for a program, each trained in the period, with one comment each.",
       ),
     volume: z
       .string()
@@ -97,7 +97,7 @@ export const SaveReportInput = z
       .array(z.string().min(1).max(140))
       .max(3)
       .optional()
-      .describe("Block reports only: up to 3 things to keep doing in the next block."),
+      .describe("Program recaps (block) only: up to 3 things to keep doing next."),
     next: z.string().min(1).max(280).describe("What happens next, in plain words. Every report ends with it."),
     proposal_id: ProposalID.optional().describe("Your pending proposal that acts on this report, to show beside it."),
     ...writeInput,
@@ -107,7 +107,7 @@ export const SaveReportInput = z
     path: ["lifts"],
   })
   .refine((input) => input.kind === "block" || input.carry_forward === undefined, {
-    message: "carry_forward is for block reports only",
+    message: "carry_forward is for program recaps (block) only",
     path: ["carry_forward"],
   });
 
@@ -120,7 +120,7 @@ export const SaveReportOutput = z.object({
     period: z.object({ from: LocalDate, to: LocalDate }),
   }),
   figures: ReportFigures,
-  /** null when the lifter turned off Save check-ins (status "shown"). */
+  /** null when the lifter turned off Save recaps (status "shown"). */
   note_id: NoteID.nullable(),
   /** The weekly check-in on the lifter's Home was updated: needs home:write and a series the lifter kept. */
   home_updated: z.boolean().default(false),

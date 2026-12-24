@@ -12,6 +12,8 @@ public enum ProgramsRoute: Equatable, Sendable {
     case connectAI
     /// Start a workout from a program day.
     case startDay(ProgramDay)
+    /// "What's next?", in the program's last week.
+    case whatsNext(WeeklyCheckIn)
     /// Start a tracked run or walk.
     case trackRun
 }

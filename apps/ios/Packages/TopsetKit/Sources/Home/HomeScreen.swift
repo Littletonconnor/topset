@@ -43,8 +43,10 @@ public enum HomeRoute: Equatable, Sendable {
     case body
     /// The finished program again, from next Monday.
     case startAgain
-    /// A week's check-in: goals, highlights and, in a block's last week, the next block.
-    case checkIn(WeeklyCheckIn)
+    /// How a finished week of the running program went, on its page.
+    case week(Int)
+    /// "What's next?", in the program's last week.
+    case whatsNext(WeeklyCheckIn)
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
     /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.

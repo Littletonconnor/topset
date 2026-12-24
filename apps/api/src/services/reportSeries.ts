@@ -85,7 +85,7 @@ export async function updateCheckIn(
     figures: card.figures,
     action: {
       kind: "read_report",
-      label: "Read check-in",
+      label: "Read recap",
       aside: null,
       proposal_id: null,
       exercise_id: null,

@@ -6,9 +6,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One program, week first: which week of the block you're in and the
-/// selected week's days as rows you tick through, then a waiting change from
-/// your AI, then the block's Goals and Check-ins behind a row each. A day
+/// One program, week first: which week you're in and the selected week's days
+/// as rows you tick through. A finished week says how it went under its days;
+/// this week and the ones ahead keep the program's goals behind a row. Then a
+/// waiting change from your AI. A day
 /// opens its exercises; Edit opens the editor; Start begins the
 /// next planned day; ⋯ stops it, keeping its place. Before it starts, its
 /// start date can move; once stopped or finished, it shows what the run came
@@ -55,23 +56,30 @@ struct ProgramScreen: View {
     @State var resumeAt: Int?
     @State var confirmingResume = false
     @State var showingVersions = false
-    /// The block's recap, worked out when the workouts change.
+    /// The program's recap, worked out when the workouts change.
     @State var recap: BlockRecap?
     /// A start date just picked; the program moves to it.
     @State var pickedStart: Date?
     @State var showingGoals = false
-    @State var showingCheckIns = false
     /// The Goals row's line, worked out when the goals or the program's dates change, never in `body`.
     @State var goalsText = ""
-    /// This program's block goals, in the order they were set.
+    /// The program's last week while it runs, which asks what's next; nil before it.
+    @State var lastWeek: WeeklyCheckIn?
+    /// When the lifter last answered what's next, so its row says so.
+    @AppStorage(BlockReviewer.answeredAtKey) var nextAnsweredAt = 0.0
+    /// The week to open on, from Today; nil opens on this week.
+    private let startWeek: Int?
+    /// This program's goals, in the order they were set.
     @Query var blockGoals: [LifterGoal]
 
     init(
-        program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void,
+        program: Program, startWeek: Int? = nil, onRoute: @escaping (ProgramsRoute) -> Void,
+        onDelete: @escaping (Program) -> Void,
         onCopy: @escaping (Program) -> Void, onRunAgain: @escaping (Program) -> Void,
         onChangeLog: @escaping () -> Void
     ) {
         self.program = program
+        self.startWeek = startWeek
         self.onRoute = onRoute
         self.onDelete = onDelete
         self.onCopy = onCopy
@@ -97,11 +105,11 @@ struct ProgramScreen: View {
                 if let plan, let calendar {
                     weekSection(plan, calendar: calendar)
                 }
+                weekFollowUp
                 if let change {
                     WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
                 }
-                recapSection
-                blockSection
+                if !isActive || week == currentWeek { recapSection }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -149,9 +157,6 @@ struct ProgramScreen: View {
             dayScreen(day)
         }
         .navigationDestination(isPresented: $showingGoals) { GoalsScreen(program: program) }
-        .navigationDestination(isPresented: $showingCheckIns) {
-            CheckInsScreen(program: program, onRoute: onRoute)
-        }
         .onChange(of: pickedStart) {
             guard let pickedStart else { return }
             ProgramBook(context: context).start(program, on: pickedStart)
@@ -162,8 +167,15 @@ struct ProgramScreen: View {
         }
         .task(id: recapKey) { await loadRecap() }
         .task(id: openingsKey) { loadOpenings() }
+        .task(id: goalsKey) { await loadGoals() }
         .onAppear {
-            showThisWeek()
+            // Back from a page of this week or another, the week stays picked.
+            if followedWeek == nil {
+                showThisWeek()
+                if let startWeek { week = startWeek }
+            } else {
+                followToday()
+            }
             countRun()
         }
         .onChange(of: isActive) {
@@ -200,22 +212,6 @@ extension ProgramScreen {
     }
 
     var isActive: Bool { program.status == .active }
-
-    /// Selects the calendar's week now.
-    func showThisWeek() {
-        let now = program.calendar?.currentWeek() ?? 1
-        week = now
-        followedWeek = now
-    }
-
-    /// A screen left open overnight: once today is in a new week, select it,
-    /// unless the lifter had moved to another week.
-    func followToday() {
-        let now = program.calendar?.currentWeek() ?? 1
-        guard now != followedWeek else { return }
-        if week == followedWeek { week = now }
-        followedWeek = now
-    }
 
     /// In use but before its first day: one start card in place of the week bar's card.
     var startsLater: Bool { program.isInUse && program.calendar?.hasStarted() == false }

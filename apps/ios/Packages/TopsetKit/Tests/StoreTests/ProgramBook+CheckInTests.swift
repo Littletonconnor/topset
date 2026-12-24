@@ -35,13 +35,11 @@ extension ProgramBookTests {
         #expect(book.blockCheckIn(at: Self.day(-3), defaults: defaults) == nil)
         let checkIn = try #require(book.blockCheckIn(at: Self.day(2), defaults: defaults))
         #expect(checkIn.programID == program.id)
-        #expect(checkIn.block == 1)
-        #expect(checkIn.next == 2)
+        #expect(checkIn.programName == program.name)
         #expect(checkIn.weeks == 6)
-        #expect(checkIn.lighterLastWeek)
+        #expect(!checkIn.isTest)
         #expect(Calendar.current.isDate(checkIn.endsOn, inSameDayAs: Self.day(6)))
         #expect(Calendar.current.isDate(checkIn.startsOn, inSameDayAs: Self.day(7)))
-        #expect(checkIn.summary == "Build · 6 weeks · deload in week 6")
 
         // Another program: a run of blocks under one name would have its check-in.
         var short = Self.plan
@@ -86,6 +84,26 @@ extension ProgramBookTests {
         let checkIn = try #require(book.blockCheckIn(at: Self.day(2), defaults: defaults))
         book.answer(checkIn, off: [], defaults: defaults)
         #expect(book.blockCheckIn(at: Self.day(2), defaults: defaults) == nil)
+        #expect(book.answer(to: checkIn, defaults: defaults) == [])
+    }
+
+    @Test("the last week asks what's next and says what each lift came to; the week before it doesn't")
+    func whatsNext() throws {
+        let defaults = try freshDefaults()
+        let program = book.start(Self.sixWeeks, startOn: Self.day(-35), at: Self.day(-36))
+        try logBench(sessions: 4, from: -34)
+        let builder = CheckInBuilder(context: container.mainContext, defaults: defaults)
+        let due = try #require(builder.due(at: Self.day(2)))
+        #expect(due.week == 6)
+        #expect(due.asksWhatsNext)
+        let bench = try #require(due.results.first)
+        #expect(bench.exerciseID == "barbell-bench-press")
+        #expect(bench.isUp)
+        #expect(bench.goal == nil)
+        // The last week over, it is a week like any other.
+        let over = try #require(builder.checkIn(for: program, week: 6, at: Self.day(8)))
+        #expect(!over.asksWhatsNext)
+        #expect(over.suggestion == nil)
     }
 
     @Test("once the block ends, the next one starts the day after with the same plan, as block 2")
@@ -103,9 +121,7 @@ extension ProgramBookTests {
         #expect(book.activeProgram()?.id == next.id)
         #expect(first.status == .inactive)
         #expect(book.startNextBlock(at: Self.day(1), defaults: defaults) == nil)
-        // In the new block's last week, its check-in counts the run before it.
-        let checkIn = try #require(book.blockCheckIn(at: Self.day(37), defaults: defaults))
-        #expect(checkIn.block == 2)
+        #expect(BlockReviewer(context: container.mainContext).blockNumber(of: next) == 2)
     }
 
     @Test("a block nobody trained in lately ends without starting another")

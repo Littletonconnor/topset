@@ -8,5 +8,5 @@ export const ProgramFocus = z
   .max(2)
   .default([])
   .describe(
-    "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+    "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
   );

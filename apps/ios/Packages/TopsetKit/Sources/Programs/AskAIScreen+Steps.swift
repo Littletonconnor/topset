@@ -82,7 +82,7 @@ extension AskAIScreen {
     static func intro(_ choice: AskAIChoice, topic: AskTopic = .newProgram) -> String {
         guard let client = choice.selected else {
             return topic == .newProgram
-                ? String(localized: "Pick what this block is for, then connect the AI you already use to build it.")
+                ? String(localized: "Pick what this program is for, then connect the AI you already use to build it.")
                 : String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
         }
         let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
@@ -94,7 +94,7 @@ extension AskAIScreen {
         }
         let builder = choice.entries.count == 1 ? client.name : String(localized: "Your AI")
         return String(
-            localized: "Pick what this block is for. \(builder) builds it from your training, for you to review.")
+            localized: "Pick what this program is for. \(builder) builds it from your training, for you to review.")
     }
 
     static func firstStepTitle(_ client: AIClient) -> String {

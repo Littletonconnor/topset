@@ -34,7 +34,7 @@ enum Route: Sendable {
     case deleteExercise(id: String)
     /// Undoes a change from the change log, as a new change that points at it.
     case undoChange(id: String)
-    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     case listReports
     /// Creates or replaces the signed-in lifter's profile. Idempotent, so the outbox can resend.
     case putMe
@@ -56,7 +56,7 @@ enum Route: Sendable {
     case deleteGym(id: String)
     /// The AIs the lifter has connected and not disconnected, oldest first.
     case listConnections
-    /// Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.
+    /// Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.
     case putConnectionPreferences(id: String)
     /// Disconnects an AI: its tokens stop working at once, and its history stays attributed.
     case deleteConnection(id: String)

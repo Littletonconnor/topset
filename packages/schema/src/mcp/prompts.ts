@@ -52,7 +52,7 @@ export const PROMPTS: readonly PromptContract[] = [
   },
   {
     name: "weekly_check_in",
-    title: "Weekly check-in",
+    title: "How last week went",
     description:
       "Last week against the plan: lifts, hard sets, recovery, at most 2 proposed changes, saved as a report.",
     args: {},
@@ -67,8 +67,8 @@ export const PROMPTS: readonly PromptContract[] = [
   },
   {
     name: "review_block",
-    title: "Review my block",
-    description: "The block that just ended, start to end: what worked and what to carry forward.",
+    title: "How my program went",
+    description: "The program that just ended, start to end: what worked and what to carry forward.",
     args: {},
     scopes: ["training:read"],
   },

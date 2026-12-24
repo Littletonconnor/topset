@@ -54,12 +54,6 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **How blocks and check-ins should work** (since 24 Dec; thread "Make
-      blocks and check-ins make sense";
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
-      at the bottom). A, recommended: both words go, and tapping a finished
-      week shows how it went. B: the same screens in plain words. C: no weekly
-      read, only a suggestion when there is one.
 
 ### Try on your phone
 

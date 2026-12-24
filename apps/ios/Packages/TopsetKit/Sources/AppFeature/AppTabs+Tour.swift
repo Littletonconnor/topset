@@ -21,8 +21,15 @@ extension AppTabs {
             practice = PracticeStart(page: page)
         } else {
             sheet = tourSheet(screen)
-            if screen == "checkin" { Task { await openLatestCheckIn() } }
+            if screen == "whats-next" { Task { await openWhatsNext() } }
         }
+    }
+
+    /// Needs a lifter in a program's last week, such as the last-week seed.
+    private func openWhatsNext() async {
+        guard let review = await CheckInBuilder.due(in: context.container, at: .now), review.asksWhatsNext
+        else { return }
+        sheet = .whatsNext(review)
     }
 
     /// The sheet a screen's name opens; nil for a name with none.
@@ -43,8 +50,8 @@ extension AppTabs {
 }
 
 extension AppTabs {
-    /// A program waiting for its first day takes over on it. A block that ended
-    /// starts the next one, as its check-in said: the review is worked out off
+    /// A program waiting for its first day takes over on it. One that ended
+    /// starts again, as What's next? said: the review is worked out off
     /// the main actor, the start written here. Then a program day logged before
     /// its start moves the start.
     func catchUpProgram() async {

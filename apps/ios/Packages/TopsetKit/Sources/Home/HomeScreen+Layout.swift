@@ -76,9 +76,9 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
-        // The check-in reads every lift's sessions: worked out off the main actor.
+        // How the week went reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
-        // Back from a break, last week's empty check-in can wait.
+        // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
         opening = today.opens(now: now).map { next in
             activeProgram.map { ProgramBook(context: context).opening(next.day, in: $0, on: next.date) }
@@ -114,13 +114,14 @@ extension HomeScreen {
         }
     }
 
-    /// The check-in and any AI's drafts, as rows of one card.
+    /// How last week went and any AI's drafts, as rows of one card.
     @ViewBuilder
     var waiting: some View {
         let drafts = proposals.filter { $0.isPending(now: now) }
         if checkIn != nil || !drafts.isEmpty {
             WaitingCard(
-                checkIn: checkIn, drafts: drafts, onCheckIn: { onRoute(.checkIn($0)) },
+                review: checkIn, drafts: drafts,
+                onWeek: { onRoute($0.asksWhatsNext ? .whatsNext($0) : .week($0.week)) },
                 onReview: { onRoute(.review(proposalID: $0.id)) })
         }
     }

@@ -59,7 +59,7 @@ The parts are ordered by how often the mistake occurs and how much attention it 
 
 ### 3. One voice, tone by moment
 
-The voice is a knowledgeable training partner: calm, plain and exact. It never changes. Where copy explains training (programs, blocks, progression, effort, volume), it reads as an expert strength coach would write it: precise terms with a plain gloss on first use, the reason behind each rule in a clause, and figures that match the training math exactly. The tone follows the moment:
+The voice is a knowledgeable training partner: calm, plain and exact. It never changes. Where copy explains training (programs, progression, effort, volume), it reads as an expert strength coach would write it: precise terms with a plain gloss on first use, the reason behind each rule in a clause, and figures that match the training math exactly. The tone follows the moment:
 
 - **Mid-workout:** terse. Numbers first, fragments allowed in labels: "315 × 5 @ 8", "Rest, 90 s".
 - **Setup and empty states:** welcoming and concrete about the next step.
@@ -70,6 +70,7 @@ The voice is a knowledgeable training partner: calm, plain and exact. It never c
 
 - Talk to the lifter as "you". Name Topset, the AI ("Claude", or "your AI" when several or none are connected) or the thing that acts. Never "we", which leaves the reader guessing who [[5]](#sources).
 - Use the lifter's words: workout, set, program, draft, version, best. Name the AI app they use. Technical terms (MCP, e1RM) appear only where the lifter needs them, with a plain gloss on first use.
+- "Program" is the one word for a plan and the weeks it runs. Never "block", "check-in" or "report" to a lifter: a finished week is "How week 3 went", the end of a program asks "What's next?", and what an AI wrote about either is its recap.
 - Loads in the lifter's unit, pounds or kilograms, written `load × reps @ RPE`, RPE as whole numbers of reps in reserve.
 - Sentence case everywhere; `›` for a path in the app: "You › AI connections". "Tap", never "click".
 - No exclamation marks, emoji or interjections ("oops").

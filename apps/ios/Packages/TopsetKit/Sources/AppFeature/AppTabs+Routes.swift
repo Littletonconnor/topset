@@ -34,7 +34,8 @@ extension AppTabs {
         case .startAgain:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
-        case .checkIn(let checkIn): sheet = .checkIn(checkIn)
+        case .week(let week): openWeek(week)
+        case .whatsNext(let review): sheet = .whatsNext(review)
         case .recap(let period): sheet = .recap(period)
         case .newProgram(let start):
             selection = .programs
@@ -53,6 +54,7 @@ extension AppTabs {
         case .exercise(let id): sheet = .exercise(id)
         case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
         case .connectAI: sheet = .connectAI
+        case .whatsNext(let review): sheet = .whatsNext(review)
         case .trackRun:
             // One run at a time: a run under way opens again.
             if runs.current != nil {

@@ -10,21 +10,13 @@ import Training
 public struct CheckInBuilder {
     /// Days a finished week's check-in waits on Today before it steps aside.
     public static let cardDays = 7
-    /// The check-in highlights' keys the lifter has seen, per program.
-    static func seenKey(_ programID: String) -> String { "checkIn.seen.\(programID)" }
     /// The weeks whose check-in the lifter opened, per program.
     static func openedKey(_ programID: String) -> String { "checkIn.opened.\(programID)" }
-    /// The highlights whose button the lifter used, per check-in, so none runs twice.
-    static func actedKey(_ checkIn: WeeklyCheckIn) -> String { "checkIn.acted.\(checkIn.programID).\(checkIn.week)" }
+    /// Whether the lifter took a week's suggestion or put it away, so it neither runs twice nor asks again.
+    static func answeredKey(_ programID: String, week: Int) -> String { "checkIn.answered.\(programID).\(week)" }
 
-    public static func acted(on checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard) -> Set<String> {
-        Set(defaults.stringArray(forKey: actedKey(checkIn)) ?? [])
-    }
-
-    public static func setActed(
-        _ keys: Set<String>, on checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard
-    ) {
-        defaults.set(keys.sorted(), forKey: actedKey(checkIn))
+    public static func setAnswered(_ answered: Bool, on checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard) {
+        defaults.set(answered, forKey: answeredKey(checkIn.programID, week: checkIn.week))
     }
 
     /// When the lifter last opened a check-in, so Home can drop its card.
@@ -70,8 +62,8 @@ public struct CheckInBuilder {
         return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
-    /// The check-in Today offers: in a block's last week, that week's, which
-    /// holds the next block; otherwise last week's, until it is opened or a
+    /// The week Today offers: in the program's last week, that week's, which
+    /// asks what's next; otherwise last week's, until it is opened or a
     /// week has passed.
     public func due(at date: Date = .now, calendar: Calendar = .current) -> WeeklyCheckIn? {
         let reviewer = BlockReviewer(context: context)
@@ -93,13 +85,14 @@ public struct CheckInBuilder {
         Self.weeks(of: program, at: date)
     }
 
-    /// The weeks with a check-in, newest first, from the program's own dates:
+    /// The finished weeks, newest first, up to where a stopped program stopped, from the program's own dates:
     /// no fetch, so a screen can read it while it draws.
     public static func weeks(of program: Program, at date: Date = .now) -> [Int] {
         guard let schedule = program.calendar, schedule.hasStarted(now: date) else { return [] }
-        let week = schedule.week(of: date)
-        let finished = program.status == .active ? min(week - 1, schedule.weeks) : schedule.weeks
-        let last = program.status == .active && week == schedule.weeks ? week : finished
+        let last =
+            program.status == .active
+            ? min(schedule.week(of: date) - 1, schedule.weeks)
+            : min(program.endedAt.map { schedule.week(of: $0) } ?? schedule.weeks, schedule.weeks)
         return last >= 1 ? Array((1...last).reversed()) : []
     }
 
@@ -120,27 +113,31 @@ public struct CheckInBuilder {
         let days = dayCounts(plan: plan, schedule: schedule, through: week)
         let saved = report(from: first, to: last)
         var checkIn = WeeklyCheckIn(
-            programID: program.id, programName: program.name, block: reviewer.blockNumber(of: program), week: week,
-            weeks: schedule.weeks, firstDay: first, lastDay: last, daysDone: days.done, daysPlanned: days.planned,
-            hardSets: hardSets(from: first, to: end), ratingShift: nil, goals: goals.map(\.line),
-            muscles: [], highlights: CheckInHighlights.of(CheckInInput()),
-            nextBlock: week == schedule.weeks ? reviewer.checkIn(for: program, at: date, calendar: calendar) : nil,
-            reportID: saved?.id, reportHeadline: saved?.headline)
+            programID: program.id, programName: program.name, week: week, weeks: schedule.weeks, firstDay: first,
+            lastDay: last, daysDone: days.done, daysPlanned: days.planned,
+            goals: goals.map(\.line), muscles: [], reportID: saved?.id, reportHeadline: saved?.headline)
+        if week == schedule.weeks, date < end {
+            checkIn.nextBlock = reviewer.checkIn(for: program, at: date, calendar: calendar)
+            checkIn.results = results(read, goals: checkIn.goals)
+        }
         let slots = reviewSlots(read, reviewer: reviewer)
         checkIn.muscles = muscleLines(read, slots: slots, reviewer: reviewer)
-        let shifts = slots.compactMap { CheckInSignals.ratingShift($0, since: LocalDate.string(for: first)) }
-        checkIn.ratingShift = shifts.isEmpty ? nil : shifts.reduce(0, +) / Double(shifts.count)
+        // A change starts next week, so only the week just finished has one to suggest, and the
+        // last week holds its changes for what's next.
+        guard program.status == .active, week + 1 < schedule.weeks, schedule.week(of: date) == week + 1,
+            !defaults.bool(forKey: Self.answeredKey(program.id, week: week))
+        else { return checkIn }
         var input = CheckInInput()
         input.goals = goals.compactMap(\.input)
         input.muscles = checkIn.muscles.map { .init(group: $0.group, sets: $0.sets, answer: $0.answer) }
-        input.ratingShifts = shifts
+        input.ratingShifts = slots.compactMap {
+            CheckInSignals.ratingShift($0, since: LocalDate.string(for: first))
+        }
         input.daysDone = days.done
         input.daysPlanned = days.planned
         input.shortWeeks = days.shortInARow
         input.weeksLeft = read.trainingWeeks - read.weeksDone
-        input.seen = defaults.stringArray(forKey: Self.seenKey(program.id)) ?? []
-        addLiftNews(to: &input, ids: Set(plan.days.flatMap(\.prescriptions).map(\.exerciseID)), from: first, to: end)
-        checkIn.highlights = CheckInHighlights.of(input)
+        checkIn.suggestion = CheckInHighlights.of(input).all.first { $0.action != nil }
         return checkIn
     }
 
@@ -151,17 +148,6 @@ public struct CheckInBuilder {
 
     static func isRunOrWalk(_ exerciseID: String) -> Bool {
         RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
-    }
-
-    /// Hard sets logged between two dates, on the program or not: a set rated RPE 7 or harder, or unrated.
-    private func hardSets(from start: Date, to end: Date) -> Double {
-        let window = DateInterval(start: start, end: max(start, end))
-        return (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: window)) } ?? [])
-            .filter { set in
-                set.isLogged && set.exercise?.workout?.status == .completed
-                    && !Self.isRunOrWalk(set.exercise?.exerciseID ?? "")
-            }
-            .reduce(0) { $0 + SetMath.hardSetCredit($1.input) }
     }
 
     /// The AI's saved check-in for these days, when it wrote one.

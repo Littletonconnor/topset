@@ -33,7 +33,13 @@ extension AppTabs {
         case .importHistory: ImportHistoryFlow()
         case .importFile(let url): ImportHistoryFlow(file: url)
         case .report(let id): closable(ReportLookupScreen(id: id))
-        case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
+        case .whatsNext(let review):
+            WhatsNextScreen(
+                review: review,
+                onNew: { start in
+                    programAfterSheet = start
+                    self.sheet = nil
+                }, onClose: { self.sheet = nil })
         case .recap(let period): closable(RecapScreen(period: period))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
@@ -112,6 +118,10 @@ extension AppTabs {
         if workoutAfterSheet {
             workoutAfterSheet = false
             workout = WorkoutLog(context: context).activeWorkout()
+        } else if let start = programAfterSheet {
+            programAfterSheet = nil
+            selection = .programs
+            programStart = start
         } else if let start = runAfterSheet {
             runAfterSheet = nil
             let gate = runHealth
@@ -170,8 +180,8 @@ enum AppSheet: Identifiable, Hashable {
     case logRun
     /// Start a tracked run or walk, from Programs.
     case startRun
-    /// A week's check-in, from Today or a link.
-    case checkIn(WeeklyCheckIn)
+    /// "What's next?", in the program's last week, from Today or the program.
+    case whatsNext(WeeklyCheckIn)
     /// A finished month's or year's recap, from Today.
     case recap(RecapPeriod)
     /// Your friend link, QR code and what friends see.

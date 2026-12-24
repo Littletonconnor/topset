@@ -61,9 +61,9 @@ struct DataScreen: View {
     private var deleteSection: some View {
         DeleteSection(
             title: "Delete all data",
-            footer: "Removes every workout, program and check-in. Your account, settings and AI connections stay.",
+            footer: "Removes every workout, program and recap. Your account, settings and AI connections stay.",
             question: "Delete all your training data?",
-            message: "Every workout, program and check-in is deleted for good. Export first to keep a copy.",
+            message: "Every workout, program and recap is deleted for good. Export first to keep a copy.",
             delete: onDeleteAll)
     }
 

@@ -30,7 +30,7 @@ struct AIClientScheduleTests {
         for client in [AIClient.cursor, .other] {
             #expect(client.scheduleStyle == .pasteIntoTask)
             #expect(client.homeCheckURL == nil)
-            #expect(client.homeCheckButtonTitle == "Copy check-in")
+            #expect(client.homeCheckButtonTitle == "Copy prompt")
         }
     }
 

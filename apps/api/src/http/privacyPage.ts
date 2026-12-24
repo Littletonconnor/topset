@@ -23,7 +23,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Your training:</b> workouts, sets, programs, notes, goals, limits and injuries you enter, settings, gyms and the exercises you add.</li>
 <li><b>Your body:</b> body weight and measurements you log.</li>
 <li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability and body weight. Topset also saves your finished workouts, body weight and measurements to Health.</li>
-<li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and check-ins they send to Topset.</li>
+<li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and recaps they send to Topset.</li>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
 <li><b>Crash, error and usage reports:</b> what went wrong in the app or on the server, how long things took, which screens and features were used, the app version and iPhone model. Once you sign in they carry the account number Topset made for you, so we can find what went wrong when you write to us. They never include your email, your name, your training or your Health readings.</li>
 </ul>

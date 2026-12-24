@@ -41,7 +41,7 @@ struct BlockSection: View {
             }
             .listRowBackground(Palette.surface1)
         } header: {
-            SectionLabel("Your block")
+            SectionLabel("Your program")
         } footer: {
             Text(verbatim: Self.footer(block, experience: experience))
         }

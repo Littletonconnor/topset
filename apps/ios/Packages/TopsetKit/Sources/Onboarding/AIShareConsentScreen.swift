@@ -21,7 +21,8 @@ struct AIShareConsentScreen: View {
                 PrimerRow(
                     "Workouts", detail: "Every set, with load, reps and RPE",
                     systemImage: "figure.strengthtraining.traditional")
-                PrimerRow("Programs and notes", detail: "Your plan, drafts and check-ins", systemImage: "list.bullet")
+                PrimerRow(
+                    "Programs and notes", detail: "Your plan, drafts and weekly recaps", systemImage: "list.bullet")
                 PrimerRow(
                     "Goals and settings", detail: "Experience, limits, equipment and units", systemImage: "target")
                 PrimerRow("Body", detail: "Body weight and measurements", systemImage: "scalemass")

@@ -69,7 +69,7 @@ extension HomeLayoutRecord.Cadence {
         case .afterTraining: String(localized: "After training")
         case .weekly: String(localized: "Weekly")
         case .monthly: String(localized: "Monthly")
-        case .endOfBlock: String(localized: "End of a block")
+        case .endOfBlock: String(localized: "End of a program")
         }
     }
 
@@ -80,7 +80,7 @@ extension HomeLayoutRecord.Cadence {
         case .afterTraining: String(localized: "Once a workout is done")
         case .weekly: String(localized: "Each week, a look back at last week")
         case .monthly: String(localized: "Each month, a look back at last month")
-        case .endOfBlock: String(localized: "When a block ends, how it went")
+        case .endOfBlock: String(localized: "When a program ends, how it went")
         }
     }
 }

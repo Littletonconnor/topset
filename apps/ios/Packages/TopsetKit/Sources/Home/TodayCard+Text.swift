@@ -29,7 +29,7 @@ extension TodayCard {
         case .noProgram: return String(localized: "Get started")
         case .again(let next): return "\(Self.lastDone(next.last)) · \(length(next.day))"
         case .back(let layoff, _): return "Week \(layoff.week) of \(layoff.weeks)"
-        case .ended: return String(localized: "Block done")
+        case .ended: return String(localized: "Program done")
         case .startsLater(let day, let date):
             return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(length(day))"
         case .today(let day, _):

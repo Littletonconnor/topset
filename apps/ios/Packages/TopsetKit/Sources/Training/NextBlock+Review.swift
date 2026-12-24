@@ -92,12 +92,13 @@ extension NextBlock {
         if goal != .muscle, slot.mechanic == .compound {
             let plan = next.plan
             guard slot.reps != plan.reps else { return nil }
-            let reason = clip("\(next.name) block: \(span(plan.reps)) reps at RPE \(span(plan.rpe)), \(next.why).")
+            let reason = clip("\(next.name) weeks: \(span(plan.reps)) reps at RPE \(span(plan.rpe)), \(next.why).")
             return reps(slot, to: plan.reps, rpe: plan.rpe, reason: reason)
         }
         guard let range = slot.reps, signals.stalls > 0, slot.blocksAtRange >= 2 else { return nil }
         let to = neighbour(range)
-        let reason = clip("No new est. max at \(span(range)) in 2 blocks. \(span(to)) reps for a new stimulus.")
+        let reason = clip(
+            "No new est. max at \(span(range)) in 2 runs of the program. \(span(to)) reps for a new stimulus.")
         return reps(slot, to: to, rpe: nil, reason: reason)
     }
 

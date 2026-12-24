@@ -44,6 +44,10 @@ struct AppTabs: View {
     /// A shared export that arrived while a sheet or the workout was open.
     @State var pendingImport: URL?
     @State var programStart: ProgramStart?
+    /// The week Programs opens the running program on, from Today or a notification.
+    @State var programWeek: Int?
+    /// Pick a new program was chosen under What's next?: it opens once that sheet closes.
+    @State var programAfterSheet: ProgramStart?
     /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.
     @State var connectAfterWorkout = false
     /// The Today card the open sheet or workout zoomed out of; fixed until it closes.
@@ -85,7 +89,7 @@ struct AppTabs: View {
                 AppTab.home.label
             }
             Tab(value: AppTab.programs) {
-                ProgramsScreen(newProgram: $programStart, onRoute: open)
+                ProgramsScreen(newProgram: $programStart, openWeek: $programWeek, onRoute: open)
                     .pageWidth()
             } label: {
                 AppTab.programs.label

@@ -86,7 +86,7 @@ nonisolated enum TodayState: Equatable {
         case .running(let running): "\(running.setsDone) of \(running.setsTotal) sets"
         case .done(let done): done.detail
         case .today(let session), .later(let session): Self.size(session)
-        case .finished: "Plan the next block"
+        case .finished: "Pick what’s next"
         case .noProgram: "Log lifts as you go"
         }
     }

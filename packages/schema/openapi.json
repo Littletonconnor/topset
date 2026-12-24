@@ -1107,7 +1107,7 @@
     "/v1/reports": {
       "get": {
         "operationId": "listReports",
-        "summary": "The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.",
+        "summary": "The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.",
         "parameters": [
           {
             "name": "since",
@@ -1587,7 +1587,7 @@
     "/v1/connections/{id}/preferences": {
       "put": {
         "operationId": "putConnectionPreferences",
-        "summary": "Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.",
+        "summary": "Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.",
         "parameters": [
           {
             "name": "id",
@@ -7637,7 +7637,7 @@
           },
           "ramp": {
             "default": false,
-            "description": "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+            "description": "Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
             "type": "boolean"
           },
           "schedule": {
@@ -7659,7 +7659,7 @@
           },
           "focus": {
             "default": [],
-            "description": "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+            "description": "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
             "maxItems": 2,
             "type": "array",
             "items": {

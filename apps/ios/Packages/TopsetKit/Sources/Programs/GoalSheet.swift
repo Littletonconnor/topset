@@ -4,8 +4,8 @@ import Store
 import SwiftUI
 import Training
 
-/// Sets or moves one block goal: a weight and reps typed straight in, the
-/// pace the goal needs from where the block started against the lift's own
+/// Sets or moves one goal: a weight and reps typed straight in, the
+/// pace the goal needs from where the program started against the lift's own
 /// pace, and Topset's suggestion one tap away.
 struct GoalSheet: View {
     let suggestion: GoalSuggestion
@@ -63,7 +63,7 @@ struct GoalSheet: View {
             }
             if let start = suggestion.start {
                 Section {
-                    LabeledContent("Block start", value: CheckInText.set(start))
+                    LabeledContent("At the start", value: CheckInText.set(start))
                     LabeledContent("Suggested", value: CheckInText.set(suggestion.suggested))
                     if goal != suggestion.suggested {
                         Button("Use suggested") {
@@ -72,7 +72,7 @@ struct GoalSheet: View {
                         }
                     }
                 } footer: {
-                    Text("Suggested from this lift's pace over the block's weeks.")
+                    Text("Suggested from how fast this lift has been going up.")
                 }
             }
         }

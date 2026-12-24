@@ -4,23 +4,17 @@ import SwiftData
 import Training
 
 extension BlockCheckIn {
-    /// The check-in's rows from the block review, named for the lifter, and
-    /// the next block's purpose, length and the groups that keep their sets.
-    init(_ next: NextBlock, program: Program, plan: ProgramSpec, block: Int, endsOn: Date, startsOn: Date) {
+    /// The changes from the block review, named for the lifter, and how long the next run is.
+    init(_ next: NextBlock, program: Program, plan: ProgramSpec, endsOn: Date, startsOn: Date) {
         let changes = next.changes.map { change in
             Change(
                 id: change.id, kind: Self.kind(change.kind, plan: plan), reason: change.reason,
                 edits: change.edits.map(Self.op))
         }
-        let weekEdits = Self.weekEdits(next.weeks, plan: plan)
-        let lighter =
-            weekEdits.isEmpty
-            ? plan.deload?.weeks.contains(next.weeks) ?? false : next.weeks >= BlockReviewer.checkInWeeks
         self.init(
-            programID: program.id, block: block, weeks: next.weeks, purpose: next.purpose.name,
-            lighterLastWeek: lighter, endsOn: endsOn, startsOn: startsOn, changes: changes,
-            kept: next.kept.map(PlanReview.name))
-        self.weekEdits = weekEdits
+            programID: program.id, programName: program.name, weeks: next.weeks, isTest: next.purpose == .test,
+            endsOn: endsOn, startsOn: startsOn, changes: changes)
+        weekEdits = Self.weekEdits(next.weeks, plan: plan)
     }
 
     private static func kind(_ kind: NextBlock.Change.Kind, plan: ProgramSpec) -> Change.Kind {

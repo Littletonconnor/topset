@@ -93,7 +93,7 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/changes/{id}/undo`.
     /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)`.
     func undoChange(_ input: Operations.UndoChange.Input) async throws -> Operations.UndoChange.Output
-    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     ///
     /// - Remark: HTTP `GET /v1/reports`.
     /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
@@ -138,7 +138,7 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/connections`.
     /// - Remark: Generated from `#/paths//v1/connections/get(listConnections)`.
     func listConnections(_ input: Operations.ListConnections.Input) async throws -> Operations.ListConnections.Output
-    /// Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.
+    /// Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/connections/{id}/preferences`.
     /// - Remark: Generated from `#/paths//v1/connections/{id}/preferences/put(putConnectionPreferences)`.
@@ -604,7 +604,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     ///
     /// - Remark: HTTP `GET /v1/reports`.
     /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
@@ -699,7 +699,7 @@ extension APIProtocol {
     package func listConnections(headers: Operations.ListConnections.Input.Headers = .init()) async throws -> Operations.ListConnections.Output {
         try await listConnections(Operations.ListConnections.Input(headers: headers))
     }
-    /// Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.
+    /// Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/connections/{id}/preferences`.
     /// - Remark: Generated from `#/paths//v1/connections/{id}/preferences/put(putConnectionPreferences)`.
@@ -6145,7 +6145,7 @@ package enum Operations {
             }
         }
     }
-    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     ///
     /// - Remark: HTTP `GET /v1/reports`.
     /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
@@ -8415,7 +8415,7 @@ package enum Operations {
             }
         }
     }
-    /// Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.
+    /// Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/connections/{id}/preferences`.
     /// - Remark: Generated from `#/paths//v1/connections/{id}/preferences/put(putConnectionPreferences)`.
@@ -26699,7 +26699,7 @@ extension Components {
             package var startOn: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/deload`.
             package var deload: Components.Schemas.Deload?
-            /// Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
+            /// Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
             ///
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/ramp`.
             package var ramp: Swift.Bool
@@ -26716,7 +26716,7 @@ extension Components {
             package var schedule: Components.Schemas.ProgramSpec.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/progression`.
             package var progression: Components.Schemas.ProgressionRule
-            /// Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
+            /// Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
             ///
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/focus`.
             package var focus: [Components.Schemas.Muscle]
@@ -26730,10 +26730,10 @@ extension Components {
             ///   - weeks:
             ///   - startOn: First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
             ///   - deload:
-            ///   - ramp: Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
+            ///   - ramp: Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
             ///   - schedule: set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
             ///   - progression:
-            ///   - focus: Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
+            ///   - focus: Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
             ///   - days:
             package init(
                 name: Swift.String,
