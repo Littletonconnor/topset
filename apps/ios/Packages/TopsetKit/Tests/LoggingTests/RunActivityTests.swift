@@ -24,7 +24,7 @@ struct RunActivityTests {
 
     @Test("it shows the live screen's distance and mile time, and a clock the system can run")
     func running() {
-        let state = RunActivity.state(of: track(), at: at(601), unit: .mi)
+        let state = RunActivity.state(of: track(), activity: .treadmillRun, at: at(601), unit: .mi)
         #expect(state.distance == "1.00")
         #expect(state.pace == "10:00")
         #expect(state.clockStart == start)
@@ -35,16 +35,25 @@ struct RunActivityTests {
     func paused() {
         var track = track()
         track.apply(.pause(at(605)))
-        #expect(RunActivity.state(of: track, at: at(900), unit: .mi).pausedAt == "10:05")
+        #expect(RunActivity.state(of: track, activity: .treadmillRun, at: at(900), unit: .mi).pausedAt == "10:05")
         track.apply(.resume(at(900)))
-        #expect(RunActivity.state(of: track, at: at(901), unit: .mi).clockStart == at(295))
+        #expect(RunActivity.state(of: track, activity: .treadmillRun, at: at(901), unit: .mi).clockStart == at(295))
+    }
+
+    @Test("a class shows its heart rate and no distance or mile time")
+    func spinClass() {
+        var track = RunTrack(startedAt: start, unitMetres: RunUnit.mi.metres)
+        track.apply(.beat(bpm: 148, at: at(590)))
+        let state = RunActivity.state(of: track, activity: .spinClass, at: at(601), unit: .mi)
+        #expect(state.distance == nil && state.pace == nil)
+        #expect(state.bpm == 148)
     }
 
     @Test("a heart rate over a minute old is left out")
     func oldHeart() {
         var track = track()
         track.apply(.beat(bpm: 148, at: at(590)))
-        #expect(RunActivity.state(of: track, at: at(640), unit: .mi).bpm == 148)
-        #expect(RunActivity.state(of: track, at: at(660), unit: .mi).bpm == nil)
+        #expect(RunActivity.state(of: track, activity: .treadmillRun, at: at(640), unit: .mi).bpm == 148)
+        #expect(RunActivity.state(of: track, activity: .treadmillRun, at: at(660), unit: .mi).bpm == nil)
     }
 }

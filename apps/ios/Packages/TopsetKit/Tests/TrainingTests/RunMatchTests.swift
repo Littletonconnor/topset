@@ -18,4 +18,18 @@ struct RunMatchTests {
         #expect(!RunMatch.same((start, 5000), (start.addingTimeInterval(30), 5600)))
         #expect(!RunMatch.same((start, 0), (start, 0)))
     }
+
+    private func spin(_ offset: Double, minutes: Double, isOnFoot: Bool = false) -> RunRecording {
+        RunRecording(
+            start: start.addingTimeInterval(offset), metres: 0, seconds: minutes * 60, isOnFoot: isOnFoot, detail: 0,
+            replaceable: true)
+    }
+
+    @Test("a class from two apps matches by being on at the same time, with no distance")
+    func sameClass() {
+        #expect(RunMatch.same(spin(0, minutes: 45), spin(240, minutes: 40)))
+        #expect(!RunMatch.same(spin(0, minutes: 45), spin(2700, minutes: 20)))
+        #expect(!RunMatch.same(spin(0, minutes: 45), spin(0, minutes: 0)))
+        #expect(!RunMatch.same(spin(0, minutes: 45, isOnFoot: true), spin(0, minutes: 45, isOnFoot: true)))
+    }
 }

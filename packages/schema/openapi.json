@@ -9385,6 +9385,31 @@
                 "minimum": 1,
                 "maximum": 500000
               },
+              "effort": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "easy",
+                  "moderate",
+                  "hard",
+                  "all_out"
+                ]
+              },
+              "zone_seconds": {
+                "minItems": 5,
+                "maxItems": 5,
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400
+                }
+              },
               "splits": {
                 "maxItems": 200,
                 "type": "array",

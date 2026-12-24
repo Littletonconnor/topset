@@ -49,10 +49,16 @@ public final class HealthService {
     /// False on devices without Health, such as some iPads.
     public var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
-    static let readTypes: Set<HKObjectType> = [
+    static var readTypes: Set<HKObjectType> {
+        runReadTypes.union(WorkoutExport.distanceTypes.map { $0 as HKObjectType })
+    }
+
+    /// What Topset asked for when it read only runs and walks. A lifter who
+    /// allowed these keeps getting new workouts in the background.
+    static let runReadTypes: Set<HKObjectType> = [
         HKQuantityType(.heartRateVariabilitySDNN), HKQuantityType(.restingHeartRate), HKQuantityType(.bodyMass),
         HKQuantityType(.waistCircumference), HKQuantityType(.bodyFatPercentage), HKCategoryType(.sleepAnalysis),
-        // Runs other apps recorded: the workout, its distance and the heart rate during it.
+        // Cardio other apps recorded: the workout, its distance and the heart rate during it.
         HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.heartRate),
     ]
 
@@ -62,10 +68,13 @@ public final class HealthService {
 
     /// Whether iOS would still show its Health sheet: never asked, or a type
     /// Topset added since. Once false, access changes only in the Health app.
-    public func needsAsking() async -> Bool {
+    public func needsAsking() async -> Bool { await needsAsking(toRead: Self.readTypes) }
+
+    /// The same for only some of what Topset reads.
+    func needsAsking(toRead types: Set<HKObjectType>) async -> Bool {
         guard isAvailable else { return false }
         do {
-            let status = try await store.statusForAuthorizationRequest(toShare: Self.shareTypes, read: Self.readTypes)
+            let status = try await store.statusForAuthorizationRequest(toShare: Self.shareTypes, read: types)
             return status == .shouldRequest
         } catch {
             Self.log.error("Health request status failed: \(error.localizedDescription, privacy: .public)")

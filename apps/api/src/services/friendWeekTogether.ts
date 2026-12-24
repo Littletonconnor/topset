@@ -14,7 +14,7 @@ function workoutsDone({ lifter }: Person): WorkoutHead[] {
   const monday = weekStart(lifter.today);
   const byDay = new Map<string, WorkoutHead>();
   // Recent is newest first, so the last one written for a day is its first.
-  for (const head of lifter.recent.filter((each) => each.outingMetres === null && each.localDate >= monday)) {
+  for (const head of lifter.recent.filter((each) => each.lifted && each.localDate >= monday)) {
     byDay.set(head.localDate, head);
   }
   const done = [...byDay.values()].toSorted((a, b) => startOf(a).localeCompare(startOf(b)));

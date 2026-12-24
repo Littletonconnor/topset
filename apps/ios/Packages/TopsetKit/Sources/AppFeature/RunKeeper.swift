@@ -8,14 +8,14 @@ import Store
 import SwiftData
 import Training
 
-/// Holds the run or walk under way for the whole app, above every screen:
+/// Holds the run, class or other cardio under way for the whole app, above every screen:
 /// starts it, brings back one the app closed on, and keeps the Lock Screen
 /// and the spoken mile times in step with it. Made by `AppScene`, because iOS
 /// can relaunch Topset in the background, with no screen, to go on tracking.
 @MainActor
 @Observable
 final class RunKeeper {
-    /// The run or walk, from its 3-2-1 until its summary closes.
+    /// What is under way, from its 3-2-1 until its summary closes.
     private(set) var current: LiveRun?
     /// A run came back after the app closed on it; the tabs open it once.
     var cameBack = false
@@ -35,13 +35,13 @@ final class RunKeeper {
     /// The live screen for a new run; one at a time.
     func open(_ start: RunStart) {
         guard current == nil, reopening == nil else { return }
-        current = LiveRun(walking: start.walking, treadmill: start.treadmill)
+        current = LiveRun(activity: start.activity)
     }
 
     /// The 3-2-1 is over: tracking starts.
     func begin() {
         guard let current, current.tracker == nil else { return }
-        let tracker = RunTracker(walking: current.walking, treadmill: current.treadmill, journal: journal)
+        let tracker = RunTracker(activity: current.activity, journal: journal)
         follow(tracker)
         current.tracker = tracker
         tracker.start()
@@ -73,7 +73,7 @@ final class RunKeeper {
                 return
             }
             follow(tracker)
-            let run = LiveRun(walking: tracker.walking, treadmill: tracker.treadmill)
+            let run = LiveRun(activity: tracker.activity)
             run.tracker = tracker
             current = run
             cameBack = true
@@ -88,7 +88,7 @@ final class RunKeeper {
         RunActivity.end()
         guard let entry = tracker.finish() else { return nil }
         guard let workout = WorkoutLog(context: container.mainContext).logRun(entry) else {
-            // Only a run exercise missing from the catalog gets here: finish checked the distance and time.
+            // Only a cardio exercise missing from the catalog gets here: finish checked the distance and time.
             Diagnostics.report(RunNotSaved(), area: "health.run_save")
             return nil
         }
@@ -123,12 +123,15 @@ final class RunKeeper {
 
     private func follow(_ tracker: RunTracker) {
         saidSplits = tracker.track.splitsDone
+        tracker.zones = HeartZones(
+            birthYear: Profile(context: container.mainContext).current()?.birthYear, now: .now)
         tracker.onChange = { [weak self] in self?.changed($0) }
     }
 
     private func changed(_ tracker: RunTracker) {
-        RunActivity.sync(tracker.track, walking: tracker.walking, treadmill: tracker.treadmill)
-        saySplit(tracker.track)
+        RunActivity.sync(tracker.track, activity: tracker.activity)
+        // A bike does a mile every few minutes: only runs and walks hear their time.
+        if tracker.activity.isOnFoot { saySplit(tracker.track) }
     }
 
     /// "Mile 3. 8 minutes, 52 seconds." as each one is done.

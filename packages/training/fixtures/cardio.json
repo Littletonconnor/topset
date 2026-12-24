@@ -1,0 +1,66 @@
+{
+  "about": "What counts as cardio (cardioFamily): each family's exercises. Anything else is a lift. Cardio adds no hard sets and a day of only cardio is no day of lifting.",
+  "families": {
+    "run": [
+      "outdoor-run",
+      "treadmill-run",
+      "curved-treadmill-run"
+    ],
+    "walk": [
+      "walk",
+      "treadmill-walk",
+      "incline-treadmill-walk",
+      "hike"
+    ],
+    "ride": [
+      "spin-bike",
+      "stationary-bike",
+      "assault-bike",
+      "outdoor-cycling",
+      "recumbent-bike",
+      "bike-sprint",
+      "air-bike-intervals",
+      "air-bike-arms-only",
+      "mountain-biking",
+      "gravel-ride"
+    ],
+    "other": [
+      "rowing-machine",
+      "rowing-intervals",
+      "outdoor-rowing",
+      "elliptical",
+      "lateral-elliptical",
+      "backward-elliptical",
+      "arc-trainer",
+      "stair-climber",
+      "stair-climber-intervals",
+      "stepper-machine",
+      "recumbent-stepper",
+      "vertical-climber",
+      "versa-climber-intervals",
+      "jacob-s-ladder",
+      "upper-body-ergometer",
+      "standing-arm-bike",
+      "ski-erg",
+      "ski-erg-intervals",
+      "cross-country-skiing",
+      "jump-rope",
+      "hiit-class",
+      "dance-class",
+      "mixed-cardio",
+      "step-aerobics",
+      "heavy-bag",
+      "shadowboxing",
+      "swimming",
+      "swim-intervals",
+      "open-water-swim",
+      "kickboard-swim",
+      "pool-running",
+      "easy-run",
+      "tempo-run",
+      "track-intervals",
+      "treadmill-intervals",
+      "treadmill-incline-run"
+    ]
+  }
+}

@@ -130,8 +130,10 @@ extension SessionLimits {
         }
         let gain = run.elevationGainM.flatMap { $0.isFinite && (0...20_000).contains($0) ? $0 : nil }
         let steps = run.steps.flatMap { (1...500_000).contains($0) ? $0 : nil }
+        let zones = run.zoneSeconds.flatMap { $0.count == 5 ? $0.map { min(max($0, 0), 86_400) } : nil }
         return RunDetailRecord(
-            avgBpm: bpm(run.avgBpm), maxBpm: bpm(run.maxBpm), elevationGainM: gain, steps: steps, splits: splits)
+            avgBpm: bpm(run.avgBpm), maxBpm: bpm(run.maxBpm), elevationGainM: gain, steps: steps,
+            effort: run.effort.flatMap(CardioEffort.init(rawValue:))?.rawValue, zoneSeconds: zones, splits: splits)
     }
 
     /// Metres, never negative.

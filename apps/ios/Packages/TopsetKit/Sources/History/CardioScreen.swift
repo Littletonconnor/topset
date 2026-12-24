@@ -5,17 +5,22 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Runs and walks, the page every run and walk leads to: the distance each
-/// week as a ridge, then each day's total under its week, with a stretch of land as
-/// long as its distance. A day leads to its run or walk, or to all of them when it has more. The filter shows only runs or only walks, and adds what each has
-/// of its own: the mile time one by one and the records. They load off the
-/// main thread; the page draws at once.
-struct RunsAndWalksScreen: View {
+/// Cardio, the page every run, ride, class and swim is on: the time each week
+/// as bars, then each day's total under its week. A lifter who only runs and
+/// walks has it in miles instead: the distance each week as a ridge, and a
+/// stretch of land as long as each day's. A day leads to its one piece, or to
+/// all of them when it has more. The filter shows only runs or only walks, in
+/// miles, and adds what each has of its own: the mile time one by one and the
+/// records. They load off the main thread; the page draws at once.
+struct CardioScreen: View {
     /// Where the History tab pushes it.
     struct Route: Hashable {}
 
     @Environment(\.modelContext) private var context
+    /// In miles, for runs, walks and both.
     @State private var pages: [RunKind: RunsAndWalksPage]?
+    /// In time; nil until loaded, and for a lifter who only runs and walks.
+    @State private var inTime: CardioPage?
     @State private var kind = RunKind.all
     @State private var opened: RunSummary?
     @State private var openedDay: RunDay?
@@ -26,9 +31,19 @@ struct RunsAndWalksScreen: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    Text("Runs and walks").font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+                    Text("Cardio").font(.topsetLargeTitle).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
-                    if let page = pages?[kind] {
+                    if kind == .all, let inTime {
+                        CardioTimeCard(page: inTime, words: words) { monday in
+                            guard let week = inTime.week(tapped: monday) else { return }
+                            Motion.animate(.scroll) { proxy.scrollTo(week, anchor: .top) }
+                        }
+                        LazyVStack(alignment: .leading, spacing: Space.s5) {
+                            ForEach(inTime.weeks) { week in
+                                section(week, longest: inTime.longest, isThisWeek: week.id == inTime.thisWeek?.id)
+                            }
+                        }
+                    } else if let page = pages?[kind] {
                         if page.weeks.isEmpty {
                             empty
                         } else {
@@ -49,10 +64,10 @@ struct RunsAndWalksScreen: View {
                 .padding(.bottom, Space.s6)
             }
         }
-        .titleOnScroll(String(localized: "Runs and walks"), after: 48)
+        .titleOnScroll(String(localized: "Cardio"), after: 48)
         .background(Palette.bg)
         .toolbar {
-            if hasBoth {
+            if filters.count > 1 {
                 ToolbarItem(placement: .topBarTrailing) { filter }
             }
         }
@@ -66,24 +81,28 @@ struct RunsAndWalksScreen: View {
     }
 
     private func load() async {
-        let runs = await RunQuery.load(from: context.container)
-        let walks = await RunQuery.load(from: context.container, walks: true)
-        pages = await RunsAndWalksPage.pages(runs + walks, unit: words.unit, today: LocalDate.string(for: .now))
+        let cardio = await RunQuery.loadCardio(from: context.container)
+        let today = LocalDate.string(for: .now)
+        inTime = await CardioPage.page(cardio, unit: words.unit, today: today)
+        pages = await RunsAndWalksPage.pages(cardio, unit: words.unit, today: today)
     }
 
     private func records(_ run: RunSummary) -> [RunsAndWalksPage.Record] {
-        pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? []
+        guard run.isOnFoot else { return [] }
+        return pages?[run.isWalk ? .walks : .runs]?.held(by: run, unit: words.unit) ?? []
     }
 
-    /// The filter helps only once there is something to leave out.
-    private var hasBoth: Bool {
-        pages?[.runs]?.weeks.isEmpty == false && pages?[.walks]?.weeks.isEmpty == false
+    /// Everything, then runs and walks when there are some. The filter shows
+    /// only once there is something to leave out.
+    private var filters: [RunKind] {
+        let some = [RunKind.runs, .walks].filter { pages?[$0]?.weeks.isEmpty == false }
+        return some.isEmpty || (some.count == 1 && inTime == nil) ? [] : [.all] + some
     }
 
     private var filter: some View {
         Menu {
             Picker("Show", selection: $kind) {
-                ForEach(RunKind.allCases, id: \.self) { Text(verbatim: words.filter($0)).tag($0) }
+                ForEach(filters, id: \.self) { Text(verbatim: words.filter($0)).tag($0) }
             }
         } label: {
             Label("Filter", systemImage: "line.3.horizontal.decrease")
@@ -93,7 +112,7 @@ struct RunsAndWalksScreen: View {
 
     private var empty: some View {
         SceneCard(
-            "outdoor-run", title: Text("Your runs and walks show here"),
+            "outdoor-run", title: Text("Your cardio shows here"),
             detail: Text("Start one from Programs, or let the ones your watch saves to Apple Health come in."))
     }
 
@@ -109,32 +128,61 @@ struct RunsAndWalksScreen: View {
     }
 
     private func section(_ week: RunsAndWalksPage.Week, longest: Double, isThisWeek: Bool) -> some View {
+        CardioWeekSection(
+            id: week.id, start: week.start, isThisWeek: isThisWeek, total: scale.text(week.metres), days: week.days,
+            onOpen: open
+        ) { RunListRow(day: $0, longest: longest, words: words) }
+    }
+
+    private func section(_ week: CardioPage.Week, longest: Double, isThisWeek: Bool) -> some View {
+        CardioWeekSection(
+            id: week.id, start: week.start, isThisWeek: isThisWeek, total: lengthText(week.seconds), days: week.days,
+            onOpen: open
+        ) { CardioListRow(day: $0, longest: longest, words: words) }
+    }
+
+    private func open(_ day: RunDay) {
+        if let run = day.only { opened = run } else { openedDay = day }
+    }
+}
+
+/// One week of Cardio: its name and total, then a row for each day in one card.
+private struct CardioWeekSection<Row: View>: View {
+    let id: String
+    let start: Date
+    let isThisWeek: Bool
+    let total: String
+    let days: [RunDay]
+    let onOpen: (RunDay) -> Void
+    @ViewBuilder let row: (RunDay) -> Row
+
+    var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: isThisWeek ? String(localized: "This week") : WeekSets.weekText(week.start))
+                Text(verbatim: isThisWeek ? String(localized: "This week") : WeekSets.weekText(start))
                     .font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.s2)
-                Text(verbatim: scale.text(week.metres))
+                Text(verbatim: total)
                     .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
             }
             .padding(.horizontal, Space.s1)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(week.days) { day in
-                    if day.id != week.days.first?.id {
+                ForEach(days) { day in
+                    if day.id != days.first?.id {
                         Divider().overlay(Palette.separator).padding(.leading, Space.s4)
                     }
                     Button {
-                        if let run = day.only { opened = run } else { openedDay = day }
+                        onOpen(day)
                     } label: {
-                        RunListRow(day: day, longest: longest, words: words)
+                        row(day)
                     }
                     .buttonStyle(.plain)
                 }
             }
             .cardSurface()
         }
-        .id(week.id)
+        .id(id)
     }
 }

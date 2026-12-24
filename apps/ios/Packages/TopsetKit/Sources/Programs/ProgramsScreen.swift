@@ -153,7 +153,7 @@ public struct ProgramsScreen: View {
                 }
             }
             upNext
-            runOrWalk
+            cardio
             records
         }
     }

@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// The muscle chips above Add exercise, in a program and mid-workout: one tap
-/// narrows 1,749 exercises to a body part, the way Fitness and Music filter with
+/// narrows 1,752 exercises to a body part, the way Fitness and Music filter with
 /// a row of chips.
 public enum MuscleFilter: String, CaseIterable, Identifiable, Sendable {
     case all, chest, back, legs, shoulders, arms, core

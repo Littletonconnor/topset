@@ -26,6 +26,14 @@ struct LateHeartTests {
         #expect(LateHeart(beats: [], seconds: 120, splits: []) == nil)
     }
 
+    @Test("with the lifter's zones it says how long was in each")
+    func zones() throws {
+        let read = beats([(0, 125), (60, 185)])
+        let heart = try #require(LateHeart(beats: read, seconds: 120, splits: [], zones: HeartZones(maxBpm: 200)))
+        #expect(heart.zoneSeconds == [0, 60, 0, 0, 60])
+        #expect(try #require(LateHeart(beats: read, seconds: 120, splits: [])).zoneSeconds == nil)
+    }
+
     @Test("a stray reading doesn't stand for a long run")
     func sparse() {
         let read = beats([(10, 100), (600, 110)])

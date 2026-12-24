@@ -2,7 +2,7 @@ import Foundation
 import Store
 import Training
 
-/// The words for runs and walks in History.
+/// The words for cardio in History.
 nonisolated struct RunningWords {
     var unit = RunUnit(.current)
     private var scale: DistanceUnit { .long }
@@ -17,22 +17,65 @@ nonisolated struct RunningWords {
         }
     }
 
-    /// "Outdoor run", "Treadmill walk", "Hike".
+    /// "Outdoor run", "Spin class", "Hike"; the catalog's own name for one the Cardio sheet doesn't list.
     func title(_ exerciseID: String) -> String {
-        switch exerciseID {
-        case RunExercises.outdoor: String(localized: "Outdoor run")
-        case RunExercises.walk: String(localized: "Outdoor walk")
-        case RunExercises.hike: String(localized: "Hike")
-        default:
-            RunExercises.isWalk(exerciseID)
-                ? String(localized: "Treadmill walk") : String(localized: "Treadmill run")
+        if let activity = CardioActivity(rawValue: exerciseID) { return activity.title }
+        if RunExercises.isWalk(exerciseID) { return CardioActivity.treadmillWalk.title }
+        if RunExercises.isRun(exerciseID) { return CardioActivity.treadmillRun.title }
+        return Catalog.exercise(exerciseID)?.name ?? String(localized: "Cardio")
+    }
+
+    /// "Rides", for a chart's legend.
+    func family(_ family: CardioFamily) -> String {
+        switch family {
+        case .ride: String(localized: "Rides")
+        case .run: String(localized: "Runs")
+        case .walk: String(localized: "Walks")
+        case .other: String(localized: "Other")
         }
+    }
+
+    /// "2 rides, 1 run, 1 walk", or "3 sessions" of only machines, classes or swims.
+    func week(_ week: CardioWeek) -> String {
+        let others = week.count(.other)
+        var counts: [String] = []
+        switch week.count(.ride) {
+        case 0: break
+        case 1: counts.append(String(localized: "1 ride"))
+        case let rides: counts.append(String(localized: "\(rides) rides"))
+        }
+        let onFoot = self.counts(runs: week.count(.run), walks: week.count(.walk))
+        if !onFoot.isEmpty { counts.append(onFoot) }
+        if others > 0 {
+            if counts.isEmpty {
+                return others == 1 ? String(localized: "1 session") : String(localized: "\(others) sessions")
+            }
+            counts.append(String(localized: "\(others) other"))
+        }
+        return counts.joined(separator: ", ")
+    }
+
+    /// What a day's time was: "Spin class, from Apple Watch", "Outdoor walk, 2.1 mi", or "Spin class and 3.0 mi run".
+    func pieces(_ day: RunDay) -> String {
+        if let only = day.only { return piece(only) }
+        return day.outings.reversed().map { run in
+            guard run.isOnFoot else { return title(run.exerciseID) }
+            let distance = scale.text(run.metres)
+            return run.isWalk ? String(localized: "\(distance) walk") : String(localized: "\(distance) run")
+        }.formatted(.list(type: .and))
+    }
+
+    /// One piece's name with its distance, or else the app it came from.
+    func piece(_ run: RunSummary) -> String {
+        let name = title(run.exerciseID)
+        if run.metres > 0 { return "\(name), \(run.scale.text(run.metres))" }
+        return run.source.map { String(localized: "\(name), from \($0)") } ?? name
     }
 
     /// "3 runs, 2 walks · 2 h 34 min", with only what the week holds.
     func week(_ week: RunWeek) -> String {
         let text = counts(runs: week.runs, walks: week.walks)
-        return week.seconds >= 60 ? "\(text) · \(length(week.seconds))" : text
+        return week.seconds >= 60 ? "\(text) · \(lengthText(week.seconds))" : text
     }
 
     /// "2 walks · 25:08 · 22:26 /mi", "1 run, 1 walk · 48:10", or the only
@@ -58,14 +101,6 @@ nonisolated struct RunningWords {
         case (true, true): String(localized: "1 walk")
         case (true, false): String(localized: "\(number) walks")
         }
-    }
-
-    /// "49 min", "2 h 34 min", "3 h".
-    func length(_ seconds: Double) -> String {
-        let minutes = Int((seconds / 60).rounded())
-        let (hours, rest) = (minutes / 60, minutes % 60)
-        if hours == 0 { return String(localized: "\(minutes) min") }
-        return rest == 0 ? String(localized: "\(hours) h") : String(localized: "\(hours) h \(rest) min")
     }
 
     /// "Outdoor run · 49:47 · 9:13 /mi", leaving out a time that was not logged.

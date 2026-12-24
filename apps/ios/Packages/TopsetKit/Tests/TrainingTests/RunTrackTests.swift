@@ -171,3 +171,18 @@ struct RunTrackTests {
         #expect((track.splitProgress * 10).rounded() == 3)
     }
 }
+
+extension RunTrackTests {
+    @Test("a bike may go faster than a runner")
+    func rideSpeed() {
+        // 100 m apart, five seconds each: 20 m/s down a hill.
+        var ride = RunTrack(
+            startedAt: start, unitMetres: 1000, fastestSpeed: CardioActivity.outdoorRide.fastestSpeed)
+        var run = RunTrack(startedAt: start, unitMetres: 1000)
+        for index in 0...2 {
+            ride.add(fix(Double(index) * 5, index))
+            run.add(fix(Double(index) * 5, index))
+        }
+        #expect(ride.metres > 150 && run.metres == 0)
+    }
+}
