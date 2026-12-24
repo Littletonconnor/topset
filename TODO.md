@@ -1196,6 +1196,18 @@ when only a feature target changed, and Linux CI in under 2.**
 - [x] 🤖 Retry the iOS check when GitHub has no Mac for it
       (`.github/workflows/ios-retry.yml`). All ten of main's red iOS
       runs on 22 Dec were jobs GitHub dropped before they started.
+- [x] 🤖 Measure where the time goes now (21 to 24 Dec): a push took 43
+      minutes to go green in the middle, and 112 for the slowest tenth. The
+      job itself was 26 of them (compile 17, tests 9), twice the time of
+      14 Dec because the app has twice the Swift. The rest was waiting for a
+      Mac, while photo sets used 96 Mac hours in two days against the
+      builds' 66.
+- [x] 🤖 Photo sets share two lanes across every pull request, so at most two
+      Macs take photos and the rest build.
+- [ ] 🤖 Compile only what changed: the iOS check carries the compiler's
+      output from main's last run to the next one. Record what a warm run
+      saves, or take it out.
+- [ ] 🤖 Speed up the slowest tests, which each iOS run now lists at the end.
 - [x] 🙋 Stay on the free `macos-26` runner (Connor, 21 Dec): no paid
       `macos-26-xlarge`. Faster checks come from the work above.
 
