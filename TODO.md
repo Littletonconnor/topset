@@ -56,12 +56,6 @@ named, or tell any thread.
       the bottom): 1 · Any machine, your weight (recommended), 2 · Find your
       rest, both, or neither.
 
-- [ ] 🙋 **More chest and back in the 3-day Bigger upper body program** (since
-      24 Dec; thread "Run every reviewer each night"). It has 11 chest and 10
-      back sets a week, no more than Muscle all over. Recommended: 1 more
-      chest set, 2 more back sets and 2 fewer leg curl sets, for new starters
-      only. Or leave it.
-
 ### Try on your phone
 
 On the next TestFlight build.
