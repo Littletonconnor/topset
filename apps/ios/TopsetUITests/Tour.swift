@@ -53,7 +53,7 @@ enum Tour {
         ].map { Start(name: $0, screen: $0) } + [
             Start(name: "ready-days", screen: "programs-find", taps: false, path: ["Muscle all over"]),
             Start(name: "ready-program", screen: "programs-find", path: ["Muscle all over", "4 days"]),
-            Start(name: "ready-day", screen: "programs-find", path: ["Muscle all over", "4 days", "Upper A"]),
+            Start(name: "ready-day", screen: "programs-find", path: ["Muscle all over", "4 days", "Mon, Upper A"]),
         ]
 
     /// The History tab, a day and a lift.
