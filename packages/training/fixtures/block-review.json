@@ -1116,7 +1116,7 @@
               "min": 3,
               "max": 6
             },
-            "reason": "Heavy block: 3–6 reps at RPE 8–9, to build top-end strength.",
+            "reason": "Heavy weeks: 3–6 reps at RPE 8–9, to build top-end strength.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1146,7 +1146,7 @@
               "min": 10,
               "max": 15
             },
-            "reason": "No new est. max at 8–12 in 2 blocks. 10–15 reps for a new stimulus.",
+            "reason": "No new est. max at 8–12 in 2 runs of the program. 10–15 reps for a new stimulus.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1336,7 +1336,7 @@
               "min": 1,
               "max": 5
             },
-            "reason": "Test block: 1–5 reps at RPE 9, to measure your strength.",
+            "reason": "Test weeks: 1–5 reps at RPE 9, to measure your strength.",
             "edits": [
               {
                 "op": "update_prescription",

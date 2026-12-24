@@ -54,6 +54,16 @@ struct DemoSeedTests {
         #expect(try workouts().count == 6)
     }
 
+    @Test("last-week is in its program's last week with goals set, so Today asks what's next")
+    func lastWeekAsksWhatsNext() throws {
+        seed(.lastWeek)
+        let defaults = try #require(UserDefaults(suiteName: "last-week-\(UUID().uuidString)"))
+        let due = try #require(CheckInBuilder(context: context, defaults: defaults).due())
+        #expect(due.asksWhatsNext)
+        #expect(!due.goals.isEmpty)
+        #expect(!due.results.isEmpty)
+    }
+
     @Test("first-day has a program and nothing logged")
     func firstDayHasNothingLogged() throws {
         seed(.firstDay)

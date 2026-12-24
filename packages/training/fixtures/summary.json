@@ -576,7 +576,7 @@
    "name": "block review with series",
    "today": "2026-12-07",
    "period": {
-    "label": "This block",
+    "label": "This program",
     "from": "2026-11-16",
     "to": "2026-12-06"
    },
@@ -585,7 +585,7 @@
    "series": true,
    "expected": {
     "period": {
-     "label": "This block",
+     "label": "This program",
      "from": "2026-11-16",
      "to": "2026-12-06"
     },

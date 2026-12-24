@@ -41,6 +41,10 @@ struct AppTabs: View {
     /// A shared export that arrived while a sheet or the workout was open.
     @State var pendingImport: URL?
     @State var programStart: ProgramStart?
+    /// The week Programs opens the running program on, from Today or a notification.
+    @State var programWeek: Int?
+    /// Pick a new program was chosen under What's next?: it opens once that sheet closes.
+    @State var programAfterSheet: ProgramStart?
     /// A day on Today was tapped: History opens its calendar on this month.
     @State var calendarAsked = false
     /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.

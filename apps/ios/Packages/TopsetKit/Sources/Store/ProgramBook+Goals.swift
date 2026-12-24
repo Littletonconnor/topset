@@ -42,18 +42,15 @@ extension ProgramBook {
         for suggestion in suggestions where suggestion.current == nil && suggestion.start != nil {
             setGoal(suggestion.suggested, exerciseID: suggestion.exerciseID, for: program, at: date)
         }
-        Diagnostics.note("block goals set", area: "programs", ["goals": .int(suggestions.count)])
+        Diagnostics.note("goals set", area: "programs", ["goals": .int(suggestions.count)])
     }
 
-    /// The check-in was read: its card leaves Today and its top highlights stay quiet until they change.
+    /// The week was read: its row leaves Today.
     public func markRead(_ checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard, at date: Date = .now) {
         let openedKey = CheckInBuilder.openedKey(checkIn.programID)
         var opened = (defaults.array(forKey: openedKey) as? [Int]) ?? []
         if !opened.contains(checkIn.week) { opened.append(checkIn.week) }
         defaults.set(opened, forKey: openedKey)
-        let seenKey = CheckInBuilder.seenKey(checkIn.programID)
-        let seen = Set(defaults.stringArray(forKey: seenKey) ?? []).union(checkIn.highlights.top.map(\.key))
-        defaults.set(seen.sorted(), forKey: seenKey)
         defaults.set(date.timeIntervalSince1970, forKey: CheckInBuilder.openedAtKey)
     }
 
@@ -74,7 +71,7 @@ extension ProgramBook {
         guard let edited = Diagnostics.attempt({ try plan.applying(edits) }), edited != plan,
             let version = save(edited, to: program, fromWeek: week, at: date)
         else { return nil }
-        Diagnostics.note("check-in sets changed", area: "programs", ["sets": .int(change)])
+        Diagnostics.note("weekly sets changed", area: "programs", ["sets": .int(change)])
         return entry(creating: version, of: program)
     }
 
@@ -101,7 +98,7 @@ extension ProgramBook {
         else {
             return nil
         }
-        Diagnostics.note("check-in week added", area: "programs")
+        Diagnostics.note("program week added", area: "programs")
         return entry(creating: version, of: program)
     }
 }

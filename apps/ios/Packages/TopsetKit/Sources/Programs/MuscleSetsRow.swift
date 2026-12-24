@@ -45,6 +45,31 @@ struct MuscleSetsRow: View {
         RangeBar.top(sets: lines.map(\.sets), ranges: lines.map(range))
     }
 
+    /// "Shoulders and calves are low", "Back is high"; the muscles under their range first.
+    static func summary(_ lines: [WeeklyCheckIn.MuscleLine]) -> String {
+        let names = { (group: [WeeklyCheckIn.MuscleLine]) in
+            group.enumerated().map { index, line in
+                let name = PlanReview.name(line.group)
+                return index == 0 ? name : name.lowercased()
+            }.formatted(.list(type: .and))
+        }
+        let off = split(lines).off
+        let low = off.filter { $0.sets < $0.band.min }
+        let high = off.filter { $0.sets > $0.band.max }
+        // Named while they fit one line; past two, how many.
+        if low.count > 2 { return String(localized: "\(low.count) muscles are low") }
+        if !low.isEmpty {
+            return low.count == 1 && !names(low).hasSuffix("s")
+                ? String(localized: "\(names(low)) is low") : String(localized: "\(names(low)) are low")
+        }
+        if high.count > 2 { return String(localized: "\(high.count) muscles are high") }
+        if !high.isEmpty {
+            return high.count == 1 && !names(high).hasSuffix("s")
+                ? String(localized: "\(names(high)) is high") : String(localized: "\(names(high)) are high")
+        }
+        return inRangeText(lines.count, of: lines.count)
+    }
+
     /// "6 in range", "All 8 in range".
     static func inRangeText(_ count: Int, of total: Int) -> String {
         count == total ? String(localized: "All \(count) in range") : String(localized: "\(count) in range")

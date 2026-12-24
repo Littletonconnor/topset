@@ -20,7 +20,7 @@ Lifters who already use Claude, ChatGPT or another AI app can connect it. Topset
 - **Logs a workout quickly.** One tap logs a set as planned. Everything is written to the phone first, so logging works with no signal and syncs later.
 - **Decides the next target.** Each lift moves up, holds or drops by fixed rules, with a one-line reason. The rules are described in [Training formulas](packages/training/FORMULAS.md).
 - **Fits the gym.** Suggested weights are ones your bar, plates, dumbbells and machines can make, in pounds or kilograms.
-- **Shows progress.** Estimated maxes, records, sets per muscle, body weight and a weekly check-in.
+- **Shows progress.** Estimated maxes, records, sets per muscle, body weight and how each week of a program went.
 - **Works across the iPhone.** Live Activities, widgets, Siri, Control Center and Apple Health.
 - **Opens the log to your AI.** The lifter chooses what each connection may read and write, and every change an AI makes is attributed and can be undone.
 

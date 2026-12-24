@@ -60,7 +60,7 @@
   {
    "period": "this_block",
    "expected": {
-    "label": "This block",
+    "label": "This program",
     "from": "2026-11-16",
     "to": "2027-01-10"
    }
@@ -68,7 +68,7 @@
   {
    "period": "last_block",
    "expected": {
-    "label": "Last block",
+    "label": "Last program",
     "from": "2026-09-21",
     "to": "2026-11-15"
    }
@@ -233,7 +233,7 @@
    {
     "period": "this_block",
     "expected": {
-     "label": "This block",
+     "label": "This program",
      "from": "2026-12-13",
      "to": "2027-01-23"
     }
@@ -306,7 +306,7 @@
    {
     "period": "this_block",
     "expected": {
-     "label": "This block",
+     "label": "This program",
      "from": "2026-11-02",
      "to": "2027-01-20"
     }

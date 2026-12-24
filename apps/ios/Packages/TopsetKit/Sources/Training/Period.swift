@@ -134,9 +134,9 @@ public enum Period: Hashable, Sendable {
         case .last28Days:
             return Span(label: "Last 28 days", from: LocalDay.adding(-27, to: today), to: today)
         case .thisBlock:
-            return block.map { Span(label: "This block", from: $0.start, to: $0.end) }
+            return block.map { Span(label: "This program", from: $0.start, to: $0.end) }
         case .lastBlock:
-            return previousBlock.map { Span(label: "Last block", from: $0.start, to: $0.end) }
+            return previousBlock.map { Span(label: "Last program", from: $0.start, to: $0.end) }
         }
     }
 

@@ -19,7 +19,7 @@ extension PracticeSeed {
     /// A program from the lifter's AI, waiting for them to accept it.
     func addDraft(from author: String) -> String {
         var plan = DemoSeed.claudeProgram
-        plan.name = "Strength block"
+        plan.name = "Strength"
         for day in plan.days.indices {
             for slot in plan.days[day].prescriptions.indices {
                 if case .load(let lb) = plan.days[day].prescriptions[slot].target {

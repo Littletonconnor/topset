@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The block's goals: a set to hit on each main lift by its last full week.
+/// The program's goals: a set to hit on each main lift by its last full week.
 /// Topset suggests each from the lift's pace; tap one to change it. Until
 /// goals are set, one button takes every suggestion.
 struct GoalsScreen: View {
@@ -21,7 +21,7 @@ struct GoalsScreen: View {
     private var due: String {
         let same = String(localized: "Sets at other reps count when they're as strong.")
         guard let plan = program.current?.plan, plan.lastFullWeek < plan.weeks else {
-            return String(localized: "Hit each goal by the block's last day. \(same)")
+            return String(localized: "Hit each goal by the program's last day. \(same)")
         }
         return String(localized: "Hit each goal by the end of week \(plan.lastFullWeek), your last full week. \(same)")
     }
@@ -30,7 +30,7 @@ struct GoalsScreen: View {
         List {
             SceneSection(
                 SceneCard(
-                    suggestions.first?.exerciseID ?? "deadlift", title: Text("What this block is for"),
+                    suggestions.first?.exerciseID ?? "deadlift", title: Text("What this program is for"),
                     detail: loaded && suggestions.isEmpty
                         ? Text("Goals come from your main lifts. Add a squat, press, deadlift or row to set one.")
                         : Text(verbatim: program.name)))

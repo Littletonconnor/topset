@@ -23,7 +23,7 @@ export const PROFILE_ROUTES: readonly Route[] = [
     operationId: "listReports",
     method: "get",
     path: "/v1/reports",
-    summary: "The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.",
+    summary: "The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.",
     query: SavedReportQuery,
     responses: {
       200: { description: "The reports.", body: "SavedReportList" },
@@ -149,7 +149,7 @@ export const PROFILE_ROUTES: readonly Route[] = [
     operationId: "putConnectionPreferences",
     method: "put",
     path: "/v1/connections/{id}/preferences",
-    summary: "Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.",
+    summary: "Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.",
     pathParams: { id: "ConnectionID" },
     body: "ConnectionPreferences",
     responses: {

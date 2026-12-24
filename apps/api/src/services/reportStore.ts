@@ -40,7 +40,7 @@ export const reportLink = (id: ReportID): string => openLink("reports", id);
 function titleOf(report: ReportToStore): string {
   const { program, span, input } = report;
   if (input.kind === "block") {
-    return program === null ? `Block review · ${span.label}` : `${program.program.name} · block review`;
+    return program === null ? `Program recap · ${span.label}` : `${program.program.name} · recap`;
   }
   const week = blockWeek(blockOf(program), span.from);
   return week === null || program === null ? span.label : `Week ${week} of ${program.version.weeks}`;
@@ -112,7 +112,7 @@ function shownOnly(caller: Caller, report: ReportToStore, summary: Output["repor
     status: "shown",
     change_id: null,
     app_link: null,
-    message: `Not saved: Save check-ins is off for ${caller.actor.name}. Show the report in the chat.`,
+    message: `Not saved: Save recaps is off for ${caller.actor.name}. Show the report in the chat.`,
     warnings: [],
     report: summary,
     figures: report.figures,

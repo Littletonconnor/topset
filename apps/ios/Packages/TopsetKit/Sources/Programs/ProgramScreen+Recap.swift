@@ -4,7 +4,7 @@ import Store
 import SwiftUI
 import Training
 
-/// The block's recap on the program's screen, without an AI: in the deload
+/// The program's recap on the program's screen, without an AI: in the deload
 /// week and once the program ends, each lift's first best set against its
 /// best since, for the lifts that went up.
 extension ProgramScreen {
@@ -54,7 +54,7 @@ extension ProgramScreen {
         return order.compactMap { lifts[$0] }
     }
 
-    /// "3 of 5 lifts went up this block.", a row per lift, and in the deload
+    /// "3 of 5 lifts went up on this program.", a row per lift, and in the deload
     /// week why it's lighter. Nothing when no lift has two sessions yet.
     @ViewBuilder
     var recapSection: some View {
@@ -66,11 +66,11 @@ extension ProgramScreen {
                 }
                 if isFinished || !recap.rows.isEmpty {
                     VStack(spacing: 0) {
-                        // The end of the block gets its own picture: the lifter with the block behind them.
+                        // The end of the program gets its own picture: the lifter with the weeks behind them.
                         if isFinished {
                             LiftSceneHeader(
                                 recap.rows.first?.id ?? "overhead-press", eyebrow: headline,
-                                title: String(localized: "Block done"), light: .dusk)
+                                title: String(localized: "Program done"), light: .dusk)
                         }
                         VStack(spacing: Space.s3) {
                             ForEach(recap.rows) { row in
@@ -91,7 +91,7 @@ extension ProgramScreen {
                     .clipShape(.rect(cornerRadius: Radius.xl))
                 }
                 if isActive {
-                    Text("Deload week: fewer sets and lighter loads clear fatigue, so the next block starts fresh.")
+                    Text("Deload week: fewer sets and lighter loads clear fatigue, so you start fresh after it.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)
                 }

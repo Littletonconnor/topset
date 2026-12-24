@@ -24,7 +24,7 @@ struct InsightSessionsTests {
     }
 
     private func period(from: String, to: String) throws -> InsightFigureRecord.Period {
-        let json = #"{"label":"This block","from":"\#(from)","to":"\#(to)"}"#
+        let json = #"{"label":"This program","from":"\#(from)","to":"\#(to)"}"#
         return try JSONDecoder().decode(InsightFigureRecord.Period.self, from: Data(json.utf8))
     }
 

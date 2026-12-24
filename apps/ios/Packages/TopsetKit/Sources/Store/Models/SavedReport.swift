@@ -38,11 +38,11 @@ extension SavedReport {
         } ?? []
     }
 
-    /// "Weekly check-in" or "Block review".
+    /// "Weekly recap" or "Program recap".
     public var kindTitle: String {
         switch kind {
-        case .weekly: String(localized: "Weekly check-in")
-        case .block: String(localized: "Block review")
+        case .weekly: String(localized: "Weekly recap")
+        case .block: String(localized: "Program recap")
         }
     }
 }

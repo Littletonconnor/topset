@@ -106,7 +106,7 @@ async function figuresFor(deps: Deps, caller: Caller, input: Input) {
   const span = loaded.summary.period;
   if (span.to >= loaded.context.today) {
     const fix =
-      input.kind === "weekly" ? 'Use period "last_week".' : "Save the block review once its last week has ended.";
+      input.kind === "weekly" ? 'Use period "last_week".' : "Save the program recap once its last week has ended.";
     return failure("period_open", { message: `${span.label} hasn't ended (it runs to ${span.to}).`, fix });
   }
   const athleteName = lifterName(loaded.context.athlete);

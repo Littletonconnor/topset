@@ -75,7 +75,8 @@ Fields call these PRs (prs, kind e1rm, load, rep, volume). To the lifter, say ne
 | Increment | The smallest step: 5 lb or 2.5 kg on a barbell, the next dumbbell pair, the next stack step. |
 | Stall | In summaries: 3+ workouts of the lift in the last 3 weeks, none a new est. max. In progression: 3 workouts with no est. max above the 6 before them (a break of over 2 weeks restarts the count), which changes the load. |
 | Deload | A planned lighter week: fewer sets, or about −10% load. |
-| Block | Weeks with one goal: Week 3 of 6, hypertrophy block. |
+| Program | The plan the lifter follows, counted in weeks: Week 3 of 6. "block" in a field, period or report kind is one run of a program; to the lifter, say the program. |
+| Recap | How a week or a program went, saved with save_report: Weekly recap. |
 | Week | One cycle of the program's days: 7 days from the day the program started, in the lifter's time zone. A program can start on any day. |
 
 ## Honesty
@@ -87,6 +88,6 @@ Fields call these PRs (prs, kind e1rm, load, rep, volume). To the lifter, say ne
 ## Words Topset doesn't use
 
 gains, crushed, beast, killer, smashed, workout streak, PR (say new best),
-session (say workout), intensity (say % of est. max or RPE), difficulty (say
+session (say workout), block (say program), check-in (say recap), intensity (say % of est. max or RPE), difficulty (say
 RPE), and any unit but the lifter's own.
 `;

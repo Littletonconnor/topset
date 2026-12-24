@@ -95,9 +95,9 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
-        // The check-in reads every lift's sessions: worked out off the main actor.
+        // How the week went reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
-        // Back from a break, last week's empty check-in can wait.
+        // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
         opening = today.opens(now: now).map { next in
             activeProgram.map { ProgramBook(context: context).opening(next.day, in: $0, on: next.date) }
@@ -124,11 +124,14 @@ extension HomeScreen {
         return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first))
     }
 
-    /// What needs the lifter's answer: the check-in, a lighter week after two
+    /// What needs the lifter's answer: how last week went, a lighter week after two
     /// stalls, and any AI's drafts. What friends ask comes after them.
     var waiting: [WaitingItem] {
         var items: [WaitingItem] = []
-        if let checkIn { items.append(.checkIn(checkIn) { onRoute(.checkIn(checkIn)) }) }
+        if let checkIn {
+            items.append(
+                .week(checkIn) { onRoute(checkIn.asksWhatsNext ? .whatsNext(checkIn) : .week(checkIn.week)) })
+        }
         if let deload { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })

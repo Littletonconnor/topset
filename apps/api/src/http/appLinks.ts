@@ -19,7 +19,7 @@ const ID = /^[a-z]{3}_[0-9A-HJKMNP-TV-Z]{26}$/;
 
 const TITLES: Readonly<Record<LinkKind, string>> = {
   proposals: "A draft from your AI",
-  reports: "A check-in on your training",
+  reports: "A recap of your training",
 };
 
 const isKind = (kind: string): kind is LinkKind => LINK_KINDS.some((known) => known === kind);
@@ -43,7 +43,7 @@ export function appLinkRoutes() {
       return c.html(
         linkPage({
           title: "Check this link",
-          text: 'It may have been cut short when it was sent. Open Topset to see your drafts and check-ins, or <a href="/support">get help</a>.',
+          text: 'It may have been cut short when it was sent. Open Topset to see your drafts and recaps, or <a href="/support">get help</a>.',
         }),
         404,
       );

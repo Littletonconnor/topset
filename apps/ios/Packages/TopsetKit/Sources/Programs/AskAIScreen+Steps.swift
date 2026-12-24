@@ -86,7 +86,7 @@ extension AskAIScreen {
         }
         let builder = choice.entries.count == 1 ? client.name : String(localized: "Your AI")
         return String(
-            localized: "Pick what this block is for. \(builder) builds it from your training, for you to review.")
+            localized: "Pick what this program is for. \(builder) builds it from your training, for you to review.")
     }
 
     static func firstStepTitle(_ client: AIClient) -> String {

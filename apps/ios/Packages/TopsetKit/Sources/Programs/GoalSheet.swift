@@ -4,8 +4,8 @@ import Store
 import SwiftUI
 import Training
 
-/// Sets or moves one block goal: a weight and reps typed straight in, the
-/// pace the goal needs from where the block started against the lift's own
+/// Sets or moves one goal: a weight and reps typed straight in, the
+/// pace the goal needs from where the program started against the lift's own
 /// pace, and Topset's suggestion one tap away.
 struct GoalSheet: View {
     let suggestion: GoalSuggestion

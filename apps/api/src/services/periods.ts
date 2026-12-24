@@ -37,8 +37,8 @@ export function spanOf(period: PeriodInput, today: string, block: BlockInput | n
   return failure("not_found", {
     message:
       period === "last_block"
-        ? "No earlier program run is recorded, so there is no last block."
-        : "No program has started, so there is no block to read.",
+        ? "No earlier program run is recorded, so there is no last program."
+        : "No program has started, so there is nothing to read.",
     fix: 'Use a period such as "last_28_days", or { from, to } dates.',
   });
 }

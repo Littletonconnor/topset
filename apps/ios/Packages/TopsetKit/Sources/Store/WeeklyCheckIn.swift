@@ -2,11 +2,11 @@ import Contracts
 import Foundation
 import Training
 
-/// One week's check-in, built on the phone with no AI: how each block goal is
-/// going, the week's days and hard sets, each muscle's sets against its range,
-/// and up to three highlights with their next step. A block's last week also
-/// carries the next block's changes. Numbers only; the screen writes the words
-/// in the lifter's unit.
+/// How one week of a program went, built on the phone with no AI: the workouts
+/// done, how each goal is going, each muscle's sets against its range and at
+/// most one suggestion for the weeks ahead. The last week also carries what
+/// the program came to and the changes for running it again. Numbers only; the
+/// screen writes the words in the lifter's unit.
 public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
     /// One block goal as the check-in reads it.
     public struct GoalLine: Hashable, Sendable, Identifiable {
@@ -21,6 +21,19 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         public var id: String { goalID }
     }
 
+    /// What one lift came to over the program: the set it could do at the start and now.
+    public struct LiftResult: Hashable, Sendable, Identifiable {
+        public var exerciseID: String
+        public var name: String
+        public var start: GoalSet
+        public var now: GoalSet
+        /// How its goal went; nil for a lift with none.
+        public var goal: BlockGoalProgress?
+        public var id: String { exerciseID }
+
+        public var isUp: Bool { now.loadLb > start.loadLb }
+    }
+
     /// A muscle group's weekly sets in the plan, against its range.
     public struct MuscleLine: Hashable, Sendable, Identifiable {
         public var group: MuscleGroup
@@ -32,20 +45,20 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
 
     public var programID: String
     public var programName: String
-    public var block: Int
     public var week: Int
     public var weeks: Int
     public var firstDay: Date
     public var lastDay: Date
     public var daysDone: Int
     public var daysPlanned: Int
-    public var hardSets: Double
-    /// Same weights rated harder (+) or easier (−) on average; nil without a pair to compare.
-    public var ratingShift: Double?
     public var goals: [GoalLine]
     public var muscles: [MuscleLine]
-    public var highlights: CheckInHighlights
-    /// The block's last week: the check-in also holds the next block.
+    /// The one change worth making after this week; nil once answered, for an
+    /// older week, or with nothing to change.
+    public var suggestion: CheckInHighlight?
+    /// Each main lift from start to now, while the program is in its last week.
+    public var results: [LiftResult] = []
+    /// While the program is in its last week: running it again, and the changes for it.
     public var nextBlock: BlockCheckIn?
     /// The lifter's AI's saved check-in for this week, when it wrote one.
     public var reportID: String?
@@ -53,8 +66,8 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
 
     public var id: String { "\(programID).\(week)" }
 
-    /// The program's own last week, whose check-in starts the next block.
-    public var isLastWeek: Bool { week == weeks }
+    /// The program is in its last week: the question is what comes next, not how the week went.
+    public var asksWhatsNext: Bool { nextBlock != nil }
 
     /// Goals reached, ahead or on pace.
     public var goalsOnPace: Int {
@@ -64,36 +77,19 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// Whether any goal has enough sessions to say how it is going.
-    public var hasGoalProgress: Bool { goals.contains { $0.progress != nil } }
+    /// Goals with enough sessions to say how they are going.
+    public var goalsCounted: Int { goals.count { $0.progress != nil } }
 
-    /// "3 of 4 goals on pace", "Both goals on pace", "4 of 4 days"; nil with nothing to count.
-    public var verdict: String {
-        let counted = goals.filter { $0.progress != nil }
-        if counted.isEmpty {
-            return String(localized: "\(daysDone) of \(daysPlanned) days")
-        }
-        if goalsOnPace == counted.count {
-            return counted.count == 1
-                ? String(localized: "Your goal is on pace") : String(localized: "Every goal on pace")
-        }
-        return String(localized: "\(goalsOnPace) of \(counted.count) goals on pace")
+    /// "3 of 4 on pace"; nil with nothing to count.
+    public var goalsLine: String? {
+        goalsCounted == 0 ? nil : String(localized: "\(goalsOnPace) of \(goalsCounted) on pace")
     }
 
-    /// "Week 4 of 6 · block 2 · Dec 14–20".
-    public var title: String {
-        let span = Self.span(firstDay, lastDay)
-        return block > 1
-            ? String(localized: "Week \(week) of \(weeks) · block \(block) · \(span)")
-            : String(localized: "Week \(week) of \(weeks) · \(span)")
-    }
-
-    /// "Dec 14–20", or "Dec 28 – Jan 3" across months.
-    static func span(_ first: Date, _ last: Date, calendar: Calendar = .current) -> String {
-        let start = first.formatted(.dateTime.month(.abbreviated).day())
-        if calendar.isDate(first, equalTo: last, toGranularity: .month) {
-            return "\(start)–\(last.formatted(.dateTime.day()))"
-        }
-        return "\(start) – \(last.formatted(.dateTime.month(.abbreviated).day()))"
+    /// "4 of 4 workouts · 1 suggestion", or how the goals are going when there is none.
+    public var summary: String {
+        let workouts = String(localized: "\(daysDone) of \(daysPlanned) workouts")
+        if suggestion != nil { return String(localized: "\(workouts) · 1 suggestion") }
+        guard goalsCounted > 0 else { return workouts }
+        return String(localized: "\(workouts) · \(goalsOnPace) of \(goalsCounted) goals on pace")
     }
 }

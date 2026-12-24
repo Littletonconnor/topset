@@ -81,7 +81,7 @@ describe("saving a weekly report", () => {
     expect(saved.home_updated).toBe(true);
     const listed = InsightList.parse(await (await fetch(url("/v1/insights"), { headers: lifter() })).json());
     const card = listed.insights.find((item) => item.template === "check_in");
-    expect(card?.action).toMatchObject({ kind: "read_report", report_id: saved.report.id, label: "Read check-in" });
+    expect(card?.action).toMatchObject({ kind: "read_report", report_id: saved.report.id, label: "Read recap" });
   });
 
   it("leaves Home alone without home:write, and still saves the report", async () => {

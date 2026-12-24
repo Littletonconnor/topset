@@ -44,18 +44,6 @@ enum Tour {
     /// The live workout and its keypad.
     static let workout = ["workout", "workout-keypad", "workout-taken"].map { Start(name: $0, screen: $0) }
 
-    /// The Programs tab, its program, drafts, building, check-ins and change
-    /// log, then a ready-made program from its questions down to one lift.
-    static let programs =
-        [
-            "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
-            "programs-library", "checkin", "changelog",
-        ].map { Start(name: $0, screen: $0) } + [
-            Start(name: "ready-days", screen: "programs-find", taps: false, path: ["Muscle all over"]),
-            Start(name: "ready-program", screen: "programs-find", path: ["Muscle all over", "4 days"]),
-            Start(name: "ready-day", screen: "programs-find", path: ["Muscle all over", "4 days", "Mon, Upper A"]),
-        ]
-
     /// The History tab, a day and a lift.
     static let history = ["history", "history-calendar", "history-day", "exercise"].map { Start(name: $0, screen: $0) }
 
@@ -100,7 +88,7 @@ enum Tour {
         Start(name: "program-week", screen: "programs-program", path: ["Week 4"]),
         Start(name: "program-edit", screen: "programs-program", path: ["Edit"]),
         Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
-        Start(name: "program-checkins", screen: "programs-program", path: ["Check-ins"]),
+        Start(name: "whats-next", screen: "whats-next", seed: "last-week"),
         Start(name: "programs-all", screen: "programs-library"),
         Start(name: "programs-run", screen: "programs", path: ["Cardio"]),
         Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
@@ -190,7 +178,7 @@ enum Tour {
     private static let quiet: [Start] =
         (signedOut + programs + history + you + setup + deep).filter {
             [
-                "welcome", "signin-code", "programs-program", "programs-build", "review", "checkin", "changelog",
+                "welcome", "signin-code", "programs-program", "programs-build", "review", "programs-week", "changelog",
                 "history-calendar", "history-day", "exercise", "settings-profile", "settings-connections",
                 "settings-appearance", "settings-data", "setup-about_you", "setup-health", "setup-first_program",
                 "program-day", "program-edit", "programs-all", "you-body",

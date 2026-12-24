@@ -100,6 +100,25 @@ extension CheckInBuilder {
         return lifts
     }
 
+    /// Each lift with a goal, or each main lift when none has one: the set it could do as the
+    /// program started and now, at the same reps. A lift with no sets yet is left out.
+    func results(_ read: WeekRead, goals: [WeeklyCheckIn.GoalLine]) -> [WeeklyCheckIn.LiftResult] {
+        let lifts =
+            goals.isEmpty
+            ? Self.mainLifts(read.plan).map { (id: $0.id, reps: $0.reps, goal: BlockGoalProgress?.none) }
+            : goals.map { (id: $0.exerciseID, reps: $0.goal.reps, goal: $0.progress) }
+        return lifts.compactMap { lift in
+            guard let exercise = Catalog.exercise(lift.id) else { return nil }
+            let sessions = LiftRead(exercise, history: read.histories[lift.id] ?? [], blockStart: read.blockStart)
+            guard let start = sessions.startMax, let now = sessions.best(through: nil) else { return nil }
+            let step = Loads.step(for: exercise.loadingType)
+            return WeeklyCheckIn.LiftResult(
+                exerciseID: lift.id, name: exercise.name,
+                start: BlockGoals.setAt(start, reps: lift.reps, stepLb: step),
+                now: BlockGoals.setAt(now, reps: lift.reps, stepLb: step), goal: lift.goal)
+        }
+    }
+
     /// Every goal's line for the week, with how it was going the week before.
     func goalLines(_ read: WeekRead) -> [GoalRead] {
         let experience = BlockReviewer(context: context).lifter()?.experience ?? .intermediate

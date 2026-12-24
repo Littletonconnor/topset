@@ -91,7 +91,7 @@ struct AIOnHomeScreen: View {
             }
             Button(action: copy) {
                 Label(
-                    showsCopied ? String(localized: "Copied") : String(localized: "Copy the check-in instead"),
+                    showsCopied ? String(localized: "Copied") : String(localized: "Copy the prompt instead"),
                     systemImage: showsCopied ? "checkmark" : "doc.on.doc")
             }
             .foregroundStyle(Palette.accentText)
@@ -109,7 +109,7 @@ struct AIOnHomeScreen: View {
             stepRow(
                 1, String(localized: "Connect your AI"), String(localized: "Claude, ChatGPT, Gemini or another app."))
             stepRow(
-                2, String(localized: "Set up the check-in"),
+                2, String(localized: "Set up a daily look"),
                 String(localized: "It runs each morning in your AI."))
         } header: {
             intro(String(localized: "Your AI checks Topset each morning and posts here when something's new."))
@@ -163,7 +163,7 @@ struct AIOnHomeScreen: View {
         switch client {
         case .claude: String(localized: "Scheduled tasks in Claude need a Pro plan or higher.")
         case .chatgpt: String(localized: "Scheduled tasks in ChatGPT need a paid plan.")
-        case .gemini: String(localized: "In Gemini, ask for a check-in in a chat.")
+        case .gemini: String(localized: "In Gemini, ask what’s due in a chat.")
         case .cursor, .other: String(localized: "Any app with scheduled tasks and connectors can run it.")
         }
     }
