@@ -524,9 +524,10 @@ export default defineConfig({
     "unicorn/filename-case": ["error", { case: "camelCase" }],
     "topset/service-caller": [
       "error",
-      // None acts for a user: one checks the database is up, one finds the caller from a token, and one
-      // names a friend link's owner on the page a signed-out visitor opens from it.
-      { allow: ["pingDatabase", "callerForToken", "friendLinkOwner"] },
+      // None acts for a user: one checks the database is up, one opens the connections before the server
+      // listens, one finds the caller from a token, and one names a friend link's owner on the page a
+      // signed-out visitor opens from it.
+      { allow: ["pingDatabase", "openConnections", "callerForToken", "friendLinkOwner"] },
     ],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "vitest/valid-expect": ["error", { maxArgs: 2 }],
