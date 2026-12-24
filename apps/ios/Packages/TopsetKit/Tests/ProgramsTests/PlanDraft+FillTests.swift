@@ -1,5 +1,6 @@
 import Contracts
 import Testing
+import Training
 
 @testable import Programs
 @testable import Store

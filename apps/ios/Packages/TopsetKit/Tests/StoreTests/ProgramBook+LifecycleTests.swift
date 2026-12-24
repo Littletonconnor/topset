@@ -76,7 +76,8 @@ extension ProgramBookTests {
         #expect(next.status == .active)
         #expect(running.status == .inactive)
         // It ended the day before, however long the app stayed shut, so it picks up at the right week.
-        #expect(try #require(running.endedAt) < monday)
+        let ended = try #require(running.endedAt)
+        #expect(ended < monday)
         #expect(!book.startWaiting(at: monday))
     }
 

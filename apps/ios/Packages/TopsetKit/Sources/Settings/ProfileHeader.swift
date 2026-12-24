@@ -25,9 +25,11 @@ struct ProfileHeader: View {
                     .background(Palette.accent, in: .circle)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName)
-                    .font(.topsetTitle3)
-                    .foregroundStyle(plain ? Palette.ink : light.ink)
+                HStack(spacing: Space.s2) {
+                    Text(verbatim: name).font(.topsetTitle3).foregroundStyle(plain ? Palette.ink : light.ink)
+                    // Beside the name, in the sky: at the edge the lifter stands in front of it.
+                    if !plain { Chevron(on: light) }
+                }
                 Text(
                     verbatim: SettingsScreen.profileSummary(
                         goal: athlete.goal, experience: athlete.experience, days: athlete.trainingDays.count)
@@ -42,8 +44,12 @@ struct ProfileHeader: View {
         .frame(maxWidth: .infinity, minHeight: plain ? nil : 118, alignment: plain ? .leading : .topLeading)
         // The list's own is grey, which the land hides.
         .overlay(alignment: .trailing) {
-            if plain { Chevron.likeLinks } else { Chevron(on: light) }
+            if plain { Chevron.likeLinks }
         }
+    }
+
+    private var name: String {
+        athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName
     }
 
     private var initial: String {

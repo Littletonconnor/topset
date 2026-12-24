@@ -43,7 +43,8 @@ struct WorkoutLogEditTests {
         #expect(workout.orderedExercises[0].orderedSets.allSatisfy { $0.type == .warmup || $0.loadLb == 315 })
         await log.refigure(log.save(edits, to: workout))
         #expect(workout.orderedExercises[0].orderedSets.allSatisfy { $0.type == .warmup || $0.loadLb == 135 })
-        #expect(try #require(best()) < wrong)
+        let fixed = try #require(best())
+        #expect(fixed < wrong)
     }
 
     @Test("sets can be added and removed, and the last one stays")
@@ -54,7 +55,8 @@ struct WorkoutLogEditTests {
         edits[0].addSet()
         #expect(log.save(edits, to: workout) == ["barbell-bench-press"])
         #expect(workout.orderedExercises[0].orderedSets.count == count + 1)
-        #expect(workout.orderedExercises[0].orderedSets.allSatisfy(\.isLogged))
+        let everyLogged = workout.orderedExercises[0].orderedSets.allSatisfy(\.isLogged)
+        #expect(everyLogged)
         edits = WorkoutLog.edits(of: workout)
         edits[0].sets.removeAll()
         #expect(log.save(edits, to: workout).isEmpty)
@@ -66,6 +68,7 @@ struct WorkoutLogEditTests {
         _ = try bench(135)
         let lifts = log.delete(try bench(225))
         await log.refigure(lifts)
-        #expect(try #require(best()) < 200)
+        let left = try #require(best())
+        #expect(left < 200)
     }
 }
