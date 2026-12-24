@@ -122,6 +122,16 @@ struct DaySummary {
             lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
         }
     }
+
+    /// An assisted lift's top set: the working set with the least help, none
+    /// at all included, and the most reps at that help.
+    nonisolated static func leastHelp(_ sets: [SetInput]) -> SetInput? {
+        sets.filter { $0.type.isWork && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
+            let help = lhs.loadLb ?? 0
+            let other = rhs.loadLb ?? 0
+            return help == other ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : help > other
+        }
+    }
 }
 
 extension DaySummary.Entry {
