@@ -27,23 +27,27 @@ extension HomeScreen {
     /// Findings show while the AI that writes them is connected.
     private var findings: [HomeInsight] { connections.isEmpty ? [] : stacked }
 
-    /// Your progress on Today: three rows at most.
-    var progress: some View {
+    /// Works out the rows of Your progress, once each time the log, the pinned
+    /// charts or the findings change.
+    func arrangeProgress() {
         let numbers = ProgressItem.pinned(
             items, insights: pinned, data: data, scale: Wilks.Scale(sex: athletes.first?.sex))
-        return ProgressSection(
-            items: ProgressItem.today(findings: findings, news: highlights, pinned: numbers),
-            actions: progressActions, now: now
-        ) { showsProgress = true }
+        progressRows = ProgressItem.today(findings: findings, news: highlights, pinned: numbers)
+        // A record a pinned Records chart shows isn't news on the same page.
+        let recordsPinned = items.contains(where: Self.showsRecords)
+        changes = ProgressItem.changes(
+            findings: findings, news: highlights.filter { !(recordsPinned && $0.isRecord) })
     }
 
-    /// Everything behind See all. A record a pinned Records chart shows isn't news there too.
+    /// Your progress on Today: three rows at most.
+    var progress: some View {
+        ProgressSection(items: progressRows, actions: progressActions, now: now) { showsProgress = true }
+    }
+
+    /// Everything behind See all.
     var progressScreen: ProgressScreen {
-        let recordsPinned = items.contains(where: Self.showsRecords)
-        return ProgressScreen(
-            changes: ProgressItem.changes(
-                findings: findings, news: highlights.filter { !(recordsPinned && $0.isRecord) }),
-            actions: progressActions, now: now,
+        ProgressScreen(
+            changes: changes, actions: progressActions, now: now,
             pinned: PinnedSection(
                 items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
         )
@@ -106,8 +110,10 @@ extension HomeScreen {
             let lastSets = stats.filter { lineup.contains($0.exerciseID) }.map { ($0.exerciseID, $0.lastSets) }
             return TodayLineup.beat(opening.day, lastSets: Dictionary(lastSets) { first, _ in first })
         }
-        built = true
         grow()
+        // The numbers may have moved with the same news and the same charts.
+        arrangeProgress()
+        built = true
     }
 
     /// A break to come back from, or a workout to do again. Neither while a
@@ -146,6 +152,7 @@ extension HomeScreen {
         let shown = insights.filter { $0.id != clearing.id }
         stacked = Array(shown.filter { $0.isStacked(at: now) }.prefix(3))
         pinned = Dictionary(shown.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
+        arrangeProgress()
     }
 
     /// Until the lifter edits Pinned: the stage's starting charts at once,

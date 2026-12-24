@@ -102,6 +102,10 @@ public struct HomeScreen: View {
     @State var data = HomeData()
     @State var built = false
     @State var sheet: HomeSheet?
+    /// Your progress on Today, and What changed behind See all: worked out when
+    /// what they draw changes, never in `body`.
+    @State var progressRows: [ProgressItem] = []
+    @State var changes: [ProgressItem] = []
     /// Your progress is open, from See all.
     @State var showsProgress = false
     /// Worked out when the data changes, never in `body`.
@@ -187,7 +191,7 @@ public struct HomeScreen: View {
     }
 
     public var body: some View {
-        // Worked out here, not in the destination's closure, so an open page keeps up with the log.
+        // Read here, not in the destination's closure, so an open page keeps up with the log.
         let progressScreen = self.progressScreen
         NavigationStack {
             ScrollView {
@@ -221,6 +225,10 @@ public struct HomeScreen: View {
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await rebuild() }
             .onChange(of: recapsOpened) { highlights = found() }
+            .onChange(of: highlights) { arrangeProgress() }
+            .onChange(of: items) { arrangeProgress() }
+            .onChange(of: connections.isEmpty) { arrangeProgress() }
+            .onChange(of: athletes.first?.sex) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
                 items = HomeStarter.withoutRetired(layouts.first?.items ?? [])

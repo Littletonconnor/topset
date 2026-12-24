@@ -54,6 +54,7 @@ extension HomeScreen {
         for insight in insights {
             key.combine(insight.id)
             key.combine(insight.status)
+            key.combine(insight.updatedAt)
             key.combine(insight.pinned)
             key.combine(insight.hiddenUntil)
         }
