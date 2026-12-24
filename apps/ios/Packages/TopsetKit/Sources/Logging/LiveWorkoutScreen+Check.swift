@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Store
 import SwiftUI
@@ -35,6 +36,20 @@ extension LiveWorkoutScreen {
         logTick += 1
         adjustLoads(after: set)
         leave(after: set)
+    }
+
+    /// VoiceOver's two-finger double tap, wherever its cursor is: Log on the
+    /// keypad, else the next set's check, else Finish. It says what was
+    /// logged and what comes next; a new best says that itself.
+    func logByMagicTap() {
+        if typing != nil { return logTyped() }
+        guard let set = WorkoutProgress(workout).current else { return askToFinish() }
+        let title = WorkoutProgress.title(ofLabel: label(of: set))
+        toggle(set, via: .row)
+        guard set.isLogged, logCue != .newBest else { return }
+        let next = WorkoutProgress(workout).current.map { String(localized: "Next: \(upNextLine($0))") }
+        let line = [String(localized: "\(title) logged."), next].compactMap { $0 }.joined(separator: " ")
+        AccessibilityNotification.Announcement(line).post()
     }
 
     /// Starts the hold on `set`, or stops the one running on it and logs

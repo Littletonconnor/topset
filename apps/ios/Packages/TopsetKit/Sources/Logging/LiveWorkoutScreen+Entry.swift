@@ -26,17 +26,36 @@ extension LiveWorkoutScreen {
         self.typing = nil
         let wasLogged = typing.set.isLogged
         commit(typing.set, typing.values)
-        if wasLogged { leaveAfterTyping() }
+        guard wasLogged else { return }
+        // Finish asked for every effort still missing: on to the next one,
+        // unless this one was passed over.
+        if ratingMissing, typing.set.rpe != nil { return addMissingRPE() }
+        ratingMissing = false
+        leaveAfterTyping()
     }
 
     /// Hidden, swiped down, the page tapped or scrolled, another set tapped
     /// or another lift opened: keeps what
     /// was typed without logging. A number left blank keeps the set's own.
     func putKeypadAway() {
+        ratingMissing = false
         guard let typing else { return }
         self.typing = nil
         save(typing.set, typing.values, keepingBlanks: true)
         leaveAfterTyping()
+    }
+
+    /// Another lift opened: the keypad goes, unless it types into that lift.
+    func putKeypadAwayFromOtherLifts() {
+        let here = WorkoutProgress(workout).block(of: open)?.map(\.exercise.id) ?? []
+        guard let lift = typing?.set.exercise?.id, here.contains(lift) else { return putKeypadAway() }
+    }
+
+    /// The app went to the background, where iOS can end it: what was typed
+    /// is saved to the set, and the keypad stays up for the way back.
+    func keepTyped() {
+        guard let typing else { return }
+        save(typing.set, typing.values, keepingBlanks: true)
     }
 
     /// A tap on an effort key. On a set already logged that is the whole
@@ -106,6 +125,7 @@ extension LiveWorkoutScreen {
     @discardableResult
     private func save(_ set: WorkoutSet, _ values: SetEntry.Values, keepingBlanks: Bool) -> Bool {
         let values = keepingBlanks ? Self.filled(values, from: set.input) : values
+        let planned = set.loadLb
         if values.loadLb != set.loadLb || values.reps != set.reps {
             log.update(set, loadLb: values.loadLb, reps: values.reps)
         }
@@ -116,7 +136,7 @@ extension LiveWorkoutScreen {
         }
         let firstRating = Self.isFirstRating(was: set.rpe, now: values.rpe)
         if values.rpe != set.rpe { log.rate(set, rpe: values.rpe) }
-        if let loadLb = values.loadLb { carry(loadLb, after: set) }
+        if let loadLb = values.loadLb { log.carry(loadLb, from: planned, after: set) }
         return firstRating
     }
 
@@ -154,15 +174,5 @@ extension LiveWorkoutScreen {
             open = first.id
         }
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
-    }
-
-    /// A weight typed on a set fills the same kind of sets after it that
-    /// have none yet, so a first time on a lift is one weight, then checks.
-    private func carry(_ loadLb: Double, after set: WorkoutSet) {
-        let sets = set.exercise?.orderedSets ?? []
-        guard let index = sets.firstIndex(where: { $0.id == set.id }) else { return }
-        for later in sets[(index + 1)...] where !later.isLogged && later.loadLb == nil && later.type == set.type {
-            log.update(later, loadLb: loadLb, reps: later.reps)
-        }
     }
 }

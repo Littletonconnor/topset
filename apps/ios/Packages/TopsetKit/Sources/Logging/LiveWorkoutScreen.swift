@@ -47,6 +47,8 @@ struct LiveWorkoutScreen: View {
     @State var confirmingFinish = false
     /// Every set is logged but some have no RPE: Finish asks once.
     @State var confirmingRPE = false
+    /// Going through the sets with no RPE, one after another; see `addMissingRPE`.
+    @State var ratingMissing = false
     @State var removing: WorkoutExercise?
     /// A superset whose lifts Remove both lifts is asking about.
     @State var removingSuperset: WorkoutExercise?
@@ -135,6 +137,7 @@ struct LiveWorkoutScreen: View {
         .motion(typing == nil ? .exit : .enter, value: typing == nil)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
+        .accessibilityAction(.magicTap) { logByMagicTap() }
         .practiceSpot(.keypad, when: typing != nil)
         .sheet(item: $sheet, content: sheetContent)
         .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
@@ -163,6 +166,7 @@ struct LiveWorkoutScreen: View {
             // Again on coming on screen: a launch in the background could not start it.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { syncActivity() }
+                if phase == .background { keepTyped() }
             }
             .onChange(of: activityKey, initial: true) {
                 syncActivity()
@@ -180,7 +184,7 @@ struct LiveWorkoutScreen: View {
             }
             .onChange(of: open) {
                 leaving = nil
-                putKeypadAway()
+                putKeypadAwayFromOtherLifts()
             }
             .onChange(of: workout.restEndsAt, initial: true) {
                 if practice == nil { RestAlert.follow(workout, athlete: athlete) }
