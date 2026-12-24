@@ -4,7 +4,8 @@ import SwiftUI
 /// What starts a row of Your progress: the lift it is about, or a symbol.
 enum ProgressMark: Equatable {
     case lift(String)
-    case symbol(String, tint: Color = Palette.ink2)
+    /// Grey unless it has a tint of its own.
+    case symbol(String, tint: Color? = nil)
 }
 
 /// The small picture on the right of a row of Your progress.
@@ -56,7 +57,8 @@ struct ProgressRow: View {
         switch mark {
         case .lift(let id): ExerciseIcon(id, size: Self.markWidth)
         case .symbol(let name, let tint):
-            Image(systemName: name).font(.topsetSymbolRow).foregroundStyle(tint).accessibilityHidden(true)
+            Image(systemName: name).font(.topsetSymbolRow).foregroundStyle(tint ?? Palette.ink2)
+                .accessibilityHidden(true)
         }
     }
 
