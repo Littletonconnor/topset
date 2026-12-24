@@ -27,7 +27,5 @@ struct SteadyTab<Content: View>: View, Equatable {
 
     var body: some View { content() }
 
-    // Nonisolated, because SwiftUI looks the comparison up while it runs, and one
-    // tied to the main actor can go unfound: the tab is then built every time.
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.inputs == rhs.inputs }
 }

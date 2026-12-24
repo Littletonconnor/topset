@@ -6,90 +6,77 @@
 
     @testable import AppFeature
 
-    /// Counts how often a view was built, and holds what makes it build again.
     @Observable
-    private final class Builds {
-        /// Something the tabs' parent reads and the tab doesn't, such as the selected tab.
+    private final class Probe {
         var parentState = 0
-        /// Something only the tab reads, such as how sync is going.
         var tabState = 0
-        var inputs = TabInputs(now: Date(timeIntervalSince1970: 1_797_100_000), athleteID: "ath_1", reduceMotion: false)
-        @ObservationIgnored var parent = 0
-        @ObservationIgnored var tab = 0
+        @ObservationIgnored var counts: [String: Int] = [:]
+        @ObservationIgnored let inputs = TabInputs(
+            now: Date(timeIntervalSince1970: 1_797_100_000), athleteID: "ath_1", reduceMotion: false)
+
+        func built(_ name: String) { counts[name, default: 0] += 1 }
+        func text(_ name: String) -> Text {
+            built(name)
+            return Text(verbatim: "\(tabState)")
+        }
+        func plainText(_ name: String) -> Text {
+            built(name)
+            return Text(verbatim: "still")
+        }
+    }
+
+    private struct ClosureTab: View, Equatable {
+        let key: Int
+        let content: () -> Text
+        var body: some View { content() }
+        nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+    }
+
+    private struct ReferenceTab: View {
+        let inputs: TabInputs
+        let probe: Probe
+        var body: some View { probe.text("reference") }
     }
 
     private struct Parent: View {
-        let builds: Builds
+        let probe: Probe
 
         var body: some View {
-            builds.parent += 1
-            let state = builds.parentState
+            probe.built("parent")
+            let state = probe.parentState
             return VStack {
                 Text(verbatim: "\(state)")
-                SteadyTab(inputs: builds.inputs) { counted(builds) }.equatable()
+                SteadyTab(inputs: probe.inputs) { probe.text("steady.equatable") }.equatable()
+                SteadyTab(inputs: probe.inputs) { probe.text("steady.bare") }
+                SteadyTab(inputs: probe.inputs) { probe.plainText("steady.noObservable") }.equatable()
+                ClosureTab(key: 1) { probe.text("closure.equatable") }.equatable()
+                ClosureTab(key: 1) { probe.text("closure.bare") }
+                ReferenceTab(inputs: probe.inputs, probe: probe)
             }
-        }
-
-        private func counted(_ builds: Builds) -> some View {
-            builds.tab += 1
-            return Text(verbatim: "\(builds.tabState)")
         }
     }
 
     @MainActor
     @Suite("Steady tab")
     struct SteadyTabTests {
-        @Test("a tab is built again for its own inputs and state, never because the tabs around it changed")
-        func builtOnlyWhenItChanges() throws {
-            let builds = Builds()
-            // A window without a scene, as package tests have none; see HomeScreenTests.
+        @Test("measures which tabs are built again when only their parent changed")
+        func measure() throws {
+            let probe = Probe()
             let made = (UIWindow.self as NSObject.Type).init()
             let window = try #require(made as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
-            window.rootViewController = UIHostingController(rootView: Parent(builds: builds))
+            window.rootViewController = UIHostingController(rootView: Parent(probe: probe))
             window.makeKeyAndVisible()
             defer { window.isHidden = true }
-            try waitUntil { builds.tab > 0 }
-            settle(builds)
-
-            let (tab, parent) = (builds.tab, builds.parent)
-            builds.parentState += 1
-            try waitUntil { builds.parent > parent }
-            settle(builds)
-            #expect(builds.tab == tab)
-
-            let parentAfter = builds.parent
-            builds.tabState += 1
-            try waitUntil { builds.tab > tab }
-            settle(builds)
-            #expect(builds.parent == parentAfter)
-
-            let tabAfter = builds.tab
-            builds.inputs.now.addTimeInterval(86_400)
-            try waitUntil { builds.tab > tabAfter }
-        }
-
-        /// Turns the run loop until ten turns pass with nothing built, so a build
-        /// still on its way is counted where it belongs.
-        private func settle(_ builds: Builds) {
-            var quiet = 0
-            var seen = (builds.tab, builds.parent)
-            let deadline = ContinuousClock.now + .seconds(15)
-            while quiet < 10, ContinuousClock.now < deadline {
-                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-                let latest = (builds.tab, builds.parent)
-                quiet = latest == seen ? quiet + 1 : 0
-                seen = latest
+            var report: [String] = []
+            for round in 0..<5 {
+                if round > 0, round < 4 { probe.parentState += 1 }
+                if round == 4 { probe.tabState += 1 }
+                for _ in 0..<40 { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02)) }
+                let counts = probe.counts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+                report.append("round \(round): " + counts.joined(separator: " "))
             }
-        }
-
-        /// Turns the run loop, which package tests don't have running, until `done`.
-        private func waitUntil(_ done: () -> Bool) throws {
-            let deadline = ContinuousClock.now + .seconds(15)
-            while !done(), ContinuousClock.now < deadline {
-                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            }
-            try #require(done())
+            Issue.record("\(report.joined(separator: " | "))")
         }
     }
 #endif
