@@ -50,20 +50,37 @@
             window.makeKeyAndVisible()
             defer { window.isHidden = true }
             try waitUntil { builds.tab > 0 }
+            settle(builds)
 
             let (tab, parent) = (builds.tab, builds.parent)
             builds.parentState += 1
             try waitUntil { builds.parent > parent }
+            settle(builds)
             #expect(builds.tab == tab)
 
             let parentAfter = builds.parent
             builds.tabState += 1
             try waitUntil { builds.tab > tab }
+            settle(builds)
             #expect(builds.parent == parentAfter)
 
             let tabAfter = builds.tab
             builds.inputs.now.addTimeInterval(86_400)
             try waitUntil { builds.tab > tabAfter }
+        }
+
+        /// Turns the run loop until ten turns pass with nothing built, so a build
+        /// still on its way is counted where it belongs.
+        private func settle(_ builds: Builds) {
+            var quiet = 0
+            var seen = (builds.tab, builds.parent)
+            let deadline = ContinuousClock.now + .seconds(15)
+            while quiet < 10, ContinuousClock.now < deadline {
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+                let latest = (builds.tab, builds.parent)
+                quiet = latest == seen ? quiet + 1 : 0
+                seen = latest
+            }
         }
 
         /// Turns the run loop, which package tests don't have running, until `done`.

@@ -1,15 +1,14 @@
 import Foundation
-import Programs
 import SwiftUI
 
 /// What a tab's screen is built from. The tab is built again only when one of these changes.
-struct TabInputs: Equatable {
+nonisolated struct TabInputs: Equatable, Sendable {
     /// The day and time the tabs show; `AppTabs.freshenNow()` moves it on.
     var now: Date
     var athleteID: String
     var reduceMotion: Bool
-    /// The new-program sheet Programs has open.
-    var programStart: ProgramStart?
+    /// The new-program sheet Programs has open: a `ProgramStart`'s id.
+    var programStart: String?
     /// A workout or run rides above the tab bar, where History's search would sit.
     var bottomTaken = false
 }
@@ -28,5 +27,7 @@ struct SteadyTab<Content: View>: View, Equatable {
 
     var body: some View { content() }
 
-    static func == (lhs: Self, rhs: Self) -> Bool { lhs.inputs == rhs.inputs }
+    // Nonisolated, because SwiftUI looks the comparison up while it runs, and one
+    // tied to the main actor can go unfound: the tab is then built every time.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.inputs == rhs.inputs }
 }
