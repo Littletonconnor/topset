@@ -60,6 +60,15 @@ nonisolated struct LiftDots: Hashable, Sendable {
     let measure: Measure
     /// Oldest first.
     let dots: [Dot]
+    /// The dots the line runs through: every one that isn't light.
+    let line: [Dot]
+    /// The dots that name their weight, while there are few enough to read:
+    /// the first at each new weight.
+    let labelled: [Dot]
+    /// The first and last dot's dates; nil with no dots.
+    let dates: ClosedRange<Date>?
+    /// The lowest and highest dot; nil with no dots.
+    let values: ClosedRange<Double>?
     /// The best of the last three workouts; nil with none in the range.
     let now: Double?
     let change: Change
@@ -84,6 +93,11 @@ nonisolated struct LiftDots: Hashable, Sendable {
         self.dots = dots
         let steady = dots.filter { !$0.isLight }
         let line = steady.isEmpty ? dots : steady
+        self.line = line
+        labelled = Self.labelled(dots)
+        dates = dots.first.flatMap { first in dots.last.map { first.date...max($0.date, first.date) } }
+        let heights = dots.map(\.value)
+        values = heights.min().flatMap { low in heights.max().map { low...$0 } }
         let current = Self.current(line, measure)
         now = current
         change =
@@ -123,66 +137,18 @@ nonisolated struct LiftDots: Hashable, Sendable {
         Double(loadText(pounds)) ?? WeightUnit.current.fromPounds(pounds)
     }
 
-    /// The best of the last three workouts, none from before a break of three weeks.
-    private static func current(_ dots: [Dot], _ measure: Measure) -> Double? {
-        let back = ExerciseHistory.gaps(dots.map(\.date)).last?.end ?? .distantPast
-        let values = dots.filter { $0.date >= back }.suffix(recent).map(\.value)
-        return measure == .help ? values.min() : values.max()
-    }
-
-    private static func change(_ dots: [Dot], now: Double, _ measure: Measure) -> Change {
-        guard dots.count > 1, let first = dots.first, let last = dots.last else {
-            return .note(dots.first.map { "On \($0.date.formatted(.dateTime.month(.abbreviated).day()))" } ?? startNote)
+    /// The workout closest to a date, by binary search over the sorted dots.
+    func nearest(_ date: Date) -> Dot? {
+        var low = 0
+        var high = dots.count
+        while low < high {
+            let mid = (low + high) / 2
+            if dots[mid].date < date { low = mid + 1 } else { high = mid }
         }
-        if let best = bestBeforeBreak(dots, now: now, measure) {
-            let day = best.date.formatted(.dateTime.month(.abbreviated).day())
-            return .note("Your best is \(text(best.value, measure)), from \(day)")
-        }
-        // Three weeks or more at one weight, and at least half the range: the news is that it holds.
-        let sinceBetter = dots[((dots.lastIndex { beats($0.value, now, measure) } ?? -1) + 1)...]
-        if let reached = sinceBetter.first(where: { $0.value == now }) {
-            let held = last.date.timeIntervalSince(reached.date)
-            let span = last.date.timeIntervalSince(first.date)
-            if held >= stuckDays * 86_400, held * 2 >= span {
-                return .note("Same \(ExerciseScreen.since(reached.date))")
-            }
-        }
-        let moved = now - first.value
-        let since = ExerciseScreen.since(first.date)
-        guard abs(moved) >= 0.01 else { return .note("Same \(since)") }
-        let size = text(abs(moved), measure)
-        if measure == .help {
-            return moved < 0 ? .better(size, since: since) : .note("\(size) more \(since)")
-        }
-        return moved > 0 ? .better(size, since: since) : .note("\(size) lower \(since)")
-    }
-
-    private static func beats(_ value: Double, _ now: Double, _ measure: Measure) -> Bool {
-        measure == .help ? value < now : value > now
-    }
-
-    /// The best from before the last break of three weeks, while the lift is still under it.
-    private static func bestBeforeBreak(_ dots: [Dot], now: Double, _ measure: Measure) -> Dot? {
-        guard measure != .help, let gap = ExerciseHistory.gaps(dots.map(\.date)).last else { return nil }
-        let best = dots.filter { $0.date <= gap.start }.max { $0.value < $1.value }
-        return best.flatMap { $0.value > now ? $0 : nil }
-    }
-
-    /// "60 lb" or "2 reps".
-    static func text(_ value: Double, _ measure: Measure) -> String {
-        "\(decimalText(value)) \(measure.unit(value))"
-    }
-
-    /// The dots that name their weight, while there are few enough to read:
-    /// the first at each new weight.
-    var labelled: Set<String> {
-        guard dots.count <= 8 else { return [] }
-        var last: Double?
-        return Set(
-            dots.compactMap { dot in
-                defer { last = dot.value }
-                return dot.value == last ? nil : dot.id
-            })
+        guard low > 0 else { return dots.first }
+        guard low < dots.count else { return dots.last }
+        let before = dots[low - 1]
+        return date.timeIntervalSince(before.date) <= dots[low].date.timeIntervalSince(date) ? before : dots[low]
     }
 }
 

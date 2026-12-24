@@ -125,8 +125,17 @@ struct LiftDotsTests {
 
     @Test("a few workouts name each new weight; many leave it to the axis")
     func labels() {
-        #expect(dots([(0, 200), (7, 205), (14, 205)]).labelled == ["d0", "d7"])
+        #expect(dots([(0, 200), (7, 205), (14, 205)]).labelled.map(\.id) == ["d0", "d7"])
         #expect(dots((0..<9).map { ($0 * 7, 200 + Double($0)) }).labelled.isEmpty)
+    }
+
+    @Test("a touch reads the closest workout")
+    func nearest() {
+        let lift = dots([(0, 200), (7, 205), (14, 210)])
+        #expect(lift.nearest(day(-3))?.id == "d0")
+        #expect(lift.nearest(day(5))?.id == "d7")
+        #expect(lift.nearest(day(30))?.id == "d14")
+        #expect(dots([]).nearest(day(0)) == nil)
     }
 
     @Test("ten years of workouts stay quick")

@@ -1,3 +1,4 @@
+import Accessibility
 import Charts
 import DesignSystem
 import SwiftUI
@@ -5,39 +6,29 @@ import Training
 
 /// A dot for every workout at the weight lifted, over a quiet line that steps
 /// as the weight does: dots close together mean often, a gap means time off.
-/// Touch and hold to read a workout; the card above shows it.
+/// Touch and hold to read a workout; the card above shows it. `LiftDots` works
+/// everything out beforehand, so a touch only draws.
 struct DotChart: View {
-    /// Someone's dots and the colour they are drawn in.
-    struct Series {
-        let dots: [LiftDots.Dot]
-        var color = Palette.statusUp
-    }
-
-    let series: Series
-    /// A second lifter's dots, drawn small behind these.
-    var behind: Series?
-    let measure: LiftDots.Measure
-    /// The dots that name their weight.
-    var labelled: Set<String> = []
+    let lift: LiftDots
+    var color = Palette.statusUp
+    /// A second lifter's dots, drawn small and grey behind these.
+    var behind: LiftDots?
     @Binding var selected: LiftDots.Dot?
 
     static let height: CGFloat = 200
 
     @State private var touched: Date?
 
-    private var points: [TrendChart.Point] { Self.points(series.dots) }
-
     var body: some View {
-        let points = self.points
-        let range = Self.range(points + Self.points(behind?.dots ?? []))
+        let range = Self.union(lift.dates, behind?.dates) ?? Date.now...Date.now
         let isFewDays = ChartTicks.isFewDays(range)
         let dates = isFewDays ? ChartTicks.wholeDays(range) : range
         let isLong = range.upperBound.timeIntervalSince(range.lowerBound) > 60 * 86_400
         return Chart {
-            if let behind { marks(behind, name: "behind", size: 12) }
-            marks(series, name: "own", size: Self.dotSize(series.dots.count))
-            ForEach(series.dots.filter { labelled.contains($0.id) }) { dot in
-                PointMark(x: .value("Date", dot.date), y: .value(measure.title, dot.value))
+            if let behind { marks(behind, name: "behind", color: Palette.ink3, size: 12) }
+            marks(lift, name: "own", color: color, size: Self.dotSize(lift.dots.count))
+            ForEach(lift.labelled) { dot in
+                PointMark(x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value))
                     .symbolSize(0)
                     .annotation(position: .top, spacing: Space.s2) {
                         Text(verbatim: decimalText(dot.value))
@@ -46,13 +37,13 @@ struct DotChart: View {
             }
             if let selected {
                 RuleMark(x: .value("Date", selected.date)).foregroundStyle(Palette.ink2)
-                PointMark(x: .value("Date", selected.date), y: .value(measure.title, selected.value))
-                    .foregroundStyle(series.color)
+                PointMark(x: .value("Date", selected.date), y: .value(lift.measure.title, selected.value))
+                    .foregroundStyle(color)
                     .symbolSize(130)
             }
         }
         .chartXSelection(value: $touched)
-        .chartYScale(domain: TrendChart.domain(points + Self.points(behind?.dots ?? [])))
+        .chartYScale(domain: TrendChart.domain(Self.union(lift.values, behind?.values) ?? 0...1))
         .modifier(DateScale(dates: dates))
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
@@ -71,45 +62,32 @@ struct DotChart: View {
         }
         .inFixedShape()
         .frame(height: Self.height)
-        .onChange(of: touched) { _, date in
-            selected = date.flatMap { TrendChart.nearest($0, in: points) }
-                .flatMap { point in series.dots.first { $0.id == point.id } }
-        }
+        .onChange(of: touched) { _, date in selected = date.flatMap { lift.nearest($0) } }
         .cue(.selection, trigger: selected?.id)
-        .accessibilityChartDescriptor(
-            ChartAudio(
-                title: String(localized: "Each workout"), measure: measure.title,
-                points: points.map { ChartAudio.Point(date: $0.date, value: $0.value) },
-                continuous: false
-            ) { [measure] value in LiftDots.text(value, measure) })
+        .accessibilityChartDescriptor(DotAudio(lift: lift))
     }
 
     @ChartContentBuilder
-    private func marks(_ series: Series, name: String, size: CGFloat) -> some ChartContent {
-        ForEach(series.dots.filter { !$0.isLight }) { dot in
+    private func marks(_ lift: LiftDots, name: String, color: Color, size: CGFloat) -> some ChartContent {
+        ForEach(lift.line) { dot in
             LineMark(
-                x: .value("Date", dot.date), y: .value(measure.title, dot.value), series: .value("Lifter", name)
+                x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value), series: .value("Lifter", name)
             )
             .interpolationMethod(.stepEnd)
-            .foregroundStyle(series.color.opacity(0.45))
+            .foregroundStyle(color.opacity(0.45))
             .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
-        ForEach(series.dots) { dot in
-            PointMark(x: .value("Date", dot.date), y: .value(measure.title, dot.value))
-                .foregroundStyle(series.color.opacity(dot.isLight ? 0.4 : 1))
+        ForEach(lift.dots) { dot in
+            PointMark(x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value))
+                .foregroundStyle(color.opacity(dot.isLight ? 0.4 : 1))
                 .symbolSize(size)
         }
     }
 
-    private static func points(_ dots: [LiftDots.Dot]) -> [TrendChart.Point] {
-        dots.map { TrendChart.Point(id: $0.id, date: $0.date, value: $0.value) }
-    }
-
-    /// The dates every dot falls in.
-    static func range(_ points: [TrendChart.Point]) -> ClosedRange<Date> {
-        let dates = points.map(\.date)
-        let first = dates.min() ?? .now
-        return first...(dates.max() ?? first)
+    /// The range both fit in; the one there is when the other has none.
+    static func union<Bound>(_ first: ClosedRange<Bound>?, _ second: ClosedRange<Bound>?) -> ClosedRange<Bound>? {
+        guard let first, let second else { return first ?? second }
+        return min(first.lowerBound, second.lowerBound)...max(first.upperBound, second.upperBound)
     }
 
     /// Big dots for a few workouts, small ones for years of them, so they stay apart.
@@ -119,5 +97,18 @@ struct DotChart: View {
         case ...120: 30
         default: 14
         }
+    }
+}
+
+/// The chart as VoiceOver's Audio Graph plays it, built only when it asks.
+private struct DotAudio: AXChartDescriptorRepresentable {
+    let lift: LiftDots
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        ChartAudio(
+            title: String(localized: "Each workout"), measure: lift.measure.title,
+            points: lift.dots.map { ChartAudio.Point(date: $0.date, value: $0.value) }, continuous: false
+        ) { [measure = lift.measure] value in LiftDots.text(value, measure) }
+        .makeChartDescriptor()
     }
 }

@@ -26,19 +26,19 @@ nonisolated struct LiftFrequency: Hashable, Sendable {
         let first = max(start, history.sessions.last?.date ?? now)
         let weeks = Self.weeks(from: first, to: now, done: done, calendar: calendar)
         let count = dates.count
-        let workouts = "\(count) \(count == 1 ? "workout" : "workouts")"
+        let workouts = String(localized: "\(count) \(count == 1 ? "workout" : "workouts")")
         let days = Set(dates.map { calendar.component(.weekday, from: $0) })
         let only = days.count == 1 ? days.first.map { Self.weekdays[$0 - 1] } : nil
         guard weeks >= Self.countsWeeksFrom else {
             value = "\(count)"
-            unit = count == 1 ? "workout" : "workouts"
+            unit = count == 1 ? String(localized: "workout") : String(localized: "workouts")
             detail = Self.early(dates, only: only, weeks: done.count)
             return
         }
         value = "\(done.count)"
-        unit = "of \(weeks) weeks"
+        unit = String(localized: "of \(weeks) weeks")
         if let only, done.count == weeks, count == weeks {
-            detail = "Every \(only)"
+            detail = String(localized: "Every \(only)")
         } else {
             detail = workouts
         }
@@ -59,7 +59,7 @@ nonisolated struct LiftFrequency: Hashable, Sendable {
     private static func early(_ dates: [Date], only: String?, weeks: Int) -> String {
         guard let latest = dates.first else { return "" }
         if dates.count == 1 { return latest.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) }
-        if dates.count == 2, weeks == 2, let only { return "Both on a \(only)" }
-        return weeks == 1 ? String(localized: "In one week") : "In \(weeks) weeks"
+        if dates.count == 2, weeks == 2, let only { return String(localized: "Both on a \(only)") }
+        return weeks == 1 ? String(localized: "In one week") : String(localized: "In \(weeks) weeks")
     }
 }

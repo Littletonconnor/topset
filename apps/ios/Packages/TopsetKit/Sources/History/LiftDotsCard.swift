@@ -28,8 +28,7 @@ struct LiftDotsCard: View {
                 }
                 if !lift.dots.isEmpty {
                     DotChart(
-                        series: .init(dots: lift.dots), measure: lift.measure, labelled: lift.labelled,
-                        selected: $selected)
+                        lift: lift, selected: $selected)
                 }
             }
         }

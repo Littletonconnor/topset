@@ -6,12 +6,11 @@ import Testing
 @MainActor
 @Suite("Dot chart")
 struct DotChartTests {
-    @Test("the dates span both lifters' dots")
-    func range() {
-        let early = Date(timeIntervalSince1970: 1_790_000_000)
-        let late = early.addingTimeInterval(86_400)
-        let points = [late, early].map { TrendChart.Point(id: "\($0)", date: $0, value: 1) }
-        #expect(DotChart.range(points) == early...late)
+    @Test("the scales fit both lifters, or the one there is")
+    func union() {
+        #expect(DotChart.union(1...3, 2...5) == 1...5)
+        #expect(DotChart.union(1...3, nil) == 1...3)
+        #expect(DotChart.union(Int?.none.map { $0...$0 }, nil) == nil)
     }
 
     @Test("dots shrink as the workouts add up, so they stay apart")
