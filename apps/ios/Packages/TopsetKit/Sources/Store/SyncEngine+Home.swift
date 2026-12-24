@@ -49,10 +49,24 @@ extension SyncEngine {
         for insight in local where !live.contains(insight.id) && !unsent.contains(insight.id) {
             modelContext.delete(insight)
         }
-        Diagnostics.attempt { try modelContext.delete(model: InsightBlock.self) }
-        for record in list.suppressions { modelContext.insert(InsightBlock(record)) }
+        takeBlocks(list.suppressions)
         try await pullLayoutAndGoals(using: api, now: now)
         save()
+    }
+
+    /// Brings the phone's blocks in line with the server's: new ones arrive, lifted ones go.
+    private func takeBlocks(_ records: [SuppressionRecord]) {
+        let local = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<InsightBlock>()) } ?? []
+        let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
+        for record in records {
+            if let existing = byID[record.id.rawValue] {
+                existing.update(from: record)
+            } else {
+                modelContext.insert(InsightBlock(record))
+            }
+        }
+        let live = Set(records.map(\.id.rawValue))
+        for block in local where !live.contains(block.id) { modelContext.delete(block) }
     }
 
     private func pullLayoutAndGoals(using api: TopsetAPI, now: Date) async throws {

@@ -99,15 +99,15 @@ extension AIConnection {
 
     /// Takes the server's copy; the switches too, unless the lifter changed them since.
     func update(from record: AIConnectionRecord, keepingSwitches: Bool) {
-        clientRaw = record.client
-        displayName = record.displayName
-        scopesRaw = record.scopes
-        lastUsedAt = record.lastUsedAt
-        revokedAt = record.revokedAt
+        take(record.client, at: \.clientRaw)
+        take(record.displayName, at: \.displayName)
+        take(record.scopes, at: \.scopesRaw)
+        take(record.lastUsedAt, at: \.lastUsedAt)
+        take(record.revokedAt, at: \.revokedAt)
         guard !keepingSwitches else { return }
-        autoAcceptSessionTweaks = record.preferences.autoAcceptSessionTweaks
-        saveReports = record.preferences.saveReports
-        sharesHealth = record.preferences.sharesHealth
-        postsToHome = record.preferences.postsToHome
+        take(record.preferences.autoAcceptSessionTweaks, at: \.autoAcceptSessionTweaks)
+        take(record.preferences.saveReports, at: \.saveReports)
+        take(record.preferences.sharesHealth, at: \.sharesHealth)
+        take(record.preferences.postsToHome, at: \.postsToHome)
     }
 }
