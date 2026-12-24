@@ -94,6 +94,28 @@ struct LiftStanding: Equatable, Identifiable {
     }
 }
 
+/// Everything a standing is worked out from, so a view works it out again only when one of them changes.
+struct StandingInputs: Equatable {
+    let own: OwnStrength?
+    let name: String?
+    let sex: String?
+    let birthYear: Int?
+    /// Which copy of the friends' levels it was.
+    let friends: Int?
+
+    init(own: OwnStrength?, athlete: Athlete?, friends: Int? = nil) {
+        self.own = own
+        name = athlete?.displayName
+        sex = athlete?.sex
+        birthYear = athlete?.birthYear
+        self.friends = friends
+    }
+
+    var details: LifterDetails {
+        LifterDetails(name: name ?? "", sex: sex, bodyweightLb: own?.bodyweightLb, birthYear: birthYear)
+    }
+}
+
 /// What a level compares: the lifter's sex, body weight and age.
 struct LifterDetails: Equatable {
     /// The lifter's own, for the initial on their face.
@@ -109,12 +131,6 @@ struct LifterDetails: Equatable {
         self.bodyweightLb = bodyweightLb
         self.birthYear = birthYear
         self.year = year ?? Calendar.current.component(.year, from: .now)
-    }
-
-    init(_ athlete: Athlete?, bodyweightLb: Double?) {
-        self.init(
-            name: athlete?.displayName ?? "", sex: athlete?.sex, bodyweightLb: bodyweightLb,
-            birthYear: athlete?.birthYear)
     }
 
     var age: Int? { birthYear.map { year - $0 } }
