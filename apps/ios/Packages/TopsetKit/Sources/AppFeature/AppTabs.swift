@@ -60,7 +60,7 @@ struct AppTabs: View {
     @State var runNext = false
     /// One waiting for the start sheet to close.
     @State var runAfterSheet: RunStart?
-    /// Whether Health's sheet comes before that run, read while the start sheet is open.
+    /// Whether Health's sheet comes before that run, read while Train or the start sheet is open.
     @State var runHealth: RunHealthGate?
     /// Add past cardio was tapped: it opens once the start sheet closes.
     @State var pastCardioNext = false
@@ -150,6 +150,7 @@ struct AppTabs: View {
             // Back in the app: read what the AI sent meanwhile, then keep reading while it's open.
             if scenePhase == .active { await sync.keepFresh() }
         }
+        .task(id: selection) { await readRunHealth() }
         .task {
             // Open past midnight, the tabs turn to the new day.
             for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) { freshenNow() }

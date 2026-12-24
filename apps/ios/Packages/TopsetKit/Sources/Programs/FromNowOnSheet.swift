@@ -36,7 +36,7 @@ public struct FromNowOnSheet: View {
         } else {
             EmptyPage(
                 "front-rack-carry", title: Text("Only in today's workout"),
-                detail: Text("To train it every week, add it to a day in Programs."))
+                detail: Text("To train it every week, add it to a day in your program."))
         }
     }
 }

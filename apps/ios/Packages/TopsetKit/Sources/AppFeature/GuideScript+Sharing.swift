@@ -44,7 +44,7 @@ extension GuideScript {
         case .swapped(let start, let fromNowOn):
             let after =
                 fromNowOn
-                ? String(localized: "Undo it from Programs.") : String(localized: "Your bench is back next time.")
+                ? String(localized: "Undo it from Train.") : String(localized: "Your bench is back next time.")
             return (
                 fromNowOn ? String(localized: "Swapped from now on") : String(localized: "Swapped for today"),
                 "\(Self.line(start)) \(after)"

@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The Programs tab's rows under the running program, and its + menu.
+/// The Train tab's rows under Lifting, its cardio, and its + menu.
 extension ProgramsScreen {
     /// Makes the program the last 4 weeks make, off the main actor, by the
     /// lifter's goal, experience and rest, ready before From your last 4
@@ -19,23 +19,12 @@ extension ProgramsScreen {
             experience: athlete?.experience ?? .intermediate, rest: rest)
     }
 
-    /// Cardio: a run, a ride, a class or a machine, tracked without a program.
+    /// Cardio: the last two kinds in one tap, and every kind behind All cardio.
     var cardio: some View {
-        Section {
-            Button {
-                onRoute(.trackRun)
-            } label: {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Cardio").foregroundStyle(Palette.ink)
-                        Text("Runs, rides, classes and more, tracked as you go").font(.topsetFootnote).foregroundStyle(
-                            Palette.ink2)
-                    }
-                } icon: {
-                    RowIcon("figure.mixed.cardio")
-                }
-            }
-            .listRowBackground(Palette.surface1)
+        TitledListSection("Cardio") {
+            Button("All cardio") { onRoute(.trackRun) }
+        } content: {
+            CardioTiles { onRoute(.startCardio($0)) }
         }
     }
 
@@ -59,23 +48,46 @@ extension ProgramsScreen {
         }
     }
 
-    /// All programs, once there is one the card above doesn't show. The change log is in a program's ⋯.
-    @ViewBuilder var records: some View {
-        if programs.count > 1 || (current == nil && !programs.isEmpty) {
+    /// An empty workout beside a program, whose own card has one without it, and
+    /// All programs once there is one the card doesn't show. The change log is in a program's ⋯.
+    @ViewBuilder var others: some View {
+        let hasLibrary = programs.count > 1 || (current == nil && !programs.isEmpty)
+        let hasEmpty = current != nil && running.isEmpty
+        if hasEmpty || hasLibrary {
             Section {
-                NavigationLink(value: ProgramsPath.library) {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("All programs")
-                            if let summary = Self.librarySummary(programs) {
-                                Text(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if hasEmpty {
+                    Button {
+                        onRoute(.startWorkout)
+                    } label: {
+                        HStack {
+                            Label {
+                                Text("Empty workout").foregroundStyle(Palette.ink)
+                            } icon: {
+                                RowIcon("plus")
                             }
+                            Spacer(minLength: Space.s2)
+                            Chevron()
                         }
-                    } icon: {
-                        RowIcon("list.bullet.rectangle")
+                        .contentShape(.rect)
+                    }
+                    .listRowBackground(Palette.surface1)
+                }
+                if hasLibrary { library.listRowBackground(Palette.surface1) }
+            }
+        }
+    }
+
+    private var library: some View {
+        NavigationLink(value: ProgramsPath.library) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("All programs")
+                    if let summary = Self.librarySummary(programs) {
+                        Text(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
-                .listRowBackground(Palette.surface1)
+            } icon: {
+                RowIcon("list.bullet.rectangle")
             }
         }
     }
@@ -85,6 +97,9 @@ extension ProgramsScreen {
     var newProgramMenu: some View {
         Menu {
             Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
+            if historyPlan != nil {
+                Button("From your last 4 weeks", systemImage: "clock.arrow.circlepath") { newProgram = .fromHistory }
+            }
             Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
             if !programs.isEmpty {
                 Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
@@ -112,33 +127,35 @@ extension ProgramsScreen {
     }
 }
 
-/// Nothing running or starting: what a program does for you, and the ways to
-/// start one: two questions lead to a ready-made one, Topset makes it from your last 4 weeks, you build it, or a connected AI does. Logging works the same with no
-/// program at all.
+/// Nothing running or starting: two questions lead to a program, and a workout
+/// can start without one. The other ways to a program are in the + menu. At
+/// the largest text sizes the picture goes, so both buttons fit.
 struct EmptyProgramCard: View {
-    /// The AI Ask names, once one is connected.
-    let ai: AIClient?
-    /// History has enough workouts, imported or logged, for From your last 4 weeks.
-    var fromHistory = false
-    let onStart: (ProgramStart) -> Void
+    let onFind: () -> Void
+    /// Nil while a workout is on.
+    let onEmpty: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        EmptyCard(
-            systemImage: "list.bullet.rectangle", title: "Get a program that fits",
-            message:
-                "Say what you want most and get a full program: every lift, set and rep, with a reason for each."
-        ) {
-            CardButton("Find my program", systemImage: "wand.and.stars") { onStart(.forMe) }
-            if fromHistory {
-                CardButton("From your last 4 weeks", .gray, systemImage: "clock.arrow.circlepath") {
-                    onStart(.fromHistory)
+        VStack(alignment: .leading, spacing: 0) {
+            if !typeSize.isAccessibilitySize {
+                LiftScene("back-squat", light: TrailLight(at: .now), across: 0.6).frame(height: 132)
+            }
+            VStack(alignment: .leading, spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Get a program that fits").font(.topsetTitle3).foregroundStyle(Palette.ink)
+                    Text("Two questions, then every lift, set and rep.")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                CardButton("Find my program", action: onFind)
+                if let onEmpty { CardButton("Empty workout", .tinted, systemImage: "plus", action: onEmpty) }
             }
-            CardButton("Build it yourself", .gray, systemImage: "square.and.pencil") { onStart(.build) }
-            if let ai {
-                CardButton(verbatim: String(localized: "Ask \(ai.name)"), .gray) { onStart(.ask) }
-                    .leading(AIMark(client: ai.rawValue, size: 24))
-            }
+            .padding(Space.s4)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 }

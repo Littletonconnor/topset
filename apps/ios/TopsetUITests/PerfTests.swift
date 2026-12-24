@@ -55,7 +55,7 @@ final class PerfTests: XCTestCase {
         // Found before the window opens: XCTest reads the screen on the app's main thread.
         // An open iPhone Duo stands the tabs in a bar at the side, which is no tab bar to XCTest.
         let bar = app.tabBars.firstMatch.exists ? app.tabBars.buttons : app.buttons
-        let tabs = ["Programs", "History", "You", "Today"].map { bar[$0].firstMatch.place(in: app) }
+        let tabs = ["Train", "History", "You", "Today"].map { bar[$0].firstMatch.place(in: app) }
         var worstTurn: [Double] = []
         var worstDropped: [Double] = []
         for _ in 0..<runs {

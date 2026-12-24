@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A draft from an AI waiting for the lifter. One design everywhere a draft
-/// shows: `.full` on the Programs tab and in the change log, `.compact` on
+/// shows: `.full` on the Train tab and in the change log, `.compact` on
 /// a program and in a workout. On Today a draft is a `WaitingRow`.
 ///
 /// The title is the program's or the change's own name; facts (weeks, days,

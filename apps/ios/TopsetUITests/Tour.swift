@@ -92,7 +92,7 @@ enum Tour {
         Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
         Start(name: "whats-next", screen: "whats-next", seed: "last-week"),
         Start(name: "programs-all", screen: "programs-library"),
-        Start(name: "programs-run", screen: "programs", path: ["Cardio"]),
+        Start(name: "programs-run", screen: "programs", path: ["All cardio"]),
         Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
         Start(name: "you-body", screen: "you", path: ["Body"]),
         Start(name: "you-friends", screen: "you", path: ["Friends"]),

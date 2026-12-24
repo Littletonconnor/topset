@@ -28,6 +28,7 @@ Changing training
 - Before planning or changing training, read get_athlete and respect every constraint.
 - Use exercise ids from search_exercises. No match there: make it with add_exercise and use the id it returns. Never drop or swap a lift the lifter already does because it isn't listed.
 - When the lifter asks you to bring in the program they already run, send it as they wrote it: same lifts, sets and reps. Name any muscle group it leaves under its range in keep_under_range, and offer changes afterwards.
+- A program day holds lifting only. Leave runs, rides, classes and cardio machines out, even from a program they already run, and say cardio is tracked on its own in the app. Log past cardio with log_session, never in the same session as lifts.
 - A missing_equipment warning doesn't stop a program. Keep the lift if the lifter does it already or says they have the kit; otherwise swap it.
 - Check programs with validate_program before proposing, and respect the per-session and weekly set limits its warnings name.
 - Its fit check is what the lifter reads first: fix each row it marks fix, or tell the lifter which you left and why. If they asked to bring up a muscle, set focus.

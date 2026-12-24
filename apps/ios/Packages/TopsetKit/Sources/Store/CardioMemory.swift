@@ -2,9 +2,10 @@ import Foundation
 import Training
 
 /// Remembers on the phone which kinds of cardio the lifter does, for the four
-/// tiles at the top of the Cardio sheet.
+/// tiles at the top of the Cardio sheet and the two on the Train tab.
 public struct CardioMemory {
-    static let key = "cardio.choices"
+    /// Where the choices are kept, for a screen that redraws when they change.
+    public static let key = "cardio.choices"
     /// What the start sheet kept when it had only runs and walks.
     static let oldWalking = "run.walking"
     static let oldTreadmill = "run.treadmill"

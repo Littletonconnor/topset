@@ -27,6 +27,18 @@ struct CardioChoicesTests {
         #expect(choices.last == .boxing)
     }
 
+    @Test("the Train tab's two are the last two done, in places that hold still")
+    func latestTwo() {
+        var choices = CardioChoices()
+        #expect(choices.latestTwo == [.outdoorRun, .outdoorWalk])
+        choices.choose(.spinClass)
+        #expect(choices.latestTwo == [.outdoorRun, .spinClass])
+        choices.choose(.outdoorWalk)
+        #expect(choices.latestTwo == [.outdoorWalk, .spinClass])
+        choices.choose(.spinClass)
+        #expect(choices.latestTwo == [.outdoorWalk, .spinClass])
+    }
+
     @Test("one already among the four only moves the outline")
     func again() {
         var choices = CardioChoices()

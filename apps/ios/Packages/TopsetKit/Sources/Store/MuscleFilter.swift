@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// The muscle chips above Add exercise, in a program and mid-workout: one tap
-/// narrows 1,752 exercises to a body part, the way Fitness and Music filter with
+/// narrows every lift to a body part, the way Fitness and Music filter with
 /// a row of chips.
 public enum MuscleFilter: String, CaseIterable, Identifiable, Sendable {
     case all, chest, back, legs, shoulders, arms, core
@@ -49,7 +49,7 @@ public enum MuscleFilter: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// True when one of the exercise's primary muscles is in the chip's
-    /// groups. All lets every exercise through, cardio included.
+    /// groups. All lets every exercise through.
     public func includes(_ primaryMuscles: [String]) -> Bool {
         if self == .all { return true }
         return primaryMuscles.contains { name in
@@ -58,13 +58,13 @@ public enum MuscleFilter: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The bundled catalog under this chip, filtered once per chip, so a
+    /// The bundled lifts under this chip, filtered once per chip, so a
     /// chip tap only swaps a list.
-    public var catalog: [CatalogExercise] { Self.catalogs[self] ?? Catalog.all }
+    public var catalog: [CatalogExercise] { Self.catalogs[self] ?? Catalog.lifts }
 
     private static let catalogs: [MuscleFilter: [CatalogExercise]] = Dictionary(
         uniqueKeysWithValues: allCases.map { filter in
-            (filter, Catalog.all.filter { filter.includes($0.primaryMuscles) })
+            (filter, Catalog.lifts.filter { filter.includes($0.primaryMuscles) })
         }
     )
 }

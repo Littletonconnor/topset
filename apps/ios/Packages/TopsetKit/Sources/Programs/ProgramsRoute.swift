@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import Training
 
 /// Where Programs asks to go. Features never import each other, so Programs
 /// names a destination and `AppFeature` decides what opens.
@@ -15,6 +16,10 @@ public enum ProgramsRoute: Equatable, Sendable {
     case startDay(ProgramDay)
     /// "What's next?", in the program's last week.
     case whatsNext(WeeklyCheckIn)
-    /// Start a run, a class or any other cardio.
+    /// Start a workout with nothing in it yet.
+    case startWorkout
+    /// Start this kind of cardio now, from its picture on the Train tab.
+    case startCardio(CardioActivity)
+    /// Every kind of cardio, to start or to log one already done.
     case trackRun
 }

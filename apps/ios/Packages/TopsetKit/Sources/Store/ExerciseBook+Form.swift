@@ -19,7 +19,7 @@ extension ExerciseBook {
             (.weightReps, String(localized: "Weight and reps")), (.reps, String(localized: "Reps")),
             (.assistedReps, String(localized: "Assisted")), (.time, String(localized: "Hold")),
             (.weightTime, String(localized: "Weighted hold")), (.weightDistance, String(localized: "Carry")),
-            (.distanceTime, String(localized: "Cardio")),
+            (.distanceTime, String(localized: "Distance and time")),
         ]
         return titled.map { (id: $0.0.rawValue, title: $0.1) }
     }()

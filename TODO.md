@@ -73,13 +73,16 @@ On the next TestFlight build.
       understood.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
-- [ ] 🙋 **Track a run**: Programs › Cardio › Outdoor walk › Start, allow location,
+- [ ] 🙋 **The Train tab** (since 24 Dec; thread "Separate cardio from lifting
+      workouts"): start your next workout from its blue button, then a walk or
+      a class from its picture. Say if either takes a tap too many.
+- [ ] 🙋 **Track a run**: Train › Cardio › Outdoor walk, allow location,
       walk around the block with the phone locked (AirPods Pro 3 or a heart
       rate strap on, if you have one), swipe to Splits and the Map, Pause,
       End. Check the distance, mile time, splits and heart rate on the summary
       and in Health.
 - [ ] 🙋 **Track a class** (since 24 Dec; thread "Add every kind of cardio"):
-      Programs › Cardio › Spin class, with AirPods Pro 3 or a strap on. Lock
+      Train › Cardio › Spin class, with AirPods Pro 3 or a strap on. Lock
       the phone for a few minutes, then End and pick how hard it was. Check
       the time and heart rate on the summary, in History and in Health.
 - [ ] 🙋 **Your path on the map** (since 23 Dec; thread "Show your path on the
@@ -1446,9 +1449,8 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 
 ### More cardio
 
-- [ ] 🤖 A cardio day in a program ("Spin class, Tuesday"), ticked off by a
-      class from Apple Health; a weekly minutes goal; friends' races on
-      minutes.
+- [ ] 🤖 A weekly minutes goal; friends' races on minutes. Cardio stays out of
+      programs and workouts (Connor, 24 Dec).
 
 Not planned: resistance, cadence or power from the bike, which need a
 connection to each brand of bike, and calories, which are a rough guess.
@@ -1516,7 +1518,7 @@ first, everything below" on 24 Dec.
 
 - [x] 🤖 One list of 18 kinds in `packages/training` and its Swift port. No
       kind counts as a hard set or a lifting day; all count as a day trained.
-- [x] 🤖 Programs › Cardio: your kinds first, everything else below. Track any
+- [x] 🤖 Train › Cardio: your kinds first, everything else below. Track any
       of them live, or add a past one from its minutes.
 - [x] 🤖 Every kind comes in from Apple Health, with or without a distance.
 - [x] 🤖 History's Cardio page in time a week; runs and walks keep their miles.

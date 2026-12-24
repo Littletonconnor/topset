@@ -32,6 +32,16 @@ struct CatalogTests {
         #expect(Catalog.search("trx push").first?.id == "suspension-push-up")
     }
 
+    @Test("the lifts hold no cardio, and a search for cardio among them says so")
+    func cardioApart() {
+        #expect(Catalog.lifts.allSatisfy { !CardioExercises.isCardio($0.id) })
+        #expect(Catalog.lifts.contains { $0.id == "farmer-s-carry" })
+        #expect(Catalog.search("spin bike", in: Catalog.lifts).isEmpty)
+        #expect(Catalog.namesCardio("spin bike"))
+        #expect(!Catalog.namesCardio("bench"))
+        #expect(!Catalog.namesCardio(""))
+    }
+
     @Test("hyphens, spaces and apostrophes don't matter")
     func punctuation() {
         #expect(Catalog.search("pull up").first?.id == "pull-up")

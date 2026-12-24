@@ -3,7 +3,7 @@ import Foundation
 import Store
 import SwiftUI
 
-/// A draft from an AI on the Programs tab: the full proposal card, with the
+/// A draft from an AI on the Train tab: the full proposal card, with the
 /// facts on the meta line and the AI's reason under them.
 struct ProposalRow: View {
     let proposal: Proposal

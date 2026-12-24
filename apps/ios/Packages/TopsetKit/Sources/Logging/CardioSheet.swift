@@ -64,31 +64,9 @@ public struct CardioSheet: View {
     }
 
     private func tile(_ kind: CardioActivity) -> some View {
-        let last = kind == choices.last
-        return Button {
+        SceneTile(kind.title, detail: kind.line, exerciseID: kind.exerciseID, isLast: kind == choices.last) {
             start(kind)
-        } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                LiftScene(kind.exerciseID, light: TrailLight(at: .now), across: 0.6)
-                    .frame(height: 104)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: kind.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: kind.line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(Space.s3)
-            }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .cardSurface()
-            .clipShape(.rect(cornerRadius: Radius.xl))
-            .overlay {
-                if last { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.accent, lineWidth: 2) }
-            }
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(last ? .isSelected : [])
         .accessibilityHint("Starts after three seconds")
     }
 

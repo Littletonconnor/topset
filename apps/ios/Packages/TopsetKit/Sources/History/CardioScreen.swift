@@ -120,7 +120,7 @@ struct CardioScreen: View {
     private var empty: some View {
         SceneCard(
             "outdoor-run", title: Text("Your cardio shows here"),
-            detail: Text("Start one from Programs, or let the ones your watch saves to Apple Health come in."))
+            detail: Text("Start one from Train, or let the ones your watch saves to Apple Health come in."))
     }
 
     /// What only runs, or only walks, have: the mile time one by one, and the records.

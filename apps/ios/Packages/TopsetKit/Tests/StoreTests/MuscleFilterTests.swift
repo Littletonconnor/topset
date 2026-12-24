@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Muscle chips")
 struct MuscleFilterTests {
-    @Test("All lets every exercise through, cardio and no muscles included")
+    @Test("All lets every exercise through, no muscles included")
     func all() {
         #expect(MuscleFilter.all.includes(["cardio"]))
         #expect(MuscleFilter.all.includes([]))
@@ -34,9 +34,10 @@ struct MuscleFilterTests {
         }
     }
 
-    @Test("each chip's catalog holds only its muscles, and All holds everything")
+    @Test("each chip's catalog holds only its muscles, and All holds every lift and no cardio")
     func catalogs() {
-        #expect(MuscleFilter.all.catalog.count == Catalog.all.count)
+        #expect(MuscleFilter.all.catalog == Catalog.lifts)
+        #expect(!MuscleFilter.all.catalog.contains { $0.id == "treadmill-run" || $0.id == "spin-bike" })
         let chest = MuscleFilter.chest.catalog
         #expect(!chest.isEmpty)
         #expect(chest.allSatisfy { MuscleFilter.chest.includes($0.primaryMuscles) })

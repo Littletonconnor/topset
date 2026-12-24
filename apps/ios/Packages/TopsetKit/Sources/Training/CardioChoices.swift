@@ -19,6 +19,14 @@ public struct CardioChoices: Codable, Equatable, Sendable {
     /// The kind done last, which has the outline.
     public var last: CardioActivity? { recent.first }
 
+    /// The two kinds the Train tab starts in one tap: the last two done, and
+    /// the first tiles until there are two. In the tiles' order, so starting
+    /// one never swaps the pair under the lifter's thumb.
+    public var latestTwo: [CardioActivity] {
+        let latest = Set((recent + tiles.filter { !recent.contains($0) }).prefix(2))
+        return tiles.filter(latest.contains)
+    }
+
     /// Every other kind in the list's order, by group. A group whose kinds are all above is left out.
     public var others: [(group: CardioActivity.Group, kinds: [CardioActivity])] {
         CardioActivity.Group.allCases.compactMap { group in

@@ -126,8 +126,13 @@ struct SwapSheet: View {
 }
 
 extension SwapSheet {
-    /// Catalog lifts matching the search, without the lift being swapped out.
+    /// Lifts matching the search, without the one being swapped out. Cardio
+    /// already in a program day can still swap for other cardio.
     static func results(_ query: String, excluding id: String) -> [CatalogExercise] {
-        query.isEmpty ? [] : Catalog.search(query).filter { $0.id != id }
+        query.isEmpty
+            ? []
+            : Catalog.search(query).filter {
+                $0.id != id && $0.isLift != CardioExercises.isCardio(id)
+            }
     }
 }

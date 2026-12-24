@@ -1,5 +1,5 @@
 extension Tour {
-    /// The Programs tab, its program, drafts, building, a finished week and change
+    /// The Train tab, its program, drafts, building, a finished week and change
     /// log, then a ready-made program from its questions down to one lift.
     static let programs =
         [

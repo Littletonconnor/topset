@@ -27,5 +27,5 @@ public struct EmptyPage: View {
 #Preview {
     EmptyPage(
         "front-rack-carry", title: Text("This draft is gone"),
-        detail: Text("Your drafts are in Programs, under the change log."))
+        detail: Text("Your drafts are in your program’s change log."))
 }

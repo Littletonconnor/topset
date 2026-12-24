@@ -17,6 +17,7 @@ struct CatalogExerciseTests {
         #expect(try #require(Catalog.exercise("plank")).typeLabel == "Hold")
         #expect(try #require(Catalog.exercise("farmer-s-carry")).typeLabel == "Carry")
         #expect(try #require(Catalog.exercise("rowing-machine")).typeLabel == "Cardio")
+        #expect(try #require(Catalog.exercise("sprint")).typeLabel == "Distance and time")
         #expect(try #require(Catalog.exercise("barbell-bench-press")).typeLabel == nil)
     }
 
