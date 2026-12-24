@@ -114,8 +114,7 @@ enum Tour {
     /// full bar, a friend's link, one friend with nothing running and no friends.
     static let friends =
         [
-            friend("friends", ["Friends"]),
-            friend("friends-page", ["Friends", "Riley, 3 of 4"]),
+            friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley, 3 of 4"]),
             friend("friends-lift-percent", ["Friends", "Riley, 3 of 4", "Barbell Bench Press"]),
             friend("friends-lift-weights", ["Friends", "Riley, 3 of 4", "Barbell Bench Press", "Maya"]),
             friend("friends-strength", ["Friends", "Strength"]),

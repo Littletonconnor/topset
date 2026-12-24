@@ -10,6 +10,7 @@ public final class FriendLiftsState {
     @Attribute(.unique) public var id: String
     /// `FriendLiftsRecord` as JSON.
     var liftsData: Data
+    /// When they last changed, not when they were last read.
     public var updatedAt: Date
 
     init(_ lifts: FriendLiftsRecord, at date: Date) {
@@ -23,7 +24,10 @@ public final class FriendLiftsState {
     }
 
     func apply(_ lifts: FriendLiftsRecord, at date: Date) {
-        liftsData = Diagnostics.attempt { try WireFormat.encoder().encode(lifts) } ?? liftsData
+        guard let latest = Diagnostics.attempt({ try WireFormat.encoder().encode(lifts) }), latest != liftsData else {
+            return
+        }
+        liftsData = latest
         updatedAt = date
     }
 }
