@@ -1,5 +1,5 @@
 {
- "about": "Program fit check. A group is low under the fewest sets a new program gives it: its band's low end, 2 fewer for a new lifter, at most 4 in a block of 2 weeks or less; strength blocks are never low. Rows in order days, time, equipment, each limit, sets a week, each muscle to bring up, new lifts. Exercises are referenced by id from the exercises map; the runner fills in each one. Worked by hand.",
+ "about": "Program fit check. A group is low under the fewest sets a new program gives it: its band's low end, 2 fewer for a new lifter, at most 4 in a block of 2 weeks or less; strength blocks are never low, but say which are under the range for growth. Rows in order days, time, equipment, each limit, sets a week, each muscle to bring up, new lifts. Exercises are referenced by id from the exercises map; the runner fills in each one. Worked by hand.",
  "exercises": {
   "squat": {
    "name": "Squat",
@@ -165,7 +165,7 @@
      {
       "check": "volume",
       "title": "Sets per muscle",
-      "detail": "Every muscle in its range",
+      "detail": "Strength needs fewer sets. 7 muscles are under the range for growth.",
       "status": "ok",
       "fix": null
      }
@@ -268,7 +268,7 @@
      {
       "check": "volume",
       "title": "Sets per muscle",
-      "detail": "Every muscle in its range",
+      "detail": "Strength needs fewer sets. 7 muscles are under the range for growth.",
       "status": "ok",
       "fix": null
      },
@@ -457,7 +457,7 @@
      {
       "check": "volume",
       "title": "Sets per muscle",
-      "detail": "Every muscle in its range",
+      "detail": "Strength needs fewer sets. 7 muscles are under the range for growth.",
       "status": "ok",
       "fix": null
      },
