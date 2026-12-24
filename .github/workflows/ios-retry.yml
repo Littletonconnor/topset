@@ -51,9 +51,11 @@ jobs:
           fi
 
           # A newer run covers this code too, and on a pull request running
-          # the old one again would cancel it.
+          # the old one again would cancel it. Merging or closing a pull
+          # request also starts a run, which is skipped and covers nothing.
           newest=$(gh api --method GET "repos/$REPO/actions/workflows/$WORKFLOW/runs" \
-            -f branch="$BRANCH" -f event="$EVENT" -f per_page=1 --jq '.workflow_runs[0].id')
+            -f branch="$BRANCH" -f event="$EVENT" -f per_page=20 \
+            --jq 'first(.workflow_runs[] | select(.conclusion != "skipped")) | .id')
           if [[ "$newest" != "$RUN" ]]; then
             echo "Run $newest is newer, so this one is left alone."
             exit 0
