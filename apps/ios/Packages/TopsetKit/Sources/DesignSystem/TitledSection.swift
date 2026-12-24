@@ -39,7 +39,7 @@ public struct TitledSection<Content: View>: View {
 
 #Preview {
     TitledSection("Your progress", action: ("See all", {})) {
-        Card { Text(verbatim: "Back Squat is up 13 lb").font(.topsetHeadline) }
+        Card { Text(verbatim: "New best on Barbell Row").font(.topsetHeadline) }
     }
     .padding()
     .background(Palette.bg)

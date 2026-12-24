@@ -21,9 +21,19 @@ enum ProgressItem: Identifiable {
     }
 
     /// Today's rows: the newest finding, this week's news, then the numbers the
-    /// lifter pinned, three in all. A finding takes one of the three places, never a fourth.
+    /// lifter pinned less what the news already says, three in all. A finding
+    /// takes one of the three places, never a fourth.
     static func today(findings: [HomeInsight], news: [HomeHighlight], pinned: [ProgressItem]) -> [ProgressItem] {
-        let rows = Self.findings(findings).prefix(1) + news.map(Self.news) + pinned
+        var said: Set<String> = []
+        if news.contains(where: \.isRecord) { said.insert(WidgetType.records.rawValue) }
+        if news.contains(where: { $0.id == HomeHighlight.monthChallengeID }) {
+            said.insert(WidgetType.consistency.rawValue)
+        }
+        let numbers = pinned.filter { item in
+            if case .number(let number) = item { return !said.contains(number.id) }
+            return true
+        }
+        let rows = Array(Self.findings(findings).prefix(1)) + news.map(Self.news) + numbers
         return Array(rows.prefix(shown))
     }
 
@@ -32,17 +42,12 @@ enum ProgressItem: Identifiable {
         Self.findings(findings) + news.map(Self.news)
     }
 
-    /// The pinned charts as rows, in the lifter's order, less what the news already says.
+    /// The pinned charts as rows, in the lifter's order.
     static func pinned(
-        _ items: [HomeItemRecord], insights: [String: HomeInsight], data: HomeData, scale: Wilks.Scale?,
-        news: [HomeHighlight]
+        _ items: [HomeItemRecord], insights: [String: HomeInsight], data: HomeData, scale: Wilks.Scale?
     ) -> [ProgressItem] {
-        var said: Set<WidgetType> = []
-        if news.contains(where: \.isRecord) { said.insert(.records) }
-        if news.contains(where: { $0.id == HomeHighlight.monthChallengeID }) { said.insert(.consistency) }
         func numbers(_ widgets: [BuiltInWidget]) -> [ProgressItem] {
-            widgets.filter { !said.contains($0.type) }
-                .compactMap { PinnedNumber.of($0, in: data, scale: scale) }.map(ProgressItem.number)
+            widgets.compactMap { PinnedNumber.of($0, in: data, scale: scale) }.map(ProgressItem.number)
         }
         return items.flatMap { item -> [ProgressItem] in
             switch item {

@@ -4,7 +4,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// One finding in full, opened from its row in Highlights: who wrote it and
+/// One finding in full, opened from its row in Your progress: who wrote it and
 /// when, the sentence, the AI's why, the chart Topset drew behind it, Topset's
 /// numbers, and the workouts behind a finding about one lift. The action and
 /// Ask the AI sit at the bottom; Pin, Show less and Clear live behind ⋯.

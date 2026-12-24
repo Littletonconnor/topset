@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A race that just ended, on Today and Friends until it is opened: "Your
+/// A race that just ended, on Friends until it is opened: "Your
 /// race with Jo is over", under both your faces. Who won waits for the page.
 struct RaceResultRow: View {
     let result: ChallengeResultRecord

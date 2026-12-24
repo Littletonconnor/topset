@@ -13,7 +13,7 @@ extension HomeScreen {
 
     var monthChallengeSize: MonthChallenge.Size { MonthChallenge.Size(rawValue: monthSize) ?? .challenging }
 
-    static func showsRecords(_ item: HomeItemRecord) -> Bool {
+    private static func showsRecords(_ item: HomeItemRecord) -> Bool {
         guard case .widget(_, _, let widget) = item else { return false }
         return widget.type == .records && item.isPinned
     }
@@ -30,7 +30,7 @@ extension HomeScreen {
     /// Your progress on Today: three rows at most.
     var progress: some View {
         let numbers = ProgressItem.pinned(
-            items, insights: pinned, data: data, scale: Wilks.Scale(sex: athletes.first?.sex), news: highlights)
+            items, insights: pinned, data: data, scale: Wilks.Scale(sex: athletes.first?.sex))
         return ProgressSection(
             items: ProgressItem.today(findings: findings, news: highlights, pinned: numbers),
             actions: progressActions, now: now
@@ -124,10 +124,10 @@ extension HomeScreen {
         var items: [WaitingItem] = []
         if let checkIn { items.append(.checkIn(checkIn) { onRoute(.checkIn(checkIn)) }) }
         if let deload { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
+        for draft in proposals where draft.isPending(now: now) {
+            items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
+        }
         return items
-            + proposals.filter { $0.isPending(now: now) }.map { draft in
-                .draft(draft) { onRoute(.review(proposalID: draft.id)) }
-            }
     }
 
     /// Makes next week lighter, or puts the offer away; its row leaves either way.

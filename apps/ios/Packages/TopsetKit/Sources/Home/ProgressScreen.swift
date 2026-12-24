@@ -25,6 +25,8 @@ struct ProgressScreen: View {
             .containerRelativeFrame(.horizontal, alignment: .leading)
         }
         .swipeContainer()
+        // Today's rows underneath are the ones a screen zooms out of; two cards never share one zoom.
+        .environment(\.zoomNamespace, nil)
         .background(Palette.bg)
         .navigationTitle("Your progress")
     }

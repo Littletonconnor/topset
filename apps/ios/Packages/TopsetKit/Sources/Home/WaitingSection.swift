@@ -63,24 +63,23 @@ extension WaitingItem {
                 ? String(localized: "Block \(checkIn.block) check-in")
                 : String(localized: "Week \(checkIn.week) check-in"),
             detail: detail(checkIn.verdict, isLastWeek: checkIn.isLastWeek),
-            button: checkIn.isLastWeek ? String(localized: "Plan") : String(localized: "Read"), open: open
-        ) { symbol("checklist") }
+            button: checkIn.isLastWeek ? String(localized: "Plan") : String(localized: "Read"),
+            mark: symbol("checklist"), open: open)
     }
 
     /// A lighter week to take after two lifts stalled.
     static func lighterWeek(_ offer: EarlyDeload, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
             id: "lighter-week", title: String(localized: "Take a lighter week"), detail: offer.headline,
-            button: String(localized: "See"), open: open
-        ) { symbol("arrow.down.right") }
+            button: String(localized: "See"), mark: symbol("arrow.down.right"), open: open)
     }
 
     /// An AI's draft: its name, who wrote it and what it is.
     static func draft(_ draft: Proposal, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
             id: draft.id, title: draft.cardTitle, detail: "\(draft.authorName) · \(draft.cardKind)",
-            button: String(localized: "Review"), open: open
-        ) { AIMark(client: draft.authorName.lowercased(), size: WaitingRow.mark) }
+            button: String(localized: "Review"),
+            mark: AIMark(client: draft.authorName.lowercased(), size: WaitingRow.mark), open: open)
     }
 
     /// "2 of 4 days", and in a block's last week what the row is for: "4 of 4 days · next block ready to plan".

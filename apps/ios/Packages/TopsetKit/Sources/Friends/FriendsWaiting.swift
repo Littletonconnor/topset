@@ -28,7 +28,7 @@ public struct FriendsWaiting: View {
     }
 
     public var body: some View {
-        let items = states.first.map(items(in:)) ?? []
+        let items = states.first.map { rows(for: $0) } ?? []
         // Opening a result takes its row away, so the page it opened keeps the stack here until it closes.
         if !items.isEmpty || answering != nil || asked != nil || revealing != nil {
             VStack(spacing: 0) { list(items) }
@@ -42,7 +42,7 @@ public struct FriendsWaiting: View {
     }
 
     /// Only reads the week when something waits, so Today costs nothing extra without it.
-    private func items(in state: FriendsState) -> [WaitingItem] {
+    private func rows(for state: FriendsState) -> [WaitingItem] {
         let challenges = state.challenges
         let asks = state.runsTogether.asks
         let result = FriendsHome.unseen(
@@ -59,29 +59,28 @@ public struct FriendsWaiting: View {
         let friend = result.members.first { !$0.me }
         return WaitingItem(
             id: result.id, title: ChallengeArrival.title(result), detail: String(localized: "See how it went"),
-            button: String(localized: "See"), open: { revealing = RaceResultRoute(id: result.id) }
-        ) {
-            if let friend {
+            button: String(localized: "See"),
+            mark: friend.map {
                 FriendFace(
-                    id: friend.athleteID, name: friend.displayName, size: WaitingRow.mark,
-                    color: colors[friend.athleteID] ?? .red)
+                    id: $0.athleteID, name: $0.displayName, size: WaitingRow.mark, color: colors[$0.athleteID] ?? .red)
             }
-        }
+        ) { revealing = RaceResultRoute(id: result.id) }
     }
 
     private func item(_ race: Race) -> WaitingItem {
         WaitingItem(
             id: race.id, title: String(localized: "\(race.friend.firstName) wants to race"),
             detail: "\(RaceText.name(race.kind)) · \(RaceText.rule(race.kind))", button: String(localized: "Answer"),
-            open: { answering = race }
-        ) { RaceFace(side: race.friend, size: WaitingRow.mark) }
+            mark: RaceFace(side: race.friend, size: WaitingRow.mark)
+        ) { answering = race }
     }
 
     private func item(_ ask: RanWithAskRecord, color: PlateColor?) -> WaitingItem {
         WaitingItem(
             id: ask.id, title: RanWithText.ask(ask), detail: RanWithText.run(ask),
-            button: String(localized: "Answer"), open: { asked = ask }
-        ) { FriendFace(id: ask.fromID, name: ask.fromName, size: WaitingRow.mark, color: color) }
+            button: String(localized: "Answer"),
+            mark: FriendFace(id: ask.fromID, name: ask.fromName, size: WaitingRow.mark, color: color)
+        ) { asked = ask }
     }
 }
 
