@@ -48,6 +48,7 @@ extension AppTabs {
                     if taken { openWeek(review.week) } else { self.sheet = nil }
                 }, onConnect: { self.sheet = .connectAI })
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
+        case .weight(let page): WeightFlow(page) { self.sheet = nil }
         case .recap(let period): closable(RecapScreen(period: period))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
@@ -192,6 +193,8 @@ enum AppSheet: Identifiable, Hashable {
     case coach(WeeklyCheckIn)
     /// Bring up a muscle, from the program or Today.
     case bringUp(String)
+    /// Which way body weight should go, or the fix once its pace is off, from Today.
+    case weight(WeightFlow.Page)
     /// A finished month's or year's recap, from Today.
     case recap(RecapPeriod)
     /// Your friend link, QR code and what friends see.

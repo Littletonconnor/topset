@@ -41,6 +41,8 @@ export const MIN_WEIGH_INS = 5;
 const CALORIES_PER_LB_WEEK = 500;
 /** One change to eating is never bigger than this. */
 export const MOST_CALORIES = 500;
+/** A lifter already eating less to lose weight is never told to take off more than this. */
+export const MOST_OFF_A_CUT = 300;
 const LEAST_CALORIES = 100;
 
 export function bodyTarget(direction: BodyDirection, weightLb: number, advanced: boolean): BodyTarget {
@@ -76,10 +78,12 @@ function verdictOf({ perWeek, doubt }: Line, target: BodyTarget): BodyPace["verd
   return perWeek + doubt < target.low_lb_week ? "below" : "on";
 }
 
-/** To the nearest 50, never under 100 or over 500. */
-function caloriesBack(offLb: number): number {
+/** To the nearest 50, from 100 to 500, or 300 less while losing. */
+function caloriesBack(target: BodyTarget, perWeek: number): number {
+  const offLb = target.aim_lb_week - perWeek;
+  const most = target.aim_lb_week < 0 && offLb < 0 ? MOST_OFF_A_CUT : MOST_CALORIES;
   const size = Math.round((Math.abs(offLb) * CALORIES_PER_LB_WEEK) / 50) * 50;
-  return Math.sign(offLb) * Math.min(MOST_CALORIES, Math.max(LEAST_CALORIES, size));
+  return Math.sign(offLb) * Math.min(most, Math.max(LEAST_CALORIES, size));
 }
 
 /**
@@ -104,6 +108,6 @@ export function bodyPace(entries: readonly BodyEntry[], since: string, target: B
   return {
     lb_week: found.perWeek < 0 && size > 0 ? -size : size,
     verdict,
-    calories_day: verdict === "on" ? 0 : caloriesBack(target.aim_lb_week - found.perWeek),
+    calories_day: verdict === "on" ? 0 : caloriesBack(target, found.perWeek),
   };
 }

@@ -80,13 +80,16 @@ public struct BodyPace: Codable, Hashable, Sendable {
         let size = (abs(line.perWeek) * 10).rounded(.toNearestOrAwayFromZero) / 10
         return BodyPace(
             lbWeek: line.perWeek < 0 && size > 0 ? -size : size, verdict: verdict,
-            caloriesDay: verdict == .on ? 0 : caloriesBack(target.aim - line.perWeek))
+            caloriesDay: verdict == .on ? 0 : caloriesBack(target, line.perWeek))
     }
 
-    /// To the nearest 50, never under 100 or over 500.
-    private static func caloriesBack(_ offLb: Double) -> Double {
+    /// To the nearest 50, from 100 to 500. A lifter already eating less to
+    /// lose weight is never told to take off more than 300.
+    private static func caloriesBack(_ target: BodyTarget, _ perWeek: Double) -> Double {
+        let offLb = target.aim - perWeek
+        let most = target.aim < 0 && offLb < 0 ? 300.0 : 500
         let size = (abs(offLb) * caloriesPerLbWeek / 50).rounded(.toNearestOrAwayFromZero) * 50
-        return (offLb < 0 ? -1 : 1) * min(500, max(100, size))
+        return (offLb < 0 ? -1 : 1) * min(most, max(100, size))
     }
 }
 

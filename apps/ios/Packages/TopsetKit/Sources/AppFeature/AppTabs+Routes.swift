@@ -2,6 +2,7 @@ import Home
 import Onboarding
 import Programs
 import Proposals
+import Settings
 import Store
 import SwiftUI
 
@@ -42,6 +43,7 @@ extension AppTabs {
         case .coach(let review): sheet = .coach(review)
         case .whatsNext(let review): sheet = .whatsNext(review)
         case .bringUp(let id): sheet = .bringUp(id)
+        case .weight(let isOff): sheet = .weight(isOff ? .fix : .pick)
         case .recap(let period): sheet = .recap(period)
         case .newProgram(let start):
             selection = .programs

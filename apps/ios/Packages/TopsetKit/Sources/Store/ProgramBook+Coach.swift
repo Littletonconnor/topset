@@ -19,7 +19,10 @@ extension ProgramBook {
             return false
         }
         var memory = CoachMemory.read(defaults)
-        if advice.fix.step == .gainWeight { memory.gainingAt = date }
+        if advice.fix.step == .gainWeight {
+            memory.gainingAt = date
+            WeightGoal.start(.gain, in: context, defaults: defaults, at: date)
+        }
         memory.taken.append(
             .init(programID: program.id, week: review.week, at: date, advice: advice, entryIDs: entries.map(\.id)))
         memory.save(defaults)
@@ -37,6 +40,7 @@ extension ProgramBook {
         var memory = CoachMemory.read(defaults)
         if advice.answer.kind == .losingWeight {
             memory.losingOnPurposeAt = date
+            WeightGoal.start(.lose, in: context, defaults: defaults, at: date)
         } else {
             let times = [.limit, .gap].contains(advice.answer.kind) ? CoachMemory.enough : 1
             memory.turnedDown[CoachMemory.downKey(review.programID, advice.answer.key), default: 0] += times
@@ -65,7 +69,10 @@ extension ProgramBook {
         for entry in entries(of: taken) { undo(entry, at: date) }
         var memory = CoachMemory.read(defaults)
         memory.taken.removeAll { $0 == taken }
-        if taken.advice.fix.step == .gainWeight { memory.gainingAt = nil }
+        if taken.advice.fix.step == .gainWeight {
+            memory.gainingAt = nil
+            if WeightGoal.read(defaults)?.startedAt == taken.at { WeightGoal.end(defaults) }
+        }
         memory.save(defaults)
         CheckInBuilder.setAnswered(false, programID: taken.programID, week: taken.week, defaults: defaults)
         defaults.set(date.timeIntervalSince1970, forKey: CheckInBuilder.openedAtKey)

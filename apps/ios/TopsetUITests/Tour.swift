@@ -85,22 +85,23 @@ enum Tour {
         }
 
     /// Screens two or more taps in, reached by tapping `path` first.
-    static let deep = [
-        Start(name: "program-day", screen: "programs-program", path: ["Squat"]),
-        Start(name: "program-week", screen: "programs-program", path: ["Week 4"]),
-        Start(name: "program-edit", screen: "programs-program", path: ["Edit"]),
-        Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
-        Start(name: "whats-next", screen: "whats-next", seed: "last-week"),
-        Start(name: "coach", screen: "coach", seed: "stuck"),
-        Start(name: "bring-up", screen: "bring-up"),
-        Start(name: "programs-all", screen: "programs-library"),
-        Start(name: "programs-run", screen: "programs", path: ["All cardio"]),
-        Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
-        Start(name: "you-body", screen: "you", path: ["Body"]),
-        Start(name: "you-friends", screen: "you", path: ["Friends"]),
-        Start(name: "you-wearables", screen: "you", path: ["Wearables"]),
-        Start(name: "you-wearables-connect", screen: "you", path: ["Wearables", "Connect a wearable"]),
-    ]
+    static let deep =
+        [
+            Start(name: "program-day", screen: "programs-program", path: ["Squat"]),
+            Start(name: "program-week", screen: "programs-program", path: ["Week 4"]),
+            Start(name: "program-edit", screen: "programs-program", path: ["Edit"]),
+            Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
+            Start(name: "whats-next", screen: "whats-next", seed: "last-week"),
+            Start(name: "coach", screen: "coach", seed: "stuck"),
+            Start(name: "bring-up", screen: "bring-up"),
+            Start(name: "programs-all", screen: "programs-library"),
+            Start(name: "programs-run", screen: "programs", path: ["All cardio"]),
+            Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
+            Start(name: "you-body", screen: "you", path: ["Body"]),
+            Start(name: "you-friends", screen: "you", path: ["Friends"]),
+            Start(name: "you-wearables", screen: "you", path: ["Wearables"]),
+            Start(name: "you-wearables-connect", screen: "you", path: ["Wearables", "Connect a wearable"]),
+        ] + weight
 
     /// Every friends screen and sheet: Friends, a friend, the rack on a lift's page, every kind
     /// of challenge, results, trophies, the recap and adding, then the
@@ -197,6 +198,13 @@ enum Tour {
 }
 
 extension Tour {
+    /// Gaining, holding or losing weight: the choice, the fix and the trail on Body.
+    private static let weight = [
+        Start(name: "weight-goal", screen: "weight-goal"),
+        Start(name: "weight-off", screen: "weight-off", seed: "gaining"),
+        Start(name: "weight-trail", screen: "settings-body", seed: "gaining"),
+    ]
+
     private static func friend(_ name: String, _ path: [String]) -> Start {
         Start(name: name, screen: "home", seed: "friends", taps: false, path: path)
     }

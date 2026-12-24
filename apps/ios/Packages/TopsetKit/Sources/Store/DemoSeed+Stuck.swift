@@ -22,19 +22,26 @@ extension DemoSeed {
                 log(day, climbed: week + 4, in: context, at: date)
             }
         }
-        weighIns(from: monday, in: context)
+        weighIns(from: monday, days: 42, weekly: 0.5, in: context)
     }
 
-    /// Every morning for six weeks, half a pound up each week.
-    private static func weighIns(from monday: Date, in context: ModelContext) {
-        for day in -42..<0 {
-            guard let date = Calendar.iso.date(byAdding: DateComponents(day: day, hour: 6), to: monday) else {
+    /// Four weeks into gaining, at close to three times the pace to aim for.
+    static func gainTooFast(in context: ModelContext, at now: Date) {
+        weighIns(from: now, days: 28, weekly: 1.4, in: context)
+        guard let began = Calendar.iso.date(byAdding: .day, value: -28, to: now) else { return }
+        WeightGoal(.gain, startLb: 177.4, advanced: false, at: began).save(.standard)
+    }
+
+    /// Every morning for `days` up to `end`, `weekly` pounds up each week.
+    private static func weighIns(from end: Date, days: Int, weekly: Double, in context: ModelContext) {
+        for day in -days..<0 {
+            guard let date = Calendar.iso.date(byAdding: DateComponents(day: day, hour: 6), to: end) else {
                 continue
             }
             context.insert(
                 BodyMetric(
                     MetricRecord(
-                        type: .bodyweightLb, value: 183 + Double(day) / 14, measuredAt: date,
+                        type: .bodyweightLb, value: 183 + Double(day) / 7 * weekly, measuredAt: date,
                         localDate: LocalDate.string(for: date), deleted: false)))
         }
     }

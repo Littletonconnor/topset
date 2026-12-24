@@ -1,0 +1,65 @@
+import Contracts
+import Store
+
+/// Where Home asks to go. Features never import each other, so Home names a
+/// destination and `AppFeature` decides what opens.
+public enum HomeRoute: Equatable, Sendable {
+    case startWorkout
+    case programs
+    /// Today's day from the active program.
+    case startDay(ProgramDay)
+    /// A past workout's lifts again, at today's weights.
+    case doAgain(workoutID: String)
+    /// The program goes on after a break, from the week it was left in.
+    case pickUp
+    /// The program from week 1 again, starting today.
+    case startFresh
+    /// An AI's draft, on its review screen.
+    case review(proposalID: String)
+    /// An exercise's history and chart.
+    case exercise(id: String)
+    /// An exercise's history opened on one day ("2026-12-14"), that day's sets first.
+    case exerciseDay(id: String, day: String)
+    /// Apple Health's permission sheet.
+    case connectHealth
+    /// Connect your AI's three screens.
+    case connectAI
+    /// The guide's practice pages.
+    case practice
+    /// Bring workouts from another app.
+    case importHistory
+    /// The gym suggested weights snap to.
+    case gym
+    /// One of the AI's saved reports.
+    case report(id: String)
+    /// The History tab: every lift.
+    case history
+    /// History's calendar on this month, from the week, your month's challenge and the Calendar and Consistency widgets.
+    case calendar
+    /// Track a run, a class or any other cardio.
+    case trackRun
+    /// Body weight, measurements and photos, from the Bodyweight widget.
+    case body
+    /// Which way body weight should go, or the fix once its pace is off.
+    case weight(isOff: Bool)
+    /// The finished program again, from next Monday.
+    case startAgain
+    /// How a finished week of the running program went, on its page.
+    case week(Int)
+    /// The one thing holding the lifter back after last week, with its fix.
+    case coach(WeeklyCheckIn)
+    /// "What's next?", in the program's last week.
+    case whatsNext(WeeklyCheckIn)
+    /// What six weeks of extra sets did for a muscle, and what comes next.
+    case bringUp(programID: String)
+    /// A finished month's or year's recap.
+    case recap(RecapPeriod)
+    /// A new program: found for the lifter, or asked of their AI.
+    case newProgram(NewProgram)
+
+    public enum NewProgram: Equatable, Sendable {
+        /// Find my program: two questions, then a ready-made one.
+        case forMe
+        case ask
+    }
+}

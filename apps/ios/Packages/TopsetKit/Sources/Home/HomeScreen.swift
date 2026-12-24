@@ -6,67 +6,6 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Where Home asks to go. Features never import each other, so Home names a
-/// destination and `AppFeature` decides what opens.
-public enum HomeRoute: Equatable, Sendable {
-    case startWorkout
-    case programs
-    /// Today's day from the active program.
-    case startDay(ProgramDay)
-    /// A past workout's lifts again, at today's weights.
-    case doAgain(workoutID: String)
-    /// The program goes on after a break, from the week it was left in.
-    case pickUp
-    /// The program from week 1 again, starting today.
-    case startFresh
-    /// An AI's draft, on its review screen.
-    case review(proposalID: String)
-    /// An exercise's history and chart.
-    case exercise(id: String)
-    /// An exercise's history opened on one day ("2026-12-14"), that day's sets first.
-    case exerciseDay(id: String, day: String)
-    /// Apple Health's permission sheet.
-    case connectHealth
-    /// Connect your AI's three screens.
-    case connectAI
-    /// The guide's practice pages.
-    case practice
-    /// Bring workouts from another app.
-    case importHistory
-    /// The gym suggested weights snap to.
-    case gym
-    /// One of the AI's saved reports.
-    case report(id: String)
-    /// The History tab: every lift.
-    case history
-    /// History's calendar on this month, from the week, your month's challenge and the Calendar and Consistency widgets.
-    case calendar
-    /// Track a run, a class or any other cardio.
-    case trackRun
-    /// Body weight, measurements and photos, from the Bodyweight widget.
-    case body
-    /// The finished program again, from next Monday.
-    case startAgain
-    /// How a finished week of the running program went, on its page.
-    case week(Int)
-    /// The one thing holding the lifter back after last week, with its fix.
-    case coach(WeeklyCheckIn)
-    /// "What's next?", in the program's last week.
-    case whatsNext(WeeklyCheckIn)
-    /// What six weeks of extra sets did for a muscle, and what comes next.
-    case bringUp(programID: String)
-    /// A finished month's or year's recap.
-    case recap(RecapPeriod)
-    /// A new program: found for the lifter, or asked of their AI.
-    case newProgram(NewProgram)
-
-    public enum NewProgram: Equatable, Sendable {
-        /// Find my program: two questions, then a ready-made one.
-        case forMe
-        case ask
-    }
-}
-
 /// Home (the Today tab), as a summary like Apple's Health: this week's
 /// days at the top, lifted against planned; Today's card with the day's
 /// lifts and its one blue button, in view without scrolling. Under it, three
@@ -138,10 +77,14 @@ public struct HomeScreen: View {
     @State var checkIn: WeeklyCheckIn?
     /// A muscle whose six weeks of extra sets are over, until the lifter says what comes next.
     @State var bringUp: BringUpRun?
+    /// A body weight pace that is off, a goal that is over, or the offer of one.
+    @State var weight: WeightAsk?
     /// Set when a what’s-next answer is saved, so its row leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
     @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
+    /// Set when a weight goal starts or its pace is answered, so its row leaves.
+    @AppStorage(WeightGoal.changedAtKey) var weightChangedAt = 0.0
     /// What a new lifter has done of Today's offers under the workout.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
     /// The recaps opened so far, whose rows have left Your progress.

@@ -92,6 +92,24 @@ extension WaitingItem {
             mark: ExerciseIcon(run.muscles.first?.liftID ?? "", size: WaitingRow.mark), open: open)
     }
 
+    /// Body weight off its pace, a goal that is over, or the offer of one.
+    static func weight(_ ask: WeightAsk, open: @escaping () -> Void) -> WaitingItem {
+        let words: (title: String, detail: String) =
+            switch ask {
+            case .offer:
+                (
+                    String(localized: "What should your weight do?"),
+                    String(localized: "Gain, hold or lose, at a good pace")
+                )
+            case .off(let read): (WeightGoalText.off(read), WeightGoalText.proof(read))
+            case .done(let read): WeightGoalText.done(read)
+            }
+        return WaitingItem(
+            id: "weight", title: words.title, detail: words.detail,
+            button: ask.isOff ? String(localized: "See") : String(localized: "Pick"), mark: symbol("scalemass"),
+            open: open)
+    }
+
     /// An AI's draft: its name, who wrote it and what it is.
     static func draft(_ draft: Proposal, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

@@ -50,6 +50,7 @@ public enum ScreenTour {
             }
             try? FileManager.default.removeItem(at: folder.appending(path: "run-in-progress.txt"))
             StarterRow.forget()
+            WeightGoal.end(.standard)
         #endif
     }
 

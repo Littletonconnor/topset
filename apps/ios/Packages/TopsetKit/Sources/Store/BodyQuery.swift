@@ -61,6 +61,16 @@ public enum BodyQuery {
         return MetricKind.body.filter { present.contains($0.rawValue) }
     }
 
+    /// Weigh-ins before `end`, one a day, newest first: the last six weeks', or since `start`.
+    static func weighIns(since start: Date? = nil, before end: Date, in context: ModelContext) -> [Day] {
+        let first = start ?? end.addingTimeInterval(-42 * 86_400)
+        // From the start of its day: a goal set after breakfast counts that morning's weigh-in.
+        let rows = Diagnostics.attempt {
+            try context.fetch(recent([.bodyweightLb], since: Calendar.current.startOfDay(for: first)))
+        }
+        return days(.bodyweightLb, in: (rows ?? []).filter { $0.measuredAt <= end })
+    }
+
     /// The latest weigh-in, in pounds, typed or from Apple Health: what a lift
     /// with no history starts from.
     public static func latestBodyweight(in context: ModelContext) -> Double? {

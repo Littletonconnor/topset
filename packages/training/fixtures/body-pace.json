@@ -1,5 +1,5 @@
 {
- "about": "bodyTarget and bodyPace: the pace to aim for as a share of body weight (gain 0.25% a week, fine from 0.1% to 0.5%, or 0.35% when advanced; hold 0, fine within 0.2%; lose 0.6%, fine from 0.3% to 1%), and the pace found by a least-squares line through the weigh-ins of the last 28 days, leaving out the first 7 days after the choice. It needs 5 weigh-ins over 14 days. Off pace only when the line is outside the fine range by more than its standard error. Calories are 500 a day for each lb a week off the aim, to the nearest 50, from 100 to 500. Worked by hand.",
+ "about": "bodyTarget and bodyPace: the pace to aim for as a share of body weight (gain 0.25% a week, fine from 0.1% to 0.5%, or 0.35% when advanced; hold 0, fine within 0.2%; lose 0.6%, fine from 0.3% to 1%), and the pace found by a least-squares line through the weigh-ins of the last 28 days, leaving out the first 7 days after the choice. It needs 5 weigh-ins over 14 days. Off pace only when the line is outside the fine range by more than its standard error. Calories are 500 a day for each lb a week off the aim, to the nearest 50, from 100 to 500, or at most 300 off while losing. Worked by hand.",
  "targets": [
   {
    "direction": "gain",
@@ -217,7 +217,7 @@
   },
   {
    "name": "losing nothing on a cut",
-   "why": "Every 3 days, level: 0, over −0.6. The aim is −1.2, 600 calories, held at 500.",
+   "why": "Every 3 days, level: 0, over −0.6. The aim is −1.2, 600 calories, held at 300: a lifter already eating less never takes off more.",
    "since": "2026-11-02",
    "direction": "lose",
    "weight_lb": 200,
@@ -259,7 +259,7 @@
    "expected": {
     "lb_week": 0,
     "verdict": "above",
-    "calories_day": -500
+    "calories_day": -300
    }
   },
   {
