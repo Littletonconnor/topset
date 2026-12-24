@@ -172,6 +172,7 @@ extension DemoFriends {
         var json = Self.named(person)
         if !person.isMe { json["friends_since"] = "2026-03-02T09:00:00Z" }
         if let trained, let planned { json["week"] = ["trained": trained, "planned": planned] }
+        if let lifts = Self.lifts[person.id] { json["lifts"] = lifts }
         return json
     }
 
