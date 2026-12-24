@@ -630,7 +630,7 @@ PY
       2) tests="FindProgramTests FlowTourTests/testHistory FlowTourTests/testPrograms" ;;
       3) tests="FlowTourTests/testYou FlowTourTests/testStates" ;;
       4) tests="HistorySearchTests FlowTourTests/testDeep FlowTourTests/testLooks" ;;
-      5) tests="FlowTourTests/testFriendsWalkFlow" ;;
+      5) tests="FlowTourTests/testFriends FlowTourTests/testFriendsWorkoutFlow FlowTourTests/testFriendsWalkFlow FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
       7) tests="FlowTourTests/testGuide" ;;
       # On an iPhone Duo's open display: CI picks it with $SIMULATOR.
