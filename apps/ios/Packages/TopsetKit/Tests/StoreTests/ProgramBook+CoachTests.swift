@@ -77,6 +77,20 @@ extension ProgramBookTests {
         #expect(try review(defaults).advice == advice)
     }
 
+    @Test("a fix the program has outgrown changes nothing, and Today works the week out again")
+    func coachOutdated() throws {
+        let defaults = try freshDefaults()
+        let program = book.start(Self.benchOnly, startOn: Self.day(-21), at: Self.day(-22))
+        try benchStuck()
+        let week = try review(defaults)
+        var advice = try #require(week.advice)
+        advice.fix.changes = [.removeExercise(slotKey: "gone")]
+        #expect(!book.take(advice, from: week, defaults: defaults, at: Self.day(0)))
+        #expect(program.current?.plan.days.map(\.prescriptions.count) == [2, 2])
+        #expect(defaults.double(forKey: CheckInBuilder.openedAtKey) == Self.day(0).timeIntervalSince1970)
+        #expect(try review(defaults).advice != nil)
+    }
+
     @Test("easy sets ask for more effort before more sets")
     func coachRulesOut() throws {
         var plan = Self.benchOnly

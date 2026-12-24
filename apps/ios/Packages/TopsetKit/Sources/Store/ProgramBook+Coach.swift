@@ -7,13 +7,15 @@ import Training
 /// loss is meant, or undo a fix taken. Each writes to the phone at once.
 extension ProgramBook {
     /// Makes the fix's change, from this week's next workout on. False when
-    /// the program has moved on and the change no longer fits it.
+    /// the program has moved on and the change no longer fits it: the week
+    /// stays unanswered, and Today works it out again.
     @discardableResult
     public func take(
         _ advice: CoachAdvice, from review: WeeklyCheckIn, defaults: UserDefaults = .standard, at date: Date = .now
     ) -> Bool {
         guard let program = findProgram(review.programID), let entries = make(advice.fix, in: program, at: date) else {
             Diagnostics.note("coach fix no longer fits", area: "coach", ["kind": .name(advice.answer.kind.rawValue)])
+            markRead(review, defaults: defaults, at: date)
             return false
         }
         var memory = CoachMemory.read(defaults)

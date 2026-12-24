@@ -21,6 +21,8 @@ public struct CoachScreen: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var asking: AskTopic?
     @State private var connectAfterAsk = false
+    /// The program changed while this was open, so the fix no longer fits it.
+    @State private var isOutdated = false
 
     /// Nil for a week with nothing to fix.
     public init?(
@@ -140,13 +142,26 @@ public struct CoachScreen: View {
 
     private var dock: some View {
         VStack(spacing: Space.s2) {
-            PrimaryButton(CoachText.button(advice), detail: nil) {
-                onClose(ProgramBook(context: context).take(advice, from: review))
+            if isOutdated {
+                Notice(
+                    .attention, title: Text("Your program has changed"),
+                    detail: Text("Close this, and Today checks it again."))
+                PrimaryButton("Close") { onClose(false) }
+            } else {
+                PrimaryButton(CoachText.button(advice), detail: nil, action: take)
+                SecondaryButton("\(CoachText.decline(advice.answer))") {
+                    ProgramBook(context: context).turnDown(advice, from: review)
+                    onClose(false)
+                }
             }
-            SecondaryButton("\(CoachText.decline(advice.answer))") {
-                ProgramBook(context: context).turnDown(advice, from: review)
-                onClose(false)
-            }
+        }
+    }
+
+    private func take() {
+        if ProgramBook(context: context).take(advice, from: review) {
+            onClose(true)
+        } else {
+            isOutdated = true
         }
     }
 
