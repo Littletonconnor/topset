@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// What to race on: its picture with the two of you as you stand now.
+/// What a challenge is on: its picture with the two of you as you stand now.
 struct RaceChoice: View {
     let kind: Race.Kind
     let sides: [Race.Side]
@@ -34,19 +34,19 @@ struct RaceChoice: View {
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// The words stand over the bars, or on the trail's sky.
+    /// The words stand on the sky, or over the two lines.
     @ViewBuilder
     private var picture: some View {
         switch kind {
-        case .workouts:
+        case .workouts, .distance:
+            RacePicture(kind: kind, sides: sides, faceSize: 32)
+                .frame(height: 160)
+                .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
+        case .lift:
             VStack(alignment: .leading, spacing: 0) {
                 words.foregroundStyle(Palette.ink)
-                RacePicture(kind: kind, sides: sides).frame(height: 118)
+                RacePicture(kind: kind, sides: sides, faceSize: 32).frame(height: 96)
             }
-        case .distance:
-            RacePicture(kind: kind, sides: sides)
-                .frame(height: 170)
-                .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
         }
     }
 

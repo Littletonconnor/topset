@@ -32,21 +32,19 @@ struct FriendsWeekTests {
             minutes: 40, metres: 4000, lifts: [])
     }
 
-    @Test("a bar each as long as their own plan, the lifter first with their newest plate from the phone")
+    @Test("a bar each as long as their own plan, the lifter first with today's workout from the phone")
     func bars() throws {
         let week = FriendsWeek(
             tab: tab(
                 .init(
                     from: monday, planned: 10,
                     plates: [.init(athleteID: "r", localDate: "2026-12-21", newBest: true)], distances: [])),
-            own: OwnWeek(days: ["2026-12-22"], names: ["2026-12-22": "Upper"]), monday: monday)
+            own: OwnWeek(days: ["2026-12-22"]), monday: monday)
         #expect(week.bars.map(\.id) == ["me", "r", "m"])
         #expect(week.bars.map(\.name) == ["You", "Riley", "Maya"])
         #expect(week.bars.map(\.count) == ["1 of 3", "1 of 4", "0 of 3"])
         let riley = try #require(week.bar(of: "r"))
         #expect(riley.plates == [.init(color: .red, name: "Riley", gold: true)])
-        let now = try #require(LocalDate.date(from: "2026-12-22"))
-        #expect(week.bars.first?.lastWorkout(now: now) == ["Upper", "Today"])
         #expect(week.colors["m"] == .yellow, "colours go by when a friend was added, not by the tab's order")
         #expect(week.showsBar && !week.showsTrail)
         #expect(week.spoken == "Workouts this week: You 1 of 3, Riley 1 of 4, Maya 0 of 3.")

@@ -68,7 +68,8 @@ struct AppTabs: View {
 
     private var friendsSection: FriendsHomeSection {
         FriendsHomeSection(
-            sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) })
+            sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) },
+            onStartWorkout: { open(HomeRoute.startWorkout) })
     }
 
     var body: some View {

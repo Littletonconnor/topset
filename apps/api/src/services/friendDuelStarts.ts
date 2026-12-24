@@ -48,8 +48,7 @@ export function duelRefusal(starts: readonly { readonly startLb: number | null }
   return starts.every((start) => start.startLb !== null)
     ? null
     : failure("not_allowed", {
-        message:
-          "A duel needs 3 workouts with this lift in the last 8 weeks, each of you, with a set at RPE 8 or harder.",
+        message: "You both need 3 workouts with this lift in the last 8 weeks, with a set at RPE 8 or harder.",
         fix: "Pick a lift you both train often.",
       });
 }

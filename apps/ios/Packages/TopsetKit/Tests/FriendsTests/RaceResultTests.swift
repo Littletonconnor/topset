@@ -7,7 +7,7 @@ import Testing
 @testable import Friends
 
 @MainActor
-@Suite("A race's result")
+@Suite("A challenge's result")
 struct RaceResultTests {
     private func record(
         _ kind: ChallengeResultRecord.Kind, _ outcome: ChallengeOutcome, to: String = "2026-12-20",
@@ -29,24 +29,47 @@ struct RaceResultTests {
         #expect(result.title == "You won")
         #expect(result.detail == "by \(FriendsText.distance(3000))")
         #expect(result.wins == "First win")
-        #expect(result.share.title == "Race with a friend", "a shared card never names them")
+        #expect(result.share.title == "Challenge with a friend", "a shared card never names them")
     }
 
-    @Test("counts the winner's wins over both kinds, up to this one")
+    @Test("counts the winner's wins over every kind, up to this one")
     func wins() throws {
         let lost = record(.week, .lost)
         let past = [record(.miles, .lost, to: "2026-12-27"), lost, record(.miles, .lost, to: "2026-12-06")]
         let result = try #require(RaceResult(lost, past: past, colors: [:]))
         #expect(result.title == "Jo won")
-        #expect(result.detail == "You 3 of 3, Jo 3 of 4", "days past the plan don't make the bar longer")
+        #expect(result.detail == "You 3 of 3, Jo 3 of 4", "days past the plan don't count")
         #expect(result.wins == "2 wins")
     }
 
-    @Test("a tie has no wins, and only races between two people have a page")
+    @Test("a tie has no wins, and only challenges between two people have a page")
     func others() {
         let tie = record(.miles, .tied, mine: 5000)
         #expect(RaceResult(tie, past: [tie], colors: [:])?.wins == nil)
         let goal = record(.goal, .won)
         #expect(RaceResult(goal, past: [goal], colors: [:]) == nil)
+    }
+
+    @Test("a climb is told in sets, and reaching the top is the headline")
+    func climb() throws {
+        var record = record(.week, .won)
+        (record.members[0].sets, record.members[0].plannedSets) = (55, 52)
+        (record.members[1].sets, record.members[1].plannedSets) = (41, 45)
+        let result = try #require(RaceResult(record, past: [record], colors: [:]))
+        #expect(result.title == "You reached the top")
+        #expect(result.detail == "You 52 of 52 sets, Jo 41 of 45")
+        record.outcome = .tied
+        #expect(RaceResult(record, past: [], colors: [:])?.title == "You both reached the top")
+    }
+
+    @Test("one lift is told in percent, never a weight")
+    func lift() throws {
+        var record = record(.duel, .won)
+        record.members[0].gainPct = 3.2
+        record.members[1].gainPct = 1.9
+        let result = try #require(RaceResult(record, past: [record], colors: [:]))
+        #expect(result.kind == .lift)
+        #expect(result.detail == "You +3.2%, Jo +1.9%")
+        #expect(result.share.headline == "+3.2%")
     }
 }

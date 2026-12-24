@@ -2,14 +2,14 @@ import Contracts
 import Foundation
 import Store
 
-/// A running challenge's name, for Friends and Workout complete: a race by
-/// who it is with, and the kinds from before races by theirs until they end.
+/// A running challenge's name, for Friends and Workout complete: one between
+/// two people by who it is with, and the older kinds by theirs until they end.
 enum ChallengeRowText {
     private static func others(_ challenge: ChallengeRecord) -> [ChallengeMemberRecord] {
         challenge.members.filter { !$0.me && $0.state != .left }
     }
 
-    /// "Race with Riley", "Back Squat duel with Riley", "12-week race with Maya and 4 more",
+    /// "Challenge with Riley", "Back Squat challenge with Riley", "12-week race with Maya and 4 more",
     /// "Workouts together in December": what it is, then who or when.
     static func title(_ challenge: ChallengeRecord) -> String {
         let names = others(challenge).map { FriendsText.firstName($0.displayName) }
@@ -20,7 +20,7 @@ enum ChallengeRowText {
             default: " with \(names[0]) and \(names.count - 1) more"
             }
         switch challenge.kind {
-        case .week, .miles: return "Race\(with)"
+        case .week, .miles: return "Challenge\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.duel(challenge.exerciseID))\(with)"
         case .league: return "12-week race\(with)"
@@ -91,10 +91,10 @@ enum ChallengeRowText {
         case .both: String(localized: "You’re on the same side. Finish your own planned workouts, both of you.")
         case .goal: String(localized: "Every workout anyone does counts toward one total.")
         case .league: String(localized: "Twelve weeks. Keeping to your own plan scores each week.")
-        case .duel: String(localized: "Whoever adds the most for their level wins.")
         case .milesGoal: String(localized: "Everyone’s distance adds up to one goal.")
         case .milesRace: String(localized: "Furthest after four weeks wins.")
         case .week: RaceText.rule(.workouts)
+        case .duel: RaceText.rule(.lift)
         case .miles: RaceText.rule(.distance)
         }
     }

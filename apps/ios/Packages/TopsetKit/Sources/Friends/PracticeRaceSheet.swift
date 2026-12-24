@@ -2,7 +2,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Start a race as the guide shows it: the same sheet, over the practice
+/// Start a challenge as the guide shows it: the same sheet, over the practice
 /// friends, with the guide's card. Its button closes the sheet and sends nothing.
 public struct PracticeRaceSheet: View {
     private let sync: SyncService

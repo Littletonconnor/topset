@@ -4,9 +4,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// "Counts for" on Workout complete: the running challenges this workout
-/// moved, read from the phone's copy with no network call. It takes no space
-/// for a lifter with no running challenge that counts days.
+/// The running challenges a finished workout moved, on Workout complete: the
+/// lifter's face climbs by the sets just done, and older kinds have a line
+/// each. Read from the phone's copy with no network call. It takes no space
+/// for a lifter with no challenge that counts workouts.
 public struct CountsForCard: View {
     @Query private var states: [FriendsState]
     private let today: String
@@ -18,21 +19,25 @@ public struct CountsForCard: View {
 
     public var body: some View {
         if let state = states.first {
-            CountsForRows(challenges: state.challenges, today: today)
-                .id(state.version)
+            let challenges = state.challenges
+            let climbs = challenges.running.contains {
+                $0.kind == .week && $0.startsOn <= today && today <= $0.endsOn
+            }
+            let rows = CountsForText.rows(challenges, today: today)
+            if climbs || !rows.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    if climbs { ClimbAfterWorkout(state: state, today: today) }
+                    if !rows.isEmpty { CountsForRows(rows: rows, challenges: challenges) }
+                }
+            }
         }
     }
 }
 
-/// The section itself, its rows worked out once when the stored challenges change.
+/// The older kinds, a line each.
 private struct CountsForRows: View {
     let rows: [CountsForText.Row]
-    private let challenges: ChallengesRecord
-
-    init(challenges: ChallengesRecord, today: String) {
-        rows = CountsForText.rows(challenges, today: today)
-        self.challenges = challenges
-    }
+    let challenges: ChallengesRecord
 
     /// Whoever it is against, first in a group.
     private func friend(in row: CountsForText.Row) -> ChallengeMemberRecord? {
@@ -40,30 +45,28 @@ private struct CountsForRows: View {
     }
 
     var body: some View {
-        if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                SectionLabel("Counts for").padding(.horizontal, Space.s1)
-                Card {
-                    VStack(spacing: Space.s3) {
-                        ForEach(rows) { row in
-                            if row.id != rows.first?.id { Divider() }
-                            HStack(spacing: Space.s3) {
-                                if let friend = friend(in: row) {
-                                    FriendFace(id: friend.athleteID, name: friend.displayName)
-                                }
-                                VStack(alignment: .leading, spacing: Space.s1) {
-                                    Text(verbatim: row.title)
-                                        .font(.topsetBody.weight(.semibold))
-                                        .foregroundStyle(Palette.ink)
-                                    Text(verbatim: row.detail)
-                                        .font(.topsetFootnote)
-                                        .monospacedDigit()
-                                        .foregroundStyle(Palette.ink2)
-                                }
-                                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionLabel("Counts for").padding(.horizontal, Space.s1)
+            Card {
+                VStack(spacing: Space.s3) {
+                    ForEach(rows) { row in
+                        if row.id != rows.first?.id { Divider() }
+                        HStack(spacing: Space.s3) {
+                            if let friend = friend(in: row) {
+                                FriendFace(id: friend.athleteID, name: friend.displayName)
                             }
-                            .accessibilityElement(children: .combine)
+                            VStack(alignment: .leading, spacing: Space.s1) {
+                                Text(verbatim: row.title)
+                                    .font(.topsetBody.weight(.semibold))
+                                    .foregroundStyle(Palette.ink)
+                                Text(verbatim: row.detail)
+                                    .font(.topsetFootnote)
+                                    .monospacedDigit()
+                                    .foregroundStyle(Palette.ink2)
+                            }
+                            Spacer(minLength: 0)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }

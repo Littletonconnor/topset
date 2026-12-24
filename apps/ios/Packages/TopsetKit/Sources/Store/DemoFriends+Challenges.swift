@@ -2,9 +2,8 @@ import Contracts
 import Foundation
 import Training
 
-/// The demo lifter's races: one on workouts, one on walks and runs, one
-/// asked for, one waiting on a friend with both at the start, two Weeks together
-/// from before races, one of them unanswered, and results from the last weeks.
+/// The demo lifter's challenges: one on workouts, one on one lift, one on walks
+/// and runs, one asked for, one waiting on a friend with both at the start, two older Weeks together, one of them unanswered, and results from the last weeks.
 extension DemoFriends {
     var challenges: ChallengesRecord? {
         read([
@@ -22,7 +21,8 @@ extension DemoFriends {
                     "together-asked", "both", (0, 6, Self.sam),
                     [member(Self.sam, ["trained": 2, "planned": 4]), member(Self.theo, state: "invited")]),
             ],
-            "running": [workoutsRace, distanceRace, together],
+            // With a full bar no walks and runs challenge is on, so Friends shows everyone's trail.
+            "running": [workoutsRace, liftRace] + (barIsFull ? [] : [distanceRace]) + [together],
             "past": [lastWeekWon, workoutsLost, duelLost],
             "trophies": trophies,
         ])
@@ -30,13 +30,25 @@ extension DemoFriends {
 
     // MARK: Running
 
-    /// Both a workout short of a full bar, as this week's bar has them.
+    /// Riley is a little higher up the mountain, both with sets left.
     private var workoutsRace: JSON {
         challenge(
             "week", "week", (0, 6, Self.riley),
             [
-                member(Self.sam, ["trained": 2, "planned": 4]), member(Self.riley, ["trained": 3, "planned": 4]),
+                member(Self.sam, ["trained": 2, "planned": 4, "sets": 24, "planned_sets": 52]),
+                member(Self.riley, ["trained": 3, "planned": 4, "sets": 29, "planned_sets": 45]),
             ])
+    }
+
+    /// Bench in its third week of four, with Maya.
+    private var liftRace: JSON {
+        challenge(
+            "lift", "duel", (-14, 13, Self.maya),
+            [
+                member(Self.sam, ["gain_pct": 3.2, "gain_weeks": [1.1, 1.9, 3.2]]),
+                member(Self.maya, ["gain_pct": 1.8, "gain_weeks": [1.4, 1.6, 1.8]]),
+            ]
+        ).merging(["exercise_id": "barbell-bench-press"]) { $1 }
     }
 
     private var distanceRace: JSON {
@@ -69,8 +81,8 @@ extension DemoFriends {
         result(
             "week-lost", "week", (-14, -8, "lost"),
             [
-                line(Self.sam, "lost", score: 200, ["trained": 2, "planned": 3]),
-                line(Self.riley, "won", score: 300, ["trained": 4, "planned": 4]),
+                line(Self.sam, "lost", score: 200, ["trained": 2, "planned": 3, "sets": 31, "planned_sets": 45]),
+                line(Self.riley, "won", score: 300, ["trained": 4, "planned": 4, "sets": 48, "planned_sets": 48]),
             ])
     }
 

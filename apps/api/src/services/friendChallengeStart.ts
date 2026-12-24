@@ -41,7 +41,7 @@ function shapeProblem(spec: ChallengeSpec): Failure | null {
     return invalid(max === 1 ? "This kind is with one friend." : `This kind takes ${min} to ${max} friends.`);
   }
   if (spec.kind === "duel" && (spec.exercise_id === null || spec.weeks === null)) {
-    return invalid("A duel needs a lift and 4 or 8 weeks.");
+    return invalid("A challenge on one lift needs the lift and 4 or 8 weeks.");
   }
   return null;
 }
@@ -124,7 +124,10 @@ async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pro
     return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to start another.");
   }
   if (spec.kind === "duel" && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
-    return refused("Duels are on lifts with weight and reps.", "Pick a barbell, dumbbell, machine or cable lift.");
+    return refused(
+      "A challenge on one lift needs weight and reps.",
+      "Pick a barbell, dumbbell, machine or cable lift.",
+    );
   }
   const [other] = spec.friend_ids;
   if (spec.kind === "duel" && other !== undefined) {

@@ -4,11 +4,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: them on their last lift, their week on their own bar, the
-/// lifts you both log on a hill of levels, and their recent workouts. Opens from the
-/// last copy on the phone and reads a fresh one behind it. The ⋯ menu holds
-/// Remove friend, Block and Report. Race starts one with them, and
-/// the header carries your record against them over a case of their trophies.
+/// A friend's page: you and them side by side, this week and every challenge
+/// between you, then the lifts you both do. Opens from the last copy on the
+/// phone and reads a fresh one behind it. The ⋯ menu holds Remove friend,
+/// Block and Report; Challenge starts one with them.
 struct FriendPageScreen: View {
     let friendID: String
     let sync: SyncService
@@ -35,38 +34,33 @@ struct FriendPageScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
-                if let friend { header(friend) }
-                if let friend, friend.week != nil {
-                    FriendWeekCard(side: Race.Side(friend.athleteID, name: friend.displayName, me: false, week: week))
-                }
-                if let friend, friend.athleteID != me?.athleteID {
-                    CardButton("Race \(FriendsText.firstName(friend.displayName))", systemImage: "flag.checkered") {
-                        racing = true
-                    }
-                }
-                if let page {
-                    FriendLiftsSection(
-                        lifts: page.lifts, friend: person(page.friend),
-                        me: StrengthHill.Person(
-                            id: me?.id ?? "me", name: me?.displayName ?? "", level: nil, color: .blue))
-                    TrophyCase(trophies: page.trophies ?? [])
-                    if !page.workouts.isEmpty {
-                        VStack(alignment: .leading, spacing: Space.s3) {
-                            SectionLabel("Workouts")
-                            ForEach(page.workouts) { workout in
-                                FriendWorkoutCard(
-                                    workout: workout, meID: me?.athleteID, color: week.colors[friendID])
-                            }
-                        }
+                if let friend {
+                    YouAndFriend(
+                        me: side(me ?? friend, me: true), friend: side(friend, me: false),
+                        sharesDays: friend.week != nil, record: page?.record,
+                        lines: [FriendsText.since(friend.friendsSince), RanWithText.together(page?.runsTogether)]
+                            .compactMap { $0 })
+                    if let page {
+                        SharedLiftsCard(lifts: page.lifts, friend: FriendsText.firstName(friend.displayName))
+                        TrophyCase(trophies: page.trophies ?? [])
                     }
                 }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
-        // The face sits above the name, so the name leaves later than on other pages.
-        .titleOnScroll(friend?.displayName ?? "", after: 104)
         .background(Palette.bg)
+        .navigationTitle(friend?.displayName ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaBar(edge: .bottom) {
+            if let friend, friend.athleteID != me?.athleteID {
+                PrimaryButton(
+                    String(localized: "Challenge \(FriendsText.firstName(friend.displayName))"), detail: nil
+                ) { racing = true }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 MoreMenu {
@@ -85,24 +79,14 @@ struct FriendPageScreen: View {
             RaceStartSheet(start: RaceStart(friendID: friendID), sync: sync)
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
-            week = FriendsWeek(tab: tab, own: OwnWeek(), monday: FriendsWeek.monday())
+            week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
         }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }
     }
 
-    private func header(_ friend: FriendRecord) -> some View {
-        FriendPageHeader(
-            friend: friend,
-            lines: [
-                FriendsText.since(friend.friendsSince),
-                ChallengeText.record(page?.record, name: FriendsText.firstName(friend.displayName)),
-                RanWithText.together(page?.runsTogether),
-            ].compactMap { $0 }, exerciseID: FriendScene.exerciseID(page?.workouts.first), color: week.colors[friendID])
-    }
-
-    private func person(_ friend: FriendRecord) -> StrengthHill.Person {
-        StrengthHill.Person(id: friend.id, name: friend.displayName, level: nil, color: week.colors[friend.id])
+    private func side(_ person: FriendRecord, me: Bool) -> Race.Side {
+        Race.Side(person.athleteID, name: person.displayName, me: me, week: week)
     }
 
     private func act(_ action: FriendAction, reason: FriendReportRecord.Reason?) {

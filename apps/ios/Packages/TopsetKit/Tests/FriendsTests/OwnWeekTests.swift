@@ -44,8 +44,17 @@ struct OwnWeekTests {
         walk(daysAgo: 9, metres: 5000)
         let week = OwnWeek.read(in: container.mainContext, now: now)
         #expect(week.days == [LocalDate.string(for: now.addingTimeInterval(-86_400))])
-        #expect(week.names == [LocalDate.string(for: now.addingTimeInterval(-86_400)): "Upper"])
         #expect(week.metres == 3000)
+        #expect(week.sets == 1 && week.newestSets == 1)
+    }
+
+    @Test("counts the week's working sets, and the newest workout's among them")
+    func sets() throws {
+        try lift(daysAgo: 2, sets: 5)
+        try lift(daysAgo: 1, sets: 3)
+        try lift(daysAgo: 8, sets: 4)
+        let week = OwnWeek.read(in: container.mainContext, now: now)
+        #expect(week.sets == 8 && week.newestSets == 3)
     }
 
     @Test("a full week reads inside its budget with 80 workouts on the phone")

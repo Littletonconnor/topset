@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// One friend's workout, said once: them doing it, who and what, the best set
-/// of the day on its bar, and Race. The other lifts wait behind a row, and the friend's
+/// of the day on its bar, and Challenge. The other lifts wait behind a row, and the friend's
 /// own page is one tap away.
 struct FriendWorkoutSheet: View {
     /// The workout as it was when tapped; the stored copy, once synced again, replaces it.
@@ -96,7 +96,7 @@ struct FriendWorkoutSheet: View {
     }
 
     private func dock(name: String) -> some View {
-        SecondaryButton("Race \(name)", systemImage: "flag.checkered") { racing = true }
+        SecondaryButton("Challenge \(name)", systemImage: "flag.checkered") { racing = true }
             .padding(.horizontal, Space.s4)
             .padding(.top, Space.s3)
             .padding(.bottom, Space.s2)

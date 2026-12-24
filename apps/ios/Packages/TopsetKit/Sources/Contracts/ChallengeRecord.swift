@@ -101,6 +101,9 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     /// Days of plan trained and planned so far, for a week, a league or a goal.
     public var trained: Int?
     public var planned: Int?
+    /// Working sets done, never past the plan, and planned, for a week between two.
+    public var sets: Int?
+    public var plannedSets: Int?
     /// Metres run so far in a miles duel or a miles goal.
     public var metres: Double?
     /// Days trained so far in the running week (week, league) or month (goal), "2026-12-16".
@@ -118,7 +121,8 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, state, score, level, trained, planned, metres, days
+        case me, state, score, level, trained, planned, sets, metres, days
+        case plannedSets = "planned_sets"
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"
@@ -195,11 +199,15 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var trained: Int?
     public var planned: Int?
     public var days: [String]?
+    /// Working sets done and planned, for a week between two; nil on results stored before races counted sets.
+    public var sets: Int?
+    public var plannedSets: Int?
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, score, outcome, metres, trained, planned, days
+        case me, score, outcome, metres, trained, planned, days, sets
+        case plannedSets = "planned_sets"
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"

@@ -28,18 +28,18 @@ struct CountsForTextTests {
         ChallengesRecord(invites: [], running: running, past: [], trophies: [])
     }
 
-    @Test("a duel week adds today's day when the server hasn't counted it yet, never past the plan")
+    @Test("a week together adds today's day when the server hasn't counted it yet, never past the plan")
     func week() {
-        let duel = challenge(
-            "a", .week,
+        let together = challenge(
+            "a", .both,
             [
                 member("Ana", me: true, (2, 4), days: ["2026-12-15", "2026-12-16"]),
                 member("Alex", (2, 4)),
             ])
-        let rows = CountsForText.rows(all([duel]), today: "2026-12-18")
-        #expect(rows == [.init(id: "a", title: "Race with Alex", detail: "You 3 of 4, Alex 2 of 4 so far")])
+        let rows = CountsForText.rows(all([together]), today: "2026-12-18")
+        #expect(rows == [.init(id: "a", title: "Week together with Alex", detail: "You 3 of 4, Alex 2 of 4 so far")])
         let counted = challenge(
-            "b", .week,
+            "b", .both,
             [
                 member("Ana", me: true, (4, 4), days: ["2026-12-18"]),
                 member("Alex", (1, 3)),
@@ -58,14 +58,15 @@ struct CountsForTextTests {
         )
     }
 
-    @Test("lift duels, miles and challenges outside today are left out, and two rows at most")
+    @Test("a climb, one lift, miles and challenges outside today are left out, and two rows at most")
     func leftOut() {
         let duel = challenge(
             "d", .duel, [member("Ana", me: true, (0, 0)), member("Ben", (0, 0))])
+        let climb = challenge("w", .week, [member("Ana", me: true, (1, 3)), member("Ben", (0, 3))])
         let leagues = (1...3).map {
             challenge("l\($0)", .league, [member("Ana", me: true, (1, 3), days: [])])
         }
-        let rows = CountsForText.rows(all([duel] + leagues), today: "2026-12-18")
+        let rows = CountsForText.rows(all([duel, climb] + leagues), today: "2026-12-18")
         #expect(rows.map(\.id) == ["l1", "l2"])
         #expect(rows.first?.detail == "You 2 of 3 days so far")
         #expect(CountsForText.rows(all(leagues), today: "2026-12-22").isEmpty)
