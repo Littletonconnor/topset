@@ -2,6 +2,7 @@
 // most. It rules causes out in the order a coach does. A lift that a limit
 // points away from, a wanted muscle nothing trains, eating, effort, rest and
 // tiredness all come before more sets, because extra sets fix none of them.
+// Then comes a job no lift does, first of all for a muscle to bring up.
 // Ported from packages/training/src/coachRead.ts; both run coach-read.json.
 
 public struct CoachRead: Sendable {
@@ -40,7 +41,7 @@ public struct CoachRead: Sendable {
         }
     }
 
-    private let input: CoachInput
+    let input: CoachInput
     private let stuck: [StuckGroup]
 
     private init(_ input: CoachInput) {
@@ -61,7 +62,10 @@ public struct CoachRead: Sendable {
             answer.muscle = muscle
             return answer
         }
-        return limits + missed + eating + effort + rest + tired + work
+        // Less food means less to build with: holding steady is the win, so extra work waits.
+        let cutting = input.losingOnPurpose || underfed
+        let first = limits + missed + (cutting ? [] : gaps(focused: true))
+        return first + eating + effort + rest + tired + (cutting ? [] : work + gaps(focused: false))
     }
 
     /// Every muscle that is stuck, the ones to bring up first, then the furthest under its range.
@@ -143,9 +147,7 @@ public struct CoachRead: Sendable {
 
     /// More sets for a stuck muscle with room for them; past that, or stuck for long, another lift.
     private var work: [CoachAnswer] {
-        // Less food means less to build with: holding steady is the win, so extra work waits.
-        guard !input.losingOnPurpose, !underfed else { return [] }
-        return stuck.compactMap { group in
+        stuck.compactMap { group in
             guard let muscle = input.muscles.first(where: { $0.group == group.group }), muscle.answer != .remove,
                 let band = PeriodVolume.groupTargets[group.group]
             else { return nil }

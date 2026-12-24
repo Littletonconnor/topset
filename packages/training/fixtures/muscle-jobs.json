@@ -1,0 +1,174 @@
+{
+  "about": "The jobs lifts do, and the ones a program leaves out. A half of the body with no lifts at all was left out on purpose, so its jobs are not gaps. Worked by hand.",
+  "jobs": [
+    {
+      "id": "seated-leg-curl",
+      "movement_pattern": "knee_flexion",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "jobs": [
+        "leg_curl"
+      ]
+    },
+    {
+      "id": "romanian-deadlift",
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "jobs": [
+        "hinge"
+      ]
+    },
+    {
+      "id": "back-squat",
+      "movement_pattern": "squat",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "jobs": []
+    },
+    {
+      "id": "triceps-rope-pushdown",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "jobs": []
+    },
+    {
+      "id": "ez-bar-skull-crusher",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "jobs": [
+        "triceps_overhead"
+      ]
+    },
+    {
+      "id": "cx_01JFA",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "jobs": [
+        "triceps_overhead"
+      ]
+    },
+    {
+      "id": "overhead-press",
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "jobs": []
+    },
+    {
+      "id": "incline-dumbbell-bench-press",
+      "movement_pattern": "incline_push",
+      "primary_muscles": [
+        "upper_chest"
+      ],
+      "jobs": [
+        "upper_chest"
+      ]
+    },
+    {
+      "id": "face-pull",
+      "movement_pattern": "rear_delt_fly",
+      "primary_muscles": [
+        "rear_delts"
+      ],
+      "jobs": [
+        "rear_delts"
+      ]
+    },
+    {
+      "id": "cable-external-rotation",
+      "movement_pattern": "shoulder_rotation",
+      "primary_muscles": [
+        "rear_delts"
+      ],
+      "jobs": []
+    },
+    {
+      "id": "cable-crunch",
+      "movement_pattern": "core_flexion",
+      "primary_muscles": [
+        "abs"
+      ],
+      "jobs": [
+        "abs"
+      ]
+    },
+    {
+      "id": "farmers-carry",
+      "movement_pattern": "carry",
+      "primary_muscles": [
+        "forearms",
+        "abs"
+      ],
+      "jobs": []
+    }
+  ],
+  "gaps": [
+    {
+      "name": "legs only: no upper jobs, and abs are left alone",
+      "ids": [
+        "back-squat",
+        "romanian-deadlift"
+      ],
+      "expected": [
+        "leg_curl",
+        "knee_extension",
+        "calves"
+      ]
+    },
+    {
+      "name": "upper body only: no leg jobs",
+      "ids": [
+        "incline-dumbbell-bench-press",
+        "triceps-rope-pushdown",
+        "face-pull"
+      ],
+      "expected": [
+        "vertical_pull",
+        "row",
+        "side_delts",
+        "triceps_overhead",
+        "biceps",
+        "abs"
+      ]
+    },
+    {
+      "name": "both halves, most useful first",
+      "ids": [
+        "back-squat",
+        "seated-leg-curl",
+        "overhead-press",
+        "ez-bar-skull-crusher",
+        "cable-crunch"
+      ],
+      "expected": [
+        "hinge",
+        "knee_extension",
+        "vertical_pull",
+        "row",
+        "upper_chest",
+        "side_delts",
+        "biceps",
+        "rear_delts",
+        "calves"
+      ]
+    },
+    {
+      "name": "nothing planned, nothing missing",
+      "ids": [],
+      "expected": []
+    }
+  ]
+}

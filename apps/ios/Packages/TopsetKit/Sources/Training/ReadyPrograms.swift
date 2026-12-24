@@ -30,6 +30,8 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
 
     public struct Version: Codable, Hashable, Sendable {
         public var days: [Day]
+        /// What this many days leaves for later, when a muscle has no lift of its own.
+        public var later: Reason?
     }
 
     /// "Every muscle at least twice a week", and why that matters.

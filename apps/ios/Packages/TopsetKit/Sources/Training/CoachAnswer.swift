@@ -6,6 +6,7 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
     public enum Kind: String, Codable, Hashable, Sendable {
         case limit
         case missed
+        case gap
         case losingWeight = "losing_weight"
         case stoppingEarly = "stopping_early"
         case shortRest = "short_rest"
@@ -33,6 +34,8 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
     public var key: String
     public var group: MuscleGroup?
     public var muscle: Muscle?
+    /// What no lift in the program does.
+    public var job: MuscleJob?
     public var exerciseId: String?
     public var slotKey: String?
     /// The limit's area, in the lifter's words.

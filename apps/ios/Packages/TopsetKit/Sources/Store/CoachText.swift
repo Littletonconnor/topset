@@ -12,6 +12,7 @@ public enum CoachText {
         switch answer.kind {
         case .limit: return String(localized: "Swap \(lift)")
         case .missed: return String(localized: "Nothing trains your \(muscle(answer))")
+        case .gap: return gap(answer.job).title
         case .losingWeight: return String(localized: "You’re losing weight")
         case .stoppingEarly: return String(localized: "You’re stopping too early")
         case .shortRest: return String(localized: "Rest longer on \(lift)")
@@ -31,6 +32,7 @@ public enum CoachText {
         case .missed:
             return isPlural(muscle(answer))
                 ? String(localized: "You want to bring them up") : String(localized: "You want to bring it up")
+        case .gap: return gap(answer.job).detail
         case .losingWeight: return lost(answer)
         case .tired: return String(localized: "The same weights feel harder")
         case .shortRest: return String(localized: "You take about \(PlanText.rest(Int(answer.from ?? 0)))")
@@ -50,6 +52,7 @@ public enum CoachText {
             return isPlural(muscle(answer))
                 ? String(localized: "You want to bring them up, and other lifts only work them a little.")
                 : String(localized: "You want to bring it up, and other lifts only work it a little.")
+        case .gap: return gap(answer.job).lead
         case .losingWeight:
             return String(
                 localized:
@@ -105,6 +108,7 @@ public enum CoachText {
 
     /// "chest", "side delts".
     static func muscle(_ answer: CoachAnswer) -> String {
+        if let job = answer.job { return gap(job).muscle }
         if let muscle = answer.muscle { return muscle.rawValue.replacing("_", with: " ") }
         return answer.group.map { PlanReview.name($0).lowercased() } ?? ""
     }

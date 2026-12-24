@@ -4,6 +4,7 @@
 // empty, and the read says nothing about it.
 import type { GoalSet } from "./blockGoals.ts";
 import type { CheckInMuscle } from "./checkInInput.ts";
+import type { MuscleJob } from "./muscleJobs.ts";
 import type { Muscle, MuscleGroup } from "./muscles.ts";
 import { addDays, daysBetween } from "./weeks.ts";
 
@@ -51,6 +52,8 @@ export interface CoachInput {
   readonly limits: readonly CoachLimit[];
   /** Muscles the lifter wants to bring up that no lift trains directly. */
   readonly missed: readonly Muscle[];
+  /** Jobs no lift in the program does, most useful first; empty for a program that leaves them out on purpose. */
+  readonly gaps: readonly MuscleJob[];
   /** Groups the lifter wants to bring up. */
   readonly focus: readonly MuscleGroup[];
   readonly weight: CoachWeight | null;

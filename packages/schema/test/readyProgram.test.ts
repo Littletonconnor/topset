@@ -34,10 +34,12 @@ describe("ready-made programs", () => {
   });
 
   test("the words follow the app's voice", () => {
+    const later = programs.flatMap((program) => program.versions).flatMap((version) => version.later ?? []);
+    const reasons = [...programs.flatMap((program) => program.reasons), ...later];
     const words = [
       ...Object.values(lifts).map((lift) => lift.why),
       ...programs.map((program) => program.summary),
-      ...programs.flatMap((program) => program.reasons).flatMap((reason) => [reason.title, reason.text]),
+      ...reasons.flatMap((reason) => [reason.title, reason.text]),
     ];
     expect(words.filter((text) => /!|\b(?:we|our|often|usually|session)\b|—|'/i.test(text))).toEqual([]);
   });

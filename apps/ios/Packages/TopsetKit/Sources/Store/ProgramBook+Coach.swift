@@ -29,7 +29,8 @@ extension ProgramBook {
     }
 
     /// Not now: gone for this week, and for the program the second time. A
-    /// lift kept despite a limit is the lifter's call, so it is asked once.
+    /// lift kept despite a limit, or a muscle left as it is, is the lifter's
+    /// call, so it is asked once.
     public func turnDown(
         _ advice: CoachAdvice, from review: WeeklyCheckIn, defaults: UserDefaults = .standard, at date: Date = .now
     ) {
@@ -37,7 +38,7 @@ extension ProgramBook {
         if advice.answer.kind == .losingWeight {
             memory.losingOnPurposeAt = date
         } else {
-            let times = advice.answer.kind == .limit ? CoachMemory.enough : 1
+            let times = [.limit, .gap].contains(advice.answer.kind) ? CoachMemory.enough : 1
             memory.turnedDown[CoachMemory.downKey(review.programID, advice.answer.key), default: 0] += times
         }
         memory.save(defaults)

@@ -12,15 +12,24 @@ const Lift = z.strictObject({
 
 const Day = z.strictObject({ name: z.string().min(1).max(24), lifts: z.array(Lift).min(3).max(8) });
 
+/** A reason in the lifter's words. */
+const Reason = z.strictObject({ title: z.string().min(1).max(40), text: z.string().min(1).max(100) });
+
+const Version = z.strictObject({
+  days: z.array(Day).min(2).max(6),
+  /** What this many days leaves for later, when a muscle has no lift of its own. */
+  later: Reason.optional(),
+});
+
 const Program = z.strictObject({
   id: z.string().regex(/^[a-z]+(?:-[a-z]+)*$/),
   name: z.string().min(1).max(28),
   goal: z.enum(["strength", "muscle", "general"]),
   summary: z.string().min(1).max(140),
   /** Why it is built this way, shown before the lifter starts it. */
-  reasons: z.array(z.strictObject({ title: z.string().min(1).max(40), text: z.string().min(1).max(100) })).length(2),
+  reasons: z.array(Reason).length(2),
   /** One for each number of days it is written for, fewest first. */
-  versions: z.array(z.strictObject({ days: z.array(Day).min(2).max(6) })).min(1),
+  versions: z.array(Version).min(1),
 });
 
 /** packages/catalog/programs.json. */

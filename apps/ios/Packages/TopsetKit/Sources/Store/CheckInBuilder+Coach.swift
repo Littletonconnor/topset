@@ -25,6 +25,7 @@ extension CheckInBuilder {
         var input = CoachInput(goal: read.program.goal, weekEnd: LocalDate.string(for: read.lastDay))
         input.limits = Self.limits(athlete?.limits ?? [], in: read.plan)
         input.missed = Self.missed(in: read.plan)
+        input.gaps = CoachFixer.gaps(in: read.plan, for: ReadyProgram.Input(athlete: athlete).experience)
         input.focus = read.plan.focus.compactMap { Muscle(rawValue: $0)?.group }
         input.weight = weight(before: read.end)
         input.losingOnPurpose = memory.isLosingOnPurpose(at: date)
