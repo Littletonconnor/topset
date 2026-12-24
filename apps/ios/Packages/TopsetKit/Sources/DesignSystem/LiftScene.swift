@@ -9,6 +9,7 @@ public struct LiftScene: View {
     private let light: TrailLight
     private let across: CGFloat
     private let share: CGFloat
+    private let hasLowHills: Bool
     private let clear: CGFloat
 
     /// - Parameters:
@@ -16,14 +17,17 @@ public struct LiftScene: View {
     ///   - light: the hour the scene is in.
     ///   - across: where the lifter stands, from 0 at the leading edge to 1. The plate is behind them, so words go on the other side.
     ///   - share: how much of the height the drawing takes, less where words need the sky.
+    ///   - hasLowHills: words fill the leading side, so its hills stay under them.
     ///   - clear: the height at the foot of the scene a button covers, which the lifter stands above.
     public init(
-        _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84, clear: CGFloat = 0
+        _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84,
+        hasLowHills: Bool = false, clear: CGFloat = 0
     ) {
         self.exerciseID = exerciseID
         self.light = light
         self.across = across
         self.share = share
+        self.hasLowHills = hasLowHills
         self.clear = clear
     }
 
@@ -34,7 +38,7 @@ public struct LiftScene: View {
                 size: proxy.size, across: across, share: share, clear: clear,
                 place: ScenePlace(exerciseID: exerciseID, drawing: name))
             ZStack(alignment: .topLeading) {
-                Landscape(light: light, layout: layout)
+                Landscape(light: light, layout: layout, hasLowHills: hasLowHills)
                 LitLifter(drawing: name, light: light, layout: layout)
                 if layout.place == .pool {
                     // Over the swimmer, so they are in it.
@@ -45,6 +49,13 @@ public struct LiftScene: View {
         .clipped()
         .accessibilityHidden(true)
     }
+}
+
+/// Where the lifter stands on a small widget: low enough that three lines of
+/// words end above the plate behind them.
+public enum SmallScene {
+    public static let across: CGFloat = 0.68
+    public static let share: CGFloat = 0.45
 }
 
 /// Where a lifter does an exercise.

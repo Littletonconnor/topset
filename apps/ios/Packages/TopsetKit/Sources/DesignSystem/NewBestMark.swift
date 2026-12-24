@@ -22,7 +22,7 @@ public struct NewBestMark: View {
         HStack(spacing: Space.s1) {
             Image(systemName: "star.fill")
                 .font(.topsetMicro)
-                .frame(width: 14, height: 14)
+                .frame(minWidth: 14, minHeight: 14)
             if style == .words {
                 Text("New best").font(.topsetLabel)
             }
