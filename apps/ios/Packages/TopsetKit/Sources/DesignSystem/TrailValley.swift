@@ -2,20 +2,22 @@ import SwiftUI
 
 /// The whole screen of the trail: one path across a valley to the plate on
 /// the horizon, everyone's face where their week has taken them, and the
-/// lifter's own stretch in blue. It fills its frame and keeps clear of
-/// `covered` points at the bottom, where a panel floats.
+/// lifter's own stretch in blue. It fills its frame, keeps clear of `covered`
+/// points at the bottom, where a panel floats, and holds the plate below
+/// `words` points at the top, where a title stands on the sky.
 public struct TrailValley<Face: View>: View {
     private let walkers: [TrailWalker]
     /// Whose stretch of the path is blue.
     private let me: String?
     private let light: TrailLight
     private let covered: CGFloat
+    private let words: CGFloat
     private let face: (TrailWalker, CGFloat) -> Face
     @State private var memo = TrailCrowdMemo<TrailDepth>()
 
     /// - Parameter face: a person's round picture, drawn at the size it is given.
     public init(
-        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat,
+        walkers: [TrailWalker], me: String?, light: TrailLight, covered: CGFloat, words: CGFloat = 0,
         @ViewBuilder face: @escaping (TrailWalker, CGFloat) -> Face
     ) {
         // The furthest is drawn first, so nearer faces stand in front.
@@ -23,6 +25,7 @@ public struct TrailValley<Face: View>: View {
         self.me = me
         self.light = light
         self.covered = covered
+        self.words = words
         self.face = face
     }
 
@@ -30,7 +33,8 @@ public struct TrailValley<Face: View>: View {
         GeometryReader { proxy in
             let size = proxy.size
             let trail = TrailDepth(
-                size: size, horizon: size.height * 0.33, foot: max(size.height - covered + 20, size.height * 0.5),
+                size: size, horizon: TrailDepth.horizon(in: size, under: words),
+                foot: max(size.height - covered + 20, size.height * 0.5),
                 furthest: walkers.first?.metres ?? 0)
             let crowd = memo.crowd(walkers, on: trail) {
                 TrailCrowd(walkers, width: size.width) { metres in
@@ -55,7 +59,7 @@ public struct TrailValley<Face: View>: View {
 }
 
 /// Draws the sky, the valley, the path and its trees.
-private struct ValleyPainter {
+struct ValleyPainter {
     let trail: TrailDepth
     let light: TrailLight
     /// How far the lifter has been.
@@ -76,7 +80,7 @@ private struct ValleyPainter {
 
     /// The plate, on the horizon and clear of the words at the top.
     static func sun(over trail: TrailDepth) -> CGRect {
-        let radius = min(trail.size.width * 0.23, trail.horizon * 0.33)
+        let radius = trail.sunRadius
         return CGRect(
             x: trail.size.width * 0.6 - radius, y: trail.horizon * 0.8 - radius, width: radius * 2, height: radius * 2)
     }

@@ -65,6 +65,11 @@ struct RaceResult: Equatable, Identifiable {
             ? nil : count <= 1 ? String(localized: "First win") : String(localized: "\(count) wins")
     }
 
+    /// The wins on their own line, with the friend's name when they are the friend's.
+    var winsLine: String? {
+        wins.map { outcome == .won ? $0 : String(localized: "\($0) for \(friend.firstName)") }
+    }
+
     /// The card it shares: the lifter's own figure, and the friend only as "a friend".
     var share: ShareMoment {
         let figure =

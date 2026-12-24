@@ -29,6 +29,7 @@ struct RaceResultTests {
         #expect(result.title == "You won")
         #expect(result.detail == "by \(FriendsText.distance(3000))")
         #expect(result.wins == "First win")
+        #expect(result.winsLine == "First win")
         #expect(result.share.title == "Race with a friend", "a shared card never names them")
     }
 
@@ -40,6 +41,7 @@ struct RaceResultTests {
         #expect(result.title == "Jo won")
         #expect(result.detail == "You 3 of 3, Jo 3 of 4", "days past the plan don't make the bar longer")
         #expect(result.wins == "2 wins")
+        #expect(result.winsLine == "2 wins for Jo", "a friend's wins say whose they are")
     }
 
     @Test("a tie has no wins, and only races between two people have a page")

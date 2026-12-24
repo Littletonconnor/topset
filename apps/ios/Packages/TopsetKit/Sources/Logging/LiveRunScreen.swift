@@ -152,16 +152,15 @@ public struct LiveRunScreen: View {
     }
 
     private var buttons: some View {
-        let solid = page != .figures
-        return HStack(spacing: Space.s2) {
-            // Coloured as Apple's Workout app: Pause yellow, End red, Resume the one blue action.
+        HStack(spacing: Space.s2) {
+            // Coloured as Apple's Workout app and the same on every page: Pause yellow, End red, Resume the one blue action.
             if track.isPaused {
-                TintedButton("End", systemImage: "stop.fill", tint: Palette.alert, solid: solid, role: .destructive) {
+                TintedButton("End", systemImage: "stop.fill", tint: Palette.alert, solid: true, role: .destructive) {
                     ending = true
                 }
                 PrimaryButton("Resume", systemImage: "play.fill", action: onResume)
             } else {
-                TintedButton("Pause", systemImage: "pause.fill", tint: Palette.paused, solid: solid, action: onPause)
+                TintedButton("Pause", systemImage: "pause.fill", tint: Palette.paused, solid: true, action: onPause)
             }
         }
     }

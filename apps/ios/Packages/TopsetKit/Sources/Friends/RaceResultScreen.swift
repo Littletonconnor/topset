@@ -29,6 +29,8 @@ public struct RaceResultScreen: View {
     /// The plates go on and the faces walk out once the page is open.
     @State private var ready = false
     @State private var panelHeight: CGFloat = 240
+    /// How far down the page the title's words reach.
+    @State private var wordsBottom: CGFloat = 0
 
     private enum Again { case offered, sending, sent }
 
@@ -76,7 +78,7 @@ public struct RaceResultScreen: View {
                     walkers: [result.me, result.friend].map {
                         TrailWalker(id: $0.id, metres: $0.arriving(ready).metres)
                     },
-                    me: result.me.id, light: .dusk, covered: panelHeight
+                    me: result.me.id, light: .dusk, covered: panelHeight, words: wordsBottom
                 ) { walker, size in
                     RaceFace(side: walker.id == result.me.id ? result.me : result.friend, size: size)
                 }
@@ -92,14 +94,7 @@ public struct RaceResultScreen: View {
                 .padding(.top, 130)
                 .accessibilityHidden(true)
             }
-            VStack(spacing: Space.s1) {
-                Text(verbatim: result.title).font(.topsetLargeTitle)
-                Text(verbatim: result.detail).font(.topsetBody)
-            }
-            .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Space.s4)
-            .accessibilityElement(children: .combine)
+            RaceTitle(result.title, detail: result.detail, bottom: $wordsBottom)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .bottom) {
@@ -120,7 +115,7 @@ public struct RaceResultScreen: View {
                 if result.kind == .distance {
                     RaceDistances(
                         sides: [result.me, result.friend], details: result.wins.map { [winner: $0] } ?? [:])
-                } else if let wins = result.wins {
+                } else if let wins = result.winsLine {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
                 if let refusal {

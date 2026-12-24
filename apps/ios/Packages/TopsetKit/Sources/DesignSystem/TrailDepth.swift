@@ -12,6 +12,15 @@ struct TrailDepth: Equatable {
     /// The most anyone has walked and run, in metres.
     let furthest: Double
 
+    /// The radius of the plate on the horizon.
+    var sunRadius: CGFloat { min(size.width * 0.23, horizon * 0.33) }
+
+    /// A third of the way down, or lower when words at the top would cross the plate.
+    static func horizon(in size: CGSize, under words: CGFloat) -> CGFloat {
+        let clear = words > 0 ? (words + size.width * 0.23) / 0.8 : 0
+        return min(max(size.height * 0.33, clear), size.height * 0.45)
+    }
+
     /// The furthest person still has path ahead, and a first short walk is not at the horizon.
     var span: Double { max(furthest * 1.15, 8000) }
 
