@@ -137,7 +137,8 @@ enum Tour {
         + [
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(
-                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false, path: ["You filled your bar"]),
+                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false,
+                path: ["Friends", "You, ", "See your full bar"]),
             Start(name: "friends-invite", screen: "friend-invite", taps: false),
             Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),

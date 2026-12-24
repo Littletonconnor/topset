@@ -46,7 +46,7 @@ struct FriendsWeekTests {
         let riley = try #require(week.bar(of: "r"))
         #expect(riley.plates == [.init(color: .red, name: "Riley", gold: true)])
         let now = try #require(LocalDate.date(from: "2026-12-22"))
-        #expect(week.bars.first?.lastLine(now: now) == "Upper · Today")
+        #expect(week.bars.first?.lastWorkout(now: now) == ["Upper", "Today"])
         #expect(week.colors["m"] == .yellow, "colours go by when a friend was added, not by the tab's order")
         #expect(week.showsBar && !week.showsTrail)
         #expect(week.spoken == "Workouts this week: You 1 of 3, Riley 1 of 4, Maya 0 of 3.")

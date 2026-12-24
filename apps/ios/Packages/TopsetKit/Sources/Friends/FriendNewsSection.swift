@@ -78,13 +78,13 @@ struct FriendNewsSection: View {
     @ViewBuilder
     private func rows(_ friends: [FriendNews], mine: PersonBar?) -> some View {
         if let mine {
-            barRow(mine, line: mine.lastLine(), workout: nil)
+            barRow(mine, last: mine.lastWorkout(), workout: nil)
         }
         ForEach(Array(friends.enumerated()), id: \.element.id) { index, item in
             VStack(spacing: 0) {
                 if index > 0 || mine != nil { Divider().padding(.leading, 68) }
                 if let bar = week.bar(of: item.id) {
-                    barRow(bar, line: item.workout == nil ? nil : item.line(), workout: item.workout)
+                    barRow(bar, last: item.lastWorkout(), workout: item.workout)
                 } else {
                     plainRow(item)
                 }
@@ -95,8 +95,8 @@ struct FriendNewsSection: View {
         }
     }
 
-    private func barRow(_ bar: PersonBar, line: String?, workout: FriendWorkoutRecord?) -> some View {
-        PersonBarRow(bar: bar, line: line, isLink: workout == nil) {
+    private func barRow(_ bar: PersonBar, last: [String], workout: FriendWorkoutRecord?) -> some View {
+        PersonBarRow(bar: bar, last: last, isLink: workout == nil) {
             opened = .week(bar.id)
         } trailing: {
             if let workout { cheerButton(workout, compact: !typeSize.isAccessibilitySize) }
