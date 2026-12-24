@@ -77,7 +77,6 @@ private struct GymWeightDrawing: View, Animatable {
     private func dumbbell(in context: GraphicsContext, size: CGSize) {
         let picture = CGSize(width: 900, height: 492)
         let context = fitted(picture, in: size, context: context)
-        shadow(CGRect(x: 90, y: 440, width: 730, height: 44), in: context)
         draw("dumbbell", in: context)
         // The number sits on the end that faces the lifter.
         var end = context
@@ -87,7 +86,6 @@ private struct GymWeightDrawing: View, Animatable {
 
     private func kettlebell(in context: GraphicsContext, size: CGSize) {
         let context = fitted(CGSize(width: 530, height: 801), in: size, context: context)
-        shadow(CGRect(x: 90, y: 772, width: 350, height: 36), in: context)
         draw("kettlebell", in: context)
         var front = context
         front.translateBy(x: 265, y: 600)
@@ -142,13 +140,6 @@ private struct GymWeightDrawing: View, Animatable {
     private func draw(_ name: String, in context: GraphicsContext) {
         let image = context.resolve(Image("gear-\(name)", bundle: .module).interpolation(.high))
         context.draw(image, in: CGRect(origin: .zero, size: image.size))
-    }
-
-    private func shadow(_ rect: CGRect, in context: GraphicsContext) {
-        context.drawLayer { layer in
-            layer.addFilter(.blur(radius: 14))
-            layer.fill(Path(ellipseIn: rect), with: .color(.black.opacity(0.35)))
-        }
     }
 
     /// The weight, made smaller when it is long: "102.5".

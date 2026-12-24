@@ -30,6 +30,8 @@ public struct LiveRunScreen: View {
     @State private var page = LiveRunPage.figures
     /// Where the trail's panel starts on the screen.
     @State private var panelTop: CGFloat = 600
+    /// Where the map's bar starts on the screen.
+    @State private var mapBarTop: CGFloat = 600
     private let unit = RunUnit(.current)
 
     public init(
@@ -66,7 +68,7 @@ public struct LiveRunScreen: View {
                     LiveRunTrail(reading: reading, top: $panelTop).tag(LiveRunPage.trail)
                 }
                 if !treadmill {
-                    LiveRunMapBar(reading: reading).tag(LiveRunPage.map)
+                    LiveRunMapBar(reading: reading, top: $mapBarTop).tag(LiveRunPage.map)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -127,7 +129,7 @@ public struct LiveRunScreen: View {
                     .clearStatusBar(on: TrailLight(at: .now))
                     .motionTransition(.fade)
                 }
-            case .map: LiveRunMap(track: track).motionTransition(.fade)
+            case .map: LiveRunMap(track: track, barTop: mapBarTop).motionTransition(.fade)
             }
         }
     }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Draws a bar back to front: shaft and sleeve, each plate from the collar
-/// out, then the sleeve again where it comes through the last plate.
+/// out, then the sleeve again where it comes through the last plate. It casts
+/// no shadow below it: on a card there is no floor for one to fall on.
 struct BarPainter {
     let layout: BarLayout
     let plates: [BarPlate]
@@ -10,7 +11,6 @@ struct BarPainter {
     /// The bar with `settled` plates on. With another arriving, that one is
     /// the front of the bar, and `paintArriving` draws it.
     func paintResting(_ settled: Int, isLoading: Bool, in context: GraphicsContext) {
-        if settled > 0 { shadow(under: settled, in: context) }
         bar(in: context)
         for (place, plate) in plates.prefix(settled).enumerated() {
             draw(plate, at: middle(of: place), in: context)
@@ -100,23 +100,6 @@ struct BarPainter {
             path.addLine(to: layout.point(BarLayout.sleeveEnd + 60))
         }
         return bore.union(along.strokedPath(StrokeStyle(lineWidth: 50 * layout.scale)))
-    }
-
-    /// Full-size plates stand on the floor. A bar with smaller ones is in the rack.
-    private func shadow(under count: Int, in context: GraphicsContext) {
-        guard plates[0].radius == BarPlate.fullSize else { return }
-        let near = layout.point(face(of: plates.prefix(count).count { $0.radius == BarPlate.fullSize }))
-        let far = layout.point(0)
-        let reach = 80 * layout.scale
-        let bottom = near.y + 222 * layout.scale
-        context.drawLayer { layer in
-            layer.addFilter(.blur(radius: 9 * layout.scale))
-            layer.fill(
-                Path(
-                    ellipseIn: CGRect(
-                        x: near.x - reach, y: bottom - 12 * layout.scale, width: far.x - near.x + 2 * reach,
-                        height: 22 * layout.scale)), with: .color(.black.opacity(0.28)))
-        }
     }
 
     /// The owner's name or the plate's weight over the top of the face, and Topset's name under it.

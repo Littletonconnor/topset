@@ -15,7 +15,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
 import { plannedIn } from "./friendPlan.ts";
-import { historyOf, loadFriendSessions, prsBySession } from "./history.ts";
+import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
 import type { LoggedSession } from "./history.ts";
 import { localDate } from "./periods.ts";
 import { toProgram, toVersion } from "./programs.ts";
@@ -169,7 +169,7 @@ export async function loadLifters(
       athlete: { display_name: row.displayName, sex: row.sex, birth_year: row.birthYear, bodyweight_lb: bodyweightLb },
       today,
       history,
-      prs: prsBySession(own, history),
+      lifts: liftsBySession(own, history),
       days: [...new Set(own.map((session) => session.local_date))],
       liftDays: [...new Set(lifting.map((session) => session.local_date))],
       moved: runsOf(own, isOuting),
