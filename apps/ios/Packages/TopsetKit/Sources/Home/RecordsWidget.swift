@@ -26,22 +26,20 @@ struct RecordsWidget: View {
         }
     }
 
-    /// "65 × 11 @ 8" as "65 × 11".
+    /// "65 × 11 @ 8" and "65 × 11, 2 left" as "65 × 11".
     static func loadAndReps(_ setText: String) -> String {
-        setText.components(separatedBy: " @ ").first ?? setText
+        setText.components(separatedBy: " @ ")[0].components(separatedBy: ", ")[0]
     }
 
     private var isFresh: Bool {
         data.latestRecord.map { data.now.timeIntervalSince($0.date) < 86_400 } ?? false
     }
 
-    /// "New best" the first day; after that the day and the month's count: "Dec 14 · 3 this month".
-    private var verdict: Verdict? {
+    /// "New best" the first day; after that what the set is and when: "Strongest set yet · Dec 14".
+    var verdict: Verdict? {
         guard let record = data.latestRecord else { return nil }
         if isFresh { return .up(String(localized: "New best")) }
-        let count = data.recordsThisMonth
-        return .neutral(
-            count > 1 ? String(localized: "\(record.dayText) · \(count) this month") : record.dayText)
+        return .neutral(String(localized: "Strongest set yet · \(record.dayText)"))
     }
 }
 
@@ -79,9 +77,10 @@ struct VolumeWidget: View {
         .sheet(isPresented: $explaining) { InfoSheet(.weeklySets) }
     }
 
-    /// "3 more sets for chest" for the muscle furthest behind, of every muscle shown or not.
+    /// What to do about the muscle furthest behind, of every muscle shown or not: "3 sets of chest to go this week".
     /// A deload week runs under every range on purpose, and says so instead.
-    /// Until the week's first workout the card shows last week, in the past tense.
+    /// Until the week's first workout the card shows last week, and says what to
+    /// add this one: 2 sets at most, the step that lets a muscle keep up.
     /// A strength program needs fewer sets, so its card says which range a muscle is under and asks for nothing.
     static func verdict(
         _ volume: [HomeData.Volume], isDeload: Bool = false, isLastWeek: Bool = false, isStrength: Bool = false
@@ -94,29 +93,32 @@ struct VolumeWidget: View {
                 isLastWeek ? String(localized: "Every muscle got enough") : String(localized: "Every muscle on track"))
         }
         let short = Int((most.target - most.sets).rounded(.up))
+        let muscle = most.group.lowercased()
         if isStrength {
             return .neutral(String(localized: "\(most.group) under the range for growth"))
         }
         if isLastWeek {
             return .neutral(
                 short == 1
-                    ? String(localized: "\(most.group) came up 1 set short")
-                    : String(localized: "\(most.group) came up \(short) sets short"))
+                    ? String(localized: "Add 1 set of \(muscle) this week")
+                    : String(localized: "Add 2 sets of \(muscle) this week"))
         }
-        let muscle = most.group.lowercased()
         return .neutral(
             short == 1
-                ? String(localized: "1 more set for \(muscle)") : String(localized: "\(short) more sets for \(muscle)"))
+                ? String(localized: "1 set of \(muscle) to go this week")
+                : String(localized: "\(short) sets of \(muscle) to go this week"))
     }
 }
 
 /// One muscle: its name, a bar that fills at the low end of its range, and
-/// "7 of 10". Green once it is reached.
+/// "7, aim for 10". Green, with the sets alone, once it is reached.
 struct VolumeBar: View {
     let volume: HomeData.Volume
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .footnote) private var nameWidth: CGFloat = 84
+    /// Every row's count takes the same room, so the bars line up.
+    @ScaledMetric(relativeTo: .footnote) private var amountWidth: CGFloat = 92
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -132,7 +134,7 @@ struct VolumeBar: View {
             HStack(spacing: Space.s3) {
                 name.lineLimit(1).frame(width: nameWidth, alignment: .leading)
                 bar
-                amountText.frame(minWidth: 52, alignment: .trailing)
+                amountText.lineLimit(1).minimumScaleFactor(0.8).frame(width: amountWidth, alignment: .trailing)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
@@ -144,11 +146,11 @@ struct VolumeBar: View {
     }
 
     private var amountText: some View {
-        Text(verbatim: amount).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+        Text(verbatim: Self.amount(volume)).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
     }
 
     private var label: Text {
-        Text("\(volume.group), \(Self.whole(volume.sets)) of \(Self.whole(volume.target)) hard sets")
+        Text("\(volume.group), hard sets: \(Self.amount(volume))")
     }
 
     private var bar: some View {
@@ -164,9 +166,11 @@ struct VolumeBar: View {
 
     private var met: Bool { volume.sets >= volume.target }
 
-    /// "7 of 10"; a muscle with no floor of its own, glutes or core, just "7".
-    private var amount: String {
-        volume.target > 0 ? "\(Self.whole(volume.sets)) of \(Self.whole(volume.target))" : Self.whole(volume.sets)
+    /// "7, aim for 10"; just "12" once there, or for a muscle with no floor of its own, glutes or core.
+    static func amount(_ volume: HomeData.Volume) -> String {
+        let sets = whole(volume.sets)
+        guard volume.sets < volume.target else { return sets }
+        return String(localized: "\(sets), aim for \(whole(volume.target))")
     }
 
     /// Half sets round down while short, so a bar never reads as met early: "7".

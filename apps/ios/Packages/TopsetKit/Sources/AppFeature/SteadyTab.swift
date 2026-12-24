@@ -11,6 +11,8 @@ nonisolated struct TabInputs: Equatable, Sendable {
     var programStart: String?
     /// A workout or run rides above the tab bar, where History's search would sit.
     var bottomTaken = false
+    /// Today asked History for its calendar; History sets it back once it is open.
+    var calendarAsked = false
 }
 
 /// One tab, left alone while `AppTabs` changes around it. `AppTabs` holds which

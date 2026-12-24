@@ -102,14 +102,14 @@ struct FriendsWeek: Equatable {
     /// "23 mi" for everyone together.
     var distance: String { FriendsText.distance(metres) }
 
-    /// What VoiceOver says for the pictures on Today: "Workouts this week: You 2 of 4, Riley 1 of 3. 23 mi walked and run."
+    /// What VoiceOver says for the pictures on Today: "Workouts this week: You 2 of 4, Riley 1 of 3. 23 mi walked and run together."
     var spoken: String {
         var lines: [String] = []
         if showsBar {
             let each = bars.prefix(WeekBars.shown).map { "\($0.name) \($0.count)" }
             lines.append(String(localized: "Workouts this week: \(each.joined(separator: ", "))."))
         }
-        if showsTrail { lines.append(String(localized: "\(distance) walked and run.")) }
+        if showsTrail { lines.append(String(localized: "\(distance) walked and run together.")) }
         return lines.joined(separator: " ")
     }
 

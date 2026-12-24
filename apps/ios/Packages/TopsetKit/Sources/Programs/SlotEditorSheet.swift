@@ -80,6 +80,12 @@ struct SlotEditorSheet: View {
         }
     }
 
+    private var effort: EffortScale { .current }
+
+    private var effortTitle: LocalizedStringKey {
+        effort == .rpe ? "Target effort (RPE)" : "Target reps left"
+    }
+
     /// Rest, target effort and an optional starting weight.
     private var effortSection: some View {
         Section {
@@ -89,10 +95,10 @@ struct SlotEditorSheet: View {
                 }
             }
             .tint(Palette.ink2)
-            Picker("Target effort (RPE)", selection: rpe) {
+            Picker(effortTitle, selection: rpe) {
                 Text("Off").tag(Double?.none)
-                ForEach([6.0, 7.0, 8.0, 9.0, 10.0], id: \.self) {
-                    Text(verbatim: decimalText($0)).tag(Double?.some($0))
+                ForEach(RPE.values, id: \.self) {
+                    Text(verbatim: effort.value($0)).tag(Double?.some($0))
                 }
             }
             .tint(Palette.ink2)

@@ -69,7 +69,6 @@ nonisolated extension HomeData {
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
         (volume, volumeBehindFirst) = Self.volumes(inputs, week: volumeIsLastWeek ? lastWeek : thisWeek, now: now)
         latestRecord = Self.latestRecord(inputs.stats)
-        recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
         let days = inputs.health.compactMap { day in
             day.kind.map { (kind: $0, value: day.value, localDate: day.localDate) }
         }

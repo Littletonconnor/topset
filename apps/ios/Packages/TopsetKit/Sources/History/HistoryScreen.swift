@@ -11,6 +11,8 @@ import SwiftUI
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
     @State private var search = ""
+    /// Set when another tab asks for the calendar; cleared once it opens.
+    @Binding private var calendarAsked: Bool
     /// Starts a workout and opens it.
     private let onStart: () -> Void
     /// Brings workouts in from another app.
@@ -26,11 +28,12 @@ public struct HistoryScreen: View {
 
     public init(
         onStart: @escaping () -> Void = {}, onImport: @escaping () -> Void = {},
-        bottomTaken: Bool = false,
+        calendarAsked: Binding<Bool> = .constant(false), bottomTaken: Bool = false,
         onAgain: @escaping (Workout) -> Void = { _ in },
         links: PastWorkoutLinks = .none,
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
+        _calendarAsked = calendarAsked
         self.onStart = onStart
         self.onImport = onImport
         self.bottomTaken = bottomTaken
@@ -72,8 +75,8 @@ public struct HistoryScreen: View {
                 }
             }
             .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
-            .navigationDestination(for: HistoryCalendar.Route.self) { _ in
-                HistoryCalendar(onAgain: onAgain, links: links)
+            .navigationDestination(for: HistoryCalendar.Route.self) { route in
+                HistoryCalendar(onAgain: onAgain, links: links).id(route.asked)
             }
             .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
@@ -81,6 +84,18 @@ public struct HistoryScreen: View {
             }
             .navigationDestination(for: RecapRoute.self) { route in recap(route.period) }
         }
+        .onChange(of: calendarAsked, initial: true) { openCalendar() }
+    }
+}
+
+extension HistoryScreen {
+    /// The calendar alone on the tab, on this month, whatever page History was left on.
+    private func openCalendar() {
+        guard calendarAsked else { return }
+        calendarAsked = false
+        var opened = NavigationPath()
+        opened.append(HistoryCalendar.Route(asked: .now))
+        path = opened
     }
 }
 

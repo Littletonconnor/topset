@@ -7,7 +7,7 @@ import SwiftUI
 /// Seven discs from DesignSystem's `WeekRow`, the same row Workout complete
 /// draws. Nothing else: no title, count, verdict, date range or key. The discs
 /// say it at a glance, VoiceOver says the week, count and verdict in words,
-/// and a tap opens History.
+/// and a tap opens the calendar on this month.
 struct WeekStrip: View {
     /// Worked out when Home's data is built, never in `body`.
     let week: WeekPlan
@@ -21,7 +21,7 @@ struct WeekStrip: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(week.spoken))
-        .accessibilityHint(Text("Opens History"))
+        .accessibilityHint(Text("Opens the calendar"))
         .accessibilityAddTraits(.isButton)
     }
 }

@@ -8,7 +8,10 @@ import SwiftUI
 /// page. Swipe for the month before or after.
 struct HistoryCalendar: View {
     /// Where the History tab pushes it.
-    struct Route: Hashable {}
+    struct Route: Hashable {
+        /// When Today asked for it, so asking again opens a fresh one on this month.
+        var asked: Date?
+    }
 
     /// The first day of the month on screen; the pager scrolls to it and sets it.
     @State private var page: Date? = HistoryMonths.start(of: .now)

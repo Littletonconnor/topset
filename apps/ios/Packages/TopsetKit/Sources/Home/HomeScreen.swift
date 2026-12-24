@@ -37,8 +37,12 @@ public enum HomeRoute: Equatable, Sendable {
     case gym
     /// One of the AI's saved reports.
     case report(id: String)
-    /// The History tab, from the Calendar and Consistency widgets.
+    /// The History tab: every lift.
     case history
+    /// History's calendar on this month, from the week, your month's challenge and the Calendar and Consistency widgets.
+    case calendar
+    /// Track a run or walk.
+    case trackRun
     /// Body weight, measurements and photos, from the Bodyweight widget.
     case body
     /// The finished program again, from next Monday.
@@ -47,14 +51,12 @@ public enum HomeRoute: Equatable, Sendable {
     case checkIn(WeeklyCheckIn)
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
-    /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
+    /// A new program: found for the lifter, or asked of their AI.
     case newProgram(NewProgram)
 
     public enum NewProgram: Equatable, Sendable {
         /// Find my program: two questions, then a ready-made one.
         case forMe
-        case build
-        case copy
         case ask
     }
 }
@@ -159,7 +161,7 @@ public struct HomeScreen: View {
     private var page: some View {
         VStack(alignment: .leading, spacing: Space.s5) {
             if built {
-                WeekStrip(week: week) { onRoute(.history) }
+                WeekStrip(week: week) { onRoute(.calendar) }
             }
             if connectivity.isOffline { offlineLine }
             if let restoredSoFar { restoringLine(restoredSoFar) }
@@ -219,6 +221,7 @@ public struct HomeScreen: View {
     @ViewBuilder
     private var headerButtons: some View {
         MoreMenu {
+            Button("Run or walk", systemImage: "figure.run") { onRoute(.trackRun) }
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
             if !connections.isEmpty {
                 Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }

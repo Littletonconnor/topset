@@ -36,7 +36,7 @@ extension ProgramBook {
         let rule = slot.loadLb == nil && slot.loadPct == 0 ? stats?.because : nil
         return NextOpening(
             loadLb: load.loadLb, reps: slot.prescription.reps.map { Bounds(min: $0.min, max: $0.max) },
-            because: load.because ?? deload.map(WorkoutLog.deloadReason) ?? rule ?? "")
+            because: load.because ?? deload.map { WorkoutLog.deloadReason($0) } ?? rule ?? "")
     }
 
     /// The next day still to do that has the lift, and its week. A day missed

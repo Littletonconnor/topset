@@ -74,10 +74,8 @@ struct DayExerciseRow: View {
 
     /// "3 × 6–8 @ 8 · 2:30 rest", with "75% of est. max" between when that sets the weight.
     static func line(_ prescription: Prescription) -> String {
-        let sets = [PlanText.setsAndReps(prescription), PlanText.rpe(prescription.rpe)].compactMap { $0 }
-            .joined(separator: " ")
         let rest = PlanText.rest(prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID))
-        var parts = [sets]
+        var parts = [PlanText.work(prescription)]
         if case .percentOfE1RM = prescription.target, let load = PlanText.load(prescription) { parts.append(load) }
         parts.append(String(localized: "\(rest) rest"))
         return parts.joined(separator: " · ")

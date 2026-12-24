@@ -22,7 +22,7 @@ struct SetCard: View {
     let columns: SetColumns
     /// What the keypad holds while it types into this set.
     let typing: SetTyping?
-    /// A working set that takes an RPE, as Settings › Training asks.
+    /// A working set that takes an RPE, as the effort setting asks.
     let takesRPE: Bool
     /// "Each side of a 45 lb bar: 45 + 25", on a barbell lift with a weight to load.
     var plates: String?
