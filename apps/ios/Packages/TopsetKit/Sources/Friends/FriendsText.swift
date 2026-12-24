@@ -45,11 +45,6 @@ enum FriendsText {
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    /// "Alex cheered", "Alex and Maya cheered", "Alex, Maya and 2 others cheered"; the reader is "You".
-    static func cheered(_ cheerers: [CheererRecord], meID: String?) -> String? {
-        everyone(cheerers.map { $0.athleteID == meID ? "You" : firstName($0.displayName) }).map { "\($0) cheered" }
-    }
-
     /// "Alex", "Alex and Maya", "Alex, Maya and 2 others"; nil for nobody.
     static func everyone(_ names: [String]) -> String? {
         switch names.count {

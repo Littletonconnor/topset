@@ -5,7 +5,7 @@ import XCTest
 extension FlowTourTests {
     @MainActor func testWorkoutFlow() { workoutFlow("flow-workout", appearance: "light") }
     @MainActor func testWorkoutFlowDark() { workoutFlow("flow-workout-dark", appearance: "dark") }
-    /// With friends: their cheer before the first set, and the lifter's plate going on the bar at the end.
+    /// With friends: the lifter's plate going on the bar at the end.
     @MainActor func testFriendsWorkoutFlow() {
         workoutFlow("flow-friends-workout", appearance: "light", seed: "friends")
     }

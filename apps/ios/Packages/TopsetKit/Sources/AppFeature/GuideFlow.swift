@@ -103,7 +103,7 @@ private struct GuideStageView: View {
                 AnyView(FromNowOnSheet(plan: plan, slotKey: slotKey, onSaved: onSaved))
             case .exerciseHistory(let exerciseID):
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
-            case .ask, .askSession, .review, .share, .countsFor, .cheers:
+            case .ask, .askSession, .review, .share, .countsFor:
                 AnyView(EmptyView())
             }
         }

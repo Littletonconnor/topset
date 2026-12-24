@@ -29,7 +29,7 @@ struct FriendsWeekTests {
     private func walk() -> FriendWorkoutRecord {
         FriendWorkoutRecord(
             sessionID: "ses_1", athleteID: "m", displayName: "Maya Okafor", name: "Walk", localDate: "2026-12-12",
-            minutes: 40, metres: 4000, lifts: [], cheeredBy: [], cheered: false)
+            minutes: 40, metres: 4000, lifts: [])
     }
 
     @Test("a bar each as long as their own plan, the lifter first with their newest plate from the phone")

@@ -3,29 +3,19 @@ import SwiftUI
 
 /// Someone with a bar: their face, how much of their own plan they have done,
 /// and the bar. In the largest text the bar makes way for the words, which hold its count.
-struct PersonBarRow<Trailing: View>: View {
+struct PersonBarRow: View {
     let bar: PersonBar
     /// What they did last and when, under the count.
     let last: [String]
-    /// A chevron where nothing else follows the bar.
-    let isLink: Bool
     let onOpen: () -> Void
-    @ViewBuilder let trailing: Trailing
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1))
-            : AnyLayout(HStackLayout(spacing: Space.s1))
-        layout {
-            Button(action: onOpen) { label }.buttonStyle(.plain)
-            trailing
-        }
-        .padding(.leading, Space.s4)
-        .padding(.trailing, Space.s3)
-        .padding(.vertical, Space.s2)
+        Button(action: onOpen) { label }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
     }
 
     private var label: some View {
@@ -52,8 +42,7 @@ struct PersonBarRow<Trailing: View>: View {
             if !typeSize.isAccessibilitySize {
                 LoadedBar(plates: bar.plates, planned: bar.room, leading: 8).frame(width: 100, height: 76)
             }
-            // As wide as Cheer, so every bar in the list lines up.
-            if isLink { Chevron().frame(width: typeSize.isAccessibilitySize ? nil : 48) }
+            Chevron()
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

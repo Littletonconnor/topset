@@ -1,4 +1,3 @@
-import Contracts
 import DesignSystem
 import Store
 import SwiftUI
@@ -16,10 +15,7 @@ struct FullBarScreen: View {
                 FullBarPicture(full: full)
                 if let others = FriendsText.everyone(full.others.map(\.name)) {
                     HStack(spacing: Space.s3) {
-                        FaceStack(
-                            people: full.others.map { CheererRecord(athleteID: $0.id, displayName: $0.displayName) },
-                            size: 36,
-                            colors: full.others.reduce(into: [:]) { $0[$1.id] = $1.color })
+                        FaceStack(people: full.others)
                         Text("\(others) filled theirs too").font(.topsetHeadline).foregroundStyle(Palette.ink)
                         Spacer(minLength: 0)
                     }

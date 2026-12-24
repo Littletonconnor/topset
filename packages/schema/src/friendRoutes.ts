@@ -1,5 +1,5 @@
 // The Friends routes: the lifter's friend link, adding through
-// someone else's, the Friends tab and a friend's page, cheers, the sharing
+// someone else's, the Friends tab and a friend's page, the sharing
 // switches, and remove, block and report. Part of the ROUTES table in
 // routes.ts. The app reads them with the lifter's session; MCP never does.
 import { signedOut } from "./route.ts";
@@ -140,16 +140,16 @@ export const FRIEND_ROUTES: readonly Route[] = [
     operationId: "cheerWorkout",
     method: "put",
     path: "/v1/friends/{id}/workouts/{sessionId}/cheer",
-    summary: "Cheers a friend's finished workout. Idempotent.",
+    summary: "Retired: cheers are gone. Answers as done for older apps and changes nothing.",
     pathParams: { id: "AthleteID", sessionId: "SessionID" },
-    responses: { 204: { description: "Cheered." }, ...notFriends },
+    responses: { 204: { description: "Nothing changed." }, ...lifterOnly },
   },
   {
     operationId: "uncheerWorkout",
     method: "delete",
     path: "/v1/friends/{id}/workouts/{sessionId}/cheer",
-    summary: "Takes a cheer back. Idempotent.",
+    summary: "Retired: cheers are gone. Answers as done for older apps and changes nothing.",
     pathParams: { id: "AthleteID", sessionId: "SessionID" },
-    responses: { 204: { description: "Taken back." }, ...lifterOnly },
+    responses: { 204: { description: "Nothing changed." }, ...lifterOnly },
   },
 ];

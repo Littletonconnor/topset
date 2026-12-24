@@ -4,7 +4,7 @@ import Foundation
 import SwiftData
 import os
 
-/// Friends: the waiting cheers, switches, removals and challenge answers go up, then the tab,
+/// Friends: the waiting switches, removals and challenge answers go up, then the tab,
 /// the lifter's link and switches, and each friend's page the phone keeps
 /// come down. Reads only the lifter's own session can make.
 extension SyncEngine {
@@ -13,12 +13,6 @@ extension SyncEngine {
         switch entry.kind {
         case .putFriendSharing:
             try await api.putFriendSharing(friendsState().sharing)
-        case .cheerWorkout:
-            guard parts.count == 2 else { return }
-            try await api.cheer(friend: parts[0], session: parts[1])
-        case .uncheerWorkout:
-            guard parts.count == 2 else { return }
-            try await api.uncheer(friend: parts[0], session: parts[1])
         case .removeFriend:
             try await api.removeFriend(entry.recordID)
         case .blockFriend:

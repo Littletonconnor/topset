@@ -28,16 +28,6 @@ extension GuideTopic {
                     GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("3 of 4")),
                     GuideRow(lead: .symbol("figure.walk"), title: "The trail", trail: .value("23 \(miles)")),
                 ])),
-            GuideTopic(
-                id: "cheer", symbol: "hands.clap", lift: "clean-and-jerk", title: "Cheer a friend on",
-                text:
-                    "They see your cheer on Today, and again before the first set of their next workout. When they train, Today tells you.",
-                place: "Today › Friends",
-                picture: .rows([
-                    GuideRow(
-                        lead: .person("Maya"), title: "Maya", detail: "Finished Squat, 14 sets",
-                        trail: .button("Cheer"))
-                ])),
         ]
     }
 
