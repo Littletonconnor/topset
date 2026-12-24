@@ -28,6 +28,13 @@ struct SharingPreviewTests {
         #expect(line(strength: false, weights: true) == "Friends see only your name")
     }
 
+    @Test("turning Strength on shares new bests again after an older app switched workouts off")
+    func strengthBringsWorkouts() {
+        let old = FriendSharingRecord(days: true, workouts: false, strength: false, weights: false)
+        #expect(!FriendSharingScreen.switched(old, \.weights, on: true).workouts)
+        #expect(FriendSharingScreen.switched(old, \.strength, on: true).workouts)
+    }
+
     @Test("before the first shared workout an example stands in")
     func example() {
         #expect(SharingPreview.lift(.empty).exerciseID == "barbell-bench-press")

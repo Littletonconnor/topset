@@ -77,13 +77,22 @@ struct FriendSharingScreen: View {
         }
     }
 
+    /// The switches with one of them moved. Turning Strength on also turns on the workouts an older
+    /// version of the app had a switch for, so new bests are never kept off with no way back.
+    static func switched(
+        _ sharing: FriendSharingRecord, _ key: WritableKeyPath<FriendSharingRecord, Bool>, on: Bool
+    ) -> FriendSharingRecord {
+        var changed = sharing
+        changed[keyPath: key] = on
+        if changed.strength, !sharing.strength { changed.workouts = true }
+        return changed
+    }
+
     private func binding(_ key: WritableKeyPath<FriendSharingRecord, Bool>) -> Binding<Bool> {
         Binding(
             get: { sharing[keyPath: key] },
             set: { on in
-                var changed = sharing
-                changed[keyPath: key] = on
-                FriendsBook(context: context).setSharing(changed)
+                FriendsBook(context: context).setSharing(Self.switched(sharing, key, on: on))
                 sync.schedule()
             })
     }

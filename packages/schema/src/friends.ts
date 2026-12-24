@@ -24,7 +24,8 @@ export const FriendInvite = z.object({
 
 /**
  * What every friend may see, for all friends at once. The app has a switch for each but workouts,
- * which goes with days and strength; an app from before may still turn it off.
+ * which goes with days and strength. Someone who turned it off in an older app stays hidden until
+ * they turn Strength on again, because showing what they hid is theirs to choose.
  */
 export const FriendSharing = z.object({
   days: z.boolean(),
