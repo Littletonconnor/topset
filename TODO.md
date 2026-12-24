@@ -55,6 +55,11 @@ named, or tell any thread.
       at the bottom). A, recommended: both words go, and tapping a finished
       week shows how it went. B: the same screens in plain words. C: no weekly
       read, only a suggestion when there is one.
+- [ ] 🙋 **Pick a new idea to build** (since 24 Dec; thread "Invent features
+      no workout app has"; [Workout
+      page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w), at
+      the bottom): 1 · Any machine, your weight (recommended), 2 · Find your
+      rest, both, or neither.
 
 ### Try on your phone
 
@@ -783,8 +788,8 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 ## Friends
 
 Friends on Today (the Friends tab left in PR 470, 21 Dec): who did their
-plan this week, named levels on squat, bench and deadlift, friends' workouts
-to cheer, challenges and a share card that adds the sender as a friend.
+plan this week, named levels on squat, bench and deadlift, friends'
+workouts, challenges and a share card that adds the sender as a friend.
 Design: the canvas Friends page. Decision: [RFC 0030](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0030-friends.md)
 (Connor said build, 19 Dec). Friends are part of the one Topset Pro plan like
 everything else (Connor, 21 Dec).
@@ -794,12 +799,11 @@ everything else (Connor, 21 Dec).
       and the Swift port running the same fixture.
 - [x] 🤖 The new Friends (Connor chose Build it, 23 Dec; canvas boards FR).
       Built: the week's bar and trail on one Today card and one Friends
-      screen, the trail full screen, cheers that greet the next workout,
-      the full bar's page, and races on workouts or on walks and
+      screen, the trail full screen, the full bar's page, and races on workouts or on walks and
       runs in place of the eight challenge kinds.
-- [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
+- [x] 🤖 API: friend links, friendships, blocks, reports and the
       four What friends see switches; routes to add, remove, block, report,
-      cheer, and read the Friends tab and a friend's page; every read
+      and read the Friends tab and a friend's page; every read
       filtered by the friend's switches; tests for non-friends and blocks.
 - [x] 🤖 Lint: no MCP tool imports the friends services (`no-restricted-imports` on `src/mcp/`).
 - [x] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
@@ -811,7 +815,7 @@ everything else (Connor, 21 Dec).
       3% down hold) once the app stores it.
 - [x] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
       friends (QR + link), a friend's page with ⋯ (Remove, Block, Report),
-      Cheer, You › Friends switches, empty states.
+      You › Friends switches, empty states.
 - [x] 🤖 Challenges on the server: week, lift duel, weekly league and goal
       together; scoring in `packages/training` with duel pace by level;
       invites, accept, decline, pause, leave; results stored once due;
@@ -833,9 +837,12 @@ everything else (Connor, 21 Dec).
       over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
       Review notes say how to report and block.
-- [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
+- [ ] 🤖 Logs count friends added, challenges and reports; never
       names or ids.
-- [ ] 🤖 Later: push notifications for cheers.
+- [x] 🤖 Cheers are gone (Connor, 24 Dec: "cheers are useless"). The server
+      still answers the app from before as done and keeps nothing.
+- [ ] 🤖 Drop the cheer routes, the two retired fields and the `cheers` table
+      once no phone runs a version that sends them.
 
 ## Coaching that learns you
 
@@ -1202,6 +1209,18 @@ when only a feature target changed, and Linux CI in under 2.**
 - [x] 🤖 Retry the iOS check when GitHub has no Mac for it
       (`.github/workflows/ios-retry.yml`). All ten of main's red iOS
       runs on 22 Dec were jobs GitHub dropped before they started.
+- [x] 🤖 Measure where the time goes now (21 to 24 Dec): a push took 43
+      minutes to go green in the middle, and 112 for the slowest tenth. The
+      job itself was 26 of them (compile 17, tests 9), twice the time of
+      14 Dec because the app has twice the Swift. The rest was waiting for a
+      Mac, while photo sets used 96 Mac hours in two days against the
+      builds' 66.
+- [x] 🤖 Photo sets share two lanes across every pull request, so at most two
+      Macs take photos and the rest build.
+- [ ] 🤖 Compile only what changed: the iOS check carries the compiler's
+      output from main's last run to the next one. Record what a warm run
+      saves, or take it out.
+- [ ] 🤖 Speed up the slowest tests, which each iOS run now lists at the end.
 - [x] 🙋 Stay on the free `macos-26` runner (Connor, 21 Dec): no paid
       `macos-26-xlarge`. Faster checks come from the work above.
 

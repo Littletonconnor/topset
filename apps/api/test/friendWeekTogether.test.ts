@@ -1,7 +1,7 @@
 // The week friends share: a plate on the bar for each planned workout done,
 // walks and runs as distance and never as a plate, and nobody on it who
 // keeps their days to themselves. A race can count the whole week, with
-// walks beside runs, and the reader's own workouts come back with cheers.
+// walks beside runs, and the reader's own workouts come back too.
 import type { WeekTogether } from "@topset/schema/friends.ts";
 import { AthleteID, CatalogExerciseID, ChallengeID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -11,7 +11,6 @@ import { isFailure } from "../src/services/failures.ts";
 import { acceptChallenge } from "../src/services/friendChallengeAnswers.ts";
 import { getChallenges } from "../src/services/friendChallengeReads.ts";
 import { startChallenge } from "../src/services/friendChallengeStart.ts";
-import { cheerWorkout } from "../src/services/friendCheers.ts";
 import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
 import { friendsTab } from "../src/services/friendReads.ts";
 import { putFriendSharing } from "../src/services/friendships.ts";
@@ -140,15 +139,11 @@ describe("the week friends share", () => {
     expect(workout?.lifts[0]?.exercise_id).not.toBe("walk");
   });
 
-  it("sends the reader's own workouts back with who cheered them", async () => {
-    const { ana, ben } = await pair();
-    const [mine] = (await friendsTab(deps(), ben)).mine;
-    if (mine === undefined) {
-      throw new Error("week3 seeds a recent workout");
-    }
-    await cheerWorkout(deps(), ana, { owner: ben.athleteId, sessionId: mine.session_id });
-    const [cheered] = (await friendsTab(deps(), ben)).mine;
-    expect(cheered?.cheered_by.map((each) => each.display_name)).toEqual(["Ana"]);
+  it("sends the reader's own workouts back", async () => {
+    const { ben } = await pair();
+    const { mine } = await friendsTab(deps(), ben);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((each) => each.athlete_id === ben.athleteId)).toBe(true);
   });
 });
 

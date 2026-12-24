@@ -36,7 +36,7 @@ enum Tour {
     /// Setup's two pages, then what Topset asks later in their place.
     static let setup =
         ["about_you", "first_program"].map { Start(name: "setup-\($0)", screen: "setup-\($0)") }
-        + ["health", "gym", "import", "connect"].map { Start(name: "setup-\($0)", screen: $0) }
+        + ["health", "gym", "import", "connect"].map { (page: String) in Start(name: "setup-\(page)", screen: page) }
 
     /// The Today tab.
     static let today = [Start(name: "home", screen: "home")]
@@ -137,7 +137,8 @@ enum Tour {
         + [
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(
-                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false, path: ["You filled your bar"]),
+                name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false,
+                path: ["Friends", "You, ", "See your full bar"]),
             Start(name: "friends-invite", screen: "friend-invite", taps: false),
             Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),

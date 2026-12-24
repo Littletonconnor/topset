@@ -33,7 +33,7 @@ dl>div{padding:14px 0}dl>div+div{border-top:1px solid var(--line)}dt{font-weight
 /** What two friends get, in the order they will meet it. */
 const TOGETHER = [
   ["See each other’s week", "Days trained against your own plans"],
-  ["Cheer a workout", "One tap when your friend finishes"],
+  ["Compare your lifts", "Your level beside theirs on the lifts you both do"],
   ["Set a challenge", "Race or team up on workouts or miles"],
 ];
 
@@ -47,7 +47,7 @@ function previewTags(title: string, code: string): string {
   return [
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:site_name" content="Topset">`,
-    `<meta property="og:description" content="See each other’s week, cheer workouts and set challenges.">`,
+    `<meta property="og:description" content="See each other’s week, compare lifts and set challenges.">`,
     `<meta property="og:image" content="${APP_ORIGIN}${FRIEND_LINK_IMAGE_PATH}">`,
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,

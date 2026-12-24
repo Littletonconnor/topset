@@ -140,9 +140,9 @@ enum Route: Sendable {
     case blockFriend(id: String)
     /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
     case reportFriend(id: String)
-    /// Cheers a friend's finished workout. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     case cheerWorkout(id: String, sessionId: String)
-    /// Takes a cheer back. Idempotent.
+    /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     case uncheerWorkout(id: String, sessionId: String)
     /// Which friends show a photo, and each photo's version.
     case getFriendPhotos

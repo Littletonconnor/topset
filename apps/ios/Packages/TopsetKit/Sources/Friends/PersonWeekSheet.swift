@@ -4,8 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What is on one person's bar: the bar, then a line for each workout on it,
-/// with Cheer on a friend's newest. A friend's line opens that workout, and
+/// What is on one person's bar: the bar, then a line for each workout on it. A friend's line opens that workout, and
 /// their page is one tap away. The lifter's own opens their full bar once it is full.
 struct PersonWeekSheet: View {
     let personID: String
@@ -18,7 +17,6 @@ struct PersonWeekSheet: View {
     @State private var opened: FriendWorkoutRecord?
     @State private var racing = false
     @State private var full: FullBar?
-    @State private var cheers = 0
 
     private var tab: FriendsTabRecord { states.first?.tab ?? .empty }
 
@@ -62,7 +60,6 @@ struct PersonWeekSheet: View {
         .sheet(item: $opened) { FriendWorkoutSheet(workout: $0, week: week, sync: sync) }
         .sheet(isPresented: $racing) { RaceStartSheet(start: RaceStart(friendID: personID), sync: sync) }
         .fullScreenCover(item: $full) { FullBarScreen(full: $0) }
-        .cue(.lightTap, trigger: cheers)
     }
 
     private func heading(_ bar: PersonBar) -> some View {
@@ -82,7 +79,7 @@ struct PersonWeekSheet: View {
             VStack(spacing: 0) {
                 ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                     if index > 0 { Divider().padding(.leading, Space.s4) }
-                    row(day, isNewest: index == days.count - 1, of: bar)
+                    row(day, of: bar)
                 }
                 if let left = bar.left {
                     if !days.isEmpty { Divider().padding(.leading, Space.s4) }
@@ -97,25 +94,20 @@ struct PersonWeekSheet: View {
         }
     }
 
-    private func row(_ day: PersonDay, isNewest: Bool, of bar: PersonBar) -> some View {
-        SideBySide {
+    private func row(_ day: PersonDay, of bar: PersonBar) -> some View {
+        Group {
             if let workout = day.workout, !bar.me {
                 Button {
                     opened = workout
                 } label: {
-                    words(day)
+                    HStack(spacing: Space.s2) {
+                        words(day)
+                        Chevron()
+                    }
                 }
                 .buttonStyle(.plain)
             } else {
                 words(day)
-            }
-        } trailing: {
-            if isNewest, let workout = day.workout, !bar.me {
-                CheerButton(workout: workout) {
-                    if !workout.cheered { cheers += 1 }
-                    FriendsBook(context: context).toggleCheer(workout, in: tab)
-                    sync.schedule()
-                }
             }
         }
         .padding(.horizontal, Space.s4)
@@ -151,13 +143,5 @@ struct PersonWeekSheet: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
-    }
-}
-
-extension FriendsBook {
-    /// Cheers a friend's workout as the lifter, or takes the cheer back.
-    func toggleCheer(_ workout: FriendWorkoutRecord, in tab: FriendsTabRecord) {
-        guard let me = tab.people.first(where: \.me) else { return }
-        toggleCheer(workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
     }
 }

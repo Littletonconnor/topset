@@ -93,7 +93,6 @@ nonisolated struct HomeData: Equatable, Sendable {
     /// Every lift with an est. max, the most-trained in the window first.
     var liftRanking: [String] = []
     var latestRecord: Record?
-    var recordsThisMonth = 0
     /// The week `volume` counts is the program's deload, when fewer sets are the plan.
     var isDeload = false
     /// `volume` counts last week, because this one has no workout yet and a

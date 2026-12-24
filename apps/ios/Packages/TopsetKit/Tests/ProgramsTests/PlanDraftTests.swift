@@ -39,6 +39,19 @@ struct PlanDraftTests {
         #expect(draft.plan.name == "Winter")
     }
 
+    @Test("a filled-in name follows a new length and goal, and a blank one still has a title")
+    func filledName() {
+        let draft = blank()
+        draft.nameIfBlank()
+        #expect(draft.plan.name == "8-week muscle")
+        draft.plan.weeks = 10
+        draft.goal = .strength
+        draft.nameIfBlank()
+        #expect(draft.plan.name == "10-week strength")
+        draft.plan.name = " "
+        #expect(draft.displayName == "10-week strength")
+    }
+
     @Test("fewer weekdays drop empty days first and keep exercises")
     func weekdays() throws {
         let draft = blank()

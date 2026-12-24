@@ -2,6 +2,7 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// A workout from start to summary: the live screen, then the summary once it
 /// is finished. `AppFeature` presents it full screen and closes it on

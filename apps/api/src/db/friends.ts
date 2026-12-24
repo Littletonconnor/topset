@@ -1,6 +1,6 @@
 // Friends: each lifter's friend link, friendships (one row each
 // way, so every read is the owner's), blocks, reports to the developer,
-// cheers on friends' workouts and the sharing switches. Row-level security
+// the sharing switches, and the cheers older apps gave. Row-level security
 // with no policies keeps all of it out of Supabase's data API.
 import { boolean, foreignKey, index, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { AthleteID, FriendReportID, SessionID } from "@topset/schema/ids.ts";
@@ -74,7 +74,7 @@ export const friendReports = topset
   )
   .enableRLS();
 
-/** athlete_id cheered owner_id's workout session_id. */
+/** Retired: nothing writes or reads it. Old rows leave with the friendship or the account. */
 export const cheers = topset
   .table(
     "cheers",

@@ -57,17 +57,13 @@ struct FriendsTextTests {
         #expect(FriendsText.day("2026-12-12", now: now, calendar: calendar) != "2026-12-12")
     }
 
-    @Test("cheers name up to three people, the reader as You")
-    func cheered() {
-        let alex = CheererRecord(athleteID: "ath_a", displayName: "Alex Kim")
-        let maya = CheererRecord(athleteID: "ath_m", displayName: "Maya")
-        let you = CheererRecord(athleteID: "ath_me", displayName: "Sam")
-        let jo = CheererRecord(athleteID: "ath_j", displayName: "Jordan")
-        #expect(FriendsText.cheered([], meID: "ath_me") == nil)
-        #expect(FriendsText.cheered([alex], meID: "ath_me") == "Alex cheered")
-        #expect(FriendsText.cheered([alex, you], meID: "ath_me") == "Alex and You cheered")
-        #expect(FriendsText.cheered([alex, maya, jo], meID: "ath_me") == "Alex, Maya and Jordan cheered")
-        #expect(FriendsText.cheered([alex, maya, jo, you], meID: "ath_me") == "Alex, Maya and 2 others cheered")
+    @Test("a list of friends names up to three people, then counts the rest")
+    func everyone() {
+        #expect(FriendsText.everyone([]) == nil)
+        #expect(FriendsText.everyone(["Alex"]) == "Alex")
+        #expect(FriendsText.everyone(["Alex", "Maya"]) == "Alex and Maya")
+        #expect(FriendsText.everyone(["Alex", "Maya", "Jordan"]) == "Alex, Maya and Jordan")
+        #expect(FriendsText.everyone(["Alex", "Maya", "Jordan", "Jo"]) == "Alex, Maya and 2 others")
     }
 
     @Test("a top set reads load × reps @ RPE in the reader's unit")

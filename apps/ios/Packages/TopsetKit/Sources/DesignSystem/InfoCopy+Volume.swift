@@ -2,34 +2,34 @@ import Foundation
 
 // Volume and recovery: how much to train and when to back off.
 extension InfoCopy {
-    /// Weekly hard sets per muscle against each muscle's band.
+    /// Weekly hard sets per muscle against each muscle's range.
     static var weeklySets: InfoCopy {
         InfoCopy(
             title: String(localized: "Sets per muscle"),
             answer: String(
                 localized:
-                    "Most muscles grow best on 10 to 20 hard sets a week. Inside the shaded band, more sets still add growth, with smaller returns."
+                    "Most muscles grow best on 10 to 20 hard sets a week. Aim for the low end first; sets past it still help, a little less each."
             ),
             sections: [
                 InfoSection(
                     String(localized: "What counts"),
                     String(
                         localized:
-                            "A hard set is a working set at RPE 7 or higher; unrated working sets count, warm-ups don't. A helper muscle, like triceps on bench, gets half a set."
+                            "Any working set you end with 3 reps left or fewer; unrated ones count, warm-ups don't. Bench also works your triceps, so they get half a set."
                     )
                 ),
                 InfoSection(
-                    String(localized: "Why the bands differ"),
+                    String(localized: "Why some need more"),
                     String(
                         localized:
-                            "Arms are biceps plus triceps, 16 to 36; shoulders are three delts, 16 to 52. Squats, hinges and presses train glutes and core, so their own sets are optional."
+                            "Arms are biceps and triceps together; shoulders are front, side and back. Squats, deadlifts and presses train glutes and core, so sets just for them are optional."
                     )
                 ),
                 InfoSection(
                     String(localized: "Under or over"),
                     String(
                         localized:
-                            "Under the band, add 2 sets a week; for strength, the low end is enough. Past the top of the band, fatigue climbs faster than growth."
+                            "Short of it, add 2 sets a week; for strength, the low end is enough. Past the top, you get tired faster than you grow."
                     )
                 ),
             ],

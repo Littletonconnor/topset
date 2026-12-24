@@ -30,7 +30,7 @@ struct TodayLineup: View {
                         Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
                             .foregroundStyle(Palette.ink)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                        Text(verbatim: sets(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text(verbatim: PlanText.work(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         if let beat, beat.exerciseID == prescription.exerciseID {
                             Text(verbatim: beat.text).font(.topsetFootnote.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(Palette.ink)
@@ -53,7 +53,7 @@ struct TodayLineup: View {
 
     @ViewBuilder
     private func start(_ prescription: Prescription) -> some View {
-        if let start = PlanText.start(prescription, lastLb: nil), !start.hasPrefix("@") {
+        if let start = PlanText.startWeight(prescription, lastLb: nil) {
             Text(verbatim: start).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
         }
     }
@@ -71,8 +71,4 @@ struct TodayLineup: View {
         return nil
     }
 
-    /// "3 × 6–8 @ 8".
-    private func sets(_ prescription: Prescription) -> String {
-        [PlanText.setsAndReps(prescription), PlanText.rpe(prescription.rpe)].compactMap { $0 }.joined(separator: " ")
-    }
 }

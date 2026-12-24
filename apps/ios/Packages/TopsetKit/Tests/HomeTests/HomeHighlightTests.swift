@@ -75,6 +75,17 @@ struct HomeHighlightTests {
         #expect(found.first?.route == .exercise(id: "bench-press"))
         #expect(HomeHighlight.from(data(trend: [], recordAgo: 2), recordsPinned: true).isEmpty)
     }
+
+    @Test("a lift going up isn't praised beside its own new best, though one going down still shows")
+    func onePraise() {
+        var up = data(trend: [300, 320], recordAgo: nil)
+        up.latestRecord = HomeData.Record(
+            exerciseID: "back-squat", name: "Back squat", setText: "255 × 6", date: now.addingTimeInterval(-86_400))
+        #expect(HomeHighlight.from(up).map(\.sentence) == ["New best on Back squat"])
+        #expect(HomeHighlight.from(up, recordsPinned: true).isEmpty)
+        up.lifts["back-squat"]?.trend = [320, 300]
+        #expect(HomeHighlight.from(up, recordsPinned: true).map(\.id) == ["strength-back-squat"])
+    }
 }
 
 extension HomeHighlightTests {
@@ -86,6 +97,7 @@ extension HomeHighlightTests {
         let asked = try #require(HomeHighlight.monthChallenge(month, size: .challenging))
         #expect(asked.sentence.hasPrefix("Train 14 days in "))
         #expect(asked.detail == "0 so far · 14 to go")
+        #expect(asked.route == .calendar)
         #expect(HomeHighlight.reachedDetail(done: 9, target: 8) == "9 days, 1 past your goal")
         #expect(HomeHighlight.reachedDetail(done: 8, target: 8) == "8 days, right on your goal")
         #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.sentence.hasPrefix("Train 16 days") == true)

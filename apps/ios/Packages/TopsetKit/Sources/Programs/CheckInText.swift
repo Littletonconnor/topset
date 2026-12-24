@@ -67,8 +67,7 @@ enum CheckInText {
         case .ratingsHarder:
             return (
                 String(localized: "Same weights felt harder"),
-                String(
-                    localized: "About \(count) RPE harder across your lifts. A lighter week now lets fatigue clear."),
+                harder(by: count),
                 item.action == .lighterWeek ? String(localized: "Next week lighter") : nil
             )
         case .muscleRemove:
@@ -104,6 +103,16 @@ enum CheckInText {
                 item.action == .raiseGoal ? String(localized: "Raise the goal") : nil
             )
         }
+    }
+
+    /// "About 1 RPE harder across your lifts…", or how many fewer reps a first-year lifter has left.
+    static func harder(by count: Int, effort: EffortScale = .current) -> String {
+        guard effort == .repsLeft else {
+            return String(
+                localized: "About \(count) RPE harder across your lifts. A lighter week now lets fatigue clear.")
+        }
+        return String(
+            localized: "You finish sets with about \(count) fewer left. A lighter week now lets fatigue clear.")
     }
 
     /// "+1", "−1" or "Steady": same weights rated against before.

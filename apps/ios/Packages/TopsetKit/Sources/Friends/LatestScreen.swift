@@ -4,14 +4,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Every workout friends shared lately, newest first, with Cheer. Opens from
+/// Every workout friends shared lately, newest first. Opens from
 /// "See all" under Latest, which shows only the first few.
 struct LatestScreen: View {
-    let sync: SyncService
-
-    @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
-    @State private var cheers = 0
 
     private var tab: FriendsTabRecord { states.first?.tab ?? .empty }
 
@@ -21,9 +17,7 @@ struct LatestScreen: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.s3) {
                 ForEach(tab.latest) { workout in
-                    FriendWorkoutCard(workout: workout, meID: me?.athleteID, color: colors[workout.athleteID]) {
-                        cheer(workout, me: me)
-                    }
+                    FriendWorkoutCard(workout: workout, meID: me?.athleteID, color: colors[workout.athleteID])
                 }
             }
             .padding(.horizontal, Space.s4)
@@ -32,14 +26,5 @@ struct LatestScreen: View {
         .background(Palette.bg)
         .navigationTitle("Latest")
         .navigationBarTitleDisplayMode(.inline)
-        .cue(.lightTap, trigger: cheers)
-    }
-
-    private func cheer(_ workout: FriendWorkoutRecord, me: FriendRecord?) {
-        guard let me else { return }
-        if !workout.cheered { cheers += 1 }
-        FriendsBook(context: context).toggleCheer(
-            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
-        sync.schedule()
     }
 }

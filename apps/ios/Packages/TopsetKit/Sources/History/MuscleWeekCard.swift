@@ -65,7 +65,8 @@ struct EffortCard: View {
                     Text(verbatim: "\(item.sets)")
                         .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
                         .foregroundStyle(item.sets == 0 ? Palette.ink2 : Palette.ink)
-                    Text(verbatim: "RPE \(item.rpe)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: EffortScale.current.rated(Double(item.rpe))).font(.topsetFootnote).foregroundStyle(
+                        Palette.ink2)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Space.s3)

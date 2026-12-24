@@ -77,7 +77,7 @@ extension LiveWorkoutScreen {
         }
     }
 
-    /// Logged sets that take an RPE, as Settings › Training asks, but have
+    /// Logged sets that take an RPE, as the effort setting asks, but have
     /// none, in workout order.
     var setsWithoutRPE: [WorkoutSet] {
         workout.orderedExercises.flatMap(\.orderedSets).filter { set in

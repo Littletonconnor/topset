@@ -122,22 +122,6 @@ public struct FriendLiftRecord: Codable, Hashable, Sendable {
     }
 }
 
-/// Someone who cheered a workout.
-public struct CheererRecord: Codable, Hashable, Sendable {
-    public var athleteID: String
-    public var displayName: String
-
-    public init(athleteID: String, displayName: String) {
-        self.athleteID = athleteID
-        self.displayName = displayName
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case athleteID = "athlete_id"
-        case displayName = "display_name"
-    }
-}
-
 /// A friend's finished workout.
 public struct FriendWorkoutRecord: Codable, Hashable, Sendable, Identifiable {
     public var sessionID: String
@@ -151,19 +135,15 @@ public struct FriendWorkoutRecord: Codable, Hashable, Sendable, Identifiable {
     /// in a copy saved before the trail.
     public var metres: Double?
     public var lifts: [FriendLiftRecord]
-    public var cheeredBy: [CheererRecord]
-    /// The reader cheered it.
-    public var cheered: Bool
 
     public var id: String { "\(athleteID):\(sessionID)" }
 
     enum CodingKeys: String, CodingKey {
-        case name, minutes, metres, lifts, cheered
+        case name, minutes, metres, lifts
         case sessionID = "session_id"
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case localDate = "local_date"
-        case cheeredBy = "cheered_by"
     }
 }
 
@@ -204,8 +184,8 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
     public var people: [FriendRecord]
     /// Friends' workouts, newest first.
     public var latest: [FriendWorkoutRecord]
-    /// The reader's own newest workouts, with who cheered them; nil in a copy
-    /// saved before the server sent them.
+    /// The reader's own newest workouts; nil in a copy saved
+    /// before the server sent them.
     public var mine: [FriendWorkoutRecord]?
     /// The bar and the trail everyone shares; nil in a copy saved before them.
     public var week: WeekTogetherRecord?

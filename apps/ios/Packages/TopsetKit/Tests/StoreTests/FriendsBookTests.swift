@@ -11,7 +11,6 @@ struct FriendsBookTests {
     let container: ModelContainer
     let book: FriendsBook
     let now = Date(timeIntervalSince1970: 1_797_100_000)
-    let me = CheererRecord(athleteID: "ath_me", displayName: "Sam")
 
     init() throws {
         container = try TopsetStore.makeContainer(inMemory: true)
@@ -22,10 +21,10 @@ struct FriendsBookTests {
         (try? container.mainContext.fetch(FetchDescriptor<OutboxEntry>())) ?? []
     }
 
-    private func workout(_ athlete: String, session: String, cheered: Bool = false) throws -> FriendWorkoutRecord {
+    private func workout(_ athlete: String, session: String) throws -> FriendWorkoutRecord {
         let json = """
             {"session_id":"\(session)","athlete_id":"\(athlete)","display_name":"Alex","name":"Pull A",
-             "local_date":"2026-12-18","minutes":52,"lifts":[],"cheered_by":[],"cheered":\(cheered)}
+             "local_date":"2026-12-18","minutes":52,"lifts":[]}
             """
         return try WireFormat.decoder().decode(FriendWorkoutRecord.self, from: Data(json.utf8))
     }
@@ -60,28 +59,6 @@ struct FriendsBookTests {
                 people: [try person("ath_me", me: true), try person("ath_alex")], latest: [], strength: []),
             at: now)
         #expect(state.hasFriends)
-    }
-
-    @Test("a cheer shows at once with the reader's face, and is queued")
-    func cheers() throws {
-        let alex = try seed()
-        book.toggleCheer(alex, me: me, at: now)
-        let shown = try #require(book.state()?.tab.latest.first)
-        #expect(shown.cheered)
-        #expect(shown.cheeredBy == [me])
-        #expect(outbox.map(\.kind) == [.cheerWorkout])
-        #expect(outbox.first?.recordID == "ath_alex:ses_1")
-    }
-
-    @Test("taking a cheer back before it was sent sends only the take-back")
-    func uncheers() throws {
-        let alex = try seed()
-        book.toggleCheer(alex, me: me, at: now)
-        let cheered = try #require(book.state()?.tab.latest.first)
-        book.toggleCheer(cheered, me: me, at: now)
-        #expect(book.state()?.tab.latest.first?.cheered == false)
-        #expect(book.state()?.tab.latest.first?.cheeredBy.isEmpty == true)
-        #expect(outbox.map(\.kind) == [.uncheerWorkout])
     }
 
     @Test("removing a friend takes them off the tab and hides the tab")

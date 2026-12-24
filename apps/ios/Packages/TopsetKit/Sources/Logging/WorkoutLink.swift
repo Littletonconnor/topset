@@ -23,8 +23,6 @@ public enum WorkoutLink: Hashable, Identifiable {
     /// The running challenges a workout finished on this day counts for, on
     /// Workout complete; draws nothing without one.
     case countsFor(localDate: String)
-    /// Who cheered the last workout, over the first set; draws nothing without a cheer.
-    case cheers
 
     public var id: Self { self }
 }

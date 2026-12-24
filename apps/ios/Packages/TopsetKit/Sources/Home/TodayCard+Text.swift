@@ -79,7 +79,7 @@ extension TodayCard {
         return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 
-    /// "Deload week: 10% lighter, 1 set fewer. Stop with 4 or more reps left." when the listed workout is in one.
+    /// "Deload week: 10% lighter, 1 set fewer. Stop at RPE 6." when the listed workout is in one.
     private var deloadNote: String? {
         guard today.lineupDay != nil, let planned = opening?.planned else { return nil }
         return WorkoutLog.deloadReason(planned)
@@ -90,7 +90,8 @@ extension TodayCard {
         case .noProgram:
             return String(
                 localized:
-                    "Build a program, or just start lifting. Topset suggests next time’s weights from what you log.")
+                    "Find a program that fits you, or just start lifting. Topset suggests next time’s weights from what you log."
+            )
         case .back(let layoff, _):
             return layoff.isLighter
                 ? String(localized: "Pick up at week \(layoff.week), a little lighter to start.")
