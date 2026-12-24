@@ -17,7 +17,7 @@ struct StackPainter {
         Peak(0.05, 0.56, 0.35, 0.4), Peak(0.36, 0.66, 0.4, 0.4), Peak(0.98, 0.56, 0.35, 0.4),
     ]
     /// A finished workout, lit from the left: the blue that marks the lifter's own everywhere.
-    private static let plate = [0x5FB2FF, 0x1E86FF, 0x0F5FCB].map(TrailLight.color)
+    private static let plate = [0x5FB2FF, 0x1E86FF, 0x0F5FCB].map { TrailLight.color($0) }
 
     /// Rises as the block fills, and stays under the words.
     private var sun: CGRect {

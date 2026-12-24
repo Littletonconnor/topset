@@ -6,7 +6,7 @@ import Training
 
 @Suite("Fit check: the button that fixes a row")
 struct ProgramFitRepairTests {
-    private func plan(_ weekday: Weekday = .mon, sets: Int = 3, _ exercises: [String]) -> ProgramSpec {
+    private func plan(on weekday: Weekday = .mon, sets: Int = 3, _ exercises: [String]) -> ProgramSpec {
         let items = exercises.enumerated().map { index, id in
             Prescription(
                 slotKey: "push.\(index + 1)", exerciseID: id, sets: sets, reps: WireRange(min: 8, max: 10),
@@ -32,7 +32,7 @@ struct ProgramFitRepairTests {
 
     @Test("a day off the lifter's week moves to one of their days")
     func moves() throws {
-        let finding = try finding(.days, plan(.tue, ["barbell-bench-press"]), context())
+        let finding = try finding(.days, plan(on: .tue, ["barbell-bench-press"]), context())
         guard case .plan(let fixed)? = finding.repair else {
             Issue.record("no repair")
             return

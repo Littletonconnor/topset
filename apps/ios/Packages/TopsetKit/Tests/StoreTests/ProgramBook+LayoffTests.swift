@@ -26,8 +26,8 @@ extension ProgramBookTests {
     @Test("two weeks away and the program waits at the week after the last one finished")
     func layoffWaits() throws {
         let program = try trained(on: ["2026-10-07", "2026-10-14"])
-        #expect(book.layoff(of: program, at: try day("2026-10-27")) == nil)
-        #expect(book.layoff(of: program, at: try day("2026-10-28")) == Layoff(week: 3, of: 8))
+        #expect(try book.layoff(of: program, at: day("2026-10-27")) == nil)
+        #expect(try book.layoff(of: program, at: day("2026-10-28")) == Layoff(week: 3, of: 8))
     }
 
     @Test("a week left half done is the one to pick up, and a long break starts lighter")
@@ -53,6 +53,6 @@ extension ProgramBookTests {
     @Test("a program with every week done isn't waiting for anyone")
     func layoffAfterTheEnd() throws {
         let program = try trained(on: ["2026-11-25"])
-        #expect(book.layoff(of: program, at: try day("2026-12-20")) == nil)
+        #expect(try book.layoff(of: program, at: day("2026-12-20")) == nil)
     }
 }

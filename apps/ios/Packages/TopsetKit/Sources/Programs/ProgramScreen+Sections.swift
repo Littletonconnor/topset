@@ -113,7 +113,7 @@ extension ProgramScreen {
         let done = calendar.done(week: week, days: days, log: ProgramLog(programID: program.id, workouts: workouts))
         return done.compactMapValues { date in
             workouts.first { $0.programID == program.id && Calendar.current.isDate($0.startedAt, inSameDayAs: date) }
-                .flatMap(WorkoutShare.lead)
+                .flatMap { WorkoutShare.lead($0) }
         }
     }
 
