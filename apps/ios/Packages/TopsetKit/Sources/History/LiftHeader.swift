@@ -1,8 +1,8 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
-import Training
 
 /// The picture at the top of a lift's page. On a lift with levels it is the
 /// lifter's own level as a loaded bar, and a tap opens the rack. Any other
@@ -15,19 +15,23 @@ struct LiftHeader: View {
     @Environment(\.modelContext) private var context
     @Query private var athletes: [Athlete]
     @State private var own: OwnStrength?
+    /// Kept, and worked out again only when something it shows changes. The first frame makes its own.
+    @State private var standing: LiftStanding?
     @State private var opensRack = false
 
     var body: some View {
-        let details = LifterDetails(athletes.first, bodyweightLb: own?.bodyweightLb)
+        let inputs = StandingInputs(own: own, athlete: athletes.first)
+        let lift = standing ?? makeStanding(inputs)
         Group {
-            if LiftLevel.lifts.contains(exerciseID), !details.hasNoLevels {
-                level(LiftStanding(exerciseID, own: own?.lift, details: details, tab: .empty))
+            if !lift.bars.isEmpty {
+                level(lift)
             } else {
                 SceneCard(
                     exerciseID, title: Text(verbatim: Catalog.name(exerciseID)),
                     detail: Text(verbatim: StrengthText.stronger(own?.lift?.gain) ?? subtitle), size: .strip)
             }
         }
+        .onChange(of: inputs, initial: true) { standing = makeStanding(inputs) }
         .task(id: exerciseID) { own = await OwnStrength.load(exerciseID, from: context.container) }
         .navigationDestination(isPresented: $opensRack) {
             StrengthScreen(
@@ -38,6 +42,10 @@ struct LiftHeader: View {
                     own = $0
                 })
         }
+    }
+
+    private func makeStanding(_ inputs: StandingInputs) -> LiftStanding {
+        LiftStanding(exerciseID, own: inputs.own?.lift, details: inputs.details, tab: .empty)
     }
 
     @ViewBuilder

@@ -158,7 +158,8 @@ let package = Package(
             name: "OnboardingTests", dependencies: ["Onboarding", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
         .testTarget(
-            name: "HistoryTests", dependencies: ["History", "Store", "Contracts", "Training"], swiftSettings: uiSettings
+            name: "HistoryTests", dependencies: ["History", "DesignSystem", "Store", "Contracts", "Training"],
+            swiftSettings: uiSettings
         ),
         .testTarget(
             name: "ProgramsTests", dependencies: ["Programs", "DesignSystem", "Store", "Contracts", "Training"],
