@@ -18,7 +18,7 @@ struct ReadyAdjustScreen: View {
             Section {
                 FocusMenu(block: $block)
             } footer: {
-                Text("Up to two, trained early with more hard sets. A change here puts back lifts you swapped.")
+                Text("Up to two, trained early with more sets. A change here puts back lifts you swapped.")
             }
             Section {
                 Picker("Length", selection: $block.weeks) {

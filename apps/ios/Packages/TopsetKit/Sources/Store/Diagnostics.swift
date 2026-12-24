@@ -198,7 +198,7 @@ public enum Diagnostics {
             return Issue(area: area, kind: "DecodingError", code: nil, detail: path(of: error))
         default:
             let error = error as NSError
-            if isPermissionState(error) { return nil }
+            if isPermissionState(error) || isLockedRead(error, area: area) { return nil }
             return Issue(area: area, kind: error.domain, code: error.code)
         }
     }
@@ -210,6 +210,13 @@ public enum Diagnostics {
     /// (5): the lifter's choice, which Settings > Health offers again, not a failure.
     private static func isPermissionState(_ error: NSError) -> Bool {
         error.domain == healthKitDomain && (error.code == 4 || error.code == 5)
+    }
+
+    /// Health is locked while the phone is (6), so a read in the background
+    /// waits: the next refresh reads the same days again and nothing is lost.
+    /// A write is not read again, so one the lock turned away stays an issue.
+    private static func isLockedRead(_ error: NSError, area: String) -> Bool {
+        error.domain == healthKitDomain && error.code == 6 && !area.hasPrefix("health.export")
     }
 
     /// The coding keys to the value that failed, which name fields, never their contents.
