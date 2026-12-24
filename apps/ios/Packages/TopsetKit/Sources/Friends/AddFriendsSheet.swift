@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Add friends: you on the trail with a place open beside you, your link as a
+/// Add friends: you under one end of a bar with the other end open, your link as a
 /// QR code to scan in person, Share for Messages, and Copy. Messages shows the link's preview, and tapping it
 /// opens Topset at "Add Sam as a friend?". Opens from Home, Friends and
 /// You › Friends.
@@ -37,7 +37,7 @@ public struct AddFriendsSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    ComingAlong().frame(height: 150).listRowInsets(EdgeInsets())
+                    TrainingTogether().frame(height: 150).listRowInsets(EdgeInsets())
                 }
                 if let link {
                     linkSection(link)

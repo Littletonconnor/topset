@@ -143,6 +143,22 @@ extension ComponentGallery {
         }
     }
 
+    @MainActor static var partnerLifts: some View {
+        VStack(spacing: Space.s3) {
+            partners(nil, light: .day)
+            partners(.red, light: .dusk)
+            partners(.green, light: .night)
+        }
+        .frame(height: 480)
+    }
+
+    @MainActor
+    private static func partners(_ friend: PlateColor?, light: TrailLight) -> some View {
+        PartnerLift(friend: friend, light: light, settled: true) { person, size in
+            Circle().fill(person == .me ? Palette.plateBlue : Palette.plateRed).frame(width: size, height: size)
+        }
+    }
+
     @MainActor static var trailValley: some View {
         TrailValley(
             walkers: [3700, 10_300, 14_800, 14_800].enumerated().map { TrailWalker(id: "\($0)", metres: $1) }, me: "1",
