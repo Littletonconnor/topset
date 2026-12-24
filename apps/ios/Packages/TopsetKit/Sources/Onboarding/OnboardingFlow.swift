@@ -1,6 +1,7 @@
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// First run, short enough to lift within a minute: Welcome, sign-in (Apple,
 /// or email and a 6-digit code, or none yet), the two required questions, then

@@ -27,6 +27,7 @@ On Linux, the Swift tools run in the Docker image for the version in [`.swift-ve
 ### What `check:repo` covers
 
 - **Structure:** each kind of file has one home, and each layer imports only what it may.
+- **Swift imports:** each Swift file imports the modules whose members it uses. Only a Mac can compile most of the app, so this finds a missing import before the push.
 - **No quiet exceptions:** no comments that disable a lint rule, and no growth in the number of lint overrides.
 - **Versions:** dependencies are pinned, and the Swift and Xcode versions match.
 - **Agreement:** the training fixtures run in both TypeScript and Swift, and each performance budget has a test.
