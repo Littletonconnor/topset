@@ -21,6 +21,8 @@ struct FriendsWeek: Equatable {
     let plans: [String: Int]
     /// The lifter's plan as this phone has it, which a race counts against.
     let ownPlan: Int?
+    /// Working sets the lifter has finished this week, as this phone has them.
+    let ownSets: Int
     let walkers: [TrailWalker]
     /// Everyone's walks and runs since Monday.
     let metres: Double
@@ -46,6 +48,7 @@ struct FriendsWeek: Equatable {
         self.colors = colors
         self.monday = monday
         ownPlan = own.planned
+        ownSets = own.sets
 
         var week = tab.week?.current(monday: monday)
         if let me, sharesDays {
@@ -68,9 +71,7 @@ struct FriendsWeek: Equatable {
         bars =
             planned > 0
             ? people.map { person in
-                PersonBar(
-                    person, plates: plates, color: colors[person.athleteID] ?? .black,
-                    names: person.me ? own.names : [:])
+                PersonBar(person, plates: plates, color: colors[person.athleteID] ?? .black)
             }
             .filter { $0.done > 0 || $0.planned != nil } : []
         var walkers = (week?.distances ?? []).map { TrailWalker(id: $0.athleteID, metres: $0.metres) }

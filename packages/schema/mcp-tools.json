@@ -1791,6 +1791,32 @@
                                   }
                                 ]
                               },
+                              "effort": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "easy",
+                                      "moderate",
+                                      "hard",
+                                      "all_out"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "zone_seconds": {
+                                "minItems": 5,
+                                "maxItems": 5,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
                               "splits": {
                                 "type": "array",
                                 "items": {
@@ -1801,7 +1827,8 @@
                             "required": [
                               "pace",
                               "avg_bpm",
-                              "max_bpm"
+                              "max_bpm",
+                              "effort"
                             ],
                             "additionalProperties": false
                           },
@@ -10408,7 +10435,7 @@
     {
       "name": "add_exercise",
       "title": "Add an exercise",
-      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. 1,749 lifts are already in the catalog under many names, which search_exercises finds. It shows in the app's exercise list on the next sync.",
+      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. 1,752 lifts are already in the catalog under many names, which search_exercises finds. It shows in the app's exercise list on the next sync.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {

@@ -133,7 +133,7 @@ public enum HomeStarter {
     }
 
     /// Charts Home no longer draws: the Est. max card; each lift's page in
-    /// History charts its est. max. Older layouts may still hold one.
+    /// History charts the lift instead. Older layouts may still hold one.
     public static let retired: Set<WidgetType> = [.strength]
 
     /// The items without retired charts. A stack left with one chart becomes

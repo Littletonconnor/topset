@@ -146,10 +146,6 @@ public struct CheckInBuilder {
         Set((defaults.array(forKey: Self.openedKey(programID)) as? [Int]) ?? [])
     }
 
-    static func isRunOrWalk(_ exerciseID: String) -> Bool {
-        RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
-    }
-
     /// The AI's saved check-in for these days, when it wrote one.
     private func report(from first: Date, to last: Date) -> (id: String, headline: String)? {
         let from = LocalDate.string(for: first)

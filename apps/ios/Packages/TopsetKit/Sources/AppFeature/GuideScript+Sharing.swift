@@ -62,7 +62,7 @@ extension GuideScript {
         }
     }
 
-    // MARK: Races
+    // MARK: Challenges
 
     /// Where the race page stands.
     enum Race: Equatable {
@@ -73,8 +73,8 @@ extension GuideScript {
         switch race {
         case .choose:
             (
-                String(localized: "Race a friend"),
-                String(localized: "The pictures show your week so far. Tap Walks and runs to race on distance.")
+                String(localized: "Challenge a friend"),
+                String(localized: "The pictures show how you both stand. Tap Walks and runs to see who goes furthest.")
             )
         case .send:
             (

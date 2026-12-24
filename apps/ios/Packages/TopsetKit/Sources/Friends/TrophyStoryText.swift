@@ -10,7 +10,7 @@ struct TrophyStoryText: Equatable {
         let id: String
         /// "Dec 20", the day it ended.
         let day: String
-        /// "Race with Alex".
+        /// "Challenge with Alex".
         let what: String
         /// "4 of 4 days".
         let score: String

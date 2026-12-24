@@ -27,12 +27,13 @@ struct LiftsListTests {
         #expect(LiftsList.recentIDs([]).isEmpty)
     }
 
-    @Test("runs and walks leave the lift lists, and a search still finds them")
-    func runsLeaveLists() {
+    @Test("cardio leaves the lift lists, and a search still finds it")
+    func cardioLeavesLists() {
         let stats = [
             ExerciseStats(exerciseID: RunExercises.outdoor, name: "Outdoor Run", performedAt: now),
             ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: daysAgo(20)),
             ExerciseStats(exerciseID: RunExercises.walk, name: "Walk", performedAt: daysAgo(30)),
+            ExerciseStats(exerciseID: "spin-bike", name: "Spin Bike", performedAt: daysAgo(3)),
             ExerciseStats(exerciseID: "barbell-row", name: "Barbell Row", performedAt: daysAgo(60)),
         ]
         let lists = LiftsList.lists(stats, search: "")

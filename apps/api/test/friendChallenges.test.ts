@@ -170,11 +170,11 @@ describe("starting", () => {
     expect((await startChallenge(today(), ana, fakeRematch))?.error.code).toBe("invalid_input");
   });
 
-  it("a duel on a lift neither trains is refused when accepted", async () => {
+  it("a duel on a lift neither trains is refused before the friend is asked", async () => {
     const { ana, ben } = await friends();
     const duel = spec({ kind: "duel", friend_ids: [ben.athleteId], exercise_id: "dumbbell-curl", weeks: 4 });
-    expect(await startChallenge(today(), ana, duel)).toBeNull();
-    expect((await acceptChallenge(today(), ben, duel.id))?.error.code).toBe("not_allowed");
+    expect((await startChallenge(today(), ana, duel))?.error.code).toBe("not_allowed");
+    expect((await getChallenges(today(), ben)).invites).toEqual([]);
   });
 
   it("a fourth league can't be joined", async () => {

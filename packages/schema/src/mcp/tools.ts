@@ -153,7 +153,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Add an exercise",
     scope: "program:propose",
     description:
-      "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. 1,749 lifts are already in the catalog under many names, which search_exercises finds. It shows in the app's exercise list on the next sync.",
+      "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. 1,752 lifts are already in the catalog under many names, which search_exercises finds. It shows in the app's exercise list on the next sync.",
     input: program.AddExerciseInput,
     output: program.AddExerciseOutput,
   }),

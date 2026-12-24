@@ -47,11 +47,9 @@ extension AppTabs {
             NavigationStack {
                 HealthPrimerScreen(athlete: athlete, request: allowHealth) { self.sheet = nil }
             }
-        case .logRun: LogRunSheet()
-        case .startRun:
-            StartRunSheet(
-                onStart: { walking, treadmill in runAfterSheet = RunStart(walking: walking, treadmill: treadmill) },
-                onPastRun: { pastRunNext = true })
+        case .addCardio: AddCardioSheet()
+        case .cardio:
+            CardioSheet(onStart: { runAfterSheet = RunStart(activity: $0) }, onPast: { pastCardioNext = true })
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
         case .friendInvite(let code):
@@ -111,7 +109,7 @@ extension AppTabs {
         sheet = .importFile(url)
     }
 
-    /// Start a run or walk asked for the live screen, or Add a past run for Log a run:
+    /// The Cardio sheet asked for the live screen, or for Add past cardio:
     /// either opens once the start sheet has gone.
     func afterSheet() {
         zoomSource = nil
@@ -134,9 +132,9 @@ extension AppTabs {
             } else {
                 openRun(start)
             }
-        } else if pastRunNext {
-            pastRunNext = false
-            sheet = .logRun
+        } else if pastCardioNext {
+            pastCardioNext = false
+            sheet = .addCardio
         } else {
             openWaitingRun()
         }
@@ -176,10 +174,10 @@ enum AppSheet: Identifiable, Hashable {
     case gym
     /// Apple Health, once the first workout is done.
     case health
-    /// Type in a past run or walk that nothing recorded.
-    case logRun
-    /// Start a tracked run or walk, from Programs.
-    case startRun
+    /// Type in past cardio that nothing recorded.
+    case addCardio
+    /// Start any cardio, from Programs.
+    case cardio
     /// "What's next?", in the program's last week, from Today or the program.
     case whatsNext(WeeklyCheckIn)
     /// A finished month's or year's recap, from Today.

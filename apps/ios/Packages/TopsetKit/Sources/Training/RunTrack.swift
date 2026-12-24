@@ -12,6 +12,8 @@ public struct RunTrack: Sendable {
     public static let worstAccuracy = 30.0
     /// Faster than any runner (about 27 mph): a jump like that is a bad fix.
     public static let fastestSpeed = 12.0
+    /// The most this one believes: a bike goes faster than a runner.
+    let fastest: Double
     /// Rises smaller than this are GPS noise, not climb.
     static let climbStep = 3.0
 
@@ -70,23 +72,14 @@ public struct RunTrack: Sendable {
     /// Fixes up to here fall in time the lifter's steps already covered.
     private var coveredUntil: Date?
 
-    public init(startedAt: Date, unitMetres: Double, stride: StepStride? = nil) {
+    public init(
+        startedAt: Date, unitMetres: Double, stride: StepStride? = nil, fastestSpeed: Double = Self.fastestSpeed
+    ) {
         self.startedAt = startedAt
         self.unitMetres = unitMetres
         self.stride = stride
+        fastest = fastestSpeed
         splitBoundary = unitMetres
-    }
-
-    public var isPaused: Bool { pausedAt != nil }
-
-    /// Where a clock counting up from zero would have started, for a timer the
-    /// system draws. It moves only when a pause ends.
-    public var clockStart: Date { startedAt.addingTimeInterval(pausedSeconds) }
-
-    /// Moving time at `date`: pauses so far, and the one running now, left out.
-    public func seconds(at date: Date) -> Double {
-        let end = pausedAt ?? date
-        return max(0, end.timeIntervalSince(startedAt) - pausedSeconds)
     }
 
     public mutating func pause(at date: Date) {
@@ -128,7 +121,7 @@ public struct RunTrack: Sendable {
         let elapsed = fix.at.timeIntervalSince(last.at)
         guard elapsed > 0 else { return }
         let step = Self.metres(from: last, to: fix)
-        guard step / elapsed <= Self.fastestSpeed else {
+        guard step / elapsed <= fastest else {
             jumps += 1
             if jumps >= Self.jumpsBeforeReanchor {
                 self.last = fix
@@ -263,5 +256,20 @@ extension RunTrack {
     public var splitProgress: Double {
         guard unitMetres > 0 else { return 0 }
         return metres.truncatingRemainder(dividingBy: unitMetres) / unitMetres
+    }
+}
+
+// Its clock.
+extension RunTrack {
+    public var isPaused: Bool { pausedAt != nil }
+
+    /// Where a clock counting up from zero would have started, for a timer the
+    /// system draws. It moves only when a pause ends.
+    public var clockStart: Date { startedAt.addingTimeInterval(pausedSeconds) }
+
+    /// Moving time at `date`: pauses so far, and the one running now, left out.
+    public func seconds(at date: Date) -> Double {
+        let end = pausedAt ?? date
+        return max(0, end.timeIntervalSince(startedAt) - pausedSeconds)
     }
 }

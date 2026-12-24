@@ -2,20 +2,20 @@ import Contracts
 import Foundation
 import Store
 
-/// Every line races and finished challenges write, kept apart from the views so each
+/// Every line finished challenges write, kept apart from the views so each
 /// wording is tested. Scores read as points, pace, days or distance, never loads.
 enum ChallengeText {
-    /// "Bench Press duel", the one challenge named by its lift.
+    /// "Bench Press challenge", the one challenge named by its lift.
     static func duel(_ exerciseID: String?) -> String {
-        exerciseID.map { "\(Catalog.name($0)) duel" } ?? "Lift duel"
+        exerciseID.map { "\(Catalog.name($0)) challenge" } ?? "One lift challenge"
     }
 
-    /// "Race with Alex", "Bench Press duel with Alex", "12-week race": what a result was for.
+    /// "Challenge with Alex", "Bench Press challenge with Alex", "12-week race": what a result was for.
     static func what(_ result: ChallengeResultRecord) -> String {
         let others = result.members.filter { !$0.me }
         let with = others.count == 1 ? others.first.map { " with \(FriendsText.firstName($0.displayName))" } ?? "" : ""
         switch result.kind {
-        case .week, .miles: return "Race\(with)"
+        case .week, .miles: return "Challenge\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(duel(result.exerciseID))\(with)"
         case .leagueWeek: return "12-week race, one week"
@@ -41,7 +41,8 @@ enum ChallengeText {
         }
     }
 
-    private static func days(from: String, to: String) -> Int {
+    /// Days between two dates, 0 for the same one.
+    static func days(from: String, to: String) -> Int {
         guard let start = LocalDate.date(from: from), let end = LocalDate.date(from: to) else { return 0 }
         return Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
     }
@@ -58,12 +59,11 @@ enum ChallengeText {
         return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
     }
 
-    /// "You won the race", "Alex won the lift duel", "Tied", "Goal reached".
+    /// "You won the challenge", "Alex won the challenge", "Tied", "Goal reached".
     static func outcome(_ result: ChallengeResultRecord) -> String {
         let what: String
         switch result.kind {
-        case .week, .miles: what = "the race"
-        case .duel: what = "the lift duel"
+        case .week, .miles, .duel: what = "the challenge"
         case .leagueWeek: what = "the race week"
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
@@ -86,11 +86,13 @@ enum ChallengeText {
     /// What a member did: days of their plan, points, pace, or distance.
     static func resultScore(_ member: ResultMemberRecord, kind: ChallengeResultRecord.Kind) -> String {
         switch kind {
-        case .duel: "↑\(tenth(member.gainPct ?? 0))% · \(tenth(member.score))× usual pace"
+        case .duel: "+\(tenth(member.gainPct ?? 0))%"
         case .goal: member.score == 1 ? "1 day" : "\(Int(member.score.rounded())) days"
         case .both, .week:
-            // A result from before days were kept has only its points.
-            if let trained = member.trained, let planned = member.planned {
+            // A result from before sets were counted has its days, and from before those only its points.
+            if let sets = member.sets, let planned = member.plannedSets {
+                "\(sets) of \(planned) sets"
+            } else if let trained = member.trained, let planned = member.planned {
                 "\(trained) of \(planned) days"
             } else {
                 points(member.score)
@@ -98,21 +100,5 @@ enum ChallengeText {
         case .miles, .milesGoal, .milesWeek, .milesRace: ran(metres: member.metres ?? 0, ofUsual: member.gainPct)
         case .leagueWeek, .season: points(member.score)
         }
-    }
-
-    /// "You lead Alex 4–3", "Alex leads 3–1", "You and Alex are even 2–2", with ", 1 tied"; nil before any.
-    static func record(_ record: HeadToHeadRecord?, name: String) -> String? {
-        guard let record, record.won + record.lost + record.tied > 0 else { return nil }
-        let first = FriendsText.firstName(name)
-        let score = "\(max(record.won, record.lost))–\(min(record.won, record.lost))"
-        let lead: String
-        if record.won > record.lost {
-            lead = "You lead \(first) \(score)"
-        } else if record.lost > record.won {
-            lead = "\(first) leads \(score)"
-        } else {
-            lead = "You and \(first) are even \(record.won)–\(record.lost)"
-        }
-        return record.tied == 0 ? lead : "\(lead), \(record.tied) tied"
     }
 }

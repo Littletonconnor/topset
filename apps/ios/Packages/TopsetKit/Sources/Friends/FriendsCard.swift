@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Friends on Today, in one card: a bar each for the lifter and the
 /// last two to train, this week's trail, and one line. The pictures open
-/// Friends; the line opens what it is about: the lifter's closest race, else
+/// Friends; the line opens what it is about: the lifter's closest challenge, else
 /// whoever trained last.
 struct FriendsCard: View {
     let home: FriendsHome
@@ -120,7 +120,7 @@ struct FriendsCard: View {
     }
 }
 
-/// The race with least between the two of you, on Today: "You’re level", and what it is on.
+/// The challenge with least between the two of you, on Today: "You’re level", and what it is on.
 private struct ClosestRaceLine: View {
     let race: Race
     let today: String
@@ -132,7 +132,7 @@ private struct ClosestRaceLine: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: RaceText.standing(race)).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text(
-                        "\(RaceText.name(race.kind)) with \(race.friend.firstName) · \(RaceText.timing(race, today: today))"
+                        "\(RaceText.name(race)) with \(race.friend.firstName) · \(RaceText.timing(race, today: today))"
                     )
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)

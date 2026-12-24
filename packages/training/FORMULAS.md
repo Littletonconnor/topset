@@ -31,6 +31,8 @@ A **hard set** is a working set at RPE 7 or harder, or with no RPE. Warm-ups nev
 
 When left and right are logged as separate rows, each row is half a set.
 
+Cardio adds no hard sets to any muscle. `src/cardio.ts` lists what counts: runs, walks, rides, classes, swims and the cardio machines. It is a day trained, and a day of only cardio is not a day of lifting.
+
 **Tonnage** is load × reps over every set but warm-ups. The **top set** is the heaviest one, and a tie goes to more reps.
 
 ### Weekly ranges

@@ -13,9 +13,16 @@ public struct SceneChoice: View {
     private let isShort: Bool
     private let action: () -> Void
 
-    static let height: CGFloat = 118
+    nonisolated static let height: CGFloat = 118
     /// On a page that asks something else under the choices, which has to be in view too.
-    static let shortHeight: CGFloat = 92
+    nonisolated static let shortHeight: CGFloat = 92
+    /// How far down the words may reach: over the low hills, never the dark ground.
+    nonisolated static let land = 0.82
+
+    /// How tall a choice is, so words of this height end above the ground.
+    nonisolated static func height(words: CGFloat, isShort: Bool) -> CGFloat {
+        max(isShort ? shortHeight : height, (words / land).rounded(.up))
+    }
 
     public init(
         _ title: String, detail: String, exerciseID: String, isSelected: Bool, isShort: Bool = false,
@@ -40,21 +47,20 @@ public struct SceneChoice: View {
                 .cardSurface()
         } else {
             Button(action: action) {
-                LiftScene(exerciseID, light: light, across: 0.76)
-                    .frame(height: isShort ? Self.shortHeight : Self.height)
-                    .overlay(alignment: .topLeading) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: title).font(.topsetTitle3)
-                            Text(verbatim: detail).font(.topsetFootnote)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .foregroundStyle(light.ink)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: 180, alignment: .leading)
-                        .padding(.horizontal, Space.s4)
-                        .padding(.vertical, isShort ? Space.s3 : Space.s4)
+                InTheSky(height: { [isShort] in Self.height(words: $0, isShort: isShort) }) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: title).font(.topsetTitle3)
+                        Text(verbatim: detail).font(.topsetFootnote)
                     }
-                    .pickedRing(isSelected)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(light.ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: 180, alignment: .leading)
+                    .padding(.horizontal, Space.s4)
+                    .padding(.top, isShort ? Space.s3 : Space.s4)
+                }
+                .background { LiftScene(exerciseID, light: light, across: 0.76) }
+                .pickedRing(isSelected)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)

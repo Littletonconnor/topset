@@ -19,19 +19,20 @@ extension ProgramsScreen {
             experience: athlete?.experience ?? .intermediate, rest: rest)
     }
 
-    /// Run or walk: a tracked run or walk, outside or on a treadmill, without a program.
-    var runOrWalk: some View {
+    /// Cardio: a run, a ride, a class or a machine, tracked without a program.
+    var cardio: some View {
         Section {
             Button {
                 onRoute(.trackRun)
             } label: {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Run or walk").foregroundStyle(Palette.ink)
-                        Text("Distance and time, tracked as you go").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text("Cardio").foregroundStyle(Palette.ink)
+                        Text("Runs, rides, classes and more, tracked as you go").font(.topsetFootnote).foregroundStyle(
+                            Palette.ink2)
                     }
                 } icon: {
-                    RowIcon("figure.run")
+                    RowIcon("figure.mixed.cardio")
                 }
             }
             .listRowBackground(Palette.surface1)

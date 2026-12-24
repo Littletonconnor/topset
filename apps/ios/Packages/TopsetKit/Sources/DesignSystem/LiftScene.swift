@@ -2,35 +2,48 @@ import SwiftUI
 
 /// An exercise's drawing, large, standing in front of the plate in the sky at
 /// this hour: what the lifter is about to do. It fills its frame, so the frame
-/// sets how large the lifter is. A treadmill is in a gym, with the land
-/// through its window. It says nothing to VoiceOver: the words beside it do.
+/// sets how large the lifter is. A treadmill, a bike or a class is in a gym, with
+/// the land through its window, and a swimmer is in a pool. It says nothing to VoiceOver: the words beside it do.
 public struct LiftScene: View {
     private let exerciseID: String
     private let light: TrailLight
     private let across: CGFloat
     private let share: CGFloat
+    private let hasLowHills: Bool
+    private let clear: CGFloat
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
     ///   - light: the hour the scene is in.
     ///   - across: where the lifter stands, from 0 at the leading edge to 1. The plate is behind them, so words go on the other side.
     ///   - share: how much of the height the drawing takes, less where words need the sky.
-    public init(_ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84) {
+    ///   - hasLowHills: words fill the leading side, so its hills stay under them.
+    ///   - clear: the height at the foot of the scene a button covers, which the lifter stands above.
+    public init(
+        _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84,
+        hasLowHills: Bool = false, clear: CGFloat = 0
+    ) {
         self.exerciseID = exerciseID
         self.light = light
         self.across = across
         self.share = share
+        self.hasLowHills = hasLowHills
+        self.clear = clear
     }
 
     public var body: some View {
         GeometryReader { proxy in
             let name = ExerciseIconMap.drawing(for: exerciseID)
             let layout = LiftSceneLayout(
-                size: proxy.size, across: across, share: share,
-                indoors: exerciseID.contains("treadmill") && ["run", "walk"].contains(name))
+                size: proxy.size, across: across, share: share, clear: clear,
+                place: ScenePlace(exerciseID: exerciseID, drawing: name))
             ZStack(alignment: .topLeading) {
-                Landscape(light: light, layout: layout)
+                Landscape(light: light, layout: layout, hasLowHills: hasLowHills)
                 LitLifter(drawing: name, light: light, layout: layout)
+                if layout.place == .pool {
+                    // Over the swimmer, so they are in it.
+                    Canvas { context, _ in PoolPainter(layout: layout, light: light).paintWater(in: context) }
+                }
             }
         }
         .clipped()
@@ -38,21 +51,62 @@ public struct LiftScene: View {
     }
 }
 
+/// Where the lifter stands on a small widget: low enough that three lines of
+/// words end above the plate behind them.
+public enum SmallScene {
+    public static let across: CGFloat = 0.68
+    public static let share: CGFloat = 0.45
+}
+
+/// Where a lifter does an exercise.
+enum ScenePlace: Equatable {
+    /// Out on the land, as every lift is drawn.
+    case land
+    case treadmill
+    /// By the gym's window, on a machine or in a class.
+    case gym
+    case pool
+
+    /// Bikes that stay put, cardio machines and classes; swims in a pool.
+    init(exerciseID: String, drawing: String) {
+        if exerciseID.contains("treadmill"), ["run", "walk"].contains(drawing) {
+            self = .treadmill
+        } else if drawing == "swim", exerciseID != "open-water-swim" {
+            self = .pool
+        } else if Self.gymDrawings.contains(drawing) || Self.classes.contains(exerciseID) {
+            self = .gym
+        } else {
+            self = .land
+        }
+    }
+
+    private static let gymDrawings: Set = [
+        "bike", "rower", "elliptical", "stair-climber", "ski-erg", "boxing", "jump-rope", "arm-bike",
+        "vertical-climber", "jacobs-ladder",
+    ]
+    private static let classes: Set = ["hiit-class", "dance-class", "mixed-cardio", "step-aerobics"]
+}
+
 /// Where everything in the scene goes.
 struct LiftSceneLayout: Equatable {
     let size: CGSize
     let across: CGFloat
     var share: CGFloat = 0.84
-    /// On a treadmill, in a gym.
-    var indoors = false
+    /// What a button covers at the foot of the scene.
+    var clear: CGFloat = 0
+    var place = ScenePlace.land
+
+    var indoors: Bool { place != .land }
 
     /// The lifter stands so far to one side that words go on the other, over the sky.
     var hasWordsBeside: Bool { across > 0.65 }
 
-    /// The drawing's square side.
-    var figure: CGFloat { min(size.height * share, size.width * 0.8) }
+    /// The drawing's square side, small enough that a lifter standing above a button keeps their head in the picture.
+    var figure: CGFloat { min(size.height * share, size.width * 0.8, clear > 0 ? ground * 0.9 : .infinity) }
     /// Where the lifter's feet are.
-    var ground: CGFloat { size.height * (indoors ? 0.89 : 0.93) }
+    var ground: CGFloat { min(size.height * (indoors ? 0.89 : 0.93), size.height - clear) }
+    /// Where the land meets the ground, or a window the floor.
+    var floor: CGFloat { indoors ? ground - size.height * 0.09 : size.height * 0.86 }
 
     /// Moves the drawing so its lowest line, `feet` of the way down it, is on the ground.
     func place(feet: CGFloat) -> CGSize {

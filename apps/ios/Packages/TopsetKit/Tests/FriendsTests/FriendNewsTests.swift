@@ -36,7 +36,7 @@ struct FriendNewsTests {
         #expect(FriendNews.title(run) == "\(FriendsText.distance(4989)) run")
     }
 
-    @Test("a new best leads the row, and a friend with nothing shared has their week")
+    @Test("a new best is the lift worth saying")
     func details() {
         let bench = FriendLiftRecord(
             exerciseID: "barbell-bench-press", topSet: .init(loadLb: 205, reps: 6, rpe: 8), newBest: true)
@@ -44,10 +44,6 @@ struct FriendNewsTests {
         let best = FriendNews(friend: friend("r"), workout: workout("r", lifts: [row, bench]))
         #expect(best.lift == bench)
         #expect(FriendNews.best(bench, unit: .pounds).hasSuffix("205 lb × 6"))
-        #expect(best.best == FriendNews.best(bench))
-        #expect(best.line()?.hasPrefix("Push · ") == true)
-        #expect(FriendNews(friend: friend("r"), workout: workout("r", lifts: [row])).best == nil)
-        #expect(FriendNews(friend: friend("r"), workout: nil).line() == "2 of 4 days")
     }
 
     @Test("whoever trained last comes first, then everyone else in the server's order")

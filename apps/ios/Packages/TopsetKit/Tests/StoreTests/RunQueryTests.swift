@@ -32,6 +32,43 @@ struct RunQueryTests {
         #expect(RunQuery.run(latest.id, in: container.mainContext)?.seconds == 1020)
     }
 
+    @Test("one kind of cardio reads only its own, newest first")
+    func oneKind() async throws {
+        let start = Date.now.addingTimeInterval(-86_400)
+        for (hours, metres) in [(0.0, 4000.0), (3, 4200)] {
+            log.logRun(
+                RunEntry(
+                    exerciseID: "rowing-machine", startedAt: start.addingTimeInterval(hours * 3600), metres: metres,
+                    seconds: 1200))
+        }
+        log.logRun(RunEntry(exerciseID: "spin-bike", startedAt: start, metres: 0, seconds: 2700))
+        try container.mainContext.save()
+        #expect(await RunQuery.loadCardio(of: "rowing-machine", from: container).map(\.metres) == [4200, 4000])
+    }
+
+    @Test("all cardio reads runs, classes and a row inside a workout, and no lifts")
+    func everyKind() throws {
+        let start = Date.now.addingTimeInterval(-86_400)
+        log.logRun(RunEntry(exerciseID: RunExercises.outdoor, startedAt: start, metres: 5000, seconds: 1500))
+        log.logRun(
+            RunEntry(exerciseID: "hiit-class", startedAt: start.addingTimeInterval(7200), metres: 0, seconds: 1800))
+        let workout = log.start()
+        let rower = log.add(try #require(Catalog.exercise("rowing-machine")), to: workout, for: nil)
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        let piece = try #require(rower.orderedSets.first)
+        log.measure(piece, durationS: 600, distanceM: 2000)
+        log.log(piece, via: .row, restSeconds: 0)
+        let press = try #require(bench.orderedSets.first)
+        log.log(press, via: .row, restSeconds: 0)
+        _ = log.finish(workout)
+
+        let cardio = RunQuery.cardio(in: container.mainContext)
+        #expect(cardio.map(\.exerciseID) == ["rowing-machine", "hiit-class", RunExercises.outdoor])
+        #expect(cardio.map(\.metres) == [2000, 0, 5000])
+        #expect(cardio.map(\.family) == [.other, .other, .run])
+        #expect(RunQuery.runs(in: container.mainContext).count == 1)
+    }
+
     @Test("a run is known by the moment it started, whichever kind it was")
     func hasRun() {
         let start = Date(timeIntervalSince1970: 1_800_000_000.25)

@@ -28,7 +28,7 @@ struct MilesCardTests {
     @Test("a month is named under its first week")
     func months() {
         // Mondays from Oct 5 to Dec 21.
-        let months = MilesCard.months(weeks(Array(repeating: 1000, count: 12)))
+        let months = MilesCard.months(weeks(Array(repeating: 1000, count: 12)).map(\.monday))
         #expect(months.count == 2)
     }
 }

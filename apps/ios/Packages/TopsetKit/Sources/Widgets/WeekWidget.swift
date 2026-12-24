@@ -38,6 +38,8 @@ struct WeekView: View {
                     if family == .systemMedium {
                         Spacer(minLength: 0)
                         WeekDots(week: week, now: now, ink: ink, quiet: quiet)
+                            // Above the hills and below the end of the bar.
+                            .padding(.bottom, Space.s5)
                     }
                 }
             }

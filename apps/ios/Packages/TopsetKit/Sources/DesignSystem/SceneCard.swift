@@ -37,7 +37,7 @@ public struct SceneCard<Badge: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, Space.s1)
         } else {
-            InTheSky(size: size) {
+            InTheSky(height: { [size] in size.height(words: $0) }) {
                 words(title: light.ink, detail: light.ink)
                     // The lifter stands on the other side.
                     .frame(maxWidth: 204, alignment: .leading)
@@ -89,12 +89,13 @@ public nonisolated enum SceneSize: Sendable {
 }
 
 /// Words at the top of a scene as wide as it's offered, and tall enough that they end in the sky.
-private nonisolated struct InTheSky: Layout {
-    let size: SceneSize
+nonisolated struct InTheSky: Layout {
+    /// How tall the scene is for words of a height.
+    let height: @Sendable (CGFloat) -> CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let words = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
-        return CGSize(width: proposal.width ?? words.width, height: size.height(words: words.height))
+        return CGSize(width: proposal.width ?? words.width, height: height(words.height))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

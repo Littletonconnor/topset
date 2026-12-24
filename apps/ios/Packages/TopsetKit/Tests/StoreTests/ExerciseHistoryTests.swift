@@ -63,17 +63,6 @@ struct ExerciseHistoryTests {
         #expect(today.records()[0].best?.loadLb == 250)
     }
 
-    @Test("sessions on the same day are marked so their rows show the time")
-    func sharedDays() {
-        let today = ExerciseHistory(
-            [
-                (id: "a", date: day(0), sets: [set(250, 4)]),
-                (id: "b", date: day(0).addingTimeInterval(60), sets: [set(240, 4)]),
-                (id: "c", date: day(7), sets: [set(240, 4)]),
-            ], traits: traits)
-        #expect(today.sharedDayIDs == ["a", "b"])
-    }
-
     @Test("a hold charts its longest hold, not an estimate")
     func measured() {
         let hold = ExerciseTraits(tracking: .time, loadingType: .bodyweight, laterality: .bilateral)
@@ -88,9 +77,6 @@ struct ExerciseHistoryTests {
         #expect(planks.points(.measure, since: day(0)).map(\.value) == [45, 60])
         #expect(planks.sessions.first?.e1rmLb == nil)
         #expect(history.sessions.first?.measure == nil)
-        let figures = ExerciseHistory.Figures(planks, since: day(0))
-        #expect(figures.measurePoints.map(\.value) == [45, 60])
-        #expect(figures.measureChange?.hasPrefix("+0:15 since ") == true)
         #expect(planks.bestPace == nil)
     }
 

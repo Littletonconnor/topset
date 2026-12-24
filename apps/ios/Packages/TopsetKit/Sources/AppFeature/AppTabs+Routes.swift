@@ -65,7 +65,7 @@ extension AppTabs {
                 let gate = RunHealthGate(permissions: permissions)
                 runHealth = gate
                 Task { await gate.check() }
-                sheet = .startRun
+                sheet = .cardio
             }
         }
     }

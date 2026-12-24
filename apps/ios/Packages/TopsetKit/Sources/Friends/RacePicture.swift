@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// Two people's race in one picture: a bar each, or both on the trail.
+/// Two people's challenge in one picture: both on a mountain, two lines from
+/// the same start, or both on the trail.
 struct RacePicture: View {
     let kind: Race.Kind
     let sides: [Race.Side]
@@ -10,24 +11,33 @@ struct RacePicture: View {
     var body: some View {
         switch kind {
         case .workouts:
-            HStack(spacing: 0) {
-                ForEach(sides) { side in
-                    LoadedBar(plates: side.plates, planned: side.planned, leading: 12)
-                }
-            }
+            MountainClimb(
+                climbers: sides.map { Climber(id: $0.id, share: $0.share) }, me: me, light: TrailLight(at: .now),
+                faceSize: faceSize
+            ) { climber, size in face(climber.id, size: size) }
+        case .lift:
+            GainLines(lines: sides.map(\.line), faceSize: faceSize) { line in face(line.id, size: faceSize) }
         case .distance:
             TrailStrip(
-                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.metres) },
-                me: sides.first(where: \.me)?.id, light: TrailLight(at: .now),
+                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.metres) }, me: me, light: TrailLight(at: .now),
                 faceSize: faceSize
-            ) { walker in
-                if let side = sides.first(where: { $0.id == walker.id }) { RaceFace(side: side, size: faceSize) }
-            }
+            ) { walker in face(walker.id, size: faceSize) }
         }
+    }
+
+    private var me: String? { sides.first(where: \.me)?.id }
+
+    @ViewBuilder
+    private func face(_ id: String, size: CGFloat) -> some View {
+        if let side = sides.first(where: { $0.id == id }) { RaceFace(side: side, size: size) }
     }
 }
 
-/// One of the two in a race, ringed in their colour.
+extension Race.Side {
+    var line: GainLine { GainLine(id: id, color: color, points: gains) }
+}
+
+/// One of the two in a challenge, ringed in their colour.
 struct RaceFace: View {
     let side: Race.Side
     var size: CGFloat = 40

@@ -78,7 +78,9 @@ private struct GuideStageView: View {
                 workout: workout, athlete: model.stage.athlete, links: links, finished: model.stage.result,
                 onClose: model.practice.onNext)
         } else {
-            HomeScreen(friends: { AnyView(FriendsHomeSection(sync: model.stage.sync, onSignIn: {}, onTrackRun: {})) }) {
+            HomeScreen(friends: {
+                AnyView(FriendsHomeSection(sync: model.stage.sync, onSignIn: {}, onTrackRun: {}, onStartWorkout: {}))
+            }) {
                 route in
                 if case .review = route { model.openSheet() }
             }

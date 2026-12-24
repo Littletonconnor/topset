@@ -130,13 +130,6 @@ public struct ExerciseHistory: Hashable, Sendable {
         return RepRecords.rows(worked, e1rmLb: latest?.e1rmLb)
     }
 
-    /// Sessions that share their day with another, whose rows show the time too.
-    public var sharedDayIDs: Set<String> {
-        let calendar = Calendar.current
-        let byDay = Dictionary(grouping: sessions) { calendar.startOfDay(for: $0.date) }
-        return Set(byDay.values.filter { $0.count > 1 }.flatMap { $0.map(\.id) })
-    }
-
     /// The first point in the window, for "since Oct 3".
     public func firstPoint(_ metric: Metric, since start: Date) -> Point? {
         points(metric, since: start).first

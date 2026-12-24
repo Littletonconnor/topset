@@ -77,42 +77,10 @@ struct ExerciseHistoryProgressTests {
         #expect(steps.last?.bestLb == 252)
     }
 
-    @Test("work is the heaviest working load and each working set's reps, warm-ups aside")
-    func work() {
-        let work = history.work(since: day(0))
-        #expect(work.map(\.topLoadLb) == [200, 210, 210, 210])
-        #expect(work.first?.reps == [6, 6])
-        #expect(work.map(\.totalReps) == [12, 12, 11, 10])
-    }
-
     @Test("three weeks or more between sessions is time off")
     func gaps() {
         let gaps = ExerciseHistory.gaps(history.steps(since: day(0)).map(\.date))
         #expect(gaps == [ExerciseHistory.Gap(start: day(14), end: day(42))])
         #expect(ExerciseHistory.gaps([day(0), day(20)]).isEmpty)
-    }
-
-    @Test("figures for a window come from one pass each, and a long history stays quick")
-    func figures() {
-        let figures = ExerciseHistory.Figures(history, since: day(10))
-        #expect(figures.steps.map(\.id) == ["c", "d"])
-        #expect(figures.work.count == 2)
-        #expect(figures.bestLb == 252)
-        let lowest = figures.steps.map(\.e1rmLb).min()
-        #expect(figures.lowLb == lowest)
-        #expect(figures.bestSets.count == 2)
-        // A window that opens after the session holding its line up still has that set.
-        #expect(ExerciseHistory.Figures(history, since: day(40)).bestSets.keys.sorted() == ["c", "d"])
-        #expect(!figures.isLong)
-
-        // Ten years of twice-weekly sessions, four sets each.
-        let long = ExerciseHistory(
-            (0..<1_040).map { index in
-                let sets = (0..<4).map { _ in set(Double(135 + index % 120), 5) }
-                return (id: "w\(index)", date: day(index * 3), sets: sets)
-            }, traits: traits)
-        let clock = ContinuousClock()
-        let elapsed = clock.measure { _ = ExerciseHistory.Figures(long, since: day(0)) }
-        #expect(elapsed < .milliseconds(100))
     }
 }

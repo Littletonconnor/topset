@@ -2,7 +2,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// How to do the lift: one row under the name once it has history, the
+/// How to do the lift: one row under its chart once it has history, the
 /// whole guide in place before that.
 extension ExerciseScreen {
     /// Opens the lift's cues. Nothing on a lift the lifter made.
@@ -31,7 +31,7 @@ extension ExerciseScreen {
     @ViewBuilder var firstTime: some View {
         if let guide = LiftGuide.of(exerciseID) {
             LiftGuideView(guide)
-            Text("Log this lift once and your max and workouts start here.")
+            Text("Log this lift once and its chart starts here.")
                 .font(.topsetFootnote).foregroundStyle(Palette.ink2)
         } else {
             Text("Log this lift once and its page starts with that workout.")

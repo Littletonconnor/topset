@@ -19,7 +19,7 @@ extension RunTracker {
     /// enough to measure the next run by.
     func learn(_ stretch: StepStride.Stretch?) {
         guard let stretch else { return }
-        StepCounter.learn(walking: walking, [stretch], weight: StepStride.enoughWeight)
+        StepCounter.learn(walking: activity.isWalk, [stretch], weight: StepStride.enoughWeight)
     }
 
     /// Moves a treadmill's distance on between steps. After time asleep the

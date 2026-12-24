@@ -30220,6 +30220,17 @@ extension Components {
                 package var elevationGainM: Swift.Double?
                 /// - Remark: Generated from `#/components/schemas/SessionExercise/run/steps`.
                 package var steps: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/effort`.
+                @frozen package enum EffortPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case easy = "easy"
+                    case moderate = "moderate"
+                    case hard = "hard"
+                    case allOut = "all_out"
+                }
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/effort`.
+                package var effort: Components.Schemas.SessionExercise.RunPayload.EffortPayload?
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/run/zone_seconds`.
+                package var zoneSeconds: [Swift.Int]?
                 /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload`.
                 package struct SplitsPayloadPayload: Codable, Hashable, Sendable {
                     /// - Remark: Generated from `#/components/schemas/SessionExercise/run/SplitsPayload/meters`.
@@ -30280,18 +30291,24 @@ extension Components {
                 ///   - maxBpm:
                 ///   - elevationGainM:
                 ///   - steps:
+                ///   - effort:
+                ///   - zoneSeconds:
                 ///   - splits:
                 package init(
                     avgBpm: Swift.Int? = nil,
                     maxBpm: Swift.Int? = nil,
                     elevationGainM: Swift.Double? = nil,
                     steps: Swift.Int? = nil,
+                    effort: Components.Schemas.SessionExercise.RunPayload.EffortPayload? = nil,
+                    zoneSeconds: [Swift.Int]? = nil,
                     splits: Components.Schemas.SessionExercise.RunPayload.SplitsPayload
                 ) {
                     self.avgBpm = avgBpm
                     self.maxBpm = maxBpm
                     self.elevationGainM = elevationGainM
                     self.steps = steps
+                    self.effort = effort
+                    self.zoneSeconds = zoneSeconds
                     self.splits = splits
                 }
                 package enum CodingKeys: String, CodingKey {
@@ -30299,6 +30316,8 @@ extension Components {
                     case maxBpm = "max_bpm"
                     case elevationGainM = "elevation_gain_m"
                     case steps
+                    case effort
+                    case zoneSeconds = "zone_seconds"
                     case splits
                 }
                 package init(from decoder: any Swift.Decoder) throws {
@@ -30319,6 +30338,14 @@ extension Components {
                         Swift.Int.self,
                         forKey: .steps
                     )
+                    self.effort = try container.decodeIfPresent(
+                        Components.Schemas.SessionExercise.RunPayload.EffortPayload.self,
+                        forKey: .effort
+                    )
+                    self.zoneSeconds = try container.decodeIfPresent(
+                        [Swift.Int].self,
+                        forKey: .zoneSeconds
+                    )
                     self.splits = try container.decode(
                         Components.Schemas.SessionExercise.RunPayload.SplitsPayload.self,
                         forKey: .splits
@@ -30328,6 +30355,8 @@ extension Components {
                         "max_bpm",
                         "elevation_gain_m",
                         "steps",
+                        "effort",
+                        "zone_seconds",
                         "splits"
                     ])
                 }
@@ -35640,25 +35669,43 @@ extension Components {
             package var mine: Components.Schemas.LiftLevelName?
             /// - Remark: Generated from `#/components/schemas/SharedLift/theirs`.
             package var theirs: Components.Schemas.LiftLevelName?
+            /// - Remark: Generated from `#/components/schemas/SharedLift/my_gain_pct`.
+            package var myGainPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/SharedLift/their_gain_pct`.
+            package var theirGainPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/SharedLift/can_race`.
+            package var canRace: Swift.Bool
             /// Creates a new `SharedLift`.
             ///
             /// - Parameters:
             ///   - exerciseId:
             ///   - mine:
             ///   - theirs:
+            ///   - myGainPct:
+            ///   - theirGainPct:
+            ///   - canRace:
             package init(
                 exerciseId: Swift.String,
                 mine: Components.Schemas.LiftLevelName? = nil,
-                theirs: Components.Schemas.LiftLevelName? = nil
+                theirs: Components.Schemas.LiftLevelName? = nil,
+                myGainPct: Swift.Double? = nil,
+                theirGainPct: Swift.Double? = nil,
+                canRace: Swift.Bool
             ) {
                 self.exerciseId = exerciseId
                 self.mine = mine
                 self.theirs = theirs
+                self.myGainPct = myGainPct
+                self.theirGainPct = theirGainPct
+                self.canRace = canRace
             }
             package enum CodingKeys: String, CodingKey {
                 case exerciseId = "exercise_id"
                 case mine
                 case theirs
+                case myGainPct = "my_gain_pct"
+                case theirGainPct = "their_gain_pct"
+                case canRace = "can_race"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -35674,10 +35721,25 @@ extension Components {
                     Components.Schemas.LiftLevelName.self,
                     forKey: .theirs
                 )
+                self.myGainPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .myGainPct
+                )
+                self.theirGainPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .theirGainPct
+                )
+                self.canRace = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .canRace
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "exercise_id",
                     "mine",
-                    "theirs"
+                    "theirs",
+                    "my_gain_pct",
+                    "their_gain_pct",
+                    "can_race"
                 ])
             }
         }
@@ -36334,6 +36396,10 @@ extension Components {
             package var trained: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/planned`.
             package var planned: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/sets`.
+            package var sets: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/planned_sets`.
+            package var plannedSets: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/days`.
             package var days: [Swift.String]?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/gain_weeks`.
@@ -36359,6 +36425,8 @@ extension Components {
             ///   - level:
             ///   - trained:
             ///   - planned:
+            ///   - sets:
+            ///   - plannedSets:
             ///   - days:
             ///   - gainWeeks:
             ///   - usualPct:
@@ -36376,6 +36444,8 @@ extension Components {
                 level: Components.Schemas.LiftLevelName? = nil,
                 trained: Swift.Int? = nil,
                 planned: Swift.Int? = nil,
+                sets: Swift.Int? = nil,
+                plannedSets: Swift.Int? = nil,
                 days: [Swift.String]? = nil,
                 gainWeeks: [Swift.Double]? = nil,
                 usualPct: Swift.Double? = nil,
@@ -36393,6 +36463,8 @@ extension Components {
                 self.level = level
                 self.trained = trained
                 self.planned = planned
+                self.sets = sets
+                self.plannedSets = plannedSets
                 self.days = days
                 self.gainWeeks = gainWeeks
                 self.usualPct = usualPct
@@ -36411,6 +36483,8 @@ extension Components {
                 case level
                 case trained
                 case planned
+                case sets
+                case plannedSets = "planned_sets"
                 case days
                 case gainWeeks = "gain_weeks"
                 case usualPct = "usual_pct"
@@ -36460,6 +36534,14 @@ extension Components {
                     Swift.Int.self,
                     forKey: .planned
                 )
+                self.sets = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .sets
+                )
+                self.plannedSets = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .plannedSets
+                )
                 self.days = try container.decodeIfPresent(
                     [Swift.String].self,
                     forKey: .days
@@ -36495,6 +36577,8 @@ extension Components {
                     "level",
                     "trained",
                     "planned",
+                    "sets",
+                    "planned_sets",
                     "days",
                     "gain_weeks",
                     "usual_pct",
@@ -36906,6 +36990,10 @@ extension Components {
             package var planned: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ResultMember/days`.
             package var days: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/sets`.
+            package var sets: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/planned_sets`.
+            package var plannedSets: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ResultMember/outcome`.
             package var outcome: Components.Schemas.ChallengeOutcome
             /// Creates a new `ResultMember`.
@@ -36920,6 +37008,8 @@ extension Components {
             ///   - trained:
             ///   - planned:
             ///   - days:
+            ///   - sets:
+            ///   - plannedSets:
             ///   - outcome:
             package init(
                 athleteId: Components.Schemas.AthleteID,
@@ -36931,6 +37021,8 @@ extension Components {
                 trained: Swift.Int? = nil,
                 planned: Swift.Int? = nil,
                 days: [Swift.String]? = nil,
+                sets: Swift.Int? = nil,
+                plannedSets: Swift.Int? = nil,
                 outcome: Components.Schemas.ChallengeOutcome
             ) {
                 self.athleteId = athleteId
@@ -36942,6 +37034,8 @@ extension Components {
                 self.trained = trained
                 self.planned = planned
                 self.days = days
+                self.sets = sets
+                self.plannedSets = plannedSets
                 self.outcome = outcome
             }
             package enum CodingKeys: String, CodingKey {
@@ -36954,6 +37048,8 @@ extension Components {
                 case trained
                 case planned
                 case days
+                case sets
+                case plannedSets = "planned_sets"
                 case outcome
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -36994,6 +37090,14 @@ extension Components {
                     [Swift.String].self,
                     forKey: .days
                 )
+                self.sets = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .sets
+                )
+                self.plannedSets = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .plannedSets
+                )
                 self.outcome = try container.decode(
                     Components.Schemas.ChallengeOutcome.self,
                     forKey: .outcome
@@ -37008,6 +37112,8 @@ extension Components {
                     "trained",
                     "planned",
                     "days",
+                    "sets",
+                    "planned_sets",
                     "outcome"
                 ])
             }

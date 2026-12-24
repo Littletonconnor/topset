@@ -29,7 +29,7 @@ struct DemoFriends {
     /// The lifter's last workout on the phone.
     private let lastWorkout: String
     /// Everyone's planned workouts are done, for the full bar's page.
-    private let barIsFull: Bool
+    let barIsFull: Bool
 
     init(now: Date, lastWorkout: String? = nil, barIsFull: Bool = false) {
         self.barIsFull = barIsFull
@@ -108,8 +108,15 @@ extension DemoFriends {
         read([
             "friend": person(Self.riley, trained: 2, planned: 4), "last_month_days": 14,
             "lifts": [
-                ["exercise_id": "barbell-bench-press", "mine": "intermediate", "theirs": "advanced"],
-                ["exercise_id": "back-squat", "mine": "intermediate", "theirs": "intermediate"],
+                [
+                    "exercise_id": "barbell-bench-press", "mine": "intermediate", "theirs": "advanced",
+                    "my_gain_pct": 4.1, "their_gain_pct": 2.6, "can_race": true,
+                ],
+                [
+                    "exercise_id": "back-squat", "mine": "intermediate", "theirs": "intermediate", "my_gain_pct": 2.4,
+                    "their_gain_pct": 3.1, "can_race": true,
+                ],
+                ["exercise_id": "barbell-row", "mine": "novice", "theirs": "intermediate", "can_race": false],
             ],
             "workouts": [rileyWorkout],
             "record": ["won": 3, "lost": 2, "tied": 1],

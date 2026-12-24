@@ -20,7 +20,7 @@ struct AppTabs: View {
     let version: String
     let sync: SyncService
     let health: HealthService
-    /// The tracked run or walk, on screen or put away above the tab bar.
+    /// The tracked run, class or other cardio, on screen or put away above the tab bar.
     let runs: RunKeeper
     let permissions: SystemPermissions
     /// For a lifter without an account: sign in from You, or before connecting an AI.
@@ -62,8 +62,8 @@ struct AppTabs: View {
     @State var runAfterSheet: RunStart?
     /// Whether Health's sheet comes before that run, read while the start sheet is open.
     @State var runHealth: RunHealthGate?
-    /// Add a past run was tapped: Log a run opens once the start sheet closes.
-    @State var pastRunNext = false
+    /// Add past cardio was tapped: it opens once the start sheet closes.
+    @State var pastCardioNext = false
     /// Start workout was asked for over a sheet: the workout opens once the sheet closes.
     @State var workoutAfterSheet = false
     /// The day and time the tabs show, held still between taps so a tap doesn't change what they read.

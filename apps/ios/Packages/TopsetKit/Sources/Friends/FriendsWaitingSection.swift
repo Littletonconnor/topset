@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// What a friend is waiting on the lifter for, right under Today's workout
-/// beside a check-in and an AI's draft: a race to answer, and a race that just
+/// beside a check-in and an AI's draft: a challenge to answer, and one that just
 /// ended. Takes no space with nothing waiting.
 public struct FriendsWaitingSection: View {
     private let sync: SyncService
@@ -50,7 +50,7 @@ public struct FriendsWaitingSection: View {
         var isEmpty: Bool { invites.isEmpty && result == nil }
     }
 
-    /// Only reads the week when a race asks for it, so Today costs nothing extra without one.
+    /// Only reads the week when a challenge asks for it, so Today costs nothing extra without one.
     private func found(in state: FriendsState) -> Waiting {
         let challenges = state.challenges
         let result = FriendsHome.unseen(
@@ -64,7 +64,7 @@ public struct FriendsWaitingSection: View {
     }
 }
 
-/// "Maya wants to race" as a row, built like a check-in's: who, what wins it and one pill.
+/// "Maya challenged you" as a row, built like a check-in's: who, what wins it and one pill.
 struct RaceInviteRow: View {
     let race: Race
     let onOpen: () -> Void
@@ -74,8 +74,8 @@ struct RaceInviteRow: View {
             RaceFace(side: race.friend, size: 36)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(race.friend.firstName) wants to race").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: "\(RaceText.name(race.kind)) · \(RaceText.rule(race.kind))")
+                    Text("\(race.friend.firstName) challenged you").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: RaceText.terms(race, today: LocalDate.string(for: .now)))
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -97,7 +97,7 @@ struct RaceInviteRow: View {
 
 /// The invite itself: where the two of you stand, and I'm in or Not now.
 /// Either answer closes it.
-private struct RaceInviteSheet: View {
+struct RaceInviteSheet: View {
     let race: Race
     let sync: SyncService
 

@@ -2,7 +2,7 @@ import Foundation
 import Store
 import Training
 
-/// Everything Runs and walks draws for one filter, worked out once per load
+/// What Cardio draws in miles for one filter, runs, walks or both, worked out once per load
 /// off the main actor, so changing the filter is instant.
 nonisolated struct RunsAndWalksPage: Sendable {
     /// A week that has a run or walk, with its days newest first.
@@ -64,7 +64,9 @@ nonisolated struct RunsAndWalksPage: Sendable {
     }
 
     init(_ all: [RunSummary], kind: RunKind, unit: RunUnit, today: String) {
-        let outings = all.filter { kind.includes(walk: $0.isWalk) }.sorted { $0.startedAt > $1.startedAt }
+        let outings = all.filter { $0.isOnFoot && kind.includes(walk: $0.isWalk) }.sorted {
+            $0.startedAt > $1.startedAt
+        }
         count = outings.count
         chart = RunWeek.last(Self.chartWeeks, of: outings.map(\.outing), through: today)
         let days = RunDay.days(outings, unit: unit)

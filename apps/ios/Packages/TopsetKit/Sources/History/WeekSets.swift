@@ -101,7 +101,7 @@ struct MuscleWeek: Hashable, Identifiable {
     ) -> [MuscleWeek] {
         MuscleCredits(exercise).groups.map { group, _ in
             var byLift: [(name: String, sets: Double)] = []
-            for entry in done {
+            for entry in done where !CardioExercises.isCardio(entry.id) {
                 guard let other = input(entry.id),
                     let credit = MuscleCredits(other).groups.first(where: { $0.0 == group })?.1
                 else { continue }

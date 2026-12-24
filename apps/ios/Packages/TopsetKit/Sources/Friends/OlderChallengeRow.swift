@@ -2,7 +2,7 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// A challenge from before races, in the list: who it is with, whether they
+/// A challenge of an older kind, in the list: who it is with, whether they
 /// have answered, and how it is going. It opens its page.
 struct OlderChallengeRow: View {
     let challenge: ChallengeRecord

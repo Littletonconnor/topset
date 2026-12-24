@@ -4,14 +4,14 @@ import Store
 extension GuideTopic {
     static var friends: [GuideTopic] { adding + racing }
 
-    /// "miles", or "km" for a kilogram lifter, as races say it.
+    /// "miles", or "km" for a kilogram lifter, as challenges say it.
     private static var miles: String { ChallengeArrival.distanceWord }
 
     private static var adding: [GuideTopic] {
         [
             GuideTopic(
                 id: "add-friend", symbol: "person.badge.plus", lift: "kettlebell-swing", title: "Add a friend",
-                text: "Send your link. Once they accept, you see each other's week, new bests and workouts.",
+                text: "Send your link. Once they accept, you see each other's week and can challenge each other.",
                 place: "You › Friends",
                 picture: .rows([
                     GuideRow(lead: .person("Maya"), title: "Maya", detail: "2 of 4 days this week"),
@@ -19,9 +19,9 @@ extension GuideTopic {
                     GuideRow(lead: .symbol("person.badge.plus"), title: "Invite a friend"),
                 ])),
             GuideTopic(
-                id: "bar-and-trail", symbol: "dumbbell", lift: "deadlift", title: "Fill your bar beside friends",
+                id: "bar-and-trail", symbol: "person.2", lift: "deadlift", title: "See your friends' week",
                 text:
-                    "Everyone has a bar as long as their own plan, and each workout puts a plate on it. Walks and runs move you all up one trail. Both start again on Monday.",
+                    "Everyone counts against their own plan, so 3 days against 5 is fair. Walks and runs move you all up one trail. Both start again on Monday.",
                 place: "Today › Friends",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("2 of 4")),
@@ -34,35 +34,46 @@ extension GuideTopic {
     private static var racing: [GuideTopic] {
         [
             GuideTopic(
-                id: "race-workouts", symbol: "flag.checkered", lift: "back-squat", title: "Race on workouts",
+                id: "race-workouts", symbol: "flag.checkered", lift: "back-squat",
+                title: "Climb the week with a friend",
                 text:
-                    "Each of you fills a bar as long as your own plan, so 3 days against 5 is fair. The fullest on Sunday wins.",
-                place: "Today › Friends › Start",
+                    "You start at the foot of one mountain, and the top is your own full plan. Every set takes you higher, and sets past your plan don't count. The highest on Sunday wins.",
+                place: "Today › Friends › +",
                 picture: .rows([
-                    GuideRow(lead: .person("You"), title: "You", trail: .value("2 of 3")),
-                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("3 of 4")),
+                    GuideRow(lead: .person("You"), title: "You", trail: .value("38 of 52 sets")),
+                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("29 of 45 sets")),
                 ])),
             GuideTopic(
-                id: "race-distance", symbol: "figure.walk", lift: "walk", title: "Race on walks and runs",
+                id: "race-lift", symbol: "chart.line.uptrend.xyaxis", lift: "barbell-bench-press",
+                title: "Take on one lift",
+                text:
+                    "Pick a lift you both train, for 4 or 8 weeks. You both start at zero, and the biggest gain in est. max wins. It counts in percent, so your weights stay yours.",
+                place: "Today › Friends › +",
+                picture: .rows([
+                    GuideRow(lead: .person("You"), title: "You", trail: .value("+3.2%")),
+                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("+1.8%")),
+                ])),
+            GuideTopic(
+                id: "race-distance", symbol: "figure.walk", lift: "walk", title: "See who goes furthest",
                 text: "Walking counts the same as running. Whoever has gone furthest on Sunday wins.",
-                place: "Today › Friends › Start",
+                place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("Ana"), title: "Ana", trail: .value("9.2 \(miles)")),
                     GuideRow(lead: .person("You"), title: "You", trail: .value("6.4 \(miles)")),
                 ])),
             GuideTopic(
-                id: "call-off", symbol: "xmark", lift: "plank", title: "Call off a race",
-                text: "Hurt or sick? End it for both of you with no winner, and race again when you're back.",
-                place: "The race › ⋯",
+                id: "call-off", symbol: "xmark", lift: "plank", title: "Call off a challenge",
+                text: "Hurt or sick? End it for both of you with no winner, and start again when you're back.",
+                place: "The challenge › ⋯",
                 picture: .rows([GuideRow(lead: .symbol("xmark"), title: "Call it off")])),
             GuideTopic(
                 id: "trophies", symbol: "trophy", lift: "snatch", title: "See your trophies",
-                text: "Every race you win is kept with its result.",
-                place: "Today › Friends › Past races",
+                text: "Every challenge you win is kept with its result.",
+                place: "Today › Friends › Past challenges",
                 picture: .rows([
-                    GuideRow(lead: .symbol("trophy"), title: "Workouts race won", detail: "With Maya"),
+                    GuideRow(lead: .symbol("trophy"), title: "Workouts challenge won", detail: "With Maya"),
                     GuideRow(
-                        lead: .symbol("trophy"), title: "\(ChallengeArrival.distanceTitle) race won",
+                        lead: .symbol("trophy"), title: "\(ChallengeArrival.distanceTitle) challenge won",
                         detail: "With Ana"),
                 ])),
         ]

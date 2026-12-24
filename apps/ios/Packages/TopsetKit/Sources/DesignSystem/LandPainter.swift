@@ -38,6 +38,11 @@ struct LandPainter {
     /// The far mountains with the left one no taller than the hills in front, for words over the sky on that side.
     static let farUnderWords = [Peak(0.02, 0.72, 0.4, 0.5)] + far.dropFirst()
     static let near = [Peak(0.14, 0.7, 0.45, 0.5), Peak(0.46, 0.78, 0.4, 0.45), Peak(0.88, 0.7, 0.45, 0.5)]
+    /// Both ranges on a widget, where words fill the leading side almost to the ground.
+    static let farLow = [Peak(0.02, 0.8, 0.3, 0.4), Peak(0.3, 0.76, 0.3, 0.35), Peak(0.98, 0.46, 0.5, 0.5)]
+    static let nearLow = [Peak(0.14, 0.81, 0.28, 0.32), Peak(0.46, 0.79, 0.36, 0.4), Peak(0.88, 0.7, 0.45, 0.5)]
+    /// How far down words may reach over the low hills.
+    static let lowSky = 0.76
 
     /// - Parameter depth: how far down the sky goes, when land covers the rest.
     func sky(depth: CGFloat? = nil, in context: GraphicsContext) {

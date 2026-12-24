@@ -4,7 +4,7 @@ import AppIntents
 /// are two intents, so a second tap on an old button changes nothing.
 public nonisolated struct PauseRunIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Pause the run"
-    public static let description = IntentDescription("Pauses the run or walk being tracked.")
+    public static let description = IntentDescription("Pauses the cardio being tracked.")
     public static let isDiscoverable = false
 
     public init() {}
