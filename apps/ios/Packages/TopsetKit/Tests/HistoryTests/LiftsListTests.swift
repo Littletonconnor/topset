@@ -1,9 +1,9 @@
 import Foundation
-import Store
 import Testing
 import Training
 
 @testable import History
+@testable import Store
 
 @Suite("Lifts list")
 struct LiftsListTests {

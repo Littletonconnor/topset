@@ -48,7 +48,7 @@ struct RaceTests {
 
     @Test("the gap is a share of a full bar, or of the longer way walked, and 0 when level")
     func gap() throws {
-        let bars = try #require(race([member("me", days: (0, 3)), member("r", days: (1, 4))]))
+        let bars = try #require(race(.week, [member("me", days: (0, 3)), member("r", days: (1, 4))]))
         #expect(bars.gap == 0.25)
         let trail = try #require(race(.miles, [member("me", metres: 3_000), member("r", metres: 4_000)]))
         #expect(trail.gap == 0.25)

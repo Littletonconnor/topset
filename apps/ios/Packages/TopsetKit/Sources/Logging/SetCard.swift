@@ -34,7 +34,7 @@ struct SetCard: View {
 
     @Environment(\.effortScale) private var effort
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.setCardMoved) private var moved
+    @Environment(\.setCardMoves) private var moves
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -63,7 +63,7 @@ struct SetCard: View {
         .onGeometryChange(for: CheckPlace.Span.self) {
             CheckPlace.Span($0)
         } action: {
-            moved(set.id, $0)
+            moves?.heard(set.id, $0)
         }
     }
 
