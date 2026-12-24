@@ -14,7 +14,7 @@ enum StrengthBars {
         let isDumbbell = Catalog.exercise(id)?.equipment.first == "dumbbell"
         return zip(LiftLevel.Level.allCases, lines).map { level, pounds in
             RackBar(
-                name: FriendsText.level(level.rawValue),
+                name: StrengthText.levelName(level),
                 weight: lifter == nil ? nil : weight(pounds, isDumbbell: isDumbbell, unit: unit),
                 load: isDumbbell
                     ? .dumbbells(size: pounds / (lines.last ?? pounds)) : .plates(plates(pounds, unit: unit)))

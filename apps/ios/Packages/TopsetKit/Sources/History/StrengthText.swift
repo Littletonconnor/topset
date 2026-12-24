@@ -3,12 +3,35 @@ import Foundation
 import Store
 import Training
 
-/// Every line the Strength screen writes, apart from the views so each wording is tested.
+/// Every line a lift's level and its rack write, apart from the views so each wording is tested.
 enum StrengthText {
     /// The words in the sky: one thing large, one line under it.
     struct Header: Equatable {
         let title: String
         let detail: String?
+    }
+
+    /// "Intermediate".
+    nonisolated static func levelName(_ level: LiftLevel.Level) -> String { level.rawValue.capitalized }
+
+    /// "6% in 12 weeks" for a gain of half a percent or more; nil otherwise,
+    /// so a flat or falling lift shows only its level.
+    static func gain(_ percent: Double?) -> String? {
+        guard let percent, percent >= 0.5 else { return nil }
+        return String(localized: "\(Int(percent.rounded()))% in 12 weeks")
+    }
+
+    /// "9% stronger in 12 weeks"; nil for a gain too small to say.
+    static func stronger(_ percent: Double?) -> String? {
+        guard let percent, percent >= 0.5 else { return nil }
+        return String(localized: "\(Int(percent.rounded()))% stronger in 12 weeks")
+    }
+
+    /// The words on the card at the top of a lift's page, where a tap leads to the rest.
+    static func card(_ lift: LiftStanding, now: Date = .now) -> Header {
+        let header = header(lift, now: now)
+        guard lift.reading == .details else { return header }
+        return Header(title: header.title, detail: String(localized: "Add your details"))
     }
 
     static func header(_ lift: LiftStanding, now: Date = .now) -> Header {
@@ -27,10 +50,10 @@ enum StrengthText {
     }
 
     private static func level(_ reading: LiftLevel.Reading, e1rmLb: Double, from: LiftLevel.Level?) -> Header {
-        let name = FriendsText.level(reading.level.rawValue)
+        let name = levelName(reading.level)
         if let from {
             return Header(
-                title: name, detail: String(localized: "Up from \(FriendsText.level(from.rawValue)) today"))
+                title: name, detail: String(localized: "Up from \(levelName(from)) today"))
         }
         guard let next = reading.next else {
             return Header(title: name, detail: String(localized: "The top bar is yours"))
@@ -40,7 +63,7 @@ enum StrengthText {
         let left = max(1, unit.fromPounds(next.atLb - e1rmLb).rounded(.up))
         let load = loadLabel(unit.toPounds(left), unit: unit, whole: true)
         return Header(
-            title: name, detail: String(localized: "\(load) to \(FriendsText.level(next.level.rawValue))"))
+            title: name, detail: String(localized: "\(load) to \(levelName(next.level))"))
     }
 
     private static func gains(_ own: OwnStrength.Lift?) -> Header {
@@ -91,7 +114,7 @@ enum StrengthText {
                 WorkSet(loadLb: set.loadLb, reps: set.reps, rpe: set.rpe).display
             ),
             (String(localized: "Est. max"), loadLabel(set.e1rmLb, whole: true)),
-            (FriendsText.level(reading.level.rawValue), range ?? ""),
+            (levelName(reading.level), range ?? ""),
         ]
     }
 
@@ -102,14 +125,5 @@ enum StrengthText {
             details.bodyweightLb.map { loadLabel($0, whole: true) }, details.age.map { "\($0)" },
         ]
         .compactMap { $0 }.joined(separator: ", ")
-    }
-
-    /// A lift's level beside its name in search, or "9% stronger".
-    static func figure(_ own: OwnStrength.Lift, details: LifterDetails) -> String? {
-        if case .level(let reading, _, _) = LiftStanding.reading(own.id, own: own, details: details) {
-            return FriendsText.level(reading.level.rawValue)
-        }
-        guard let gain = own.gain, gain >= 0.5 else { return nil }
-        return String(localized: "\(Int(gain.rounded()))% stronger")
     }
 }

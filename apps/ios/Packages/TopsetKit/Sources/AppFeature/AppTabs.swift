@@ -1,7 +1,9 @@
 import Activities
 import Contracts
 import DesignSystem
+import Friends
 import Health
+import History
 import Logging
 import Onboarding
 import Programs
@@ -108,6 +110,7 @@ struct AppTabs: View {
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
         .environment(\.zoomNamespace, zoom)
+        .environment(\.addFriendsLink, addFriendsLink)
         .onAppear {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()
@@ -171,6 +174,10 @@ struct AppTabs: View {
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
         .onDisappear { liveSession.end() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
+    }
+
+    private var addFriendsLink: AddFriendsLink {
+        AddFriendsLink { AnyView(AddFriendsSheet(sync: sync) { sheet = .signIn }) }
     }
 
     var accessoryBar: WorkoutAccessoryBar {

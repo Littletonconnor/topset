@@ -32,7 +32,7 @@ extension AppTabs {
             case .review(let proposalID):
                 AnyView(ProposalReviewScreen(proposalID: proposalID) { _ in })
             case .exerciseHistory(let exerciseID):
-                AnyView(ExerciseScreen(exerciseID: exerciseID))
+                AnyView(ExerciseScreen(exerciseID: exerciseID).environment(\.addFriendsLink, nil))
             case .share(let moments):
                 AnyView(ShareSheet(moments: moments))
             case .countsFor(let localDate):

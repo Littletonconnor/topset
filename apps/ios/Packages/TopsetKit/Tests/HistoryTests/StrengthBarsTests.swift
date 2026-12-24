@@ -2,7 +2,7 @@ import DesignSystem
 import Testing
 import Training
 
-@testable import Friends
+@testable import History
 
 @MainActor
 @Suite("The strength rack's bars")

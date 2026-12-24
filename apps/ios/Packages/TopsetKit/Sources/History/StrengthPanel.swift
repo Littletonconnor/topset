@@ -9,7 +9,8 @@ import Training
 struct StrengthPanel: View {
     let lift: LiftStanding
     let colors: [String: PlateColor]
-    let hasFriends: Bool
+    /// Whether to offer adding a friend: only while the lifter has none.
+    let offersFriends: Bool
     let onOpen: (StrengthSheet) -> Void
     let onRate: (OwnStrength.Unrated, Double) -> Void
 
@@ -30,7 +31,7 @@ struct StrengthPanel: View {
         case .level, .hardSet, .gains:
             if !lift.friends.isEmpty {
                 Card { everyone }
-            } else if hasNumbers || !hasFriends {
+            } else if hasNumbers || offersFriends {
                 Card { alone }
             }
         }
@@ -73,18 +74,18 @@ struct StrengthPanel: View {
                     if let max = lift.own?.bestE1RMLb {
                         StatFigure(
                             "Est. max", value: loadLabel(max, whole: true),
-                            delta: FriendsText.gain(lift.own?.gain).map { "+\($0)" })
+                            delta: StrengthText.gain(lift.own?.gain).map { "+\($0)" })
                     }
                 }
             }
-            if !hasFriends {
+            if offersFriends {
                 CardButton("Compare with a friend", .gray) { onOpen(.addFriends) }
             }
         }
     }
 
     static func isAboutGains(_ rows: [StrengthRowRecord]) -> Bool {
-        rows.contains { FriendsText.gain($0.gainPct) != nil }
+        rows.contains { StrengthText.gain($0.gainPct) != nil }
     }
 
     /// The lifter and the first two friends; with more, one friend and See all.
@@ -102,10 +103,12 @@ struct StrengthRow: View {
     var showsLevel = false
 
     static func name(_ row: StrengthRowRecord) -> String {
-        row.me ? String(localized: "You") : FriendsText.firstName(row.displayName)
+        row.me
+            ? String(localized: "You")
+            : (row.displayName.split(separator: " ").first.map(String.init) ?? row.displayName)
     }
 
-    private var level: String? { row.level.map { FriendsText.level($0) } }
+    private var level: String? { row.level.flatMap(LiftLevel.Level.init(rawValue:)).map(StrengthText.levelName) }
 
     var body: some View {
         HStack(spacing: Space.s3) {
@@ -121,7 +124,7 @@ struct StrengthRow: View {
                     }
                 }
             } trailing: {
-                if FriendsText.gain(row.gainPct) != nil, let gain = row.gainPct {
+                if StrengthText.gain(row.gainPct) != nil, let gain = row.gainPct {
                     Label("\(Int(gain.rounded()))%", systemImage: "arrow.up")
                         .labelStyle(.titleAndIcon)
                         .font(.topsetCallout.weight(.semibold))

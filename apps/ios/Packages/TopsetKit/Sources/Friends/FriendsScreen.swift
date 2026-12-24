@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Friends, pushed from its card on Today once the lifter has a friend: what
 /// waits for an answer, the challenges that are on, a face for each friend and
-/// links to past challenges, strength and the month. It reads the phone's copy,
+/// links to past challenges and the month. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
@@ -101,7 +101,7 @@ public struct FriendsScreen: View {
         if week.showsTrail, !races.contains(where: { $0.kind == .distance && $0.stage == .on }) {
             trail(week, people: tab.people)
         }
-        FriendsLinks(tab: tab, challenges: challenges, month: state.month)
+        FriendsLinks(challenges: challenges, month: state.month)
     }
 
     private func trail(_ week: FriendsWeek, people: [FriendRecord]) -> some View {

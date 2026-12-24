@@ -4,13 +4,13 @@ import Store
 import SwiftUI
 import Training
 
-/// One lift on the Strength screen: its rack under an open sky with the
+/// One lift's rack under an open sky with the
 /// lifter's level written on it, and one panel below. The largest text sizes
 /// swap the picture for the same facts in words.
 struct StrengthPage: View {
     let lift: LiftStanding
     let colors: [String: PlateColor]
-    let hasFriends: Bool
+    let offersFriends: Bool
     let light: TrailLight
     /// The status and navigation bars' height.
     let top: CGFloat
@@ -125,6 +125,6 @@ struct StrengthPage: View {
 
     private var panel: some View {
         StrengthPanel(
-            lift: lift, colors: colors, hasFriends: hasFriends, onOpen: onOpen, onRate: onRate)
+            lift: lift, colors: colors, offersFriends: offersFriends, onOpen: onOpen, onRate: onRate)
     }
 }

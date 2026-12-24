@@ -5,7 +5,7 @@ import Testing
 import Training
 
 @testable import Contracts
-@testable import Friends
+@testable import History
 
 @MainActor
 @Suite("Where a lifter stands on a lift")
@@ -18,7 +18,7 @@ struct LiftStandingTests {
     }
 
     static func lift(_ id: String = bench, _ change: (inout OwnStrength.Lift) -> Void = { _ in }) -> OwnStrength.Lift {
-        var lift = OwnStrength.Lift(id: id, lastDay: "2026-12-20")
+        var lift = OwnStrength.Lift(id: id)
         change(&lift)
         return lift
     }

@@ -6,12 +6,10 @@ import Training
 
 /// The page's tabs, section titles and the rows several sections share.
 extension ExerciseScreen {
-    /// The lift's drawing, name, what it works and how sure Topset is of it.
+    /// The lift's picture with its level, and how sure Topset is of the lift.
     var header: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SceneCard(
-                exerciseID, title: Text(verbatim: Catalog.name(exerciseID)), detail: Text(verbatim: subtitle),
-                size: .strip)
+            LiftHeader(exerciseID: exerciseID, subtitle: subtitle)
             VStack(alignment: .leading, spacing: 2) {
                 if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
                     Badge(verbatim: words).padding(.top, Space.s1)
@@ -25,9 +23,9 @@ extension ExerciseScreen {
                     .padding(.top, Space.s1)
                 }
             }
+            .accessibilityElement(children: .combine)
         }
         .padding(.top, Space.s2)
-        .accessibilityElement(children: .combine)
     }
 
     /// A hold's or carry's own best, then Sets a week.

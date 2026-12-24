@@ -39,7 +39,7 @@ struct RackCrowd: Equatable, Identifiable {
         let rows = ids.count > Self.row && layout.step >= Self.roomy ? 2 : 1
         let across = (ids.count + rows - 1) / rows
         // In front of the uprights, clear of the plates.
-        let width = (layout.half + RackLayout.collar) * 2
+        let width = (layout.half + layout.collar) * 2
         let size = Self.size(ids.count, across: across, width: width, step: layout.step)
         let radius = PinOutline.radius(face: size)
         let rise = rows == 1 ? 0 : size + Self.gap

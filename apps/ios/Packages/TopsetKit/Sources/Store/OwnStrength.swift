@@ -2,14 +2,12 @@ import Foundation
 import SwiftData
 import Training
 
-/// How strong the lifter is on every lift they have logged, worked out on this
-/// phone so it is there offline and without friends.
+/// How strong the lifter is on one lift, worked out on this phone so it is
+/// there offline and without friends.
 public struct OwnStrength: Hashable, Sendable {
     public struct Lift: Hashable, Sendable, Identifiable {
         /// A catalog slug.
         public let id: String
-        /// The day it was last logged, "2026-12-24".
-        public let lastDay: String
         /// The set its level comes from.
         public var levelSet: LiftStrength.LevelSet?
         /// The same without today's workouts, to see that today moved the lifter up.
@@ -22,10 +20,7 @@ public struct OwnStrength: Hashable, Sendable {
         /// A set of the last workout that would earn a level, if only it had an RPE.
         public var ask: Unrated?
 
-        public init(id: String, lastDay: String) {
-            self.id = id
-            self.lastDay = lastDay
-        }
+        public init(id: String) { self.id = id }
     }
 
     /// A set with no RPE.
@@ -43,60 +38,68 @@ public struct OwnStrength: Hashable, Sendable {
         }
     }
 
-    /// The last one logged first.
-    public let lifts: [Lift]
+    /// Nil until the lift is logged.
+    public let lift: Lift?
     public let bodyweightLb: Double?
 
-    public init(lifts: [Lift], bodyweightLb: Double?) {
-        self.lifts = lifts
+    public init(lift: Lift?, bodyweightLb: Double?) {
+        self.lift = lift
         self.bodyweightLb = bodyweightLb
-    }
-
-    /// Lifts whose sets are weight and reps, so there is a strength to compare.
-    public static func compares(_ exercise: CatalogExercise) -> Bool {
-        exercise.isLift && [.weightReps, .reps, .assistedReps].contains(exercise.tracking)
     }
 
     /// Reads it on a context of its own, off the main actor.
     @concurrent
-    public static func load(from container: ModelContainer, now: Date = .now) async -> OwnStrength {
-        read(in: ModelContext(container), now: now)
+    public static func load(
+        _ exerciseID: String, from container: ModelContainer, now: Date = .now
+    ) async -> OwnStrength {
+        read(exerciseID, in: ModelContext(container), now: now)
     }
 
-    nonisolated static func read(in context: ModelContext, now: Date = .now) -> OwnStrength {
-        let today = LocalDate.string(for: now)
+    nonisolated static func read(_ exerciseID: String, in context: ModelContext, now: Date = .now) -> OwnStrength {
         let bodyweight = BodyQuery.bodyweight(in: context)
-        let start = now.addingTimeInterval(-Double(LiftStrength.levelDays + 1) * 86_400)
-        let interval = DateInterval(start: start, end: .distantFuture)
-        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
-        // One read of every set, not one for each exercise of each workout.
-        let sets = Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? []
-        let logged = Dictionary(grouping: sets.filter(\.isLogged)) { $0.exercise?.persistentModelID }
-        let pieces = workouts.map { workout in
-            Piece(
-                localDate: workout.localDate,
-                lifts: workout.orderedExercises.map { ($0.exerciseID, logged[$0.persistentModelID] ?? []) })
-        }
+        guard let exercise = Catalog.exercise(exerciseID),
+            let stat = ExerciseStatsQuery.stats(for: exerciseID, in: context)
+        else { return OwnStrength(lift: nil, bodyweightLb: bodyweight) }
+        let today = LocalDate.string(for: now)
+        let days = days(
+            of: exerciseID, since: now.addingTimeInterval(-Double(LiftStrength.levelDays + 1) * 86_400), in: context)
         let history = LiftHistory(
-            pieces.reversed().map { $0.input(bodyweightLb: bodyweight) },
-            catalog: ExerciseCatalog(
-                indexing: Set(pieces.flatMap { $0.lifts.map(\.id) }).compactMap { Catalog.exercise($0)?.input }))
-        let asks = Unrated.newest(in: pieces, today: today)
-        let stats = Diagnostics.attempt { try context.fetch(ExerciseStatsQuery.recent(limit: 5_000)) } ?? []
-        let lifts = stats.compactMap { stat -> Lift? in
-            guard let exercise = Catalog.exercise(stat.exerciseID), compares(exercise) else { return nil }
-            var lift = Lift(id: stat.exerciseID, lastDay: LocalDate.string(for: stat.lastPerformedAt))
-            lift.read(history[stat.exerciseID], today: today)
-            if lift.best == nil {
-                lift.bestE1RMLb = stat.bestE1RMLb
-                if let load = stat.bestSetLoadLb, let reps = stat.bestSetReps {
-                    lift.best = WorkSet(loadLb: load, reps: reps, rpe: stat.bestSetRpe)
-                }
+            days.map { day in
+                SessionInput(
+                    localDate: day.localDate, bodyweightLb: bodyweight,
+                    exercises: [SessionExerciseInput(exerciseId: exerciseID, sets: day.sets.map(\.input))])
+            },
+            catalog: ExerciseCatalog(indexing: [exercise.input]))
+        var lift = Lift(id: exerciseID)
+        lift.read(history[exerciseID], today: today)
+        if lift.best == nil {
+            lift.bestE1RMLb = stat.bestE1RMLb
+            if let load = stat.bestSetLoadLb, let reps = stat.bestSetReps {
+                lift.best = WorkSet(loadLb: load, reps: reps, rpe: stat.bestSetRpe)
             }
-            if lift.levelSet == nil { lift.ask = asks[stat.exerciseID] }
-            return lift
         }
-        return OwnStrength(lifts: lifts, bodyweightLb: bodyweight)
+        if lift.levelSet == nil { lift.ask = days.last.flatMap { Unrated($0, today: today) } }
+        return OwnStrength(lift: lift, bodyweightLb: bodyweight)
+    }
+
+    /// The lift's logged sets in each finished workout since a day, oldest first.
+    private static func days(of exerciseID: String, since start: Date, in context: ModelContext) -> [Day] {
+        let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
+        let entries = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
+        return entries.compactMap { entry -> (start: Date, day: Day)? in
+            guard let workout = entry.workout, workout.status == .completed, workout.startedAt >= start else {
+                return nil
+            }
+            let sets = entry.orderedSets.filter(\.isLogged)
+            return sets.isEmpty ? nil : (workout.startedAt, Day(localDate: workout.localDate, sets: sets))
+        }
+        .sorted { $0.start < $1.start }
+        .map(\.day)
+    }
+
+    fileprivate struct Day {
+        let localDate: String
+        let sets: [WorkoutSet]
     }
 }
 
@@ -117,41 +120,20 @@ extension OwnStrength.Unrated {
     /// How long after a workout the lifter still knows how hard it was, in days.
     static let remembered = 7
 
-    /// Each lift's best set to rate: from its newest workout, when that was
-    /// lately and none of its sets short enough for a level has an RPE.
-    fileprivate static func newest(in pieces: [OwnStrength.Piece], today: String) -> [String: OwnStrength.Unrated] {
-        var asks: [String: OwnStrength.Unrated] = [:]
-        var seen: Set<String> = []
-        for piece in pieces.prefix(while: { LocalDay.daysBetween($0.localDate, today) <= remembered }) {
-            for (id, sets) in piece.lifts where seen.insert(id).inserted {
-                let short = sets.filter {
-                    $0.type.isWork && (1...LiftStrength.levelMaxReps).contains($0.reps ?? 0) && ($0.loadLb ?? 0) > 0
-                }
-                guard !short.contains(where: { $0.rpe != nil }),
-                    let best = short.max(by: { estimate($0) < estimate($1) }), let load = best.loadLb,
-                    let reps = best.reps
-                else { continue }
-                asks[id] = .init(setID: best.id, loadLb: load, reps: reps, localDate: piece.localDate)
-            }
+    /// The best set of the newest workout, when that was lately and none of
+    /// its sets short enough for a level has an RPE.
+    fileprivate init?(_ day: OwnStrength.Day, today: String) {
+        let short = day.sets.filter {
+            $0.type.isWork && (1...LiftStrength.levelMaxReps).contains($0.reps ?? 0) && ($0.loadLb ?? 0) > 0
         }
-        return asks
+        guard LocalDay.daysBetween(day.localDate, today) <= Self.remembered, !short.contains(where: { $0.rpe != nil }),
+            let best = short.max(by: { Self.estimate($0) < Self.estimate($1) }), let load = best.loadLb,
+            let reps = best.reps
+        else { return nil }
+        self.init(setID: best.id, loadLb: load, reps: reps, localDate: day.localDate)
     }
 
     private static func estimate(_ set: WorkoutSet) -> Double {
         E1RM.epley(loadLb: set.loadLb ?? 0, reps: set.reps ?? 0, rir: 0)
-    }
-}
-
-extension OwnStrength {
-    /// One finished workout's logged sets by lift.
-    fileprivate struct Piece {
-        let localDate: String
-        let lifts: [(id: String, sets: [WorkoutSet])]
-
-        func input(bodyweightLb: Double?) -> SessionInput {
-            SessionInput(
-                localDate: localDate, bodyweightLb: bodyweightLb,
-                exercises: lifts.map { SessionExerciseInput(exerciseId: $0.id, sets: $0.sets.map(\.input)) })
-        }
     }
 }

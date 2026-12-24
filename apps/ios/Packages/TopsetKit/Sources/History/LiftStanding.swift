@@ -4,8 +4,8 @@ import Foundation
 import Store
 import Training
 
-/// One lift on the Strength screen, worked out ahead of drawing: where the
-/// lifter stands, what each level takes and who else is on it.
+/// Where a lift stands, worked out ahead of drawing: the
+/// lifter's level, what each level takes and who else is on it.
 struct LiftStanding: Equatable, Identifiable {
     enum Reading: Equatable {
         /// `from` is the level they were on until today, when today moved them up.
@@ -97,11 +97,25 @@ struct LiftStanding: Equatable, Identifiable {
 /// What a level compares: the lifter's sex, body weight and age.
 struct LifterDetails: Equatable {
     /// The lifter's own, for the initial on their face.
-    var name = ""
-    var sex: String?
-    var bodyweightLb: Double?
-    var birthYear: Int?
-    var year = Calendar.current.component(.year, from: .now)
+    let name: String
+    let sex: String?
+    let bodyweightLb: Double?
+    let birthYear: Int?
+    let year: Int
+
+    init(name: String = "", sex: String? = nil, bodyweightLb: Double? = nil, birthYear: Int? = nil, year: Int? = nil) {
+        self.name = name
+        self.sex = sex
+        self.bodyweightLb = bodyweightLb
+        self.birthYear = birthYear
+        self.year = year ?? Calendar.current.component(.year, from: .now)
+    }
+
+    init(_ athlete: Athlete?, bodyweightLb: Double?) {
+        self.init(
+            name: athlete?.displayName ?? "", sex: athlete?.sex, bodyweightLb: bodyweightLb,
+            birthYear: athlete?.birthYear)
+    }
 
     var age: Int? { birthYear.map { year - $0 } }
 

@@ -73,7 +73,7 @@ struct RackPainter {
         let reached = isReached(level)
         let steel = reached ? inks.steel : inks.ahead
         let loaded = plates.reduce(0) { $0 + $1.width * layout.squeeze + RackLayout.gap }
-        let reach = layout.half + RackLayout.collar + loaded + RackLayout.sleeve
+        let reach = layout.half + layout.collar + loaded + layout.sleeve
         box(
             CGRect(x: layout.middle - reach, y: height - 2.6, width: reach * 2, height: 5.2), 2.4, steel, in: context)
         if reached {
@@ -82,7 +82,7 @@ struct RackPainter {
                 .white.opacity(0.6), in: context)
         }
         for side in [CGFloat(-1), 1] {
-            var out = layout.half + RackLayout.collar
+            var out = layout.half + layout.collar
             box(centred(side * (out - 2), height, CGSize(width: 4, height: 12)), 1.4, steel, in: context)
             for plate in plates {
                 let size = CGSize(width: plate.width * layout.squeeze, height: layout.step * 0.86 * plate.height)

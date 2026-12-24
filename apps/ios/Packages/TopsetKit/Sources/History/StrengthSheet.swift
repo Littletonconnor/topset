@@ -3,9 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Everything the Strength screen opens over itself.
+/// Everything a lift's rack opens over itself.
 enum StrengthSheet: Identifiable {
-    case search
     case details
     case levels(LiftStanding)
     case people(title: String, rows: [StrengthRowRecord])
@@ -13,7 +12,6 @@ enum StrengthSheet: Identifiable {
 
     var id: String {
         switch self {
-        case .search: "search"
         case .details: "details"
         case .levels: "levels"
         case .people: "people"
@@ -25,24 +23,19 @@ enum StrengthSheet: Identifiable {
 struct StrengthSheetView: View {
     /// What the sheets need from the screen, and what they hand back.
     struct Actions {
-        let sync: SyncService
         let colors: [String: PlateColor]
-        let onSignIn: () -> Void
-        /// A lift picked in search.
-        let onPick: (String) -> Void
+        /// Adding a friend, which Friends owns.
+        let addFriends: AddFriendsLink?
         /// The lifter's details changed.
         let onSaved: () -> Void
     }
 
     let sheet: StrengthSheet
-    let own: OwnStrength?
     let details: LifterDetails
     let actions: Actions
 
     var body: some View {
         switch sheet {
-        case .search:
-            StrengthSearchSheet(own: own?.lifts ?? [], details: details, onPick: actions.onPick)
         case .details:
             StrengthDetailsSheet(details: details, onSaved: actions.onSaved)
         case .levels(let lift):
@@ -50,7 +43,7 @@ struct StrengthSheetView: View {
         case .people(let title, let rows):
             StrengthPeopleSheet(title: title, rows: rows, colors: actions.colors)
         case .addFriends:
-            AddFriendsSheet(sync: actions.sync, onSignIn: actions.onSignIn)
+            actions.addFriends?.sheet()
         }
     }
 }

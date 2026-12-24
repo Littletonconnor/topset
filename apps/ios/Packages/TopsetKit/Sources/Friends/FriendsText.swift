@@ -23,13 +23,6 @@ enum FriendsText {
         return level.rawValue.prefix(1).uppercased() + level.rawValue.dropFirst()
     }
 
-    /// "6% in 12 weeks" for a gain of half a percent or more; nil otherwise,
-    /// so a flat or falling lift shows only its level.
-    static func gain(_ percent: Double?) -> String? {
-        guard let percent, percent >= 0.5 else { return nil }
-        return "\(Int(percent.rounded()))% in 12 weeks"
-    }
-
     /// "Today", "Yesterday", "Dec 18".
     static func day(_ localDate: String, now: Date = .now, calendar: Calendar = .current) -> String {
         guard let date = LocalDate.date(from: localDate, calendar: calendar) else { return localDate }
