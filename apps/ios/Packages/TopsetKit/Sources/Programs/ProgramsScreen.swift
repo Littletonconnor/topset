@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The Programs tab, a hub: the program running or about to start, drafts
 /// from your AI waiting for a decision, then All programs once there
-/// are two. Each program holds its own goals and weekly check-ins. With nothing running it offers the ways to start one.
+/// are two. Each program holds its own goals and how each week went. With nothing running it offers the ways to start one.
 public struct ProgramsScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
@@ -21,6 +21,8 @@ public struct ProgramsScreen: View {
     /// The workouts done in each week of its program, for the card's stacks.
     @State private var doneByWeek: [Int] = []
     @Binding var newProgram: ProgramStart?
+    /// A week of the running program to open, from Today or a notification; cleared once it is open.
+    @Binding private var openWeek: Int?
     @State private var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
     @State private var copying: Program?
@@ -36,8 +38,13 @@ public struct ProgramsScreen: View {
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
     ///   owns it so onboarding's last step can open the builder or Ask your AI.
-    public init(newProgram: Binding<ProgramStart?>, onRoute: @escaping (ProgramsRoute) -> Void) {
+    ///   `openWeek` is a week of the running program to open on.
+    public init(
+        newProgram: Binding<ProgramStart?>, openWeek: Binding<Int?> = .constant(nil),
+        onRoute: @escaping (ProgramsRoute) -> Void
+    ) {
         _newProgram = newProgram
+        _openWeek = openWeek
         self.onRoute = onRoute
         let now = Date.now
         _recent = Query(
@@ -51,12 +58,8 @@ public struct ProgramsScreen: View {
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
                 .navigationTitle("Programs")
-                .navigationDestination(for: Program.self) { program in
-                    ProgramScreen(
-                        program: program, onRoute: onRoute, onDelete: delete,
-                        onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 },
-                        onChangeLog: { path.append(ProgramsPath.changeLog) })
-                }
+                .navigationDestination(for: Program.self) { programScreen($0) }
+                .navigationDestination(for: OpenedWeek.self) { programScreen($0.program, startWeek: $0.week) }
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
                 .toolbar { newProgramMenu }
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
@@ -69,6 +72,7 @@ public struct ProgramsScreen: View {
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
+        .onChange(of: openWeek, initial: true) { showOpenWeek() }
         .task { await makeHistoryPlan() }
         .onChange(of: nextKey, initial: true) {
             cardNext = nextForCard()
@@ -89,6 +93,13 @@ public struct ProgramsScreen: View {
                 onReview: { onRoute(.review(proposalID: $0)) },
                 onStart: { newProgram = $0 })
         }
+    }
+
+    private func programScreen(_ program: Program, startWeek: Int? = nil) -> some View {
+        ProgramScreen(
+            program: program, startWeek: startWeek, onRoute: onRoute, onDelete: delete,
+            onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 },
+            onChangeLog: { path.append(ProgramsPath.changeLog) })
     }
 
     /// Goes back to the list without animation, then deletes the program, so
@@ -113,6 +124,10 @@ public struct ProgramsScreen: View {
     private func openTour() {
         switch ScreenTour.page(in: "programs") {
         case "program": if let current { path.append(current) }
+        case "week":
+            if let current, let week = CheckInBuilder.weeks(of: current).first {
+                path.append(OpenedWeek(program: current, week: week))
+            }
         case "build": newProgram = .build
         case "ask": newProgram = .ask
         case "find": newProgram = .forMe
@@ -168,6 +183,16 @@ public struct ProgramsScreen: View {
     }
 }
 
+extension ProgramsScreen {
+    /// Opens the running program on the week asked for, over whatever the tab showed.
+    fileprivate func showOpenWeek() {
+        guard let week = openWeek else { return }
+        openWeek = nil
+        guard let current else { return }
+        path = NavigationPath([OpenedWeek(program: current, week: week)])
+    }
+}
+
 /// What the running program's card shows, worked out apart from `body`.
 extension ProgramsScreen {
     /// Changes when a recent workout or the running program's start or version does.
@@ -205,12 +230,6 @@ extension ProgramsScreen {
         let opened = ProgramBook(context: context).opening(next.day, in: current, on: next.date).day
         return ProgramCard.Next(day: opened, date: next.date, label: next.label)
     }
-}
-
-/// Screens pushed from the Programs tab that are not a program.
-enum ProgramsPath: Hashable {
-    case library
-    case changeLog
 }
 
 #Preview {

@@ -21,7 +21,7 @@ export const GetTrainingSummaryInput = z.strictObject({
   series: z
     .boolean()
     .default(false)
-    .describe("Adds the per-week data report charts draw. Off by default to keep check-ins small."),
+    .describe("Adds the per-week data report charts draw. Off by default to keep the answer small."),
 });
 
 const LiftFlags = z.object({ pr: z.array(PrKind), stall: z.boolean(), rpe_drift: z.boolean() });

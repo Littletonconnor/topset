@@ -1,7 +1,7 @@
 import XCTest
 
 /// Today's one blue button is in view the moment Today opens: above the tab
-/// bar, tappable, with no scrolling. A check-in and an AI's draft above
+/// bar, tappable, with no scrolling. How last week went and an AI's draft above
 /// Today's card once pushed Start under the tab bar. `pnpm ios:journey` runs
 /// it, and so does the first `flows` shard.
 final class TodayStartTests: XCTestCase {
@@ -9,8 +9,8 @@ final class TodayStartTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Three weeks in, with the week's check-in and Claude's next-block draft waiting.
-    @MainActor func testStartInViewWithCheckInAndDraft() {
+    /// Three weeks in, with how last week went and Claude's draft of the next program waiting.
+    @MainActor func testStartInViewWithLastWeekAndDraft() {
         checkStart(seed: "week3")
     }
 

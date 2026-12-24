@@ -21,7 +21,7 @@ struct BlockRecapTests {
         #expect(recap.rows.map(\.id) == ["pull-up", "bench"])
         #expect(recap.rows.last?.text == "185 × 8 → 200 × 8")
         #expect(recap.rows.first?.text == "8 → 11 reps")
-        #expect(recap.headline == "2 of 3 lifts went up this block.")
+        #expect(recap.headline == "2 of 3 lifts went up on this program.")
     }
 
     @Test("nothing to compare says nothing")

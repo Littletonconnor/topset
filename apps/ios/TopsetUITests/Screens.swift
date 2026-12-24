@@ -11,7 +11,7 @@ enum Screens {
         "setup-about_you", "setup-first_program", "health", "gym", "import", "connect",
         "home", "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
         "programs-library",
-        "checkin",
+        "programs-week",
         "changelog", "history", "history-calendar", "history-day", "exercise",
         "you", "settings-profile", "settings-units", "settings-training", "settings-connections",
         "settings-health", "settings-notifications", "settings-appearance", "settings-data",

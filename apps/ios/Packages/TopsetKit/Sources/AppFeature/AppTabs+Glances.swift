@@ -32,14 +32,18 @@ extension AppTabs {
         }
     }
 
-    /// The running program's newest check-in, from a link that once opened Reports.
-    func openLatestCheckIn() async {
-        guard let program = ProgramBook(context: context).activeProgram(),
-            let week = CheckInBuilder(context: context).weeks(of: program).first,
-            let checkIn = await CheckInBuilder.build(
-                in: context.container, programID: program.id, week: week, at: .now)
-        else { return }
-        sheet = .checkIn(checkIn)
+    /// The running program on its newest finished week, or this week before one has, from
+    /// Sunday's summary and links that once opened Reports.
+    func openLatestWeek() {
+        guard let program = ProgramBook(context: context).activeProgram() else { return }
+        openWeek(CheckInBuilder.weeks(of: program).first ?? program.calendar?.currentWeek() ?? 1)
+    }
+
+    /// A week of the running program, on the Programs tab.
+    func openWeek(_ week: Int) {
+        sheet = nil
+        selection = .programs
+        programWeek = week
     }
 
     func open(_ link: DeepLink) {
@@ -48,7 +52,7 @@ extension AppTabs {
         case .run: showRun()
         case .exercise(let id): sheet = .exercise(id)
         case .proposal(let id): sheet = .review(id)
-        case .reports: Task { await openLatestCheckIn() }
+        case .reports: openLatestWeek()
         case .friend(let code): sheet = .friendInvite(code)
         case .challengeResult(let id): sheet = .challengeResult(id)
         }

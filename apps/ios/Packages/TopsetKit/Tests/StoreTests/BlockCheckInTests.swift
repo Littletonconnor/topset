@@ -8,10 +8,10 @@ import Training
 @MainActor
 @Suite("Block check-in")
 struct BlockCheckInTests {
-    static func checkIn(changes: [BlockCheckIn.Change] = [], kept: [String] = []) -> BlockCheckIn {
+    static func checkIn(changes: [BlockCheckIn.Change] = []) -> BlockCheckIn {
         BlockCheckIn(
-            programID: "prg_1", block: 2, weeks: 5, purpose: "Build", lighterLastWeek: true,
-            endsOn: ProgramBookTests.day(6), startsOn: ProgramBookTests.day(7), changes: changes, kept: kept)
+            programID: "prg_1", programName: "Upper Lower", weeks: 5, endsOn: ProgramBookTests.day(6),
+            startsOn: ProgramBookTests.day(7), changes: changes)
     }
 
     static let moreSets = BlockCheckIn.Change(
@@ -60,33 +60,19 @@ struct BlockCheckInTests {
         #expect(next.days[0].prescriptions[0].sets == 4)
     }
 
-    @Test("the card counts only changes that are ready")
-    func detail() {
-        let now = ProgramBookTests.day(2)
-        #expect(
-            Self.checkIn().detail(now: now).hasSuffix(
-                "Every muscle is progressing, so block 3 keeps the same sets and lifts."))
-        #expect(
-            Self.checkIn(changes: [Self.moreSets, Self.unpicked]).detail(now: now).hasSuffix(
-                "1 change for block 3, based on how each lift progressed."))
-        #expect(
-            Self.checkIn(changes: [Self.moreSets, Self.newReps]).detail(now: now).hasSuffix(
-                "2 changes for block 3, based on how each lift progressed."))
-    }
-
     @Test("rows read as the canvas draws them")
     func rows() {
-        #expect(Self.moreSets.title == "Chest")
-        #expect(Self.moreSets.value == "12 → 14")
-        #expect(Self.newReps.value == "6–8 → 10–15 reps")
-        #expect(Self.unpicked.value == nil)
+        #expect(Self.moreSets.line == "Chest: 12 → 14 sets a week")
+        #expect(Self.newReps.line == "Incline: 6–8 → 10–15 reps")
         #expect(!Self.unpicked.isReady)
-        #expect(Self.checkIn().summary == "Build · 5 weeks · deload in week 5")
+    }
+
+    @Test("the last day is a weekday in the week ahead, and today on the day")
+    func ends() {
+        let next = Self.checkIn()
+        #expect(next.endsText(now: ProgramBookTests.day(6)) == "today")
         #expect(
-            Self.checkIn(kept: ["Back", "Quads", "Arms"]).keptLine
-                == "Back, quads and arms keep their sets.")
-        #expect(Self.checkIn(kept: ["Back"]).keptLine == "Back keeps its sets.")
-        #expect(Self.checkIn().keptLine == nil)
+            next.endsText(now: ProgramBookTests.day(2)) == next.endsOn.formatted(.dateTime.weekday(.wide)))
     }
 
     @Test("a test week changes the block's length and drops its deload, with no switch")

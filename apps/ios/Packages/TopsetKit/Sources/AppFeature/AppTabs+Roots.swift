@@ -40,8 +40,9 @@ extension AppTabs {
     var programsTab: SteadyTab<some View> {
         var inputs = inputs
         inputs.programStart = programStart?.id
+        inputs.programWeek = programWeek
         return SteadyTab(inputs: inputs) {
-            ProgramsScreen(newProgram: $programStart, onRoute: open)
+            ProgramsScreen(newProgram: $programStart, openWeek: $programWeek, onRoute: open)
                 .pageWidth()
         }
     }

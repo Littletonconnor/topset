@@ -28,7 +28,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Training summary",
     scope: "training:read",
     description:
-      'The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags, and whether a deload is due. Start here for "how is my training going"; mid-week, ask for last_week too, since this_week counts only what is logged so far.',
+      'How training is going. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags, and whether a deload is due. Start here for "how is my training going"; mid-week, ask for last_week too, since this_week counts only what is logged so far.',
     input: summary.GetTrainingSummaryInput,
     output: summary.GetTrainingSummaryOutput,
   }),
@@ -56,7 +56,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Current program",
     scope: "training:read",
     description:
-      "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
+      "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, which week the lifter is in, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
     input: plan.GetProgramInput,
     output: plan.GetProgramOutput,
   }),
@@ -144,7 +144,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Save a progress report",
     scope: "notes:write",
     description:
-      "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
+      "Saves the recap of a week or a program once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
     input: log.SaveReportInput,
     output: log.SaveReportOutput,
   }),

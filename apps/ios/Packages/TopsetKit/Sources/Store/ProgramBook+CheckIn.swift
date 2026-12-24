@@ -26,6 +26,11 @@ extension ProgramBook {
             ["changes": .int(checkIn.changes.count), "switched_off": .int(off.count)])
     }
 
+    /// The changes the lifter switched off, once they said to keep going; nil before.
+    public func answer(to checkIn: BlockCheckIn, defaults: UserDefaults = .standard) -> Set<String>? {
+        BlockReviewer.answer(for: checkIn, defaults: defaults).map(Set.init)
+    }
+
     /// Starts the next block once the active one has ended, working the
     /// check-in out here; the app works it out off the main actor through
     /// `BlockReviewer.ended(in:at:)` and calls `startNextBlock(_:)`.

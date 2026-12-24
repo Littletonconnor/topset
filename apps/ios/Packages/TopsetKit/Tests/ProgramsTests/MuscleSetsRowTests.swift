@@ -5,7 +5,7 @@ import Training
 @testable import Programs
 @testable import Store
 
-@Suite("Check-in: sets per muscle")
+@Suite("Sets per muscle")
 struct MuscleSetsRowTests {
     private func line(_ group: MuscleGroup, _ sets: Double) -> WeeklyCheckIn.MuscleLine {
         WeeklyCheckIn.MuscleLine(group: group, sets: sets, band: Bounds(min: 10, max: 16), answer: .keep)
@@ -18,6 +18,17 @@ struct MuscleSetsRowTests {
         #expect(off.map(\.group) == [.quads, .back])
         #expect(inRange.map(\.group) == [.chest, .arms])
         #expect(MuscleSetsRow.top(lines) == 20)
+    }
+
+    @Test("the row names up to two muscles off their range, low ones first, and counts more")
+    func summary() {
+        #expect(
+            MuscleSetsRow.summary([line(.chest, 12), line(.shoulders, 6), line(.calves, 8)])
+                == "Shoulders and calves are low")
+        #expect(MuscleSetsRow.summary([line(.chest, 6), line(.quads, 20)]) == "Chest is low")
+        #expect(MuscleSetsRow.summary([line(.back, 20), line(.quads, 12)]) == "Back is high")
+        #expect(MuscleSetsRow.summary([line(.back, 4), line(.quads, 5), line(.arms, 6)]) == "3 muscles are low")
+        #expect(MuscleSetsRow.summary([line(.back, 12), line(.quads, 12)]) == "All 2 in range")
     }
 
     @Test("the folded row counts what is in range")

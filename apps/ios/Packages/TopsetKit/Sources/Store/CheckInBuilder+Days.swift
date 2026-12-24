@@ -3,18 +3,8 @@ import Foundation
 import SwiftData
 import Training
 
-/// Days trained against days planned, for one check-in and for the list of them.
+/// Days trained against days planned, for one week.
 extension CheckInBuilder {
-    /// A program's days trained in each week that has any, worked out off the main actor.
-    @concurrent
-    public static func daysTrained(in container: ModelContainer, programID: String) async -> [Int: Int] {
-        let builder = CheckInBuilder(context: ModelContext(container))
-        guard let program = builder.program(programID), let plan = program.current?.plan,
-            let schedule = program.calendar
-        else { return [:] }
-        return builder.daysTrained(plan: plan, schedule: schedule, through: schedule.weeks)
-    }
-
     /// Days trained in each week up to one, never more than planned. Every
     /// lifting workout counts, on the program or not, as new bests do.
     func daysTrained(plan: ProgramSpec, schedule: ProgramCalendar, through week: Int) -> [Int: Int] {

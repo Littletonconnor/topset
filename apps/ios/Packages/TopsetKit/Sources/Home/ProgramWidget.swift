@@ -46,7 +46,7 @@ struct ProgramWidget: View {
     private var verdict: Verdict? {
         guard let program = data.program else { return nil }
         if let starts = program.startsOn { return .neutral("Starts \(starts.formatted(.dateTime.weekday(.wide)))") }
-        if isDone { return .up("Block done") }
+        if isDone { return .up("Program done") }
         // "Week 3 of 8" and the bar already say how far; a weeks-left line would say it a third time.
         return nil
     }

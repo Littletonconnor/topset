@@ -131,7 +131,7 @@ function purposeChange(slot: ReviewSlot, next: BlockPurpose): BlockChange[] {
     return [];
   }
   const reason = clip(
-    `${blockPurposeName(next)} block: ${span(plan.reps)} reps at RPE ${span(plan.rpe)}, ${PURPOSE_WHY[next]}.`,
+    `${blockPurposeName(next)} weeks: ${span(plan.reps)} reps at RPE ${span(plan.rpe)}, ${PURPOSE_WHY[next]}.`,
   );
   return [repsChange(slot, { reps: plan.reps, rpe: plan.rpe }, reason)];
 }
@@ -156,7 +156,7 @@ function slotChange(
     repsChange(
       slot,
       { reps: to },
-      clip(`No new est. max at ${span(slot.reps)} in 2 blocks. ${span(to)} reps for a new stimulus.`),
+      clip(`No new est. max at ${span(slot.reps)} in 2 runs of the program. ${span(to)} reps for a new stimulus.`),
     ),
   ];
 }

@@ -509,7 +509,7 @@
     {
       "name": "get_training_summary",
       "title": "Training summary",
-      "description": "The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags, and whether a deload is due. Start here for \"how is my training going\"; mid-week, ask for last_week too, since this_week counts only what is logged so far.",
+      "description": "How training is going. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags, and whether a deload is due. Start here for \"how is my training going\"; mid-week, ask for last_week too, since this_week counts only what is logged so far.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -586,7 +586,7 @@
           },
           "series": {
             "default": false,
-            "description": "Adds the per-week data report charts draw. Off by default to keep check-ins small.",
+            "description": "Adds the per-week data report charts draw. Off by default to keep the answer small.",
             "type": "boolean"
           }
         },
@@ -3002,7 +3002,7 @@
     {
       "name": "get_program",
       "title": "Current program",
-      "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
+      "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, which week the lifter is in, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -4911,7 +4911,7 @@
             "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
           },
           "kind": {
-            "description": "Only weekly check-ins or block reviews.",
+            "description": "Only weekly recaps (weekly) or program recaps (block).",
             "type": "string",
             "enum": [
               "weekly",
@@ -5239,7 +5239,7 @@
               },
               "ramp": {
                 "default": false,
-                "description": "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+                "description": "Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
                 "type": "boolean"
               },
               "schedule": {
@@ -5321,7 +5321,7 @@
               },
               "focus": {
                 "default": [],
-                "description": "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+                "description": "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
                 "maxItems": 2,
                 "type": "array",
                 "items": {
@@ -6283,7 +6283,7 @@
               },
               "ramp": {
                 "default": false,
-                "description": "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+                "description": "Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
                 "type": "boolean"
               },
               "schedule": {
@@ -6365,7 +6365,7 @@
               },
               "focus": {
                 "default": [],
-                "description": "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+                "description": "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
                 "maxItems": 2,
                 "type": "array",
                 "items": {
@@ -10042,7 +10042,7 @@
               "check_in",
               "debrief"
             ],
-            "description": "note for anything the lifter tells you; debrief after a session; check_in for a weekly check-in you don't save as a report."
+            "description": "note for anything the lifter tells you; debrief after a session; check_in for a weekly recap you don't save as a report."
           },
           "body": {
             "type": "string",
@@ -10166,7 +10166,7 @@
     {
       "name": "save_report",
       "title": "Save a progress report",
-      "description": "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
+      "description": "Saves the recap of a week or a program once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
       "scope": "notes:write",
       "audience": "lifter",
       "annotations": {
@@ -10252,7 +10252,7 @@
                 "comment"
               ]
             },
-            "description": "1–3 lifts for a weekly report, up to 6 for a block, each trained in the period, with one comment each."
+            "description": "1–3 lifts for a weekly report, up to 6 for a program, each trained in the period, with one comment each."
           },
           "volume": {
             "description": "Hard sets per muscle against their targets, in a sentence or two.",
@@ -10265,7 +10265,7 @@
             "maxLength": 280
           },
           "carry_forward": {
-            "description": "Block reports only: up to 3 things to keep doing in the next block.",
+            "description": "Program recaps (block) only: up to 3 things to keep doing next.",
             "maxItems": 3,
             "type": "array",
             "items": {

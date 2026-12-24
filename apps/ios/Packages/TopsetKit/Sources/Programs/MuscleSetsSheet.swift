@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// A muscle's weekly sets from next week on: the choices two sets apart
-/// inside its range or on the way to it, Topset's suggestion marked, and one button to change
+/// inside its range or on the way to it, and one button to change
 /// it. The change is a new version of the program, so the change log undoes it.
 struct MuscleSetsSheet: View {
     let choice: MuscleChoice
@@ -18,7 +18,7 @@ struct MuscleSetsSheet: View {
     init(choice: MuscleChoice, onChange: @escaping (Int) -> Void) {
         self.choice = choice
         self.onChange = onChange
-        _picked = State(initialValue: choice.suggested ?? choice.line.sets)
+        _picked = State(initialValue: choice.line.sets)
     }
 
     var body: some View {
@@ -67,9 +67,6 @@ struct MuscleSetsSheet: View {
             HStack {
                 Text(verbatim: String(localized: "\(HouseText.sets(sets)) sets a week"))
                     .foregroundStyle(Palette.ink)
-                if sets == choice.suggested {
-                    Text("Suggested").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
                 if sets == choice.line.sets {
                     Text("Now").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }

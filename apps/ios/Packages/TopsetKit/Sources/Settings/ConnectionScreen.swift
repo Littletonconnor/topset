@@ -114,7 +114,7 @@ struct ConnectionScreen: View {
         let granted = [
             Ability(scope: "program:propose", title: "Propose programs and changes", symbol: "square.and.pencil"),
             Ability(scope: "log:write", title: "Log workouts you describe", symbol: "dumbbell"),
-            Ability(scope: "notes:write", title: "Save check-ins and notes", symbol: "pencil"),
+            Ability(scope: "notes:write", title: "Save recaps and notes", symbol: "pencil"),
         ]
         return [Ability(scope: "training:read", title: "Read your training", symbol: "chart.bar.doc.horizontal")]
             + granted.filter { scopes.contains($0.scope) }

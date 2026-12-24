@@ -44,12 +44,12 @@ extension AIClient {
         }
     }
 
-    /// "Set up in Claude"; "Copy and open Gemini"; "Copy check-in".
+    /// "Set up in Claude"; "Copy and open Gemini"; "Copy prompt".
     public var homeCheckButtonTitle: String {
         switch scheduleStyle {
         case .askInChat: String(localized: "Set up in \(name)")
         case .askWhenYouLike: String(localized: "Copy and open \(name)")
-        case .pasteIntoTask: String(localized: "Copy check-in")
+        case .pasteIntoTask: String(localized: "Copy prompt")
         }
     }
 
@@ -84,7 +84,7 @@ extension AIClient {
                 (
                     String(localized: "Ask in a chat"),
                     String(
-                        localized: "In Gemini, paste the check-in into a chat.")
+                        localized: "In Gemini, paste the prompt into a chat.")
                 ),
                 (
                     String(localized: "It posts what's due"),
@@ -94,7 +94,7 @@ extension AIClient {
         case .pasteIntoTask:
             [
                 (
-                    String(localized: "Copy the check-in"),
+                    String(localized: "Copy the prompt"),
                     String(localized: "The task runs this each morning.")
                 ),
                 (

@@ -37,11 +37,11 @@ public struct BlockRecap: Equatable, Sendable {
     /// Lifts in the block with at least two sessions to compare.
     public var compared: Int
 
-    /// "4 of 5 lifts went up this block." Nil until a lift has gone up.
+    /// "4 of 5 lifts went up on this program." Nil until a lift has gone up.
     public var headline: String? {
         guard compared > 0, !rows.isEmpty else { return nil }
         return compared == 1 && rows.count == 1
-            ? "Your lift went up this block." : "\(rows.count) of \(compared) lifts went up this block."
+            ? "Your lift went up on this program." : "\(rows.count) of \(compared) lifts went up on this program."
     }
 
     public init(_ lifts: [Lift]) {

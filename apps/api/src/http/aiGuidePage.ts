@@ -31,12 +31,12 @@ const ALLOWED = [
   fold("What your AI can add", `<p>Each shows in Topset with the AI's name, and you can undo it.</p>${ADDS}`),
   fold(
     "What your AI can change",
-    `<p>Programs always wait in Topset until you accept them. One-off changes to a day do too, unless you turn on Accept small tweaks automatically. A new draft replaces the AI's earlier pending one, and a saved check-in replaces its earlier one for the same week. Nothing your AI does deletes a set you logged.</p>${REPLACES}`,
+    `<p>Programs always wait in Topset until you accept them. One-off changes to a day do too, unless you turn on Accept small tweaks automatically. A new draft replaces the AI's earlier pending one, and a saved recap replaces its earlier one for the same week. Nothing your AI does deletes a set you logged.</p>${REPLACES}`,
   ),
 ].join("");
 
 const BODY = `<h1>Topset with your AI</h1>
-<p>Connect Claude, ChatGPT or another AI app, and it can read your training, write your check-ins and draft programs. Programs always wait in Topset for you to accept. Topset works fully without an AI; connecting one adds to it.</p>
+<p>Connect Claude, ChatGPT or another AI app, and it can read your training, write your weekly recaps and draft programs. Programs always wait in Topset for you to accept. Topset works fully without an AI; connecting one adds to it.</p>
 
 <h2>Connect it</h2>
 <p>Sign in to Topset on your iPhone with your email first. Your AI signs in with the same email, so it sees the training you log. Every AI app adds this one address:</p>

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One thing waiting for the lifter's answer on Today: a check-in, an AI's
+/// One thing waiting for the lifter's answer on Today: how last week went, an AI's
 /// draft, a race to answer. Each feature makes its own, and Home lists them
 /// together, so every one reads and works the same way.
 public struct WaitingItem: Identifiable {
@@ -74,8 +74,8 @@ public struct WaitingRow: View {
     VStack(spacing: 0) {
         WaitingRow(
             WaitingItem(
-                id: "1", title: "Week 3 check-in", detail: "2 of 4 days", button: "Read",
-                mark: Image(systemName: "checklist")
+                id: "1", title: "How week 3 went", detail: "4 of 4 workouts · 1 suggestion", button: "See",
+                mark: Image(systemName: "calendar")
             ) {})
         WaitingRow(
             WaitingItem(

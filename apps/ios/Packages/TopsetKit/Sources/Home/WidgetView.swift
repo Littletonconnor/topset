@@ -74,7 +74,7 @@ extension WidgetType {
         case .calendar: String(localized: "When did I lift?")
         case .records: String(localized: "What did I beat?")
         case .volume: String(localized: "Is each muscle getting enough?")
-        case .program: String(localized: "Where am I in the block?")
+        case .program: String(localized: "Where am I in my program?")
         case .consistency: String(localized: "Do I show up?")
         case .recovery: String(localized: "Am I sleeping enough?")
         case .bodyweight: String(localized: "Where is my weight heading?")

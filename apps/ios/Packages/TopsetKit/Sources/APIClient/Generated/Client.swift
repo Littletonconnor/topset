@@ -2210,7 +2210,7 @@ package struct Client: APIProtocol {
             }
         )
     }
-    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     ///
     /// - Remark: HTTP `GET /v1/reports`.
     /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
@@ -3238,7 +3238,7 @@ package struct Client: APIProtocol {
             }
         )
     }
-    /// Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.
+    /// Sets auto-accept, saved recaps and health sharing for one connection. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/connections/{id}/preferences`.
     /// - Remark: Generated from `#/paths//v1/connections/{id}/preferences/put(putConnectionPreferences)`.

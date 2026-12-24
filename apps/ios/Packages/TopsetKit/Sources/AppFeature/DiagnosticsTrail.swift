@@ -66,7 +66,7 @@ extension AppSheet {
         case .health: "health"
         case .addCardio: "addCardio"
         case .cardio: "cardio"
-        case .checkIn: "checkIn"
+        case .whatsNext: "whatsNext"
         case .recap: "recap"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
