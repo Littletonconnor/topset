@@ -44,6 +44,8 @@ struct ProgramScreen: View {
     @State var openings: [String: OpeningDay] = [:]
     /// The top set of each of the selected week's days done, by day key.
     @State var results: [String: String] = [:]
+    /// The day Start opens, worked out when the day turns or what it reads changes, never in `body`.
+    @State var nextDay: ProgramDay?
     /// The workouts done in each week, for the stacks.
     @State var doneByWeek: [Int] = []
     @State private var editing = false
@@ -226,15 +228,5 @@ extension ProgramScreen {
         guard isActive else { return nil }
         let now = Date.now
         return proposals.first { $0.kind == .programChange && $0.isPending(now: now) }
-    }
-
-    /// Today's day if it is still to do, else the next one not yet done, with
-    /// this week's rest and moved days counted.
-    private var nextDay: ProgramDay? {
-        guard let plan = program.current?.plan, let calendar = program.calendar else { return nil }
-        let log = ProgramLog(programID: program.id, workouts: workouts)
-        let changes = ProgramBook(context: context).changesAhead(in: program)
-        return calendar.upNext(plan.days, log: log, from: .now, changes: changes)?.day
-            ?? ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar)
     }
 }

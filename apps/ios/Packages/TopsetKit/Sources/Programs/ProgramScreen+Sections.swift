@@ -10,11 +10,23 @@ extension ProgramScreen {
         let now = program.calendar?.currentWeek() ?? 1
         week = now
         followedWeek = now
+        nextDay = dayUpNext()
+    }
+
+    /// Today's day if it is still to do, else the next one not yet done, with
+    /// this week's rest and moved days counted.
+    private func dayUpNext() -> ProgramDay? {
+        guard let plan = program.current?.plan, let calendar = program.calendar else { return nil }
+        let log = ProgramLog(programID: program.id, workouts: workouts)
+        let changes = ProgramBook(context: context).changesAhead(in: program)
+        return calendar.upNext(plan.days, log: log, from: .now, changes: changes)?.day
+            ?? ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar)
     }
 
     /// A screen left open overnight: once today is in a new week, select it,
     /// unless the lifter had moved to another week.
     func followToday() {
+        nextDay = dayUpNext()
         let now = program.calendar?.currentWeek() ?? 1
         guard now != followedWeek else { return }
         if week == followedWeek { week = now }
@@ -117,6 +129,7 @@ extension ProgramScreen {
     func loadOpenings() {
         results = topSets()
         doneByWeek = stacks()
+        nextDay = dayUpNext()
         guard isActive, week >= (currentWeek ?? 1), let days = program.current?.plan.days else {
             openings = [:]
             return
