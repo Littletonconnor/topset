@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// A friend's page: them on their last lift, their week on their own bar, the
-/// lifts you both log on a hill of levels, and their recent workouts with Cheer. Opens from the
+/// lifts you both log on a hill of levels, and their recent workouts. Opens from the
 /// last copy on the phone and reads a fresh one behind it. The ⋯ menu holds
 /// Remove friend, Block and Report. Race starts one with them, and
 /// the header carries your record against them over a case of their trophies.
@@ -18,7 +18,6 @@ struct FriendPageScreen: View {
     @Query private var pages: [FriendPageState]
     @Query private var states: [FriendsState]
     @State private var asking: FriendAction?
-    @State private var cheers = 0
     @State private var racing = false
     @State private var week = FriendsWeek.empty
 
@@ -56,8 +55,7 @@ struct FriendPageScreen: View {
                             SectionLabel("Workouts")
                             ForEach(page.workouts) { workout in
                                 FriendWorkoutCard(
-                                    workout: workout, meID: me?.athleteID, color: week.colors[friendID]
-                                ) { cheer(workout) }
+                                    workout: workout, meID: me?.athleteID, color: week.colors[friendID])
                             }
                         }
                     }
@@ -91,7 +89,6 @@ struct FriendPageScreen: View {
         }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }
-        .cue(.lightTap, trigger: cheers)
     }
 
     private func header(_ friend: FriendRecord) -> some View {
@@ -106,14 +103,6 @@ struct FriendPageScreen: View {
 
     private func person(_ friend: FriendRecord) -> StrengthHill.Person {
         StrengthHill.Person(id: friend.id, name: friend.displayName, level: nil, color: week.colors[friend.id])
-    }
-
-    private func cheer(_ workout: FriendWorkoutRecord) {
-        guard let me else { return }
-        if !workout.cheered { cheers += 1 }
-        FriendsBook(context: context).toggleCheer(
-            workout, me: CheererRecord(athleteID: me.athleteID, displayName: me.displayName))
-        sync.schedule()
     }
 
     private func act(_ action: FriendAction, reason: FriendReportRecord.Reason?) {

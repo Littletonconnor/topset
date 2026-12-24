@@ -52,13 +52,4 @@ extension TopsetAPI {
     public func reportFriend(_ id: String, report: FriendReportRecord) async throws {
         try await send(.reportFriend(id: id), body: report)
     }
-
-    /// A workout that is no longer there to cheer answers 404, which counts as done.
-    public func cheer(friend id: String, session: String) async throws {
-        try await send(.cheerWorkout(id: id, sessionId: session), alsoAccepting: [404])
-    }
-
-    public func uncheer(friend id: String, session: String) async throws {
-        try await send(.uncheerWorkout(id: id, sessionId: session))
-    }
 }

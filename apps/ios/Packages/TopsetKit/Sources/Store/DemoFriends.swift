@@ -26,7 +26,7 @@ struct DemoFriends {
 
     private let today: Date
     private let monday: Date
-    /// The lifter's last workout on the phone, which Riley cheered.
+    /// The lifter's last workout on the phone.
     private let lastWorkout: String
     /// Everyone's planned workouts are done, for the full bar's page.
     private let barIsFull: Bool
@@ -69,7 +69,7 @@ extension DemoFriends {
     // MARK: Friends
 
     /// Everyone's week with its bar and trail, a workout from each of three
-    /// friends, the lifter's own with its cheer, and two strength boards.
+    /// friends, the lifter's own, and two strength boards.
     var tab: FriendsTabRecord? {
         read([
             "people": [
@@ -171,7 +171,7 @@ extension DemoFriends {
     private var rileyWorkout: JSON {
         [
             "session_id": "ses_riley", "athlete_id": Self.riley.id, "display_name": Self.riley.name, "name": "Push",
-            "local_date": ago(0), "minutes": 52, "cheered": false, "cheered_by": [],
+            "local_date": ago(0), "minutes": 52,
             "lifts": [
                 [
                     "exercise_id": "barbell-bench-press", "new_best": true,
@@ -185,8 +185,7 @@ extension DemoFriends {
     private var mayaWalk: JSON {
         [
             "session_id": "ses_maya", "athlete_id": Self.maya.id, "display_name": Self.maya.name, "name": "Walk",
-            "local_date": ago(1), "minutes": 56, "metres": 4989, "cheered": true,
-            "cheered_by": [["athlete_id": Self.sam.id, "display_name": Self.sam.name]],
+            "local_date": ago(1), "minutes": 56, "metres": 4989,
             "lifts": [["exercise_id": "walk", "new_best": false]],
         ]
     }
@@ -194,7 +193,7 @@ extension DemoFriends {
     private var joWorkout: JSON {
         [
             "session_id": "ses_jo", "athlete_id": Self.jo.id, "display_name": Self.jo.name, "name": "Upper",
-            "local_date": ago(2), "minutes": 49, "cheered": false, "cheered_by": [],
+            "local_date": ago(2), "minutes": 49,
             "lifts": [["exercise_id": "barbell-row", "new_best": false]],
         ]
     }
@@ -222,8 +221,7 @@ extension DemoFriends {
     private var samWorkout: JSON {
         [
             "session_id": lastWorkout, "athlete_id": Self.sam.id, "display_name": Self.sam.name, "name": "Upper",
-            "local_date": ago(1), "minutes": 58, "cheered": false,
-            "cheered_by": [["athlete_id": Self.riley.id, "display_name": Self.riley.name]],
+            "local_date": ago(1), "minutes": 58,
             "lifts": [["exercise_id": "barbell-bench-press", "new_best": true]],
         ]
     }
