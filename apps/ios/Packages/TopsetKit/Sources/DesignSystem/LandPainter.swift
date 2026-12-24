@@ -35,6 +35,8 @@ struct LandPainter {
     let sun: CGRect
 
     static let far = [Peak(0.02, 0.5, 0.4, 0.5), Peak(0.3, 0.66, 0.4, 0.4), Peak(0.98, 0.46, 0.5, 0.5)]
+    /// The far mountains with the left one no taller than the hills in front, for words over the sky on that side.
+    static let farUnderWords = [Peak(0.02, 0.72, 0.4, 0.5)] + far.dropFirst()
     static let near = [Peak(0.14, 0.7, 0.45, 0.5), Peak(0.46, 0.78, 0.4, 0.45), Peak(0.88, 0.7, 0.45, 0.5)]
 
     /// - Parameter depth: how far down the sky goes, when land covers the rest.

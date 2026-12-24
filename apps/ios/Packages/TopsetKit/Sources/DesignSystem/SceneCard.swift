@@ -82,7 +82,7 @@ public nonisolated enum SceneSize: Sendable {
     var height: CGFloat { self == .card ? 132 : 88 }
 
     /// How much of a scene is sky, from the top down to the near hills.
-    static let sky = 0.68
+    static let sky = 0.64
 
     /// How tall the scene is so `words` of this height end above the hills.
     func height(words: CGFloat) -> CGFloat { max(height, (words / Self.sky).rounded(.up)) }

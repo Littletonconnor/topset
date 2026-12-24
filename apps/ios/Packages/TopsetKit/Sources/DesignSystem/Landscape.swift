@@ -28,7 +28,8 @@ public struct Landscape: View {
             let floor = layout?.floor ?? size.height * 0.86
             let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
             painter.sky(in: context)
-            painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: floor + 4), in: context)
+            let far = layout?.hasWordsBeside == true ? LandPainter.farUnderWords : LandPainter.far
+            painter.mountains(.init(peaks: far, inks: light.far, foot: floor + 4), in: context)
             painter.mountains(.init(peaks: LandPainter.near, inks: light.near, foot: floor + 6, seed: 40), in: context)
             context.fill(LandPainter.below(size, edge), with: .color(light.ground))
             context.stroke(
