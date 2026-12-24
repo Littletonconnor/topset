@@ -1162,6 +1162,11 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ### iOS check: next
 
+- [x] 🤖 Take the generated API types and client out of the app. 50,000 lines
+      that only one test used sat in `Contracts` and `APIClient`, which nearly
+      every module waits for: `Contracts` took 56 seconds to compile on Linux
+      with them and 8 without. The types and their test now build on Linux
+      only (`apps/ios/Packages/APITypes`).
 - [x] 🤖 Tried the tests and the app build as two jobs side by side:
       compiling the tests took over 13 minutes beside the app build against
       4.6 alone, twice in a row, so they share one job again.

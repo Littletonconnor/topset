@@ -19,15 +19,15 @@ test("a missing pin file is named", () => {
 test("the formatter and linter skip build output and generated code, but not the tests of generated code", () => {
   const files = [
     "apps/ios/Packages/TopsetKit/Sources/Store/WorkoutLog.swift",
-    "apps/ios/Packages/TopsetKit/Tests/ContractsTests/Generated/TypesTests.swift",
-    "apps/ios/Packages/TopsetKit/Sources/Contracts/Generated/Types.swift",
+    "apps/ios/Packages/APITypes/Tests/APITypesTests/Generated/TypesTests.swift",
+    "apps/ios/Packages/APITypes/Sources/APITypes/Generated/Types.swift",
     "apps/ios/build/linux/Package.swift",
     "apps/ios/Packages/TopsetKit/.build/checkouts/x.swift",
     "README.md",
   ];
   expect(ownedSwiftFiles(files)).toEqual([
     "apps/ios/Packages/TopsetKit/Sources/Store/WorkoutLog.swift",
-    "apps/ios/Packages/TopsetKit/Tests/ContractsTests/Generated/TypesTests.swift",
+    "apps/ios/Packages/APITypes/Tests/APITypesTests/Generated/TypesTests.swift",
   ]);
 });
 

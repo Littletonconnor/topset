@@ -1,7 +1,8 @@
+import Contracts
 import Foundation
 import Testing
 
-@testable import Contracts
+@testable import APITypes
 
 /// The generated API types read every payload the schema package says is valid,
 /// and every payload a released app version sent, so a Zod change the Swift
@@ -44,9 +45,9 @@ struct TypesTests {
 
     static let fixtures: URL = URL(filePath: #filePath).resolvingSymlinksInPath()
         .deletingLastPathComponent()  // Generated
-        .deletingLastPathComponent()  // ContractsTests
+        .deletingLastPathComponent()  // APITypesTests
         .deletingLastPathComponent()  // Tests
-        .deletingLastPathComponent()  // TopsetKit
+        .deletingLastPathComponent()  // APITypes
         .deletingLastPathComponent()  // Packages
         .deletingLastPathComponent()  // ios
         .deletingLastPathComponent()  // apps

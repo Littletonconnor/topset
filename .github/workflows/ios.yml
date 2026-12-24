@@ -27,6 +27,8 @@ on:
       - ".swift-format"
       - ".github/workflows/ios.yml"
       - "!**/*.md"
+      # The generated API types, which only Linux builds.
+      - "!apps/ios/Packages/APITypes/**"
   push:
     branches: [main]
     paths:
@@ -38,6 +40,8 @@ on:
       - ".xcode-version"
       - ".github/workflows/ios.yml"
       - "!**/*.md"
+      # The generated API types, which only Linux builds.
+      - "!apps/ios/Packages/APITypes/**"
   workflow_dispatch:
 
 # A newer push to a pull request cancels the older run. On main every run
@@ -80,16 +84,9 @@ jobs:
           DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
           DEVELOPER_DIR="$xcode/Contents/Developer" swift --version
 
-      # A cold simulator takes about three minutes to boot on this runner, so
-      # it boots in the background while the tests compile, which never wait
-      # for it. Running the tests waits for it.
-      - name: Boot the simulator
-        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
-
-      # Resolved packages, keyed on the manifest and its lock file: two small
-      # Apple repositories and Sentry's prebuilt framework, about 100 MB
-      # compressed. Sentry used to come as its whole git repository, which
-      # made this cache a gigabyte and took over two minutes to restore.
+      # Resolved packages, keyed on the manifest: Sentry's prebuilt
+      # framework. It used to come as its whole git repository, which made this
+      # cache a gigabyte and took over two minutes to restore.
       - id: packages
         uses: actions/cache/restore@v6
         with:
@@ -115,6 +112,17 @@ jobs:
           picked=$(node scripts/swiftTests.ts | tr '\n' ' ' | xargs)
           echo "ONLY_TESTING=${picked:-none}" >> "$GITHUB_ENV"
 
+      # A cold simulator takes about three minutes to boot on this runner, so
+      # it boots in the background while the tests compile, which never wait
+      # for it. Running the tests waits for it. It starts last: beside it the
+      # quick steps above took up to six minutes instead of seconds. Spotlight
+      # is turned off first, because it indexes everything the boot and the
+      # build write.
+      - name: Boot the simulator
+        run: |
+          sudo mdutil -a -i off >/dev/null || true
+          nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
+
       # Builds the app, its extensions and every test in one pass, then runs
       # the tests. A compile error anywhere fails this step.
       - name: Build the app and test TopsetKit
@@ -125,7 +133,7 @@ jobs:
       # only on success went unsaved through a day of red main runs, so every
       # run resolved the packages from scratch.
       - uses: actions/cache/save@v6
-        if: ${{ !cancelled() && steps.packages.outputs.cache-hit != 'true' && hashFiles('apps/ios/build/DerivedData/SourcePackages/checkouts/**/Package.swift') != '' }}
+        if: ${{ !cancelled() && steps.packages.outputs.cache-hit != 'true' && hashFiles('apps/ios/build/DerivedData/SourcePackages/artifacts/**/Info.plist') != '' }}
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: ${{ steps.packages.outputs.cache-primary-key }}
