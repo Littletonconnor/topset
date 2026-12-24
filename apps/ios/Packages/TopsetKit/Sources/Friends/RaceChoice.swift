@@ -1,11 +1,14 @@
 import DesignSystem
 import SwiftUI
 
-/// What a challenge is on: its picture with the two of you as you stand now,
-/// or for all cardio the lifter on a bike, since a friend's minutes show once it starts.
+/// What a challenge is on: its picture with the two of you as you stand now, the lift
+/// you would both start on, or for all cardio the lifter on a bike, since a friend's
+/// minutes show once it starts.
 struct RaceChoice: View {
     let kind: Race.Kind
     let sides: [Race.Side]
+    /// A lift you both train, for One lift's picture.
+    let exerciseID: String?
     let picked: Bool
     let action: () -> Void
 
@@ -34,23 +37,20 @@ struct RaceChoice: View {
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// The words stand on the sky, or over the two lines.
-    @ViewBuilder
     private var picture: some View {
+        let light = TrailLight(at: .now)
+        return scene(light)
+            .frame(height: 160)
+            .overlay(alignment: .topLeading) { words.trailInk(light).inFixedShape() }
+    }
+
+    @ViewBuilder
+    private func scene(_ light: TrailLight) -> some View {
         switch kind {
-        case .workouts, .distance:
-            RacePicture(kind: kind, sides: sides, faceSize: 32)
-                .frame(height: 160)
-                .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
+        case .workouts, .lift, .distance:
+            RacePicture(kind: kind, sides: sides, exerciseID: exerciseID, faceSize: 32)
         case .minutes:
-            LiftScene("spin-bike", light: TrailLight(at: .now), across: 0.76)
-                .frame(height: 160)
-                .overlay(alignment: .topLeading) { words.trailInk(TrailLight(at: .now)).inFixedShape() }
-        case .lift:
-            VStack(alignment: .leading, spacing: 0) {
-                words.foregroundStyle(Palette.ink)
-                RacePicture(kind: kind, sides: sides, faceSize: 32).frame(height: 96)
-            }
+            LiftScene("spin-bike", light: light, across: 0.76)
         }
     }
 

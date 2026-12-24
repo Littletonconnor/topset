@@ -13,7 +13,7 @@ struct RaceStart: Identifiable {
 
 /// Start a challenge on one screen: tap a face, tap what it is on, lifting
 /// or cardio, send. Each picture shows where the two of you stand now, which is where one over this
-/// week begins. One lift asks which on a second page.
+/// week begins. One lift starts you both at zero, and asks which on a second page.
 struct RaceStartSheet: View {
     let sync: SyncService
     let onSignIn: (() -> Void)?
@@ -86,6 +86,8 @@ struct RaceStartSheet: View {
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
+            // A section's title would show around the close button.
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .safeAreaBar(edge: .bottom) {
                 PrimaryButton(sendTitle(friends), detail: nil) {
                     if kind == .lift { pickingLift = true } else { send() }
@@ -103,7 +105,7 @@ struct RaceStartSheet: View {
 
     private func choices(_ kinds: [Race.Kind]) -> some View {
         ForEach(kinds, id: \.self) { option in
-            RaceChoice(kind: option, sides: sides, picked: kind == option) {
+            RaceChoice(kind: option, sides: sides, exerciseID: lifts.first?.exerciseID, picked: kind == option) {
                 Motion.animate(.tap) { kind = option }
                 refusal = nil
             }
@@ -126,12 +128,7 @@ struct RaceStartSheet: View {
 
     private var sides: [Race.Side] {
         tab.people.filter { $0.me || $0.athleteID == friendID }.sorted { $0.me && !$1.me }.map { person in
-            var side = Race.Side(person.athleteID, name: person.displayName, me: person.me, week: week)
-            // Their last 12 weeks on a lift they share, as One lift would draw it.
-            let lift = lifts.first
-            let gain = max(0, (person.me ? lift?.myGainPct : lift?.theirGainPct) ?? 0)
-            side.gains = gain > 0 ? [.start, .init(along: 0.85, gain: gain)] : [.start]
-            return side
+            Race.Side(person.athleteID, name: person.displayName, me: person.me, week: week)
         }
     }
 
