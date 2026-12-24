@@ -18,6 +18,16 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case reps
         /// Percent the est. max moved from the range's first workout, for a friend who keeps weights private.
         case gain
+        /// Average speed over a ride, in the lifter's miles or kilometres an hour.
+        case speed
+        /// The time 500 m takes on a rower, ski erg or in the water: less of it is progress.
+        case splitTime
+
+        /// Progress goes down.
+        var lessIsBetter: Bool { self == .help || self == .splitTime }
+
+        /// A weight holds until the next step up; a speed is only what that ride was.
+        var isSteady: Bool { self != .speed && self != .splitTime }
 
         var title: String {
             switch self {
@@ -26,21 +36,29 @@ nonisolated struct LiftDots: Hashable, Sendable {
             case .help: String(localized: "Help")
             case .reps: String(localized: "Most reps")
             case .gain: String(localized: "Gain")
+            case .speed: String(localized: "Average speed")
+            case .splitTime: String(localized: "500 m time")
             }
         }
 
-        /// "lb", "kg", "reps" or "rep"; nil for a percent, which carries its own sign.
+        /// "lb", "kg", "reps", "rep" or "mph"; nil for a percent, which carries its own sign, and a time.
         func unit(_ value: Double) -> String? {
             switch self {
             case .weight, .added, .help: WeightUnit.current.symbol
             case .reps: value == 1 ? String(localized: "rep") : String(localized: "reps")
-            case .gain: nil
+            case .speed: RunFigure.speedUnit(RunUnit(.current))
+            case .gain, .splitTime: nil
             }
         }
 
-        /// "215", or "+6.1%".
+        /// "215", "+6.1%", "13.4" or "2:05".
         func number(_ value: Double) -> String {
-            self == .gain ? "\(value > 0 ? "+" : "")\(decimalText(value))%" : decimalText(value)
+            switch self {
+            case .weight, .added, .help, .reps: decimalText(value)
+            case .gain: "\(value > 0 ? "+" : "")\(decimalText(value))%"
+            case .speed: RunFigure.speedText(value)
+            case .splitTime: timeText(value)
+            }
         }
     }
 
@@ -146,7 +164,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case .added: return shown(work.map { $0.loadLb ?? 0 }.max() ?? 0)
         case .help: return shown(work.map { $0.loadLb ?? 0 }.min() ?? 0)
         case .reps: return work.compactMap(\.reps).max().map(Double.init)
-        case .gain: return nil
+        case .gain, .speed, .splitTime: return nil
         }
     }
 

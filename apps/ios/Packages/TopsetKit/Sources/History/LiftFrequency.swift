@@ -2,7 +2,7 @@ import Foundation
 import Store
 import Training
 
-/// How often a lift was done over a range: "48 of 51 weeks" and "56 workouts".
+/// How often a lift or a kind of cardio was done over a range: "48 of 51 weeks" and "56 workouts".
 /// A count of weeks, never a streak, so a week off costs nothing.
 nonisolated struct LiftFrequency: Hashable, Sendable {
     /// "48", or "2" while there are too few weeks to count.
@@ -21,17 +21,23 @@ nonisolated struct LiftFrequency: Hashable, Sendable {
     ///   - history: every workout with the lift.
     ///   - start: the range's first day; weeks before the first workout ever don't count.
     init(_ history: ExerciseHistory, since start: Date, now: Date = .now, calendar: Calendar = .iso) {
-        let dates = history.sessions.map(\.date).filter { $0 >= start }
+        self.init(history.sessions.map(\.date), of: .workout, since: start, now: now, calendar: calendar)
+    }
+
+    /// - Parameters:
+    ///   - all: the day of every one, newest first.
+    ///   - noun: what one is called: a workout, a ride, a class.
+    init(_ all: [Date], of noun: SessionNoun, since start: Date, now: Date = .now, calendar: Calendar = .iso) {
+        let dates = all.filter { $0 >= start }
         let done = Set(dates.compactMap { calendar.dateInterval(of: .weekOfYear, for: $0)?.start })
-        let first = max(start, history.sessions.last?.date ?? now)
+        let first = max(start, all.last ?? now)
         let weeks = Self.weeks(from: first, to: now, done: done, calendar: calendar)
         let count = dates.count
-        let workouts = String(localized: "\(count) \(count == 1 ? "workout" : "workouts")")
         let days = Set(dates.map { calendar.component(.weekday, from: $0) })
         let only = days.count == 1 ? days.first.map { Self.weekdays[$0 - 1] } : nil
         guard weeks >= Self.countsWeeksFrom else {
             value = "\(count)"
-            unit = count == 1 ? String(localized: "workout") : String(localized: "workouts")
+            unit = noun.word(count)
             detail = Self.early(dates, only: only, weeks: done.count)
             return
         }
@@ -40,7 +46,7 @@ nonisolated struct LiftFrequency: Hashable, Sendable {
         if let only, done.count == weeks, count == weeks {
             detail = String(localized: "Every \(only)")
         } else {
-            detail = workouts
+            detail = noun.count(count)
         }
     }
 

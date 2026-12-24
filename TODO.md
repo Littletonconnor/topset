@@ -1521,6 +1521,9 @@ first, everything below" on 24 Dec.
 - [x] 🤖 Every kind comes in from Apple Health, with or without a distance.
 - [x] 🤖 History's Cardio page in time a week; runs and walks keep their miles.
 - [x] 🤖 `get_sessions` gives cardio its minutes, heart rate zones and effort.
+- [x] 🤖 A bike's, rower's, class's or swim's own page: a dot each time at its
+      speed (500 m time, or time a week for a class), every one opening from its
+      row. `log_session` keeps heart rate and effort.
 
 ## How to do each exercise
 

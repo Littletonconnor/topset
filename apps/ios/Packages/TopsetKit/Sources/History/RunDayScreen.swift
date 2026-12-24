@@ -9,8 +9,8 @@ import Training
 /// the time it started, leading to its own page.
 struct RunDayScreen: View {
     let day: RunDay
-    /// The records a run or walk still holds, for its page.
-    let records: (RunSummary) -> [RunsAndWalksPage.Record]
+    /// The page of one of them.
+    let page: (RunSummary) -> RunScreen
     @State private var opened: RunSummary?
     private let words = RunningWords()
 
@@ -58,7 +58,7 @@ struct RunDayScreen: View {
         .titleOnScroll(title, after: 48)
         .background(Palette.bg)
         .navigationDestination(item: $opened) { run in
-            RunScreen(run: run, records: records(run))
+            page(run)
         }
     }
 

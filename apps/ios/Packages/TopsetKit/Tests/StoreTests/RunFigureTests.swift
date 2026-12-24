@@ -50,4 +50,12 @@ struct RunFigureTests {
         #expect(figures.map(\.label).prefix(4) == ["Km time", "Avg speed", "Avg heart rate", "Max heart rate"])
         #expect(figures.map(\.unit) == [nil, "km/h", "bpm", "bpm", nil, "m"])
     }
+
+    @Test("speed is kept to the tenth it is shown in, and 500 m to the second")
+    func speeds() {
+        #expect(RunFigure.speed(metres: 9 * RunUnit.mi.metres, seconds: 2415, unit: .mi) == 13.4)
+        #expect(RunFigure.speed(metres: 9000, seconds: nil, unit: .km) == nil)
+        #expect(RunFigure.splitTime(metres: 2000, seconds: 499) == 125)
+        #expect(RunFigure.splitTime(metres: 0, seconds: 499) == nil)
+    }
 }

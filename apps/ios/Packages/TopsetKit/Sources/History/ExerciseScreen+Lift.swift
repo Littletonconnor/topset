@@ -10,26 +10,13 @@ extension ExerciseScreen {
             LiftDotsCard(period: $period, periods: periods, lift: dots, selected: $selectedDot)
         }
         NextTimeCard(next: nextTime, last: lastTime)
-        guideRow
+        GuideRow(exerciseID: exerciseID)
         allSessionsRow
     }
 
     /// All N workouts, a row at the end of the page.
     private var allSessionsRow: some View {
-        Button {
-            showsSessions = true
-        } label: {
-            HStack {
-                Text(verbatim: "All \(rows.count) \(rows.count == 1 ? "workout" : "workouts")").foregroundStyle(.tint)
-                Spacer(minLength: Space.s2)
-                Chevron()
-            }
-            .font(.topsetBody)
-            .padding(.horizontal, Space.s4)
-            .frame(minHeight: HitTarget.min)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .cardSurface()
+        AllRow(label: "All \(rows.count) \(rows.count == 1 ? "workout" : "workouts")") { showsSessions = true }
+            .cardSurface()
     }
 }

@@ -9,8 +9,8 @@ import Training
 /// tab's Lifts list, a lift on a day, or a lift's History pill in a workout.
 /// A lift opens on one chart that answers how its weight has moved and how
 /// often it is done, then next time and every session.
-/// A hold, carry or piece of cardio charts its own best
-/// over two tabs instead. The figures load off the main thread; the screen
+/// A hold or carry charts its own best over two tabs instead, and a bike,
+/// rower, class or swim has a page of its own, `CardioKindScreen`. The figures load off the main thread; the screen
 /// draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.
@@ -24,7 +24,7 @@ public struct ExerciseScreen: View {
         }
     }
 
-    /// A hold's, carry's or cardio's tabs.
+    /// A hold's or carry's tabs.
     enum Tab: Hashable {
         case measure, sets
     }
@@ -42,7 +42,7 @@ public struct ExerciseScreen: View {
     @State var selectedDot: LiftDots.Dot?
     @State var period: Period = .year
     @State var tab: Tab = .measure
-    /// The session a hold's, carry's or cardio's chart is touched on.
+    /// The session a hold's or carry's chart is touched on.
     @State var selected: TrendChart.Point?
     /// Every session as a row, worked out once on load.
     @State var rows: [SessionRows.Row] = []
@@ -58,8 +58,6 @@ public struct ExerciseScreen: View {
     @State var nextTime: (target: String, because: String)?
     @State var showsSessions = false
     @State var showsWeeks = false
-    /// The lift's cues, opened from the row under its name.
-    @State var showsGuide = false
     /// This week's finished workouts, for Your muscles this week.
     @Query var thisWeek: [Workout]
 
@@ -75,6 +73,8 @@ public struct ExerciseScreen: View {
         // Every run and walk leads to Cardio: distance by week, not a lift's charts.
         if RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID) {
             CardioScreen()
+        } else if CardioExercises.isCardio(exerciseID) {
+            CardioKindScreen(exerciseID: exerciseID, day: day)
         } else {
             liftBody
         }
@@ -94,7 +94,7 @@ public struct ExerciseScreen: View {
                     } else if measureBest == nil {
                         liftPage
                     } else {
-                        guideRow
+                        GuideRow(exerciseID: exerciseID)
                         NextTimeCard(next: nextTime, last: lastTime)
                         Picker("Chart", selection: $tab) {
                             ForEach(tabs, id: \.self) { Text(verbatim: title(of: $0)).tag($0) }
@@ -118,13 +118,6 @@ public struct ExerciseScreen: View {
         }
         .navigationDestination(isPresented: $showsWeeks) {
             WeeksScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
-        }
-        .sheet(isPresented: $showsGuide) {
-            if let exercise {
-                LiftGuideSheet(
-                    exerciseID: exercise.id, name: exercise.name, muscles: exercise.muscles,
-                    helpers: exercise.helperMuscles)
-            }
         }
         .onChange(of: tab) { selected = nil }
         .task(id: exerciseID) { await load() }

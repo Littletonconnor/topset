@@ -4,9 +4,9 @@ import Store
 import SwiftUI
 import Training
 
-/// A hold's, carry's or cardio's page: its own best charted instead of an est. 1RM.
+/// A hold's or carry's page: its own best charted instead of an est. 1RM.
 extension ExerciseScreen {
-    /// A hold, carry or piece of cardio: its own best, records and sessions.
+    /// A hold or carry: its own best, records and sessions.
     @ViewBuilder
     func measurePage(_ history: ExerciseHistory) -> some View {
         if let best = measureBest {

@@ -8,7 +8,7 @@ nonisolated extension LiftDots {
     static func current(_ dots: [Dot], _ measure: Measure) -> Double? {
         let back = ExerciseHistory.gaps(dots.map(\.date)).last?.end ?? .distantPast
         let values = dots.filter { $0.date >= back }.suffix(recent).map(\.value)
-        return measure == .help ? values.min() : values.max()
+        return measure.lessIsBetter ? values.min() : values.max()
     }
 
     static func change(_ dots: [Dot], now: Double, _ measure: Measure) -> Change {
@@ -37,21 +37,23 @@ nonisolated extension LiftDots {
         let since = ExerciseScreen.since(first.date)
         guard abs(moved) >= 0.01 else { return .note(String(localized: "Same \(since)")) }
         let size = text(abs(moved), measure)
-        if measure == .help {
-            return moved < 0 ? .better(size, since: since) : .note(String(localized: "\(size) more \(since)"))
+        guard beats(first.value, now, measure) else { return .better(size, since: since) }
+        return switch measure {
+        case .help: .note(String(localized: "\(size) more \(since)"))
+        case .speed, .splitTime: .note(String(localized: "\(size) slower \(since)"))
+        case .weight, .added, .reps, .gain: .note(String(localized: "\(size) lower \(since)"))
         }
-        return moved > 0 ? .better(size, since: since) : .note(String(localized: "\(size) lower \(since)"))
     }
 
     private static func beats(_ value: Double, _ now: Double, _ measure: Measure) -> Bool {
-        measure == .help ? value < now : value > now
+        measure.lessIsBetter ? value < now : value > now
     }
 
     /// The best from before the last break of three weeks, while the lift is still under it.
     private static func bestBeforeBreak(_ dots: [Dot], now: Double, _ measure: Measure) -> Dot? {
         guard measure != .help, let gap = ExerciseHistory.gaps(dots.map(\.date)).last else { return nil }
-        let best = dots.filter { $0.date <= gap.start }.max { $0.value < $1.value }
-        return best.flatMap { $0.value > now ? $0 : nil }
+        let best = dots.filter { $0.date <= gap.start }.max { beats($1.value, $0.value, measure) }
+        return best.flatMap { beats($0.value, now, measure) ? $0 : nil }
     }
 
     /// "60 lb" or "2 reps".

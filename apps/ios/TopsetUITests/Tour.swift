@@ -70,6 +70,8 @@ enum Tour {
         Start(name: "history-year", screen: "history", seed: "year", taps: false),
         Start(name: "history-runner", screen: "history", seed: "runner", taps: false),
         Start(name: "history-runs", screen: "history-runs", seed: "runner"),
+        Start(name: "history-bike", screen: "history-bike", seed: "runner"),
+        Start(name: "history-spin", screen: "history-spin", seed: "runner", taps: false),
         Start(name: "exercise-year", screen: "exercise", seed: "year", taps: false),
     ]
 
