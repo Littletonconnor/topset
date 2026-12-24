@@ -142,11 +142,8 @@ settings=(
   SWIFT_ENABLE_EXPLICIT_MODULES=NO
   # Warnings are errors, set here rather than by SWIFT_TREAT_WARNINGS_AS_ERRORS
   # because the compiler takes the last of these flags and Xcode puts that
-  # setting's flag after these. Swift 6.4 warns about swift-openapi-runtime
-  # 1.13.4's multipart iterators (IsolatedConformances), and command-line
-  # settings reach packages too, so that one group stays a warning until the
-  # runtime ships a fix.
-  OTHER_SWIFT_FLAGS='$(inherited) -warnings-as-errors -Wwarning IsolatedConformances'
+  # setting's flag after these.
+  OTHER_SWIFT_FLAGS='$(inherited) -warnings-as-errors'
 )
 # CI always builds from clean, so there it compiles each module whole: a
 # third of the compiler time of file-by-file builds, which only pay off when
@@ -164,14 +161,28 @@ boot() {
 
 # Runs one xcodebuild compile and shows only what a reader needs: errors,
 # warnings and, at the end, Xcode's build timing summary (the time spent in
-# each kind of build step), which -quiet would hide. The whole log stays in
-# build/<name>.log.
+# each kind of build step), which -quiet would hide, then when each module's
+# compile started, because a module that many others wait for holds up the
+# whole build. The whole log stays in build/<name>.log.
 compile() {
   local name=$1
   shift
   mkdir -p "$PWD/build"
-  xcodebuild "$@" -showBuildTimingSummary 2>&1 | tee "$PWD/build/$name.log" |
-    awk '/Build Timing Summary/ { summary = 1 } summary || /: (error|warning): / || /\*\* [A-Z -]+ FAILED \*\*/'
+  xcodebuild "$@" -showBuildTimingSummary 2>&1 | tee "$PWD/build/$name.log" | python3 -c '
+import re, sys, time
+start, summary, modules = time.time(), False, {}
+shown = re.compile(r": (error|warning): |\*\* [A-Z -]+ FAILED \*\*")
+for line in sys.stdin:
+    summary = summary or "Build Timing Summary" in line
+    if summary or shown.search(line):
+        print(line, end="", flush=True)
+    step = re.match(r"(Swift\w+|CompileAssetCatalog\w*|Ld) .*\(in target .(\w+).", line)
+    if step:
+        modules.setdefault(step.groups(), int(time.time() - start))
+print("ios: seconds into the build when each step was first reported:")
+for (step, target), seconds in sorted(modules.items(), key=lambda item: item[1]):
+    print(f"  {seconds:5}  {step}  {target}")
+'
 }
 
 # Siri, Shortcuts and the controls only see intents that Xcode wrote into the

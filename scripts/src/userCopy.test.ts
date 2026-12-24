@@ -71,7 +71,7 @@ test("skips comments, logs, URLs, tests and generated code", () => {
         String.raw`let line = "\(span) · \(often)"`,
       ].join("\n"),
       "apps/ios/Packages/TopsetKit/Tests/ProgramsTests/AskAIScreenTests.swift": '#expect(text == "We did it!")',
-      "apps/ios/Packages/TopsetKit/Sources/Contracts/Generated/Types.swift": 'case never = "Oops!"',
+      "apps/ios/Packages/TopsetKit/Sources/APIClient/Generated/Routes.swift": 'case never = "Oops!"',
       "apps/api/src/mcp/instructions.ts": '"We never run a model!"',
     }),
   ).toEqual([]);

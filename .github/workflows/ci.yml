@@ -112,7 +112,7 @@ jobs:
           docker tag "mirror.gcr.io/library/$tag" "$tag"
 
       # The Swift API generator, built once per pin. gen:check runs it to
-      # check the generated Swift API files against openapi.json.
+      # check the generated Swift API types against openapi.json.
       - uses: actions/cache@v6
         with:
           path: scripts/openapi/.build
@@ -122,12 +122,12 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: apps/ios/build/linux/.build
-          key: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/Packages/TopsetKit/Package.swift') }}-${{ github.sha }}
-          restore-keys: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/Packages/TopsetKit/Package.swift') }}-
+          key: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-${{ github.sha }}
+          restore-keys: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-
 
       - run: pnpm install --frozen-lockfile
 
       - run: node scripts/swift.ts format:check
 
-      # SwiftLint, the generated Swift API files, and the Linux-safe targets' tests; the Xcode steps skip on Linux.
+      # SwiftLint, the generated Swift API types, and the Linux-safe targets' tests; the Xcode steps skip on Linux.
       - run: pnpm --filter @topset/ios verify
