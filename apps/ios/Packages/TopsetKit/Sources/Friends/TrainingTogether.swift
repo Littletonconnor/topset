@@ -3,7 +3,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The lifter and a friend under one bar: the friend being added, or an open
+/// The lifter throwing a ball to a friend: the one being added, or an open
 /// place for whoever is next. It goes at the largest text sizes, where the
 /// words need the room.
 struct TrainingTogether: View {
@@ -21,7 +21,7 @@ struct TrainingTogether: View {
 
     var body: some View {
         if !typeSize.isAccessibilitySize {
-            PartnerLift(friend: friend?.color, light: TrailLight(at: .now)) { person, size in
+            BallPass(isOpen: friend == nil, light: TrailLight(at: .now)) { person, size in
                 switch person {
                 case .me:
                     FriendFace(id: "me", name: athletes.first?.displayName ?? "", me: true, size: size, color: .blue)

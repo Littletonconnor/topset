@@ -63,7 +63,7 @@ let package = Package(
             name: "DesignSystem",
             resources: [
                 .process("ExerciseIcons.xcassets"), .process("Barbell.xcassets"), .process("GymGear.xcassets"),
-                .process("Land.xcassets"),
+                .process("Land.xcassets"), .process("BallPass.xcassets"),
                 .copy("ExerciseIconMap.json"), .copy("DrawingFeet.json"),
                 .copy("Guides/guides.json"),
             ],
