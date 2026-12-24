@@ -3,8 +3,8 @@ import Foundation
 import Store
 
 /// What Friends on Today shows, worked out once from the stored tab and
-/// challenges rather than on every redraw of Home (RFC 0008): everyone's
-/// bar, the trail, the closest challenge and the last friend who trained.
+/// challenges rather than on every redraw of Home (RFC 0008): the
+/// closest challenge, everyone's week for the row of faces, and the lifter's full bar.
 struct FriendsHome: Equatable {
     /// Finished workouts before the invite row first shows: never on day one.
     static let workoutsBeforeInvite = 2
@@ -12,13 +12,10 @@ struct FriendsHome: Equatable {
     let key: Int
     /// The day the rows were worked out for, which their lines read.
     let today: String
-    let tab: FriendsTabRecord
     /// The challenge under way with the least between the two of you.
     let race: Race?
     let own: OwnWeek
     let week: FriendsWeek
-    /// The friend who trained last.
-    let latest: FriendWorkoutRecord?
     /// The lifter's planned workouts are done: their full bar has a page of its own.
     let full: FullBar?
 
@@ -30,16 +27,12 @@ struct FriendsHome: Equatable {
     ) {
         self.key = key
         self.today = today
-        self.tab = tab
         self.own = own
         week = FriendsWeek(tab: tab, own: own, monday: Self.monday(of: today), sharesDays: sharesDays)
         let week = self.week
         race = challenges.running.compactMap { Race($0, week: week) }.filter { $0.from <= today && $0.to >= today }
             .min { $0.gap < $1.gap }
         full = FullBar(week, monday: Self.monday(of: today))
-        latest = tab.latest.first { workout in
-            tab.people.contains { !$0.me && $0.athleteID == workout.athleteID }
-        }
     }
 
     private static func monday(of today: String) -> String {

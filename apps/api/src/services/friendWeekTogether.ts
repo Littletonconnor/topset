@@ -24,6 +24,7 @@ function workoutsDone({ lifter }: Person): WorkoutHead[] {
 function setBest({ lifter, shares }: Person, day: string): boolean {
   return (
     shares.workouts &&
+    shares.strength &&
     lifter.recent
       .filter((head) => head.localDate === day)
       .flatMap((head) => lifter.lifts.get(head.id) ?? [])

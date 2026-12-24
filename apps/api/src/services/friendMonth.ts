@@ -57,7 +57,7 @@ function personOf(lifter: Lifter, view: { me: boolean; shares: FriendSharing; fr
     days: shares.days ? days : null,
     planned: shares.days ? plannedIn(lifter.plan, view) : null,
     strength_pct: shares.strength ? strengthMoved(lifter, view) : null,
-    new_bests: shares.workouts ? newBestsIn(lifter, view) : null,
+    new_bests: shares.workouts && shares.strength ? newBestsIn(lifter, view) : null,
   };
 }
 

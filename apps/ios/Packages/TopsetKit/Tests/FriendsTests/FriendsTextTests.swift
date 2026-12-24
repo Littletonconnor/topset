@@ -50,10 +50,8 @@ struct FriendsTextTests {
 
     @Test("a workout's day reads Today, Yesterday, or the date")
     func day() {
-        #expect(
-            FriendsText.meta(minutes: 52, localDate: "2026-12-19", now: now, calendar: calendar) == "52 min · Today")
+        #expect(FriendsText.day("2026-12-19", now: now, calendar: calendar) == "Today")
         #expect(FriendsText.day("2026-12-18", now: now, calendar: calendar) == "Yesterday")
-        #expect(FriendsText.meta(minutes: nil, localDate: "2026-12-18", now: now, calendar: calendar) == "Yesterday")
         #expect(FriendsText.day("2026-12-12", now: now, calendar: calendar) != "2026-12-12")
     }
 
@@ -64,16 +62,6 @@ struct FriendsTextTests {
         #expect(FriendsText.everyone(["Alex", "Maya"]) == "Alex and Maya")
         #expect(FriendsText.everyone(["Alex", "Maya", "Jordan"]) == "Alex, Maya and Jordan")
         #expect(FriendsText.everyone(["Alex", "Maya", "Jordan", "Jo"]) == "Alex, Maya and 2 others")
-    }
-
-    @Test("a top set reads load × reps @ RPE in the reader's unit")
-    func topSet() throws {
-        let json = #"{"load_lb":245,"reps":6,"rpe":8}"#
-        let top = try JSONDecoder().decode(FriendLiftRecord.TopSet.self, from: Data(json.utf8))
-        #expect(FriendsText.topSet(top, unit: .pounds) == "245 lb × 6 @ 8")
-        let noRPE = #"{"load_lb":245,"reps":6,"rpe":null}"#
-        let plain = try JSONDecoder().decode(FriendLiftRecord.TopSet.self, from: Data(noRPE.utf8))
-        #expect(FriendsText.topSet(plain, unit: .pounds) == "245 lb × 6")
     }
 
     @Test("a distance reads to the tenth, and whole once it is long")

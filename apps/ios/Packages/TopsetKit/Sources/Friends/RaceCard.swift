@@ -1,11 +1,13 @@
 import DesignSystem
 import SwiftUI
 
-/// A challenge on Friends: its picture with the two of you in it, who is
+/// A challenge on Friends and on Today: its picture with the two of you in it, who is
 /// winning and how long is left. It opens the challenge.
 struct RaceCard: View {
     let race: Race
     let today: String
+    /// Today has a page to share, so its picture is a strip whatever the kind.
+    var compact = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -13,7 +15,8 @@ struct RaceCard: View {
         NavigationLink(value: RaceRoute(raceID: race.id)) {
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize {
-                    RacePicture(kind: race.kind, sides: race.sides, faceSize: 30).frame(height: Self.height(race.kind))
+                    RacePicture(kind: race.kind, sides: race.sides, faceSize: compact ? 26 : 30)
+                        .frame(height: compact ? 104 : Self.height(race.kind))
                 }
                 HStack(spacing: Space.s3) {
                     VStack(alignment: .leading, spacing: 2) {
