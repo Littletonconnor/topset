@@ -53,7 +53,7 @@ public enum AppNotifications {
         return Message(title: headline, body: numbers, link: "topset://reports")
     }
 
-    /// "Your workouts duel with Alex is in" / "See how it went.": the outcome
+    /// "Your workouts challenge with Alex is over" / "See how it went.": the outcome
     /// waits for the result page.
     public static func challengeResult(_ result: ChallengeResultRecord) -> Message {
         Message(

@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The valley at dusk behind a race's result, with the result's words at the
+/// The valley at dusk behind a challenge's result, with the result's words at the
 /// top and the sun under them, so white words are never on it.
 struct RaceValley<Face: View>: View {
     var walkers: [TrailWalker] = []

@@ -12,7 +12,8 @@ import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendChallengeResults.ts";
-import { levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
+import { duelStartLb } from "./friendDuelStarts.ts";
+import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 import { strengthOf } from "./friendStrength.ts";
@@ -151,7 +152,14 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     last_month_days: friend.shares.days ? friend.lifter.days.filter((day) => day.startsWith(month)).length : null,
     lifts: mine
       .filter((id) => theirs.includes(id))
-      .map((id) => ({ exercise_id: id, mine: levelOf(me.lifter, id), theirs: levelOf(friend.lifter, id) })),
+      .map((id) => ({
+        exercise_id: id,
+        mine: levelOf(me.lifter, id),
+        theirs: levelOf(friend.lifter, id),
+        my_gain_pct: gainOf(me.lifter, id),
+        their_gain_pct: gainOf(friend.lifter, id),
+        can_race: [me, friend].every((person) => duelStartLb(person.lifter, id, person.lifter.today) !== null),
+      })),
     workouts: workoutsOf({ people: [friend], limit: PAGE_WORKOUTS }),
     ...rivalry,
     runs_together: together,

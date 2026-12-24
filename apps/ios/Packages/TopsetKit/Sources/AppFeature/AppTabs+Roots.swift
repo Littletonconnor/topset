@@ -28,7 +28,8 @@ extension AppTabs {
 
     private var friendsSection: FriendsHomeSection {
         FriendsHomeSection(
-            sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) })
+            sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) },
+            onStartWorkout: { open(HomeRoute.startWorkout) })
     }
 
     var programsTab: SteadyTab<some View> {

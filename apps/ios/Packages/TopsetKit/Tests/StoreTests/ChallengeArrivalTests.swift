@@ -24,8 +24,8 @@ struct ChallengeArrivalTests {
 
     @Test("names a pair's challenge by the friend's first name, and a group's by its kind")
     func titles() {
-        #expect(ChallengeArrival.title(result(.week, to: "2026-12-20")) == "Your race with Alex is over")
-        #expect(ChallengeArrival.title(result(.miles, to: "2026-12-20")) == "Your race with Alex is over")
+        #expect(ChallengeArrival.title(result(.week, to: "2026-12-20")) == "Your challenge with Alex is over")
+        #expect(ChallengeArrival.title(result(.miles, to: "2026-12-20")) == "Your challenge with Alex is over")
         #expect(
             ChallengeArrival.title(result(.leagueWeek, to: "2026-12-20", others: ["Alex", "Riley"]))
                 == "This week of your 12-week race is over")

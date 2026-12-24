@@ -34,7 +34,7 @@ dl>div{padding:14px 0}dl>div+div{border-top:1px solid var(--line)}dt{font-weight
 const TOGETHER = [
   ["See each other’s week", "Days trained against your own plans"],
   ["Compare your lifts", "Your level beside theirs on the lifts you both do"],
-  ["Set a challenge", "Race or team up on workouts or miles"],
+  ["Set a challenge", "On workouts, one lift, or walks and runs"],
 ];
 
 /** "Sam Lee" to "Sam", with a capital, for a page and a preview that greet a friend. */

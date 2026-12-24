@@ -12006,10 +12006,31 @@
           },
           "theirs": {
             "$ref": "#/components/schemas/LiftLevelName"
+          },
+          "my_gain_pct": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "their_gain_pct": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "can_race": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
-          "exercise_id"
+          "exercise_id",
+          "my_gain_pct",
+          "their_gain_pct",
+          "can_race"
         ],
         "additionalProperties": false
       },
@@ -12433,6 +12454,24 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "sets": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "planned_sets": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "days": {
             "default": null,
             "type": [
@@ -12495,6 +12534,8 @@
           "gain_pct",
           "trained",
           "planned",
+          "sets",
+          "planned_sets",
           "days",
           "gain_weeks",
           "usual_pct",
@@ -12755,6 +12796,24 @@
               "format": "date"
             }
           },
+          "sets": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "planned_sets": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "outcome": {
             "$ref": "#/components/schemas/ChallengeOutcome"
           }
@@ -12769,6 +12828,8 @@
           "trained",
           "planned",
           "days",
+          "sets",
+          "planned_sets",
           "outcome"
         ],
         "additionalProperties": false

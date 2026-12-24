@@ -96,17 +96,6 @@ enum FriendsText {
                 "Your level shows after a set of 10 reps or fewer \(hard), with a body weight logged in You › Body.")
     }
 
-    /// "6 lifts to compare".
-    static func liftCount(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 lift to compare") : String(localized: "\(count) lifts to compare")
-    }
-
-    /// The newest shared workout: "Sam · Workout A".
-    static func latestDetail(_ workout: FriendWorkoutRecord?) -> String? {
-        guard let workout else { return nil }
-        return "\(firstName(workout.displayName)) · \(FriendNews.title(workout))"
-    }
-
     /// "3.1 mi", to the tenth, and whole from 20 up, in the lifter's long unit.
     static func distance(_ metres: Double, unit: WeightUnit = .current) -> String {
         let symbol = DistanceUnit.long.symbol(unit: unit)

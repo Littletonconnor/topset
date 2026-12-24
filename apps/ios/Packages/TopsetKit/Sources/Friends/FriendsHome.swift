@@ -4,7 +4,7 @@ import Store
 
 /// What Friends on Today shows, worked out once from the stored tab and
 /// challenges rather than on every redraw of Home (RFC 0008): everyone's
-/// bar, the trail, the closest race and the last friend who trained.
+/// bar, the trail, the closest challenge and the last friend who trained.
 struct FriendsHome: Equatable {
     /// Finished workouts before the invite card first shows: never on day one.
     static let workoutsBeforeInvite = 2
@@ -13,7 +13,7 @@ struct FriendsHome: Equatable {
     /// The day the rows were worked out for, which their lines read.
     let today: String
     let tab: FriendsTabRecord
-    /// The race under way with the least between the two of you.
+    /// The challenge under way with the least between the two of you.
     let race: Race?
     let own: OwnWeek
     let week: FriendsWeek
@@ -52,17 +52,17 @@ struct FriendsHome: Equatable {
         !hasFriends && !closed && finished >= workoutsBeforeInvite
     }
 
-    /// Results this recent show on Today and Friends until opened; older ones only in Past races.
+    /// Results this recent show on Today and Friends until opened; older ones only in Past challenges.
     static let freshResultDays = 14
 
-    /// The newest race result not yet seen, from the last two weeks.
+    /// The newest result between two not yet seen, from the last two weeks.
     static func unseen(_ challenges: ChallengesRecord, seen: Set<String>, today: String) -> ChallengeResultRecord? {
         guard let day = LocalDate.date(from: today),
             let cutoff = Calendar.current.date(byAdding: .day, value: -freshResultDays, to: day)
         else { return nil }
         let since = LocalDate.string(for: cutoff)
         return challenges.past.first {
-            ($0.kind == .week || $0.kind == .miles) && !seen.contains($0.id) && $0.to >= since
+            [.week, .duel, .miles].contains($0.kind) && !seen.contains($0.id) && $0.to >= since
         }
     }
 }

@@ -14,9 +14,11 @@ struct NoFriendsYet: View {
                     .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text("Share your link. You each fill a bar as long as your own plan, and walk and run the same trail.")
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.ink2)
+                Text(
+                    "Share your link. Then challenge each other on the week’s workouts, one lift, or how far you walk and run."
+                )
+                .font(.topsetCallout)
+                .foregroundStyle(Palette.ink2)
                 CardButton("Add friends", systemImage: "person.badge.plus", action: onAdd)
             }
             .padding(Space.s4)

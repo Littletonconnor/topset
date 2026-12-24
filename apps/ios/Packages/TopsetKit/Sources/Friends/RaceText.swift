@@ -2,73 +2,177 @@ import Contracts
 import Foundation
 import Store
 
-/// What races say, apart from the views so each line is tested.
+/// What challenges between two people say, apart from the views so each line is tested.
 enum RaceText {
-    /// "Workouts", "Walks and runs".
+    /// "Workouts", "One lift", "Walks and runs".
     static func name(_ kind: Race.Kind) -> String {
-        kind == .workouts ? String(localized: "Workouts") : String(localized: "Walks and runs")
-    }
-
-    /// "Fullest bar wins", "Furthest wins".
-    static func rule(_ kind: Race.Kind) -> String {
-        kind == .workouts ? String(localized: "Fullest bar wins") : String(localized: "Furthest wins")
-    }
-
-    /// Where the lifter stands: "Riley is ahead, 3 of 4 to your 2 of 3", "You’re level", "You’re 1.3 mi behind".
-    /// The fuller bar leads, so what each has left never stands in for who is winning.
-    static func standing(_ race: Race) -> String {
-        let (me, friend) = (race.me, race.friend)
-        switch race.kind {
-        case .workouts:
-            if me.share == friend.share {
-                return me.share == 1 ? String(localized: "Both bars are full") : String(localized: "You’re level")
-            }
-            let (mine, theirs) = (count(me), count(friend))
-            return me.share > friend.share
-                ? String(localized: "You’re ahead, \(mine) to \(friend.firstName)’s \(theirs)")
-                : String(localized: "\(friend.firstName) is ahead, \(theirs) to your \(mine)")
-        case .distance:
-            let gap = FriendsText.distance(abs(me.metres - friend.metres))
-            if gap == FriendsText.distance(0) { return String(localized: "You’re level") }
-            return me.metres > friend.metres
-                ? String(localized: "You’re \(gap) ahead") : String(localized: "You’re \(gap) behind")
+        switch kind {
+        case .workouts: String(localized: "Workouts")
+        case .lift: String(localized: "One lift")
+        case .distance: String(localized: "Walks and runs")
         }
     }
 
-    /// "3 of 4".
-    private static func count(_ side: Race.Side) -> String { String(localized: "\(side.done) of \(side.planned)") }
+    /// What it is on: the lift by its own name, "Bench Press", or the kind's.
+    static func name(_ race: Race) -> String {
+        race.kind == .lift ? race.exerciseID.map { Catalog.name($0) } ?? name(race.kind) : name(race.kind)
+    }
 
-    /// A race's page leads with who is winning, or with whose answer it waits for.
+    /// "Highest climb wins", "Biggest gain wins", "Furthest wins".
+    static func rule(_ kind: Race.Kind) -> String {
+        switch kind {
+        case .workouts: String(localized: "Highest climb wins")
+        case .lift: String(localized: "Biggest gain wins")
+        case .distance: String(localized: "Furthest wins")
+        }
+    }
+
+    // MARK: Who is winning
+
+    private enum Lead { case me, friend, level }
+
+    private static func lead(_ race: Race) -> Lead {
+        let (mine, theirs): (Double, Double) =
+            switch race.kind {
+            case .workouts: (race.me.share, race.friend.share)
+            // To the tenth, as both are written.
+            case .lift: ((race.me.gain * 10).rounded(), (race.friend.gain * 10).rounded())
+            case .distance: (race.me.metres, race.friend.metres)
+            }
+        let isLevel =
+            race.kind == .distance ? apart(race) == FriendsText.distance(0) : abs(mine - theirs) < 0.001
+        return isLevel ? .level : mine > theirs ? .me : .friend
+    }
+
+    private static func apart(_ race: Race) -> String {
+        FriendsText.distance(abs(race.me.metres - race.friend.metres))
+    }
+
+    /// On its own page, which names the friend already: "You’re ahead", "Riley is ahead", "You’re 1.3 mi behind".
+    static func standing(_ race: Race) -> String {
+        switch lead(race) {
+        case .level: level(race)
+        case .me:
+            race.kind == .distance
+                ? String(localized: "You’re \(apart(race)) ahead") : String(localized: "You’re ahead")
+        case .friend:
+            race.kind == .distance
+                ? String(localized: "You’re \(apart(race)) behind")
+                : String(localized: "\(race.friend.firstName) is ahead")
+        }
+    }
+
+    /// On a card, where it stands alone: "You’re ahead of Riley", "1.3 mi behind Maya", "You’re level with Jo".
+    static func against(_ race: Race) -> String {
+        let name = race.friend.firstName
+        switch lead(race) {
+        case .level:
+            return race.kind == .workouts && race.me.share == 1
+                ? String(localized: "You and \(name) reached the top") : String(localized: "You’re level with \(name)")
+        case .me:
+            return race.kind == .distance
+                ? String(localized: "\(apart(race)) ahead of \(name)") : String(localized: "You’re ahead of \(name)")
+        case .friend:
+            return race.kind == .distance
+                ? String(localized: "\(apart(race)) behind \(name)") : String(localized: "\(name) is ahead of you")
+        }
+    }
+
+    private static func level(_ race: Race) -> String {
+        race.kind == .workouts && race.me.share == 1
+            ? String(localized: "You both reached the top") : String(localized: "You’re level")
+    }
+
+    // MARK: Its page, card and invite
+
+    /// Its page leads with who is winning, or with whose answer it waits for.
     static func headline(_ race: Race) -> String {
         switch race.stage {
         case .on: standing(race)
         case .sent: String(localized: "Waiting for \(race.friend.firstName)")
-        case .asked: String(localized: "\(race.friend.firstName) wants to race")
+        case .asked: String(localized: "\(race.friend.firstName) challenged you")
         }
     }
+
+    /// A card's bold line, with the friend's name in it.
+    static func title(_ race: Race, today: String) -> String {
+        guard race.stage == .on else { return headline(race) }
+        return race.from > today ? String(localized: "You and \(race.friend.firstName)") : against(race)
+    }
+
+    /// Under it: "Workouts · 3 days left".
+    static func detail(_ race: Race, today: String) -> String { "\(name(race)) · \(timing(race, today: today))" }
 
     /// "Starts Monday", "3 days left", "Ends today".
     static func timing(_ race: Race, today: String) -> String {
         ChallengeText.timing(startsOn: race.from, endsOn: race.to, today: today)
     }
 
-    /// Under an invite: "Fullest bar by Sunday, each on your own plan. You’re level."
+    /// In an invite's row: "Walks and runs, by Sunday", "Bench Press, for 4 weeks".
+    static func terms(_ race: Race, today: String) -> String {
+        let what = name(race)
+        if race.kind == .lift { return String(localized: "\(what), for \(weeks(race)) weeks") }
+        return race.from > today
+            ? String(localized: "\(what), next week") : String(localized: "\(what), by Sunday")
+    }
+
+    static func weeks(_ race: Race) -> Int { (ChallengeText.days(from: race.from, to: race.to) + 1) / 7 }
+
+    /// In the invite itself: "Highest climb by Sunday, each on your own plan. You’re level."
     static func invite(_ race: Race, today: String) -> String {
         let what: String
         switch (race.kind, race.from > today) {
-        case (.workouts, false): what = String(localized: "Fullest bar by Sunday, each on your own plan.")
+        case (.workouts, false): what = String(localized: "Highest climb by Sunday, each on your own plan.")
         case (.distance, false): what = String(localized: "Furthest by Sunday, walks and runs.")
-        case (.workouts, true): what = String(localized: "Fullest bar next week, each on your own plan.")
+        case (.workouts, true): what = String(localized: "Highest climb next week, each on your own plan.")
         case (.distance, true): what = String(localized: "Furthest next week, walks and runs.")
+        case (.lift, _):
+            return String(
+                localized:
+                    "Biggest gain on \(name(race)) in \(weeks(race)) weeks. It counts in percent, so your weights stay yours."
+            )
         }
         return race.from > today ? what : "\(what) \(standing(race))."
     }
 
-    /// A race's row: "You’re level · 3 days left", "Waiting for Jo".
-    static func detail(_ race: Race, today: String) -> String {
-        guard race.stage == .on else { return String(localized: "Waiting for \(race.friend.firstName)") }
-        let time = timing(race, today: today)
-        return race.from > today ? time : "\(standing(race)) · \(time)"
+    // MARK: What each has done
+
+    /// The big figure beside a face: "31 of 52", "+3.2%", "6.4 mi".
+    static func figure(_ side: Race.Side, kind: Race.Kind) -> String {
+        switch kind {
+        case .workouts:
+            side.sets.map { String(localized: "\($0.done) of \($0.planned)") }
+                ?? String(localized: "\(side.done) of \(side.planned)")
+        case .lift: gain(side.gain)
+        case .distance: FriendsText.distance(side.metres)
+        }
+    }
+
+    /// "+3.2%", "0%" at the start, "−1.4%" for one that slipped.
+    static func gain(_ percent: Double) -> String {
+        let text = ChallengeText.tenth(abs(percent))
+        return text == "0" ? "0%" : "\(percent < 0 ? "−" : "+")\(text)%"
+    }
+
+    /// Under the figure: "Your sets", "Riley’s workouts", "You", "Riley".
+    static func owner(_ side: Race.Side, kind: Race.Kind) -> String {
+        guard kind == .workouts else { return side.me ? String(localized: "You") : side.firstName }
+        if side.me { return side.sets == nil ? String(localized: "Your workouts") : String(localized: "Your sets") }
+        return side.sets == nil
+            ? String(localized: "\(side.firstName)’s workouts") : String(localized: "\(side.firstName)’s sets")
+    }
+
+    /// What is left of the lifter's own climb: "21 sets to the top"; nil at the top.
+    static func left(_ side: Race.Side) -> String? {
+        if let sets = side.sets {
+            let left = sets.planned - sets.done
+            return left <= 0
+                ? nil : left == 1 ? String(localized: "1 set to the top") : String(localized: "\(left) sets to the top")
+        }
+        let left = side.planned - side.done
+        return left <= 0
+            ? nil
+            : left == 1 ? String(localized: "1 workout to the top") : String(localized: "\(left) workouts to the top")
     }
 
     /// What to tell the lifter when a start or an answer didn't go through; nil when it did.
@@ -76,7 +180,7 @@ enum RaceText {
         switch answer {
         case .done: nil
         case .refused(let why): why
-        case .needsAccount: String(localized: "Sign in to race friends.")
+        case .needsAccount: String(localized: "Sign in to challenge friends.")
         case .offline: String(localized: "Connect to the internet and try again.")
         }
     }
