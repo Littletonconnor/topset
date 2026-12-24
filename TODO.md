@@ -61,6 +61,11 @@ named, or tell any thread.
       at the bottom). A, recommended: both words go, and tapping a finished
       week shows how it went. B: the same screens in plain words. C: no weekly
       read, only a suggestion when there is one.
+- [ ] 🙋 **Pick a new idea to build** (since 24 Dec; thread "Invent features
+      no workout app has"; [Workout
+      page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w), at
+      the bottom): 1 · Any machine, your weight (recommended), 2 · Find your
+      rest, both, or neither.
 
 ### Try on your phone
 
