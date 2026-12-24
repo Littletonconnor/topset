@@ -76,6 +76,7 @@ public struct FriendsBook {
             state.apply(tab, at: date)
         }
         if let page = pageState(of: friendID) { context.delete(page) }
+        dropLifts(of: friendID, at: date)
         Diagnostics.attempt {
             try context.delete(model: FriendPhotoState.self, where: #Predicate { $0.id == friendID })
         }

@@ -16,7 +16,7 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// Oldest first.
         let points: [Double]
         /// The line the lift's page draws: the best of three workouts at each
-        /// one, light sessions left out, oldest first. Highlights read their
+        /// one, light sessions left out, oldest first. The news in Your progress reads its
         /// sentence, number and line from it, so Today and the page agree.
         var trend: [Double] = []
         /// "Dec 14".

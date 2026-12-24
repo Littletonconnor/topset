@@ -13,7 +13,7 @@ struct StarterSection: View {
     let onDone: ([StarterRow]) -> Void
 
     var body: some View {
-        HomeSection("When you're ready", action: ("Hide", { onDone(rows) })) {
+        TitledSection("When you're ready", action: ("Hide", { onDone(rows) })) {
             VStack(spacing: 0) {
                 ForEach(rows, id: \.self) { row in
                     if row != rows.first {

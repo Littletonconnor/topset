@@ -100,6 +100,14 @@ export const FRIEND_ROUTES: readonly Route[] = [
     },
   },
   {
+    operationId: "getFriendLifts",
+    method: "get",
+    path: "/v1/friends/lifts/{exerciseId}",
+    summary: "Each friend's last 6 months on one lift. Weights only from friends who share them.",
+    pathParams: { exerciseId: "CatalogExerciseID" },
+    responses: { 200: { description: "Friends who train it, or an empty list.", body: "FriendLifts" }, ...lifterOnly },
+  },
+  {
     operationId: "getFriend",
     method: "get",
     path: "/v1/friends/{id}",

@@ -26,7 +26,7 @@ struct RaceScreen: View {
         Group {
             switch race?.kind {
             case .workouts: if let race { ClimbPage(race: race, ready: ready, onStart: onStartWorkout) }
-            case .lift: if let race { page(race) { LiftRacePage(race: race, ready: ready) } }
+            case .lift: if let race { page(race) { LiftRacePage(race: race, ready: ready, theirs: theirLift(race)) } }
             case .distance: if let race { page(race) { trail(race) } }
             case nil: Color.clear
             }
@@ -58,6 +58,13 @@ struct RaceScreen: View {
         let week = FriendsWeek(tab: state.tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
         race = (state.challenges.running + state.challenges.invites).first { $0.id == raceID }
             .flatMap { Race($0, week: week) }
+    }
+
+    private func theirLift(_ race: Race) -> FriendLiftRoute? {
+        guard let id = race.exerciseID, let tab = states.first?.tab,
+            tab.friends(training: id).contains(where: { $0.athleteID == race.friend.id })
+        else { return nil }
+        return FriendLiftRoute(exerciseID: id, friendID: race.friend.id)
     }
 
     private func page(_ race: Race, @ViewBuilder content: () -> some View) -> some View {

@@ -79,7 +79,9 @@ public struct FriendsScreen: View {
         // What waits for the lifter comes first.
         if !asked.isEmpty || result != nil {
             VStack(spacing: Space.s3) {
-                ForEach(asked) { race in RaceInviteRow(race: race) { answering = race } }
+                ForEach(asked) { race in
+                    WaitingRow(.challenge(race) { answering = race }).cardSurface()
+                }
                 if let result {
                     RaceResultRow(result: result, colors: week.colors) { revealing = RaceResultRoute(id: result.id) }
                 }

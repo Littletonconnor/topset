@@ -79,7 +79,10 @@ private struct GuideStageView: View {
                 onClose: model.practice.onNext)
         } else {
             HomeScreen(friends: {
-                AnyView(FriendsHomeSection(sync: model.stage.sync, onSignIn: {}, onTrackRun: {}, onStartWorkout: {}))
+                AnyView(
+                    FriendsHomeSection(
+                        sync: model.stage.sync, onSignIn: {}, onTrackRun: {}, onStartWorkout: {},
+                        lift: AppTabs.friendLift))
             }) {
                 route in
                 if case .review = route { model.openSheet() }

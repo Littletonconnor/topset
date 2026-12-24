@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A draft from an AI waiting for the lifter. One design everywhere a draft
 /// shows: `.full` on the Programs tab and in the change log, `.compact` on
-/// Home, on a program and in a workout.
+/// a program and in a workout. On Today a draft is a `WaitingRow`.
 ///
 /// The title is the program's or the change's own name; facts (weeks, days,
 /// when it starts) go on the meta line, never in the title. One Review pill:
@@ -21,7 +21,6 @@ public struct ProposalCard: View {
     private let meta: String?
     private let reason: String?
     private let time: String?
-    private let framed: Bool
     private let onReview: () -> Void
 
     /// At the accessibility text sizes the time and Review move under the words, and the words wrap in full.
@@ -34,10 +33,9 @@ public struct ProposalCard: View {
     ///   - meta: the facts under the title, "8 weeks · 5 days a week" (full only).
     ///   - reason: the AI's reason, two lines at most (full only).
     ///   - time: when it came, "2h ago" (full only).
-    ///   - framed: false as a row of a card that holds other rows, which brings its own surface.
     public init(
         _ style: Style, author: String, kind: String, title: String, meta: String? = nil, reason: String? = nil,
-        time: String? = nil, framed: Bool = true, onReview: @escaping () -> Void
+        time: String? = nil, onReview: @escaping () -> Void
     ) {
         self.style = style
         self.author = author
@@ -46,7 +44,6 @@ public struct ProposalCard: View {
         self.meta = meta
         self.reason = reason
         self.time = time
-        self.framed = framed
         self.onReview = onReview
     }
 
@@ -58,20 +55,11 @@ public struct ProposalCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(Frame(shown: framed))
+        .cardSurface()
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onReview)
         // One element: the card reads as its text, and its one action is the Review button.
         .accessibilityElement(children: .combine)
-    }
-
-    /// The card's own surface, left off when it is a row of another card.
-    private struct Frame: ViewModifier {
-        let shown: Bool
-
-        func body(content: Content) -> some View {
-            if shown { content.cardSurface() } else { content }
-        }
     }
 
     private var byline: String { "\(author) · \(kind)" }

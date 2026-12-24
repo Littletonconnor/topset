@@ -18,26 +18,46 @@ extension HomeScreen {
         return widget.type == .records && item.isPinned
     }
 
-    /// A recap waiting to be opened, then what Topset noticed, less what a pinned card already shows.
+    /// A recap waiting to be opened, then what Topset noticed.
     func found(size: MonthChallenge.Size? = nil) -> [HomeHighlight] {
         let recap = HomeHighlight.recap(data.recaps, opened: recapsOpened)
-        let noticed = HomeHighlight.from(
-            data, recordsPinned: items.contains(where: Self.showsRecords), size: size ?? monthChallengeSize)
-        return (recap.map { [$0] } ?? []) + noticed
+        return (recap.map { [$0] } ?? []) + HomeHighlight.from(data, size: size ?? monthChallengeSize)
     }
 
-    @ViewBuilder
-    var sections: some View {
-        HighlightsSection(
-            highlights: highlights, findings: stacked, hasAI: !connections.isEmpty, handlers: handlers, now: now,
-            onRoute: onRoute
-        ) { size in
+    /// Findings show while the AI that writes them is connected.
+    private var findings: [HomeInsight] { connections.isEmpty ? [] : stacked }
+
+    /// Works out the rows of Your progress, once each time the log, the pinned
+    /// charts or the findings change.
+    func arrangeProgress() {
+        let numbers = ProgressItem.pinned(
+            items, insights: pinned, data: data, scale: Wilks.Scale(sex: athletes.first?.sex))
+        progressRows = ProgressItem.today(findings: findings, news: highlights, pinned: numbers)
+        // A record a pinned Records chart shows isn't news on the same page.
+        let recordsPinned = items.contains(where: Self.showsRecords)
+        changes = ProgressItem.changes(
+            findings: findings, news: highlights.filter { !(recordsPinned && $0.isRecord) })
+    }
+
+    /// Your progress on Today: three rows at most.
+    var progress: some View {
+        ProgressSection(items: progressRows, actions: progressActions, now: now) { showsProgress = true }
+    }
+
+    /// Everything behind See all.
+    var progressScreen: ProgressScreen {
+        ProgressScreen(
+            changes: changes, actions: progressActions, now: now,
+            pinned: PinnedSection(
+                items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
+        )
+    }
+
+    private var progressActions: ProgressActions {
+        ProgressActions(handlers: handlers, route: onRoute) { size in
             monthSize = size.rawValue
             highlights = found(size: size)
         }
-        friends()
-        PinnedSection(
-            items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
     }
 
     var actions: PinnedActions {
@@ -56,7 +76,6 @@ extension HomeScreen {
     func edit(_ next: [HomeItemRecord]) {
         board.save(items: next, byLifter: true)
         items = next
-        highlights = found()
     }
 
     /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
@@ -91,8 +110,10 @@ extension HomeScreen {
             let lastSets = stats.filter { lineup.contains($0.exerciseID) }.map { ($0.exerciseID, $0.lastSets) }
             return TodayLineup.beat(opening.day, lastSets: Dictionary(lastSets) { first, _ in first })
         }
-        built = true
         grow()
+        // The numbers may have moved with the same news and the same charts.
+        arrangeProgress()
+        built = true
     }
 
     /// A break to come back from, or a workout to do again. Neither while a
@@ -103,29 +124,19 @@ extension HomeScreen {
         return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first))
     }
 
-    /// A lighter week to take after two stalls, under Today's card.
-    @ViewBuilder
-    var offers: some View {
-        if let deload {
-            DeloadOfferCard(
-                headline: deload.headline, detail: deload.detail,
-                take: deload.week == nil ? nil : { answer(deload, take: true) },
-                dismiss: { answer(deload, take: false) })
+    /// What needs the lifter's answer: the check-in, a lighter week after two
+    /// stalls, and any AI's drafts. What friends ask comes after them.
+    var waiting: [WaitingItem] {
+        var items: [WaitingItem] = []
+        if let checkIn { items.append(.checkIn(checkIn) { onRoute(.checkIn(checkIn)) }) }
+        if let deload { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
+        for draft in proposals where draft.isPending(now: now) {
+            items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }
+        return items
     }
 
-    /// The check-in and any AI's drafts, as rows of one card.
-    @ViewBuilder
-    var waiting: some View {
-        let drafts = proposals.filter { $0.isPending(now: now) }
-        if checkIn != nil || !drafts.isEmpty {
-            WaitingCard(
-                checkIn: checkIn, drafts: drafts, onCheckIn: { onRoute(.checkIn($0)) },
-                onReview: { onRoute(.review(proposalID: $0.id)) })
-        }
-    }
-
-    /// Makes next week lighter, or puts the offer away; the card leaves either way.
+    /// Makes next week lighter, or puts the offer away; its row leaves either way.
     func answer(_ offer: EarlyDeload, take: Bool) {
         if take {
             ProgramBook(context: context).takeDeload(offer)
@@ -141,6 +152,7 @@ extension HomeScreen {
         let shown = insights.filter { $0.id != clearing.id }
         stacked = Array(shown.filter { $0.isStacked(at: now) }.prefix(3))
         pinned = Dictionary(shown.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
+        arrangeProgress()
     }
 
     /// Until the lifter edits Pinned: the stage's starting charts at once,
@@ -158,7 +170,7 @@ extension HomeScreen {
             if next.contains(where: { !Self.isAIStack($0) }) { autoAddedOn = today }
         }
         while let item = HomeStarter.next(after: next, stage: stage, facts: facts) {
-            // Only what Pinned draws counts: the week has its own card, the AI stack sits in Highlights.
+            // Only what Pinned draws counts: the week has its own card, the AI stack sits in Your progress.
             let sparse = Self.units(next.filter(\.isPinned)) < Self.fullUnits
             guard Self.isAIStack(item) || sparse || autoAddedOn != today else { break }
             if Self.isAIStack(item) { next.insert(item, at: 0) } else { next.append(item) }
@@ -168,8 +180,6 @@ extension HomeScreen {
         guard next != items else { return }
         board.save(items: next, byLifter: false)
         items = next
-        // A chart just added may show what a highlight says, such as the newest record.
-        highlights = found()
     }
 
     /// Enough pinned for a full page: four small charts, or two medium ones.
@@ -197,6 +207,7 @@ enum HomeSheet: Identifiable {
     case editPinned
     case goal
     case aiSettings
+    case lighterWeek(EarlyDeload)
     case insight(HomeInsight)
 
     var id: String {
@@ -204,6 +215,7 @@ enum HomeSheet: Identifiable {
         case .editPinned: "edit-pinned"
         case .goal: "goal"
         case .aiSettings: "ai"
+        case .lighterWeek: "lighter-week"
         case .insight(let insight): insight.id
         }
     }

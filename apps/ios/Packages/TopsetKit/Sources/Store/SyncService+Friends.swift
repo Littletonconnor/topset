@@ -58,6 +58,13 @@ extension SyncService {
         }
     }
 
+    /// Reads friends' last 6 months on a lift into the phone, when there is a friend to show.
+    public func refreshFriendLifts(_ exerciseID: String, now: Date = .now) async {
+        _ = await friendsRequest(area: "friends.lifts") { api in
+            try await self.engine.pullFriendLifts(exerciseID, using: api, now: now)
+        }
+    }
+
     /// The lifter's link, made the first time Add friends opens.
     public func loadFriendLink() async {
         _ = await friendsRequest(area: "friends.link") { api in try await self.engine.pullFriendLink(using: api) }

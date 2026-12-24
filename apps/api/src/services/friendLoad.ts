@@ -3,7 +3,7 @@
 // programs, six months of sets and the last two weeks' workouts, each one
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
-import type { AthleteID } from "@topset/schema/ids.ts";
+import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { isRun } from "@topset/training/runRecords.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
@@ -107,12 +107,15 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
   return byLifter;
 }
 
+interface LoadScope {
+  readonly friendIds: readonly AthleteID[];
+  readonly appOnly?: boolean;
+  /** Only these lifts' sets, when that is all the caller reads: every other figure then covers them alone. */
+  readonly exerciseIds?: readonly ExerciseID[];
+}
+
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
-export async function loadLifters(
-  deps: Deps,
-  caller: Caller,
-  scope: { readonly friendIds: readonly AthleteID[]; readonly appOnly?: boolean },
-): Promise<Lifter[]> {
+export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope): Promise<Lifter[]> {
   const { friendIds } = scope;
   const now = deps.now();
   // Everyone's today is within a day of UTC's, so nothing waits on their time zones: read a day wide, trim below.
@@ -121,7 +124,7 @@ export async function loadLifters(
     profilesOf(deps, caller, friendIds),
     loadFriendSessions(deps, caller, {
       friendIds,
-      exerciseIds: null,
+      exerciseIds: scope.exerciseIds ?? null,
       from: addDays(utc, -LEVEL_DAYS - 1),
       to: addDays(utc, 1),
       appOnly: scope.appOnly ?? false,

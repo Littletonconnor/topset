@@ -41,7 +41,7 @@ struct FriendPageScreen: View {
                         lines: [FriendsText.since(friend.friendsSince), RanWithText.together(page?.runsTogether)]
                             .compactMap { $0 })
                     if let page {
-                        SharedLiftsCard(lifts: page.lifts, friend: FriendsText.firstName(friend.displayName))
+                        SharedLiftsCard(lifts: page.lifts, friend: friend)
                         TrophyCase(trophies: page.trophies ?? [])
                     }
                 }

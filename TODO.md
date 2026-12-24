@@ -35,7 +35,8 @@ named, or tell any thread.
       You picked A · Summary with a week calendar on top; it is built per
       [RFC 0027](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0027-home-as-a-summary.md). On the next TestFlight
       build, check the week strip's lifted and planned days, Today's lifts,
-      Highlights and Edit Pinned, and say what feels off.
+      Waiting on you, Your progress with See all, and Edit Pinned, and say what
+      feels off.
 - [ ] 🙋 **Check the end of a rest on your phone** (since 17 Dec; thread
       "Show rest and next set on the Lock Screen";
       [Widgets and notifications page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2x),
@@ -118,6 +119,9 @@ On the next TestFlight build.
       and runs. Finish a workout and check your face climbs the mountain on
       Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
+- [ ] 🙋 **A friend's lift in History** (since 24 Dec): open a lift you both
+      train and tap their face at the top. Their dots show in their colour with
+      yours in grey behind, in percent unless they share weights.
 - [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
       and mileage challenges"): in Strava, go to You › Settings › Applications,
       Services, and Devices › Health › Connect. Record a run with Strava while Topset is closed; it

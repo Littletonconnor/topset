@@ -13,6 +13,11 @@ extension TopsetAPI {
         try await fetch(.getFriend(id: id), as: FriendPageRecord.self)
     }
 
+    /// Each friend's last 6 months on one lift; weights only from friends who share them.
+    public func friendLifts(_ exerciseID: String) async throws -> FriendLiftsRecord {
+        try await fetch(.getFriendLifts(exerciseId: exerciseID), as: FriendLiftsRecord.self)
+    }
+
     /// The lifter's friend link, made the first time they ask.
     public func friendLink() async throws -> FriendLinkRecord {
         try await fetch(.getFriendLink, as: FriendLinkRecord.self)
