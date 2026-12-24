@@ -20,7 +20,7 @@ struct PinOutline: Equatable {
     /// How tall a pin is for a face this size.
     static func height(face: CGFloat) -> CGFloat { radius(face: face) * 2 + tail(face: face) }
 
-    /// Everything of it but its shadow.
+    /// All of it but the shade under its edge.
     var frame: CGRect {
         CGRect(x: first - radius, y: middle - radius, width: last - first + radius * 2, height: tip.y - middle + radius)
     }
@@ -70,14 +70,11 @@ struct PinOutline: Equatable {
         return (CGPoint(x: x, y: middle + radius * cos(angle)), angle, round)
     }
 
-    /// White, a little darker on the side away from the plate, with its shadow
-    /// where it lands.
+    /// White, a little darker on the side away from the plate, with a thin
+    /// shade under its edge. Nothing falls on the land: the path slopes, so a
+    /// flat shadow at the point hung over the sky.
     func paint(light: TrailLight, sunOnRight: Bool, in context: GraphicsContext) {
         let side: CGFloat = sunOnRight ? 1 : -1
-        let cast = CGRect(
-            x: tip.x - radius * 0.52 - side * radius * 0.18, y: tip.y - radius * 0.1, width: radius * 1.04,
-            height: radius * 0.26)
-        context.fill(Path(ellipseIn: cast), with: .color(light.shadow.opacity(0.45)))
         context.fill(path.offsetBy(dx: 0, dy: 1.6), with: .color(light.shadow.opacity(0.3)))
         context.fill(path, with: .color(.white))
         var shaded = context
@@ -95,7 +92,7 @@ struct PinBody: View {
     let light: TrailLight
     let sunOnRight: Bool
 
-    /// Round the outline, for its shadow.
+    /// Round the outline, for the shade under it.
     private static let room: CGFloat = 6
 
     var body: some View {
