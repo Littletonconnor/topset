@@ -50,11 +50,6 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **Pick a new idea to build** (since 24 Dec; thread "Invent features
-      no workout app has"; [Workout
-      page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w), at
-      the bottom): 1 · Any machine, your weight (recommended), 2 · Find your
-      rest, both, or neither.
 
 - [ ] 🙋 **More chest and back in the 3-day Bigger upper body program** (since
       24 Dec; thread "Run every reviewer each night"). It has 11 chest and 10
