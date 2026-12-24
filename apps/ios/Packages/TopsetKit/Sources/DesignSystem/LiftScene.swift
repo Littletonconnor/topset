@@ -9,17 +9,22 @@ public struct LiftScene: View {
     private let light: TrailLight
     private let across: CGFloat
     private let share: CGFloat
+    private let hasLowHills: Bool
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
     ///   - light: the hour the scene is in.
     ///   - across: where the lifter stands, from 0 at the leading edge to 1. The plate is behind them, so words go on the other side.
     ///   - share: how much of the height the drawing takes, less where words need the sky.
-    public init(_ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84) {
+    ///   - hasLowHills: words fill the leading side, so its hills stay under them.
+    public init(
+        _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84, hasLowHills: Bool = false
+    ) {
         self.exerciseID = exerciseID
         self.light = light
         self.across = across
         self.share = share
+        self.hasLowHills = hasLowHills
     }
 
     public var body: some View {
@@ -29,13 +34,20 @@ public struct LiftScene: View {
                 size: proxy.size, across: across, share: share,
                 indoors: exerciseID.contains("treadmill") && ["run", "walk"].contains(name))
             ZStack(alignment: .topLeading) {
-                Landscape(light: light, layout: layout)
+                Landscape(light: light, layout: layout, hasLowHills: hasLowHills)
                 LitLifter(drawing: name, light: light, layout: layout)
             }
         }
         .clipped()
         .accessibilityHidden(true)
     }
+}
+
+/// Where the lifter stands on a small widget: low enough that three lines of
+/// words end above the plate behind them.
+public enum SmallScene {
+    public static let across: CGFloat = 0.68
+    public static let share: CGFloat = 0.45
 }
 
 /// Where everything in the scene goes.

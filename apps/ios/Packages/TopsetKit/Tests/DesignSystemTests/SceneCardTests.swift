@@ -25,6 +25,13 @@ struct SceneCardTests {
         #expect(104 <= SceneChoice.height(words: 104, isShort: false) * SceneChoice.land)
     }
 
+    @Test("the low hills on the words' side start below them")
+    func lowHills() {
+        let onTheirSide = (LandPainter.farLow + LandPainter.nearLow).filter { $0.x < 0.6 }
+        #expect(onTheirSide.count == 4)
+        #expect(onTheirSide.allSatisfy { $0.y >= LandPainter.lowSky })
+    }
+
     @Test("every hill on the words' side starts below them")
     func hills() {
         let onTheirSide = (LandPainter.farUnderWords + LandPainter.near).filter { $0.x < 0.6 }

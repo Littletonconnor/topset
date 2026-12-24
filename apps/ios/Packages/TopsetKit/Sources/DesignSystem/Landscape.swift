@@ -6,31 +6,37 @@ import SwiftUI
 public struct Landscape: View {
     private let light: TrailLight
     private let layout: LiftSceneLayout?
+    private let hasLowHills: Bool
 
-    /// - Parameter light: the hour it is.
-    public init(light: TrailLight) {
-        self.init(light: light, layout: nil)
+    /// - Parameters:
+    ///   - light: the hour it is.
+    ///   - hasLowHills: words fill the leading side, so its hills stay under them.
+    public init(light: TrailLight, hasLowHills: Bool = false) {
+        self.init(light: light, layout: nil, hasLowHills: hasLowHills)
     }
 
     /// The land round a lifter who stands where `layout` says.
-    init(light: TrailLight, layout: LiftSceneLayout?) {
+    init(light: TrailLight, layout: LiftSceneLayout?, hasLowHills: Bool) {
         self.light = light
         self.layout = layout
+        self.hasLowHills = hasLowHills
     }
 
     public var body: some View {
         Canvas { context, size in
             // With nobody in it the plate is low, clear of the words over the sky.
             let low = CGRect(
-                x: size.width * 0.72 - size.height * 0.3, y: size.height * 0.3, width: size.height * 0.6,
-                height: size.height * 0.6)
+                x: size.width * 0.72 - size.height * 0.24, y: size.height * 0.46, width: size.height * 0.48,
+                height: size.height * 0.48)
             let painter = LandPainter(size: size, light: light, sun: layout?.sun ?? low)
             let floor = size.height * (layout?.indoors == true ? 0.8 : 0.86)
             let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
             painter.sky(in: context)
-            let far = layout?.hasWordsBeside == true ? LandPainter.farUnderWords : LandPainter.far
+            let beside = layout?.hasWordsBeside == true ? LandPainter.farUnderWords : LandPainter.far
+            let far = hasLowHills ? LandPainter.farLow : beside
+            let near = hasLowHills ? LandPainter.nearLow : LandPainter.near
             painter.mountains(.init(peaks: far, inks: light.far, foot: floor + 4), in: context)
-            painter.mountains(.init(peaks: LandPainter.near, inks: light.near, foot: floor + 6, seed: 40), in: context)
+            painter.mountains(.init(peaks: near, inks: light.near, foot: floor + 6, seed: 40), in: context)
             context.fill(LandPainter.below(size, edge), with: .color(light.ground))
             context.stroke(
                 LandPainter.along(from: -4, to: size.width + 4, edge), with: .color(light.edge), lineWidth: 1.4)
