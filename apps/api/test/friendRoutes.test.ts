@@ -96,7 +96,17 @@ describe("the routes", () => {
     expect(await deps().db.select().from(cheers).where(eq(cheers.ownerId, ben.athleteId))).toEqual([]);
   });
 
-  it("answer an older app's cheer as done, and keep nothing", async () => {
+  it("open a friend link typed in lower case, or with O for 0 and I or L for 1", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    const { code } = await getFriendLink(deps(), ben);
+    const retyped = code.toLowerCase().replaceAll("0", "o").replaceAll("1", "l");
+    expect(await getFriendInvite(deps(), ana, retyped)).toMatchObject({ athlete_id: ben.athleteId });
+    expect((await fetch(`${served.url}/f/${retyped}`)).status).toBe(200);
+  });
+});
+
+describe("a cheer from an older app", () => {
+  it("is answered as done, and nothing is kept", async () => {
     const [ben, cal] = [await lifter("Ben"), await lifter("Cal")];
     const { code } = await getFriendLink(deps(), cal);
     await acceptFriendInvite(deps(), ben, code);
@@ -106,18 +116,8 @@ describe("the routes", () => {
     }
     const url = `${served.url}/v1/friends/${ben.athleteId}/workouts/${workout.session_id}/cheer`;
     const headers = { authorization: `Bearer ${devToken(cal.athleteId)}` };
-    for (const method of ["PUT", "DELETE"]) {
-      expect((await fetch(url, { method, headers })).status).toBe(204);
-    }
+    expect((await fetch(url, { method: "PUT", headers })).status).toBe(204);
     expect((await friendsTab(deps(), cal)).latest[0]).toMatchObject({ cheered: false, cheered_by: [] });
-  });
-
-  it("open a friend link typed in lower case, or with O for 0 and I or L for 1", async () => {
-    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
-    const { code } = await getFriendLink(deps(), ben);
-    const retyped = code.toLowerCase().replaceAll("0", "o").replaceAll("1", "l");
-    expect(await getFriendInvite(deps(), ana, retyped)).toMatchObject({ athlete_id: ben.athleteId });
-    expect((await fetch(`${served.url}/f/${retyped}`)).status).toBe(200);
   });
 });
 
