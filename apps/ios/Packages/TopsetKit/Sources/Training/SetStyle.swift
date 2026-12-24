@@ -91,7 +91,7 @@ public struct SetStyle: Hashable, Sendable {
             return HouseText.set(loadLb: head.loadLb, reps: head.reps, rpe: head.rpe, unit: unit)
         }
         let all = [head] + parts
-        let effort = all.last { $0.rpe != nil }?.rpe.map { " @ \(decimalText($0))" } ?? ""
+        let effort = all.last { $0.rpe != nil }?.rpe.map(EffortScale.current.after) ?? ""
         if parts.allSatisfy({ $0.type == .mini && $0.loadLb == head.loadLb }) {
             let load = head.loadLb.map { "\(HouseText.load($0, unit: unit)) " } ?? ""
             return "\(load)× \(all.map { String($0.reps ?? 0) }.joined(separator: "+"))\(effort)"

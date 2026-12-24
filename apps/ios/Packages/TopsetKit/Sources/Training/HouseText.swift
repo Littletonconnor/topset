@@ -36,11 +36,11 @@ public enum HouseText {
         return pounds > 0 ? "+\(text)" : text
     }
 
-    /// "315 × 5 @ 8", "315 × 5" without RPE, "× 12" with no load.
+    /// "315 × 5 @ 8", "315 × 5" without RPE, "× 12" with no load; "315 × 5, 2 left" in a lifter's first year.
     public static func set(loadLb: Double?, reps: Int?, rpe: Double?, unit: WeightUnit = .current) -> String {
         let loadText = loadLb.map { "\(Self.load($0, unit: unit)) " } ?? ""
         let repsText = reps.map { "× \($0)" } ?? ""
-        let rpeText = rpe.map { " @ \(decimalText($0))" } ?? ""
+        let rpeText = rpe.map(EffortScale.current.after) ?? ""
         return (loadText + repsText + rpeText).trimmingCharacters(in: " ")
     }
 

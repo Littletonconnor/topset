@@ -5,8 +5,9 @@ import Store
 import SwiftUI
 import Training
 
-/// Step 1 of building: name, goal, length, deload, training days and how
-/// weights go up. Every control is a system one.
+/// Step 1 of building: the goal and the training days. Length, deload and how
+/// weights go up are filled in already, in one row that opens them; the name
+/// is on the last page. Every control is a system one.
 struct BasicsForm: View {
     @Bindable var draft: PlanDraft
     /// The program a copy came from, named in a banner above the form.
@@ -15,7 +16,7 @@ struct BasicsForm: View {
 
     var body: some View {
         Form {
-            nameSection
+            headerSection
             Section {
                 Picker("Goal", selection: $draft.goal) {
                     Text("Strength").tag(Goal.strength)
@@ -30,18 +31,14 @@ struct BasicsForm: View {
             } footer: {
                 Text(verbatim: "Sets the starting rep ranges: \(goalNote)")
             }
-            Section {
-                NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: 1...26)
-                DeloadPicker(plan: $draft.plan)
-            } header: {
-                SectionLabel("Length and deload")
-            }
             daysSection
             Section {
-                ProgressionPicker(progression: $draft.plan.progression)
-                RampToggle(plan: $draft.plan)
-            } header: {
-                InfoHeader("How weights go up", topic: .progression)
+                NavigationLink(value: NewProgramSheet.Step.lengthAndWeights) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Length and weights").font(.topsetBody).foregroundStyle(Palette.ink)
+                        Text(verbatim: PlanText.shape(draft.plan)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                }
             }
         }
         .scrollContentBackground(.hidden)
@@ -93,18 +90,17 @@ struct BasicsForm: View {
         Binding(get: { draft.plan.days.count }, set: { draft.setDayCount($0) })
     }
 
-    /// What a copy came from, then the name under "Step 1 of 3".
-    @ViewBuilder private var nameSection: some View {
+    /// What a copy came from, then the title over the first question.
+    @ViewBuilder private var headerSection: some View {
         if let copiedFrom {
             Section { CopyBanner(source: copiedFrom) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
         }
         Section {
-            TextField("Name", text: $draft.plan.name, prompt: Text(verbatim: draft.suggestedName))
-                .textInputAutocapitalization(.words)
+            EmptyView()
         } header: {
-            StepHeader(step: 1, title: "The basics", lift: draft.goal.liftID)
+            StepHeader(step: 1, title: "Your goal and days", lift: draft.goal.liftID)
         }
     }
 

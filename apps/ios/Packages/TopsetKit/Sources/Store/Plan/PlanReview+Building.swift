@@ -33,8 +33,7 @@ extension PlanReview {
     public static func detail(_ prescription: Prescription) -> String {
         var parts = [PlanText.setsAndReps(prescription)]
         switch prescription.target {
-        case .rpe:
-            if let rpe = PlanText.rpe(prescription.rpe) { parts[0] += " \(rpe)" }
+        case .rpe: parts = [PlanText.work(prescription)]
         case .time, .distance:
             if let load = PlanText.load(prescription) { parts.append(load) }
         default:

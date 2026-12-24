@@ -136,7 +136,7 @@ struct RaceScreen: View {
         let sides = [race.me, race.friend]
         return VStack(spacing: 0) {
             RacePicture(kind: .distance, sides: sides.map { $0.arriving(ready) }, faceSize: 48).frame(height: 240)
-            RaceDistances(sides: sides, details: [:]).padding(Space.s4)
+            RaceDistances(sides: sides).padding(Space.s4)
         }
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
@@ -152,8 +152,6 @@ struct RaceScreen: View {
 /// How far each of the two has been, side by side, or one under the other in the largest text.
 struct RaceDistances: View {
     let sides: [Race.Side]
-    /// A line under someone's name, by their id: "First win".
-    let details: [String: String]
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -168,17 +166,13 @@ struct RaceDistances: View {
                     RaceFace(side: side)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: FriendsText.distance(side.metres)).numberStyle(.md).foregroundStyle(Palette.ink)
-                        Text(verbatim: line(side)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text(verbatim: side.me ? String(localized: "You") : side.firstName).font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
         }
-    }
-
-    private func line(_ side: Race.Side) -> String {
-        [side.me ? String(localized: "You") : side.firstName, details[side.id]].compactMap { $0 }
-            .joined(separator: ", ")
     }
 }

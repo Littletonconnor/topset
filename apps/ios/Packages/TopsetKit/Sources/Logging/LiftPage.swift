@@ -31,7 +31,7 @@ struct LiftPage: View {
         let addSet: () -> Void
         /// The set the keypad types into, and what it holds.
         let typing: SetTyping?
-        /// True when a set takes an RPE: a working set, as Settings › Training asks.
+        /// True when a set takes an RPE: a working set, as the effort setting asks.
         let takesRPE: (WorkoutSet) -> Bool
         /// The hold timer, while it runs on one of the page's sets.
         var hold: HoldTimer?

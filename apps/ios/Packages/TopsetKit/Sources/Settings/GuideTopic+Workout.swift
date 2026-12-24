@@ -35,12 +35,12 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "rest", symbol: "timer", lift: "kettlebell-swing", title: "Rest between sets",
-                text: "Tap the rest bar to add or take off 15 seconds. Skip ends the rest early.",
+                text: "Tap the rest bar to add or take off 15 seconds. Skip rest ends it early.",
                 place: "The bar under your sets", picture: .restBar),
             GuideTopic(
                 id: "warm-up", symbol: "flame", lift: "goblet-squat", title: "Warm up",
                 text: "Warm-up sets climb to your working weight in steps. They don't count toward your totals.",
-                place: "You › Training",
+                place: "You › Weights, rest and effort",
                 picture: .rows([
                     GuideRow(
                         lead: .set("W1"), title: "\(GuidePicture.load(lb: 45, kg: 20)) × 8", trail: .check),

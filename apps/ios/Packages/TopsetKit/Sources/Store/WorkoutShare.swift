@@ -87,7 +87,7 @@ public enum WorkoutShare {
             return top(sets, assisted: false).map(PersonalBest.setText) ?? ""
         }
         guard let set = top(sets, assisted: exercise.tracking == .assistedReps) else { return "" }
-        let effort = set.rpe.map { " @ \(decimalText($0))" } ?? ""
+        let effort = set.rpe.map(EffortScale.current.after) ?? ""
         return exercise.columns(of: sets).figure(of: set) + effort
     }
 
