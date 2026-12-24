@@ -1,10 +1,7 @@
 import Activities
 import Contracts
 import DesignSystem
-import Friends
 import Health
-import History
-import Home
 import Logging
 import Onboarding
 import Programs
@@ -63,50 +60,30 @@ struct AppTabs: View {
     @State var pastRunNext = false
     /// Start workout was asked for over a sheet: the workout opens once the sheet closes.
     @State var workoutAfterSheet = false
+    /// The day and time the tabs show, held still between taps so a tap doesn't change what they read.
+    @State var now = Date.now
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) var reduceMotion
-
-    private var friendsSection: FriendsHomeSection {
-        FriendsHomeSection(
-            sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) },
-            onStartWorkout: { open(HomeRoute.startWorkout) })
-    }
 
     var body: some View {
         TabView(selection: $selection) {
             Tab(value: AppTab.home) {
-                HomeScreen(
-                    restoredSoFar: sync.restoredSoFar,
-                    friends: { AnyView(friendsSection) },
-                    waitingFriends: { AnyView(FriendsWaitingSection(sync: sync)) },
-                    onRoute: { openFromHome($0) }
-                )
-                .pageWidth()
+                homeTab.equatable()
             } label: {
                 AppTab.home.label
             }
             Tab(value: AppTab.programs) {
-                ProgramsScreen(newProgram: $programStart, onRoute: open)
-                    .pageWidth()
+                programsTab.equatable()
             } label: {
                 AppTab.programs.label
             }
             Tab(value: AppTab.history) {
-                HistoryScreen(
-                    onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
-                    bottomTaken: accessoryBar.isShown,
-                    onAgain: startAgain,
-                    links: PastWorkoutLinks(
-                        share: { AnyView(ShareSheet(moments: [$0])) }, edit: { AnyView(EditSetsScreen(workout: $0)) }),
-                    recap: { AnyView(RecapScreen(period: $0)) }
-                )
-                .pageWidth()
+                historyTab.equatable()
             } label: {
                 AppTab.history.label
             }
             Tab(value: AppTab.you) {
-                SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
-                    .pageWidth()
+                youTab.equatable()
             } label: {
                 AppTab.you.label
             }
@@ -147,6 +124,7 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                freshenNow()
                 WorkoutActivity.clearRestOver()
                 runs.reopen()
                 // After the first frame: it reads the database, and launch must not wait for it.
@@ -166,6 +144,10 @@ struct AppTabs: View {
             // Back in the app: read what the AI sent meanwhile, then keep reading while it's open.
             if scenePhase == .active { await sync.keepFresh() }
         }
+        .task {
+            // Open past midnight, the tabs turn to the new day.
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) { freshenNow() }
+        }
         .onOpenURL { url in openURL(url) }
         // At once too: Start workout can set it before the tabs are on screen.
         .onChange(of: notifications?.link, initial: true) {
@@ -174,7 +156,7 @@ struct AppTabs: View {
             open(link)
         }
         .onChange(of: workout?.id) {
-            if workout != nil { minimized = nil }
+            if workout != nil { minimized = nil } else { freshenNow() }
             openPendingImport()
         }
         .onChange(of: sheet) { openPendingImport() }
@@ -184,7 +166,7 @@ struct AppTabs: View {
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }
 
-    private var accessoryBar: WorkoutAccessoryBar {
+    var accessoryBar: WorkoutAccessoryBar {
         WorkoutAccessoryBar(
             workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
             onOpenRun: { runShown = true })

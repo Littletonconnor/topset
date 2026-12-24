@@ -6,8 +6,8 @@ import Store
 /// Sends crashes, app hangs, out-of-memory terminations and runtime issues
 /// from release builds to Sentry, so a failure on a tester's phone arrives
 /// with a stack trace and the build it came from, without anyone describing
-/// it. Launch, screen and frame timings go too, so slow starts and dropped
-/// frames show up as they happen.
+/// it. Each tap goes too, with the database reads it caused, so a slow one
+/// shows up as it happens.
 ///
 /// Reports carry the stack, device model, iOS version and build, and nothing
 /// about the lifter but their account id, once they sign in: no name, email or
@@ -122,11 +122,15 @@ enum CrashReporting {
         options.enableNetworkBreadcrumbs = false
         options.enableCaptureFailedRequests = false
         options.enableNetworkTracking = false
-        // Every launch and screen is traced: app start, slow and frozen
-        // frames, and the time to first draw. One lifter's traffic is far
-        // inside the plan's span quota.
+        // Every tap is traced with the database reads it caused. One lifter's
+        // traffic is far inside the plan's span quota.
         options.tracesSampleRate = NSNumber(value: 1.0)
         options.enableAutoPerformanceTracing = true
+        // Screen tracing patches every view controller and file tracing every
+        // file read, both on the way to the first frame. SwiftUI screens have
+        // sent no screen or app start trace, so the launch pays for nothing.
+        options.enableUIViewControllerTracing = false
+        options.enableFileIOTracing = false
         // On by default; named here because they are why reporting exists.
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
