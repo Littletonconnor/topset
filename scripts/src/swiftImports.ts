@@ -41,7 +41,9 @@ function unknownNames(file: SwiftFile, { used, all }: Uses): Missing[] {
   return [...used].flatMap((name) => {
     const declared = all.byName.get(name) ?? [];
     const elsewhere = declared.filter((member) => member.isPublic && allowed.includes(member.module));
-    if (elsewhere.length === 0 || declared.some((member) => canUse(file, member))) {
+    // `(level: String, gain: Double)`: the file labels the value itself.
+    const isLabel = new RegExp(`\\b${name}: \\(*\\[*[A-Z]`).test(file.code);
+    if (isLabel || elsewhere.length === 0 || declared.some((member) => canUse(file, member))) {
       return [];
     }
     return [{ module: [...new Set(elsewhere.map(({ module }) => module))].join(" or "), use: `.${name}` }];

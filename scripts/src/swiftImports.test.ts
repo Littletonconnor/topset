@@ -63,6 +63,7 @@ describe("checkSwiftImports", () => {
       // .warmup sets come first
       let words = "a .warmup set"
       struct Day { var lifted = true }
+      func title(_ strength: (level: String, warmup: Double)) -> Double { strength.warmup }
       let done = Day().lifted && list.first != nil`;
     expect(check("Sources/Logging/Day.swift", text)).toEqual([]);
   });
