@@ -20,8 +20,8 @@ public struct MountainClimb<Face: View>: View {
     public enum Place: Equatable, Sendable {
         /// Across the top of a card.
         case card
-        /// The whole screen, with a title over the sky and a panel over the last `covered` points.
-        case screen(covered: CGFloat)
+        /// The whole screen, with a title over the first `words` points and a panel over the last `covered`.
+        case screen(covered: CGFloat, words: CGFloat = 0)
     }
 
     private let climbers: [Climber]
@@ -80,12 +80,18 @@ public struct MountainClimb<Face: View>: View {
 
     static func shape(_ size: CGSize, place: Place) -> MountainShape {
         switch place {
-        case .card: MountainShape(size: size, top: size.height * 0.24, foot: size.height)
-        case .screen(let covered):
-            MountainShape(
-                size: size, top: size.height * 0.28, foot: max(size.height - covered + 20, size.height * 0.55))
+        case .card: return MountainShape(size: size, top: size.height * 0.24, foot: size.height)
+        case .screen(let covered, let words):
+            let foot = max(size.height - covered + 20, size.height * 0.55)
+            // Tall words push the summit down, never so far that the climb is gone.
+            let top = min(max(size.height * 0.28, words + pinRoom), foot - leastClimb)
+            return MountainShape(size: size, top: top, foot: foot)
         }
     }
+
+    /// Room over the summit for the face of someone who stands on it.
+    private static var pinRoom: CGFloat { 72 }
+    private static var leastClimb: CGFloat { 140 }
 }
 
 #Preview {

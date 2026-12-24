@@ -29,7 +29,7 @@ struct ConnectionScreen: View {
                 Toggle(isOn: $connection.postsToHome) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Post findings to Today").foregroundStyle(Palette.ink)
-                        Text("Short findings in one card on Today. You can pin, dismiss or silence any.")
+                        Text("Short findings under Your progress on Today. You can pin, dismiss or silence any.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }

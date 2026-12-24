@@ -36,6 +36,17 @@ struct MountainShapeTests {
         #expect(card.point(-0.2) == card.point(0))
     }
 
+    @Test("tall words push the summit under them, with room for a face on it")
+    func words() {
+        let size = CGSize(width: 402, height: 874)
+        let short = MountainClimb<Never>.shape(size, place: .screen(covered: 220, words: 160))
+        let tall = MountainClimb<Never>.shape(size, place: .screen(covered: 220, words: 320))
+        let full = MountainClimb<Never>.shape(size, place: .screen(covered: 520, words: 480))
+        #expect(short == screen)
+        #expect(tall.top - 320 >= 60)
+        #expect(full.foot - full.top >= 140)
+    }
+
     @Test("the foot is clear of the panel")
     func panel() {
         #expect(screen.point(0).y < 874 - 220)

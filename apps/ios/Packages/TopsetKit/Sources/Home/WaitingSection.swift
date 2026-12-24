@@ -1,0 +1,98 @@
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+
+/// Waiting on you: everything that needs the lifter's answer, in one list
+/// under Today's card. How last week went, a lighter week, an AI's drafts, and what a
+/// friend asked. Three rows show and a tap shows the rest, so a busy day never
+/// buries what is under it. Home leaves the section out with nothing waiting.
+struct WaitingSection: View {
+    /// Rows before Show more takes over.
+    static let shown = 3
+
+    let items: [WaitingItem]
+
+    @State private var showsAll = false
+
+    /// How many rows Show more holds back.
+    static func hidden(of count: Int, showsAll: Bool) -> Int {
+        showsAll ? 0 : max(0, count - shown)
+    }
+
+    var body: some View {
+        if !items.isEmpty {
+            let hidden = Self.hidden(of: items.count, showsAll: showsAll)
+            TitledSection("Waiting on you") {
+                VStack(spacing: 0) {
+                    ForEach(items.dropLast(hidden)) { item in
+                        if item.id != items.first?.id { divider }
+                        WaitingRow(item)
+                    }
+                    if hidden > 0 {
+                        divider
+                        Button {
+                            Motion.animate(.layout) { showsAll = true }
+                        } label: {
+                            Text("Show \(hidden) more").font(.topsetCallout.weight(.semibold)).foregroundStyle(.tint)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .cardSurface()
+            }
+        }
+    }
+
+    /// Starts under the words, past the mark.
+    private var divider: some View {
+        Divider().overlay(Palette.separator).padding(.leading, Space.s4 + WaitingRow.mark + Space.s3)
+    }
+}
+
+extension WaitingItem {
+    /// How last week went, until it is opened or a week has passed; in a
+    /// program's last week, what's next.
+    static func week(_ review: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "week", title: title(review), detail: detail(review),
+            button: review.asksWhatsNext ? String(localized: "Choose") : String(localized: "See"),
+            mark: symbol(review.asksWhatsNext ? "arrow.forward.circle" : "calendar"), open: open)
+    }
+
+    /// A lighter week to take after two lifts stalled.
+    static func lighterWeek(_ offer: EarlyDeload, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "lighter-week", title: String(localized: "Take a lighter week"), detail: offer.headline,
+            button: String(localized: "See"), mark: symbol("arrow.down.right"), open: open)
+    }
+
+    /// An AI's draft: its name, who wrote it and what it is.
+    static func draft(_ draft: Proposal, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: draft.id, title: draft.cardTitle, detail: "\(draft.authorName) · \(draft.cardKind)",
+            button: String(localized: "Review"),
+            mark: AIMark(client: draft.authorName.lowercased(), size: WaitingRow.mark), open: open)
+    }
+
+    /// "How week 3 went", or "What's next?" in the program's last week.
+    static func title(_ review: WeeklyCheckIn) -> String {
+        review.asksWhatsNext
+            ? String(localized: "What’s next?") : String(localized: "How week \(review.week) went")
+    }
+
+    /// "4 of 4 workouts · 1 suggestion", or "Upper Lower ends Sunday" in its last week.
+    static func detail(_ review: WeeklyCheckIn, now: Date = .now) -> String {
+        guard let next = review.nextBlock else { return review.summary }
+        return String(localized: "\(review.programName) ends \(next.endsText(now: now))")
+    }
+
+    private static func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.topsetSymbolCard)
+            .foregroundStyle(Palette.ink2)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}

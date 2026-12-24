@@ -110,7 +110,7 @@ extension WidgetType {
 }
 
 extension HomeItemRecord {
-    /// A chart or finding under Pinned. The AI stack lives in Highlights and
+    /// A chart or finding under Pinned. The AI stack lives in Your progress and
     /// the week in its card at the top, so neither is pinned.
     var isPinned: Bool {
         switch self {

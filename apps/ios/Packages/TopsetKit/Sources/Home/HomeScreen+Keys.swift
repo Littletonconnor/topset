@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import Training
 
 /// What Home watches to know when to work its cards out again.
 extension HomeScreen {
@@ -47,6 +48,20 @@ extension HomeScreen {
         key.combine(stats.nextLoadLb)
     }
 
+    /// Changes whenever the news, the pinned charts, the AI connection or the Wilks scale does.
+    var progressKey: ProgressKey {
+        ProgressKey(
+            news: highlights, items: items, hasAI: !connections.isEmpty,
+            scale: Wilks.Scale(sex: athletes.first?.sex))
+    }
+
+    struct ProgressKey: Equatable {
+        let news: [HomeHighlight]
+        let items: [HomeItemRecord]
+        let hasAI: Bool
+        let scale: Wilks.Scale?
+    }
+
     /// Changes whenever an insight's place on Home does.
     var insightKey: Int {
         var key = Hasher()
@@ -54,6 +69,7 @@ extension HomeScreen {
         for insight in insights {
             key.combine(insight.id)
             key.combine(insight.status)
+            key.combine(insight.updatedAt)
             key.combine(insight.pinned)
             key.combine(insight.hiddenUntil)
         }
