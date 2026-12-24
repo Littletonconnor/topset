@@ -47,7 +47,7 @@ public struct MilesRidge<Marker: View>: View {
                         .paint(in: context)
                 }
                 let across = TrailPin<Marker>.across(end.x, faceSize: 34, width: proxy.size.width)
-                TrailPin(light: light, faceSize: 34, mine: true, sunOnRight: false, lean: end.x - across) { marker }
+                TrailPin(light: light, faceSize: 34, mine: true, lean: end.x - across) { marker }
                     .position(TrailPin<Marker>.middle(tip: CGPoint(x: across, y: end.y - 3), faceSize: 34))
                 ForEach(months, id: \.week) { month in
                     Text(verbatim: month.name)

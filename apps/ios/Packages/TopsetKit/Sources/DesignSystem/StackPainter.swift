@@ -16,8 +16,20 @@ struct StackPainter {
     private static let mountains = [
         Peak(0.05, 0.56, 0.35, 0.4), Peak(0.36, 0.66, 0.4, 0.4), Peak(0.98, 0.56, 0.35, 0.4),
     ]
-    /// A finished workout, lit from the left: the blue that marks the lifter's own everywhere.
-    private static let plate = [0x5FB2FF, 0x1E86FF, 0x0F5FCB].map { TrailLight.color($0) }
+    /// A finished workout, round and lit from the left: the blue that marks the lifter's own everywhere.
+    private static let plate = Gradient(stops: [
+        .init(color: TrailLight.color(0x1668D6), location: 0), .init(color: TrailLight.color(0x2E8BFA), location: 0.1),
+        .init(color: TrailLight.color(0x6DB5FF), location: 0.32),
+        .init(color: TrailLight.color(0x1F80F5), location: 0.6),
+        .init(color: TrailLight.color(0x0B50B4), location: 1),
+    ])
+    /// The light on a plate's top edge and the shade under its bottom one.
+    private static let edges = Gradient(stops: [
+        .init(color: .white.opacity(0.45), location: 0), .init(color: .white.opacity(0.12), location: 0.14),
+        .init(color: .white.opacity(0), location: 0.3),
+        .init(color: TrailLight.color(0x04204F).opacity(0), location: 0.72),
+        .init(color: TrailLight.color(0x04204F).opacity(0.38), location: 1),
+    ])
 
     /// Rises as the block fills, and stays under the words.
     private var sun: CGRect {
@@ -32,17 +44,12 @@ struct StackPainter {
     func paint(in context: GraphicsContext) {
         let painter = LandPainter(size: size, light: light, sun: sun)
         painter.sky(in: context)
-        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: shape.ground + 4, seed: 8), in: context)
-        ground(in: context)
+        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: shape.ground + 4), in: context)
+        painter.haze(foot: shape.ground, height: size.height * 0.3, opacity: 0.5, in: context)
+        let line = { (x: CGFloat) in shape.ground + 1.5 * sin(x / max(size.width, 1) * 6) }
+        painter.ground(under: line, from: shape.ground, in: context)
         for week in 1...max(done.count, 1) { stack(week, in: context) }
         painter.grain(in: context)
-    }
-
-    private func ground(in context: GraphicsContext) {
-        let line = { (x: CGFloat) in shape.ground + 1.5 * sin(x / max(size.width, 1) * 6) }
-        context.fill(LandPainter.below(size, line), with: .color(light.ground))
-        context.stroke(
-            LandPainter.along(from: -4, to: size.width + 4, line), with: .color(light.edge), lineWidth: 1.6)
     }
 
     private func stack(_ week: Int, in context: GraphicsContext) {
@@ -51,26 +58,29 @@ struct StackPainter {
         let isFull = count >= shape.planned
         let wide = shape.plate.width
         context.fill(
-            Path(ellipseIn: CGRect(x: middle - wide * 0.56, y: shape.ground, width: wide * 1.12, height: 5.2)),
-            with: .color(light.shadow.opacity(0.45)))
-        context.fill(
             Path(
-                roundedRect: CGRect(x: middle - wide * 0.36, y: shape.ground - 3, width: wide * 0.72, height: 4),
+                roundedRect: CGRect(x: middle - wide * 0.3, y: shape.ground - 3, width: wide * 0.6, height: 4),
                 cornerRadius: 2), with: .color(light.line))
         // A pin holding all its plates catches the light.
-        let pin = isFull ? light.rim : light.line.mix(with: light.rim, by: 0.25)
+        let steel = light.steel
+        let inks = [
+            steel.face.mix(with: light.line, by: 0.25), steel.bright, steel.dark.mix(with: light.line, by: 0.2),
+        ]
         context.fill(
             Path(
-                roundedRect: CGRect(x: middle - 1.8, y: shape.top, width: 3.6, height: shape.ground - shape.top),
-                cornerRadius: 1.8), with: .color(pin))
+                roundedRect: CGRect(x: middle - 2, y: shape.top, width: 4, height: shape.ground - shape.top),
+                cornerRadius: 2),
+            with: .linearGradient(
+                Gradient(colors: isFull ? inks : inks.map { $0.mix(with: light.line, by: 0.4) }),
+                startPoint: CGPoint(x: middle - 2, y: 0), endPoint: CGPoint(x: middle + 2, y: 0)))
         for place in 0..<(isAhead ? shape.planned : count) {
             plate(shape.plate(week: week, place: place, easy: easy.contains(week)), in: context)
         }
     }
 
-    /// A plate on its side: lit along its top edge, with the groove its rim leaves.
+    /// A plate on its side, with light along its top edge and shade along its bottom one.
     private func plate(_ rect: CGRect, in context: GraphicsContext) {
-        let outline = Path(roundedRect: rect, cornerRadius: min(5.5, rect.height * 0.36))
+        let outline = Path(roundedRect: rect, cornerRadius: min(4.5, rect.height * 0.36))
         guard !isAhead else {
             context.fill(outline, with: .color(light.rim.opacity(0.45)))
             return
@@ -78,15 +88,12 @@ struct StackPainter {
         context.fill(
             outline,
             with: .linearGradient(
-                Gradient(colors: Self.plate), startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                Self.plate, startPoint: CGPoint(x: rect.minX, y: rect.midY),
                 endPoint: CGPoint(x: rect.maxX, y: rect.midY)))
-        guard rect.height > 5 else { return }
         context.fill(
-            Path(CGRect(x: rect.minX + rect.width * 0.1, y: rect.midY - 0.6, width: rect.width * 0.8, height: 1.2)),
-            with: .color(light.shadow.opacity(0.3)))
-        context.fill(
-            Path(
-                roundedRect: CGRect(x: rect.minX + 3, y: rect.minY + 0.8, width: max(rect.width - 6, 0), height: 1.1),
-                cornerRadius: 0.5), with: .color(.white.opacity(0.55)))
+            outline,
+            with: .linearGradient(
+                Self.edges, startPoint: CGPoint(x: rect.midX, y: rect.minY),
+                endPoint: CGPoint(x: rect.midX, y: rect.maxY)))
     }
 }

@@ -21,7 +21,7 @@ public enum TrailLight: Sendable, CaseIterable {
         self.init(hour: calendar.component(.hour, from: date))
     }
 
-    /// The sky in flat bands, from the top down.
+    /// The sky in soft bands, from the top down.
     var sky: [Color] {
         switch self {
         case .day: [0x8FCBEA, 0xA9D8EC, 0xC6E5EC, 0xE4F1E6].map(Self.color)
@@ -33,72 +33,72 @@ public enum TrailLight: Sendable, CaseIterable {
     /// The sun or the moon, as a weight plate.
     var plate: PlateInks {
         switch self {
-        case .day: PlateInks(rim: Self.color(0xFFE9A6), face: Self.color(0xF8CF6A), hub: Self.color(0xE9A93E))
-        case .dusk: PlateInks(rim: Self.color(0xFFD98C), face: Self.color(0xFFB567), hub: Self.color(0xF47F55))
-        case .night: PlateInks(rim: Self.color(0xF0F4FF), face: Self.color(0xC9D7FA), hub: Self.color(0x93ACE4))
+        case .day: PlateInks(rim: Self.color(0xFFEDB8), face: Self.color(0xF9D377), hub: Self.color(0xE3A03A))
+        case .dusk: PlateInks(rim: Self.color(0xFFE0A2), face: Self.color(0xFFBC6E), hub: Self.color(0xEE7850))
+        case .night: PlateInks(rim: Self.color(0xF5F8FF), face: Self.color(0xCFDCFB), hub: Self.color(0x8BA6E0))
         }
     }
 
     /// The mountains at the back.
     var far: LitInks {
         switch self {
-        case .day: LitInks(lit: Self.color(0x7FB7C4), shade: Self.color(0x4F8FA6))
-        case .dusk: LitInks(lit: Self.color(0xC0507A), shade: Self.color(0x7C3576))
-        case .night: LitInks(lit: Self.color(0x3C64AE), shade: Self.color(0x22417F))
+        case .day: LitInks(lit: Self.color(0x8DC2CC), shade: Self.color(0x5E9DB0))
+        case .dusk: LitInks(lit: Self.color(0xCC5F80), shade: Self.color(0x8A3C78))
+        case .night: LitInks(lit: Self.color(0x4870BA), shade: Self.color(0x284A8C))
         }
     }
 
     /// The nearer hills, and the rock a path climbs.
     var near: LitInks {
         switch self {
-        case .day: LitInks(lit: Self.color(0x3F8E84), shade: Self.color(0x1F6468))
-        case .dusk: LitInks(lit: Self.color(0x6A2F74), shade: Self.color(0x3B2160))
-        case .night: LitInks(lit: Self.color(0x1F3D7C), shade: Self.color(0x122757))
+        case .day: LitInks(lit: Self.color(0x4A9A8E), shade: Self.color(0x1F6468))
+        case .dusk: LitInks(lit: Self.color(0x7D3A7C), shade: Self.color(0x3B2160))
+        case .night: LitInks(lit: Self.color(0x264A90), shade: Self.color(0x132A5C))
         }
     }
 
     /// The ground at your feet, dark enough for white words.
     var ground: Color {
         switch self {
-        case .day: Self.color(0x17474F)
-        case .dusk: Self.color(0x1E1444)
-        case .night: Self.color(0x0A1536)
+        case .day: Self.color(0x1D5560)
+        case .dusk: Self.color(0x281952)
+        case .night: Self.color(0x0F1E47)
         }
     }
 
     /// The light along the top of the ground.
     var edge: Color {
         switch self {
-        case .day: Self.color(0x7FC4AE)
-        case .dusk: Self.color(0xE8698A)
-        case .night: Self.color(0x5E88D6)
+        case .day: Self.color(0x8FD0BA)
+        case .dusk: Self.color(0xF0808F)
+        case .night: Self.color(0x6E97E2)
         }
     }
 
     /// The lifter against the plate: dark, with the worked muscles bright.
     var lifter: LifterInks {
         switch self {
-        case .day: LifterInks(body: 0x22485A, kit: 0x0F2733, muscle: 0x1E86FF)
-        case .dusk: LifterInks(body: 0x3A2566, kit: 0x160E36, muscle: 0x3D9BFF)
-        case .night: LifterInks(body: 0x1C3468, kit: 0x0A1536, muscle: 0x3D9BFF)
+        case .day: LifterInks(body: 0x234B5D, kit: 0x142F3C, muscle: 0x1F87FF)
+        case .dusk: LifterInks(body: 0x3D276B, kit: 0x1C1242, muscle: 0x3D9BFF)
+        case .night: LifterInks(body: 0x203C76, kit: 0x0E1C42, muscle: 0x3D9BFF)
         }
     }
 
     /// The thin gaps between the lifter's parts.
     var line: Color {
         switch self {
-        case .day: Self.color(0x0C222D)
-        case .dusk: Self.color(0x160E36)
-        case .night: Self.color(0x081029)
+        case .day: Self.color(0x0A212C)
+        case .dusk: Self.color(0x140C33)
+        case .night: Self.color(0x060D24)
         }
     }
 
     /// The light the plate leaves along an edge.
     var rim: Color {
         switch self {
-        case .day: Self.color(0xFFF6D8)
-        case .dusk: Self.color(0xFFE0A6)
-        case .night: Self.color(0xF0F4FF)
+        case .day: Self.color(0xFFF8DF)
+        case .dusk: Self.color(0xFFE6B8)
+        case .night: Self.color(0xFFFFFF)
         }
     }
 

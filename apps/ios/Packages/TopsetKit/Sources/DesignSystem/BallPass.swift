@@ -59,7 +59,7 @@ public struct BallPass<Face: View>: View {
                 width: BallPassShape.figure.width * shape.unit, height: BallPassShape.figure.height * shape.unit
             )
             .position(shape.figure(side))
-        TrailPin(light: light, faceSize: shape.faceSize, sunOnRight: side == .me) { face(side, shape.faceSize) }
+        TrailPin(light: light, faceSize: shape.faceSize) { face(side, shape.faceSize) }
             .position(TrailPin<Face>.middle(tip: shape.head(side), faceSize: shape.faceSize))
     }
 
@@ -72,7 +72,7 @@ public struct BallPass<Face: View>: View {
                 .frame(width: 42 * shape.unit * share, height: 9.2 * shape.unit * share)
                 .position(x: spot.x, y: spot.y + shape.unit)
         }
-        TrailPin(light: light, faceSize: shape.openFaceSize, sunOnRight: false) { OpenFace(size: shape.openFaceSize) }
+        TrailPin(light: light, faceSize: shape.openFaceSize) { OpenFace(size: shape.openFaceSize) }
             .position(TrailPin<OpenFace>.middle(tip: spot, faceSize: shape.openFaceSize))
     }
 }

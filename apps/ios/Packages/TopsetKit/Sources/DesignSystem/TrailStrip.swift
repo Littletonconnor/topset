@@ -59,7 +59,7 @@ public struct TrailStrip<Face: View>: View {
                         .paint(in: context)
                 }
                 .clipped()
-                TrailFaces(walkers: walkers, crowd: crowd, me: me, light: light, sun: shape.sun.midX) { walker, _ in
+                TrailFaces(walkers: walkers, crowd: crowd, me: me, light: light) { walker, _ in
                     face(walker)
                 }
             }
@@ -83,9 +83,11 @@ private struct TrailPainter {
     func paint(in context: GraphicsContext) {
         let painter = LandPainter(size: shape.size, light: light, sun: shape.sun)
         painter.sky(in: context)
-        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: shape.size.height, seed: 21), in: context)
+        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: shape.size.height), in: context)
+        painter.haze(
+            foot: shape.size.height * 0.95, height: shape.size.height * 0.5, opacity: 0.55, in: context)
         let hill = stride(from: -4, through: width + 8, by: 4).map { CGPoint(x: $0, y: shape.path(at: $0)) }
-        RockPainter(size: shape.size, light: light, sun: shape.sun.midX, planes: 9).paint(under: hill, in: context)
+        HillPainter(size: shape.size, light: light, sun: shape.sun, hasFolds: true).paint(under: hill, in: context)
         path(in: context)
         painter.grain(in: context)
     }
@@ -93,15 +95,15 @@ private struct TrailPainter {
     /// Solid as far as anyone has been, dotted beyond, with the lifter's own stretch in blue.
     private func path(in context: GraphicsContext) {
         let furthest = shape.furthest > 0 ? shape.across(shape.furthest) : -6
-        let ahead = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 7.6])
-        context.stroke(line(from: furthest, to: width + 10), with: .color(.white), style: ahead)
+        let ahead = StrokeStyle(lineWidth: 3.2, lineCap: .round, dash: [0.1, 8.4])
+        context.stroke(line(from: furthest + 7, to: width + 10), with: .color(.white), style: ahead)
         guard shape.furthest > 0 else { return }
         let round = { (line: CGFloat) in StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round) }
-        let walked = line(from: -6, to: furthest)
-        context.stroke(walked.offsetBy(dx: 0, dy: 2), with: .color(light.shadow.opacity(0.35)), style: round(6))
-        context.stroke(walked, with: .color(.white), style: round(6))
+        var raised = context
+        raised.addFilter(.shadow(color: light.shadow.opacity(0.42), radius: 2, y: 2))
+        raised.stroke(line(from: -6, to: furthest), with: .color(.white), style: round(6.6))
         guard let mine, mine > 0 else { return }
-        context.stroke(line(from: -6, to: shape.across(mine)), with: .color(Palette.accent), style: round(2.6))
+        context.stroke(line(from: -6, to: shape.across(mine)), with: .color(Palette.accent), style: round(3.5))
     }
 
     private func line(from start: CGFloat, to end: CGFloat) -> Path {

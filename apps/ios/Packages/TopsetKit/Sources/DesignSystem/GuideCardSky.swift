@@ -29,7 +29,7 @@ struct GuideCardSky: View {
             let near = [Peak(0.34, lower, 0.6, 0.6), Peak(0.84, lower, 0.6, 0.6)]
             land.mountains(.init(peaks: far, inks: Self.light.near, foot: size.height + 4), in: context)
             let dark = LitInks(lit: Self.light.near.shade, shade: Self.light.ground)
-            land.mountains(.init(peaks: near, inks: dark, foot: size.height + 4, seed: 40), in: context)
+            land.mountains(.init(peaks: near, inks: dark, foot: size.height + 4), in: context)
         }
         .accessibilityHidden(true)
     }

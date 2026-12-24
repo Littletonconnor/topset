@@ -36,6 +36,16 @@ struct MountainShapeTests {
         #expect(card.point(-0.2) == card.point(0))
     }
 
+    @Test("dots mark only the way still to climb, and none are on the snow")
+    func dots() {
+        for shape in [card, screen] {
+            let dots = shape.dots(from: 0.4, apart: 8)
+            #expect(dots.count > 3)
+            #expect(dots.allSatisfy { $0.point.y < shape.point(0.4).y })
+            #expect(dots.allSatisfy { $0.point.y > shape.top + (shape.foot - shape.top) * 0.2 })
+        }
+    }
+
     @Test("tall words push the summit under them, with room for a face on it")
     func words() {
         let size = CGSize(width: 402, height: 874)

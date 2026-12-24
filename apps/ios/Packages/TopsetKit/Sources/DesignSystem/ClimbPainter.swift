@@ -25,9 +25,10 @@ struct ClimbPainter {
     func paint(in context: GraphicsContext) {
         let painter = LandPainter(size: size, light: light, sun: sun)
         painter.sky(in: context)
-        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: size.height, seed: 8), in: context)
+        painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: size.height), in: context)
+        painter.haze(foot: size.height * 0.86, height: size.height * 0.4, opacity: 0.45, in: context)
         let ridge = shape.ridge(from: shape.ends.lowerBound, to: shape.ends.upperBound)
-        RockPainter(size: size, light: light, sun: sun.midX).paint(under: ridge, in: context)
+        HillPainter(size: size, light: light, sun: sun).paint(under: ridge, in: context)
         path(in: context)
         painter.grain(in: context)
     }
@@ -38,24 +39,26 @@ struct ClimbPainter {
             var ahead = Path()
             ahead.addLines(shape.ridge(from: start, to: last))
             context.stroke(
-                ahead, with: .color(.white), style: StrokeStyle(lineWidth: 2.6, lineCap: .round, dash: [0.1, 6.4]))
+                ahead, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 6.4]))
         }
         if let reached {
             var walked = Path()
             walked.addLines(shape.ridge(from: shape.ends.lowerBound, to: min(reached, last)))
-            context.stroke(walked, with: .color(.white), style: StrokeStyle(lineWidth: 4.4, lineCap: .round))
+            var raised = context
+            raised.addFilter(.shadow(color: light.shadow.opacity(0.45), radius: 2, y: 2))
+            raised.stroke(
+                walked, with: .color(.white), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
         }
         for week in shape.weeks.indices {
             mark(at: shape.point(Double(week)), done: reached.map { Double(week) <= $0 } ?? false, in: context)
         }
     }
 
-    /// A week behind the lifter is a small plate; one ahead is an open ring.
+    /// A week behind the lifter is a white dot with a dark middle; one ahead is an open ring.
     private func mark(at point: CGPoint, done: Bool, in context: GraphicsContext) {
-        func disc(_ radius: CGFloat, down: CGFloat = 0) -> Path {
+        func disc(_ radius: CGFloat) -> Path {
             Path(
-                ellipseIn: CGRect(
-                    x: point.x - radius, y: point.y + down - radius, width: radius * 2, height: radius * 2))
+                ellipseIn: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2))
         }
         // More weeks than fit at full size draw smaller.
         let unit = min(1, shape.column / 18)
@@ -64,66 +67,7 @@ struct ClimbPainter {
             context.stroke(disc(5 * unit), with: .color(.white), lineWidth: 2 * unit)
             return
         }
-        context.fill(disc(6.4 * unit, down: 1.4), with: .color(light.shadow.opacity(0.35)))
-        context.fill(disc(6.4 * unit), with: .color(.white))
-        context.stroke(
-            disc(4.1 * unit), with: .color(.white.mix(with: light.near.shade, by: 0.35)), lineWidth: 0.9 * unit)
-        context.fill(disc(1.7 * unit), with: .color(light.near.shade))
-    }
-}
-
-/// The rock under a path: dark at its foot, with planes hung from the top
-/// that catch the plate's light.
-struct RockPainter {
-    let size: CGSize
-    let light: TrailLight
-    /// Where the plate is, across.
-    let sun: CGFloat
-    var planes = 8
-
-    func paint(under line: [CGPoint], in context: GraphicsContext) {
-        guard let first = line.first, let end = line.last else { return }
-        let height = size.height
-        let land = LandPainter.shape(
-            [CGPoint(x: first.x, y: height + 4)] + line + [CGPoint(x: end.x, y: height + 4)])
-        context.fill(
-            land, with: down([light.near.shade.mix(with: light.near.lit, by: 0.12), light.ground], from: 0.45))
-        var rock = context
-        rock.clip(to: land)
-        let lit = down([light.near.lit, light.near.lit.opacity(0)], from: 0.5)
-        var rough = Rough(seed: 31)
-        for index in 0..<planes {
-            let across = (CGFloat(index) + 0.15 + rough.next() * 0.5) / CGFloat(planes) * size.width
-            let top = Self.height(of: line, at: across)
-            let deep = (height - top) * (0.75 + rough.next() * 0.3)
-            let wide = size.width / CGFloat(planes) * (0.55 + rough.next() * 0.3) * (sun < across ? -1 : 1)
-            let far = Self.height(of: line, at: across + wide)
-            rock.fill(
-                LandPainter.shape([
-                    CGPoint(x: across, y: top), CGPoint(x: across + wide, y: far),
-                    CGPoint(x: across + wide * 1.5, y: far + deep * 0.55),
-                    CGPoint(x: across + wide * 0.62, y: top + deep),
-                    CGPoint(x: across + wide * 0.18, y: top + deep * 0.62),
-                    CGPoint(x: across + wide * 0.42, y: top + deep * 0.36),
-                    CGPoint(x: across - wide * 0.04, y: top + deep * 0.18),
-                ]), with: lit)
-        }
-        var edge = Path()
-        edge.addLines(line)
-        context.stroke(edge, with: .color(light.edge.opacity(0.8)), lineWidth: 1.2)
-    }
-
-    private func down(_ colors: [Color], from top: CGFloat) -> GraphicsContext.Shading {
-        .linearGradient(
-            Gradient(colors: colors), startPoint: CGPoint(x: 0, y: size.height * top),
-            endPoint: CGPoint(x: 0, y: size.height - 24))
-    }
-
-    /// The line's height at a place across, between the two points either side of it.
-    static func height(of line: [CGPoint], at across: CGFloat) -> CGFloat {
-        guard let after = line.firstIndex(where: { $0.x >= across }) else { return line.last?.y ?? 0 }
-        guard after > 0 else { return line[after].y }
-        let (one, other) = (line[after - 1], line[after])
-        return one.y + (other.y - one.y) * (across - one.x) / max(other.x - one.x, 0.001)
+        context.fill(disc(4.8 * unit), with: .color(.white))
+        context.fill(disc(2.3 * unit), with: .color(light.near.shade.mix(with: light.ground, by: 0.3)))
     }
 }

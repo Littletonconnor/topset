@@ -70,18 +70,14 @@ struct PinOutline: Equatable {
         return (CGPoint(x: x, y: middle + radius * cos(angle)), angle, round)
     }
 
-    /// White, a little darker on the side away from the plate, with a thin
-    /// shade under its edge. Nothing falls on the land: the path slopes, so a
-    /// flat shadow at the point hung over the sky.
-    func paint(light: TrailLight, sunOnRight: Bool, in context: GraphicsContext) {
-        let side: CGFloat = sunOnRight ? 1 : -1
-        context.fill(path.offsetBy(dx: 0, dy: 1.6), with: .color(light.shadow.opacity(0.3)))
-        context.fill(path, with: .color(.white))
-        var shaded = context
-        shaded.clip(to: path)
-        shaded.clip(
-            to: path.offsetBy(dx: side * Self.ring * 0.7, dy: -Self.ring * 0.7), options: .inverse)
-        shaded.fill(path, with: .color(.white.mix(with: light.near.shade, by: 0.3)))
+    /// White, a touch darker at its point, over a soft shade that keeps it off the land.
+    func paint(light: TrailLight, in context: GraphicsContext) {
+        var raised = context
+        raised.addFilter(.shadow(color: light.shadow.opacity(0.4), radius: 3, y: 2))
+        raised.fill(
+            path,
+            with: LandPainter.down(
+                [.white, .white, .white.mix(with: light.near.shade, by: 0.12)], from: middle - radius, to: tip.y))
     }
 }
 
@@ -90,16 +86,15 @@ struct PinOutline: Equatable {
 struct PinBody: View {
     let outline: PinOutline
     let light: TrailLight
-    let sunOnRight: Bool
 
     /// Round the outline, for the shade under it.
-    private static let room: CGFloat = 6
+    private static let room: CGFloat = 10
 
     var body: some View {
         let frame = outline.frame
         Canvas { context, _ in
             outline.moved(x: Self.room - frame.minX, y: Self.room - frame.minY)
-                .paint(light: light, sunOnRight: sunOnRight, in: context)
+                .paint(light: light, in: context)
         }
         .padding(-Self.room)
         .frame(width: frame.width, height: frame.height)
@@ -113,7 +108,6 @@ struct TrailPin<Face: View>: View {
     let faceSize: CGFloat
     /// The lifter's own pin has a blue ring.
     var mine = false
-    var sunOnRight = true
     /// How far the point is to the right of the face's middle, when the picture's edge keeps the face in.
     var lean: CGFloat = 0
     @ViewBuilder let face: Face
@@ -132,7 +126,7 @@ struct TrailPin<Face: View>: View {
     var body: some View {
         let outline = PinOutline(
             tip: CGPoint(x: lean, y: 0), first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
-        PinBody(outline: outline, light: light, sunOnRight: sunOnRight)
+        PinBody(outline: outline, light: light)
             .overlay(alignment: .top) { face.pinRing(mine: mine).fixedSize().padding(.top, PinOutline.ring) }
     }
 }

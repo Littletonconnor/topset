@@ -52,7 +52,6 @@ public struct TrailValley<Face: View>: View {
                 .clipped()
                 TrailFaces(
                     walkers: walkers, crowd: crowd, me: me, light: light,
-                    sun: ValleyPainter.sun(over: trail, under: words).midX,
                     face: face)
             }
         }
@@ -61,7 +60,7 @@ public struct TrailValley<Face: View>: View {
     }
 }
 
-/// Draws the sky, the valley, the path and its trees.
+/// Draws the sky, the valley and the path across it.
 private struct ValleyPainter {
     let trail: TrailDepth
     let light: TrailLight
@@ -73,14 +72,14 @@ private struct ValleyPainter {
     private var width: CGFloat { trail.size.width }
     private var height: CGFloat { trail.size.height }
     /// The first band of ground at the horizon; it darkens toward your feet.
-    private var meadow: Color { light.near.lit.mix(with: light.edge, by: 0.35) }
+    private var meadow: Color { light.near.lit.mix(with: light.edge, by: 0.3) }
 
     private static let far = [
         Peak(0.02, 0.6, 0.42, 0.5), Peak(0.98, 0.56, 0.5, 0.42), Peak(0.24, 0.72, 0.3, 0.34),
         Peak(0.8, 0.72, 0.34, 0.3),
     ]
     private static let near = [
-        Peak(0.1, 0.8, 0.35, 0.4), Peak(0.9, 0.79, 0.4, 0.35), Peak(0.34, 0.86, 0.3, 0.3), Peak(0.7, 0.86, 0.3, 0.3),
+        Peak(0.1, 0.8, 0.35, 0.4), Peak(0.9, 0.79, 0.4, 0.35),
     ]
 
     /// The plate, on the horizon and clear of the words at the top: more of
@@ -94,43 +93,52 @@ private struct ValleyPainter {
 
     func paint(in context: GraphicsContext) {
         let backdrop = CGSize(width: width, height: trail.horizon * 1.16)
-        let painter = LandPainter(size: backdrop, light: light, sun: Self.sun(over: trail, under: words))
+        let sun = Self.sun(over: trail, under: words)
+        let painter = LandPainter(size: backdrop, light: light, sun: sun)
         painter.sky(in: context)
-        painter.mountains(.init(peaks: Self.far, inks: light.far, foot: trail.horizon + 8, seed: 11), in: context)
-        painter.mountains(.init(peaks: Self.near, inks: light.near, foot: trail.horizon + 8, seed: 50), in: context)
+        painter.mountains(.init(peaks: Self.far, inks: light.far, foot: trail.horizon + 8), in: context)
+        painter.haze(foot: trail.horizon + 4, height: trail.horizon * 0.3, opacity: 0.35, in: context)
+        painter.mountains(.init(peaks: Self.near, inks: light.near, foot: trail.horizon + 8), in: context)
         ground(in: context)
+        var valley = context
+        valley.clip(to: Path(CGRect(x: 0, y: trail.horizon + 1, width: width, height: height)))
+        painter.sunlight(
+            .init(
+                center: CGPoint(x: sun.midX, y: trail.horizon), radius: width * 0.62, opacity: light.strength * 1.2,
+                flat: 0.55), in: valley)
         path(in: context)
-        for tree in ValleyTree.planted { tree.paint(on: trail, light: light, meadow: meadow, in: context) }
         LandPainter(size: trail.size, light: light, sun: .zero).grain(in: context)
     }
 
-    /// Bands of land coming toward you, each with the light along its top.
+    /// Soft folds of land coming toward you, each a little brighter along its top.
     private func ground(in context: GraphicsContext) {
-        for (index, depth) in [0, 0.07, 0.17, 0.31, 0.5, 0.76].enumerated() {
+        let reach = trail.foot - trail.horizon
+        for (index, depth) in [0, 0.09, 0.24, 0.47, 0.76].enumerated() {
             let place = CGFloat(index)
-            let top = trail.horizon + (trail.foot - trail.horizon) * depth
+            let top = trail.horizon + reach * depth
             let line = { (x: CGFloat) -> CGFloat in
-                top + (1 + place * 4.2) * sin(x / max(width, 1) * (6.4 - place * 0.5) + place * 2.1)
+                top + (1 + place * 7) * sin(x / max(width, 1) * (4.6 - place * 0.35) + place * 2.3)
             }
-            let color = meadow.mix(with: light.ground, by: Double(index) / 5)
-            context.fill(LandPainter.below(trail.size, line), with: .color(color))
-            context.stroke(
-                LandPainter.along(from: -4, to: width + 4, line),
-                with: .color(color.mix(with: light.edge, by: 0.55).opacity(0.8)), lineWidth: 0.8 + place * 0.25)
+            let color = meadow.mix(with: light.deepGround, by: Double(index) / 4.6)
+            context.fill(
+                LandPainter.below(trail.size, line),
+                with: LandPainter.down(
+                    [color.mix(with: light.edge, by: 0.24), color.mix(with: light.edge, by: 0.04), color], from: top,
+                    to: top + reach * (0.12 + 0.1 * place)))
         }
     }
 
     private func path(in context: GraphicsContext) {
         let lead = trail.depth(trail.furthest)
         if trail.furthest > 0 {
-            let cast = ribbon(from: trail.edge, to: lead, half: 23).offsetBy(dx: 2, dy: 3)
-            context.fill(cast, with: .color(light.shadow.opacity(0.3)))
-            context.fill(ribbon(from: trail.edge, to: lead, half: 21), with: .color(.white))
+            var raised = context
+            raised.addFilter(.shadow(color: light.shadow.opacity(0.42), radius: 3.5, y: 3))
+            raised.fill(ribbon(from: trail.edge, to: lead, half: 20), with: .color(.white))
         } else {
-            context.fill(ribbon(from: trail.edge, to: 0.99, half: 21), with: .color(.white.opacity(0.38)))
+            context.fill(ribbon(from: trail.edge, to: 0, half: 20), with: .color(.white.opacity(0.38)))
         }
         if let mine, mine > 0 {
-            context.fill(ribbon(from: trail.edge, to: trail.depth(mine), half: 6.5), with: .color(Palette.accent))
+            context.fill(ribbon(from: trail.edge, to: trail.depth(mine), half: 9), with: .color(Palette.accent))
         }
         for depth in stride(from: lead + 0.022, to: 0.985, by: 0.021) {
             let point = trail.point(depth)
@@ -141,21 +149,20 @@ private struct ValleyPainter {
         }
     }
 
-    /// The path between two depths, `half` points either side of its middle at your feet.
+    /// The path between two depths, `half` points either side of its middle at your feet, with a round end.
     private func ribbon(from start: CGFloat, to end: CGFloat, half: CGFloat) -> Path {
         let depths = trail.depths(from: start, to: end)
-        let left = depths.map { depth -> CGPoint in
+        func side(_ depth: CGFloat, _ side: CGFloat) -> CGPoint {
             let point = trail.point(depth)
-            return CGPoint(x: point.x - half * trail.scale(depth), y: point.y)
+            return CGPoint(x: point.x + side * half * trail.scale(depth), y: point.y)
         }
-        let right = depths.reversed().map { depth -> CGPoint in
-            let point = trail.point(depth)
-            return CGPoint(x: point.x + half * trail.scale(depth), y: point.y)
+        let (tip, wide) = (trail.point(end), half * trail.scale(end))
+        // Lying on the ground, the round end looks flat.
+        let cap = (1..<8).map { step -> CGPoint in
+            let turn = CGFloat(step) / 8 * .pi
+            return CGPoint(x: tip.x - wide * cos(turn), y: tip.y - wide * 0.45 * sin(turn))
         }
-        return Path { path in
-            path.addLines(left + right)
-            path.closeSubpath()
-        }
+        return LandPainter.shape(depths.map { side($0, -1) } + cap + depths.reversed().map { side($0, 1) })
     }
 }
 
