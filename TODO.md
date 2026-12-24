@@ -30,6 +30,11 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Pick the charts on a lift's page** (since 24 Dec; thread "Make lift
+      charts answer real questions"; [History
+      page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-history2)):
+      F · Month by month (recommended), D · A dot every time, or E ·
+      Weight, then how often.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
@@ -49,6 +54,12 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
+- [ ] 🙋 **How blocks and check-ins should work** (since 24 Dec; thread "Make
+      blocks and check-ins make sense";
+      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
+      at the bottom). A, recommended: both words go, and tapping a finished
+      week shows how it went. B: the same screens in plain words. C: no weekly
+      read, only a suggestion when there is one.
 
 ### Try on your phone
 
