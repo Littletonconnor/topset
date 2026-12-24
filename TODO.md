@@ -132,6 +132,18 @@ On the next TestFlight build.
 
 ### Other decisions
 
+- [ ] 🙋 **Pay for daily database backups** (since 24 Dec; thread "Plan a
+      bigger Topset roadmap"): recommended yes, before strangers sign up.
+      Supabase's free plan has [no backups](https://supabase.com/pricing); Pro
+      is $25 a month and keeps seven days.
+- [ ] 🙋 **Free logging, paid coaching?** (since 24 Dec; same thread)
+      Recommended: reopen it, because Hevy gives logging and the AI connection
+      away. Until you say so, your 21 Dec pick stands: one plan, no free tier.
+- [ ] 🙋 **Android** (since 24 Dec; same thread): recommended to wait until the
+      iPhone app holds on to people. Today it is iPhone only.
+- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; same
+      thread): Topset's own drawings, showing the movement. It would change
+      your choice of no exercise videos.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
@@ -183,6 +195,101 @@ EU non-trader, and not a medical device.
       SMTP `smtp.resend.com`, port 465 (SSL), user `resend`, a Resend API
       key. Mail to support@ lands under the Topset Support label, and replies
       go out from support@.
+
+## Roadmap: strength first, then health
+
+Connor wants Topset to compete with Hevy, Strong, Apple Health and Google
+Health, and picked **strength first, then health** (24 Dec; thread "Plan a
+bigger Topset roadmap"). The first four bets are below in order, then the
+rest as one line each. The reasons, rivals and sources are in the
+[big roadmap](https://claude.ai/artifact/NL16PMue3x9mn67P4CfCr7). A bet's
+ideas become their own sections when work on it starts, and every screen is
+picked on the canvas first. Each stage starts once the one before is proven:
+
+1. **Trusted** (bets 1 to 3): 100 strangers have each logged three workouts.
+2. **The best strength app** (bets 4 to 7): over half of beginners still
+   train at week 19. In a [study of 389,481 Fitbod
+   users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full)
+   half had stopped by then.
+3. **Beyond the gym** (bets 8 to 10): a quarter of beginners still train
+   after a year. In the same study it was 10%.
+
+### 1. Safe for strangers
+
+- [ ] 🤖 Daily database backups, with a restore practised and written down
+      (the plan is under Waiting on Connor › Other decisions).
+- [ ] 🤖 A practice copy of the server and database, so a change is tried
+      there before the real one.
+- [ ] 🤖 A "please update" screen the server can ask for, to retire an app
+      version that is broken.
+- [ ] 🤖 Turn a feature off from the server without an App Store release.
+- [ ] 🤖 An alert when the server is down, and a public status page.
+- [ ] 🤖 A load test with 10,000 simulated lifters, then a second server.
+- [ ] 🤖 Two phones in the same workout keep both sets of changes; today the
+      last save wins.
+- [ ] 🤖 Private counts of how many lifters finish a first workout and still
+      train in weeks 4 and 12: counts only, no training data (RFC 0015).
+- [ ] 🙋 Pick who does an outside security check of sign-in, the AI
+      connection and health data.
+
+Also here: Later › Feedback replies.
+
+### 2. The first 28 days
+
+How often a beginner trains in the first 28 days was the study's best
+predictor of who stays.
+
+- [ ] 🤖 A missed day can be moved, merged into another day or dropped, in one
+      tap.
+- [ ] 🤖 "I have 25 minutes": today's workout shortened by the rules, keeping
+      the lifts that matter most.
+- [ ] 🤖 After the first month, what changed since day one.
+- [ ] 🤖 Reminders at the time the lifter usually trains.
+- [ ] 🤖 After weeks off, the plan and the welcome ease back in, as the
+      weights already do.
+
+Also here: Notifications, the rest of the redesign; First users › Ten lifters
+you know.
+
+### 3. Apple Watch
+
+- [ ] 🤖 The Watch app: every step is under Close the gaps with big workout
+      apps › Apple Watch app.
+- [ ] 🤖 After it: runs and other cardio with the phone left at home.
+
+### 4. Coaching nobody else matches
+
+- [ ] 🤖 "This hurts" on a lift mid-workout: swap it, ease back in over the
+      next weeks, and remember it.
+- [ ] 🤖 Programs written as a percent of the lifter's max.
+- [ ] 🤖 Peaking for a meet or a day of testing maxes.
+- [ ] 🤖 From 6 ready-made programs to about 25: home, bands, kettlebells,
+      busy weeks, one muscle first.
+- [ ] 🤖 A lifting plan that takes the week's runs into account.
+- [ ] 🙋 Pick a strength coach to review the training rules and put their name
+      to them.
+
+Also here: the open boxes in Coaching that learns you, and in Smart
+progression, calibration and warm-ups.
+
+### Then, in order
+
+- [ ] 🤖 **5. Your AI, deeper than theirs**: paste a coach's program into your
+      AI and get it in Topset, a weekly review on the AI's own schedule,
+      published coaching test scores, Siri answers about past lifts, lifts in
+      iPhone search. Also: Listed in Claude's and ChatGPT's directories.
+- [ ] 🤖 **6. Lifters bring lifters**: a program shared as a link, web pages
+      for programs and exercises, the same program with friends, gym groups.
+      Also: First users, Referral codes.
+- [ ] 🤖 **7. The business**: Topset Pro, then tests of the price and trial.
+- [ ] 🤖 **8. Coaches**: a coach sees a lifter's training and sends programs,
+      then a web dashboard, then teams and gyms on one bill.
+- [ ] 🤖 **9. More people**: Spanish, Portuguese, German, French and Japanese,
+      training on the web, an iPad layout, and Android last if Connor picks it.
+- [ ] 🤖 **10. Health, seen through strength**: one weekly answer across
+      lifting, cardio, sleep and body weight, losing weight while keeping
+      muscle, protein read from Apple Health, programs for pregnancy, after
+      birth and over 60.
 
 ## Outcomes
 
