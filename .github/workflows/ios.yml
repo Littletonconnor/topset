@@ -15,7 +15,7 @@ name: iOS
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
     paths:
       - "apps/ios/**"
       - "packages/schema/**"
@@ -44,12 +44,14 @@ on:
       - "!apps/ios/Packages/APITypes/**"
   workflow_dispatch:
 
-# A newer push to a pull request cancels the older run. On main every run
-# finishes: Railway waits for CI before it deploys and counts a cancelled
+# A newer push to a pull request cancels the older run, and so does merging or
+# closing it: that starts a run with nothing to do, which takes the older one's
+# place, so no Mac builds a pull request that main already holds. One labelled
+# `flows` keeps its run, for the photos. On main every run finishes: Railway waits for CI before it deploys and counts a cancelled
 # run as failed, so a cancelled main run would skip that deploy.
 concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ios-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'flows') && '-closed' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -61,6 +63,7 @@ jobs:
   # one build compiles both (scripts/xcode.sh test). A run started by hand
   # also takes the screenshots.
   build-and-test:
+    if: github.event.action != 'closed'
     runs-on: xcode-27
     timeout-minutes: 45
     env:
