@@ -48,7 +48,8 @@ extension DaySheet {
         if list.count == 1, let workout = list.first {
             Section {
                 editButton(workout)
-                againButton(workout)
+                // The button under the sets starts the day's only workout.
+                if workouts.count > 1 { againButton(workout) }
                 noteButton(workout)
                 shareButton(workout)
             }

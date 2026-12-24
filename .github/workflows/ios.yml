@@ -99,13 +99,16 @@ jobs:
       # What the compiler produced on main's last run (COMPILE_CACHE in
       # scripts/xcode.sh), so a module whose inputs are the same is copied
       # rather than compiled again. The key never matches, because every
-      # commit differs; the newest cache that starts the same way is taken.
+      # commit differs, so the newest cache that starts the same way is taken:
+      # this Xcode's if there is one, and otherwise the last one saved.
       - id: compiled
         uses: actions/cache/restore@v6
         with:
           path: apps/ios/build/CompileCache
-          key: compiled-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/scripts/xcode.sh') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: compiled-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/scripts/xcode.sh') }}-
+          key: compiled-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            compiled-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
+            compiled-${{ runner.os }}-
 
       # Node picks a pull request's tests and writes the simulated lifters'
       # recording that TrainingTests replays (scripts/xcode.sh test).
@@ -140,7 +143,11 @@ jobs:
 
       # Only main saves what it compiled, since a pull request can read main's
       # caches but not another pull request's. One that found nothing to
-      # restore saves too, for its own next push.
+      # restore saves too, for its own next push. A copy was 275 MB on 24 Dec
+      # and holds 1 GB before compression at most. GitHub keeps 10 GB and drops
+      # what was used longest ago first, so old copies go before the packages
+      # above, which every run restores. A red run saves as well: entries are
+      # stored by their inputs, so a missing one is only compiled again.
       - uses: actions/cache/save@v6
         if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || steps.compiled.outputs.cache-matched-key == '') && hashFiles('apps/ios/build/CompileCache/**') != '' }}
         with:

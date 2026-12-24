@@ -26,8 +26,16 @@ struct DiagnosticsTests {
             let error = NSError(domain: Diagnostics.healthKitDomain, code: code)
             #expect(Diagnostics.issue(for: error, area: "health.run_delivery") == nil)
         }
+    }
+
+    @Test("a read turned away because the phone is locked waits; a write turned away is an issue")
+    func healthLocked() {
         let locked = NSError(domain: Diagnostics.healthKitDomain, code: 6)
-        #expect(Diagnostics.issue(for: locked, area: "health.run_delivery")?.code == 6)
+        for area in ["health.body", "health.runs", "health.late-heart"] {
+            #expect(Diagnostics.issue(for: locked, area: area) == nil)
+            #expect(Diagnostics.expectedNote(for: locked, area: area)?.attributes["code"] == .int(6))
+        }
+        #expect(Diagnostics.issue(for: locked, area: "health.export-workout")?.code == 6)
     }
 
     @Test("a refused change keeps its status and drops the server's message")
