@@ -34,10 +34,17 @@ public struct Landscape: View {
             painter.sky(in: context)
             let hills = hills
             painter.mountains(.init(peaks: hills.far, inks: light.far, foot: floor + 4), in: context)
-            painter.mountains(.init(peaks: hills.near, inks: light.near, foot: floor + 6, seed: 40), in: context)
-            context.fill(LandPainter.below(size, edge), with: .color(light.ground))
-            context.stroke(
-                LandPainter.along(from: -4, to: size.width + 4, edge), with: .color(light.edge), lineWidth: 1.4)
+            painter.haze(foot: floor, height: size.height * 0.26, opacity: 0.45, in: context)
+            painter.mountains(.init(peaks: hills.near, inks: light.near, foot: floor + 6), in: context)
+            painter.haze(foot: floor, height: size.height * 0.07, opacity: 0.28, in: context)
+            painter.ground(under: edge, from: floor, in: context)
+            // The plate's light on the ground in front of whoever stands there.
+            var front = context
+            front.clip(to: Path(CGRect(x: 0, y: floor + 2, width: size.width, height: size.height)))
+            painter.sunlight(
+                .init(
+                    center: CGPoint(x: painter.sun.midX, y: floor + 1), radius: painter.sun.width * 0.75, opacity: 0.4,
+                    flat: 0.16), in: front)
             switch layout?.place {
             case .treadmill?, .gym?:
                 if let layout { GymPainter(layout: layout, light: light).paint(in: context) }

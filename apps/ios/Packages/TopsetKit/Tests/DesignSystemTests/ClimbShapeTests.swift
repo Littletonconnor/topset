@@ -23,6 +23,16 @@ struct ClimbShapeTests {
         #expect(weeks == 1 || shape.across(shape.ends.upperBound) >= 370)
     }
 
+    @Test("the ridge stays between the two weeks either side of it")
+    func between() {
+        let shape = ClimbShape(size: CGSize(width: 370, height: 210), weeks: [0.3, 0.9, 1, 0.2, 0.2, 0.6])
+        for step in 0..<50 {
+            let week = Double(step) / 10
+            let ends = [shape.height(week.rounded(.down)), shape.height(week.rounded(.down) + 1)].sorted()
+            #expect(shape.height(week) >= ends[0] - 0.001 && shape.height(week) <= ends[1] + 0.001)
+        }
+    }
+
     @Test("a week's number sits under its own point")
     func columns() {
         let shape = shape(8)

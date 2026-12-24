@@ -21,7 +21,9 @@ struct PoolPainter {
     func paint(in context: GraphicsContext) {
         let deck = CGRect(x: 0, y: edge - 7, width: width, height: 7)
         context.fill(Path(deck), with: .color(light.line.mix(with: light.rim, by: light == .day ? 0.75 : 0.4)))
-        context.fill(Path(CGRect(x: 0, y: edge, width: width, height: height - edge)), with: .color(water))
+        context.fill(
+            Path(CGRect(x: 0, y: edge, width: width, height: height - edge)),
+            with: LandPainter.down([water.mix(with: light.rim, by: 0.22), water], from: edge, to: height))
         for bar in layout.windowBars {
             context.fill(
                 Path(CGRect(x: width * bar, y: 0, width: 3.4, height: edge - 7)),
@@ -39,7 +41,14 @@ struct PoolPainter {
     /// The water in front, with the light of the hour on it.
     func paintWater(in context: GraphicsContext) {
         let wave = { (x: CGFloat) in surface + 1.6 * sin(x / 13) }
-        context.fill(LandPainter.below(layout.size, wave), with: .color(water.opacity(0.82)))
+        context.fill(
+            LandPainter.below(layout.size, wave),
+            with: LandPainter.down(
+                [
+                    water.mix(with: light.rim, by: 0.12).opacity(0.78),
+                    water.mix(with: light.line, by: 0.25).opacity(0.9),
+                ],
+                from: surface, to: height))
         context.stroke(
             LandPainter.along(from: -4, to: width + 4, wave), with: .color(light.rim.opacity(0.7)), lineWidth: 1.4)
         for (row, share) in [(0.35, 0.5), (0.7, 0.34)] as [(CGFloat, CGFloat)] {

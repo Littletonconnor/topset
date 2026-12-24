@@ -1,33 +1,8 @@
 import SwiftUI
 
-/// A mountain, as parts of the picture's width and height.
-struct Peak {
-    let x: CGFloat
-    let y: CGFloat
-    /// How far its two sides reach.
-    let left: CGFloat
-    let right: CGFloat
-
-    init(_ x: CGFloat, _ y: CGFloat, _ left: CGFloat, _ right: CGFloat) {
-        self.x = x
-        self.y = y
-        self.left = left
-        self.right = right
-    }
-}
-
-/// Mountains in one pair of inks, standing on one line.
-struct MountainRange {
-    let peaks: [Peak]
-    let inks: LitInks
-    /// Where their feet are, down the picture.
-    let foot: CGFloat
-    /// Which ridges they have; the same seed always draws the same ones.
-    var seed = 5
-}
-
-/// Draws what every picture of the land is made of: a sky in flat bands, a
-/// weight plate for its sun, and mountains with one side in the plate's light.
+/// Draws what every picture of the land is made of: a sky in soft bands, a
+/// weight plate for its sun, mountains with one side in the plate's light, and
+/// the haze and the light between them.
 struct LandPainter {
     let size: CGSize
     let light: TrailLight
@@ -58,48 +33,68 @@ struct LandPainter {
             let edge = Self.below(size) { x in
                 height * (top + 0.02 * sin(x / max(size.width, 1) * 5 + CGFloat(band + 1) * 2))
             }
-            context.fill(edge, with: .color(colors[band + 1]))
+            let upper = colors[band].mix(with: colors[band + 1], by: 0.62)
+            context.fill(edge, with: self.band(from: height * top, in: upper, colors[band + 1]))
         }
-        plate(in: context)
+        SunPlate(frame: sun, inks: light.plate, line: light.line).paint(in: context)
     }
 
-    /// Rim, face, hub and bore, as on a bumper plate.
-    private func plate(in context: GraphicsContext) {
-        guard sun.width > 0 else { return }
-        let inks = light.plate
-        func disc(_ share: CGFloat) -> Path {
-            let inset = sun.width / 2 * (1 - share)
-            return Path(ellipseIn: sun.insetBy(dx: inset, dy: inset))
-        }
-        let radius = sun.width / 2
-        context.fill(disc(1), with: .color(inks.rim))
-        context.stroke(disc(0.86), with: .color(inks.face), lineWidth: radius * 0.035)
-        context.fill(disc(0.72), with: .color(inks.face.opacity(0.55)))
-        context.fill(disc(0.3), with: .color(inks.rim))
-        context.stroke(disc(0.3), with: .color(inks.hub.opacity(0.7)), lineWidth: radius * 0.03)
-        context.fill(disc(0.115), with: .color(inks.hub))
+    /// A band of sky is a little darker along its top, so it has depth and no hard step.
+    private func band(from top: CGFloat, in upper: Color, _ lower: Color) -> GraphicsContext.Shading {
+        Self.down([upper, lower], from: top, to: top + size.height * 0.16)
     }
 
     func mountains(_ range: MountainRange, in context: GraphicsContext) {
         // A tall, narrow picture keeps its mountains apart.
         let unit = size.height * min(max(size.width / max(size.height, 1) / 1.8, 0.6), 1)
-        for (index, peak) in range.peaks.enumerated() {
-            var rough = Rough(seed: range.seed + index * 13)
-            let top = CGPoint(x: peak.x * size.width, y: peak.y * size.height)
-            let height = range.foot - top.y
-            guard height > 0 else { continue }
-            let left = Self.side(from: top, across: -peak.left * unit, height: height, rough: &rough)
-            let right = Self.side(from: top, across: peak.right * unit, height: height, rough: &rough)
-            let fromLeft = sun.midX < top.x
-            let spine = (1...6).map { step -> CGPoint in
-                let down = CGFloat(step) / 6
-                let jag: CGFloat = step.isMultiple(of: 2) ? -0.05 : 0.1
-                let aside = height * (0.12 * down + jag * (1 - down * 0.2))
-                return CGPoint(x: top.x + (fromLeft ? aside : -aside), y: top.y + height * down)
-            }
-            context.fill(Self.shape(left.reversed() + [top] + right), with: .color(range.inks.shade))
-            context.fill(Self.shape([top] + (fromLeft ? left : right) + spine.reversed()), with: .color(range.inks.lit))
+        for peak in range.peaks {
+            LitMountain(
+                top: CGPoint(x: peak.x * size.width, y: peak.y * size.height), foot: range.foot,
+                left: peak.left * unit, right: peak.right * unit, inks: range.inks, light: light, sun: sun.midX
+            )
+            .paint(in: context)
         }
+    }
+
+    /// Air at the foot of the mountains, thicker the lower it is.
+    func haze(foot: CGFloat, height: CGFloat, opacity: Double, in context: GraphicsContext) {
+        context.fill(
+            Path(CGRect(x: 0, y: foot - height, width: size.width, height: height)),
+            with: Self.down([light.haze.opacity(0), light.haze.opacity(opacity)], from: foot - height, to: foot))
+    }
+
+    /// The plate's light on whatever `context` is clipped to.
+    func sunlight(_ glow: Glow, in context: GraphicsContext) {
+        let (center, radius, opacity) = (glow.center, glow.radius, glow.opacity)
+        var lit = context
+        lit.translateBy(x: center.x, y: center.y)
+        lit.scaleBy(x: 1, y: glow.flat)
+        let color = light.plate.face
+        lit.fill(
+            Path(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2)),
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: color.opacity(opacity), location: 0),
+                    .init(color: color.opacity(opacity * 0.35), location: 0.55),
+                    .init(color: color.opacity(0), location: 1),
+                ]), center: .zero, startRadius: 0, endRadius: radius))
+    }
+
+    /// A pool of light, strongest in its middle.
+    struct Glow {
+        let center: CGPoint
+        let radius: CGFloat
+        let opacity: Double
+        /// How much shorter than wide it is, for light on level ground.
+        var flat: CGFloat = 1
+    }
+
+    /// Level ground under `line`, darker toward your feet, with the light along its top.
+    func ground(under line: (CGFloat) -> CGFloat, from top: CGFloat, in context: GraphicsContext) {
+        context.fill(
+            Self.below(size, line), with: Self.down([light.ground, light.deepGround], from: top, to: size.height))
+        context.stroke(
+            Self.along(from: -4, to: size.width + 4, line), with: .color(light.edge), lineWidth: 1.3)
     }
 
     /// A little print grain over the whole picture, so its flat inks look like a poster's.
@@ -108,12 +103,9 @@ struct LandPainter {
         context.fill(Path(CGRect(origin: .zero, size: size)), with: paper)
     }
 
-    private static func side(from top: CGPoint, across: CGFloat, height: CGFloat, rough: inout Rough) -> [CGPoint] {
-        (1...4).map { step in
-            let down = CGFloat(step) / 4
-            let bump = step < 4 ? (rough.next() - 0.5) * 0.1 : 0
-            return CGPoint(x: top.x + across * down, y: top.y + height * (down + bump))
-        }
+    static func down(_ colors: [Color], from top: CGFloat, to bottom: CGFloat) -> GraphicsContext.Shading {
+        .linearGradient(
+            Gradient(colors: colors), startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: bottom))
     }
 
     static func shape(_ points: [CGPoint]) -> Path {
@@ -139,17 +131,5 @@ struct LandPainter {
                     CGPoint(x: end, y: line(end))
                 ])
         }
-    }
-}
-
-/// Numbers from 0 to 1 that look random and are the same for the same seed.
-struct Rough {
-    private var state: UInt32
-
-    init(seed: Int) { state = UInt32(truncatingIfNeeded: seed) }
-
-    mutating func next() -> CGFloat {
-        state = state &* 1_664_525 &+ 1_013_904_223
-        return CGFloat(state) / CGFloat(UInt32.max)
     }
 }

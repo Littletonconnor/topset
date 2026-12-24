@@ -8,13 +8,11 @@ struct TrailFaces<Face: View>: View {
     let crowd: TrailCrowd
     let me: String?
     let light: TrailLight
-    /// Where the plate is, across: it lights each pin from its own side.
-    let sun: CGFloat
     @ViewBuilder let face: (TrailWalker, CGFloat) -> Face
 
     var body: some View {
         ForEach(crowd.pins) { pin in
-            PinBody(outline: pin.outline, light: light, sunOnRight: sun >= pin.outline.tip.x)
+            PinBody(outline: pin.outline, light: light)
                 .position(pin.outline.frame.center)
                 .zIndex(Double(pin.order) * 2)
         }

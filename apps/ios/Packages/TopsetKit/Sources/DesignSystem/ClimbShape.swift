@@ -20,7 +20,7 @@ struct ClimbShape: Equatable {
     /// The width a week has for its number and a tap.
     var column: CGFloat { size.width / CGFloat(max(weeks.count, 1)) }
 
-    /// The ridge between two weeks curves, level at each one, so every week reads as a place to stand.
+    /// The ridge between two weeks is one smooth curve that never goes above or below them both.
     func height(_ week: Double) -> CGFloat {
         guard let first = weeks.first, let last = weeks.last else { return bottom }
         let share: Double
@@ -32,10 +32,19 @@ struct ClimbShape: Equatable {
         } else {
             let index = Int(week)
             let along = week - Double(index)
-            let eased = along * along * (3 - 2 * along)
-            share = weeks[index] + (weeks[index + 1] - weeks[index]) * eased
+            let left = 1 - along
+            share =
+                (weeks[index] * (1 + 2 * along) + slope(index) * along) * left * left
+                + (weeks[index + 1] * (1 + 2 * left) - slope(index + 1) * left) * along * along
         }
         return bottom - CGFloat(share) * (bottom - top)
+    }
+
+    /// How steep the ridge is at a week: level at a peak, a dip and either end.
+    private func slope(_ index: Int) -> Double {
+        guard index > 0, index < weeks.count - 1 else { return 0 }
+        let (before, after) = (weeks[index] - weeks[index - 1], weeks[index + 1] - weeks[index])
+        return before * after > 0 ? 2 * before * after / (before + after) : 0
     }
 
     func point(_ week: Double) -> CGPoint { CGPoint(x: across(week), y: height(week)) }

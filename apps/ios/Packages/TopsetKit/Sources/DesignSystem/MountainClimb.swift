@@ -68,7 +68,7 @@ public struct MountainClimb<Face: View>: View {
                 }
                 .clipped()
                 TrailFaces(
-                    walkers: walkers, crowd: crowd, me: me, light: light, sun: MountainPainter.sun(over: shape).midX
+                    walkers: walkers, crowd: crowd, me: me, light: light
                 ) { walker, size in
                     face(Climber(id: walker.id, share: walker.metres), size)
                 }

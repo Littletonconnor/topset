@@ -90,7 +90,7 @@ public struct StrengthRack<Face: View>: View {
             onTap(crowd.level)
         } label: {
             ZStack {
-                PinBody(outline: crowd.outline, light: light, sunOnRight: true)
+                PinBody(outline: crowd.outline, light: light)
                 ForEach(crowd.faces) { person in
                     face(person.id, crowd.faceSize)
                         .position(x: person.middle.x - frame.minX, y: person.middle.y - frame.minY)
@@ -130,13 +130,12 @@ private struct RackLand: View, Animatable {
                 .init(
                     peaks: [Peak(0.08, rise(0.16), 0.3, 0.4), Peak(0.98, rise(0.62), 0.5, 0.4)], inks: light.far,
                     foot: layout.ground + 4), in: context)
+            painter.haze(foot: layout.ground, height: layout.step, opacity: 0.4, in: context)
             painter.mountains(
-                .init(peaks: [Peak(0.4, rise(0.12), 0.4, 0.5)], inks: light.near, foot: layout.ground + 6, seed: 40),
+                .init(peaks: [Peak(0.4, rise(0.12), 0.4, 0.5)], inks: light.near, foot: layout.ground + 6),
                 in: context)
             let edge = { (x: CGFloat) in layout.ground + 1.5 * sin(x / max(size.width, 1) * 6) }
-            context.fill(LandPainter.below(size, edge), with: .color(light.ground))
-            context.stroke(
-                LandPainter.along(from: -4, to: size.width + 4, edge), with: .color(light.edge), lineWidth: 1.4)
+            painter.ground(under: edge, from: layout.ground, in: context)
             painter.grain(in: context)
         }
         .accessibilityHidden(true)

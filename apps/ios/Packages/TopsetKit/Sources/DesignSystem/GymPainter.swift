@@ -32,7 +32,8 @@ struct GymPainter {
                 CGPoint(x: width * start, y: sill), CGPoint(x: width * end, y: sill),
                 CGPoint(x: width * end + 14, y: height), CGPoint(x: width * start + 14, y: height),
             ])
-            context.fill(patch, with: .color(light.rim.opacity(light == .day ? 0.35 : 0.13)))
+            let glow = light.rim.opacity(light == .day ? 0.45 : 0.2)
+            context.fill(patch, with: LandPainter.down([glow, light.rim.opacity(0.04)], from: sill, to: height))
         }
         var frame = Path()
         frame.addRect(CGRect(x: 0, y: 0, width: width, height: height * 0.055))
@@ -41,17 +42,18 @@ struct GymPainter {
             frame.addRect(CGRect(x: width * bar, y: 0, width: 3.4, height: sill))
         }
         context.fill(frame, with: .color(wall))
+        // The plate's light along the sill.
+        context.fill(
+            Path(CGRect(x: 0, y: sill - 3, width: width, height: 0.8)), with: .color(light.rim.opacity(0.45)))
     }
 
     private func treadmill(in context: GraphicsContext) {
-        let metal = light.line.mix(with: light.rim, by: 0.62)
-        let shade = metal.mix(with: light.line, by: 0.45)
+        let (metal, shade) = (light.steel.bright, light.steel.dark)
         let middle = width * layout.across
         let deck = layout.ground
         let back = middle - height * 0.48
         let front = middle + height * 0.46
-        let cast = CGRect(x: middle - height * 0.55, y: deck + 6, width: height * 1.1, height: 6)
-        context.fill(Path(ellipseIn: cast), with: .color(light.shadow.opacity(0.4)))
+        GroundShadow(middle: CGPoint(x: middle, y: deck + 8), reach: height * 0.56, light: light).paint(in: context)
         let round = { (line: CGFloat) in StrokeStyle(lineWidth: line, lineCap: .round) }
         context.stroke(
             Self.line(CGPoint(x: front - 4, y: deck), CGPoint(x: front + 4, y: deck - height * 0.38)),
@@ -69,7 +71,9 @@ struct GymPainter {
         let belt = CGRect(x: back, y: deck - 0.4, width: front - back, height: 7.5)
         context.fill(Path(roundedRect: belt, cornerRadius: 3.6), with: .color(shade))
         let top = CGRect(x: back, y: deck - 0.6, width: front - back, height: 3.4)
-        context.fill(Path(roundedRect: top, cornerRadius: 1.7), with: .color(metal))
+        context.fill(
+            Path(roundedRect: top, cornerRadius: 1.7),
+            with: LandPainter.down([metal, light.steel.face], from: top.minY, to: top.maxY))
     }
 
     private static func line(_ start: CGPoint, _ end: CGPoint) -> Path {

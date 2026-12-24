@@ -32,7 +32,7 @@ struct TrailShape: Equatable {
     func path(at across: CGFloat) -> CGFloat {
         let turn: CGFloat = across / max(size.width, 1)
         let hill: CGFloat = 0.17 * sin(turn * 4.6 - 0.9)
-        let bump: CGFloat = 0.05 * sin(turn * 13 + 1)
+        let bump: CGFloat = 0.035 * sin(turn * 9 + 1.6)
         return size.height * (underWords ? 0.86 - (hill + bump) / 2 : 0.80 - hill - bump)
     }
 }
