@@ -136,6 +136,7 @@ enum Tour {
             friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),
         ]
         + [
+            Start(name: "home-progress", screen: "home", seed: "friends", taps: false, path: ["See all"]),
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(
                 name: "friends-full-bar", screen: "home", seed: "full-bar", taps: false,
@@ -146,7 +147,7 @@ enum Tour {
             Start(name: "friends-invite", screen: "friend-invite", taps: false),
             Start(name: "friends-invite-already", screen: "friend-invite-friends", taps: false),
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),
-            Start(name: "friends-none", screen: "home", taps: false, path: ["Invite a friend"]),
+            Start(name: "friends-none", screen: "home", taps: false, path: ["Train with a friend"]),
             Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
         ]
 

@@ -19,7 +19,7 @@ extension AppTabs {
                 now: inputs.now,
                 restoredSoFar: sync.restoredSoFar,
                 friends: { AnyView(friendsSection) },
-                waitingFriends: { AnyView(FriendsWaitingSection(sync: sync)) },
+                waitingFriends: { list in AnyView(FriendsWaiting(sync: sync, list: list)) },
                 onRoute: { openFromHome($0) }
             )
             .pageWidth()

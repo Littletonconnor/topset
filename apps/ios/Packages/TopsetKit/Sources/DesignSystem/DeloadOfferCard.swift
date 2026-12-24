@@ -3,7 +3,7 @@ import SwiftUI
 /// An early deload, offered after two lifts stall in one week: which lifts,
 /// what the lighter week is, and on a program one tap to make next week
 /// lighter. "Not now" puts it away; nothing changes until the lifter says so.
-/// The workout summary and Home show it.
+/// The workout summary shows it; Today has it as a row of Waiting on you.
 public struct DeloadOfferCard: View {
     private let headline: String
     private let detail: String

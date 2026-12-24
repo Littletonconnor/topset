@@ -44,7 +44,7 @@ A finding on the lifter's Home. You pick a template, a topic and words; Topset r
 | --- | --- |
 ${rows}
 
-- **Words**: headline of 60 characters or less, one idea, number first where there is one: it shows as one row in Highlights; optional body of 280, the why shown when the lifter taps it. Every quantity (lb or kg, reps, sets, %, RPE, house notation, e1RM) must be in the figures, or the call fails with unsupported_number.
+- **Words**: headline of 60 characters or less, one idea, number first where there is one: it shows as one row in Your progress; optional body of 280, the why shown when the lifter taps it. Every quantity (lb or kg, reps, sets, %, RPE, house notation, e1RM) must be in the figures, or the call fails with unsupported_number.
 - **Figures**: up to 3 of e1rm (with exercise_id), hard_sets (optionally a muscle_group), sessions, records, sleep, hrv (health:read), each over this_week, last_week, last_28_days, this_block or last_block.
 - **One action**: review_proposal (your pending proposal; an accepted one for an experiment shows Keep or undo), open_exercise, track_goal, read_report, open_history or ask_ai. Topset writes the label. A question has no action: 2 to 4 answers instead.
 - **Lifecycle**: temporary (ends_on within 7 days), recurring (a series; updates replace it in place) or persistent (until resolved; unpinned, it leaves after 28 days without an update).

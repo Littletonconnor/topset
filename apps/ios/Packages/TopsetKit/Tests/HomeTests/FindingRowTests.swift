@@ -4,7 +4,7 @@ import Testing
 
 @testable import Home
 
-@Suite("A finding's row in Highlights")
+@Suite("A finding's row in Your progress")
 struct FindingRowTests {
     /// Noon on Monday Dec 21 2026 plus `offset` days, local time.
     private func day(_ offset: Int) -> Date {
@@ -43,16 +43,16 @@ struct FindingRowTests {
 
     @Test("a count draws the last six weeks as bars")
     func bars() throws {
-        let shape = FindingPicture.shape(try record(series: [12, 11, 12, 10, 9, 6, 4, 2]))
-        #expect(shape == .bars([12, 10, 9, 6, 4, 2]))
+        let picture = FindingRow.picture(try record(series: [12, 11, 12, 10, 9, 6, 4, 2]))
+        #expect(picture == .bars([12, 10, 9, 6, 4, 2]))
     }
 
-    @Test("a lift's est. max draws a line; a finding with no series shows its kind's symbol")
-    func lineOrSymbol() throws {
+    @Test("a lift's est. max draws a line; a finding with no series draws nothing")
+    func lineOrNothing() throws {
         #expect(
-            FindingPicture.shape(try record(metric: "e1rm", series: [300, 310]))
-                == .line([300, 310], metric: "e1rm"))
-        #expect(FindingPicture.shape(try record(kind: "win", series: [])) == .symbol("checkmark.seal.fill"))
+            FindingRow.picture(try record(metric: "e1rm", series: [300, 310]))
+                == .line([300, 310], tint: StrengthLine.tint("e1rm")))
+        #expect(FindingRow.picture(try record(kind: "win", series: [])) == nil)
     }
 
     @Test("the chart on the finding's screen draws the first figure that has a line")

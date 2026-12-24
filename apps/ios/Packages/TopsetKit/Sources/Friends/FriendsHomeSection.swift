@@ -4,12 +4,12 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends on Today, in place of a Friends tab. Before the first friend, one
-/// invite card that ✕ hides for good (You › Friends stays); from the first
+/// Friends on Today, its last section, in place of a Friends tab. Before the first friend, one
+/// invite row that ✕ hides for good (You › Friends stays); from the first
 /// friend on, one card that can't be hidden: a bar each for this week,
-/// the trail everyone is on, and one line: the closest race, or whoever trained
+/// the trail everyone is on, and one line: the closest challenge, or whoever trained
 /// last. What a friend is waiting for sits higher on
-/// Today, in `FriendsWaitingSection`.
+/// Today, in `FriendsWaiting`.
 public struct FriendsHomeSection: View {
     private let sync: SyncService
     private let onSignIn: () -> Void
@@ -83,9 +83,11 @@ public struct FriendsHomeSection: View {
     @ViewBuilder
     private func content(_ home: FriendsHome) -> some View {
         if state?.hasFriends == true {
-            FriendsCard(home: home) { opened = $0 }
+            TitledSection("Friends") { FriendsCard(home: home) { opened = $0 } }
         } else if FriendsHome.showsInvite(hasFriends: false, closed: inviteClosed, finished: finished.count) {
-            FriendsInviteCard(onInvite: { adding = true }, onClose: { inviteClosed = true })
+            TitledSection("Friends") {
+                FriendsInviteRow(onInvite: { adding = true }, onClose: { inviteClosed = true })
+            }
         }
     }
 }

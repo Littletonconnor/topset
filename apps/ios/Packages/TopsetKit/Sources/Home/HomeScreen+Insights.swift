@@ -61,7 +61,7 @@ extension HomeScreen {
         }
     }
 
-    /// Pinning moves the finding out of Highlights into Pinned.
+    /// Pinning moves the finding out of the news into Pinned.
     private func pin(_ insight: HomeInsight, _ pinned: Bool) {
         board.setPinned(insight, pinned)
         guard let id = InsightID(rawValue: insight.id) else { return }
@@ -130,6 +130,8 @@ extension HomeScreen {
                     self.sheet = nil
                     onRoute(.connectAI)
                 })
+        case .lighterWeek(let offer):
+            LighterWeekSheet(offer: offer) { take in answer(offer, take: take) }
         case .insight(let insight):
             InsightDetailScreen(insight: insight, handlers: handlers)
         }

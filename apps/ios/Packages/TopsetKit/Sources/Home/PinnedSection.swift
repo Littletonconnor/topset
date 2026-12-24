@@ -3,9 +3,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Pinned on Home, as in Apple's Health: the charts and findings the lifter
-/// chose, one under another at full width, in their order. Edit opens Edit
-/// Pinned; a long press moves or removes one.
+/// Pinned on the Your progress page, as in Apple's Health: the charts and
+/// findings the lifter chose, one under another at full width, in their order.
+/// Edit opens Edit Pinned; a long press moves or removes one.
 struct PinnedSection: View {
     let items: [HomeItemRecord]
     let data: HomeData
@@ -13,7 +13,7 @@ struct PinnedSection: View {
     let actions: PinnedActions
 
     var body: some View {
-        HomeSection("Pinned", action: ("Edit", { actions.edit() })) {
+        TitledSection("Pinned", action: ("Edit", { actions.edit() })) {
             VStack(spacing: Space.s3) {
                 ForEach(shown) { item in
                     PinnedItemView(item: item, data: data, content: content, actions: actions)
