@@ -31,12 +31,7 @@ public struct CardioSheet: View {
                 VStack(alignment: .leading, spacing: Space.s4) {
                     if search.isEmpty {
                         tiles
-                        Button("Add past cardio") {
-                            dismiss()
-                            onPast()
-                        }
-                        .font(.topsetBody)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                        pastRow
                     }
                     CardioKindList(search: search, groups: choices.others, onPick: start)
                 }
@@ -68,6 +63,27 @@ public struct CardioSheet: View {
             start(kind)
         }
         .accessibilityHint("Starts after three seconds")
+    }
+
+    /// A row like the kinds below it; its chevron says it opens a form where they start.
+    private var pastRow: some View {
+        Button {
+            dismiss()
+            onPast()
+        } label: {
+            HStack(spacing: Space.s3) {
+                RowIcon("calendar.badge.plus", prominent: true).frame(width: 38)
+                Text("Add past cardio").font(.topsetBody).foregroundStyle(Palette.ink)
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s2)
+            .frame(minHeight: 56)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .cardSurface()
     }
 
     private func start(_ kind: CardioActivity) {
