@@ -1,0 +1,65 @@
+// One answer from the coach's read: what holds the lifter back, the numbers
+// that show it, and what was looked at and is fine. Ported from
+// packages/training/src/coachAnswer.ts.
+
+public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
+    public enum Kind: String, Codable, Hashable, Sendable {
+        case limit
+        case missed
+        case losingWeight = "losing_weight"
+        case stoppingEarly = "stopping_early"
+        case shortRest = "short_rest"
+        case tired
+        case moreSets = "more_sets"
+        case newLift = "new_lift"
+    }
+
+    /// What was looked at and is fine; nil when it isn't, or was never logged.
+    public struct Cleared: Codable, Hashable, Sendable {
+        /// Reps left at the end of most sets.
+        public var left: Double?
+        public var restS: Double?
+        /// Body weight's change a week.
+        public var weightLbWeek: Double?
+
+        public init(left: Double? = nil, restS: Double? = nil, weightLbWeek: Double? = nil) {
+            self.left = left
+            self.restS = restS
+            self.weightLbWeek = weightLbWeek
+        }
+    }
+
+    public var kind: Kind
+    public var key: String
+    public var group: MuscleGroup?
+    public var muscle: Muscle?
+    public var exerciseId: String?
+    public var slotKey: String?
+    /// The limit's area, in the lifter's words.
+    public var area: String?
+    /// The set the stuck lift has not beaten, and for how many weeks.
+    public var set: GoalSet?
+    public var weeks: Int?
+    /// Now and suggested: sets a week, seconds of rest, pounds a week, or reps left.
+    public var from: Double?
+    public var to: Double?
+    public var cleared = Cleared()
+
+    public var id: String { key }
+
+    public init(kind: Kind, key: String) {
+        self.kind = kind
+        self.key = key
+    }
+
+    init(kind: Kind, key: String, about stuck: StuckLift, from: Double? = nil, to: Double? = nil) {
+        self.init(kind: kind, key: key)
+        group = stuck.lift.group
+        exerciseId = stuck.lift.exerciseId
+        slotKey = stuck.lift.slotKey
+        set = stuck.set
+        weeks = stuck.weeks
+        self.from = from
+        self.to = to
+    }
+}

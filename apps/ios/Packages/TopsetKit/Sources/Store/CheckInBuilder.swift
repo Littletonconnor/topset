@@ -16,7 +16,11 @@ public struct CheckInBuilder {
     static func answeredKey(_ programID: String, week: Int) -> String { "checkIn.answered.\(programID).\(week)" }
 
     public static func setAnswered(_ answered: Bool, on checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard) {
-        defaults.set(answered, forKey: answeredKey(checkIn.programID, week: checkIn.week))
+        setAnswered(answered, programID: checkIn.programID, week: checkIn.week, defaults: defaults)
+    }
+
+    static func setAnswered(_ answered: Bool, programID: String, week: Int, defaults: UserDefaults) {
+        defaults.set(answered, forKey: answeredKey(programID, week: week))
     }
 
     /// When the lifter last opened a check-in, so Home can drop its card.
@@ -63,8 +67,8 @@ public struct CheckInBuilder {
     }
 
     /// The week Today offers: in the program's last week, that week's, which
-    /// asks what's next; otherwise last week's, until it is opened or a
-    /// week has passed.
+    /// asks what's next; otherwise last week's, until it is opened, or its
+    /// coach's answer is answered, or a week has passed.
     public func due(at date: Date = .now, calendar: Calendar = .current) -> WeeklyCheckIn? {
         let reviewer = BlockReviewer(context: context)
         guard let program = reviewer.activeProgram(), let schedule = program.calendar,
@@ -75,8 +79,12 @@ public struct CheckInBuilder {
             return checkIn(for: program, week: week, at: date, calendar: calendar)
         }
         let last = week - 1
-        guard last >= 1, last <= schedule.weeks, !opened(program.id).contains(last) else { return nil }
-        return checkIn(for: program, week: last, at: date, calendar: calendar)
+        guard last >= 1, last <= schedule.weeks else { return nil }
+        let isRead = opened(program.id).contains(last)
+        guard !isRead || !defaults.bool(forKey: Self.answeredKey(program.id, week: last)) else { return nil }
+        let review = checkIn(for: program, week: last, at: date, calendar: calendar)
+        // The coach's answer waits for one of its own, however often the week is opened.
+        return isRead && review?.advice == nil ? nil : review
     }
 
     /// The weeks with a check-in, newest first: every finished week, and the
@@ -137,7 +145,11 @@ public struct CheckInBuilder {
         input.daysPlanned = days.planned
         input.shortWeeks = days.shortInARow
         input.weeksLeft = read.trainingWeeks - read.weeksDone
-        checkIn.suggestion = CheckInHighlights.of(input).all.first { $0.action != nil }
+        checkIn.advice = advice(read, slots: slots, signals: input, at: date)
+        // One thing to change a week. More sets come only from the coach's read, once effort, rest and food are fine.
+        if checkIn.advice == nil {
+            checkIn.suggestion = CheckInHighlights.of(input).all.first { $0.action != nil && $0.kind != .muscleAdd }
+        }
         return checkIn
     }
 
@@ -169,6 +181,9 @@ struct WeekRead {
     let end: Date
     /// Each lift's sessions before `end`, newest first.
     let histories: [String: [Exposure]]
+
+    /// The week's last day.
+    var lastDay: Date { schedule.lastDate(week: week) }
 
     /// The block's first day, "2026-11-23".
     var blockStart: String { LocalDate.string(for: schedule.firstDate(week: 1)) }

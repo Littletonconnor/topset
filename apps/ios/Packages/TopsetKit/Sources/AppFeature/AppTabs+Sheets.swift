@@ -40,6 +40,13 @@ extension AppTabs {
                     programAfterSheet = start
                     self.sheet = nil
                 }, onClose: { self.sheet = nil })
+        case .coach(let review):
+            CoachScreen(
+                review: review,
+                onClose: { taken in
+                    // A fix taken shows on the week it came from, with its Undo.
+                    if taken { openWeek(review.week) } else { self.sheet = nil }
+                }, onConnect: { self.sheet = .connectAI })
         case .recap(let period): closable(RecapScreen(period: period))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
@@ -180,6 +187,8 @@ enum AppSheet: Identifiable, Hashable {
     case cardio
     /// "What's next?", in the program's last week, from Today or the program.
     case whatsNext(WeeklyCheckIn)
+    /// The one thing to fix after a week, from Today.
+    case coach(WeeklyCheckIn)
     /// A finished month's or year's recap, from Today.
     case recap(RecapPeriod)
     /// Your friend link, QR code and what friends see.

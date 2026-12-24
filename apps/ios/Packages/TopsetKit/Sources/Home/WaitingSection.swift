@@ -2,6 +2,7 @@ import DesignSystem
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// Waiting on you: everything that needs the lifter's answer, in one list
 /// under Today's card. How last week went, a lighter week, an AI's drafts, and what a
@@ -60,6 +61,20 @@ extension WaitingItem {
             id: "week", title: title(review), detail: detail(review),
             button: review.asksWhatsNext ? String(localized: "Choose") : String(localized: "See"),
             mark: symbol(review.asksWhatsNext ? "arrow.forward.circle" : "calendar"), open: open)
+    }
+
+    /// The one thing to fix after last week, until it is answered or a week has passed.
+    static func coach(_ advice: CoachAdvice, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "coach", title: CoachText.title(advice.answer), detail: CoachText.detail(advice.answer),
+            button: String(localized: "See"),
+            mark: Group {
+                if let lift = advice.problemLift {
+                    ExerciseIcon(lift, size: WaitingRow.mark)
+                } else {
+                    symbol(advice.symbol)
+                }
+            }, open: open)
     }
 
     /// A lighter week to take after two lifts stalled.

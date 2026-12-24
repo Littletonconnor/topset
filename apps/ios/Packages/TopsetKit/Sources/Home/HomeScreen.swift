@@ -49,6 +49,8 @@ public enum HomeRoute: Equatable, Sendable {
     case startAgain
     /// How a finished week of the running program went, on its page.
     case week(Int)
+    /// The one thing holding the lifter back after last week, with its fix.
+    case coach(WeeklyCheckIn)
     /// "What's next?", in the program's last week.
     case whatsNext(WeeklyCheckIn)
     /// A finished month's or year's recap.

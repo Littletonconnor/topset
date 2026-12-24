@@ -243,6 +243,20 @@ The server computes every figure in a weekly check-in or block review. An AI may
 7. New records
 8. A goal reached with two or more weeks left
 
+**The coach's read** names the one thing holding the lifter back most in a finished week. It rules causes out in the order a coach does, because more sets fix none of the others. The first that applies is the answer:
+
+1. A lift that one of the lifter's limits points away from: swap it
+2. A muscle they want to bring up that no lift trains directly: add a lift
+3. On a muscle goal, body weight down 1% or more in 4 weeks while a muscle is stuck: gain about 0.25% a week
+4. A stuck muscle whose rated sets mostly end at RPE 6 or under, where the program allows it: go to RPE 8–9
+5. A stuck compound lift with a median rest under 2 minutes: rest 3
+6. The same weights at least 1 RPE harder across two or more lifts: a lighter week
+7. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
+
+A lift is _stuck_ when three or more sessions over three or more weeks have not beaten its best estimate from the last 6 weeks. A muscle is stuck when more than half its lifts are. A lift done once a week counts, which the two-week check above misses. The furthest under its range goes first, after any muscle the lifter wants to bring up. A lifter losing weight on purpose is never told to add sets: holding steady is the win.
+
+Effort and rest need 4 readings each before they are judged. What was looked at and is fine is listed beside the answer; what was never logged is left out.
+
 ## Readiness
 
 Readiness compares today's heart rate variability (HRV), resting heart rate and sleep with the lifter's own last 30 days.

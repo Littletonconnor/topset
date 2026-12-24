@@ -1,0 +1,2375 @@
+{
+  "about": "The coach's read of a finished week: every cause found, first one first. Order: a limit, a wanted muscle no lift trains, weight falling 1% or more in 4 weeks on a muscle goal, half the rated sets at RPE 6 or under, compound rests under 2 minutes, the same weights 1 RPE harder, then more sets or another lift. A lift is stuck when 3 or more sessions over 3 or more weeks have not beaten its best; a muscle is stuck when most of its lifts are. cleared = what was looked at and is fine, null when it isn't or was never logged. Worked by hand.",
+  "coach_read": [
+    {
+      "name": "everything else is fine, so a stuck chest under its range gets more sets",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lift still climbing needs nothing",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 247.8,
+                "set": {
+                  "load_lb": 200,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 254,
+                "set": {
+                  "load_lb": 205,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "two sessions are too few to call a lift stuck",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "a lift not trained in two weeks is not judged",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-11-17",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-11-24",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "one stuck lift of two is not a stuck muscle",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-b.1",
+            "exercise_id": "incline-dumbbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 247.8,
+                "set": {
+                  "load_lb": 200,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 254,
+                "set": {
+                  "load_lb": 205,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "inside its range a muscle gets 2 more",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a strength program adds 2, not enough to reach the range for growth",
+      "input": {
+        "goal": "strength",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 8,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "at the top of its range the lift changes instead",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 19,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "new_lift",
+          "key": "new_lift:barbell-bench-press",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": null,
+          "to": null,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "stuck five weeks on enough sets, the lift changes",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-11-16",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-11-23",
+                "e1rm_lb": 238,
+                "set": {
+                  "load_lb": 190,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-11-30",
+                "e1rm_lb": 238,
+                "set": {
+                  "load_lb": 190,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-14",
+                "e1rm_lb": 238,
+                "set": {
+                  "load_lb": 190,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "new_lift",
+          "key": "new_lift:barbell-bench-press",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 5,
+          "from": null,
+          "to": null,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a muscle that got harder at the same weights gets no more sets",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "remove"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "falling weight comes before sets, and rules them out",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -3
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "losing_weight",
+          "key": "losing_weight",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": -0.8,
+          "to": 0.5,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "falling weight with every lift climbing is not a problem",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -3
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 247.8,
+                "set": {
+                  "load_lb": 200,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 254,
+                "set": {
+                  "load_lb": 205,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "losing on purpose, holding steady is the win",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -3
+        },
+        "losing_on_purpose": true,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "weight does not matter to a strength goal",
+      "input": {
+        "goal": "strength",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -3
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 8,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "sets that stop early come before more of them",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              6,
+              6,
+              6,
+              7
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": true
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "stopping_early",
+          "key": "stopping_early:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 4,
+          "to": null,
+          "cleared": {
+            "left": null,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": null,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "short rests come before more sets",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              80,
+              75,
+              82,
+              90
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_rest",
+          "key": "short_rest:barbell-bench-press",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 80,
+          "to": 180,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a short rest on an isolation lift is no cause",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": false,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              60,
+              60,
+              60,
+              60
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a limit, then a missed muscle, lead",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [
+          {
+            "slot_key": "upper-b.1",
+            "exercise_id": "overhead-press",
+            "area": "Left shoulder"
+          }
+        ],
+        "missed": [
+          "side_delts"
+        ],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "limit",
+          "key": "limit:overhead-press",
+          "group": null,
+          "muscle": null,
+          "exercise_id": "overhead-press",
+          "slot_key": "upper-b.1",
+          "area": "Left shoulder",
+          "set": null,
+          "weeks": null,
+          "from": null,
+          "to": null,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "missed",
+          "key": "missed:side_delts",
+          "group": null,
+          "muscle": "side_delts",
+          "exercise_id": null,
+          "slot_key": null,
+          "area": null,
+          "set": null,
+          "weeks": null,
+          "from": null,
+          "to": null,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "the same weights harder on two lifts asks for a lighter week before more sets",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [
+          1,
+          1,
+          1
+        ],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "tired",
+          "key": "tired",
+          "group": null,
+          "muscle": null,
+          "exercise_id": null,
+          "slot_key": null,
+          "area": null,
+          "set": null,
+          "weeks": null,
+          "from": 1,
+          "to": null,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "the muscle furthest under its range leads",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.2",
+            "exercise_id": "barbell-row",
+            "group": "back",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 9,
+            "answer": "add"
+          },
+          {
+            "group": "back",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:back",
+          "group": "back",
+          "muscle": null,
+          "exercise_id": "barbell-row",
+          "slot_key": "upper-a.2",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 9,
+          "to": 11,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a muscle to bring up leads whatever its sets",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [
+          "chest"
+        ],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.2",
+            "exercise_id": "barbell-row",
+            "group": "back",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 9,
+            "answer": "add"
+          },
+          {
+            "group": "back",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 9,
+          "to": 11,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:back",
+          "group": "back",
+          "muscle": null,
+          "exercise_id": "barbell-row",
+          "slot_key": "upper-a.2",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "a muscle just given a fix gets time, and an answer turned down stays away",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.2",
+            "exercise_id": "barbell-row",
+            "group": "back",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              9,
+              9
+            ],
+            "rests_s": [
+              170,
+              180,
+              185,
+              190
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 9,
+            "answer": "add"
+          },
+          {
+            "group": "back",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [
+          "back"
+        ],
+        "declined": [
+          "more_sets:chest"
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "nothing logged about effort, rest or weight, and the read says nothing about them",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "focus": [],
+        "weight": null,
+        "losing_on_purpose": false,
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 241.6,
+                "set": {
+                  "load_lb": 195,
+                  "reps": 6
+                }
+              }
+            ],
+            "rpes": [],
+            "rests_s": [],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 6,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 195,
+            "reps": 6
+          },
+          "weeks": 3,
+          "from": 6,
+          "to": 10,
+          "cleared": {
+            "left": null,
+            "rest_s": null,
+            "weight_lb_week": null
+          }
+        }
+      ]
+    }
+  ]
+}

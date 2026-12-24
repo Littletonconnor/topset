@@ -21,15 +21,19 @@ extension AppTabs {
             practice = PracticeStart(page: page)
         } else {
             sheet = tourSheet(screen)
-            if screen == "whats-next" { Task { await openWhatsNext() } }
+            if screen == "whats-next" || screen == "coach" { Task { await openWeekAnswer() } }
         }
     }
 
-    /// Needs a lifter in a program's last week, such as the last-week seed.
-    private func openWhatsNext() async {
-        guard let review = await CheckInBuilder.due(in: context.container, at: .now), review.asksWhatsNext
-        else { return }
-        sheet = .whatsNext(review)
+    /// Needs a lifter in a program's last week, such as the last-week seed, or
+    /// one with something to fix, such as stuck.
+    private func openWeekAnswer() async {
+        guard let review = await CheckInBuilder.due(in: context.container, at: .now) else { return }
+        if review.asksWhatsNext {
+            sheet = .whatsNext(review)
+        } else if review.advice != nil {
+            sheet = .coach(review)
+        }
     }
 
     /// The sheet a screen's name opens; nil for a name with none.

@@ -1,6 +1,7 @@
 import DesignSystem
 import Foundation
 import Testing
+import Training
 
 @testable import Home
 @testable import Store
@@ -38,5 +39,16 @@ struct WaitingSectionTests {
             startsOn: now.addingTimeInterval(86_400))
         #expect(WaitingItem.title(review(week: 6, next: next)) == "What’s next?")
         #expect(WaitingItem.detail(review(week: 6, next: next), now: now) == "Upper Lower ends today")
+    }
+
+    @Test("the coach's answer names the problem and the lift it shows on")
+    func coach() {
+        var answer = CoachAnswer(kind: .moreSets, key: "more_sets:chest")
+        answer.group = .chest
+        answer.exerciseId = "barbell-bench-press"
+        answer.weeks = 3
+        let item = WaitingItem.coach(CoachAdvice(answer, fix: CoachFix(.addSets(2)))) {}
+        #expect(item.title == "Your chest needs more sets")
+        #expect(item.detail == "Barbell Bench Press stuck 3 weeks")
     }
 }
