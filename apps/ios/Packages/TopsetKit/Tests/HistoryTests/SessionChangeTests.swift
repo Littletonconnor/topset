@@ -17,6 +17,18 @@ struct SessionChangeTests {
         #expect(SessionChange.between([set(nil, 12)], [set(nil, 10)]) == .up("+2 reps"))
     }
 
+    @Test("on an assisted lift less help is the gain, then more reps with the same help")
+    func assisted() {
+        func change(_ now: [SetInput], _ before: [SetInput]) -> SessionChange {
+            SessionChange.between(now, before, assisted: true)
+        }
+        #expect(change([set(30, 8)], [set(40, 8)]) == .up("10 lb less help"))
+        #expect(change([set(40, 8)], [set(30, 8)]) == .down("10 lb more help"))
+        #expect(change([set(nil, 5)], [set(10, 8)]) == .up("10 lb less help"))
+        #expect(change([set(50, 8), set(40, 9)], [set(40, 8)]) == .up("+1 rep"))
+        #expect(SessionChange.between([set(30, 8)], nil, assisted: true) == .first)
+    }
+
     @Test("a best shows PR only against a session before")
     func record() {
         #expect(SessionChange.up("+5 lb").marksRecord(true))

@@ -126,6 +126,19 @@ describe("an AI's calls", () => {
       [400, "rpc_32000", "2099-01-01"],
       [400, "rpc_32000", "other"],
     ]);
+    expect(requests().map((line) => line.message_refusal)).toEqual(["unsupported_version", "unsupported_version"]);
+    expect(lines.map((line) => line.msg)).not.toContain("mcp message failed");
+  });
+
+  it("says a message was unreadable without repeating it", async () => {
+    await send("/v1", `{"jsonrpc": "${athlete.name}`);
+    await fetch(`${served.url}/v1`, {
+      method: "POST",
+      headers: { ...auth, accept: "application/json, text/event-stream", "content-type": "application/json" },
+      body: `{"jsonrpc": "${athlete.name}`,
+    });
+    expect(requests().map((line) => line.message_refusal)).toEqual(["not_acceptable", "unreadable"]);
+    expect(JSON.stringify(lines)).not.toContain(athlete.name);
   });
 
   it("names the refusal, though the reply is a 200", async () => {

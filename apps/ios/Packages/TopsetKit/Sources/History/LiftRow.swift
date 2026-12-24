@@ -13,6 +13,9 @@ struct LiftRow: View {
     /// Since the lift's session before this day; nil until it has loaded.
     let change: SessionChange?
 
+    /// At the accessibility text sizes what moved sits under the words, so it lines up with them.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(alignment: .top, spacing: Space.s3) {
             ExerciseIcon(lift.id, size: 44)
@@ -56,7 +59,7 @@ struct LiftRow: View {
 
     /// What moved since last time, and the new best's star.
     private var moved: some View {
-        VStack(alignment: .trailing, spacing: Space.s1) {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Space.s1) {
             if let change { ChangeLabel(change: change) }
             // Shown from `isBest` at once; only a loaded First takes it away.
             if (change ?? .same).marksRecord(isBest) { NewBestMark(.star) }
