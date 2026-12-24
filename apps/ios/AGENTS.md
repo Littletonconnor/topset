@@ -69,10 +69,10 @@ Targets, bottom up. Imports only point down.
   `AppScene`, which opens the database, starts sync and Health. The app
   target imports only this.
 
-The `Generated` folders hold code `pnpm gen` writes: the API types in
-`Contracts`, the client in `APIClient` (both from
-`packages/schema/openapi.json`) and `Tokens.swift` in `DesignSystem` (from
+The `Generated` folders hold code `pnpm gen` writes: the route table in
+`APIClient` (from `packages/schema/src/routes.ts`) and `Tokens.swift` in `DesignSystem` (from
 `packages/tokens/tokens.json`). Edit the source and run `pnpm gen`.
+`Packages/APITypes` holds types generated from `openapi.json` for one test that Linux runs; the app never compiles them.
 
 ## Rules
 

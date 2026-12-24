@@ -38,6 +38,9 @@ const SWIFT_HOMES = [
   "apps/ios/TopsetUITests/",
   "apps/ios/Packages/TopsetKit/Sources/",
   "apps/ios/Packages/TopsetKit/Tests/",
+  // The generated API types and their test, which only Linux builds (apps/ios/scripts/linux.sh).
+  "apps/ios/Packages/APITypes/Sources/",
+  "apps/ios/Packages/APITypes/Tests/",
 ];
 
 function topLevel(file: string): string | null {

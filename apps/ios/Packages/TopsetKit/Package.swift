@@ -24,9 +24,6 @@ let strictSettings: [SwiftSetting] = [
 // Pure targets (Training, Contracts, APIClient) and Store stay nonisolated.
 let uiSettings: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
-let openAPIRuntime: Target.Dependency = .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")
-let httpTypes: Target.Dependency = .product(name: "HTTPTypes", package: "swift-http-types")
-
 let package = Package(
     name: "TopsetKit",
     platforms: [.iOS(.v26)],
@@ -36,13 +33,6 @@ let package = Package(
         .library(name: "Widgets", targets: ["Widgets"]),
         // The share extension's hand-off to the app through the App Group.
         .library(name: "Activities", targets: ["Activities"]),
-    ],
-    // The runtime the generated API types and client in Contracts/Generated and
-    // APIClient/Generated are written against. Pinned exactly, like every
-    // dependency, and kept in step with scripts/openapi's generator.
-    dependencies: [
-        .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
-        .package(url: "https://github.com/apple/swift-http-types", exact: "1.8.0"),
     ],
     targets: [
         // Sentry: crash, hang and out-of-memory reports from release builds. AppFeature links it for the app,
@@ -61,14 +51,12 @@ let package = Package(
         .target(name: "Training"),
 
         // The wire types shared with the API: ids and session records, encoded
-        // exactly as packages/schema describes them, and the types generated
-        // from its openapi.json. Plain Swift, like Training.
-        .target(name: "Contracts", dependencies: [openAPIRuntime]),
+        // exactly as packages/schema describes them. Plain Swift, like Training.
+        .target(name: "Contracts"),
 
-        // HTTP calls to the Topset API, and the client generated from
-        // openapi.json. Only Store may import it, so no screen can wait on the
-        // network (RFC 0008).
-        .target(name: "APIClient", dependencies: ["Contracts", openAPIRuntime, httpTypes]),
+        // HTTP calls to the Topset API, along the generated route table. Only
+        // Store may import it, so no screen can wait on the network (RFC 0008).
+        .target(name: "APIClient", dependencies: ["Contracts"]),
 
         // Tokens, shared components and the exercise drawings.
         .target(

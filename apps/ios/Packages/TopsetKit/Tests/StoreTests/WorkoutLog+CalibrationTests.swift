@@ -91,18 +91,17 @@ struct WorkoutLogCalibrationTests {
         let others = try ["back-squat", "barbell-bench-press", "deadlift", "barbell-row", "pull-up"].map {
             try #require(Catalog.exercise($0))
         }
-        let day: TimeInterval = 86_400
+        // Brought in as one file: logging 300 workouts one tap at a time took half a minute.
+        var lines = ["Date,Workout Name,Exercise Name,Weight (lbs),Reps,RPE"]
         for index in 0..<300 {
-            let date = Date.now.addingTimeInterval(-Double(300 - index) * 2 * day)
-            let workout = log.start(at: date)
-            let entry = log.add(press, to: workout, for: nil)
-            for set in entry.orderedSets {
-                log.update(set, loadLb: 115, reps: 8)
-                log.log(set, via: .row, restSeconds: 0, at: date)
-                log.rate(set, rpe: 9)
+            let date = Date.now.addingTimeInterval(-Double(300 - index) * 2 * 86_400)
+            for _ in 0..<3 {
+                lines.append("\(LocalDate.string(for: date)) 07:00:00,Press,Overhead Press (Barbell),115,8,9")
             }
-            _ = log.finish(workout, at: date)
         }
+        let file = try HistoryFile.read(lines.joined(separator: "\n"))
+        HistoryImporter(context: container.mainContext).apply(file, fileName: "history.csv")
+        #expect(log.nearFailureSessions() > 0)
         let today = log.start()
         for exercise in [press] + others { _ = log.add(exercise, to: today, for: nil) }
         let clock = ContinuousClock()

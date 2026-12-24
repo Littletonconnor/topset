@@ -1,11 +1,11 @@
 // pnpm format, format:check and lint:swift: swift-format and SwiftLint over
 // every Swift file, or over the files named after the command. And the iOS
-// package's gen: the Swift API types and client from openapi.json.
+// package's gen: the Swift API types from openapi.json.
 //
 //   node scripts/swift.ts format [files]        rewrite in place
 //   node scripts/swift.ts format:check [files]  fail on any difference
 //   node scripts/swift.ts lint [files]          SwiftLint, every finding an error
-//   node scripts/swift.ts openapi               write the generated API files
+//   node scripts/swift.ts openapi               write the generated API types
 //   node scripts/swift.ts openapi:check         fail if they are out of date
 //
 // On a Mac the pinned Xcode's tools run directly. On Linux they run in the
@@ -18,7 +18,13 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openRepo } from "./src/repoFiles.ts";
-import { GENERATOR_PACKAGE, OPENAPI_DOCUMENT, OPENAPI_OUTPUTS, joinGenerated } from "./src/swiftOpenApi.ts";
+import {
+  GENERATOR_PACKAGE,
+  OPENAPI_CONFIG,
+  OPENAPI_DOCUMENT,
+  OPENAPI_TYPES,
+  joinGenerated,
+} from "./src/swiftOpenApi.ts";
 import {
   SWIFTLINT,
   SWIFT_VERSION_FILE,
@@ -132,40 +138,34 @@ function swiftLint(tool: "xcode" | "docker", files: readonly string[]): number {
   return run(tool, argv, [dir]);
 }
 
-/** Builds the pinned generator (once; later builds are incremental), runs it per output, and joins each result. */
+/** Builds the pinned generator (once; later builds are incremental), runs it, and joins its files into one. */
 function openApi(tool: "xcode" | "docker", check: boolean): number {
   const work = join(root, GENERATOR_PACKAGE, ".build", "gen");
+  const types = join(work, "types");
   rmSync(work, { recursive: true, force: true });
+  mkdirSync(types, { recursive: true });
+  writeFileSync(join(work, "types.yaml"), `${OPENAPI_CONFIG}\n`);
+  const out = relative(root, types);
   const binary = `${GENERATOR_PACKAGE}/.build/release/swift-openapi-generator`;
-  const steps = [`swift build -q -c release --package-path ${GENERATOR_PACKAGE} --product swift-openapi-generator`];
-  for (const output of OPENAPI_OUTPUTS) {
-    mkdirSync(join(work, output.mode), { recursive: true });
-    writeFileSync(join(work, `${output.mode}.yaml`), `${output.config}\n`);
-    const out = relative(root, join(work, output.mode));
-    // The generator prints its whole configuration; show it only when it fails.
-    const generate = `${binary} generate ${OPENAPI_DOCUMENT} --config ${out}.yaml --output-directory ${out}`;
-    steps.push(`{ log=$(${generate} 2>&1) || { echo "$log" >&2; false; }; }`);
-  }
-  const status = run(tool, ["bash", "-c", steps.join(" && ")]);
+  const build = `swift build -q -c release --package-path ${GENERATOR_PACKAGE} --product swift-openapi-generator`;
+  // The generator prints its whole configuration; show it only when it fails.
+  const generate = `${binary} generate ${OPENAPI_DOCUMENT} --config ${out}.yaml --output-directory ${out}`;
+  const status = run(tool, ["bash", "-c", `${build} && { log=$(${generate} 2>&1) || { echo "$log" >&2; false; }; }`]);
   if (status !== 0) {
     return status;
   }
-  const stale = OPENAPI_OUTPUTS.filter((output) => {
-    const dir = join(work, output.mode);
-    const files = Object.fromEntries(readdirSync(dir).map((name) => [name, readFileSync(join(dir, name), "utf8")]));
-    const text = joinGenerated(files);
-    const path = join(root, output.file);
-    const current = existsSync(path) ? readFileSync(path, "utf8") : null;
-    if (!check && current !== text) {
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, text);
-    }
-    return current !== text;
-  });
-  if (check && stale.length > 0) {
-    process.stderr.write(`Out of date: ${stale.map((output) => output.file).join(", ")}. Run pnpm gen.\n`);
+  const files = Object.fromEntries(readdirSync(types).map((name) => [name, readFileSync(join(types, name), "utf8")]));
+  const text = joinGenerated(files);
+  const path = join(root, OPENAPI_TYPES);
+  if (existsSync(path) && readFileSync(path, "utf8") === text) {
+    return 0;
+  }
+  if (check) {
+    process.stderr.write(`Out of date: ${OPENAPI_TYPES}. Run pnpm gen.\n`);
     return 1;
   }
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
   return 0;
 }
 

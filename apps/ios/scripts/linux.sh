@@ -2,12 +2,14 @@
 # Builds and tests the TopsetKit targets that need no Apple framework
 # (Training, Contracts, APIClient) with the Linux Swift toolchain, so a Swift
 # change to them is proven on Linux CI and by cloud agents, not only on a Mac.
+# And APITypes, the types generated from openapi.json: a schema they can't
+# decode fails here. The app doesn't use them, so no Mac build compiles them.
 #
 #   scripts/linux.sh
 #
 # TopsetKit's own manifest is iOS-only and its other targets import SwiftUI
 # and SwiftData, so this writes a scratch package in build/linux that links
-# the three targets' folders and declares them with the same compiler
+# those targets' folders and declares them with the same compiler
 # settings. Uses `swift` when the installed one is the version in the repo's
 # .swift-version, else that version's official `swift` Docker image, else
 # skips (and fails in CI, which must run it).
@@ -32,14 +34,11 @@ for target in Training Contracts APIClient; do
   ln -s "$kit/Sources/$target" "$scratch/Sources/$target"
   ln -s "$kit/Tests/${target}Tests" "$scratch/Tests/${target}Tests"
 done
+ln -s "$ios/Packages/APITypes/Sources/APITypes" "$scratch/Sources/APITypes"
+ln -s "$ios/Packages/APITypes/Tests/APITypesTests" "$scratch/Tests/APITypesTests"
 
-# The settings and dependencies come from TopsetKit's manifest, so the two
-# cannot drift.
+# The settings come from TopsetKit's manifest, so the two cannot drift.
 settings=$(sed -n '/^let strictSettings/,/^]/p' "$kit/Package.swift")
-products=$(grep '^let [A-Za-z]*: Target.Dependency' "$kit/Package.swift")
-# Sentry is iOS-only and no Linux target uses it, so its lines are left out.
-products=$(grep -v -i 'sentry' <<<"$products")
-dependencies=$(sed -n '/^    dependencies: \[/,/^    \],/p' "$kit/Package.swift" | grep -v -i 'sentry')
 cat >"$scratch/Package.swift" <<EOF
 // swift-tools-version: 6.2
 // Written by apps/ios/scripts/linux.sh. Do not edit.
@@ -47,18 +46,20 @@ import PackageDescription
 
 $settings
 
-$products
-
 let package = Package(
     name: "TopsetKitLinux",
-$dependencies
+    // The runtime the generated types are written against. Pinned exactly, and
+    // kept in step with the generator in scripts/openapi.
+    dependencies: [.package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4")],
     targets: [
         .target(name: "Training"),
-        .target(name: "Contracts", dependencies: [openAPIRuntime]),
-        .target(name: "APIClient", dependencies: ["Contracts", openAPIRuntime, httpTypes]),
+        .target(name: "Contracts"),
+        .target(name: "APIClient", dependencies: ["Contracts"]),
+        .target(name: "APITypes", dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
+        .testTarget(name: "APITypesTests", dependencies: ["APITypes", "Contracts"]),
     ]
 )
 
