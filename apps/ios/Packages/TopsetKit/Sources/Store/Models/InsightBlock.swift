@@ -26,4 +26,13 @@ public final class InsightBlock {
         template = record.template
         until = record.until
     }
+
+    /// Takes the server's copy.
+    func update(from record: SuppressionRecord) {
+        take(record.rule, at: \.rule)
+        take(record.topic?.id ?? record.series ?? record.topicKind ?? "", at: \.subject)
+        take(record.topic?.kind ?? record.topicKind, at: \.subjectKind)
+        take(record.template, at: \.template)
+        take(record.until, at: \.until)
+    }
 }

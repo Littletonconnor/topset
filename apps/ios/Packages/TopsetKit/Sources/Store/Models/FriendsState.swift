@@ -4,7 +4,7 @@ import SwiftData
 
 /// The Friends tab as the server last sent it, the lifter's friend link and
 /// what they share: one row, so the tab opens from the phone at once
-/// (RFC 0008). Sync replaces it on every pass; a tap changes it first and
+/// (RFC 0008). Sync reads it on every pass and writes only what changed; a tap changes it first and
 /// queues the change.
 @Model
 public final class FriendsState {
@@ -19,6 +19,7 @@ public final class FriendsState {
     /// Whether the tab bar shows Friends: kept apart from the tab so a launch
     /// never flickers while the tab decodes.
     public var hasFriends: Bool
+    /// When the tab last changed, not when it was last read.
     public var updatedAt: Date
     /// `ChallengesRecord` as JSON; nil before the first read.
     var challengesData: Data?
@@ -73,7 +74,10 @@ public final class FriendsState {
     }
 
     func apply(_ tab: FriendsTabRecord, at date: Date) {
-        tabData = Diagnostics.attempt { try WireFormat.encoder().encode(tab) } ?? tabData
+        guard let latest = Diagnostics.attempt({ try WireFormat.encoder().encode(tab) }), latest != tabData else {
+            return
+        }
+        tabData = latest
         hasFriends = tab.people.contains { !$0.me }
         updatedAt = date
         version &+= 1
@@ -92,7 +96,10 @@ public final class FriendsState {
     }
 
     func apply(_ clubs: ClubsRecord) {
-        clubsData = Diagnostics.attempt { try WireFormat.encoder().encode(clubs) } ?? clubsData
+        guard let latest = Diagnostics.attempt({ try WireFormat.encoder().encode(clubs) }), latest != clubsData else {
+            return
+        }
+        clubsData = latest
         version &+= 1
     }
 
@@ -111,11 +118,12 @@ public final class FriendsState {
     }
 
     func apply(_ month: FriendsMonthRecord?) {
-        monthData = month.flatMap { value in Diagnostics.attempt { try WireFormat.encoder().encode(value) } }
+        take(
+            month.flatMap { value in Diagnostics.attempt { try WireFormat.encoder().encode(value) } }, at: \.monthData)
     }
 
     func apply(_ runs: RunsTogetherRecord) {
-        runsData = Diagnostics.attempt { try WireFormat.encoder().encode(runs) } ?? runsData
+        take(Diagnostics.attempt { try WireFormat.encoder().encode(runs) } ?? runsData, at: \.runsData)
     }
 
     /// Result ids already shown at the top of the tab.
@@ -131,7 +139,9 @@ public final class FriendsState {
         var sorted = challenges
         sorted.invites.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
         sorted.running.sort { ($0.endsOn, $0.id) < ($1.endsOn, $1.id) }
-        challengesData = Diagnostics.attempt { try WireFormat.encoder().encode(sorted) } ?? challengesData
+        guard let latest = Diagnostics.attempt({ try WireFormat.encoder().encode(sorted) }), latest != challengesData
+        else { return }
+        challengesData = latest
         version &+= 1
     }
 
@@ -141,12 +151,12 @@ public final class FriendsState {
     }
 
     func apply(_ sharing: FriendSharingRecord) {
-        sharingData = Diagnostics.attempt { try WireFormat.encoder().encode(sharing) }
+        take(Diagnostics.attempt { try WireFormat.encoder().encode(sharing) }, at: \.sharingData)
     }
 
     func apply(_ link: FriendLinkRecord) {
-        linkCode = link.code
-        linkURL = link.url
+        take(link.code, at: \.linkCode)
+        take(link.url, at: \.linkURL)
     }
 }
 
@@ -157,6 +167,7 @@ public final class FriendPageState {
     @Attribute(.unique) public var id: String
     /// `FriendPageRecord` as JSON.
     var pageData: Data
+    /// When the page last changed, not when it was last read.
     public var updatedAt: Date
 
     init(_ page: FriendPageRecord, at date: Date) {
@@ -170,7 +181,10 @@ public final class FriendPageState {
     }
 
     func apply(_ page: FriendPageRecord, at date: Date) {
-        pageData = Diagnostics.attempt { try WireFormat.encoder().encode(page) } ?? pageData
+        guard let latest = Diagnostics.attempt({ try WireFormat.encoder().encode(page) }), latest != pageData else {
+            return
+        }
+        pageData = latest
         updatedAt = date
     }
 }

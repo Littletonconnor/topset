@@ -1,0 +1,74 @@
+import DesignSystem
+import Foundation
+import Friends
+import History
+import Home
+import Logging
+import Programs
+import Settings
+import Store
+import SwiftUI
+
+/// The four tabs' screens, each built again only when its own inputs change (`SteadyTab`).
+extension AppTabs {
+    private var inputs: TabInputs { TabInputs(now: now, athleteID: athlete.id, reduceMotion: reduceMotion) }
+
+    var homeTab: SteadyTab<some View> {
+        SteadyTab(inputs: inputs) { [inputs] in
+            HomeScreen(
+                now: inputs.now,
+                restoredSoFar: sync.restoredSoFar,
+                friends: { AnyView(friendsSection) },
+                waitingFriends: { AnyView(FriendsWaitingSection(sync: sync)) },
+                onRoute: { openFromHome($0) }
+            )
+            .pageWidth()
+        }
+    }
+
+    private var friendsSection: FriendsHomeSection {
+        FriendsHomeSection(
+            sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) })
+    }
+
+    var programsTab: SteadyTab<some View> {
+        var inputs = inputs
+        inputs.programStart = programStart?.id
+        return SteadyTab(inputs: inputs) {
+            ProgramsScreen(newProgram: $programStart, onRoute: open)
+                .pageWidth()
+        }
+    }
+
+    var historyTab: SteadyTab<some View> {
+        var inputs = inputs
+        inputs.bottomTaken = accessoryBar.isShown
+        return SteadyTab(inputs: inputs) { [inputs] in
+            HistoryScreen(
+                onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
+                bottomTaken: inputs.bottomTaken,
+                onAgain: startAgain,
+                links: PastWorkoutLinks(
+                    share: { AnyView(ShareSheet(moments: [$0])) }, edit: { AnyView(EditSetsScreen(workout: $0)) }),
+                recap: { AnyView(RecapScreen(period: $0)) }
+            )
+            .pageWidth()
+        }
+    }
+
+    var youTab: SteadyTab<some View> {
+        SteadyTab(inputs: inputs) {
+            // Reads how sync is going, which changes on every pass: here it redraws You alone.
+            SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
+                .pageWidth()
+        }
+    }
+
+    /// Moves the tabs' day and time on: back in the app, on a new day and once a
+    /// workout closes. Not within the same minute, so launch builds them once.
+    func freshenNow() {
+        let latest = Date.now
+        guard latest.timeIntervalSince(now) > 60 || !Calendar.current.isDate(latest, inSameDayAs: now) else { return }
+        now = latest
+    }
+}

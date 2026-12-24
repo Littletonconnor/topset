@@ -54,7 +54,7 @@ A trace shows the code that failed but not the steps that led there: whether a w
 2. **Every stack trace is readable.** Frames in Topset's code show function, file and line. Checked on the same deliberate crash, and by the TestFlight job's log line "uploaded debug symbols to Sentry".
 3. **Hangs and memory kills are reported too.** App hangs of one second or more and watchdog terminations arrive as issues. Checked by the issue types in Sentry.
 4. **Survived failures are reported as they happen.** Every caught failure in the store, sync and export reaches Sentry once per launch, titled by its kind and where it happened, and normal conditions (no network, an expired sign-in) do not. Checked by `DiagnosticsTests`.
-5. **Launches and screens are timed.** App start, slow and frozen frames arrive as performance data. Checked in Sentry's performance view.
+5. **Launches and taps are timed.** Each launch logs its steps, and each tap arrives with the database reads it caused. Checked in Sentry's logs and performance view.
 6. **Every report arrives with what the lifter was doing.** App, navigation, workout and sync steps arrive as searchable logs and as breadcrumbs on each event. Checked in Sentry's logs view, and by the types that keep messages literal.
 7. **The API's failures reach Sentry.** An unhandled route error and an error thrown in an MCP tool each arrive as a Sentry issue, and every API log line arrives as a Sentry log, once `SENTRY_DSN` is set. Each request ends in one line that explains it. Checked by `crashReporting.test.ts`, `log.test.ts` and `requestLog.test.ts`, and in Sentry after a deploy.
 8. **New code cannot skip its log.** A catch that drops an error, or a log field that names the lifter's data, fails `pnpm verify`. Checked by the tests of `log-shape`, `caught-errors` and `checkSwiftDiagnostics`.
@@ -91,7 +91,7 @@ The upload needs `SENTRY_AUTH_TOKEN`, an organization token stored as a GitHub A
 
 A failure the code can carry on from, such as a read that falls back to an empty list, is written `Diagnostics.attempt { try … }`. It answers nil like `try?` and reports the error, with the file as its area. A record from the server the app cannot read is left out of the list and reported by count.
 
-Performance tracing is on for every session: the SDK times app start and records slow and frozen frames [[11]](#sources). Network spans stay off, for the reason in part 5.
+Performance tracing is on for every session: the SDK times each tap and the database reads behind it [[11]](#sources). Its screen and file tracing stay off: they patch every view controller and file read while the app launches, and a month of SwiftUI screens sent no app start or screen trace. The app times its own launch steps instead (part 7). Network spans stay off, for the reason in part 5.
 
 Three more things measure speed on lifters' own phones:
 

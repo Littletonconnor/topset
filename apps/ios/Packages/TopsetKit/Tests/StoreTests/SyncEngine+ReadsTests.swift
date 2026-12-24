@@ -111,6 +111,41 @@ struct SyncEngineReadsTests {
         #expect(server.reads(of: "ath_alex") == 2)
     }
 
+    @Test("a pass that brings nothing new writes nothing, so no screen redraws")
+    func nothingNew() async throws {
+        let engine = SyncEngine(modelContainer: container)
+        let now = Date.now
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now)
+        let first = try friendsRow()
+        #expect(first.hasFriends)
+
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(301))
+        #expect(server.reads(of: "clubs") == 2)
+        let second = try friendsRow()
+        #expect(second.version == first.version)
+        #expect(second.updatedAt == first.updatedAt)
+    }
+
+    @Test("a change made on the phone that the server doesn't have goes back to the server's copy")
+    func serverWins() async throws {
+        let engine = SyncEngine(modelContainer: container)
+        let now = Date.now
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now)
+        let context = container.mainContext
+        let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
+        state.apply(.empty, at: now)
+        try context.save()
+        #expect(try !friendsRow().hasFriends)
+
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(60))
+        #expect(try friendsRow().hasFriends)
+    }
+
+    /// The Friends row as saved, read fresh.
+    private func friendsRow() throws -> FriendsState {
+        try #require(try ModelContext(container).fetch(FetchDescriptor<FriendsState>()).first)
+    }
+
     @Test("a friend's photo comes down once, and again only when it changes")
     func friendPhotos() async throws {
         let engine = SyncEngine(modelContainer: container)
