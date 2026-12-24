@@ -5,7 +5,7 @@ extension ReadyPrograms {
         .chest: "pec-deck", .lats: "lat-pulldown", .upperBack: "seated-cable-row", .sideDelts: "cable-lateral-raise",
         .rearDelts: "reverse-pec-deck", .biceps: "incline-dumbbell-curl",
         .triceps: "overhead-cable-triceps-extension", .quads: "leg-extension", .hamstrings: "seated-leg-curl",
-        .calves: "standing-calf-raise",
+        .glutes: "barbell-hip-thrust", .calves: "standing-calf-raise",
     ]
 
     /// The week with each muscle to bring up trained early in its workouts and

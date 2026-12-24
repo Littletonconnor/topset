@@ -59,6 +59,7 @@ extension ProgramBook {
         // Unanswered, every change stays off: the next block runs the same plan.
         let plan = checkIn.plan(from: current, off: off.map(Set.init) ?? Set(checkIn.changes.map(\.id)))
         let next = start(plan, startOn: late ? today : checkIn.startsOn, at: date)
+        BringUpRun.follow(from: program.id, to: next.id, defaults: defaults)
         defaults.removeObject(forKey: BlockReviewer.answerKey(checkIn.programID, endsOn: checkIn.endsOn))
         Diagnostics.note(
             "next block started", area: "programs",

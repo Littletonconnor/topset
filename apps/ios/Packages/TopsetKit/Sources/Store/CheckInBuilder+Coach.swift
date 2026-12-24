@@ -33,7 +33,9 @@ extension CheckInBuilder {
         input.muscles = signals.muscles
         input.ratingShifts = signals.ratingShifts
         input.weeksLeft = signals.weeksLeft
-        input.waiting = memory.waiting(at: date)
+        // Muscles giving up sets on purpose, and the ones getting them, are left alone until it is over.
+        let bringUp = BringUpRun.current(for: read.program, defaults: defaults)
+        input.waiting = memory.waiting(at: date) + (bringUp?.moved ?? [])
         input.declined = memory.declined(programID: read.program.id, at: date)
         let lighter = read.plan.deload?.weeks ?? []
         let fixer = CoachFixer(

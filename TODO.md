@@ -242,7 +242,9 @@ included, without finding anything he wants fixed.** In this order:
 - [x] 🤖 **Every muscle covered from every angle**: the ready-made muscle
       programs train every job a muscle has, or say what waits, and a running
       program that leaves one out gets an offer after a week.
-- [ ] 🤖 Bring up a muscle, and a plan for gaining, holding or losing weight.
+- [x] 🤖 Bring up a muscle: six weeks with more sets for one or two, while the
+      rest hold on fewer.
+- [ ] 🤖 A plan for gaining, holding or losing weight.
 - [ ] 🤖 Each lifter's own number of sets for each muscle.
 - [ ] 🤖 "This hurts" on a lift mid-workout: swap it, ease back in over the
       next weeks, and remember it.

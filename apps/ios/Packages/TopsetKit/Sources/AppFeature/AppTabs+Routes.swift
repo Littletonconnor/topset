@@ -41,6 +41,7 @@ extension AppTabs {
         case .week(let week): openWeek(week)
         case .coach(let review): sheet = .coach(review)
         case .whatsNext(let review): sheet = .whatsNext(review)
+        case .bringUp(let id): sheet = .bringUp(id)
         case .recap(let period): sheet = .recap(period)
         case .newProgram(let start):
             selection = .programs
@@ -58,6 +59,7 @@ extension AppTabs {
         case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
         case .connectAI: sheet = .connectAI
         case .whatsNext(let review): sheet = .whatsNext(review)
+        case .bringUp(let id): sheet = .bringUp(id)
         case .startWorkout: open(HomeRoute.startWorkout)
         case .startCardio(let kind): startCardio(kind)
         case .trackRun:
