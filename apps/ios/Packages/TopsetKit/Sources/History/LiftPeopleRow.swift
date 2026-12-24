@@ -63,6 +63,9 @@ struct LiftPeopleRow: View {
             }
             .padding(Space.s1)
             .background(isOn ? Palette.surface1 : .clear, in: .capsule)
+            .overlay {
+                if isOn { Capsule().strokeBorder(colors[person.athleteID]?.line ?? Palette.ink3, lineWidth: 2) }
+            }
             .frame(minHeight: HitTarget.min)
             .contentShape(.capsule)
         }
