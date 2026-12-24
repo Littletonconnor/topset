@@ -5,12 +5,12 @@ import SwiftUI
 import Training
 
 /// Your lifts, the way History opens: whether you are stronger than two months
-/// ago, once there is enough to say; a row into Runs and walks for someone
+/// ago, once there is enough to say; a row into Cardio for someone
 /// who has some, then Recent, what you did in the two weeks
 /// up to your last workout, newest first with the day you did it; then All
 /// lifts, A to Z. Each row names the lift and its est. max (or a hold's,
 /// carry's or cardio's own best) and opens its page. A search shows one list
-/// of what matches, runs and walks too.
+/// of what matches, cardio too.
 struct LiftsList: View {
     let search: String
     /// Starts a workout, for a lifter with nothing here yet.
@@ -25,8 +25,8 @@ struct LiftsList: View {
     @State private var strength: StrengthAnswer?
     /// The plates each barbell lift's best set had on each side.
     @State private var bars: [String: [Double]] = [:]
-    /// The Runs and walks card's words; nil until they load.
-    @State private var runs: RunsAndWalksRow.Figures?
+    /// The Cardio card's words; nil until they load.
+    @State private var cardio: CardioCard.Figures?
     /// The lists, worked out only when the search or the lifts change, never on each redraw.
     @State private var lists = Lists(recent: [], all: [])
 
@@ -56,9 +56,9 @@ struct LiftsList: View {
                         .buttonStyle(.plain)
                         .padding(.bottom, Space.s4)
                     }
-                    if lists.hasRuns {
-                        header("Runs and walks")
-                        NavigationLink(value: RunsAndWalksScreen.Route()) { RunsAndWalksRow(figures: runs) }
+                    if lists.hasCardio {
+                        header("Cardio")
+                        NavigationLink(value: CardioScreen.Route()) { CardioCard(figures: cardio) }
                             .buttonStyle(.plain)
                             .padding(.bottom, Space.s4)
                     }
@@ -84,10 +84,8 @@ struct LiftsList: View {
                 let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
                 bars = await LiftLoad.bars(best, gym: gym)
             }
-            .task(id: stats.filter { Self.isRunOrWalk($0.exerciseID) }.map(\.lastPerformedAt)) {
-                let ran = await RunQuery.load(from: context.container)
-                let walked = await RunQuery.load(from: context.container, walks: true)
-                runs = await RunsAndWalksRow.Figures.of(ran + walked, now: .now)
+            .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {
+                cardio = await CardioCard.Figures.of(await RunQuery.loadCardio(from: context.container), now: .now)
             }
             .onChange(of: Arrangement(search: search, ids: stats.map(\.exerciseID)), initial: true) {
                 lists = Self.lists(stats, search: search)
@@ -121,11 +119,6 @@ struct LiftsList: View {
         let ids: [String]
     }
 
-    /// Runs and walks have a page of their own, so the lift lists leave them out.
-    private static func isRunOrWalk(_ exerciseID: String) -> Bool {
-        RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID)
-    }
-
     /// Recent and All lifts.
     struct Lists: Equatable {
         /// Lifts done in the two weeks up to the latest, newest first; none
@@ -133,18 +126,18 @@ struct LiftsList: View {
         let recent: [ExerciseStats]
         /// Every lift A to Z, or everything a search matches.
         let all: [ExerciseStats]
-        /// Whether a run or walk is logged, which puts their row above the lifts.
-        var hasRuns = false
+        /// Whether any cardio is logged, which puts its card above the lifts.
+        var hasCardio = false
         /// "All lifts" needs its title only under another list.
-        var titlesAll: Bool { hasRuns || !recent.isEmpty }
+        var titlesAll: Bool { hasCardio || !recent.isEmpty }
 
         static func == (lhs: Lists, rhs: Lists) -> Bool {
             lhs.recent.map(\.exerciseID) == rhs.recent.map(\.exerciseID)
-                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID) && lhs.hasRuns == rhs.hasRuns
+                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID) && lhs.hasCardio == rhs.hasCardio
         }
     }
 
-    /// Splits the lifts, newest first as stored, into the two lists.
+    /// Splits the lifts, newest first as stored, into the two lists. Cardio has a page of its own, so they leave it out.
     static func lists(_ stats: [ExerciseStats], search: String) -> Lists {
         let byName: (ExerciseStats, ExerciseStats) -> Bool = {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
@@ -153,11 +146,11 @@ struct LiftsList: View {
             return Lists(recent: [], all: stats.filter { $0.name.localizedStandardContains(search) }.sorted(by: byName))
         }
         let logged = stats.count
-        let stats = stats.filter { !isRunOrWalk($0.exerciseID) }
+        let stats = stats.filter { !CardioExercises.isCardio($0.exerciseID) }
         let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
         // Every lift is recent: one list says it once.
         let recent = ids.count == stats.count ? [] : stats.filter { ids.contains($0.exerciseID) }
-        return Lists(recent: recent, all: stats.sorted(by: byName), hasRuns: stats.count < logged)
+        return Lists(recent: recent, all: stats.sorted(by: byName), hasCardio: stats.count < logged)
     }
 
     /// The lifts done within `recentDays` of the latest one, so a lifter back

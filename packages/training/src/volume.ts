@@ -1,3 +1,4 @@
+import { isCardio } from "./cardio.ts";
 import { bestE1rm } from "./e1rm.ts";
 import { muscleCredits } from "./muscles.ts";
 import type { Muscle, MuscleGroup } from "./muscles.ts";
@@ -89,10 +90,11 @@ interface Logged {
 
 function addEntry(week: MutableWeek, { entry, exercise, bw }: Logged): void {
   const credits = muscleCredits(exercise);
+  const lifting = !isCardio(entry.exercise_id);
   let hardSets = 0;
   let tonnage = 0;
   for (const set of entry.sets) {
-    hardSets += hardSetCredit(set);
+    hardSets += lifting ? hardSetCredit(set) : 0;
     tonnage += setTonnage(set, exercise, bw);
   }
   if (hardSets > 0) {
@@ -118,7 +120,7 @@ function noteUnknown(week: MutableWeek, exerciseId: string): void {
 
 /**
  * Hard sets per muscle, per group and per exercise for each calendar week
- * (Monday start). Discarded and in-progress sessions are left out.
+ * (Monday start). Cardio adds none. Discarded and in-progress sessions are left out.
  * Returned oldest week first.
  */
 export function weeklyVolume(sessions: readonly SessionInput[], catalog: Catalog): WeekVolume[] {

@@ -9,7 +9,7 @@ import SwiftUI
 struct RaceScreen: View {
     let raceID: String
     let sync: SyncService
-    /// Opens Run or walk.
+    /// Opens Cardio.
     let onTrackRun: () -> Void
     /// Starts today's workout.
     let onStartWorkout: () -> Void

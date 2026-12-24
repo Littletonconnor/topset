@@ -4,28 +4,35 @@ import Store
 import SwiftUI
 import Training
 
-/// What Topset tracked, once the run or walk ends, in the live screen's order:
+/// What Topset tracked, once a run, class or other cardio ends, in the live screen's order:
 /// time largest, then distance, then the smaller figures in one quiet row.
 /// Under it, what was special about it (a record keeps a new best's gold
 /// star), how it went against your last few of the same kind, and the splits.
+/// Anything but a run or a walk asks how hard it was, and shows the time in each heart rate zone.
 /// It is already saved.
 public struct RunSummaryScreen: View {
     let entry: RunEntry
     let review: RunReview?
-    /// A treadmill's distance from steps: the display's own figure replaces it.
+    let cardioReview: CardioReview?
+    /// Takes the display's own distance, in place of a treadmill's from steps or where there is none.
     let onFix: ((Double) -> Void)?
+    /// Keeps how hard it was; nil for a run or a walk, which asks nothing.
+    let onEffort: ((CardioEffort?) -> Void)?
     let onDone: () -> Void
     /// Friends' trail, drawn by the caller; it takes no space without friends.
     private let trail: AnyView?
     private let unit = RunUnit(.current)
 
     public init(
-        entry: RunEntry, review: RunReview?, onFix: ((Double) -> Void)? = nil, trail: AnyView? = nil,
+        entry: RunEntry, review: RunReview?, cardioReview: CardioReview? = nil,
+        onFix: ((Double) -> Void)? = nil, onEffort: ((CardioEffort?) -> Void)? = nil, trail: AnyView? = nil,
         onDone: @escaping () -> Void
     ) {
         self.trail = trail
         self.entry = entry
         self.review = review
+        self.cardioReview = cardioReview
+        self.onEffort = onEffort
         self.onFix = onFix
         self.onDone = onDone
     }
@@ -40,12 +47,21 @@ public struct RunSummaryScreen: View {
                         format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
                     light: TrailLight(at: entry.startedAt))
                 figures
+                if let onEffort {
+                    Card {
+                        EffortChoice(selected: entry.detail?.effort) {
+                            onEffort($0.flatMap(CardioEffort.init(rawValue:)))
+                        }
+                    }
+                }
                 if let trail { trail }
                 if let review {
                     let highlights = words.highlights(review)
                     if !highlights.isEmpty { HighlightRows(highlights) }
-                    if !review.changes.isEmpty { RunChangesCard(changes: review.changes, words: words) }
+                    if !review.changes.isEmpty { changes(review.changes.map(words.row)) }
                 }
+                if let cardioReview { changes(words.rows(cardioReview)) }
+                if !zones.isEmpty { ZoneBars(zones) }
                 if let splits = entry.detail?.splits, !splits.isEmpty {
                     SplitBars(rows(splits))
                 }
@@ -63,14 +79,31 @@ public struct RunSummaryScreen: View {
         .cueOnAppear(review?.bests.isEmpty == false ? .newBest : .workoutDone)
     }
 
+    /// A run's or a walk's page stays as it is: only the rest show their zones.
+    private var zones: [ZoneBars.Row] {
+        guard !CardioExercises.isOnFoot(entry.exerciseID) else { return [] }
+        return HeartZones.bars(entry.detail?.zoneSeconds ?? []).map {
+            ZoneBars.Row(zone: $0.zone, share: $0.share, time: $0.text)
+        }
+    }
+
+    private func changes(_ rows: [RunSummaryWords.Row]) -> some View {
+        RunChangesCard(title: words.againstUsual, rows: rows)
+    }
+
     private var figures: some View {
-        RunFiguresCard(
-            time: timeText(entry.seconds),
-            distance: String(format: "%.2f", DistanceUnit.long.value(ofMetres: entry.metres)), unit: words.unitText,
-            figures: RunFigure.all(metres: entry.metres, seconds: entry.seconds, detail: entry.detail, unit: unit)
-                .map { RunCardFigure(label: $0.label, value: $0.value, unit: $0.unit, isHeart: $0.isHeart) }
+        let distance = RunFigure.distance(entry.metres, exerciseID: entry.exerciseID)
+        return RunFiguresCard(
+            time: timeText(entry.seconds), distance: distance?.value, unit: distance?.unit ?? "",
+            figures: RunFigure.all(
+                .init(exerciseID: entry.exerciseID, metres: entry.metres, seconds: entry.seconds, detail: entry.detail),
+                unit: unit
+            )
+            .map { RunCardFigure(label: $0.label, value: $0.value, unit: $0.unit, isHeart: $0.isHeart) }
         ) {
-            if let onFix { TreadmillFix(metres: entry.metres, onFix: onFix) }
+            if let onFix, let activity = CardioActivity(rawValue: entry.exerciseID) {
+                DistanceFix(activity: activity, metres: entry.metres, onFix: onFix)
+            }
         }
     }
 
@@ -95,23 +128,23 @@ public struct RunSummaryScreen: View {
     }
 }
 
-/// Mile time, distance and heart rate against the last few runs of the same
+/// Mile time, distance and heart rate, or a rower's 500 m time, against the last few of the same
 /// kind: green when better, plain when not, never red.
 struct RunChangesCard: View {
-    let changes: [RunReview.Change]
-    let words: RunSummaryWords
+    let title: String
+    let rows: [RunSummaryWords.Row]
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 0) {
-                Text(words.againstUsual).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     .padding(.bottom, Space.s1)
-                ForEach(Array(changes.enumerated()), id: \.offset) { index, change in
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 { Divider().overlay(Palette.separator) }
                     HStack {
-                        Text(verbatim: words.changeLabel(change.kind)).font(.topsetBody).foregroundStyle(Palette.ink2)
+                        Text(verbatim: row.label).font(.topsetBody).foregroundStyle(Palette.ink2)
                         Spacer()
-                        verdict(words.verdict(change))
+                        verdict(row.verdict)
                     }
                     .frame(minHeight: 44)
                     .accessibilityElement(children: .combine)

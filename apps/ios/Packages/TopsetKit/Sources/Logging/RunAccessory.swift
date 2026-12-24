@@ -2,12 +2,12 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// The run or walk you put away, riding above the tab bar on every tab like
-/// the workout does: its time, distance and mile time, and Pause or Resume.
+/// The run, class or other cardio you put away, riding above the tab bar on every tab like
+/// the workout does: its time, distance and mile time (or heart rate), and Pause or Resume.
 /// Tap it to go back to the live screen.
 public struct RunAccessory: View {
     private let track: RunTrack
-    private let walking: Bool
+    private let activity: CardioActivity
     private let onOpen: () -> Void
     private let onPause: () -> Void
     private let onResume: () -> Void
@@ -15,11 +15,11 @@ public struct RunAccessory: View {
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     public init(
-        track: RunTrack, walking: Bool, onOpen: @escaping () -> Void, onPause: @escaping () -> Void,
+        track: RunTrack, activity: CardioActivity, onOpen: @escaping () -> Void, onPause: @escaping () -> Void,
         onResume: @escaping () -> Void
     ) {
         self.track = track
-        self.walking = walking
+        self.activity = activity
         self.onOpen = onOpen
         self.onPause = onPause
         self.onResume = onResume
@@ -30,7 +30,7 @@ public struct RunAccessory: View {
             HStack(spacing: Space.s3) {
                 Button(action: onOpen) {
                     HStack(spacing: Space.s3) {
-                        Image(systemName: walking ? "figure.walk" : "figure.run").foregroundStyle(Palette.accentText)
+                        Image(systemName: activity.symbol).foregroundStyle(Palette.accentText)
                         Text(verbatim: timeText(track.seconds(at: timeline.date)))
                             .font(.system(.headline, weight: .semibold)).monospacedDigit()
                         if placement != .inline {
@@ -44,7 +44,9 @@ public struct RunAccessory: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(walking ? "Opens the walk" : "Opens the run")
+                .accessibilityLabel(Text(verbatim: activity.title))
+                .accessibilityValue(Text(verbatim: spoken(at: timeline.date)))
+                .accessibilityHint("Opens it full screen")
                 Button(action: track.isPaused ? onResume : onPause) {
                     Image(systemName: track.isPaused ? "play.fill" : "pause.fill")
                         .foregroundStyle(Palette.ink)
@@ -58,13 +60,20 @@ public struct RunAccessory: View {
         }
     }
 
-    /// "1.42 mi · 15:20 /mi", or Paused.
+    private func spoken(at date: Date) -> String { "\(timeText(track.seconds(at: date))), \(detail)" }
+
+    /// "1.42 mi · 15:20 /mi", "Spin class · 148 bpm", or Paused.
     private var detail: String {
         if track.isPaused { return String(localized: "Paused") }
+        guard activity.measure != .time else {
+            let bpm = track.latestBpm(at: .now).flatMap { $0.age <= 60 ? "\($0.bpm) bpm" : nil }
+            return [activity.title, bpm].compactMap(\.self).joined(separator: " · ")
+        }
         let unit = RunUnit(.current)
         let distance = String(format: "%.2f", DistanceUnit.long.value(ofMetres: track.metres))
         var parts = ["\(distance) \(unit == .mi ? "mi" : "km")"]
-        if let pace = RunRecords.pace(metres: track.metres, seconds: track.seconds(at: .now), unit: unit),
+        if activity.isOnFoot,
+            let pace = RunRecords.pace(metres: track.metres, seconds: track.seconds(at: .now), unit: unit),
             track.metres >= 50
         {
             parts.append("\(timeText(pace)) \(unit == .mi ? "/mi" : "/km")")

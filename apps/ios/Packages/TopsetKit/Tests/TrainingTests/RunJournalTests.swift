@@ -8,7 +8,7 @@ struct RunJournalTests {
     let start = Date(timeIntervalSinceReferenceDate: 788_918_400.5)
 
     private func header(treadmill: Bool = false) -> RunJournal.Header {
-        .init(startedAt: start, walking: treadmill, treadmill: treadmill, unitMetres: 1000)
+        .init(startedAt: start, activity: treadmill ? .treadmillWalk : .outdoorRun, unitMetres: 1000)
     }
 
     /// Ten minutes outside at about 3.3 m/s, with a pause, a pulse and steps.
@@ -59,6 +59,21 @@ struct RunJournalTests {
         #expect(try #require(RunJournal(cut, stride: StepStride(walking: true))).track.metres == 80)
         let more = cut + "\n" + RunEvent.steps(total: 200, phoneMetres: 160, at: start.addingTimeInterval(120)).line
         #expect(try #require(RunJournal(more, stride: StepStride(walking: true))).track.metres == 160)
+    }
+
+    @Test("every kind comes back as itself, and a run from before there were kinds still reads")
+    func kinds() throws {
+        for activity in CardioActivity.allCases {
+            let header = RunJournal.Header(startedAt: start, activity: activity, unitMetres: 1000)
+            #expect(RunJournal.Header(header.line) == header)
+        }
+        let old = [
+            ("run outdoor", CardioActivity.outdoorRun), ("run indoor", .treadmillRun), ("walk outdoor", .outdoorWalk),
+            ("walk indoor", .treadmillWalk),
+        ]
+        for (words, activity) in old {
+            #expect(RunJournal.Header("topset-run 1 1.0 \(words) 1000.0")?.activity == activity)
+        }
     }
 
     @Test("a header alone is a run just started; anything else is no run")

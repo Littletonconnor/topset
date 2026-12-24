@@ -20,15 +20,27 @@ struct OwnWeek: Equatable {
 
     static func read(in context: ModelContext, now: Date = .now) -> OwnWeek {
         let interval = WeekDays(containing: now).interval
-        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
-        let lifts = workouts.filter(lifted).sorted { $0.startedAt < $1.startedAt }
-        let outings = [false, true].flatMap { walks in
-            RunQuery.runs(in: context, walks: walks, since: interval.start)
+        // One read for lifts and outings alike: walking each workout's exercises
+        // and their sets reads the store once for every one of them.
+        let sets = Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? []
+        var metres = 0.0
+        var lifts: [String: (workout: Workout, sets: Double)] = [:]
+        for group in Dictionary(grouping: sets, by: { $0.exercise?.persistentModelID }).values {
+            guard let exercise = group.first?.exercise, let workout = exercise.workout, workout.status == .completed
+            else { continue }
+            let logged = group.filter(\.isLogged)
+            if CardioExercises.isOnFoot(exercise.exerciseID) {
+                metres += logged.filter(\.type.isWork).compactMap(\.distanceM).reduce(0, +)
+            } else if !CardioExercises.isCardio(exercise.exerciseID) {
+                // Counted as the server counts them, so the two never disagree about a finished week.
+                lifts[workout.id, default: (workout, 0)].sets += Adherence.setsDone(logged.map(\.input))
+            }
         }
-        let sets = lifts.map(setsDone)
+        let newest = lifts.values.max { $0.workout.startedAt < $1.workout.startedAt }
         return OwnWeek(
-            days: Set(lifts.map(\.localDate)).sorted(), sets: Int(sets.reduce(0, +).rounded()),
-            newestSets: Int((sets.last ?? 0).rounded()), metres: outings.map(\.metres).reduce(0, +),
+            days: Set(lifts.values.map { $0.workout.localDate }).sorted(),
+            sets: Int(lifts.values.reduce(0) { $0 + $1.sets }.rounded()),
+            newestSets: Int((newest?.sets ?? 0).rounded()), metres: metres,
             planned: planned(in: context, monday: interval.start, now: now))
     }
 
@@ -40,19 +52,5 @@ struct OwnWeek: Equatable {
             calendar.hasStarted(now: monday), calendar.week(of: now) <= calendar.weeks
         else { return nil }
         return plan.days.count
-    }
-
-    /// Whether a workout has more in it than walking and running.
-    static func lifted(_ workout: Workout) -> Bool { workout.exercises.contains(where: isLift) }
-
-    private static func isLift(_ exercise: WorkoutExercise) -> Bool {
-        !RunExercises.isRun(exercise.exerciseID) && !RunExercises.isWalk(exercise.exerciseID)
-    }
-
-    /// Counted as the server counts them, so the two never disagree about a finished week.
-    private static func setsDone(_ workout: Workout) -> Double {
-        workout.exercises.filter(isLift).reduce(0) { total, exercise in
-            total + Adherence.setsDone(exercise.orderedSets.filter(\.isLogged).map(\.input))
-        }
     }
 }

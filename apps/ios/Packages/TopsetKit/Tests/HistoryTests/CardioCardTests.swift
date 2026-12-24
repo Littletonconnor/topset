@@ -5,8 +5,8 @@ import Training
 @testable import History
 @testable import Store
 
-@Suite("Runs and walks row")
-struct RunsAndWalksRowTests {
+@Suite("Cardio card")
+struct CardioCardTests {
     private func outing(_ day: String, miles: Double, walk: Bool = false) -> RunSummary {
         RunSummary(
             workoutID: day, exerciseID: walk ? RunExercises.walk : RunExercises.outdoor, name: "", localDate: day,
@@ -19,19 +19,30 @@ struct RunsAndWalksRowTests {
     @Test("leads with this week's distance, then the last one")
     func thisWeek() throws {
         let figures = try #require(
-            RunsAndWalksRow.Figures([outing("2026-12-21", miles: 3), outing("2026-12-14", miles: 6)], now: now))
+            CardioCard.Figures([outing("2026-12-21", miles: 3), outing("2026-12-14", miles: 6)], now: now))
         #expect(figures.title == "3 mi this week")
         #expect(figures.detail == "Last run yesterday, 3 mi")
         #expect(figures.exerciseID == RunExercises.outdoor)
     }
 
+    @Test("once there is anything but runs and walks, it leads with this week's time")
+    func inTime() throws {
+        var spin = outing("2026-12-22", miles: 0)
+        spin.exerciseID = "spin-bike"
+        spin.seconds = 2700
+        let figures = try #require(CardioCard.Figures([outing("2026-12-21", miles: 3), spin], now: now))
+        #expect(figures.title == "55 min this week")
+        #expect(figures.detail == "Spin class today, 45 min")
+        #expect(figures.exerciseID == "spin-bike")
+    }
+
     @Test("a week with nothing yet leads with the last one")
     func quietWeek() throws {
         let figures = try #require(
-            RunsAndWalksRow.Figures([outing("2026-12-20", miles: 0.61, walk: true)], now: now))
+            CardioCard.Figures([outing("2026-12-20", miles: 0.61, walk: true)], now: now))
         #expect(figures.exerciseID == RunExercises.walk)
         #expect(figures.title.hasPrefix("Last walk "))
         #expect(figures.title.hasSuffix(", 0.61 mi"))
-        #expect(RunsAndWalksRow.Figures([], now: now) == nil)
+        #expect(CardioCard.Figures([], now: now) == nil)
     }
 }

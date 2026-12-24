@@ -92,6 +92,14 @@ public func timeText(_ seconds: Double) -> String {
     return hours > 0 ? "\(hours):\(twoDigits(minutes)):\(secs)" : "\(minutes):\(secs)"
 }
 
+/// A length of time in words, to the minute: "49 min", "2 h 34 min", "3 h".
+public func lengthText(_ seconds: Double) -> String {
+    let minutes = Int(roundHalfUp(max(0, seconds) / 60))
+    let (hours, rest) = (minutes / 60, minutes % 60)
+    if hours == 0 { return "\(minutes) min" }
+    return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
+}
+
 private func twoDigits(_ value: Int) -> String {
     value < 10 ? "0\(value)" : String(value)
 }

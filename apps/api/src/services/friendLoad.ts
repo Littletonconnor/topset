@@ -4,9 +4,7 @@
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { setsDone } from "@topset/training/adherence.ts";
-import type { RunDay } from "@topset/training/milesScore.ts";
-import { isRun, isWalk } from "@topset/training/runRecords.ts";
+import { isRun } from "@topset/training/runRecords.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { metrics } from "../db/metrics.ts";
@@ -15,9 +13,9 @@ import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
+import { isOuting, runsOf, setsByDay, sortWorkouts } from "./friendOutings.ts";
 import { plannedIn } from "./friendPlan.ts";
 import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
-import type { LoggedSession } from "./history.ts";
 import { localDate } from "./periods.ts";
 import { toProgram, toVersion } from "./programs.ts";
 
@@ -92,7 +90,7 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
       ),
     )
     .orderBy(desc(sessions.localDate), desc(sessions.startedAt));
-  const byLifter = new Map<AthleteID, Omit<WorkoutHead, "outingMetres">[]>();
+  const byLifter = new Map<AthleteID, Omit<WorkoutHead, "outingMetres" | "lifted">[]>();
   for (const row of rows) {
     const heads = byLifter.get(row.athleteId) ?? [];
     byLifter.set(row.athleteId, heads);
@@ -107,33 +105,6 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
     }
   }
   return byLifter;
-}
-
-const isOuting = (exerciseId: string): boolean => isRun(exerciseId) || isWalk(exerciseId);
-
-/** The day and distance of each exercise `counts` picks: its working sets. */
-function runsOf(logged: readonly LoggedSession[], counts: (exerciseId: string) => boolean): RunDay[] {
-  return logged.flatMap((session) =>
-    session.exercises
-      .filter((entry) => counts(entry.exercise_id))
-      .map((entry) => ({
-        local_date: session.local_date,
-        metres: entry.sets.reduce((sum, set) => sum + (set.type === "warmup" ? 0 : (set.distance_m ?? 0)), 0),
-      }))
-      .filter((run) => run.metres > 0),
-  );
-}
-
-/** Working sets finished on each day, runs and walks left out. */
-function setsByDay(logged: readonly LoggedSession[]): Map<string, number> {
-  const days = new Map<string, number>();
-  for (const session of logged) {
-    const sets = session.exercises
-      .filter((entry) => !isOuting(entry.exercise_id))
-      .reduce((sum, entry) => sum + setsDone(entry.sets), 0);
-    days.set(session.local_date, (days.get(session.local_date) ?? 0) + sets);
-  }
-  return days;
 }
 
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
@@ -169,12 +140,7 @@ export async function loadLifters(
     const own = (loaded.get(row.id) ?? []).filter(
       (session) => session.local_date >= historyFrom && session.local_date <= today,
     );
-    const lifting = own.filter((session) => session.exercises.some((entry) => !isOuting(entry.exercise_id)));
-    const outings = new Map<string, number>(
-      own
-        .filter((session) => !lifting.includes(session))
-        .map((session) => [session.id, runsOf([session], isOuting).reduce((sum, run) => sum + run.metres, 0)]),
-    );
+    const { lifting, outings, cardioOnly } = sortWorkouts(own);
     const history = historyOf(own);
     const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
     return {
@@ -192,7 +158,9 @@ export async function loadLifters(
       plan,
       recent: (recent.get(row.id) ?? [])
         .filter((head) => head.localDate >= latestFrom && head.localDate <= today)
-        .map((head) => Object.assign(head, { outingMetres: outings.get(head.id) ?? null })),
+        .map((head) =>
+          Object.assign(head, { outingMetres: outings.get(head.id) ?? null, lifted: !cardioOnly.has(head.id) }),
+        ),
     };
   });
 }

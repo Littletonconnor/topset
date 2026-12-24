@@ -13,6 +13,11 @@ extension WorkoutExport {
         case .elliptical: .elliptical
         case .swimming: .swimming
         case .skiing: .crossCountrySkiing
+        case .stairs: .stairClimbing
+        case .jumpRope: .jumpRope
+        case .intervals: .highIntensityIntervalTraining
+        case .dance: .cardioDance
+        case .boxing: .boxing
         case .other: .mixedCardio
         }
     }
@@ -25,7 +30,7 @@ extension WorkoutExport {
         case .rowing: HKQuantityType(.distanceRowing)
         case .swimming: HKQuantityType(.distanceSwimming)
         case .skiing: HKQuantityType(.distanceCrossCountrySkiing)
-        case .elliptical, .other: nil
+        case .elliptical, .stairs, .jumpRope, .intervals, .dance, .boxing, .other: nil
         }
     }
 
