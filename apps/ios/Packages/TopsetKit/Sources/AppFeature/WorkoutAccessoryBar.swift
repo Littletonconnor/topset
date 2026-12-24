@@ -2,6 +2,7 @@ import Health
 import Logging
 import Store
 import SwiftUI
+import Training
 
 /// Puts the closed workout, or the cardio put away, above the tab bar on
 /// every tab. Only iOS versions with `tabViewBottomAccessory(isEnabled:)` can

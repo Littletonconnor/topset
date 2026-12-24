@@ -45,6 +45,7 @@ import {
 import { openRepo } from "./src/repoFiles.ts";
 import { parsePackageSwift } from "./src/swiftPackage.ts";
 import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
+import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
@@ -93,6 +94,7 @@ process.exitCode = report("check:repo", [
   ...checkUserCopy(repo.files, repo.read),
   ...checkSectionFooters(repo.files, repo.read),
   ...checkSwiftDiagnostics(repo.files, repo.read),
+  ...checkSwiftImports(repo.files, repo.read),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),
