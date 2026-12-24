@@ -18,9 +18,11 @@ struct NoLiftsYet: View {
                 Text("An empty bar, for now")
                     .font(.topsetTitle3).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text("Each lift you log gets its own page: its est. max, your records and every workout.")
-                    .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "Each lift you log gets its own page: a chart of the weight you lifted each time, and every workout."
+                )
+                .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: Space.s2) {
                     CardButton("Start a workout", systemImage: "play.fill") { onStart() }
                     CardButton("Bring your past workouts", .gray, systemImage: "square.and.arrow.down") { onImport() }

@@ -10,7 +10,7 @@ extension ExerciseScreen {
     @ViewBuilder
     func measurePage(_ history: ExerciseHistory) -> some View {
         if let best = measureBest {
-            let points = figures.measurePoints
+            let points = history.points(.measure, since: period.start())
             ChartCard(
                 period: $period, periods: periods,
                 label:
@@ -24,7 +24,7 @@ extension ExerciseScreen {
                         points: points.map {
                             TrendChart.Point(id: $0.date.formatted(.iso8601), date: $0.date, value: $0.value)
                         },
-                        gaps: figures.gaps, axis: { best.text($0, scale: history.scale) }, selected: $selected)
+                        axis: { best.text($0, scale: history.scale) }, selected: $selected)
                 }
             }
             recordsAndSessions()

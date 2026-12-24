@@ -1,29 +1,56 @@
 import DesignSystem
+import Foundation
 import Store
 import SwiftUI
 import Training
 
 /// What the progression rule has you do next time, the same target the
-/// workout shows: "100 × 7", and its one line of why.
+/// workout shows ("100 × 7" and its one line of why), over what you did last
+/// time, every working set, heaviest first.
 struct NextTimeCard: View {
-    let target: String
-    let because: String
+    let next: (target: String, because: String)?
+    let last: LastTime?
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                SectionLabel("Next time")
-                Text(verbatim: target)
-                    .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-                if !because.isEmpty {
-                    Text(verbatim: because)
-                        .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+        if next != nil || last != nil {
+            Card {
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    if let next { target(next) }
+                    if next != nil, last != nil { Divider().overlay(Palette.separator) }
+                    if let last { sets(last) }
                 }
             }
-            .accessibilityElement(children: .combine)
         }
+    }
+
+    private func target(_ next: (target: String, because: String)) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            SectionLabel("Next time")
+            Text(verbatim: next.target)
+                .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
+                .foregroundStyle(Palette.ink)
+            if !next.because.isEmpty {
+                Text(verbatim: next.because)
+                    .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sets(_ last: LastTime) -> some View {
+        SideBySide(alignment: .firstTextBaseline) {
+            Text(verbatim: Self.label(last.date))
+                .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
+        } trailing: {
+            SetLineView(line: last.line, style: .callout, stacked: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "Last time, Mon, Dec 14".
+    static func label(_ date: Date) -> String {
+        "\(String(localized: "Last time")), \(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))"
     }
 
     /// "100 × 7", "100 × 6–8", or nil before the rule has a load and reps.

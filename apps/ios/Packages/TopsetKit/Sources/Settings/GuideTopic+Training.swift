@@ -65,7 +65,8 @@ extension GuideTopic {
         [
             GuideTopic(
                 id: "find-lift", symbol: "magnifyingglass", lift: "front-squat", title: "Find a lift",
-                text: "Search by name to see your last workout, your records and your est. max for that lift.",
+                text:
+                    "Search by name to see how your weight has moved, and what you did last time.",
                 place: "History",
                 picture: .rows([
                     GuideRow(
