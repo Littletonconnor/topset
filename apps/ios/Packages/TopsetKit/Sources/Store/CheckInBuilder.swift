@@ -14,6 +14,19 @@ public struct CheckInBuilder {
     static func seenKey(_ programID: String) -> String { "checkIn.seen.\(programID)" }
     /// The weeks whose check-in the lifter opened, per program.
     static func openedKey(_ programID: String) -> String { "checkIn.opened.\(programID)" }
+    /// The highlights whose button the lifter used, per check-in, so none runs twice.
+    static func actedKey(_ checkIn: WeeklyCheckIn) -> String { "checkIn.acted.\(checkIn.programID).\(checkIn.week)" }
+
+    public static func acted(on checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard) -> Set<String> {
+        Set(defaults.stringArray(forKey: actedKey(checkIn)) ?? [])
+    }
+
+    public static func setActed(
+        _ keys: Set<String>, on checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard
+    ) {
+        defaults.set(keys.sorted(), forKey: actedKey(checkIn))
+    }
+
     /// When the lifter last opened a check-in, so Home can drop its card.
     public static let openedAtKey = "checkIn.openedAt"
 

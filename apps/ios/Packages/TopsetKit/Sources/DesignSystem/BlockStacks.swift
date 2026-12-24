@@ -1,0 +1,110 @@
+import SwiftUI
+
+/// A block of training as stacks of plates: a loading pin for each week, and
+/// a plate on it for every workout finished. A short stack is a week with a
+/// workout missed; an easy week's plates are smaller. Before the block starts,
+/// the plates to come show faintly on their pins. Words go over the sky.
+///
+/// With `selected`, each week is a button that shows that week. Without it the
+/// stacks are one picture that says where the lifter is.
+public struct BlockStacks: View {
+    private let done: [Int]
+    private let planned: Int
+    private let easy: Set<Int>
+    private let current: Int?
+    private let light: TrailLight
+    private let selected: Binding<Int>?
+
+    /// - Parameters:
+    ///   - done: the workouts finished in each week, one number a week.
+    ///   - planned: the workouts a week asks for.
+    ///   - easy: the deload weeks, counting from 1.
+    ///   - current: the week now, or nil before the first or once stopped.
+    public init(
+        done: [Int], planned: Int, easy: Set<Int>, current: Int?, light: TrailLight, selected: Binding<Int>? = nil
+    ) {
+        self.done = done.isEmpty ? [0] : done
+        self.planned = max(planned, 1)
+        self.easy = easy
+        self.current = current
+        self.light = light
+        self.selected = selected
+    }
+
+    /// Nothing lifted and no week running: the whole block is still to come.
+    private var isAhead: Bool { current == nil && done.allSatisfy { $0 == 0 } }
+
+    public var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    StackPainter(
+                        shape: StackShape(size: proxy.size, weeks: done.count, planned: planned), done: done,
+                        easy: easy, isAhead: isAhead, light: light
+                    )
+                    .paint(in: context)
+                }
+                .accessibilityHidden(true)
+                HStack(spacing: 0) {
+                    ForEach(1...done.count, id: \.self) { week in number(week) }
+                }
+                .padding(.horizontal, StackShape.margin)
+            }
+        }
+        .clipped()
+        .cue(.selection, trigger: selected?.wrappedValue)
+    }
+
+    @ViewBuilder
+    private func number(_ week: Int) -> some View {
+        if let selected {
+            Button {
+                selected.wrappedValue = week
+            } label: {
+                label(week, on: week == selected.wrappedValue)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: spoken(week)))
+            .accessibilityAddTraits(week == selected.wrappedValue ? .isSelected : [])
+        } else {
+            label(week, on: week == current).accessibilityHidden(true)
+        }
+    }
+
+    /// The number at the foot of its week. The whole column takes the tap.
+    private func label(_ week: Int, on: Bool) -> some View {
+        Text(verbatim: "\(week)")
+            .font(.topsetFootnote.weight(on ? .bold : .medium))
+            .monospacedDigit()
+            .foregroundStyle(on ? Color.black : .white)
+            .frame(minWidth: 24, minHeight: 24)
+            .background(on ? Color.white : .clear, in: .capsule)
+            .inFixedShape()
+            .padding(.bottom, Space.s2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .contentShape(.rect)
+    }
+
+    /// "Week 3, this week, 2 of 5 workouts done".
+    private func spoken(_ week: Int) -> String {
+        let deload = easy.contains(week) ? ", deload" : ""
+        let now = week == current ? ", this week" : ""
+        guard !isAhead, current.map({ week <= $0 }) ?? true else { return "Week \(week)\(deload)" }
+        return "Week \(week)\(now)\(deload), \(done[week - 1]) of \(planned) workouts done"
+    }
+}
+
+#Preview {
+    @Previewable @State var week = 3
+    VStack(spacing: Space.s4) {
+        BlockStacks(
+            done: [5, 4, 2, 0, 0, 0, 0, 0], planned: 5, easy: [4, 8], current: 3, light: .day, selected: $week
+        )
+        .frame(height: 224)
+        BlockStacks(
+            done: Array(repeating: 0, count: 12), planned: 3, easy: [6, 12], current: nil, light: .dusk
+        )
+        .frame(height: 224)
+        BlockStacks(done: [4, 4, 4, 4], planned: 4, easy: [], current: nil, light: .night).frame(height: 224)
+    }
+}

@@ -11,6 +11,7 @@ nonisolated struct HomeData: Equatable, Sendable {
     struct Lift: Equatable, Sendable {
         let exerciseID: String
         let name: String
+        /// The number the lift's page leads with: the best of its last three workouts.
         let e1rmLb: Double
         /// Oldest first.
         let points: [Double]
@@ -98,6 +99,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     /// `volume` counts last week, because this one has no workout yet and a
     /// row of zeros on a Monday says nothing.
     var volumeIsLastWeek = false
+    /// The program trains for strength, whose fit check doesn't ask for growth's sets.
+    var isStrength = false
     var volume: [Volume] = []
     /// `volume` with the muscle furthest behind its target first, then the most sets: the order the card lists them.
     var volumeBehindFirst: [Volume] = []

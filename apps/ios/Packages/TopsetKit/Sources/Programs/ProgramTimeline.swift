@@ -34,7 +34,7 @@ struct ProgramTimeline {
 
     init(program: Program, entries: [ChangeEntry], now: Date = .now, calendar: Calendar = .current) {
         let mine = entries.filter { $0.programID == program.id }
-        let current = program.status == .active ? program.current?.number : nil
+        let current = program.isInUse ? program.current?.number : nil
         var rows: [Row] = program.versions.map { version in
             let entry = mine.first {
                 $0.afterVersion == version.number && ($0.action == .versionCreated || $0.action == .programCreated)

@@ -1,8 +1,9 @@
 import XCTest
 
 /// A new lifter's first day with no AI connected, tapped through the way a
-/// person would: the two required questions, every setup step, Find my
-/// program, the guide's practice pages, the first workout with one set logged, and History showing it. It
+/// person would: the two required questions, Find my program, the first
+/// workout with one set logged, iOS's two prompts where they come up, and
+/// History showing it. It
 /// starts on About you, as sign-in needs a real account. `pnpm ios:journey`
 /// runs it; a screenshot is kept at each stop.
 final class FirstWeekJourneyTests: XCTestCase {
@@ -19,31 +20,13 @@ final class FirstWeekJourneyTests: XCTestCase {
         keep(app, "about-you")
         tap(app, app.buttons["Continue"], "Continue on About you")
 
-        // Your week, your gym and how weights go up keep what they show.
-        for step in ["your-week", "your-gym", "progression"] {
-            keep(app, step)
-            tap(app, app.buttons["Continue"], "Continue on \(step)")
-        }
-        // The Health and notification screens lead to iOS's own prompts, where
-        // a person often says no.
-        for step in ["health", "notifications"] {
-            keep(app, step)
-            tap(app, app.buttons["Continue"], "Continue on \(step)")
-            declineSystemPrompt(app)
-        }
-        // Back to a primer already answered: Continue still leads on.
-        tap(app, app.navigationBars.buttons.firstMatch, "Back on Connect your AI")
-        tap(app, app.buttons["Continue"], "Continue on notifications again")
-        keep(app, "connect-ai")
-        tap(app, app.buttons["Not now"], "Not now on Connect your AI")
-        keep(app, "import")
-        tap(app, app.buttons["Not now"], "Not now on import")
-
-        // The first program: one question, since setup knows the days.
+        // Straight to the first program: nothing else is asked before lifting.
         keep(app, "first-program")
         tap(app, app.staticTexts["Find my program"].firstMatch, "Find my program")
-        goThroughTheGuide(app)
         tap(app, app.staticTexts["Muscle all over"].firstMatch, "Muscle all over")
+        keep(app, "where-and-how-often")
+        let days = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '3 days'")).firstMatch
+        tap(app, days, "3 days")
         keep(app, "ready-program")
         let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start '")).firstMatch
         tap(app, save, "Start on the program")
@@ -64,6 +47,8 @@ final class FirstWeekJourneyTests: XCTestCase {
             let log = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
             tap(app, log, "Log on the keypad")
         }
+        // The first rest is when iOS asks about notifications, and a person often says no.
+        declineSystemPrompt(app)
         keep(app, "set-logged")
 
         // Finish: sets left unlogged ask first; the summary closes with Done.
@@ -73,6 +58,11 @@ final class FirstWeekJourneyTests: XCTestCase {
         keep(app, "workout-complete")
         tap(app, app.buttons["Done"], "Done on the summary")
 
+        // With a workout to save, Topset asks about Apple Health, once.
+        keep(app, "health")
+        tap(app, app.buttons["Continue"], "Continue on Apple Health")
+        declineSystemPrompt(app)
+
         // History shows the day just trained.
         tap(app, app.tabBars.buttons["History"], "the History tab")
         keep(app, "history-day-one")
@@ -81,20 +71,16 @@ final class FirstWeekJourneyTests: XCTestCase {
             "History still reads empty after the first workout")
     }
 
-    /// The guide opens once, before the first look at Today: log the practice
-    /// set, then Next on every page. Its last button goes on to what setup asked for.
-    @MainActor private func goThroughTheGuide(_ app: XCUIApplication) {
-        let next = app.buttons["guide-next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 10), "The guide didn't open after setup")
-        XCTAssertTrue(app.buttons["guide-leave"].firstMatch.exists, "The guide has no Skip")
-        let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log set'")).firstMatch
-        tap(app, check, "the practice set's check")
-        for page in ["log", "rate", "weight", "swap", "race", "today"] {
-            Launch.settle(1)
-            keep(app, "guide-\(page)")
-            tap(app, next, "Next on the guide's \(page) page")
-        }
-        XCTAssertTrue(next.waitForNonExistence(timeout: 5), "The guide stayed after its last page")
+    /// A lifter already at the rack: two questions, then a workout to log in.
+    @MainActor func testStraightToAWorkout() {
+        let app = Launch.app(Launch.Options(screen: "signin-about", seeded: false))
+        tap(app, app.staticTexts["Strength"].firstMatch, "the strength goal")
+        tap(app, app.buttons["1–3 years"], "the 1–3 years segment")
+        tap(app, app.buttons["Continue"], "Continue on About you")
+        tap(app, app.buttons["Start an empty workout"], "Start an empty workout")
+        XCTAssertTrue(
+            app.buttons["Add an exercise"].waitForExistence(timeout: 10), "The workout didn't open after setup")
+        keep(app, "first-empty-workout")
     }
 
     /// Says no to iOS's prompt: Health's sheet shows in the app, the

@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Store
 import SwiftData
@@ -41,6 +42,31 @@ struct WorkoutLogAgainTests {
         let bench = try #require(again.orderedExercises.first)
         #expect(bench.plannedSets == 4)
         #expect(bench.sets.allSatisfy { !$0.isLogged })
+    }
+
+    @Test("in the program's deload week it opens lighter, as Today's workout does")
+    func deloadWeek() throws {
+        let old = try past(benchSets: 4)
+        let usual = try #require(log.again(old, for: nil))
+        let load = try #require(usual.orderedExercises.first?.targetLoadLb)
+        log.discard(usual)
+        let day = ProgramDay(
+            dayKey: "upper", name: "Upper", weekday: .mon,
+            prescriptions: [
+                Prescription(
+                    slotKey: "bench.1", exerciseID: "barbell-bench-press", sets: 4, reps: WireRange(min: 6, max: 8),
+                    target: .rpe)
+            ])
+        ProgramBook(context: container.mainContext).start(
+            ProgramSpec(name: "Block", goal: "muscle", weeks: 4, deload: PlanDeload(weeks: [1]), days: [day]),
+            startOn: .now)
+        let lighter = try #require(log.again(old, for: nil))
+        #expect(lighter.deload)
+        let bench = try #require(lighter.orderedExercises.first)
+        #expect(bench.plannedSets == 3)
+        #expect(bench.sets.count { $0.type.isWork } == 3)
+        #expect(try #require(bench.targetLoadLb) < load)
+        #expect(bench.targetReason?.hasPrefix("Deload week") == true)
     }
 
     @Test("nothing starts while another workout is running")

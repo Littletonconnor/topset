@@ -79,6 +79,25 @@ function setsPer<K extends string>(
   return totals;
 }
 
+/**
+ * Strength is built on fewer sets than growth, so a strength program under
+ * the bands still fits. It says which muscles are under all the same, since
+ * the lifter's week counts them against the same bands.
+ */
+function inRangeDetail(light: readonly MuscleGroup[]): string {
+  const [first, second] = light;
+  if (first === undefined) {
+    return "Every muscle in its range";
+  }
+  let who = `${light.length} muscles are`;
+  if (second === undefined) {
+    who = `${capitalize(first)} is`;
+  } else if (light.length === 2) {
+    who = `${capitalize(first)} and ${second} are`;
+  }
+  return `Strength needs fewer sets. ${who} under the range for growth.`;
+}
+
 export function volumeRow(input: FitInput): FitRow {
   const groups = setsPer<MuscleGroup>(input, (credits) => credits.groups);
   const off = MUSCLE_GROUPS.flatMap((group) => {
@@ -92,7 +111,10 @@ export function volumeRow(input: FitInput): FitRow {
   });
   const first = off[0];
   if (first === undefined) {
-    return { check: "volume", title: "Sets per muscle", detail: "Every muscle in its range", status: "ok", fix: null };
+    const light = MUSCLE_GROUPS.filter(
+      (group) => (groups.get(group) ?? 0) < groupFloor(GROUP_TARGETS[group], input.weeks, input.lifter.experience),
+    );
+    return { check: "volume", title: "Sets per muscle", detail: inRangeDetail(light), status: "ok", fix: null };
   }
   const range = formatRange(GROUP_TARGETS[first.group]);
   const more = off.length > 1 ? ` ${off.length - 1} more outside theirs.` : "";

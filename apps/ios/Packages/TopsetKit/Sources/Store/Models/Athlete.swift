@@ -15,7 +15,7 @@ extension Athlete {
         case device
     }
 
-    /// A new lifter at the first setup step, under the server's id for their
+    /// A new lifter with their first program still to pick, under the server's id for their
     /// account, or a new "ath_" ULID made on the phone when there is none.
     public convenience init(
         id: AthleteID = AthleteID(),
@@ -33,7 +33,7 @@ extension Athlete {
         signInRaw = signIn.rawValue
         goalRaw = goal.rawValue
         experienceRaw = experience.rawValue
-        setupStepRaw = SetupStep.first.rawValue
+        setupStepRaw = SetupStep.firstProgram.rawValue
     }
 
     public var signIn: SignIn { SignIn(rawValue: signInRaw) ?? .email }
@@ -90,9 +90,10 @@ extension Athlete {
         exerciseNotes[exerciseID] = text.isEmpty ? nil : String(text.prefix(280))
     }
 
-    /// The onboarding step to reopen on, or nil once setup is finished.
+    /// The onboarding step to reopen on, or nil once setup is finished. A
+    /// step an older version asked reopens on the first program.
     public var setupStep: SetupStep? {
-        get { setupStepRaw.flatMap(SetupStep.init(rawValue:)) }
+        get { setupStepRaw.map { SetupStep(rawValue: $0) ?? .firstProgram } }
         set { setupStepRaw = newValue?.rawValue }
     }
 

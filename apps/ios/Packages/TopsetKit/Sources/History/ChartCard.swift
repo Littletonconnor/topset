@@ -15,6 +15,8 @@ enum ChartDetail: Equatable {
 
 struct ChartCard<ChartView: View>: View {
     let period: Binding<ExerciseScreen.Period>?
+    /// The ranges to offer; the control goes when there is nothing to choose.
+    let periods: [ExerciseScreen.Period]
     let label: String
     let value: String
     var unit: String?
@@ -23,9 +25,9 @@ struct ChartCard<ChartView: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            if let period {
+            if let period, !periods.isEmpty {
                 Picker("Range", selection: period) {
-                    ForEach(ExerciseScreen.Period.allCases) { Text(verbatim: $0.rawValue).tag($0) }
+                    ForEach(periods) { Text(verbatim: $0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.bottom, Space.s3)

@@ -33,17 +33,16 @@ enum Tour {
         Start(name: "signin-about", screen: "signin-about", seeded: false),
     ]
 
-    /// Every setup step, reopened on a lifter who has everything else done.
-    static let setup = [
-        "week", "gym", "progression", "health", "notifications", "connect_ai", "import", "first_program",
-    ]
-    .map { Start(name: "setup-\($0)", screen: "setup-\($0)") }
+    /// Setup's two pages, then what Topset asks later in their place.
+    static let setup =
+        ["about_you", "first_program"].map { Start(name: "setup-\($0)", screen: "setup-\($0)") }
+        + ["health", "gym", "import", "connect"].map { Start(name: "setup-\($0)", screen: $0) }
 
     /// The Today tab.
     static let today = [Start(name: "home", screen: "home")]
 
     /// The live workout and its keypad.
-    static let workout = ["workout", "workout-keypad"].map { Start(name: $0, screen: $0) }
+    static let workout = ["workout", "workout-keypad", "workout-taken"].map { Start(name: $0, screen: $0) }
 
     /// The Programs tab, its program, drafts, building, check-ins and change
     /// log, then a ready-made program from its questions down to one lift.
@@ -102,12 +101,12 @@ enum Tour {
         Start(name: "program-edit", screen: "programs-program", path: ["Edit"]),
         Start(name: "program-goals", screen: "programs-program", path: ["Goals"]),
         Start(name: "program-checkins", screen: "programs-program", path: ["Check-ins"]),
-        Start(name: "programs-all", screen: "programs", path: ["All programs"]),
+        Start(name: "programs-all", screen: "programs-library"),
         Start(name: "programs-run", screen: "programs", path: ["Run or walk"]),
         Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
         Start(name: "you-body", screen: "you", path: ["Body"]),
         Start(name: "you-friends", screen: "you", path: ["Friends"]),
-        Start(name: "you-runs", screen: "you", path: ["Runs from your apps"]),
+        Start(name: "you-runs", screen: "you", path: ["Apple Health", "Runs from your apps"]),
     ]
 
     /// Every friends screen and sheet: Friends, a friend, strength, both kinds
@@ -186,7 +185,7 @@ enum Tour {
             [
                 "welcome", "signin-code", "programs-program", "programs-build", "review", "checkin", "changelog",
                 "history-calendar", "history-day", "exercise", "settings-profile", "settings-connections",
-                "settings-appearance", "settings-data", "setup-week", "setup-notifications", "setup-first_program",
+                "settings-appearance", "settings-data", "setup-about_you", "setup-health", "setup-first_program",
                 "program-day", "program-edit", "programs-all", "you-body",
             ].contains($0.name)
         }.map { start in

@@ -18,15 +18,15 @@ extension ProgramScreen {
         return calendar.currentWeek()
     }
 
-    /// The block as a climb with week N of M and its dates over the sky, the selected week's days
-    /// under it on the same card, then what the week asks. A tap on the climb picks the week.
-    /// Before the first day, the start card above holds the climb.
+    /// The block as stacks of plates with week N of M and its dates over the sky, the selected week's
+    /// days under it on the same card, then what the week asks. A tap on a stack picks the week.
+    /// Before the first day, the start card above holds the stacks.
     func weekSection(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             VStack(spacing: 0) {
                 if !startsLater {
-                    ProgramClimb(
-                        plan: plan, current: currentWeek, done: isFinished,
+                    ProgramStacks(
+                        plan: plan, done: doneByWeek, current: currentWeek,
                         title: String(localized: "Week \(week) of \(plan.weeks)"),
                         detail: DateRangeText.days(
                             from: calendar.firstDate(week: week), to: calendar.lastDate(week: week)),
@@ -53,14 +53,20 @@ extension ProgramScreen {
         let deload = PlanWeek.deload(in: plan, week: week)
         let done = calendar.done(
             week: week, days: plan.days, log: ProgramLog(programID: program.id, workouts: workouts))
+        let today = Calendar.current.startOfDay(for: .now)
+        // A stopped program's days after the stop were never due.
+        let until = program.endedAt.map { min($0, today) } ?? today
         return VStack(spacing: 0) {
             ForEach(Array(calendar.inWeekOrder(plan.days).enumerated()), id: \.element.id) { index, day in
                 if index > 0 { Divider().padding(.leading, Space.s4 + ProgramDayRow.drawing + Space.s3) }
+                let date = day.weekday.map { calendar.date(week: week, weekday: $0) }
                 ProgramDayRow(
                     day: day,
-                    date: day.weekday.map { calendar.date(week: week, weekday: $0) },
+                    date: date,
                     place: day.weekday == nil ? index + 1 : nil,
                     done: done[day.dayKey] != nil,
+                    result: results[day.dayKey],
+                    missed: (date ?? calendar.lastDate(week: week)) < until,
                     thisWeek: DayWeek(
                         day: day, deload: deload,
                         changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
@@ -85,13 +91,30 @@ extension ProgramScreen {
     }
 
     /// This week's days and the ones ahead at the loads their workouts open
-    /// with; a week gone by keeps the plan as written.
+    /// with; a week gone by keeps the plan as written. Days done say their top set.
     func loadOpenings() {
+        results = topSets()
+        doneByWeek = stacks()
         guard isActive, week >= (currentWeek ?? 1), let days = program.current?.plan.days else {
             openings = [:]
             return
         }
         openings = ProgramBook(context: context).opening(days, in: program, week: week)
+    }
+
+    private func stacks() -> [Int] {
+        guard let days = program.current?.plan.days, let calendar = program.calendar else { return [] }
+        return calendar.doneByWeek(days: days, log: ProgramLog(programID: program.id, workouts: workouts))
+    }
+
+    /// "Back Squat 255 × 6" for each of the selected week's days done, by day key.
+    private func topSets() -> [String: String] {
+        guard let days = program.current?.plan.days, let calendar = program.calendar else { return [:] }
+        let done = calendar.done(week: week, days: days, log: ProgramLog(programID: program.id, workouts: workouts))
+        return done.compactMapValues { date in
+            workouts.first { $0.programID == program.id && Calendar.current.isDate($0.startedAt, inSameDayAs: date) }
+                .flatMap { WorkoutShare.lead($0) }
+        }
     }
 
     func dayScreen(_ day: ProgramDay) -> some View {

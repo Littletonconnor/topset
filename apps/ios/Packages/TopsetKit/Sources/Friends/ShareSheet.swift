@@ -83,8 +83,7 @@ public struct ShareSheet: View {
                 Text("Blue").tag(ShareCard.Backdrop.blue)
                 Text("Black").tag(ShareCard.Backdrop.black)
             }
-            // A recap's card holds no weight to hide.
-            if moment.kind != .month, moment.kind != .year { Toggle("Show weights", isOn: $weights) }
+            if moment.hasWeights { Toggle("Show weights", isOn: $weights) }
         } footer: {
             Text(link == nil ? "Sends the image." : "Sends the image and your friend link.")
         }

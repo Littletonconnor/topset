@@ -3,14 +3,26 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Setup's last step: one more question finds a ready-made program for the
-/// days and gym just given, the lifter builds it, their AI drafts it, or they skip ahead to log
-/// a workout. One list, and an AI comes second only once it is connected.
+/// Setup's last step: a few taps find a ready-made program, the lifter builds
+/// their own, or they start an empty workout and log the first set now. An AI
+/// is offered only once one is connected.
 struct FirstProgramScreen: View {
     let onChoose: (OnboardingResult) -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
+    @Query private var workouts: [Workout]
+
+    init(onChoose: @escaping (OnboardingResult) -> Void) {
+        self.onChoose = onChoose
+        var one = WorkoutQuery.completed()
+        one.fetchLimit = 1
+        _workouts = Query(one)
+    }
+
+    /// Someone looking at the welcome again has a Today to go back to.
+    private var hasTrained: Bool { !workouts.isEmpty }
 
     var body: some View {
         List {
@@ -22,11 +34,10 @@ struct FirstProgramScreen: View {
             Section {
                 OptionRow(
                     title: String(localized: "Find my program"),
-                    detail: String(localized: "Say what you want most. Get a full program for your days and gym."),
+                    detail: String(localized: "A few taps to a full program for your days and gym."),
                     badge: nil,
                     systemImage: "wand.and.stars"
                 ) { onChoose(.buildForMe) }
-                // An AI already connected is likely how they want to start.
                 if !connections.isEmpty { askAI }
                 OptionRow(
                     title: String(localized: "Build it yourself"),
@@ -34,7 +45,10 @@ struct FirstProgramScreen: View {
                     badge: nil,
                     systemImage: "square.and.pencil"
                 ) { onChoose(.buildProgram) }
-                if connections.isEmpty { askAI }
+            }
+            // At the largest text sizes a floating button would cover half of the choices.
+            if typeSize.isAccessibilitySize {
+                Section { skip }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
         }
         .listStyle(.insetGrouped)
@@ -42,11 +56,15 @@ struct FirstProgramScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
-            Button("Skip and log a workout") { onChoose(.home) }
-                .font(.topsetHeadline)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
+            if !typeSize.isAccessibilitySize {
+                skip.padding(.horizontal, Space.s4).padding(.bottom, Space.s2)
+            }
+        }
+    }
+
+    private var skip: some View {
+        CardButton(hasTrained ? "Not now" : "Start an empty workout", .gray) {
+            onChoose(hasTrained ? .home : .workout)
         }
     }
 
@@ -54,12 +72,12 @@ struct FirstProgramScreen: View {
         OptionRow(
             title: "Ask \(aiName)",
             detail: "Tell \(aiName) your goal. It drafts a program from your training and sends it here.",
-            badge: connections.isEmpty ? nil : String(localized: "Connected"),
+            badge: String(localized: "Connected"),
             systemImage: "sparkles"
         ) { onChoose(.askAI) }
     }
 
-    /// The connected AI's name, else "your AI".
+    /// The connected AI's name.
     private var aiName: String {
         connections.first?.displayName ?? String(localized: "your AI")
     }

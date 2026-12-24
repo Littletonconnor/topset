@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The one program the answers lead to: its block as a climb, why it fits, the week, and one button
+/// The one program the answers lead to: its block as stacks of plates, why it fits, the week, and one button
 /// that starts it. A day opens its lifts, each with its reason.
 struct ReadyProgramScreen: View {
     let ready: ReadyProgram
@@ -23,12 +23,12 @@ struct ReadyProgramScreen: View {
     @Environment(\.modelContext) private var context
     /// Worked out when the plan changes, never in `body`.
     @State private var reasons: [ReadyPrograms.Reason] = []
-    @State private var toFix: [FitCheckCard.Row] = []
+    @State private var toFix: [ProgramFit.Finding] = []
 
     var body: some View {
         List {
             Section {
-                ProgramClimb(
+                ProgramStacks(
                     plan: draft.plan, current: nil, title: draft.plan.name, detail: ReadyProgram.line(draft.plan)
                 )
                 .clipShape(.rect(cornerRadius: Radius.xl))
@@ -38,8 +38,9 @@ struct ReadyProgramScreen: View {
             whySection
             if !toFix.isEmpty {
                 Section(label: "Worth a look") {
-                    ForEach(Array(toFix.enumerated()), id: \.offset) { _, row in
-                        FitCheckRow(row).listRowBackground(Palette.surface1)
+                    ForEach(Array(toFix.enumerated()), id: \.offset) { _, finding in
+                        FitCheckRow(finding.row.card, onFix: draft.fixing(finding))
+                            .listRowBackground(Palette.surface1)
                     }
                 }
             }
@@ -102,7 +103,7 @@ struct ReadyProgramScreen: View {
         } header: {
             SectionLabel("Your week")
         } footer: {
-            if let current { Text("\(current.name) moves to All programs.") }
+            if let current { Text(verbatim: StartDateRow.replaced(current, by: startOn)) }
         }
     }
 
@@ -110,8 +111,8 @@ struct ReadyProgramScreen: View {
         reasons = ready.reasons(for: draft.plan, input: input)
         // Two days give fewer sets than the usual range by design, and the reasons say so.
         let isShortWeek = draft.plan.days.count <= 2
-        toFix = ProgramFit.check(draft.plan, in: context).rows
-            .filter { $0.status == .fix && !(isShortWeek && $0.check == .volume) }.map(\.card)
+        toFix = ProgramFit.findings(draft.plan, in: context)
+            .filter { $0.row.status == .fix && !(isShortWeek && $0.row.check == .volume) }
     }
 
     private var current: Program? { programs.first { $0.status == .active } }

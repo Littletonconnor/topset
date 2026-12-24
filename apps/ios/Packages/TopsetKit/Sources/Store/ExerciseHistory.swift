@@ -49,6 +49,8 @@ public struct ExerciseHistory: Hashable, Sendable {
     public var best: MeasureBest?
     /// Yards, miles or metres, as the exercise reads distance.
     public var scale: DistanceUnit = .short
+    /// A lift logged with help taken off: more weight is easier, so its sets don't climb in load.
+    public var isAssisted = false
     /// Cardio's fastest piece ever, "1:56 /500 m", worked out once on load.
     public var bestPace: String?
 
@@ -80,6 +82,7 @@ public struct ExerciseHistory: Hashable, Sendable {
             })
         best = MeasureBest(traits.tracking)
         self.scale = scale
+        isAssisted = traits.tracking == .assistedReps
         if traits.tracking == .distanceTime {
             let pieces = sessions.compactMap { MeasureBest.fastest($0.sets, scale: scale) }
             bestPace = pieces.min { $0.seconds / $0.metres < $1.seconds / $1.metres }?.paceText()

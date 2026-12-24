@@ -20,8 +20,8 @@ struct ReviewChangesScreen: View {
     }
 
     let review: PlanReview
-    /// The plan as it will be saved, for the fit check.
-    let plan: ProgramSpec
+    /// The plan as it will be saved, for the fit check, which can change it.
+    let draft: PlanDraft
     let mode: Mode
     let programName: String
     /// "from this week", or "from week 3, Monday, Dec 14".
@@ -33,13 +33,15 @@ struct ReviewChangesScreen: View {
     @Environment(\.modelContext) private var context
     @State private var confirming = false
     /// The plan's fit check, worked out when the plan changes.
-    @State private var fit: ProgramFit?
+    @State private var fit: [ProgramFit.Finding] = []
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if let fit { FitCheckCard(rows: fit.cardRows, asIs: asIs) }
+                if !fit.isEmpty {
+                    FitCheckCard(rows: fit.map(\.row.card), asIs: asIs) { draft.fixing(fit[$0]) }
+                }
                 if let summary {
                     ReviewSummary(summary)
                 } else {
@@ -58,7 +60,7 @@ struct ReviewChangesScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .onChange(of: plan, initial: true) { fit = ProgramFit.check(plan, in: context) }
+        .onChange(of: draft.plan, initial: true) { fit = ProgramFit.findings(draft.plan, in: context) }
         .navigationTitle("Review changes")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleDisplayMode(.inline)
@@ -108,7 +110,7 @@ struct ReviewChangesScreen: View {
                     meta: yours == 1
                         ? String(localized: "You changed 1 thing") : String(localized: "You changed \(yours) things"))
             }
-            SceneCard(plan.leadLift ?? "back-squat", title: Text(verbatim: title))
+            SceneCard(draft.plan.leadLift ?? "back-squat", title: Text(verbatim: title))
             Text(subtitle)
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)

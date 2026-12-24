@@ -34,6 +34,19 @@ struct TodayCardTests {
     }
 
     @MainActor
+    @Test("back from a break it says which week, and lighter only after a long one")
+    func back() {
+        let day = ProgramDay(dayKey: "a", name: "Upper", weekday: nil, prescriptions: [slot("pull-up")])
+        func card(_ layoff: Layoff) -> TodayCard {
+            TodayCard(today: .back(layoff, day: day), week: (6, 8), hasAI: false) { _ in }
+        }
+        #expect(card(Layoff(week: 3, of: 8)).eyebrowText == "Week 3 of 8")
+        #expect(card(Layoff(week: 3, of: 8)).detail?.contains("lighter") == false)
+        #expect(card(Layoff(week: 3, of: 8, isLighter: true)).detail?.contains("lighter") == true)
+        #expect(card(Layoff(week: 3, of: 8)).picture == .lift("pull-up"))
+    }
+
+    @MainActor
     @Test("a day with its lifts listed leads with the week and its length, not a count of what it lists")
     func eyebrow() {
         let day = ProgramDay(

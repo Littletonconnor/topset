@@ -18,6 +18,7 @@ extension HomeScreen {
             key.combine(program.current?.number)
             key.combine(program.status)
             key.combine(program.startedOn)
+            key.combine(program.resumes.count)
         }
         // A rest day, moved day or lighter day, made or undone, changes today's card.
         key.combine(activeProgram?.overrides.filter(\.isActive).map(\.id).sorted())

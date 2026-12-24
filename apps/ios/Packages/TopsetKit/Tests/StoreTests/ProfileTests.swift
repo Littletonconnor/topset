@@ -20,25 +20,26 @@ struct ProfileTests {
             name: "Connor", account: .init(email: nil, appleUserID: "apple"), goal: .strength, experience: .new)
     }
 
-    @Test("a new athlete gets preferences, a commercial gym and setup from Your week")
+    @Test("a new athlete gets preferences, a commercial gym and their first program to pick")
     func create() throws {
         let preferences = try #require(athlete.preferences)
         #expect(preferences.progression == .double)
         #expect(preferences.rpePrompt == .working)
         #expect(athlete.gyms.count == 1)
         #expect(athlete.defaultGym?.equipment.count == GymEquipment.allCases.count)
-        #expect(athlete.setupStep == .week)
+        #expect(athlete.setupStep == .firstProgram)
     }
 
-    @Test("finishing each step moves setup on, a new lifter past the gym and progression, and the last one ends it")
+    @Test("picking a first program ends setup, and the welcome again starts from the two questions")
     func steps() {
-        for step in SetupStep.allCases where ![.gym, .progression].contains(step) {
+        profile.finish(.firstProgram, for: athlete)
+        #expect(athlete.setupStep == nil)
+        profile.replaySetup(for: athlete)
+        for step in SetupStep.allCases {
             #expect(athlete.setupStep == step)
             profile.finish(step, for: athlete)
         }
         #expect(athlete.setupStep == nil)
-        profile.replaySetup(for: athlete)
-        #expect(athlete.setupStep == .week)
     }
 
     @Test("training both places keeps a commercial default and adds a home gym")

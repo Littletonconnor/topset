@@ -15,7 +15,6 @@ extension ChangeLogScreen {
             ) {
                 CardButton("Find my program", systemImage: "wand.and.stars") { onStart(.forMe) }
                 CardButton("Build it yourself", .gray, systemImage: "square.and.pencil") { onStart(.build) }
-                CardButton("Ask your AI", .gray, systemImage: "sparkles") { onStart(.ask) }
             }
         } else {
             SceneCard(

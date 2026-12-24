@@ -13,7 +13,7 @@ struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
         /// Find my program's second question, when Topset doesn't know the days.
-        case howManyDays(ReadyPrograms.Want)
+        case whereAndHowOften(ReadyPrograms.Want)
         /// The ready-made program the answers lead to, one of its days, and the rest of the library.
         case ready
         case readyDay(String)
@@ -78,13 +78,14 @@ struct NewProgramSheet: View {
 
     @ViewBuilder
     private func destination(_ step: Step, draft: PlanDraft?) -> some View {
-        if case .howManyDays(let want) = step {
-            HowManyDaysScreen(want: want) { count in
+        if case .whereAndHowOften(let want) = step {
+            WhereAndHowOftenScreen(want: want, place: TrainingPlace(athletes.first)) { count, place in
+                if let athlete = athletes.first { place.save(for: athlete, in: Profile(context: context)) }
                 find(want, days: count)
             }
         } else if let draft {
             switch step {
-            case .howManyDays: EmptyView()
+            case .whereAndHowOften: EmptyView()
             case .ready: readyScreen(draft)
             case .readyDay(let key):
                 if let input = finder.input { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
@@ -179,7 +180,7 @@ extension NewProgramSheet {
     /// days aren't known and the program doesn't set them.
     private func answer(_ want: ReadyPrograms.Want) {
         if finder.needsDays(want, athlete: athletes.first) {
-            path.append(.howManyDays(want))
+            path.append(.whereAndHowOften(want))
         } else {
             find(want)
         }

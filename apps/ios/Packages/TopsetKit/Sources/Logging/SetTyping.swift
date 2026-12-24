@@ -11,15 +11,17 @@ struct SetTyping {
     var entry: SetEntry
     /// The set takes an RPE: a working set, as Settings › Training asks.
     let asksRPE: Bool
-    /// False on a bodyweight lift's added weight, which can stay blank.
+    /// True when the set can't log without a weight: a bodyweight lift's added weight can stay blank.
     let needsWeight: Bool
 
-    init(_ set: WorkoutSet, field: SetEntry.Field, asksRPE: Bool) {
-        let columns = set.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight)
+    /// - Parameter lift: the set's lift, when the set is a copy that isn't in it.
+    init(_ set: WorkoutSet, of lift: WorkoutExercise? = nil, field: SetEntry.Field, asksRPE: Bool) {
+        let lift = lift ?? set.exercise
+        let columns = lift?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight)
         let fields = columns.columns.map(SetEntry.Field.init)
         self.set = set
         self.asksRPE = asksRPE
-        needsWeight = Self.needsWeight(set)
+        needsWeight = Self.needsWeight(lift)
         entry = SetEntry(
             set.input, columns: columns, field: Self.opening(field, fields: fields, asksRPE: asksRPE))
     }
@@ -68,9 +70,9 @@ extension SetTyping {
         return fields.first { $0 != .weight } ?? measure
     }
 
-    /// True when the set can't log without a weight: a bodyweight lift's
-    /// added weight can stay blank.
-    static func needsWeight(_ set: WorkoutSet) -> Bool {
-        set.exercise.map { $0.loadMode == .weight } ?? true
+    /// True when a set of the lift can't log without a weight: a bodyweight
+    /// lift's added weight can stay blank.
+    static func needsWeight(_ lift: WorkoutExercise?) -> Bool {
+        lift.map { $0.loadMode == .weight } ?? true
     }
 }

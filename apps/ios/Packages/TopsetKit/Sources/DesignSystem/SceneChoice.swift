@@ -10,12 +10,16 @@ public struct SceneChoice: View {
     private let detail: String
     private let light: TrailLight
     private let isSelected: Bool
+    private let isShort: Bool
     private let action: () -> Void
 
     static let height: CGFloat = 118
+    /// On a page that asks something else under the choices, which has to be in view too.
+    static let shortHeight: CGFloat = 92
 
     public init(
-        _ title: String, detail: String, exerciseID: String, isSelected: Bool, light: TrailLight = .init(at: .now),
+        _ title: String, detail: String, exerciseID: String, isSelected: Bool, isShort: Bool = false,
+        light: TrailLight = .init(at: .now),
         action: @escaping () -> Void
     ) {
         self.exerciseID = exerciseID
@@ -23,6 +27,7 @@ public struct SceneChoice: View {
         self.detail = detail
         self.light = light
         self.isSelected = isSelected
+        self.isShort = isShort
         self.action = action
     }
 
@@ -36,7 +41,7 @@ public struct SceneChoice: View {
         } else {
             Button(action: action) {
                 LiftScene(exerciseID, light: light, across: 0.76)
-                    .frame(height: Self.height)
+                    .frame(height: isShort ? Self.shortHeight : Self.height)
                     .overlay(alignment: .topLeading) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: title).font(.topsetTitle3)
@@ -46,7 +51,8 @@ public struct SceneChoice: View {
                         .foregroundStyle(light.ink)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: 180, alignment: .leading)
-                        .padding(Space.s4)
+                        .padding(.horizontal, Space.s4)
+                        .padding(.vertical, isShort ? Space.s3 : Space.s4)
                     }
                     .pickedRing(isSelected)
             }

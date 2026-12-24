@@ -93,7 +93,7 @@ struct EditProgramScreen: View {
             case .day(let key): DayEditorScreen(draft: draft, dayKey: key, onRoute: nil, thisWeek: runningProgram)
             case .review:
                 ReviewChangesScreen(
-                    review: review(of: draft), plan: draft.plan, mode: reviewMode, programName: draft.plan.name,
+                    review: review(of: draft), draft: draft, mode: reviewMode, programName: draft.plan.name,
                     starts: starts(draft),
                     onSave: { save(draft) },
                     onDiscard: discard)

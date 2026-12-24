@@ -54,8 +54,10 @@ public enum WorkoutReminders {
         let trainedToday = (Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed(in: today)) } ?? 0) > 0
         let book = ProgramBook(context: context)
         let running = book.activeProgram().flatMap { book.running($0, now: now) }
-        return WorkoutReminderPlan(program: running, trainingDays: athlete.trainingDays, minutes: minutes)
-            .reminders(now: now, trainedToday: trainedToday)
+        let waiting = book.waitingProgram().flatMap { book.running($0, now: now) }
+        return WorkoutReminderPlan(
+            program: running, waiting: waiting, trainingDays: athlete.trainingDays, minutes: minutes
+        ).reminders(now: now, trainedToday: trainedToday)
     }
 
     /// Today at that time of day, for the time picker.

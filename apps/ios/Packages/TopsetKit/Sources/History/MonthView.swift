@@ -22,8 +22,8 @@ struct MonthView: View {
     let hasEarlier: Bool
     let onMove: (Int) -> Void
     let onAgain: (Workout) -> Void
-    /// The share card for a past workout.
-    let share: (ShareMoment) -> AnyView
+    /// A past workout's share card and Edit sets.
+    let links: PastWorkoutLinks
 
     @Query private var workouts: [Workout]
     /// This week's workouts, for "2 this week" on this month.
@@ -47,14 +47,14 @@ struct MonthView: View {
 
     init(
         month: Date, isNew: Bool, hasEarlier: Bool, onMove: @escaping (Int) -> Void,
-        onAgain: @escaping (Workout) -> Void, share: @escaping (ShareMoment) -> AnyView
+        onAgain: @escaping (Workout) -> Void, links: PastWorkoutLinks
     ) {
         grid = MonthGrid(month: month)
         self.isNew = isNew
         self.hasEarlier = hasEarlier
         self.onMove = onMove
         self.onAgain = onAgain
-        self.share = share
+        self.links = links
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
         let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
         _thisWeek = Query(WorkoutQuery.completed(in: week))
@@ -79,7 +79,7 @@ struct MonthView: View {
             // The system's sheet, rising from the bottom. A zoom out of a
             // day's small disc into a part-height sheet warps the sheet on
             // the way in and leaves the disc floating on the way out.
-            DaySheet(key: day.key, date: day.date, share: share) { again = $0 }
+            DaySheet(key: day.key, date: day.date, links: links) { again = $0 }
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }

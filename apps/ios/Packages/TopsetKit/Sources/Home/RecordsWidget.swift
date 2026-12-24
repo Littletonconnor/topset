@@ -59,7 +59,9 @@ struct VolumeWidget: View {
         WidgetTile(
             label: WidgetType.volume.title, systemImage: WidgetType.volume.systemImage, tint: Palette.accentText,
             size: size, corner: data.volumeIsLastWeek ? String(localized: "Last week") : String(localized: "This week"),
-            verdict: Self.verdict(data.volume, isDeload: data.isDeload, isLastWeek: data.volumeIsLastWeek), opens: true
+            verdict: Self.verdict(
+                data.volume, isDeload: data.isDeload, isLastWeek: data.volumeIsLastWeek, isStrength: data.isStrength),
+            opens: true
         ) {
             if data.volume.isEmpty {
                 EmptyWidgetBody(sentence: "Log a workout to see how many sets each muscle gets.", outline: false)
@@ -80,7 +82,10 @@ struct VolumeWidget: View {
     /// "3 more sets for chest" for the muscle furthest behind, of every muscle shown or not.
     /// A deload week runs under every range on purpose, and says so instead.
     /// Until the week's first workout the card shows last week, in the past tense.
-    static func verdict(_ volume: [HomeData.Volume], isDeload: Bool = false, isLastWeek: Bool = false) -> Verdict? {
+    /// A strength program needs fewer sets, so its card says which range a muscle is under and asks for nothing.
+    static func verdict(
+        _ volume: [HomeData.Volume], isDeload: Bool = false, isLastWeek: Bool = false, isStrength: Bool = false
+    ) -> Verdict? {
         guard !volume.isEmpty else { return nil }
         if isDeload { return .neutral(String(localized: "Deload week: fewer sets on purpose")) }
         let behind = volume.filter { $0.sets < $0.target }
@@ -89,6 +94,9 @@ struct VolumeWidget: View {
                 isLastWeek ? String(localized: "Every muscle got enough") : String(localized: "Every muscle on track"))
         }
         let short = Int((most.target - most.sets).rounded(.up))
+        if isStrength {
+            return .neutral(String(localized: "\(most.group) under the range for growth"))
+        }
         if isLastWeek {
             return .neutral(
                 short == 1

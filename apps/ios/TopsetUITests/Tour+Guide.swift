@@ -1,9 +1,9 @@
 extension Tour {
-    /// The first-day guide, one start per page, then its list and a topic in
+    /// The guide's practice, one start per page, then its list and a topic in
     /// You; each again in dark mode and at the largest text size. After those,
     /// what each page's tap opens, and every topic.
     static let guide: [Start] = {
-        let pages = ["log", "rate", "weight", "swap", "race", "draft", "today"].map { "guide-\($0)" }
+        let pages = ["log", "rate", "weight", "swap", "race", "draft"].map { "guide-\($0)" }
         let screens = pages + ["settings-guide", "settings-guide-topic"]
         return screens.map { Start(name: $0, screen: $0, taps: false) }
             + screens.map { Start(name: "\($0)-dark", screen: $0, taps: false, appearance: "dark") }

@@ -13,19 +13,27 @@ extension ProgramScreen {
         let start = Binding(
             get: { pickedStart ?? program.calendar?.firstDay ?? .now },
             set: { pickedStart = $0 })
-        return VStack(alignment: .leading, spacing: 0) {
-            if let plan = program.current?.plan {
-                ProgramClimb(
-                    plan: plan, current: nil, title: countdown,
-                    detail: String(localized: "\(plan.weeks) weeks ahead"), selected: $week)
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let plan = program.current?.plan {
+                    ProgramStacks(
+                        plan: plan, current: nil, title: countdown,
+                        detail: String(localized: "\(plan.weeks) weeks ahead"), selected: $week)
+                }
+                StartDateRow(
+                    date: start,
+                    note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? [])
+                )
+                .padding(Space.s4)
             }
-            StartDateRow(
-                date: start, note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? [])
-            )
-            .padding(Space.s4)
+            .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
+            if program.status == .waiting, let runningProgram {
+                Text("\(runningProgram.name) keeps running until then.")
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
+            }
         }
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 
     /// "Week 1 starts in 2 days", or "tomorrow".
@@ -102,7 +110,7 @@ extension ProgramScreen {
 
     /// A stopped or finished program's run and where it picks up, once, never per render.
     func countRun() {
-        guard !isActive else {
+        guard !program.isInUse else {
             run = nil
             resumeAt = nil
             return

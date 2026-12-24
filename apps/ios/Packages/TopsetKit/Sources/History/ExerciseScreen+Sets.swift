@@ -12,7 +12,7 @@ extension ExerciseScreen {
     func setsPage(_ history: ExerciseHistory) -> some View {
         let weeks = weekSets.weeks
         ChartCard(
-            period: $period, label: String(localized: "Hard sets · this week"),
+            period: $period, periods: periods, label: String(localized: "Hard sets · this week"),
             value: WeekSets.setsText(weekSets.thisWeek), unit: weekSets.thisWeek == 1 ? "set" : "sets",
             detail: weeks.first.map {
                 ChartDetail.note("\(WeekSets.setsText(weekSets.average)) a week \(Self.since($0.start))")

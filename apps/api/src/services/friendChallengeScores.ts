@@ -1,7 +1,8 @@
 // One member's score in one period of a challenge: plan
 // points for a week or a league week, pace for a duel, and
 // days trained against days planned for a goal. Planned days come from the
-// week's frozen plan, or from the plan as it stands for a week not yet frozen.
+// week's frozen plan, or from the plan as it stands for a week not yet frozen
+// or a program that has grown since.
 import { duelScore, planPoints } from "@topset/training/challengeScore.ts";
 import { metresIn, milesScore } from "@topset/training/milesScore.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
@@ -10,7 +11,7 @@ import { weeksIn } from "./friendChallengeDates.ts";
 import { planKey } from "./friendChallengeLoad.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow } from "./friendChallengeLoad.ts";
 import type { Lifter } from "./friendFigures.ts";
-import { plannedIn } from "./friendLoad.ts";
+import { plannedIn, programmedIn } from "./friendPlan.ts";
 
 /** Kinds scored by distance run, challenges and results alike. */
 const RUN_KINDS: ReadonlySet<string> = new Set(["miles", "miles_goal", "miles_week", "miles_race"]);
@@ -29,10 +30,22 @@ export interface MemberScore {
   readonly days?: readonly string[];
 }
 
+type Week = ReturnType<typeof weeksIn>[number];
+
 /** The plan for one week of a challenge, cut to the days it covers. */
-export function planFor(lifter: Lifter, week: { from: string; to: string }): number {
+export function planFor(lifter: Lifter, week: Pick<Week, "from" | "to">): number {
   const days = daysBetween(week.from, week.to) + 1;
   return plannedIn(lifter.plan, week) ?? Math.max(1, Math.round((DEFAULT_DAYS * days) / 7));
+}
+
+/**
+ * The week's plan as it was frozen, or the running program's when that asks
+ * for more: a plan can't shrink to win a race, but one that grew is what the
+ * lifter now trains, and their phone counts against it.
+ */
+function plannedFor(context: Pick<Context, "world" | "challenge">, lifter: Lifter, week: Week): number {
+  const frozen = context.world.plans.get(planKey(lifter.id, context.challenge.id, week.weekOf));
+  return frozen === undefined ? planFor(lifter, week) : Math.max(frozen, programmedIn(lifter.plan, week) ?? 0);
 }
 
 interface Context {
@@ -42,13 +55,10 @@ interface Context {
 }
 
 function plannedOver(context: Context, lifter: Lifter): number {
-  const { world, challenge, period } = context;
+  const { challenge, period } = context;
   return weeksIn({ from: challenge.startsOn, to: challenge.endsOn })
     .filter((week) => week.to >= period.from && week.from <= period.to)
-    .reduce(
-      (sum, week) => sum + (world.plans.get(planKey(lifter.id, challenge.id, week.weekOf)) ?? planFor(lifter, week)),
-      0,
-    );
+    .reduce((sum, week) => sum + plannedFor(context, lifter, week), 0);
 }
 
 /** Whether a member counts in a period: joined, or left on or after its first day. */

@@ -1,8 +1,9 @@
 import Foundation
+import Store
 import Training
 
-/// The two required answers and the optional name. Nothing is preselected:
-/// the lifter picks both before Continue enables.
+/// The two required answers and the optional name. Nothing is preselected for a
+/// new lifter: they pick both before Continue enables.
 struct AboutYouForm: Equatable {
     var name: String
     var goal: Goal?
@@ -10,6 +11,13 @@ struct AboutYouForm: Equatable {
 
     init(name: String = "") {
         self.name = name
+    }
+
+    /// The answers already given, for the welcome again.
+    init(_ athlete: Athlete) {
+        name = athlete.displayName
+        goal = athlete.goal
+        experience = athlete.experience
     }
 
     var canContinue: Bool { goal != nil && experience != nil }

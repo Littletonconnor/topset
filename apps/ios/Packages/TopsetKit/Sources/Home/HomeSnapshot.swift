@@ -29,14 +29,19 @@ struct HomeSnapshot {
     ///   - recent: finished workouts reaching back at least a week, so a
     ///     program day done early or late in its week still counts.
     ///   - changes: the program's dated changes this week and next.
-    init(program: Program?, thisWeek: [Workout], recent: [Workout], now: Date, changes: [DatedChange] = []) {
+    ///   - offers: a break the lifter is coming back from, or a workout to do again.
+    init(
+        program: Program?, thisWeek: [Workout], recent: [Workout], now: Date, changes: [DatedChange] = [],
+        offers: (layoff: Layoff?, again: NextAgain?) = (nil, nil)
+    ) {
         let plan = program?.current?.plan
         let date = LocalDate.string(for: now)
         let done = thisWeek.filter { $0.localDate == date }.reversed()
         hasPlan = plan != nil
         let log = ProgramLog(programID: program?.id ?? "", workouts: recent)
         today = HomeToday.resolve(
-            program: plan, calendar: program?.calendar, log: log, at: HomeToday.Moment(now: now, changes: changes))
+            program: plan, calendar: program?.calendar, log: log,
+            at: HomeToday.Moment(now: now, changes: changes, layoff: offers.layoff, again: offers.again))
         todayNote = Self.note(for: today, changes: changes, week: program?.calendar?.week(of: now))
         tally = plan != nil || !thisWeek.isEmpty ? WeekTally(thisWeek, program: plan) : nil
         trainedOn = Set(thisWeek.map(\.localDate))

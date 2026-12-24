@@ -24,8 +24,20 @@ struct TodayActions: View {
             CardButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
             textButtons {
                 Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-                Button("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
+                if hasAI { Button("Ask your AI", systemImage: "sparkles") { onRoute(.programs) } }
             }
+        case .again(let next):
+            CardButton(
+                verbatim: next.isNamed ? "Do \(next.day.name) again" : "Do it again",
+                Calendar.current.isDateInToday(next.last) ? .tinted : .filled, systemImage: "play.fill"
+            ) { onRoute(.doAgain(workoutID: next.workoutID)) }
+            textButtons {
+                Button("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
+                Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
+            }
+        case .back(let layoff, _):
+            CardButton(verbatim: "Pick up at week \(layoff.week)", systemImage: "play.fill") { onRoute(.pickUp) }
+            textButtons { Button("Start from week 1") { onRoute(.startFresh) } }
         case .ended:
             CardButton("Start again on Monday", systemImage: "play.fill") { onRoute(.startAgain) }
             textButtons {

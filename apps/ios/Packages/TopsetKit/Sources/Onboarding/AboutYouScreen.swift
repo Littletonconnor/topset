@@ -2,16 +2,16 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// Onboarding's two required questions: what they train for and how long
-/// they have lifted. Together they set starting rep ranges and how fast
-/// weights go up. The name is optional.
+/// Onboarding's two required questions, both in view above Continue: what they
+/// train for and how long they have lifted. Together they set starting rep
+/// ranges and how fast weights go up. The optional name comes last.
 struct AboutYouScreen: View {
     let onContinue: (AboutYouForm) -> Void
     @State private var form: AboutYouForm
 
-    init(name: String, onContinue: @escaping (AboutYouForm) -> Void) {
+    init(form: AboutYouForm, onContinue: @escaping (AboutYouForm) -> Void) {
         self.onContinue = onContinue
-        _form = State(initialValue: AboutYouForm(name: name))
+        _form = State(initialValue: form)
     }
 
     var body: some View {
@@ -20,24 +20,16 @@ struct AboutYouScreen: View {
                 title: Text("About you"),
                 subtitle: Text("These set your starting rep ranges and weights.")
             )
-            Section {
-                TextField("Name", text: $form.name)
-                    .textContentType(.name)
-                    .submitLabel(.done)
-            } header: {
-                SectionLabel("Name")
-            } footer: {
-                Text("Optional. Your AI uses it in check-ins.")
-            }
             Section(label: "What are you training for?") {
                 ForEach(Goal.allCases, id: \.self) { goal in
                     SceneChoice(
-                        goal.title, detail: goal.detail, exerciseID: goal.liftID, isSelected: form.goal == goal
+                        goal.title, detail: goal.detail, exerciseID: goal.liftID, isSelected: form.goal == goal,
+                        isShort: true
                     ) { form.goal = goal }
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: Space.s3, trailing: 0))
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: Space.s2, trailing: 0))
             }
             Section {
                 Picker("How long have you been lifting?", selection: $form.experience) {
@@ -51,7 +43,14 @@ struct AboutYouScreen: View {
             } header: {
                 SectionLabel("How long have you been lifting?")
             } footer: {
-                Text("Sets your starting rep ranges and how fast weights go up.")
+                Text("Sets how fast your weights go up.")
+            }
+            Section {
+                TextField("Name", text: $form.name)
+                    .textContentType(.name)
+                    .submitLabel(.done)
+            } header: {
+                SectionLabel("Name (optional)")
             }
         }
         .scrollContentBackground(.hidden)
@@ -70,6 +69,6 @@ struct AboutYouScreen: View {
 
 #Preview {
     NavigationStack {
-        AboutYouScreen(name: "Connor") { _ in }
+        AboutYouScreen(form: AboutYouForm(name: "Connor")) { _ in }
     }
 }

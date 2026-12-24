@@ -71,10 +71,21 @@ extension Race {
         // Only a race over this week starts with what is on this week's bar and trail.
         let live = challenge.startsOn == week.monday
         let side = { (member: ChallengeMemberRecord) in
-            Side(member.athleteID, name: member.displayName, me: member.me, week: week, live: live).scored(member)
+            Side(member.athleteID, name: member.displayName, me: member.me, week: week, live: live)
+                .scored(member, ownPlan: week.ownPlan)
         }
         me = side(mine)
         friend = side(theirs)
+    }
+}
+
+extension Race {
+    /// How far apart the two are, 0 for level: a share of a full bar, or of the longer way walked.
+    var gap: Double {
+        switch kind {
+        case .workouts: abs(me.share - friend.share)
+        case .distance: abs(me.metres - friend.metres) / max(me.metres, friend.metres, 1)
+        }
     }
 }
 
@@ -101,11 +112,13 @@ extension Race.Side {
     }
 
     /// With the server's score where it has one. The lifter's own newest
-    /// workout or walk may not have reached the server yet, so theirs never goes down.
-    fileprivate func scored(_ member: ChallengeMemberRecord) -> Race.Side {
+    /// workout or walk may not have reached the server yet, so theirs never goes
+    /// down, and nor may a day added to their program: the race counts out of
+    /// the number their program shows.
+    fileprivate func scored(_ member: ChallengeMemberRecord, ownPlan: Int?) -> Race.Side {
         var side = self
         if let trained = member.trained { side.done = me ? max(done, trained) : trained }
-        if let plan = member.planned { side.planned = max(1, plan) }
+        if let plan = member.planned { side.planned = max(1, plan, me ? ownPlan ?? 0 : 0) }
         if let ran = member.metres { side.metres = me ? max(metres, ran) : ran }
         side.done = min(side.done, side.planned)
         side.bests = min(bests, side.done)

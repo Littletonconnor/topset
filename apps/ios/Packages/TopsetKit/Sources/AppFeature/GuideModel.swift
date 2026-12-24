@@ -14,10 +14,10 @@ final class GuideModel {
     /// Who is going through the guide, and from where.
     struct Lifter {
         let athlete: Athlete
-        /// The AI connected in setup, as cards name it; nil without one.
+        /// The AI connected, as cards name it; nil without one.
         let ai: String?
-        /// Opened again from You: Close in place of Skip, and no Today page.
-        let isReplaying: Bool
+        /// Whether racing a friend is one of the pages.
+        let hasRace: Bool
     }
 
     let pages: [GuidePage]
@@ -39,25 +39,21 @@ final class GuideModel {
     @ObservationIgnored private var making: [PracticeStage.Scene: Task<PracticeStage?, Never>] = [:]
     /// Puts the page's practice up once it is made, after a Next that came first.
     @ObservationIgnored private(set) var opening: Task<Void, Never>?
-    @ObservationIgnored private let onTurn: (GuidePage) -> Void
     @ObservationIgnored private let onLeave: () -> Void
 
     /// Makes the first page's practice, then the guide on it. Nil when it
     /// can't be made; the guide then steps aside.
     /// - Parameters:
-    ///   - start: the page to open on, for a guide closed halfway.
-    ///   - onTurn: a page came up, Today included, which the caller shows.
-    ///   - onLeave: Skip, Close or Done.
+    ///   - start: the page to open on.
+    ///   - onLeave: Close or Done.
     static func make(
-        _ lifter: Lifter, startingOn start: GuidePage, onTurn: @escaping (GuidePage) -> Void,
-        onLeave: @escaping () -> Void
+        _ lifter: Lifter, startingOn start: GuidePage, onLeave: @escaping () -> Void
     ) async -> GuideModel? {
         let pages = pages(for: lifter)
         let first = pages.contains(start) ? start : .log
-        guard let scene = first.scene(author: lifter.ai ?? ""),
-            let stage = await PracticeStage.make(scene, like: lifter.athlete)
-        else { return nil }
-        let model = GuideModel(lifter, on: first, stage: stage, onTurn: onTurn, onLeave: onLeave)
+        let scene = first.scene(author: lifter.ai ?? "")
+        guard let stage = await PracticeStage.make(scene, like: lifter.athlete) else { return nil }
+        let model = GuideModel(lifter, on: first, stage: stage, onLeave: onLeave)
         model.stages[scene] = stage
         return model
     }
@@ -65,16 +61,14 @@ final class GuideModel {
     private static func pages(for lifter: Lifter) -> [GuidePage] {
         GuidePage.pages(
             fixedWeights: lifter.athlete.preferences?.progression == .fixed, hasAI: lifter.ai != nil,
-            replaying: lifter.isReplaying)
+            hasRace: lifter.hasRace)
     }
 
     private init(
-        _ lifter: Lifter, on first: GuidePage, stage: PracticeStage, onTurn: @escaping (GuidePage) -> Void,
-        onLeave: @escaping () -> Void
+        _ lifter: Lifter, on first: GuidePage, stage: PracticeStage, onLeave: @escaping () -> Void
     ) {
         pages = Self.pages(for: lifter)
         self.lifter = lifter
-        self.onTurn = onTurn
         self.onLeave = onLeave
         self.stage = stage
         page = first
@@ -101,7 +95,7 @@ final class GuideModel {
     private func open(_ next: GuidePage) {
         opening?.cancel()
         opening = nil
-        guard let scene = next.scene(author: lifter.ai ?? "") else { return onTurn(next) }
+        let scene = next.scene(author: lifter.ai ?? "")
         showsSheet = false
         sheetWasShown = false
         if let stage = stages[scene] {
@@ -121,7 +115,6 @@ final class GuideModel {
                 Motion.animate(.enter) { self?.show(stage) }
             }
         }
-        onTurn(next)
     }
 
     private func show(_ stage: PracticeStage) {
@@ -156,7 +149,7 @@ final class GuideModel {
         let index = pages.firstIndex(of: page) ?? 0
         for page in pages[index...] + pages[..<index] {
             guard !Task.isCancelled else { return }
-            if let scene = page.scene(author: lifter.ai ?? "") { _ = await stage(for: scene) }
+            _ = await stage(for: page.scene(author: lifter.ai ?? ""))
         }
     }
 

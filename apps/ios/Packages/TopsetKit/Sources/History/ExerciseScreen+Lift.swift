@@ -56,6 +56,9 @@ extension ExerciseScreen {
         case .about(let about):
             sectionTitle("Est. max")
             StrengthCard(aboutLb: about, detail: fromText(history))
+        case .climb(let kind):
+            sectionTitle(kind == .reps ? "Most reps" : "Top set")
+            climbChart(kind)
         case .noEstimate:
             EmptyView()
         }
@@ -73,7 +76,8 @@ extension ExerciseScreen {
     private func strengthChart(_ history: ExerciseHistory) -> some View {
         let steps = figures.steps
         return ChartCard(
-            period: $period, label: strengthLabel, value: strengthValue(steps), unit: WeightUnit.current.symbol,
+            period: $period, periods: periods, label: strengthLabel, value: strengthValue(steps),
+            unit: WeightUnit.current.symbol,
             detail: strengthDetail(history, steps: steps)
         ) {
             if steps.count >= 2 {
@@ -113,7 +117,16 @@ extension ExerciseScreen {
             let high = calibration.e1rmLb * (1 + calibration.spread)
             return .note(LiftPageFigures.rangeText(lowLb: low, highLb: high))
         }
-        return Self.change(last.trendLb - first.trendLb, since: first.date, of: first.trendLb)
+        return Self.change(
+            last.trendLb - first.trendLb, since: first.date, of: first.trendLb, topSetLb: topSetChange(steps))
+    }
+
+    /// How far the heaviest set moved over the line, first session to last.
+    private func topSetChange(_ steps: [ExerciseHistory.Step]) -> Double? {
+        let ids = Set(steps.map(\.id))
+        let work = figures.work.filter { ids.contains($0.id) }
+        guard work.count > 1, let first = work.first, let last = work.last else { return nil }
+        return last.topLoadLb - first.topLoadLb
     }
 
     /// What a touched point's number comes from: "From your best set that
@@ -132,12 +145,17 @@ extension ExerciseScreen {
     }
 
     /// "↑ 19 lb since Sep 4" in green, "3 lb lower since Sep 4" in grey, or
-    /// "Flat since Sep 4". Under 4% of the weight is a normal day's swing,
-    /// so it reads Flat.
-    static func change(_ pounds: Double, since date: Date, of base: Double? = nil) -> ChartDetail {
+    /// "Flat since Sep 4". Under 4% of the weight is a normal day's swing in an
+    /// estimate, so it reads Flat unless the heaviest set went up: "↑ 15 lb on your top set since Sep 4".
+    static func change(
+        _ pounds: Double, since date: Date, of base: Double? = nil, topSetLb: Double? = nil
+    ) -> ChartDetail {
         let shown = WeightUnit.current.fromPounds(pounds).rounded()
         let swing = base.map { abs(pounds) < $0 * ExerciseHistory.levelShare } ?? false
-        if shown == 0 || swing { return .note("Flat \(since(date))") }
+        if shown == 0 || swing {
+            guard let topSetLb, topSetLb > 0, pounds >= 0 else { return .note("Flat \(since(date))") }
+            return .change("\(loadLabel(topSetLb)) on your top set", up: true, since: since(date))
+        }
         let size = "\(decimalText(abs(shown))) \(WeightUnit.current.symbol)"
         return shown > 0
             ? .change(size, up: true, since: since(date)) : .change("\(size) lower", up: false, since: since(date))

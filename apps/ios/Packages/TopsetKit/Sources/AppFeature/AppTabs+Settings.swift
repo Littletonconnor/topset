@@ -12,7 +12,7 @@ extension AppTabs {
         case .importHistory: sheet = .importHistory
         case .changeLog: sheet = .changeLog
         case .friends: sheet = .addFriends
-        case .practice: isPracticing = true
+        case .practice: practice = PracticeStart()
         case .deleteAccount, .deleteAllData, .signOut: onLeave(route)
         }
     }

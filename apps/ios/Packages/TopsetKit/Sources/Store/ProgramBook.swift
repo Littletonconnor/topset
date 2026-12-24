@@ -71,8 +71,9 @@ public struct ProgramBook {
 
     // MARK: Writes
 
-    /// Starts a program and makes it the active one. The program it replaces
-    /// moves to All programs; nothing is deleted.
+    /// Starts a program and makes it the active one from its first day. A
+    /// program running now keeps going until then; the one replaced moves to
+    /// All programs, and nothing is deleted.
     @discardableResult
     public func start(_ plan: ProgramSpec, startOn: Date, at date: Date = .now) -> Program {
         start(plan, startOn: startOn, by: .you, at: date)
@@ -84,16 +85,12 @@ public struct ProgramBook {
         plan.days = PlanKeys.assigningKeys(plan.days)
         plan.startOn = LocalDate.string(for: startOn)
         let previous = activeProgram()
-        if let previous {
-            previous.status = .inactive
-            previous.endedAt = date
-            previous.updatedAt = date
-            upload(previous, at: date)
-        }
+        let waits = makeWay(forStartOn: startOn, at: date)
         let program = Program(
             id: author.programID ?? ProgramID().rawValue, name: plan.name, goal: Goal(rawValue: plan.goal) ?? .general,
             origin: author.name,
             startedOn: plan.startOn ?? LocalDate.string(for: startOn), at: date)
+        if waits { program.status = .waiting }
         context.insert(program)
         let version = ProgramVersion(
             number: 1, plan: plan, authorName: author.name, summary: "Built \(plan.name)", reason: author.reason,

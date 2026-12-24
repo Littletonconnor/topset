@@ -7,8 +7,9 @@ import SwiftUI
 /// Friends on Today, in place of a Friends tab. Before the first friend, one
 /// invite card that ✕ hides for good (You › Friends stays); from the first
 /// friend on, one card that can't be hidden: a bar each for this week,
-/// the trail everyone is on, and whoever trained last with Cheer beside them.
-/// A friend asking to race comes first, and so does a result, until answered or opened.
+/// the trail everyone is on, and one line: the closest race, or whoever trained
+/// last with Cheer beside them. What a friend is waiting for sits higher on
+/// Today, in `FriendsWaitingSection`.
 public struct FriendsHomeSection: View {
     private let sync: SyncService
     private let onSignIn: () -> Void
@@ -21,8 +22,6 @@ public struct FriendsHomeSection: View {
     @Environment(\.modelContext) private var context
     @State private var adding = false
     @State private var opened: FriendWorkoutRecord?
-    /// The race result whose page is open.
-    @State private var revealing: RaceResultRoute?
     /// The lifter's own training this week, read when a workout is saved.
     @State private var own = OwnWeek()
     @State private var kept = FriendsHome.empty
@@ -52,7 +51,7 @@ public struct FriendsHomeSection: View {
             ? kept
             : FriendsHome(
                 key: key, tab: state.tab, challenges: state.challenges, today: today,
-                seen: state.seenResults, own: own, sharesDays: state.sharing.days)
+                own: own, sharesDays: state.sharing.days)
     }
 
     public var body: some View {
@@ -64,7 +63,6 @@ public struct FriendsHomeSection: View {
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .sheet(item: $opened) { workout in FriendWorkoutSheet(workout: workout, week: home.week, sync: sync) }
-            .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
             .onChange(of: home, initial: true) { _, now in kept = now }
             .onChange(of: finished.first?.updatedAt, initial: true) { own = OwnWeek.read(in: context) }
             .onChange(of: today) { own = OwnWeek.read(in: context) }
@@ -78,24 +76,9 @@ public struct FriendsHomeSection: View {
     @ViewBuilder
     private func content(_ home: FriendsHome) -> some View {
         if state?.hasFriends == true {
-            section(home)
+            FriendsCard(home: home, onOpen: { opened = $0 }, onCheer: { cheer($0, tab: home.tab) })
         } else if FriendsHome.showsInvite(hasFriends: false, closed: inviteClosed, finished: finished.count) {
             FriendsInviteCard(onInvite: { adding = true }, onClose: { inviteClosed = true })
-        }
-    }
-
-    private func section(_ home: FriendsHome) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            ForEach(home.invites) { race in
-                RaceInviteCard(race: race, sync: sync) {
-                    ChallengesBook(context: context).decline(race.id)
-                    sync.schedule()
-                }
-            }
-            if let result = home.result {
-                RaceResultRow(result: result) { revealing = RaceResultRoute(id: result.id) }
-            }
-            FriendsCard(home: home, onOpen: { opened = $0 }, onCheer: { cheer($0, tab: home.tab) })
         }
     }
 

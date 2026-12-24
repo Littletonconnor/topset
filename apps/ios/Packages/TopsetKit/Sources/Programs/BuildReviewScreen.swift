@@ -21,7 +21,7 @@ struct BuildReviewScreen: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var startOn: Date
     /// The plan's fit check, worked out when the plan changes.
-    @State private var fit: ProgramFit?
+    @State private var fit: [ProgramFit.Finding] = []
     /// The connected AIs the footer names, worked out when they change.
     @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
 
@@ -37,7 +37,7 @@ struct BuildReviewScreen: View {
         let plan = draft.plan
         List {
             overviewSection
-            if let fit { fitSection(fit) }
+            if !fit.isEmpty { fitSection }
             if choosesSchedule {
                 Section {
                     SchedulePicker(draft: draft).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
@@ -76,7 +76,7 @@ struct BuildReviewScreen: View {
         .titleOnScroll(draft.plan.name, after: 72)
         .background(Palette.bg)
         .scrollEdgeEffectStyle(.hard, for: .bottom)
-        .onChange(of: draft.plan, initial: true) { fit = ProgramFit.check(draft.plan, in: context) }
+        .onChange(of: draft.plan, initial: true) { fit = ProgramFit.findings(draft.plan, in: context) }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
@@ -109,15 +109,15 @@ struct BuildReviewScreen: View {
     }
 
     /// The fit check heads the review, as on every program review.
-    private func fitSection(_ fit: ProgramFit) -> some View {
+    private var fitSection: some View {
         Section {
-            ForEach(Array(fit.cardRows.enumerated()), id: \.offset) { _, row in
-                FitCheckRow(row).listRowBackground(Palette.surface1)
+            ForEach(Array(fit.enumerated()), id: \.offset) { _, finding in
+                FitCheckRow(finding.row.card, onFix: draft.fixing(finding)).listRowBackground(Palette.surface1)
             }
         } header: {
             SectionLabel(verbatim: "Fit check · \(fit.headline)")
         } footer: {
-            if !fit.fits { Text("You can still start it as is.") }
+            if fit.contains(where: { $0.row.status == .fix }) { Text("You can still start it as is.") }
         }
     }
 
@@ -144,7 +144,7 @@ struct BuildReviewScreen: View {
     }
 
     private var footer: String {
-        let replaced = current.map { "\($0.name) moves to All programs. " } ?? ""
+        let replaced = current.map { StartDateRow.replaced($0, by: startOn) + " " } ?? ""
         return replaced + Self.aiFooter(askChoice)
     }
 

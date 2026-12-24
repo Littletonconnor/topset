@@ -26,6 +26,7 @@ enum QuickStart {
         if let running = log.activeWorkout() { return running }
         return switch TodayStart.resolve(in: context, now: now) {
         case .day(let day): log.start(day, for: athlete, at: now)
+        case .again(let next): log.again(next.workoutID, for: athlete, at: now)
         case .empty: log.start(at: now)
         case .choose: nil
         }

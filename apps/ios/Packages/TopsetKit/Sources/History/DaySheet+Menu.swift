@@ -25,7 +25,11 @@ extension DaySheet {
             workout: deletingFrom == source ? deleting : nil,
             time: time,
             onCancel: { deleting = nil },
-            onDelete: { WorkoutLog(context: context).delete($0) }
+            onDelete: { workout in
+                let log = WorkoutLog(context: context)
+                let lifts = log.delete(workout)
+                Task { await log.refigure(lifts) }
+            }
         )
     }
 
@@ -34,7 +38,7 @@ extension DaySheet {
             .modifier(deleteDialog(from: nil))
     }
 
-    /// Each workout's actions once: Do this again, its note, Share workout, Delete workout.
+    /// Each workout's actions once: Edit sets, Do this again, its note, Share workout, Delete workout.
     /// With two or more workouts each gets its own titled group, "Squat ·
     /// 10:02 AM · 4 sets", so two workouts with one name still read apart.
     /// The ⋯ menu passes every workout of the day; a lift row passes the ones
@@ -43,6 +47,7 @@ extension DaySheet {
     func workoutActions(for list: [Workout], from source: String?) -> some View {
         if list.count == 1, let workout = list.first {
             Section {
+                editButton(workout)
                 againButton(workout)
                 noteButton(workout)
                 shareButton(workout)
@@ -51,6 +56,7 @@ extension DaySheet {
         } else {
             ForEach(list) { workout in
                 Section {
+                    editButton(workout)
                     againButton(workout)
                     noteButton(workout)
                     shareButton(workout)
@@ -60,6 +66,10 @@ extension DaySheet {
                 }
             }
         }
+    }
+
+    private func editButton(_ workout: Workout) -> some View {
+        Button("Edit sets", systemImage: "slider.horizontal.3") { editing = workout }
     }
 
     private func againButton(_ workout: Workout) -> some View {

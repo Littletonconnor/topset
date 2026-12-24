@@ -13,7 +13,7 @@ struct LibraryRow: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            RowIcon("list.bullet.rectangle", prominent: program.status == .active)
+            RowIcon("list.bullet.rectangle", prominent: program.isInUse)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
                 Text(verbatim: Self.detail(program, run: run)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -30,7 +30,7 @@ struct LibraryRow: View {
             let weeks = program.current?.plan.weeks ?? 1
             return weeks == 1 ? "1 week" : "\(weeks) weeks"
         }
-        if program.status == .active {
+        if program.isInUse {
             guard calendar.hasStarted() else {
                 return "Starts \(calendar.firstDay.formatted(.dateTime.month(.abbreviated).day()))"
             }

@@ -1,0 +1,46 @@
+import DesignSystem
+import Store
+import SwiftUI
+import Training
+
+/// What stands around Today's card: its Start at the largest text sizes, what a
+/// new lifter can do next, and the quiet line while workouts come back.
+extension HomeScreen {
+    /// Practice, old workouts, the gym and an AI, until a new lifter has settled in.
+    @ViewBuilder var starter: some View {
+        let rows = StarterRow.shown(
+            done: starterDone, workouts: data.workouts, isNew: athletes.first?.experience == .new,
+            hasAI: !connections.isEmpty)
+        // Not on the practice Today, nor while a returning lifter's workouts are on their way back: they aren't new.
+        if built, running.isEmpty, restoredSoFar == nil, practice == nil, !rows.isEmpty {
+            StarterSection(rows: rows, onRoute: onRoute) { done in
+                Motion.animate(.layout) { starterDone = StarterRow.adding(done, to: starterDone) }
+            }
+        }
+    }
+
+    /// Start in reach without scrolling past every lift.
+    @ViewBuilder
+    var pinnedStart: some View {
+        if built, running.isEmpty, TodayCard.pinsStart(today, at: typeSize) {
+            TodayActions(today: today, hasAI: !connections.isEmpty, onRoute: onRoute)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+        }
+    }
+
+    /// While a returning lifter's workouts come back from their account.
+    func restoringLine(_ count: Int) -> some View {
+        Group {
+            if count == 0 {
+                Label("Restoring your workouts", systemImage: "arrow.down")
+            } else {
+                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
+            }
+        }
+        .font(.topsetFootnote)
+        .foregroundStyle(Palette.ink2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Space.s1)
+    }
+}

@@ -8,7 +8,7 @@ extension TodayCard {
     /// Get started and Block done explain themselves in a sentence; the rest give figures.
     var isSentence: Bool {
         switch today {
-        case .noProgram, .ended: return true
+        case .noProgram, .back, .ended: return true
         default: return false
         }
     }
@@ -27,6 +27,8 @@ extension TodayCard {
         let ofWeeks = week.map { " · week \($0.now) of \($0.of)" } ?? ""
         switch today {
         case .noProgram: return String(localized: "Get started")
+        case .again(let next): return "\(Self.lastDone(next.last)) · \(length(next.day))"
+        case .back(let layoff, _): return "Week \(layoff.week) of \(layoff.weeks)"
         case .ended: return String(localized: "Block done")
         case .startsLater(let day, let date):
             return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(length(day))"
@@ -52,6 +54,8 @@ extension TodayCard {
     var title: String {
         switch today {
         case .noProgram: return String(localized: "What will you train?")
+        case .again(let next): return next.isNamed ? next.day.name : String(localized: "Your last workout")
+        case .back: return String(localized: "Good to have you back")
         case .ended(let name): return "\(name) is done"
         case .startsLater(let day, _), .today(let day, _): return day.name
         case .done(_, _, let next?), .weekDone(_, let next?): return next.day.name
@@ -87,11 +91,15 @@ extension TodayCard {
             return String(
                 localized:
                     "Build a program, or just start lifting. Topset suggests next time’s weights from what you log.")
+        case .back(let layoff, _):
+            return layoff.isLighter
+                ? String(localized: "Pick up at week \(layoff.week), a little lighter to start.")
+                : String(localized: "Pick up at week \(layoff.week), at the weights you left off with.")
         case .ended:
             return String(
                 localized: "Same days from Monday, with weights from what you logged.")
         // A day with its lifts listed under it needs no count of them.
-        case .startsLater, .today, .done, .weekDone: return nil
+        case .again, .startsLater, .today, .done, .weekDone: return nil
         case .rest(let next): return next.map { PlanText.summary(opening?.day ?? $0.day) }
         case .upNext(_, let place, let of): return "Day \(place) of \(of)"
         case .off(_, _, let next):
@@ -99,6 +107,19 @@ extension TodayCard {
         }
     }
 
+    /// "Last done Friday", "Last done Dec 4".
+    static func lastDone(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: now).day ?? 0
+        switch days {
+        case ...0: return String(localized: "Done today")
+        case 1: return String(localized: "Last done yesterday")
+        case ..<7: return "Last done \(date.formatted(.dateTime.weekday(.wide)))"
+        default: return "Last done \(date.formatted(.dateTime.month(.abbreviated).day()))"
+        }
+    }
+
     /// "~55 min": how long a day with its lifts listed takes.
-    private func length(_ day: ProgramDay) -> String { "~\(PlanText.minutes(opening?.day ?? day)) min" }
+    private func length(_ day: ProgramDay) -> String {
+        "~\(PlanText.minutes(opening?.day ?? day, defaultRest: { Catalog.defaultRest($0) })) min"
+    }
 }

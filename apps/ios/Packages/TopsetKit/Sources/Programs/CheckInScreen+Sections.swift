@@ -23,10 +23,10 @@ extension CheckInScreen {
         let rest = checkIn.highlights.all.filter { item in !top.contains { $0.key == item.key } }
         if !top.isEmpty || !rest.isEmpty {
             Section {
-                ForEach(top) { HighlightRow(item: $0, act: act) }
+                ForEach(top) { HighlightRow(item: $0, isDone: acted.contains($0.key), act: act) }
                 if !rest.isEmpty {
                     DisclosureGroup(isExpanded: $showingMore) {
-                        ForEach(rest) { HighlightRow(item: $0, act: act) }
+                        ForEach(rest) { HighlightRow(item: $0, isDone: acted.contains($0.key), act: act) }
                     } label: {
                         Text(verbatim: String(localized: "\(rest.count) more from this week")).font(.topsetBody)
                     }
@@ -51,7 +51,7 @@ extension CheckInScreen {
                 }
             }
         } header: {
-            SectionLabel("Sets per muscle")
+            SectionLabel("Planned sets a week")
         } footer: {
             Text("Tap a muscle to raise or lower its sets.")
         }
@@ -127,13 +127,16 @@ extension CheckInScreen {
             editing = suggestion
         case .changeSets:
             guard let group = item.group, let line = checkIn.muscles.first(where: { $0.group == group }) else { return }
+            opened = item
             muscle = MuscleChoice(line: line, suggested: item.to)
         case .lighterWeek:
             let written = book.lighterWeek(in: program)
-            if !written.isEmpty { done = (String(localized: "Next week runs lighter"), nil) }
+            guard !written.isEmpty else { return }
+            finish(String(localized: "Next week runs lighter"), nil, highlight: item.key)
         case .addWeek:
             let entry = book.addWeek(to: program)
-            if entry != nil { done = (String(localized: "The block runs a week longer"), entry) }
+            guard entry != nil else { return }
+            finish(String(localized: "The block runs a week longer"), entry, highlight: item.key)
         case nil:
             break
         }
@@ -151,18 +154,30 @@ extension CheckInScreen {
     }
 
     func changeSets(_ choice: MuscleChoice, by change: Int) {
+        let highlight = opened
         muscle = nil
         guard let program, change != 0 else { return }
         let entry = ProgramBook(context: context).changeSets(choice.line.group, by: change, in: program)
         guard entry != nil else { return }
         let sets = HouseText.sets(choice.line.sets + Double(change))
-        done = (String(localized: "\(PlanReview.name(choice.line.group)): \(sets) sets a week from next week"), entry)
+        finish(
+            String(localized: "\(PlanReview.name(choice.line.group)): \(sets) sets a week from next week"), entry,
+            highlight: highlight?.key)
         Task { await rebuild() }
     }
 
-    func undo(_ entry: ChangeEntry) {
+    /// Says what changed at the top, and turns the highlight that offered it to Done.
+    private func finish(_ text: String, _ entry: ChangeEntry?, highlight: String?) {
+        done = Done(text: text, entry: entry, highlight: highlight)
+        if let highlight { acted.insert(highlight) }
+        CheckInBuilder.setActed(acted, on: checkIn)
+    }
+
+    func undo(_ entry: ChangeEntry, highlight: String?) {
         ProgramBook(context: context).undo(entry)
         done = nil
+        if let highlight { acted.remove(highlight) }
+        CheckInBuilder.setActed(acted, on: checkIn)
         Task { await rebuild() }
     }
 

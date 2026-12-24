@@ -67,7 +67,24 @@ struct TodayStartTests {
         #expect(startedDay() == "Day 1")
     }
 
-    @Test("without a program, starts an empty workout")
+    @Test("without a program, starts the workout to do again once there is one")
+    func again() throws {
+        let log = WorkoutLog(context: context)
+        let before = now.addingTimeInterval(-3 * 86_400)
+        let workout = log.start(name: "Upper", at: before)
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        let set = try #require(entry.orderedSets.first { $0.type != .warmup })
+        log.update(set, loadLb: 185, reps: 8)
+        log.log(set, via: .row, restSeconds: 0, at: before)
+        _ = log.finish(workout, at: before.addingTimeInterval(600))
+        guard case .again(let next) = TodayStart.resolve(in: context, now: now) else {
+            Issue.record("nothing offered again")
+            return
+        }
+        #expect(next.workoutID == workout.id)
+    }
+
+    @Test("without a program or a workout, starts an empty one")
     func noProgram() {
         #expect(TodayStart.resolve(in: context, now: now) == .empty)
     }

@@ -37,7 +37,7 @@ extension WidgetSnapshotBuilder {
         }
         return WidgetSnapshot.Done(
             name: workout.name, detail: minutes > 0 ? "\(sets) · \(minutes) min" : sets,
-            topSet: top.map { figure(loadLb: $0.loadLb, reps: $0.reps) })
+            topSet: top.map { figure(loadLb: $0.loadLb, reps: $0.reps) }, localDate: workout.localDate)
     }
 
     /// One flag per day: the program has a workout that weekday, within its weeks.
@@ -59,10 +59,13 @@ extension WidgetSnapshotBuilder {
         return "\(session.name) on \(date.formatted(.dateTime.weekday(.wide)))"
     }
 
-    /// The program's name once its last week is behind it.
-    static func finished(_ program: Program, now: Date) -> String? {
-        guard let schedule = program.calendar, schedule.week(of: now) > schedule.weeks else { return nil }
-        return program.name
+    /// The program's name and the first day after its last week, when that is
+    /// behind it or within the two weeks the snapshot covers.
+    static func finished(_ program: Program, now: Date) -> (name: String, on: String)? {
+        guard let schedule = program.calendar else { return nil }
+        let over = (0..<daysAhead).lazy.compactMap { Calendar.current.date(byAdding: .day, value: $0, to: now) }
+            .first { schedule.week(of: $0) > schedule.weeks }
+        return over.map { (program.name, LocalDate.string(for: $0)) }
     }
 
     /// "315 × 5", "– × 5" before a weight, "12 reps" without one.

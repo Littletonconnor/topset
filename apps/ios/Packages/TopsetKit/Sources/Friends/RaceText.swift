@@ -14,21 +14,19 @@ enum RaceText {
         kind == .workouts ? String(localized: "Fullest bar wins") : String(localized: "Furthest wins")
     }
 
-    /// Where the lifter stands: "One each to a full bar", "Riley is ahead", "You’re 1.3 mi behind".
+    /// Where the lifter stands: "Riley is ahead, 3 of 4 to your 2 of 3", "You’re level", "You’re 1.3 mi behind".
+    /// The fuller bar leads, so what each has left never stands in for who is winning.
     static func standing(_ race: Race) -> String {
         let (me, friend) = (race.me, race.friend)
         switch race.kind {
         case .workouts:
-            let left = (me.planned - me.done, friend.planned - friend.done)
-            if left == (0, 0) { return String(localized: "Both bars are full") }
-            if left.0 == left.1 {
-                return left.0 == 1
-                    ? String(localized: "One each to a full bar") : String(localized: "\(left.0) each to a full bar")
+            if me.share == friend.share {
+                return me.share == 1 ? String(localized: "Both bars are full") : String(localized: "You’re level")
             }
-            if left.0 == 0 { return String(localized: "Your bar is full") }
-            if me.share == friend.share { return String(localized: "You’re level") }
+            let (mine, theirs) = (count(me), count(friend))
             return me.share > friend.share
-                ? String(localized: "You’re ahead") : String(localized: "\(friend.firstName) is ahead")
+                ? String(localized: "You’re ahead, \(mine) to \(friend.firstName)’s \(theirs)")
+                : String(localized: "\(friend.firstName) is ahead, \(theirs) to your \(mine)")
         case .distance:
             let gap = FriendsText.distance(abs(me.metres - friend.metres))
             if gap == FriendsText.distance(0) { return String(localized: "You’re level") }
@@ -37,12 +35,24 @@ enum RaceText {
         }
     }
 
+    /// "3 of 4".
+    private static func count(_ side: Race.Side) -> String { String(localized: "\(side.done) of \(side.planned)") }
+
+    /// A race's page leads with who is winning, or with whose answer it waits for.
+    static func headline(_ race: Race) -> String {
+        switch race.stage {
+        case .on: standing(race)
+        case .sent: String(localized: "Waiting for \(race.friend.firstName)")
+        case .asked: String(localized: "\(race.friend.firstName) wants to race")
+        }
+    }
+
     /// "Starts Monday", "3 days left", "Ends today".
     static func timing(_ race: Race, today: String) -> String {
         ChallengeText.timing(startsOn: race.from, endsOn: race.to, today: today)
     }
 
-    /// Under an invite: "Fullest bar by Sunday. One each to a full bar."
+    /// Under an invite: "Fullest bar by Sunday, each on your own plan. You’re level."
     static func invite(_ race: Race, today: String) -> String {
         let what: String
         switch (race.kind, race.from > today) {
@@ -54,7 +64,7 @@ enum RaceText {
         return race.from > today ? what : "\(what) \(standing(race))."
     }
 
-    /// A race's row: "One each to a full bar · 3 days left", "Waiting for Jo".
+    /// A race's row: "You’re level · 3 days left", "Waiting for Jo".
     static func detail(_ race: Race, today: String) -> String {
         guard race.stage == .on else { return String(localized: "Waiting for \(race.friend.firstName)") }
         let time = timing(race, today: today)

@@ -2,9 +2,10 @@ import Activities
 import Foundation
 
 /// What Next workout shows, picked from the snapshot in one order: a workout
-/// running, today's plan, the next planned day, a workout finished today with
+/// running, the date's plan, the next planned day, a workout finished today with
 /// nothing after it, a finished program, and nothing planned. As on Today, a
-/// workout just done makes way for the one after it. Each state has one eyebrow, one
+/// workout just done makes way for the one after it. It goes by the date shown,
+/// so it moves on at midnight and past a missed day before Topset is opened. Each state has one eyebrow, one
 /// title and one line, so every size reads the same way.
 nonisolated enum TodayState: Equatable {
     case running(WidgetSnapshot.Running)
@@ -18,11 +19,11 @@ nonisolated enum TodayState: Equatable {
         let today = LocalDateText.string(for: now, calendar: calendar)
         if let running = snapshot.running {
             self = .running(running)
-        } else if let next = snapshot.next {
+        } else if let next = snapshot.session(on: today) {
             self = next.localDate == today || next.localDate.isEmpty ? .today(next) : .later(next)
-        } else if let done = snapshot.doneToday {
+        } else if let done = snapshot.doneToday, (done.localDate ?? today) == today {
             self = .done(done)
-        } else if let program = snapshot.finishedProgram {
+        } else if let program = snapshot.finishedProgram, (snapshot.finishedOn ?? today) <= today {
             self = .finished(program)
         } else {
             self = .noProgram

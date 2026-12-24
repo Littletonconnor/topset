@@ -6,8 +6,6 @@ struct ClimbPainter {
     let light: TrailLight
     /// How far along the path is walked, the first week being 0; nil before it starts.
     let reached: Double?
-    /// A flag on the last week: the end of a block. The plate rises behind it as the weeks go by.
-    var flagged = true
 
     private var size: CGSize { shape.size }
     private var last: Double { Double(shape.weeks.count - 1) }
@@ -18,10 +16,9 @@ struct ClimbPainter {
 
     /// Low enough for two lines of words over it, whatever the week.
     private var sun: CGRect {
-        let risen = flagged ? CGFloat(min(max((reached ?? 0) / max(last, 1), 0), 1)) : 0.8
         let radius = size.height * 0.28
         return CGRect(
-            x: size.width * 0.8 - radius, y: size.height * (0.7 - 0.12 * risen) - radius, width: radius * 2,
+            x: size.width * 0.8 - radius, y: size.height * 0.604 - radius, width: radius * 2,
             height: radius * 2)
     }
 
@@ -48,7 +45,6 @@ struct ClimbPainter {
             walked.addLines(shape.ridge(from: shape.ends.lowerBound, to: min(reached, last)))
             context.stroke(walked, with: .color(.white), style: StrokeStyle(lineWidth: 4.4, lineCap: .round))
         }
-        if flagged { flag(at: shape.point(last), in: context) }
         for week in shape.weeks.indices {
             mark(at: shape.point(Double(week)), done: reached.map { Double(week) <= $0 } ?? false, in: context)
         }
@@ -73,40 +69,6 @@ struct ClimbPainter {
         context.stroke(
             disc(4.1 * unit), with: .color(.white.mix(with: light.near.shade, by: 0.35)), lineWidth: 0.9 * unit)
         context.fill(disc(1.7 * unit), with: .color(light.near.shade))
-    }
-
-    /// Taller once the lifter is on the last week, so it flies over their face.
-    private func flag(at foot: CGPoint, in context: GraphicsContext) {
-        let arrived = (reached ?? 0) >= last && (reached ?? 0) < last + 1
-        let top = foot.y - (arrived ? 76 : 44)
-        context.fill(
-            Path(ellipseIn: CGRect(x: foot.x - 6, y: foot.y - 1, width: 12, height: 3.6)),
-            with: .color(light.shadow.opacity(0.45)))
-        // Toward the block, so it is never cut off by the picture's edge.
-        let cloth = Self.cloth(at: CGPoint(x: foot.x, y: top))
-        context.fill(cloth, with: .color(Palette.plateYellow))
-        var fold = context
-        fold.clip(to: cloth)
-        fold.fill(
-            Path(CGRect(x: foot.x - 9, y: top - 4, width: 10, height: 30)), with: .color(light.shadow.opacity(0.18)))
-        var pole = Path()
-        pole.move(to: foot)
-        pole.addLine(to: CGPoint(x: foot.x, y: top))
-        context.stroke(pole, with: .color(.white), style: StrokeStyle(lineWidth: 2.8, lineCap: .round))
-        context.fill(
-            Path(ellipseIn: CGRect(x: foot.x - 2.9, y: top - 3.9, width: 5.8, height: 5.8)), with: .color(.white))
-    }
-
-    private static func cloth(at top: CGPoint) -> Path {
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: top.x + x, y: top.y + y) }
-        return Path { path in
-            path.move(to: point(-1, 3))
-            path.addCurve(to: point(-25, 3.5), control1: point(-8, 0), control2: point(-13, 7))
-            path.addLine(to: point(-19.5, 11.5))
-            path.addLine(to: point(-25, 19))
-            path.addCurve(to: point(-1, 19), control1: point(-13, 22), control2: point(-8, 16))
-            path.closeSubpath()
-        }
     }
 }
 

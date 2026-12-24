@@ -466,14 +466,13 @@ case "${1:-}" in
     # The workout goes last, because a running workout reopens on launch.
     signed_out=(welcome signin-email signin-code signin-about)
     seeded=(
-      setup-week setup-gym setup-progression setup-health setup-notifications
-      setup-connect_ai setup-import setup-first_program
+      setup-about_you setup-first_program health gym import connect
       home programs programs-program review programs-build programs-ask programs-find reports
       changelog history history-calendar history-day exercise
       you settings-profile settings-units settings-training settings-connections
       settings-health settings-notifications settings-appearance settings-data
       settings-account settings-feedback settings-about
-      workout workout-keypad
+      workout workout-keypad workout-taken
     )
     shoot() {
       local name=$1 appearance=$2
@@ -500,7 +499,7 @@ case "${1:-}" in
     # App Review often tests it. Skipped with a note when this Xcode has no
     # such simulator.
     ipad=(
-      welcome setup-week setup-health setup-connect_ai home programs programs-program review
+      welcome setup-about_you health connect home programs programs-program review
       history history-day exercise you settings-connections workout workout-keypad
     )
     extra_pass() {

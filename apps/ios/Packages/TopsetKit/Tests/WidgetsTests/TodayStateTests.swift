@@ -21,17 +21,16 @@ struct TodayStateTests {
             exercises: [.init(id: "deadlift", name: "Deadlift", target: "3 × 3–5", load: "315 lb")], minutes: 45)
     }
 
-    func snapshot(
-        next: WidgetSnapshot.Session? = nil, running: WidgetSnapshot.Running? = nil,
-        done: WidgetSnapshot.Done? = nil, finished: String? = nil
-    ) -> WidgetSnapshot {
-        WidgetSnapshot(
-            writtenAt: now, next: next, week: WidgetSnapshot.Week(done: 0, target: nil, trained: []), lifts: [],
-            running: running, doneToday: done, finishedProgram: finished)
+    /// Nothing planned, done or running yet: each test sets what it is about.
+    func snapshot(_ change: (inout WidgetSnapshot) -> Void = { _ in }) -> WidgetSnapshot {
+        var snapshot = WidgetSnapshot(
+            writtenAt: now, next: nil, week: WidgetSnapshot.Week(done: 0, target: nil, trained: []), lifts: [])
+        change(&snapshot)
+        return snapshot
     }
 
     @Test func todayReadsTheSizeAndTheFirstLift() {
-        let state = TodayState(snapshot(next: session(on: "2026-12-09")), now: now, calendar: calendar)
+        let state = TodayState(snapshot { $0.next = session(on: "2026-12-09") }, now: now, calendar: calendar)
         #expect(state.eyebrow(now: now, calendar: calendar) == "Today")
         #expect(state.detail == "1 exercise · 45 min")
         #expect(state.inline(now: now, calendar: calendar) == "Deadlift today")
@@ -40,7 +39,7 @@ struct TodayStateTests {
     }
 
     @Test func aLaterDayNamesTheWorkoutAndItsDay() {
-        let state = TodayState(snapshot(next: session(on: "2026-12-11")), now: now, calendar: calendar)
+        let state = TodayState(snapshot { $0.next = session(on: "2026-12-11") }, now: now, calendar: calendar)
         #expect(state.eyebrow(now: now, calendar: calendar) == "Next · Friday")
         #expect(state.detail == "1 exercise · 45 min")
         #expect(state.inline(now: now, calendar: calendar) == "Deadlift on Friday")
@@ -52,8 +51,12 @@ struct TodayStateTests {
             name: "Deadlift", startedAt: now.addingTimeInterval(-18 * 60), setsDone: 4, setsTotal: 13,
             exerciseID: "deadlift", exercise: "Deadlift", setText: "Set 2 of 3", figure: "315 × 5")
         let done = WidgetSnapshot.Done(name: "Upper", detail: "13 sets · 44 min", topSet: nil)
-        let state = TodayState(
-            snapshot(next: session(on: "2026-12-09"), running: running, done: done), now: now, calendar: calendar)
+        let written = snapshot {
+            $0.next = session(on: "2026-12-09")
+            $0.running = running
+            $0.doneToday = done
+        }
+        let state = TodayState(written, now: now, calendar: calendar)
         #expect(state.eyebrow(now: now, calendar: calendar) == "In progress")
         #expect(state.detail == "4 of 13 sets")
         #expect(state.nextSet == "Set 2 of 3 · 315 × 5")
@@ -63,15 +66,48 @@ struct TodayStateTests {
     @Test func aWorkoutDoneTodayMakesWayForTheNextOne() {
         let done = WidgetSnapshot.Done(name: "Deadlift", detail: "13 sets · 44 min", topSet: "315 × 5")
         let next = session(on: "2026-12-11")
-        #expect(TodayState(snapshot(next: next, done: done), now: now, calendar: calendar) == .later(next))
-        let state = TodayState(snapshot(done: done), now: now, calendar: calendar)
+        let planned = snapshot {
+            $0.next = next
+            $0.doneToday = done
+        }
+        #expect(TodayState(planned, now: now, calendar: calendar) == .later(next))
+        let state = TodayState(snapshot { $0.doneToday = done }, now: now, calendar: calendar)
         #expect(state == .done(done))
         #expect(state.eyebrow(now: now, calendar: calendar) == "Done today")
         #expect(state.inline(now: now, calendar: calendar) == "Done today")
     }
 
+    @Test("past a missed day it shows the session after it, before Topset is opened")
+    func movesOnByDate() throws {
+        let later = session(on: "2026-12-11")
+        let written = snapshot {
+            $0.next = session(on: "2026-12-09")
+            $0.later = [later]
+        }
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: now))
+        #expect(TodayState(written, now: tomorrow, calendar: calendar) == .later(later))
+        let friday = try #require(calendar.date(byAdding: .day, value: 2, to: now))
+        #expect(TodayState(written, now: friday, calendar: calendar) == .today(later))
+    }
+
+    @Test("a finished workout says so for its own day only, and a program is over from its day on")
+    func dated() throws {
+        let done = WidgetSnapshot.Done(name: "Pull", detail: "", topSet: nil, localDate: "2026-12-09")
+        let written = snapshot {
+            $0.doneToday = done
+            $0.finishedProgram = "Strength starter"
+            $0.finishedOn = "2026-12-11"
+        }
+        #expect(TodayState(written, now: now, calendar: calendar) == .done(done))
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: now))
+        #expect(TodayState(written, now: tomorrow, calendar: calendar) == .noProgram)
+        let friday = try #require(calendar.date(byAdding: .day, value: 2, to: now))
+        #expect(TodayState(written, now: friday, calendar: calendar) == .finished("Strength starter"))
+    }
+
     @Test func withoutAPlanItSaysWhatToDo() {
-        #expect(TodayState(snapshot(finished: "Strength starter"), now: now) == .finished("Strength starter"))
+        let over = TodayState(snapshot { $0.finishedProgram = "Strength starter" }, now: now)
+        #expect(over == .finished("Strength starter"))
         let none = TodayState(snapshot(), now: now)
         #expect(none == .noProgram)
         #expect(none.title == "Workout")
@@ -82,9 +118,9 @@ struct TodayStateTests {
         let running = WidgetSnapshot.Running(
             name: "Upper", startedAt: now, setsDone: 0, setsTotal: 3, exerciseID: "pull-up", exercise: "Pull-Up",
             setText: nil, figure: nil)
-        let today = snapshot(next: session(on: "2026-12-09"))
+        let today = snapshot { $0.next = session(on: "2026-12-09") }
         #expect(TodayState(today, now: now, calendar: calendar).liftID == "deadlift")
-        #expect(TodayState(snapshot(running: running), now: now).liftID == "pull-up")
+        #expect(TodayState(snapshot { $0.running = running }, now: now).liftID == "pull-up")
         #expect(TodayState(snapshot(), now: now).liftID == "back-squat")
     }
 

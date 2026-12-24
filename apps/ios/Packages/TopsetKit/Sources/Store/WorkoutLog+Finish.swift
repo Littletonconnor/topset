@@ -80,9 +80,13 @@ extension WorkoutLog {
         AppNotifications.followWorkout(message, lastActivity: date, enabled: enabled, now: date ?? .now)
     }
 
-    /// Deletes a finished workout from History.
-    public func delete(_ workout: Workout) {
+    /// Deletes a finished workout from History. Returns its lifts, whose
+    /// figures still count it until `refigure(_:)`.
+    @discardableResult
+    public func delete(_ workout: Workout) -> Set<String> {
+        let lifts = Set(workout.exercises.map(\.exerciseID))
         discard(workout)
+        return lifts
     }
 
     /// Sessions of a lift the progression rule reads: enough for a third

@@ -4,7 +4,7 @@ import Store
 import SwiftUI
 
 /// A friend wants to race: where the two of you stand, what wins it, and one
-/// answer. On Today above the friends' card, and first on Friends.
+/// answer. First on Friends, and a sheet from its row on Today.
 struct RaceInviteCard: View {
     let race: Race
     let sync: SyncService

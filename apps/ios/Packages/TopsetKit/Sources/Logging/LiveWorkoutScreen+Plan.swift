@@ -28,7 +28,11 @@ extension LiveWorkoutScreen {
     func swap(_ exercise: WorkoutExercise, to choice: CatalogExercise, fromNowOn: Bool) {
         let wasOpen = exercise.id == open
         let slotKey = exercise.slotKey
+        // For today alone and before a set of it: someone else was on it, most likely.
+        let wasTaken = !fromNowOn && practice == nil && TakenLiftNotice.canBeTaken(exercise)
+        let taken = exercise.exerciseID
         guard let added = log.swap(exercise, for: choice, athlete: athlete) else { return }
+        if wasTaken { TakenLifts.note(taken) }
         if wasOpen { open = added.id }
         guard fromNowOn, let plan, let slotKey else { return }
         let book = ProgramBook(context: context)

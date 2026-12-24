@@ -6,18 +6,18 @@ import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type { RunDay } from "@topset/training/milesScore.ts";
 import { isRun, isWalk } from "@topset/training/runRecords.ts";
-import { addDays, daysBetween, weekStart } from "@topset/training/weeks.ts";
+import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { metrics } from "../db/metrics.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS, LEVEL_DAYS } from "./friendFigures.ts";
-import type { Lifter, PlanSource, WorkoutHead } from "./friendFigures.ts";
+import type { Lifter, WorkoutHead } from "./friendFigures.ts";
+import { plannedIn } from "./friendPlan.ts";
 import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
 import type { LoggedSession } from "./history.ts";
-import { blockOf, localDate } from "./periods.ts";
-import { plannedDays } from "./plan.ts";
+import { localDate } from "./periods.ts";
 import { toProgram, toVersion } from "./programs.ts";
 
 /** Workouts kept per lifter for Latest. */
@@ -106,21 +106,6 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
     }
   }
   return byLifter;
-}
-
-/** Days planned in a span, or the usual days a week cut to its length; null with neither. */
-export function plannedIn(plan: PlanSource, span: { from: string; to: string }): number | null {
-  const block = blockOf(plan.active);
-  if (plan.active !== null && block !== null) {
-    const days = plannedDays({ version: plan.active.version, block }, span);
-    // On any days every session sits on its week's first day, so count sessions, not dates.
-    const count = plan.active.version.schedule === "any_days" ? days.length : new Set(days.map((d) => d.date)).size;
-    if (count > 0) {
-      return count;
-    }
-  }
-  const usual = Math.round((plan.usualDays * (daysBetween(span.from, span.to) + 1)) / 7);
-  return plan.usualDays === 0 ? null : Math.max(1, usual);
 }
 
 const isOuting = (exerciseId: string): boolean => isRun(exerciseId) || isWalk(exerciseId);

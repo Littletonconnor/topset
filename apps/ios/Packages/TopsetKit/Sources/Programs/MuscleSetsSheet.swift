@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// A muscle's weekly sets from next week on: the choices two sets apart
-/// inside its range, Topset's suggestion marked, and one button to change
+/// inside its range or on the way to it, Topset's suggestion marked, and one button to change
 /// it. The change is a new version of the program, so the change log undoes it.
 struct MuscleSetsSheet: View {
     let choice: MuscleChoice
@@ -88,12 +88,18 @@ struct MuscleSetsSheet: View {
         String(localized: "Range \(Int(choice.line.band.min))–\(Int(choice.line.band.max)) sets a week")
     }
 
-    /// Now, and two and four sets either side, inside the range.
-    private var options: [Double] {
-        let now = choice.line.sets
-        let band = choice.line.band
-        return [now - 4, now - 2, now, now + 2, now + 4].filter {
-            ($0 >= max(1, band.min) && $0 <= band.max) || $0 == now
+    private var options: [Double] { Self.options(now: choice.line.sets, band: choice.line.band) }
+
+    /// Now, and two and four sets either side, inside the range. Off the range, now and the steps
+    /// back toward it, two sets at a time, never past its far end.
+    static func options(now: Double, band: Bounds) -> [Double] {
+        let steps = [now - 4, now - 2, now, now + 2, now + 4]
+        if now < band.min {
+            return steps.filter { $0 >= now && $0 <= band.max }
         }
+        if now > band.max {
+            return steps.filter { $0 <= now && $0 >= max(1, band.min) }
+        }
+        return steps.filter { $0 == now || ($0 >= max(1, band.min) && $0 <= band.max) }
     }
 }

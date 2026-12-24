@@ -44,6 +44,45 @@ struct WidgetSnapshotBuilderTests {
         #expect(next.week == "Week 6 of 8")
     }
 
+    @Test("on any days a workout is due every day until it is done, and not again the day it was")
+    func anyDaysAhead() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let program = start([nil, nil], in: context, on: .now)
+        let (today, tomorrow) = (LocalDate.string(for: .now), Self.day(1))
+        let before = WidgetSnapshotBuilder.snapshot(in: context, lifts: [])
+        #expect(before.next?.name == "Day 1" && before.next?.localDate == today)
+        #expect(before.session(on: tomorrow)?.name == "Day 1")
+
+        let workout = Workout(name: "Day 1", startedAt: .now)
+        workout.status = .completed
+        workout.programID = program.id
+        workout.dayKey = "d0"
+        context.insert(workout)
+        try context.save()
+        let after = WidgetSnapshotBuilder.snapshot(in: context, lifts: [])
+        #expect(after.next?.name == "Day 2" && after.next?.localDate == tomorrow)
+        #expect(after.doneToday?.localDate == today)
+    }
+
+    @Test("a program that starts later takes over from its first day")
+    func handsOver() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let context = container.mainContext
+        _ = start([nil], in: context, on: .now)
+        let nextWeek = try #require(Calendar.current.date(byAdding: .day, value: 5, to: .now))
+        _ = start([nil, nil], in: context, on: nextWeek)
+        let snapshot = WidgetSnapshotBuilder.snapshot(in: context, lifts: [])
+        #expect(snapshot.session(on: Self.day(4))?.week == "Week 1 of 8")
+        #expect(snapshot.session(on: Self.day(4))?.localDate == Self.day(4))
+        #expect(snapshot.week.target == 1)
+        #expect(snapshot.session(on: Self.day(5))?.localDate == Self.day(5))
+    }
+
+    private static func day(_ ahead: Int) -> String {
+        LocalDate.string(for: Calendar.current.date(byAdding: .day, value: ahead, to: .now) ?? .now)
+    }
+
     @Test("the week's bar gets one plate a day, named after the day's last workout")
     func plates() {
         func workout(_ name: String, _ day: String, hour: Double) -> Workout {

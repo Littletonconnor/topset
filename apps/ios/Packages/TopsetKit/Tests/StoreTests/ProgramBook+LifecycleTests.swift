@@ -63,6 +63,38 @@ extension ProgramBookTests {
         #expect(book.activeProgram()?.id == first.id)
     }
 
+    @Test("a program accepted for a later day waits, and takes over on it")
+    func waitsForItsFirstDay() throws {
+        let running = book.start(Self.plan, startOn: Self.thisMonday)
+        let monday = Calendar.current.date(byAdding: .day, value: 7, to: Self.thisMonday) ?? .distantFuture
+        let next = book.start(Self.plan, startOn: monday)
+        #expect(running.status == .active)
+        #expect(next.status == .waiting)
+        #expect(book.activeProgram()?.id == running.id)
+        #expect(!book.startWaiting())
+        #expect(book.startWaiting(at: monday.addingTimeInterval(3 * 86_400)))
+        #expect(next.status == .active)
+        #expect(running.status == .inactive)
+        // It ended the day before, however long the app stayed shut, so it picks up at the right week.
+        #expect(try #require(running.endedAt) < monday)
+        #expect(!book.startWaiting(at: monday))
+    }
+
+    @Test("a waiting program starts today when asked, and steps in once the running one stops")
+    func waitingStepsIn() throws {
+        let running = book.start(Self.plan, startOn: Self.thisMonday)
+        let monday = Calendar.current.date(byAdding: .day, value: 7, to: Self.thisMonday) ?? .distantFuture
+        let first = book.start(Self.plan, startOn: monday)
+        let second = book.start(Self.plan, startOn: monday)
+        #expect(first.status == .inactive, "only one waits")
+        book.stop(running)
+        #expect(second.status == .active)
+        #expect(second.calendar?.hasStarted() == false)
+        let third = book.start(Self.plan, startOn: .now)
+        #expect(third.status == .active)
+        #expect(second.status == .inactive)
+    }
+
     @Test("renaming trims the name and queues an upload; a blank name changes nothing")
     func rename() throws {
         let program = book.start(Self.plan, startOn: Self.thisMonday)

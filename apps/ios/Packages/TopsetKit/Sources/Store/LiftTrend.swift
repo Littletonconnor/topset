@@ -6,14 +6,16 @@ import Training
 /// for the sparkline and the change over the window.
 public struct LiftTrend: Hashable, Sendable {
     public let exerciseID: String
-    /// Est. max in pounds, or seconds, pounds or metres for `best`.
+    /// Est. max in pounds, best of three workouts, or seconds, pounds or metres for `best`.
     public let values: [Double]
     /// What `values` measure when it isn't an estimated 1RM.
     public let best: MeasureBest?
-    /// `values` are each session's heaviest working weight: a lift whose
-    /// sets give no estimate in the window, such as sets of 15.
-    public var topSet = false
+    /// `values` are each session's heaviest working weight or most reps: a lift
+    /// whose sets give no estimate in the window, such as sets of 15 or pull-ups.
+    public var climb: ExerciseHistory.Climb.Kind?
     public let scale: DistanceUnit
+    /// When each of `values` was done.
+    public var dates: [Date] = []
 
     public var latest: Double? { values.last }
 
@@ -55,17 +57,24 @@ public struct LiftTrend: Hashable, Sendable {
             let history = ExerciseHistory(
                 entries.map { (id: $0.workoutID, date: $0.date, sets: $0.sets) }, traits: traits,
                 scale: known?.scale ?? .short, bodyweightLb: bodyweightLb)
-            let metric: ExerciseHistory.Metric = history.best == nil ? .e1rm : .measure
-            let values = history.points(metric, since: .distantPast).map(\.value)
-            // Sets too long for an estimate still climb in weight: draw that.
-            let tops = history.points(.topSet, since: .distantPast).map(\.value)
-            if metric == .e1rm, values.count < 2, tops.count >= 2, traits.tracking == .weightReps {
-                var trend = LiftTrend(exerciseID: id, values: tops, best: nil, scale: history.scale)
-                trend.topSet = true
+            // The line the lift's own page draws, the best of three workouts, so both show one number.
+            let line =
+                history.best == nil
+                ? history.steps(since: .distantPast).map { (date: $0.date, value: $0.trendLb) }
+                : history.points(.measure, since: .distantPast).map { (date: $0.date, value: $0.value) }
+            // No estimate to follow: the heaviest set or most reps still climb.
+            if let climb = history.climb(since: .distantPast) {
+                var trend = LiftTrend(
+                    exerciseID: id, values: climb.points.map(\.value), best: nil, scale: history.scale)
+                trend.climb = climb.kind
+                trend.dates = climb.points.map(\.date)
                 trends[id] = trend
                 continue
             }
-            trends[id] = LiftTrend(exerciseID: id, values: values, best: history.best, scale: history.scale)
+            var trend = LiftTrend(
+                exerciseID: id, values: line.map(\.value), best: history.best, scale: history.scale)
+            trend.dates = line.map(\.date)
+            trends[id] = trend
         }
         return trends
     }

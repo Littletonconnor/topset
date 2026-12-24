@@ -1,3 +1,5 @@
+import Store
+import SwiftData
 import Testing
 import Training
 
@@ -14,6 +16,18 @@ struct AboutYouFormTests {
         #expect(!form.canContinue)
         form.experience = .new
         #expect(form.canContinue)
+    }
+
+    @Test("the welcome again starts from the answers already given")
+    func answered() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let athlete = Profile(context: container.mainContext).create(
+            name: "Sam", account: .none, goal: .muscle, experience: .new)
+        let form = AboutYouForm(athlete)
+        #expect(form.canContinue)
+        #expect(form.goal == .muscle)
+        #expect(form.experience == .new)
+        #expect(form.savedName == "Sam")
     }
 
     @Test("the saved name is trimmed and capped at 40 characters")

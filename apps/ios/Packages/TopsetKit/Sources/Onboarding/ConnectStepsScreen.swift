@@ -12,8 +12,6 @@ import UIKit
 struct ConnectStepsScreen: View {
     let client: AIClient
     let onConnected: (AIConnection) -> Void
-    /// During setup, Not now under the button moves past connecting.
-    var onLater: (() -> Void)?
     /// The steps with their bold menu names, parsed once rather than on
     /// every redraw.
     private let steps: [AttributedString]
@@ -28,9 +26,8 @@ struct ConnectStepsScreen: View {
     @State private var openedAt = Date.now
     @State private var copied = 0
 
-    init(client: AIClient, onLater: (() -> Void)? = nil, onConnected: @escaping (AIConnection) -> Void) {
+    init(client: AIClient, onConnected: @escaping (AIConnection) -> Void) {
         self.client = client
-        self.onLater = onLater
         self.onConnected = onConnected
         self.steps = client.steps.map(Self.markdown)
         _allowed = AppStorage(wrappedValue: false, "aiShare.allowed.\(client.rawValue)")
@@ -48,9 +45,8 @@ struct ConnectStepsScreen: View {
                 },
                 onDecline: {
                     Diagnostics.note("ai sharing declined", area: "connect", ["client": .name(client.rawValue)])
-                    if let onLater { onLater() } else { dismiss() }
-                },
-                declineTitle: onLater == nil ? "Don’t allow" : "Not now"
+                    dismiss()
+                }
             )
         }
     }
@@ -147,11 +143,6 @@ struct ConnectStepsScreen: View {
                 PrimaryButton("Open \(client.name)", detail: nil) { openURL(url) }
             } else {
                 PrimaryShareLink("Send to my computer", item: client.stepsText)
-            }
-            if let onLater {
-                Button("Not now", action: onLater)
-                    .font(.topsetHeadline)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             }
         }
         .padding(.horizontal, Space.s4)

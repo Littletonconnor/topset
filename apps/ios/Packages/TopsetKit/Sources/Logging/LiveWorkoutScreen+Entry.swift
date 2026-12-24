@@ -147,6 +147,12 @@ extension LiveWorkoutScreen {
         decided = ExerciseStatsQuery.decisions(for: ids, in: context)
         let back = ExerciseStatsQuery.backFromBreak(ids, on: workout.startedAt, in: context)
         backFromBreak = back
+        if practice == nil { oftenTaken = TakenLifts.often(on: workout.startedAt) }
+        let first = exercises.first { TakenLiftNotice.canBeTaken($0) }
+        if ScreenTour.current == "workout-taken", let first {
+            oftenTaken = [first.exerciseID]
+            open = first.id
+        }
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
     }
 

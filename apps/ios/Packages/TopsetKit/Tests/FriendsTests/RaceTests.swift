@@ -46,6 +46,16 @@ struct RaceTests {
         return Race(challenge, week: FriendsWeek(tab: tab, own: own, monday: monday))
     }
 
+    @Test("the gap is a share of a full bar, or of the longer way walked, and 0 when level")
+    func gap() throws {
+        let bars = try #require(race([member("me", days: (0, 3)), member("r", days: (1, 4))]))
+        #expect(bars.gap == 0.25)
+        let trail = try #require(race(.miles, [member("me", metres: 3_000), member("r", metres: 4_000)]))
+        #expect(trail.gap == 0.25)
+        let start = try #require(race(.miles, [member("me", metres: 0), member("r", metres: 0)]))
+        #expect(start.gap == 0)
+    }
+
     @Test("each bar is that person's own plan, and the lifter's newest workout shows before the server has it")
     func bars() throws {
         let race = try #require(
@@ -56,6 +66,14 @@ struct RaceTests {
         #expect(race.me.done == 1 && race.me.planned == 3)
         #expect(race.friend.done == 1 && race.friend.planned == 4)
         #expect(race.friend.bests == 1)
+    }
+
+    @Test("the lifter's plan is the one their program shows, when a day was added since the race began")
+    func grownPlan() throws {
+        let members = [member("me", days: (2, 3)), member("r", days: (1, 4))]
+        #expect(race(own: OwnWeek(planned: 4), members)?.me.planned == 4)
+        #expect(race(own: OwnWeek(planned: 2), members)?.me.planned == 3)
+        #expect(race(own: OwnWeek(planned: 6), members)?.friend.planned == 4)
     }
 
     @Test("an invite waits on whoever hasn't answered")

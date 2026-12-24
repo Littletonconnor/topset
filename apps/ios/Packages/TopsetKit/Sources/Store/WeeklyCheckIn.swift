@@ -64,6 +64,9 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         }
     }
 
+    /// Whether any goal has enough sessions to say how it is going.
+    public var hasGoalProgress: Bool { goals.contains { $0.progress != nil } }
+
     /// "3 of 4 goals on pace", "Both goals on pace", "4 of 4 days"; nil with nothing to count.
     public var verdict: String {
         let counted = goals.filter { $0.progress != nil }

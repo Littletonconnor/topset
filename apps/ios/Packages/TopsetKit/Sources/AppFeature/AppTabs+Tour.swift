@@ -17,29 +17,38 @@ extension AppTabs {
             let day = ProgramBook(context: context).activeProgram()?.current?.plan.days.first
             let log = WorkoutLog(context: context)
             workout = day.map { log.start($0, for: athlete) } ?? log.start()
-        } else if screen == "exercise" {
-            sheet = .exercise("barbell-bench-press")
-        } else if screen == "changelog" {
-            sheet = .changeLog
-        } else if screen.hasPrefix("friend-invite") {
-            sheet = .friendInvite("DEM0R1LEY1")
-        } else if screen == "checkin" {
-            Task { await openLatestCheckIn() }
-        } else if screen == "connect" {
-            sheet = .connectAI
-        } else if screen == "review",
-            let draft = Diagnostics.attempt({ try context.fetch(ProgramQuery.pendingProposals()) })?.first
-        {
-            sheet = .review(draft.id)
+        } else if let page = ScreenTour.page(in: "guide").flatMap(GuidePage.init(rawValue:)) {
+            practice = PracticeStart(page: page)
+        } else {
+            sheet = tourSheet(screen)
+            if screen == "checkin" { Task { await openLatestCheckIn() } }
+        }
+    }
+
+    /// The sheet a screen's name opens; nil for a name with none.
+    private func tourSheet(_ screen: String) -> AppSheet? {
+        switch screen {
+        case "health": return .health
+        case "gym": return .gym
+        case "import": return .importHistory
+        case "exercise": return .exercise("barbell-bench-press")
+        case "changelog": return .changeLog
+        case "connect": return .connectAI
+        case "review":
+            let drafts = Diagnostics.attempt { try context.fetch(ProgramQuery.pendingProposals()) }
+            return (drafts?.first).map { .review($0.id) }
+        default: return screen.hasPrefix("friend-invite") ? .friendInvite("DEM0R1LEY1") : nil
         }
     }
 }
 
 extension AppTabs {
-    /// A block that ended starts the next one, as its check-in said: the review
-    /// is worked out off the main actor, the start written here. Then a
-    /// program day logged before its start moves the start.
+    /// A program waiting for its first day takes over on it. A block that ended
+    /// starts the next one, as its check-in said: the review is worked out off
+    /// the main actor, the start written here. Then a program day logged before
+    /// its start moves the start.
     func catchUpProgram() async {
+        ProgramBook(context: context).startWaiting()
         let ended = await BlockReviewer.ended(in: context.container, at: .now)
         let book = ProgramBook(context: context)
         if let ended { book.startNextBlock(ended) }

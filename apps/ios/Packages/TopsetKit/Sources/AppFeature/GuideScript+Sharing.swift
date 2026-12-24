@@ -112,7 +112,8 @@ extension GuideScript {
                 String(localized: "It starts Monday"),
                 String(
                     localized:
-                        "Your current program runs until then. Undo it any time in Programs, under Change log.")
+                        "Your current program runs until then. Undo it any time from Change log, in your program's ⋯ menu."
+                )
             )
         case .putAway:
             (
@@ -120,13 +121,5 @@ extension GuideScript {
                 String(localized: "A draft stays on Today until you answer it. Your plan is the same until then.")
             )
         }
-    }
-
-    var today: Words {
-        (
-            String(localized: "You're ready to train"),
-            String(
-                localized: "Programs has your plan, History has every lift, and You has your settings and this guide.")
-        )
     }
 }

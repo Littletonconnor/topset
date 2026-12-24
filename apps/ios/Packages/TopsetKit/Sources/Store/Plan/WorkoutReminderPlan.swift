@@ -44,13 +44,16 @@ public struct WorkoutReminderPlan: Sendable {
     public static let daysAhead = 28
 
     var program: Running?
+    /// The program that takes over on its first day.
+    var waiting: Running?
     /// The weekdays the lifter said they train.
     var trainingDays: [Weekday]
     /// Minutes after midnight.
     var minutes: Int
 
-    public init(program: Running?, trainingDays: [Weekday], minutes: Int) {
+    public init(program: Running?, waiting: Running? = nil, trainingDays: [Weekday], minutes: Int) {
         self.program = program
+        self.waiting = waiting
         self.trainingDays = trainingDays
         self.minutes = minutes
     }
@@ -59,7 +62,7 @@ public struct WorkoutReminderPlan: Sendable {
     /// - Parameter trainedToday: a workout is already logged today.
     public func reminders(now: Date, trainedToday: Bool, calendar: Calendar = .current) -> [Reminder] {
         // On any days, each week's days still to do, handed out in order.
-        var left: [Int: [ProgramDay]] = [:]
+        var left: [Date: [ProgramDay]] = [:]
         var found: [Reminder] = []
         for offset in 0..<Self.daysAhead {
             guard let date = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
@@ -67,15 +70,17 @@ public struct WorkoutReminderPlan: Sendable {
                 at > now, offset > 0 || !trainedToday
             else { continue }
             let trains = trains(on: date, calendar: calendar)
-            guard let program, program.calendar.isInProgram(date) else {
+            guard let program = [waiting, program].compactMap(\.self).first(where: { $0.calendar.isInProgram(date) })
+            else {
                 if trains { found.append(Reminder(at: at, day: nil)) }
                 continue
             }
             let week = program.calendar.week(of: date)
             if ProgramCalendar.runsOnAnyDays(program.days) {
-                var days = left[week] ?? program.toDo(week: week)
+                let start = program.calendar.firstDate(week: week)
+                var days = left[start] ?? program.toDo(week: week)
                 if trains, !days.isEmpty { found.append(Reminder(at: at, day: days.removeFirst().name)) }
-                left[week] = days
+                left[start] = days
             } else if let day = setDay(on: date, week: week, in: program, calendar: calendar) {
                 found.append(Reminder(at: at, day: day.name))
             }

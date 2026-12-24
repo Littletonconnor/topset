@@ -7,15 +7,15 @@ import Training
 /// What you lifted on one day: each lift once with its sets as one line per
 /// weight and what moved since it last ran, and the workout names on one
 /// quiet line. Tap a lift for its page; ⋯,
-/// or a long press on an exercise, repeats, notes, shares or deletes a workout. Do
+/// or a long press on an exercise, edits, repeats, notes, shares or deletes a workout. Do
 /// this again at the foot starts the day's workout fresh, with today's targets. Reads the phone's database only.
 struct DaySheet: View {
     let key: String
     let date: Date
     /// Starts a workout like this one; the sheet closes first.
     let onAgain: (Workout) -> Void
-    /// The share card for one of the day's workouts, drawn by `AppFeature`.
-    let share: (ShareMoment) -> AnyView
+    /// The share card and Edit sets for one of the day's workouts, drawn by `AppFeature`.
+    let links: PastWorkoutLinks
 
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
@@ -29,6 +29,8 @@ struct DaySheet: View {
     /// The workout whose note is being typed.
     @State var noting: Workout?
     @State var note = ""
+    /// The workout whose sets are being edited.
+    @State var editing: Workout?
     /// The workout whose share card is open.
     @State var sharing: ShareMoment?
     /// Made when the day's workouts change, so drawing only reads.
@@ -52,9 +54,9 @@ struct DaySheet: View {
     static var firstDetent: PresentationDetent { .fraction(0.62) }
 
     init(
-        key: String, date: Date, share: @escaping (ShareMoment) -> AnyView, onAgain: @escaping (Workout) -> Void
+        key: String, date: Date, links: PastWorkoutLinks, onAgain: @escaping (Workout) -> Void
     ) {
-        self.share = share
+        self.links = links
         self.key = key
         self.date = date
         self.onAgain = onAgain
@@ -97,7 +99,8 @@ struct DaySheet: View {
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
         }
-        .sheet(item: $sharing) { moment in share(moment) }
+        .sheet(item: $sharing) { moment in links.share(moment) }
+        .sheet(item: $editing) { workout in links.edit(workout) }
         .presentationDetents([Self.firstDetent, .large], selection: $detent)
         .presentationDragIndicator(.visible)
         .onChange(of: path.isEmpty) { _, isEmpty in
@@ -176,22 +179,6 @@ struct DaySheet: View {
     private func workoutsWith(_ lift: DaySummary.Lift) -> [Workout] {
         workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }
     }
-
-    @ViewBuilder
-    private var notes: some View {
-        let written = workouts.compactMap(\.note)
-        if !written.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                SectionLabel("Note")
-                Card {
-                    Text(verbatim: written.joined(separator: "\n\n"))
-                        .font(.topsetBody)
-                        .foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
-    }
 }
 
 extension DaySheet {
@@ -203,6 +190,22 @@ extension DaySheet {
                 first.id, title: Text("^[\(summary.lifts.count) lift](inflect: true)"),
                 detail: workouts.map(\.startedAt).min().map { Text($0, format: .dateTime.hour().minute()) },
                 size: .strip, light: TrailLight(at: workouts.map(\.startedAt).min() ?? date))
+        }
+    }
+
+    @ViewBuilder
+    fileprivate var notes: some View {
+        let written = workouts.compactMap(\.note)
+        if !written.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                SectionLabel("Note")
+                Card {
+                    Text(verbatim: written.joined(separator: "\n\n"))
+                        .font(.topsetBody)
+                        .foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
     }
 }

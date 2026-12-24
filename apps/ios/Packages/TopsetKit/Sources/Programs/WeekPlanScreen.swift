@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
@@ -12,8 +13,18 @@ struct WeekPlanScreen: View {
     let onDay: (String) -> Void
     let onNext: () -> Void
 
+    @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
+
     var body: some View {
         List {
+            if draft.hasEmptyDays {
+                Section {
+                    fillRow
+                        .listRowBackground(Palette.surface1)
+                } header: {
+                    header
+                }
+            }
             Section {
                 ForEach(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
                     Button {
@@ -24,7 +35,7 @@ struct WeekPlanScreen: View {
                     .listRowBackground(Palette.surface1)
                 }
             } header: {
-                StepHeader(step: 2, title: "Your week", lift: draft.plan.leadLift ?? draft.goal.liftID)
+                if !draft.hasEmptyDays { header }
             } footer: {
                 Text(verbatim: "\(dayCount). Tap one to choose its exercises.")
             }
@@ -55,6 +66,35 @@ struct WeekPlanScreen: View {
                 .disabled(!draft.isComplete)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+        }
+    }
+
+    private var fillRow: some View {
+        Button(action: fill) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Fill these days for me").foregroundStyle(Palette.ink)
+                    Text("Lifts, sets and reps for your goal and gym. Change any of them.")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+            } icon: {
+                RowIcon("wand.and.stars")
+            }
+        }
+    }
+
+    private var header: some View {
+        StepHeader(step: 2, title: "Your week", lift: draft.plan.leadLift ?? draft.goal.liftID)
+    }
+
+    /// The ready-made week for the lifter's goal, fitted off the main actor.
+    private func fill() {
+        let input = draft.fillInput(athletes.first)
+        let want = draft.fillWant
+        Task {
+            guard let ready = await ReadyProgram.find(want, for: input) else { return }
+            Motion.animate(.layout) { draft.fillEmptyDays(from: ready.plan) }
+            Diagnostics.note("empty days filled", area: "programs", ["days": .int(draft.plan.days.count)])
         }
     }
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// sentences, and Back and Next. It wears the night sky in light and dark
 /// mode, so it never reads as part of the screen it talks about. Next is grey until the
 /// page's thing was tried, then blue, and works either way. Over the keypad
-/// it keeps its words and Skip, with no Back or Next.
+/// it keeps its words and Close, with no Back or Next.
 struct GuideCard: View {
     let practice: Practice
     let card: Practice.Card
@@ -21,15 +21,13 @@ struct GuideCard: View {
             HStack {
                 Text(verbatim: card.step).font(.topsetFootnote).monospacedDigit().foregroundStyle(Self.quiet)
                 Spacer(minLength: Space.s2)
-                if let leave = card.leave {
-                    Button(action: practice.onLeave) {
-                        Text(verbatim: leave).font(.topsetCallout).foregroundStyle(Self.quiet)
-                            .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .trailing)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("guide-leave")
+                Button(action: practice.onLeave) {
+                    Text(verbatim: card.leave).font(.topsetCallout).foregroundStyle(Self.quiet)
+                        .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .trailing)
+                        .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("guide-leave")
             }
             .frame(minHeight: HitTarget.min)
             Text(verbatim: card.title)

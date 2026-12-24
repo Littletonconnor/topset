@@ -130,26 +130,41 @@ struct StepHeader: View {
     }
 }
 
-/// No planned week (deload when lifts stall), or one deload week inside the program.
+/// No planned week (deload when lifts stall), or a row for each deload week
+/// inside the program, so changing one never drops another.
 struct DeloadPicker: View {
     @Binding var plan: ProgramSpec
 
     var body: some View {
-        Picker("Deload", selection: week) {
-            Text("When lifts stall").tag(Int?.none)
-            ForEach(1...max(1, plan.weeks), id: \.self) { week in
-                Text(verbatim: "Week \(week)").tag(Int?.some(week))
+        let weeks = plan.deload?.weeks.sorted() ?? []
+        ForEach(0..<max(1, weeks.count), id: \.self) { index in
+            Picker(index == 0 ? "Deload" : "Deload \(index + 1)", selection: week(at: index, of: weeks)) {
+                Text(weeks.count > 1 ? "None" : "When lifts stall").tag(Int?.none)
+                ForEach(1...max(1, plan.weeks), id: \.self) { week in
+                    if !weeks.contains(week) || weeks[index] == week {
+                        Text(verbatim: "Week \(week)").tag(Int?.some(week))
+                    }
+                }
             }
         }
     }
 
-    private var week: Binding<Int?> {
+    private func week(at index: Int, of weeks: [Int]) -> Binding<Int?> {
         Binding(
-            get: { plan.deload?.weeks.first },
-            set: { week in
-                plan.deload = week.map { PlanDeload(weeks: [$0], setsDelta: plan.deload?.setsDelta ?? -1) }
-            }
+            get: { weeks.indices.contains(index) ? weeks[index] : nil },
+            set: { plan.deload = Self.moving(plan.deload, at: index, to: $0) }
         )
+    }
+
+    /// The deload with one of its weeks, in order, moved or taken out; nil once none is left.
+    static func moving(_ deload: PlanDeload?, at index: Int, to week: Int?) -> PlanDeload? {
+        var weeks = deload?.weeks.sorted() ?? []
+        if weeks.indices.contains(index) { weeks.remove(at: index) }
+        if let week { weeks.append(week) }
+        guard !weeks.isEmpty else { return nil }
+        var moved = deload ?? PlanDeload(weeks: [])
+        moved.weeks = Set(weeks).sorted()
+        return moved
     }
 }
 

@@ -44,7 +44,7 @@ struct VersionScreen: View {
 
     private var version: ProgramVersion? { program.versions.first { $0.number == number } }
     private var previous: ProgramVersion? { program.versions.first { $0.number == number - 1 } }
-    private var isCurrent: Bool { program.current?.number == number && program.status == .active }
+    private var isCurrent: Bool { program.current?.number == number && program.isInUse }
 
     private func content(_ version: ProgramVersion, review: PlanReview) -> some View {
         ScrollView {
@@ -115,7 +115,7 @@ struct VersionScreen: View {
     /// Undo for the current version, go back for an older one, nothing for
     /// version 1 of the running program or any version of an ended one.
     private func action(_ version: ProgramVersion) -> Action? {
-        guard program.status == .active, let current = program.current else { return nil }
+        guard program.isInUse, let current = program.current else { return nil }
         let next = current.number + 1
         if isCurrent {
             guard let previous else { return nil }

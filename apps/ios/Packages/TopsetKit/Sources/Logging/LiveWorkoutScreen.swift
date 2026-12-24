@@ -84,6 +84,8 @@ struct LiveWorkoutScreen: View {
     /// The first lift here back after weeks away, read with `calibrating`:
     /// it alone opens with "First day back".
     @State var firstBackFromBreak: WorkoutExercise.ID?
+    /// Lifts swapped away from on this weekday lately, read with `calibrating`; see `TakenLifts`.
+    @State var oftenTaken: Set<String> = []
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
     /// The row the pager rests on, following `open`; see `pager`.
@@ -203,7 +205,7 @@ struct LiveWorkoutScreen: View {
         WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
     }
 
-    private var hasLogged: Bool { workout.exercises.contains { $0.sets.contains { $0.isLogged } } }
+    var hasLogged: Bool { workout.exercises.contains { $0.sets.contains { $0.isLogged } } }
 
     func label(of set: WorkoutSet) -> String {
         WorkoutProgress.label(of: set, in: set.exercise?.orderedSets ?? [set])

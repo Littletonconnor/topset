@@ -34,6 +34,7 @@ struct SetCard: View {
 
     @Environment(\.effortScale) private var effort
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.setCardMoved) private var moved
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -59,6 +60,11 @@ struct SetCard: View {
         .cardSurface()
         .motion(.tap, value: typing?.field)
         .setGestures(set, actions: actions)
+        .onGeometryChange(for: CheckPlace.Span.self) {
+            CheckPlace.Span($0)
+        } action: {
+            moved(set.id, $0)
+        }
     }
 
     private var header: some View {

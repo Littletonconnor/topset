@@ -10,7 +10,8 @@ import type { Exposure } from "@topset/training/exposures.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import type { Caller, Deps } from "./caller.ts";
 import type { Lifter } from "./friendFigures.ts";
-import { loadLifters, plannedIn } from "./friendLoad.ts";
+import { loadLifters } from "./friendLoad.ts";
+import { plannedIn } from "./friendPlan.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 
 /** How far before the month a lift's earlier best is looked for. */

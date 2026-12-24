@@ -1,0 +1,36 @@
+import CoreGraphics
+
+/// Where a block's pins and plates stand in their picture.
+struct StackShape: Equatable {
+    let size: CGSize
+    let weeks: Int
+    /// The plates a full week holds.
+    let planned: Int
+
+    static let margin: CGFloat = 12
+
+    /// The line the pins stand on, with room under it for the week numbers.
+    var ground: CGFloat { size.height - 46 }
+
+    /// The width a week has for its stack, its number and a tap.
+    var column: CGFloat { max(size.width - 2 * Self.margin, 0) / CGFloat(max(weeks, 1)) }
+
+    /// The middle of a week's pin: week 1 is 1.
+    func across(_ week: Int) -> CGFloat { Self.margin + column * (CGFloat(week) - 0.5) }
+
+    /// One plate, lying flat. A full stack stays clear of the words over it.
+    var plate: CGSize {
+        CGSize(width: min(column * 0.8, 52), height: min(18, size.height * 0.38 / CGFloat(max(planned, 1))))
+    }
+
+    /// A pin's top: a little above a full stack.
+    var top: CGFloat { ground - 3 - plate.height * CGFloat(planned) - 5 }
+
+    /// A plate on a week's pin, `place` 0 at the foot. An easy week's is smaller.
+    func plate(week: Int, place: Int, easy: Bool) -> CGRect {
+        let width = plate.width * (easy ? 0.7 : 1)
+        return CGRect(
+            x: across(week) - width / 2, y: ground - 3 - plate.height * CGFloat(place + 1) + 0.7, width: width,
+            height: max(plate.height - 1.4, 1))
+    }
+}

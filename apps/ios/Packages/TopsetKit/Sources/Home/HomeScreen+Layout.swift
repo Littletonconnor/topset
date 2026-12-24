@@ -71,15 +71,18 @@ extension HomeScreen {
         }
         let snapshot = HomeSnapshot(
             program: activeProgram, thisWeek: recent.filter { interval.contains($0.startedAt) }, recent: recent,
-            now: now, changes: changes ?? [])
+            now: now, changes: changes ?? [], offers: offersFromLog)
         today = snapshot.today
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         // The check-in reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
-        opening = activeProgram.flatMap { program in
-            today.opens(now: now).map { ProgramBook(context: context).opening($0.day, in: program, on: $0.date) }
+        // Back from a break, last week's empty check-in can wait.
+        if case .back = today { checkIn = nil }
+        opening = today.opens(now: now).map { next in
+            activeProgram.map { ProgramBook(context: context).opening(next.day, in: $0, on: next.date) }
+                ?? OpeningDay(day: next.day)
         }
         beat = opening.flatMap { opening in
             // A lighter session has nothing to beat.
@@ -90,6 +93,14 @@ extension HomeScreen {
         }
         built = true
         grow()
+    }
+
+    /// A break to come back from, or a workout to do again. Neither while a
+    /// returning lifter's workouts are still on their way back.
+    private var offersFromLog: (layoff: Layoff?, again: NextAgain?) {
+        guard restoredSoFar == nil else { return (nil, nil) }
+        if let activeProgram { return (ProgramBook(context: context).layoff(of: activeProgram, at: now), nil) }
+        return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first))
     }
 
     /// A lighter week to take after two stalls, under Today's card.

@@ -14,6 +14,12 @@ public struct ExerciseBest: Sendable, Equatable {
 }
 
 enum ExerciseBests {
+    /// The same as `find`, on a context of its own off the main actor.
+    @concurrent
+    static func load(for exerciseIDs: Set<String>, from container: ModelContainer) async -> [String: ExerciseBest] {
+        find(for: exerciseIDs, in: ModelContext(container))
+    }
+
     /// Each lift's best over every finished workout on the phone. A lift the
     /// catalog doesn't know, or with nothing that counts, is left out.
     static func find(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: ExerciseBest] {

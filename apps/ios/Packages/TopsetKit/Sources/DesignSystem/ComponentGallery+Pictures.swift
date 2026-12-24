@@ -63,13 +63,12 @@ extension ComponentGallery {
         }
     }
 
-    @MainActor static var blockClimbs: some View {
+    @MainActor static var blockStacks: some View {
         VStack(spacing: Space.s3) {
-            BlockClimb(weeks: 8, easy: [4, 8], current: 3, light: .day) {
-                Circle().fill(Palette.plateBlue).frame(width: 34, height: 34)
-            }
-            BlockClimb(weeks: 12, easy: [6, 12], current: nil, light: .dusk) { EmptyView() }
-            BlockClimb(weeks: 6, easy: [], current: 6, done: true, light: .night) { EmptyView() }
+            BlockStacks(done: [5, 4, 2, 0, 0, 0, 0, 0], planned: 5, easy: [4, 8], current: 3, light: .day)
+            BlockStacks(
+                done: Array(repeating: 0, count: 12), planned: 3, easy: [6, 12], current: nil, light: .dusk)
+            BlockStacks(done: [4, 4, 4, 4, 3, 4], planned: 4, easy: [], current: nil, light: .night)
         }
         .frame(height: 700)
     }

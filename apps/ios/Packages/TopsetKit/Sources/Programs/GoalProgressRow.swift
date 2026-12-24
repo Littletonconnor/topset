@@ -62,9 +62,11 @@ struct GoalBar: View {
     }
 }
 
-/// One highlight: what happened, why it matters, and its next step as a pill.
+/// One highlight: what happened, why it matters, and its next step as a pill, which reads Done once used.
 struct HighlightRow: View {
     let item: CheckInHighlight
+    /// Whether its button was used, so it can't change the program twice.
+    var isDone = false
     let act: (CheckInHighlight) -> Void
 
     var body: some View {
@@ -75,7 +77,11 @@ struct HighlightRow: View {
                 Text(verbatim: text.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: text.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                if let button = text.button {
+                if isDone {
+                    Label("Done", systemImage: "checkmark")
+                        .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
+                        .padding(.top, Space.s1)
+                } else if let button = text.button {
                     Button(button) { act(item) }
                         .buttonStyle(.pill)
                         .padding(.top, Space.s1)

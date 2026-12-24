@@ -122,6 +122,8 @@ extension ExerciseHistory {
         public let sharedDayIDs: Set<String>
         /// The best estimate ever, which picks the next milestone.
         public let bestLb: Double?
+        /// The heaviest set or most reps of each session, for a lift without an estimate.
+        public let climb: Climb?
         /// Breaks of three weeks or more inside the window.
         public let gaps: [Gap]
         /// Each step's best set, and the set behind each step's line, as
@@ -143,7 +145,9 @@ extension ExerciseHistory {
             work = history.work(since: start)
             sharedDayIDs = history.sharedDayIDs
             bestLb = history.bestE1RMLb
-            gaps = ExerciseHistory.gaps(steps.map(\.date))
+            let climb = history.climb(since: start)
+            self.climb = climb
+            gaps = ExerciseHistory.gaps(climb?.points.map(\.date) ?? steps.map(\.date))
             let ids = Set(steps.map(\.id) + steps.map(\.trendID))
             let pairs = history.sessions.filter { ids.contains($0.id) }
                 .compactMap { session in session.bestSetText.map { (session.id, $0) } }

@@ -2,8 +2,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Next time: every weight that moves, up then down, then one row that shows
-/// the lifts repeating theirs. That row starts open over the first few
+/// Next time: every weight that moves, up then down, then the lift that
+/// repeats its own, or one row that shows them all when there are more. That row starts open over the first few
 /// workouts and when nothing moves, so the section always names a weight.
 /// Each lift opens its sheet.
 struct NextTimeSection: View {
@@ -40,8 +40,10 @@ struct NextTimeSection: View {
                     }
                     if !next.same.isEmpty {
                         if !next.moving.isEmpty { Divider() }
-                        sameToggle(count: next.same.count)
-                        if showingSame {
+                        if next.foldsSame { sameToggle(count: next.same.count) }
+                        if !next.foldsSame, let lift = next.same.first {
+                            liftButton(lift)
+                        } else if showingSame {
                             ForEach(next.same) { lift in
                                 Divider()
                                 liftButton(lift)

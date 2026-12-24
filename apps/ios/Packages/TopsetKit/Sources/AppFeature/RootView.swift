@@ -10,7 +10,7 @@ import SwiftUI
 import Training
 import UserNotifications
 
-/// The app's root: onboarding until setup is finished, the guide once, then the tabs. Setup
+/// The app's root: onboarding until setup is finished, then the tabs. Setup
 /// reopens on its unfinished step after a quit, and from About › Show the
 /// welcome again.
 struct RootView: View {
@@ -21,16 +21,12 @@ struct RootView: View {
     private let permissions: SystemPermissions
     private let signIn: any SignInService
 
-    @Environment(\.modelContext) var context
+    @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     /// Where onboarding's last step asked to go, for the tabs to open.
-    @State var handoff: OnboardingResult?
+    @State private var handoff: OnboardingResult?
     /// Set while the account or all data is deleted, so no screen reads a deleted row.
     @State private var deleting = false
-    /// The guide's page, from the end of setup until it is finished or skipped.
-    @State var guidePage = GuidePage.reopened
-    /// The guide's last card, over the real Today.
-    @State var todayGuide: Practice?
 
     /// - Parameters:
     ///   - version: shown in Settings, such as "1.0 (1)".
@@ -53,9 +49,6 @@ struct RootView: View {
         Group {
             if deleting {
                 Palette.bg.ignoresSafeArea()
-            } else if let athlete = athletes.first, athlete.setupStep == nil, let guidePage, guidePage != .today {
-                GuideFlow(athlete: athlete, start: guidePage, onTurn: turnGuide, onLeave: endGuide)
-                    .motionTransition(.fade)
             } else if let athlete = athletes.first, athlete.setupStep == nil {
                 AppTabs(
                     athlete: athlete,
@@ -66,30 +59,23 @@ struct RootView: View {
                     permissions: permissions,
                     signIn: signIn,
                     handoff: $handoff,
-                    guide: todayGuide,
                     onLeave: { leave($0) }
                 )
                 .motionTransition(.fade)
             } else {
-                OnboardingFlow(resumeStep: athletes.first?.setupStep, signIn: signIn, permissions: permissions) {
-                    finishSetup($0)
-                }
-                .pageWidth()
-                .motionTransition(.fade)
+                OnboardingFlow(resumeStep: athletes.first?.setupStep, signIn: signIn) { handoff = $0 }
+                    .pageWidth()
+                    .motionTransition(.fade)
             }
         }
         .motion(.enter, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
-        .motion(.enter, value: guidePage == nil || guidePage == .today)
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
         // Every haptic and sound reads You › Sounds and haptics from here.
         .environment(\.cueSettings, CueSettings(athletes.first?.preferences))
         // Every avatar, the lifter's and their friends', reads its photo from here.
         .profilePhoto()
         .friendPhotos()
-        .onAppear {
-            PerfProbe.mark("first_frame")
-            if guidePage == .today { showTodayGuide() }
-        }
+        .onAppear { PerfProbe.mark("first_frame") }
         // Every load on screen reads the lifter's unit from here.
         .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in
             WeightUnitSetting.shared.unit = unit ?? .pounds
@@ -132,9 +118,8 @@ struct RootView: View {
         Profile(context: context).deleteEverything()
         ProgressPhotos().deleteAll()
         ProfilePhoto.shared.remove()
-        GuideProgress().forget()
-        guidePage = nil
-        todayGuide = nil
+        StarterRow.forget()
+        TakenLifts.forget()
     }
 
     /// Closes the tabs, deletes every workout, program and report on this

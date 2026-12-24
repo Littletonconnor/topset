@@ -70,15 +70,13 @@ struct AboutScreen: View {
                     "Show the welcome again?", isPresented: $confirmingReplay, titleVisibility: .visible
                 ) {
                     Button("Show setup") {
-                        // They have had the guide, so setup ends on Today as before.
-                        GuideProgress().markSeen()
                         Profile(context: context).replaySetup(for: athlete)
                     }
                 } message: {
-                    Text("Setup opens with your answers filled in. Your training stays.")
+                    Text("Your answers are filled in, and your training stays.")
                 }
         } footer: {
-            Text("Setup opens with your answers filled in. Your training stays.")
+            Text("Your answers are filled in, and your training stays.")
         }
     }
 

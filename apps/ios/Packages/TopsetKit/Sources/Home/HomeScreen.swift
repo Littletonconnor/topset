@@ -13,6 +13,12 @@ public enum HomeRoute: Equatable, Sendable {
     case programs
     /// Today's day from the active program.
     case startDay(ProgramDay)
+    /// A past workout's lifts again, at today's weights.
+    case doAgain(workoutID: String)
+    /// The program goes on after a break, from the week it was left in.
+    case pickUp
+    /// The program from week 1 again, starting today.
+    case startFresh
     /// An AI's draft, on its review screen.
     case review(proposalID: String)
     /// An exercise's history and chart.
@@ -23,6 +29,12 @@ public enum HomeRoute: Equatable, Sendable {
     case connectHealth
     /// Connect your AI's three screens.
     case connectAI
+    /// The guide's practice pages.
+    case practice
+    /// Bring workouts from another app.
+    case importHistory
+    /// The gym suggested weights snap to.
+    case gym
     /// One of the AI's saved reports.
     case report(id: String)
     /// The History tab, from the Calendar and Consistency widgets.
@@ -65,10 +77,12 @@ public struct HomeScreen: View {
     /// friend, then challenges and a row into Friends. `AppFeature` builds it,
     /// since features never import each other.
     let friends: () -> AnyView
+    /// A race a friend is waiting for an answer to, and one just over, under Today's card.
+    let waitingFriends: () -> AnyView
 
     @Environment(\.modelContext) var context
     @Environment(\.openURL) var openURL
-    @Query private var running: [Workout]
+    @Query var running: [Workout]
     @Query var recent: [Workout]
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
@@ -112,23 +126,28 @@ public struct HomeScreen: View {
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
     @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
+    /// What a new lifter has done of Today's offers under the workout.
+    @AppStorage(StarterRow.doneKey) var starterDone = ""
     /// The recaps opened so far, whose rows have left Highlights.
     @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.practice) var practice
     @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 
     public init(
         now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil,
         friends: @escaping () -> AnyView = { AnyView(EmptyView()) },
+        waitingFriends: @escaping () -> AnyView = { AnyView(EmptyView()) },
         onRoute: @escaping (HomeRoute) -> Void
     ) {
         self.now = now
         self.restoredSoFar = restoredSoFar
         self.friends = friends
+        self.waitingFriends = waitingFriends
         self.onRoute = onRoute
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
@@ -151,6 +170,8 @@ public struct HomeScreen: View {
             if built, running.isEmpty { todayCard }
             offers
             waiting
+            waitingFriends()
+            starter
             if built { sections }
         }
         .padding(.horizontal, Space.s4)
@@ -199,7 +220,9 @@ public struct HomeScreen: View {
     private var headerButtons: some View {
         MoreMenu {
             Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
-            Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
+            if !connections.isEmpty {
+                Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
+            }
         }
     }
 
@@ -214,34 +237,6 @@ public struct HomeScreen: View {
     var activeProgram: Store.Program? { programs.first { $0.status == .active } }
 }
 
-/// Today's Start at the largest text sizes, and Home's quiet status lines above the card.
-extension HomeScreen {
-    /// Start in reach without scrolling past every lift.
-    @ViewBuilder
-    fileprivate var pinnedStart: some View {
-        if built, running.isEmpty, TodayCard.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: !connections.isEmpty, onRoute: onRoute)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-        }
-    }
-
-    /// While a returning lifter's workouts come back from their account.
-    func restoringLine(_ count: Int) -> some View {
-        Group {
-            if count == 0 {
-                Label("Restoring your workouts", systemImage: "arrow.down")
-            } else {
-                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
-            }
-        }
-        .font(.topsetFootnote)
-        .foregroundStyle(Palette.ink2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Space.s1)
-    }
-}
-
 #Preview {
     HomeScreen { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
@@ -253,7 +248,7 @@ extension HomeRoute {
     /// Bodyweight widget into Body. The rest switch tabs or slide.
     public var zoomID: String? {
         switch self {
-        case .startWorkout, .startDay: "home-today"
+        case .startWorkout, .startDay, .doAgain: "home-today"
         case .exercise(let id): "home-exercise-\(id)"
         case .body: "home-body"
         default: nil
