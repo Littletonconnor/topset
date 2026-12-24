@@ -93,16 +93,12 @@ async function workoutsOf(deps: Deps, caller: Caller, shown: Workouts): Promise<
   const reader = caller.athleteId;
   return heads.map(({ person, head }) => {
     const by = cheered.get(cheerKey({ owner: person.lifter.id, sessionId: head.id })) ?? [];
-    const lifts = [...person.lifter.history.entries()].flatMap(([exerciseId, exposures]) =>
-      exposures
-        .filter((e) => e.local_date === head.localDate)
-        .slice(0, 1)
-        .map((e) => ({
-          exercise_id: exerciseId,
-          top_set: person.shares.weights ? topSetOf(e.top_set) : null,
-          new_best: (person.lifter.prs.get(`${head.id}:${exerciseId}`) ?? []).includes("e1rm"),
-        })),
-    );
+    // This session's own lifts: a walk on the day of a workout shows only the walk.
+    const lifts = (person.lifter.lifts.get(head.id) ?? []).map((lift) => ({
+      exercise_id: lift.exercise_id,
+      top_set: person.shares.weights ? topSetOf(lift.top_set) : null,
+      new_best: lift.prs.some((hit) => hit.kind === "e1rm"),
+    }));
     return {
       session_id: head.id,
       athlete_id: person.lifter.id,

@@ -76,6 +76,10 @@ On the next TestFlight build.
       rate strap on, if you have one), swipe to Splits and the Map, Pause,
       End. Check the distance, mile time, splits and heart rate on the summary
       and in Health.
+- [ ] 🙋 **Your path on the map** (since 23 Dec; thread "Show your path on the
+      map"): start an outdoor walk and swipe to the Map. A blue line should
+      show from the first steps, and the map should move out as you go, with
+      the whole path above the bar.
 - [ ] 🙋 **A run that survives** (since 22 Dec; thread "Never lose a run in
       progress"): start an outdoor walk with music playing and lock the phone.
       The Lock Screen should show time, distance and mile time moving, and

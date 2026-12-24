@@ -22,10 +22,12 @@ function workoutsDone({ lifter }: Person): WorkoutHead[] {
 }
 
 function setBest({ lifter, shares }: Person, day: string): boolean {
-  const ids = new Set(lifter.recent.filter((head) => head.localDate === day).map((head) => String(head.id)));
   return (
     shares.workouts &&
-    [...lifter.prs.entries()].some(([key, kinds]) => kinds.includes("e1rm") && ids.has(key.split(":")[0] ?? ""))
+    lifter.recent
+      .filter((head) => head.localDate === day)
+      .flatMap((head) => lifter.lifts.get(head.id) ?? [])
+      .some((lift) => lift.prs.some((hit) => hit.kind === "e1rm"))
   );
 }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The top of a page or a sheet: the lifter in the landscape at this hour,
 /// with the first thing the page has to say over the sky. It grows with its
-/// words. At the largest text sizes the picture goes and the words stand on
+/// words, so they stay in the sky and never run into the hills. At the largest text sizes the picture goes and the words stand on
 /// a card.
 public struct SceneCard<Badge: View>: View {
     private let exerciseID: String
@@ -37,13 +37,14 @@ public struct SceneCard<Badge: View>: View {
                 .padding(Space.s4)
                 .cardSurface()
         } else {
-            words(title: light.ink, detail: light.ink)
-                // The lifter stands on the other side.
-                .frame(maxWidth: 204, alignment: .leading)
-                .padding(Space.s4)
-                .frame(maxWidth: .infinity, minHeight: size.height, alignment: .topLeading)
-                .background { LiftScene(exerciseID, light: light, across: 0.79) }
-                .clipShape(.rect(cornerRadius: Radius.xl))
+            InTheSky(size: size) {
+                words(title: light.ink, detail: light.ink)
+                    // The lifter stands on the other side.
+                    .frame(maxWidth: 204, alignment: .leading)
+                    .padding([.top, .horizontal], Space.s4)
+            }
+            .background { LiftScene(exerciseID, light: light, across: 0.79) }
+            .clipShape(.rect(cornerRadius: Radius.xl))
         }
     }
 
@@ -71,13 +72,34 @@ extension SceneCard where Badge == EmptyView {
 }
 
 /// How tall a scene is at the default text size.
-public enum SceneSize: Sendable {
+public nonisolated enum SceneSize: Sendable {
     /// The top of a page.
     case card
     /// The top of a sheet that opens half way or with the keyboard up.
     case strip
 
     var height: CGFloat { self == .card ? 132 : 88 }
+
+    /// How much of a scene is sky, from the top down to the near hills.
+    static let sky = 0.68
+
+    /// How tall the scene is so `words` of this height end above the hills.
+    func height(words: CGFloat) -> CGFloat { max(height, (words / Self.sky).rounded(.up)) }
+}
+
+/// Words at the top of a scene as wide as it's offered, and tall enough that they end in the sky.
+private nonisolated struct InTheSky: Layout {
+    let size: SceneSize
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let words = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? words.width, height: size.height(words: words.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+    }
 }
 
 /// A `SceneCard` as the first section of a form or a list.

@@ -21,7 +21,7 @@ struct BarLayout: Equatable {
     /// Workouts the bar has room for: its plates get thicker as this gets smaller.
     let slots: Int
 
-    /// Points in a millimetre: a stack of plates and its shadow fill the height.
+    /// Points in a millimetre: a stack of plates fills the height.
     var scale: CGFloat { size.height / 505 }
 
     /// The thickest plate that still leaves room for every workout.

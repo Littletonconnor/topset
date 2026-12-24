@@ -50,8 +50,8 @@ export interface Lifter {
   readonly athlete: Profile;
   readonly today: string;
   readonly history: LiftHistory;
-  /** PR kinds by `${sessionId}:${exerciseId}`. */
-  readonly prs: ReadonlyMap<string, readonly string[]>;
+  /** What each session trained, by session id, in the order it was done. */
+  readonly lifts: ReadonlyMap<string, readonly Exposure[]>;
   /** Distinct days with a finished workout, oldest first. */
   readonly days: readonly string[];
   /** The days with a lift in them: a day of only runs and walks isn't one. */

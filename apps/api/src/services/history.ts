@@ -4,7 +4,7 @@
 import { and, asc, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { liftHistory } from "@topset/training/exposures.ts";
-import type { LiftHistory } from "@topset/training/exposures.ts";
+import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
 import type { PrKind } from "@topset/training/prs.ts";
 import type { SetInput } from "@topset/training/types.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
@@ -153,14 +153,15 @@ export async function loadFriendSessions(
 export const historyOf = (loaded: readonly LoggedSession[]): LiftHistory => liftHistory(loaded, trainingCatalog());
 
 /**
- * The PR kinds each session set on each lift, keyed `${sessionId}:${exerciseId}`.
+ * Each session's own lifts by session id, in the order they were done.
  * liftHistory keeps one exposure per session and lift, in loadSessions' order,
  * so the nth session holding a lift is that lift's nth exposure.
  */
-export function prsBySession(loaded: readonly LoggedSession[], history: LiftHistory): Map<string, PrKind[]> {
+export function liftsBySession(loaded: readonly LoggedSession[], history: LiftHistory): Map<string, Exposure[]> {
   const seen = new Map<string, number>();
-  const prs = new Map<string, PrKind[]>();
+  const lifts = new Map<string, Exposure[]>();
   for (const session of loaded) {
+    const own: Exposure[] = [];
     for (const exerciseId of new Set(session.exercises.map((entry) => entry.exercise_id))) {
       const index = seen.get(exerciseId) ?? 0;
       const exposure = history.get(exerciseId)?.[index];
@@ -168,11 +169,18 @@ export function prsBySession(loaded: readonly LoggedSession[], history: LiftHist
         continue;
       }
       seen.set(exerciseId, index + 1);
-      prs.set(
-        `${session.id}:${exerciseId}`,
-        exposure.prs.map((hit) => hit.kind),
-      );
+      own.push(exposure);
     }
+    lifts.set(session.id, own);
   }
-  return prs;
+  return lifts;
+}
+
+/** The PR kinds each session set on each lift, keyed `${sessionId}:${exerciseId}`. */
+export function prsBySession(loaded: readonly LoggedSession[], history: LiftHistory): Map<string, PrKind[]> {
+  return new Map(
+    [...liftsBySession(loaded, history)].flatMap(([sessionId, lifts]) =>
+      lifts.map((lift): [string, PrKind[]] => [`${sessionId}:${lift.exercise_id}`, lift.prs.map((hit) => hit.kind)]),
+    ),
+  );
 }
