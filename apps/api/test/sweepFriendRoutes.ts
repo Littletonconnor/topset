@@ -3,6 +3,7 @@
 // that end a friendship use a lifter who was never added.
 import { FriendsMonth } from "@topset/schema/friendMonth.ts";
 import { Friend, FriendInvite, FriendLink, FriendPage, FriendSharing, FriendsTab } from "@topset/schema/friends.ts";
+import { FriendLifts } from "@topset/schema/friendLifts.ts";
 import { AthleteID, FriendReportID } from "@topset/schema/ids.ts";
 import type { SessionID } from "@topset/schema/ids.ts";
 import { userCaller } from "../src/services/caller.ts";
@@ -127,6 +128,16 @@ export const FRIEND_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
         headers: json(ctx),
         body: JSON.stringify(SHARING),
       }),
+  },
+  "GET /v1/friends/lifts/:exerciseId": {
+    budget: "mcp_read",
+    status: 200,
+    output: FriendLifts,
+    signedIn: true,
+    make: async (ctx) => {
+      await friendOf(ctx);
+      return new Request(`${ctx.url}/v1/friends/lifts/barbell-bench-press`, { headers: ctx.headers });
+    },
   },
   "GET /v1/friends/:id": {
     budget: "mcp_read",

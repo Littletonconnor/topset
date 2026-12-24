@@ -28,6 +28,7 @@ import { failureStatus } from "./failureStatus.ts";
 import { challengeRoutes } from "./friendChallenges.ts";
 import { clubRoutes } from "./clubs.ts";
 import { friendPhotoRoutes } from "./friendPhotos.ts";
+import { friendLiftRoutes } from "./friendLifts.ts";
 import { friendMonthRoutes } from "./friendMonth.ts";
 import { ranWithRoutes } from "./ranWith.ts";
 import { lifterOnly } from "./lifterOnly.ts";
@@ -131,6 +132,7 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .get("/", async (c) => c.json(await friendsTab(deps, c.get("caller"))))
     .route("/", challengeRoutes(options))
     .route("/", friendMonthRoutes(options))
+    .route("/", friendLiftRoutes(options))
     .route("/", friendPhotoRoutes(options))
     .route("/", clubRoutes(options))
     .route("/", ranWithRoutes(options))

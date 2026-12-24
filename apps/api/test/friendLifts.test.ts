@@ -1,0 +1,88 @@
+// Friends on one lift: who shows, their percent, and that dates, weights and
+// body weight each stay with the switch that shares them.
+import { AthleteID, CatalogExerciseID } from "@topset/schema/ids.ts";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { userCaller } from "../src/services/caller.ts";
+import { isFailure } from "../src/services/failures.ts";
+import { friendLifts, showsLoad } from "../src/services/friendLifts.ts";
+import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
+import { friendsTab } from "../src/services/friendReads.ts";
+import { putFriendSharing } from "../src/services/friendships.ts";
+import { newId } from "../src/services/ids.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
+
+const BENCH = CatalogExerciseID.parse("barbell-bench-press");
+const ALL = { days: true, workouts: true, strength: true, weights: true };
+
+let database: TestDatabase;
+
+beforeAll(async () => {
+  database = await createTestDatabase();
+});
+
+afterAll(async () => {
+  await database.drop();
+});
+
+async function pair() {
+  const [ana, ben] = [newId("ath", AthleteID), newId("ath", AthleteID)];
+  await seedWeek3(database.deps, { id: ana, name: "Ana" });
+  await seedWeek3(database.deps, { id: ben, name: "Ben" });
+  const { code } = await getFriendLink(database.deps, userCaller(ben));
+  const added = await acceptFriendInvite(database.deps, userCaller(ana), code);
+  if (isFailure(added)) {
+    throw new Error(added.error.message);
+  }
+  return { ana: userCaller(ana), ben: userCaller(ben) };
+}
+
+const liftOf = async (caller: ReturnType<typeof userCaller>) =>
+  (await friendLifts(database.deps, caller, BENCH)).friends;
+
+it("shows a friend's lift in percent, with no weight in it, until they share weights", async () => {
+  const { ana, ben } = await pair();
+  const [friend] = await liftOf(ana);
+  expect(friend).toMatchObject({ display_name: "Ben", weights: false });
+  expect(friend?.days[0]?.gain_pct).toBe(0);
+  expect(friend?.days.every((day) => day.e1rm_lb === null && day.top_set === null)).toBe(true);
+  expect(friend?.days.map((day) => day.local_date)).toEqual(friend?.days.map((day) => day.local_date).toSorted());
+  await putFriendSharing(database.deps, ben, ALL);
+  const [shared] = await liftOf(ana);
+  expect(shared?.days.every((day) => day.e1rm_lb !== null && day.top_set !== null)).toBe(true);
+});
+
+it("counts the times in the last 4 weeks", async () => {
+  const { ana } = await pair();
+  const [friend] = await liftOf(ana);
+  expect(friend?.times).toBe(friend?.days.length);
+});
+
+it.each(["days", "strength"] as const)("leaves out a friend who doesn't share %s", async (hidden) => {
+  const { ana, ben } = await pair();
+  await putFriendSharing(database.deps, ben, { ...ALL, [hidden]: false });
+  expect(await liftOf(ana)).toEqual([]);
+  const tab = await friendsTab(database.deps, ana);
+  expect(tab.people.find((person) => !person.me)?.lifts).toEqual([]);
+});
+
+it("names the lifts to compare on the Friends tab, so History knows whose it can show", async () => {
+  const { ana } = await pair();
+  const tab = await friendsTab(database.deps, ana);
+  expect(tab.people.find((person) => !person.me)?.lifts).toContain(BENCH);
+});
+
+it("shows nobody who isn't a friend", async () => {
+  const { ana } = await pair();
+  await pair();
+  expect(await liftOf(ana)).toHaveLength(1);
+});
+
+it("never shows a lift whose load is mostly body weight", async () => {
+  const { ana } = await pair();
+  const pullUp = CatalogExerciseID.parse("pull-up");
+  expect(showsLoad(pullUp)).toBe(false);
+  expect(showsLoad(BENCH)).toBe(true);
+  expect(await friendLifts(database.deps, ana, pullUp)).toEqual({ exercise_id: pullUp, friends: [] });
+});

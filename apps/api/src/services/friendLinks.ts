@@ -156,5 +156,6 @@ export async function acceptFriendInvite(deps: Deps, caller: Caller, code: strin
     me: false,
     friends_since: since?.toISOString() ?? null,
     week: null,
+    lifts: [],
   };
 }
