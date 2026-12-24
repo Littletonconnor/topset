@@ -55,10 +55,9 @@ jobs:
   # on one Mac, built optimised. Named so the retry workflow queues it again.
   measure:
     name: build-and-test (measure)
-    # Paused so main gets the free Mac first.
-    if: false
+    if: github.event_name == 'pull_request'
     runs-on: xcode-27
-    timeout-minutes: 240
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
         with:
@@ -75,13 +74,15 @@ jobs:
           cp -R apps/ios/TopsetUITests perf-budgets.json apps/ios/scripts/xcode.sh "$kept/"
           sed -i '' 's/^  ARCHS=arm64$/  ARCHS=arm64 SWIFT_OPTIMIZATION_LEVEL=-O/' "$kept/xcode.sh"
           grep -c "SWIFT_OPTIMIZATION_LEVEL=-O" "$kept/xcode.sh"
-          for look in "before cf3dab1" "drawn 23d4d83" "old 041d44e" "before-again cf3dab1" "drawn-again 23d4d83"; do
+          for look in "before cf3dab1" "before-again same" "now a9cea39" "now-again same"; do
             read -r name ref <<<"$look"
-            git checkout -qf "$ref"
-            rm -rf apps/ios/TopsetUITests
-            cp -R "$kept/TopsetUITests" apps/ios/TopsetUITests
-            cp "$kept/perf-budgets.json" perf-budgets.json
-            cp "$kept/xcode.sh" apps/ios/scripts/xcode.sh
+            if [[ "$ref" != same ]]; then
+              git checkout -qf "$ref"
+              rm -rf apps/ios/TopsetUITests
+              cp -R "$kept/TopsetUITests" apps/ios/TopsetUITests
+              cp "$kept/perf-budgets.json" perf-budgets.json
+              cp "$kept/xcode.sh" apps/ios/scripts/xcode.sh
+            fi
             rm -rf apps/ios/build/perf
             log="$RUNNER_TEMP/$name.log"
             apps/ios/scripts/xcode.sh perf > "$log" 2>&1 || true
