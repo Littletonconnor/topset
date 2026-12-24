@@ -51,11 +51,12 @@
             defer { window.isHidden = true }
             try waitUntil { builds.tab > 0 }
             settle(builds)
+            // SwiftUI may build a view once more the first time it compares it,
+            // so the first change around the tab isn't counted.
+            try changeParent(builds)
 
-            let (tab, parent) = (builds.tab, builds.parent)
-            builds.parentState += 1
-            try waitUntil { builds.parent > parent }
-            settle(builds)
+            let tab = builds.tab
+            for _ in 0..<3 { try changeParent(builds) }
             #expect(builds.tab == tab)
 
             let parentAfter = builds.parent
@@ -67,6 +68,13 @@
             let tabAfter = builds.tab
             builds.inputs.now.addTimeInterval(86_400)
             try waitUntil { builds.tab > tabAfter }
+        }
+
+        private func changeParent(_ builds: Builds) throws {
+            let before = builds.parent
+            builds.parentState += 1
+            try waitUntil { builds.parent > before }
+            settle(builds)
         }
 
         /// Turns the run loop until ten turns pass with nothing built, so a build
