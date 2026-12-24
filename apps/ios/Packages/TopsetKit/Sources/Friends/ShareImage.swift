@@ -3,7 +3,7 @@ import Store
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The card as a PNG, drawn only when the share sheet asks for it: choosing a
+/// The picture as a PNG, drawn only when the share sheet asks for it: choosing a
 /// size, colour or Show weights redraws the live preview, never a 1080-wide
 /// image on the main actor.
 struct ShareImage: Transferable, Sendable {
@@ -12,7 +12,7 @@ struct ShareImage: Transferable, Sendable {
     let moment: ShareMoment
     let name: String
     let size: ShareCard.Size
-    let backdrop: ShareCard.Backdrop
+    let background: ShareCard.Background
     let weights: Bool
 
     static var transferRepresentation: some TransferRepresentation {
@@ -23,7 +23,7 @@ struct ShareImage: Transferable, Sendable {
     @MainActor
     func png() throws -> Data {
         let renderer = ImageRenderer(
-            content: ShareCard(moment: moment, name: name, size: size, backdrop: backdrop, weights: weights))
+            content: ShareCard(moment: moment, name: name, size: size, background: background, weights: weights))
         renderer.scale = 3
         guard let data = renderer.uiImage?.pngData() else {
             Diagnostics.report(Failure.notDrawn, area: "share.card-render")

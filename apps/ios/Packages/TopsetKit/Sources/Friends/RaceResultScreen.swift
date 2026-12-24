@@ -10,7 +10,7 @@ struct RaceResultRoute: Identifiable, Hashable {
 }
 
 /// How a challenge ended, over everything: who won and by how much on the
-/// trail, the mountain or two lines, one tap to go again, and Share. Found by id in the phone's
+/// trail, the mountain or two lines, and one tap to go again. Found by id in the phone's
 /// copy, from its notification, Today, Friends and Past challenges. Closing it
 /// marks the result seen.
 public struct RaceResultScreen: View {
@@ -25,7 +25,6 @@ public struct RaceResultScreen: View {
     @State private var friends: [Race.Side] = []
     @State private var again = Again.offered
     @State private var refusal: String?
-    @State private var sharing: ShareMoment?
     /// The faces set off once the page is open.
     @State private var ready = false
     @State private var panelHeight: CGFloat = 240
@@ -48,18 +47,12 @@ public struct RaceResultScreen: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close, action: close) }
-                if let result {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Share", systemImage: "square.and.arrow.up") { sharing = result.share }
-                    }
-                }
             }
         }
         .pageWidth()
         .environment(\.colorScheme, .dark)
         // The status bar too, which reads the window and not the environment.
         .preferredColorScheme(.dark)
-        .sheet(item: $sharing) { ShareSheet(moments: [$0]) }
         .onChange(of: states.first?.version, initial: true) { read() }
         .task {
             try? await Task.sleep(for: .milliseconds(450))

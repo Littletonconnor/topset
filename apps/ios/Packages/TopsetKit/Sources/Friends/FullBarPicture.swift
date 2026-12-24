@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The lifter's full bar with their week under it, on the page and on the picture it shares.
+/// The lifter's full bar with their week under it.
 struct FullBarPicture: View {
     let full: FullBar
 

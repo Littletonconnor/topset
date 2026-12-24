@@ -10,7 +10,8 @@ struct PersonalBestTests {
     @Test("beating the old e1RM is a best, from the set that did it")
     func newBest() {
         let best = PersonalBest.find(sets: sets, traits: bench, previousBestLb: 240)
-        #expect(best == PersonalBest(e1rmLb: 247, fromSet: "185 × 8 @ 8"))
+        #expect(best == PersonalBest(e1rmLb: 247, set: sets[0]))
+        #expect(PersonalBest.setText(sets[0]) == "185 × 8 @ 8")
     }
 
     @Test("matching it, or a first time, is not")

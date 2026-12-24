@@ -29,7 +29,6 @@ struct RaceResultTests {
         #expect(result.title == "You won")
         #expect(result.detail == "by \(FriendsText.distance(3000))")
         #expect(result.wins == "Your first win against Jo")
-        #expect(result.share.title == "Challenge with a friend", "a shared card never names them")
     }
 
     @Test("all cardio is won by minutes")
@@ -39,7 +38,6 @@ struct RaceResultTests {
         let result = try #require(RaceResult(won, past: [won], colors: [:]))
         #expect(result.kind == .minutes)
         #expect(result.detail == "by 25 min")
-        #expect(result.share.headline == "95 min")
     }
 
     @Test("counts the winner's wins over every kind, up to this one")
@@ -86,6 +84,5 @@ struct RaceResultTests {
         let result = try #require(RaceResult(record, past: [record], colors: [:]))
         #expect(result.kind == .lift)
         #expect(result.detail == "You +3.2%, Jo +1.9%")
-        #expect(result.share.headline == "+3.2%")
     }
 }

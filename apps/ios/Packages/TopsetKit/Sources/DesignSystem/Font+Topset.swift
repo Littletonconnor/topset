@@ -37,6 +37,11 @@ extension Font {
     public static let topsetKeyLetters = Font.system(size: 11, weight: .semibold)
     /// The five big RPE keys, 6 to 10.
     public static let topsetRPEKey = Font.system(size: 36)
+    /// Words on a shared picture. Fixed: the picture is one size for everyone who sees it, whatever
+    /// the lifter's own text size.
+    public static func topsetPicture(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
+        Font.system(size: size, weight: weight)
+    }
 }
 
 extension View {
