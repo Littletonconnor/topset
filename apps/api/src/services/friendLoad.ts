@@ -107,17 +107,15 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
   return byLifter;
 }
 
+interface LoadScope {
+  readonly friendIds: readonly AthleteID[];
+  readonly appOnly?: boolean;
+  /** Only these lifts' sets, when that is all the caller reads: every other figure then covers them alone. */
+  readonly exerciseIds?: readonly ExerciseID[];
+}
+
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
-export async function loadLifters(
-  deps: Deps,
-  caller: Caller,
-  scope: {
-    readonly friendIds: readonly AthleteID[];
-    readonly appOnly?: boolean;
-    /** Only these lifts' sets, when that is all the caller reads: every other figure then covers them alone. */
-    readonly exerciseIds?: readonly ExerciseID[];
-  },
-): Promise<Lifter[]> {
+export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope): Promise<Lifter[]> {
   const { friendIds } = scope;
   const now = deps.now();
   // Everyone's today is within a day of UTC's, so nothing waits on their time zones: read a day wide, trim below.
