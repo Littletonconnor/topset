@@ -20,29 +20,51 @@ struct StrengthScreen: View {
     @State private var sheet: StrengthSheet?
     @State private var rated = 0
 
+    /// What the page shows, worked out when something in it changes, never in `body`.
+    @State private var page: Page?
+
+    private struct Page {
+        let lift: LiftStanding
+        let details: LifterDetails
+        let colors: [String: PlateColor]
+        let hasFriends: Bool
+    }
+
     var body: some View {
         let light = TrailLight(at: .now)
-        let tab = states.first?.tab ?? .empty
-        let details = LifterDetails(athletes.first, bodyweightLb: own.bodyweightLb)
-        let colors = FriendRecord.places(tab.people).mapValues(PlateColor.init(place:))
-            .merging([LiftStanding.alone: .blue]) { $1 }
         GeometryReader { proxy in
-            StrengthPage(
-                lift: LiftStanding(exerciseID, own: own.lift, details: details, tab: tab), colors: colors,
-                offersFriends: addFriends != nil && !tab.people.contains { !$0.me }, light: light,
-                top: proxy.safeAreaInsets.top, onOpen: { sheet = $0 }, onRate: rate
-            )
-            .ignoresSafeArea(edges: .top)
+            if let page {
+                StrengthPage(
+                    lift: page.lift, colors: page.colors, offersFriends: addFriends != nil && !page.hasFriends,
+                    light: light, top: proxy.safeAreaInsets.top, onOpen: { sheet = $0 }, onRate: rate
+                )
+                .ignoresSafeArea(edges: .top)
+            }
         }
         .background(typeSize.isAccessibilitySize ? Palette.bg : light.ground)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .cue(.selection, trigger: rated)
+        .onChange(of: inputs, initial: true) { build() }
         .sheet(item: $sheet) {
             StrengthSheetView(
-                sheet: $0, details: details,
-                actions: .init(colors: colors, addFriends: addFriends, onSaved: { Task { await read() } }))
+                sheet: $0, details: page?.details ?? inputs.details,
+                actions: .init(colors: page?.colors ?? [:], addFriends: addFriends, onSaved: { Task { await read() } }))
         }
+    }
+
+    private var inputs: StandingInputs {
+        StandingInputs(own: own, athlete: athletes.first, friends: states.first?.version)
+    }
+
+    private func build() {
+        let tab = states.first?.tab ?? .empty
+        let details = inputs.details
+        page = Page(
+            lift: LiftStanding(exerciseID, own: own.lift, details: details, tab: tab), details: details,
+            colors: FriendRecord.places(tab.people).mapValues(PlateColor.init(place:))
+                .merging([LiftStanding.alone: .blue]) { $1 },
+            hasFriends: tab.people.contains { !$0.me })
     }
 
     private func read() async { own = await OwnStrength.load(exerciseID, from: context.container) }

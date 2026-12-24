@@ -2,7 +2,6 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
-import Training
 
 /// The picture at the top of a lift's page. On a lift with levels it is the
 /// lifter's own level as a loaded bar, and a tap opens the rack. Any other
@@ -15,18 +14,23 @@ struct LiftHeader: View {
     @Environment(\.modelContext) private var context
     @Query private var athletes: [Athlete]
     @State private var own: OwnStrength?
+    /// Worked out when something it shows changes, never in `body`.
+    @State private var standing: LiftStanding?
     @State private var opensRack = false
 
     var body: some View {
-        let details = LifterDetails(athletes.first, bodyweightLb: own?.bodyweightLb)
+        let inputs = StandingInputs(own: own, athlete: athletes.first)
         Group {
-            if LiftLevel.lifts.contains(exerciseID), !details.hasNoLevels {
-                level(LiftStanding(exerciseID, own: own?.lift, details: details, tab: .empty))
+            if let standing, !standing.bars.isEmpty {
+                level(standing)
             } else {
                 SceneCard(
                     exerciseID, title: Text(verbatim: Catalog.name(exerciseID)),
                     detail: Text(verbatim: StrengthText.stronger(own?.lift?.gain) ?? subtitle), size: .strip)
             }
+        }
+        .onChange(of: inputs, initial: true) {
+            standing = LiftStanding(exerciseID, own: own?.lift, details: inputs.details, tab: .empty)
         }
         .task(id: exerciseID) { own = await OwnStrength.load(exerciseID, from: context.container) }
         .navigationDestination(isPresented: $opensRack) {
