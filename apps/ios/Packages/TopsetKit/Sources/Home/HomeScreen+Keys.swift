@@ -8,6 +8,8 @@ extension HomeScreen {
     /// works this out every time it draws, over twelve weeks of workouts.
     var rebuildKey: Int {
         var key = Hasher()
+        // A new day has its own plan, open since yesterday or not.
+        key.combine(LocalDate.string(for: now))
         for workout in recent {
             key.combine(workout.id)
             key.combine(workout.rev)
@@ -48,6 +50,7 @@ extension HomeScreen {
     /// Changes whenever an insight's place on Home does.
     var insightKey: Int {
         var key = Hasher()
+        key.combine(LocalDate.string(for: now))
         for insight in insights {
             key.combine(insight.id)
             key.combine(insight.status)
