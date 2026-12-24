@@ -3090,7 +3090,7 @@
                 },
                 {
                   "exercise": "incline-dumbbell-bench-press",
-                  "sets": 3,
+                  "sets": 4,
                   "reps": {
                     "min": 8,
                     "max": 12
@@ -3099,7 +3099,7 @@
                 },
                 {
                   "exercise": "lat-pulldown",
-                  "sets": 3,
+                  "sets": 4,
                   "reps": {
                     "min": 8,
                     "max": 12
@@ -3176,7 +3176,7 @@
                 },
                 {
                   "exercise": "seated-leg-curl",
-                  "sets": 3,
+                  "sets": 2,
                   "reps": {
                     "min": 10,
                     "max": 15
@@ -3208,7 +3208,7 @@
                 },
                 {
                   "exercise": "seated-cable-row",
-                  "sets": 3,
+                  "sets": 4,
                   "reps": {
                     "min": 8,
                     "max": 12
@@ -3244,7 +3244,7 @@
                 },
                 {
                   "exercise": "seated-leg-curl",
-                  "sets": 3,
+                  "sets": 2,
                   "reps": {
                     "min": 10,
                     "max": 15
