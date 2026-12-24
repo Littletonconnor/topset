@@ -3,19 +3,15 @@ import SwiftUI
 /// One part of a page that holds several, such as Your progress on Today: a
 /// bold sentence-case title, an optional text button on its right, and the
 /// content under it.
-public struct TitledSection<Content: View>: View {
+public struct TitledSection<Trailing: View, Content: View>: View {
     private let title: LocalizedStringKey
-    private let action: (title: LocalizedStringKey, run: () -> Void)?
+    private let trailing: Trailing
     private let content: Content
 
-    /// - Parameter action: the text button on the right, such as Pinned's Edit.
-    public init(
-        _ title: LocalizedStringKey, action: (title: LocalizedStringKey, run: () -> Void)? = nil,
-        @ViewBuilder content: () -> Content
-    ) {
+    private init(title: LocalizedStringKey, trailing: Trailing, content: Content) {
         self.title = title
-        self.action = action
-        self.content = content()
+        self.trailing = trailing
+        self.content = content
     }
 
     public var body: some View {
@@ -23,8 +19,8 @@ public struct TitledSection<Content: View>: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
-                if let action {
-                    Button(action.title, action: action.run)
+                if Trailing.self != EmptyView.self {
+                    trailing
                         .font(.topsetCallout.weight(.semibold))
                         .foregroundStyle(.tint)
                         .buttonStyle(.plain)
@@ -34,6 +30,31 @@ public struct TitledSection<Content: View>: View {
             }
             content
         }
+    }
+}
+
+extension TitledSection where Trailing == EmptyView {
+    public init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.init(title: title, trailing: EmptyView(), content: content())
+    }
+}
+
+extension TitledSection where Trailing == Button<Text> {
+    /// - Parameter action: the text button on the right, such as Pinned's Edit.
+    public init(
+        _ title: LocalizedStringKey, action: (title: LocalizedStringKey, run: () -> Void),
+        @ViewBuilder content: () -> Content
+    ) {
+        self.init(title: title, trailing: Button(action.title, action: action.run), content: content())
+    }
+}
+
+extension TitledSection {
+    /// - Parameter link: a text link on the right that pushes the section's own page, such as Friends' See all.
+    public init(
+        _ title: LocalizedStringKey, @ViewBuilder link: () -> Trailing, @ViewBuilder content: () -> Content
+    ) {
+        self.init(title: title, trailing: link(), content: content())
     }
 }
 

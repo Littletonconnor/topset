@@ -27,22 +27,15 @@ struct FriendNewsTests {
     func titles() {
         let walk = workout("r", metres: 4989, lifts: [.init(exerciseID: "walk", topSet: nil, newBest: false)])
         let run = workout("r", metres: 4989, lifts: [.init(exerciseID: "outdoor-run", topSet: nil, newBest: false)])
-        #expect(FriendNews.headline(workout("r")) == "Riley trained Push")
-        var unnamed = workout("r")
-        unnamed.name = "Workout"
-        #expect(FriendNews.headline(unnamed) == "Riley trained")
         #expect(FriendNews.title(workout("r")) == "Push")
-        #expect(FriendNews.headline(walk) == "Riley walked \(FriendsText.distance(4989))")
+        #expect(FriendNews.title(walk) == "\(FriendsText.distance(4989)) walk")
         #expect(FriendNews.title(run) == "\(FriendsText.distance(4989)) run")
     }
 
-    @Test("a new best is the lift worth saying")
+    @Test("a lift says its best set")
     func details() {
         let bench = FriendLiftRecord(
             exerciseID: "barbell-bench-press", topSet: .init(loadLb: 205, reps: 6, rpe: 8), newBest: true)
-        let row = FriendLiftRecord(exerciseID: "barbell-row", topSet: nil, newBest: false)
-        let best = FriendNews(friend: friend("r"), workout: workout("r", lifts: [row, bench]))
-        #expect(best.lift == bench)
         #expect(FriendNews.best(bench, unit: .pounds).hasSuffix("205 lb × 6"))
     }
 

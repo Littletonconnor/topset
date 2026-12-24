@@ -113,6 +113,18 @@ describe("the Friends tab", () => {
     expect(tab.strength).toEqual([]);
   });
 
+  it("ties workouts to the switches the app still has: the day to Days, the lifts to Strength", async () => {
+    const { ana, ben } = await pair();
+    await putFriendSharing(deps(), ben, { days: true, workouts: true, strength: false, weights: true });
+    const noLifts = await friendsTab(deps(), ana);
+    expect(noLifts.latest.length).toBeGreaterThan(0);
+    expect(noLifts.latest.filter((w) => w.metres === null).flatMap((w) => w.lifts)).toEqual([]);
+    const bests = noLifts.week.plates.filter((plate) => plate.athlete_id === ben.athleteId && plate.new_best);
+    expect(bests).toEqual([]);
+    await putFriendSharing(deps(), ben, { days: false, workouts: true, strength: true, weights: true });
+    expect((await friendsTab(deps(), ana)).latest).toEqual([]);
+  });
+
   it("gives levels once the lifter's standards and body weight are known", async () => {
     const { ana, ben } = await pair();
     await deps().db.update(athletes).set({ sex: "male", bodyweightLb: 180 }).where(eq(athletes.id, ben.athleteId));

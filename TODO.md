@@ -108,6 +108,9 @@ On the next TestFlight build.
       and runs. Finish a workout and check your face climbs the mountain on
       Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
+- [ ] 🙋 **Friends on Today** (since 24 Dec): with a challenge on, its picture
+      shows there and opens it; with none on, your friends' faces do. See all
+      opens Friends, and What friends see has no Workouts switch any more.
 - [ ] 🙋 **A friend's lift in History** (since 24 Dec): open a lift you both
       train and tap their face at the top. Their dots show in their colour with
       yours in grey behind, in percent unless they share weights.

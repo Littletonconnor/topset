@@ -27,13 +27,7 @@ enum FriendsText {
         return "\(Int(percent.rounded()))% in 12 weeks"
     }
 
-    /// "52 min · Today", "Yesterday", "Dec 18".
-    static func meta(minutes: Int?, localDate: String, now: Date = .now, calendar: Calendar = .current) -> String {
-        let day = Self.day(localDate, now: now, calendar: calendar)
-        guard let minutes, minutes > 0 else { return day }
-        return "\(minutes) min · \(day)"
-    }
-
+    /// "Today", "Yesterday", "Dec 18".
     static func day(_ localDate: String, now: Date = .now, calendar: Calendar = .current) -> String {
         guard let date = LocalDate.date(from: localDate, calendar: calendar) else { return localDate }
         if calendar.isDate(date, inSameDayAs: now) { return "Today" }
@@ -54,15 +48,6 @@ enum FriendsText {
         case 3: "\(names[0]), \(names[1]) and \(names[2])"
         default: "\(names[0]), \(names[1]) and \(names.count - 2) others"
         }
-    }
-
-    /// "245 lb × 6 @ 8", in the reader's unit and effort scale.
-    static func topSet(
-        _ top: FriendLiftRecord.TopSet, unit: WeightUnit = .current, effort: EffortScale = .current
-    ) -> String {
-        let base = "\(loadLabel(top.loadLb, unit: unit)) × \(top.reps)"
-        guard let rpe = top.rpe else { return base }
-        return base + effort.after(Double(rpe))
     }
 
     /// The first word of a display name, for tight rows: "Alex".

@@ -47,10 +47,9 @@ struct FriendsWeekTests {
         #expect(riley.plates == [.init(color: .red, name: "Riley", gold: true)])
         #expect(week.colors["m"] == .yellow, "colours go by when a friend was added, not by the tab's order")
         #expect(week.showsBar && !week.showsTrail)
-        #expect(week.spoken == "Workouts this week: You 1 of 3, Riley 1 of 4, Maya 0 of 3.")
     }
 
-    @Test("whoever trained last is next to the lifter, and only three are read out on Today")
+    @Test("whoever trained last is next to the lifter")
     func lastFirst() {
         var tab = tab(
             .init(
@@ -62,7 +61,6 @@ struct FriendsWeekTests {
         let week = FriendsWeek(tab: tab, own: OwnWeek(), monday: monday)
         #expect(week.bars.map(\.id) == ["me", "m", "r", "t"])
         #expect(week.friends.map(\.id) == ["m", "r", "t"])
-        #expect(week.spoken == "Workouts this week: You 0 of 3, Maya 1 of 3, Riley 1 of 4.")
     }
 
     @Test("the trail has everyone who went out, and the lifter at the start")
@@ -72,7 +70,6 @@ struct FriendsWeekTests {
             own: OwnWeek(), monday: monday)
         #expect(week.showsTrail)
         #expect(week.walkers == [.init(id: "m", metres: 8000), .init(id: "me", metres: 0)])
-        #expect(week.metres == 8000)
     }
 
     @Test("a group that walks keeps its trail on Monday, and one that only walks has no bars")
