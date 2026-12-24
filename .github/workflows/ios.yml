@@ -90,14 +90,22 @@ jobs:
       # Apple repositories and Sentry's prebuilt framework, about 100 MB
       # compressed. Sentry used to come as its whole git repository, which
       # made this cache a gigabyte and took over two minutes to restore.
-      # There is no compilation cache: restoring it took up to 3
-      # minutes, warm runs compiled no faster, and each run's 400 MB copy
-      # pushed this cache out of the repository's 10 GB.
       - id: packages
         uses: actions/cache/restore@v6
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      # What the compiler produced on main's last run (COMPILE_CACHE in
+      # scripts/xcode.sh), so a module whose inputs are the same is copied
+      # rather than compiled again. The key never matches, because every
+      # commit differs; the newest cache that starts the same way is taken.
+      - id: compiled
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/CompileCache
+          key: compiled-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/scripts/xcode.sh') }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: compiled-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/scripts/xcode.sh') }}-
 
       # Node picks a pull request's tests and writes the simulated lifters'
       # recording that TrainingTests replays (scripts/xcode.sh test).
@@ -116,6 +124,8 @@ jobs:
       # Builds the app, its extensions and every test in one pass, then runs
       # the tests. A compile error anywhere fails this step.
       - name: Build the app and test TopsetKit
+        env:
+          COMPILE_CACHE: "1"
         run: apps/ios/scripts/xcode.sh test
 
       # Saved as soon as the tests have resolved the packages, even when they
@@ -127,6 +137,15 @@ jobs:
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: ${{ steps.packages.outputs.cache-primary-key }}
+
+      # Only main saves what it compiled, since a pull request can read main's
+      # caches but not another pull request's. One that found nothing to
+      # restore saves too, for its own next push.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || steps.compiled.outputs.cache-matched-key == '') && hashFiles('apps/ios/build/CompileCache/**') != '' }}
+        with:
+          path: apps/ios/build/CompileCache
+          key: ${{ steps.compiled.outputs.cache-primary-key }}
 
       # A component that no longer matches its baseline leaves its new render
       # beside it as *.actual.png; keep them so the reviewed image can be
@@ -163,11 +182,17 @@ jobs:
     # display is wide enough that the tab bar becomes a side rail.
     env:
       SIMULATOR: ${{ matrix.shard == 'duo' && 'iphone duo' || 'iphone \d+ pro$' }}
+    # GitHub runs five Mac jobs at once for the whole account. On 22 and 23 Dec
+    # photos used 96 Mac hours against the builds' 66, often on every Mac at
+    # once, and builds waited over an hour behind them, so
+    # every pull request's sets share two lanes: at most two Macs take photos,
+    # and the rest are always left for builds. A set waits for its lane in
+    # order (queue: max) without holding a Mac, so GitHub doesn't drop it.
+    concurrency:
+      group: photos-${{ contains(fromJSON('["4", "6", "5", "3"]'), format('{0}', matrix.shard)) && 'a' || 'b' }}
+      queue: max
     strategy:
       fail-fast: false
-      # GitHub drops a job that waits too long for a Mac, so the shards take
-      # turns and leave Macs for other pull requests.
-      max-parallel: 2
       matrix:
         # The main tabs, and the states a layout breaks in, first.
         shard: [4, 7, 6, 2, 5, 1, 3, duo]

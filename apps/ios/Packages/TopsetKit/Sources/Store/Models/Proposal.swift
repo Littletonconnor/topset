@@ -81,11 +81,11 @@ public final class Proposal {
     func update(from record: ProposalRecord) {
         var record = record
         if record.decisionNote == nil { record.decisionNote = decisionNote }
-        statusRaw = record.status.rawValue
-        title = record.title
-        reason = record.reason
-        expiresAt = record.expiresAt
-        recordData = Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? recordData
+        take(record.status.rawValue, at: \.statusRaw)
+        take(record.title, at: \.title)
+        take(record.reason, at: \.reason)
+        take(record.expiresAt, at: \.expiresAt)
+        take(Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? recordData, at: \.recordData)
     }
 
     static func kind(of record: ProposalRecord) -> Kind {
