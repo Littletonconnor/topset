@@ -154,7 +154,7 @@ struct FindingChart: View {
                 Spacer()
                 Text(figure.period.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
-            if FindingPicture.counted.contains(figure.metric) {
+            if FindingRow.counted.contains(figure.metric) {
                 FindingBars(values: figure.series.map(\.value)).frame(height: 110)
             } else {
                 StrengthLine(points: figure.series.map(\.value), tint: StrengthLine.tint(figure.metric)).frame(

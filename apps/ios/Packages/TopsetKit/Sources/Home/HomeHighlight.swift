@@ -2,28 +2,34 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
-import SwiftUI
 import Training
 
 /// One thing Topset noticed in the log, written as a sentence: a lift's
 /// estimated max moving, a record this week, your month's challenge, or last month's recap. Topset works these out
-/// itself, so Highlights fill in with no AI.
+/// itself, so Your progress fills in with no AI.
 struct HomeHighlight: Identifiable, Equatable {
     let id: String
-    let systemImage: String
+    let mark: ProgressMark
     let sentence: String
     let detail: String
     /// The line beside a strength highlight, oldest first; empty for none.
     let points: [Double]
     let route: HomeRoute
 
+    /// The line beside a lift, green as on the lift's own page.
+    var picture: ProgressPicture? { points.count > 1 ? .line(points, tint: Palette.statusUp) : nil }
+
+    /// A record from the last week, which a pinned Records chart shows too.
+    var isRecord: Bool { id.hasPrefix(Self.recordID) }
+
+    private static let recordID = "record-"
+
     /// The highlights for this week, a lift first. A lift counts once its line
     /// moves as far as its own page calls a change, and a record older than a
-    /// week is old news, as is one the pinned Records card already shows. The
-    /// lift is the most-trained one that moved and is not on a pinned card.
+    /// week is old news. The lift is the most-trained one that moved and is not
+    /// on a pinned card.
     static func from(
-        _ data: HomeData, skipping pinned: Set<String> = [], recordsPinned: Bool = false,
-        size: MonthChallenge.Size = .challenging
+        _ data: HomeData, skipping pinned: Set<String> = [], size: MonthChallenge.Size = .challenging
     ) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
         let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
@@ -33,16 +39,15 @@ struct HomeHighlight: Identifiable, Equatable {
             let amount = loadLabel(abs(change), whole: true)
             found.append(
                 HomeHighlight(
-                    id: "strength-\(id)", systemImage: "chart.line.uptrend.xyaxis",
-                    sentence: change > 0
-                        ? "\(lift.name) est. max is up \(amount)" : "\(lift.name) est. max is down \(amount)",
-                    detail: "\(loadLabel(now, whole: true)) now · last 12 weeks", points: lift.trend,
+                    id: "strength-\(id)", mark: .lift(id),
+                    sentence: change > 0 ? "\(lift.name) is up \(amount)" : "\(lift.name) is down \(amount)",
+                    detail: "Est. max \(loadLabel(now, whole: true)) · 12 weeks", points: lift.trend,
                     route: .exercise(id: id)))
         }
-        if !recordsPinned, let record = data.latestRecord, data.now.timeIntervalSince(record.date) < 7 * 86_400 {
+        if let record = data.latestRecord, data.now.timeIntervalSince(record.date) < 7 * 86_400 {
             found.append(
                 HomeHighlight(
-                    id: "record-\(record.name)-\(record.dayText)", systemImage: "star.fill",
+                    id: "\(recordID)\(record.name)-\(record.dayText)", mark: .symbol("star.fill", tint: Palette.record),
                     sentence: "New best on \(record.name)", detail: "\(record.setText) · \(record.dayText)",
                     points: [], route: .exercise(id: record.exerciseID)))
         }
@@ -59,7 +64,7 @@ struct HomeHighlight: Identifiable, Equatable {
             case .year(let start): start.formatted(.dateTime.year())
             }
         return HomeHighlight(
-            id: "recap-\(offer.period.key())", systemImage: "calendar", sentence: "Your \(name) recap",
+            id: "recap-\(offer.period.key())", mark: .symbol("calendar"), sentence: "Your \(name) recap",
             detail: offer.days == 1 ? "1 day trained" : "\(offer.days) days trained", points: [],
             route: .recap(offer.period))
     }
@@ -76,7 +81,7 @@ struct HomeHighlight: Identifiable, Equatable {
         let month = data.now.formatted(.dateTime.month(.wide))
         let left = challenge.target - challenge.done
         return HomeHighlight(
-            id: monthChallengeID, systemImage: challenge.reached ? "checkmark.seal" : "calendar",
+            id: monthChallengeID, mark: .symbol(challenge.reached ? "checkmark.seal" : "calendar"),
             sentence: challenge.reached
                 ? "\(month)’s challenge done" : "Train \(challenge.target) days in \(month)",
             detail: challenge.reached
@@ -88,131 +93,5 @@ struct HomeHighlight: Identifiable, Equatable {
     /// "9 days, 1 past your goal", or "8 days, right on your goal".
     static func reachedDetail(done: Int, target: Int) -> String {
         done > target ? "\(done) days, \(done - target) past your goal" : "\(done) days, right on your goal"
-    }
-}
-
-/// Highlights on Home: the connected AI's findings first, then what Topset
-/// noticed, all as rows in one card. Takes no space with nothing to say.
-struct HighlightsSection: View {
-    let highlights: [HomeHighlight]
-    let findings: [HomeInsight]
-    let hasAI: Bool
-    let handlers: InsightHandlers
-    let now: Date
-    let onRoute: (HomeRoute) -> Void
-    /// Resizes your month's challenge, from its row's long-press menu.
-    var onSize: (MonthChallenge.Size) -> Void = { _ in }
-
-    /// At most two findings show; the next waits until one is cleared.
-    static let findingRows = 2
-
-    private var shownFindings: [HomeInsight] {
-        guard hasAI else { return [] }
-        return Array(findings.filter { $0.record != nil }.prefix(Self.findingRows))
-    }
-
-    var body: some View {
-        if !highlights.isEmpty || !shownFindings.isEmpty {
-            HomeSection("Highlights") { rows }
-        }
-    }
-
-    private var rows: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(shownFindings.enumerated()), id: \.element.id) { index, finding in
-                if index > 0 { divider }
-                if let record = finding.record { findingRow(finding, record) }
-            }
-            ForEach(Array(highlights.enumerated()), id: \.element.id) { index, highlight in
-                if index > 0 || !shownFindings.isEmpty { divider }
-                Button {
-                    onRoute(highlight.route)
-                } label: {
-                    HighlightRow(highlight: highlight)
-                }
-                .buttonStyle(.plain)
-                .zoomSource(highlight.route.zoomID)
-                .contextMenu {
-                    if highlight.id == HomeHighlight.monthChallengeID { sizeMenu }
-                }
-            }
-        }
-        .cardSurface()
-    }
-
-    private var divider: some View {
-        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
-    }
-
-    /// A finding opens its own screen; long-press, or a swipe left on iOS 27,
-    /// holds Pin, Show less and Clear.
-    private func findingRow(_ finding: HomeInsight, _ record: InsightRecord) -> some View {
-        Button {
-            handlers.open(finding)
-        } label: {
-            FindingRow(record: record, now: now)
-        }
-        .buttonStyle(.plain)
-        .contextMenu { InsightMenu(insight: finding, handlers: handlers) }
-        .findingSwipe(finding, handlers: handlers)
-        .accessibilityAction(named: Text("Clear")) { handlers.dismiss(finding) }
-        .onAppear { handlers.seen(finding) }
-        .motionTransition(.fade)
-    }
-}
-
-extension View {
-    /// Clear and Pin behind a swipe left, where the system offers swipes on
-    /// cards (iOS 27); on iOS 26 the long-press menu holds them.
-    @ViewBuilder
-    fileprivate func findingSwipe(_ finding: HomeInsight, handlers: InsightHandlers) -> some View {
-        if #available(iOS 27, *) {
-            swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                Button("Clear", systemImage: "xmark", role: .destructive) { handlers.dismiss(finding) }
-                Button(finding.pinned ? "Unpin" : "Pin", systemImage: finding.pinned ? "pin.slash" : "pin") {
-                    handlers.pin(finding, !finding.pinned)
-                }
-            }
-        } else {
-            self
-        }
-    }
-}
-
-extension HighlightsSection {
-    @ViewBuilder
-    fileprivate var sizeMenu: some View {
-        Button("Easy: your usual month") { onSize(.easy) }
-        Button("Challenging: one day more") { onSize(.challenging) }
-        Button("Stretch: three days more") { onSize(.stretch) }
-    }
-}
-
-/// A highlight's sentence, its figures under it, and its line or symbol on the right.
-private struct HighlightRow: View {
-    let highlight: HomeHighlight
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: highlight.sentence).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: highlight.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            Spacer(minLength: Space.s2)
-            if highlight.points.count > 1 {
-                StrengthLine(points: highlight.points, tint: Palette.statusUp).frame(width: 72, height: 32)
-            } else {
-                Image(systemName: highlight.systemImage).font(.topsetSymbolRow)
-                    .foregroundStyle(highlight.systemImage == "star.fill" ? Palette.record : Palette.ink)
-                    .accessibilityHidden(true)
-            }
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .frame(minHeight: HitTarget.min + Space.s3)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 }
