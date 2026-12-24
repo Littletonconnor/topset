@@ -15,6 +15,9 @@ public enum Catalog {
     /// Every exercise, in catalog order.
     public static let all: [CatalogExercise] = load()
 
+    /// What a workout or a program day can hold: everything but cardio, which is tracked on its own.
+    public static let lifts: [CatalogExercise] = all.filter(\.isLift)
+
     private static let byID: [String: CatalogExercise] = Dictionary(
         all.map { ($0.id, $0) },
         uniquingKeysWith: { first, _ in first }
@@ -89,6 +92,11 @@ public enum Catalog {
             }
         }
         return Array(tiers.joined())
+    }
+
+    /// True when a search among lifts found nothing because what it names is cardio: "treadmill", "spin".
+    public static func namesCardio(_ query: String) -> Bool {
+        SearchKey.Query(query) != nil && search(query).contains { !$0.isLift }
     }
 
     /// The first result `search` gives for the earliest query that finds

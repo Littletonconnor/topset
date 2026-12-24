@@ -19,7 +19,7 @@ public struct ProposalEditorScreen: View {
         } else {
             EmptyPage(
                 "front-rack-carry", title: Text("This draft was withdrawn"),
-                detail: Text("Your program is as you left it, in Programs."))
+                detail: Text("Your program is as you left it, in Train."))
         }
     }
 }

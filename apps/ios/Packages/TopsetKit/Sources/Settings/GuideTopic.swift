@@ -14,7 +14,7 @@ struct GuideTopic: Identifiable {
     /// The page's own title, where it asks what the list names: "Missed a day?".
     var question: Words?
     let text: Words
-    /// The way there, in the app's own names: "Programs › Change log".
+    /// The way there, in the app's own names: "Train › the day".
     let place: Words
     let picture: GuidePicture
 

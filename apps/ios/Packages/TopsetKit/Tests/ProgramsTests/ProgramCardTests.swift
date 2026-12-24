@@ -42,6 +42,25 @@ struct ProgramCardTests {
         #expect(next?.label == "Push · first day")
     }
 
+    @Test("Start is blue on the day it is due, says now ahead of it, and goes when the week leaves nothing to lift")
+    func start() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        let log = ProgramLog(programID: "prg", logged: [])
+        let before = try #require(ProgramCard.next(plan, calendar: program, log: log, now: try day(12, 12)))
+        #expect(before.start?.title == "Start Push now")
+        #expect(before.start?.isDue == false)
+        let friday = try #require(ProgramCard.next(plan, calendar: program, log: log, now: try day(12, 18)))
+        #expect(friday.start?.title == "Start Pull now")
+        let saturday = try #require(ProgramCard.next(plan, calendar: program, log: log, now: try day(12, 19)))
+        #expect(saturday.start?.title == "Start Pull")
+        #expect(saturday.start?.isDue == true)
+        #expect(saturday.planned == plan.days[1])
+        let rest = ProgramCard.Next(
+            day: ProgramDay(dayKey: "pull", name: "Pull", weekday: .sat, prescriptions: []), planned: plan.days[1],
+            date: saturday.date, label: saturday.label, isDue: true)
+        #expect(rest.start == nil)
+    }
+
     @Test("once running, a done day hands over to the next one")
     func running() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))

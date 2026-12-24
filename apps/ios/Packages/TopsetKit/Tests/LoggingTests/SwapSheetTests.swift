@@ -13,6 +13,14 @@ struct SwapSheetTests {
         #expect(!ids.contains("barbell-bench-press"))
     }
 
+    @Test("a lift never swaps for cardio, and cardio already in a day swaps only for cardio")
+    func cardio() {
+        #expect(SwapSheet.results("treadmill run", excluding: "back-squat").allSatisfy(\.isLift))
+        let machines = SwapSheet.results("rowing machine", excluding: "stationary-bike")
+        #expect(machines.contains { $0.id == "rowing-machine" })
+        #expect(!machines.contains(where: \.isLift))
+    }
+
     @Test("an empty search shows no results")
     func empty() {
         #expect(SwapSheet.results("", excluding: "barbell-bench-press").isEmpty)

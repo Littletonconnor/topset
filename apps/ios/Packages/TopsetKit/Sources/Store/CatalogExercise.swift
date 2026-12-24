@@ -94,6 +94,9 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     }
 
     /// What the exercise records, when it isn't weight and reps: "Hold",
+    /// False for a run, a ride, a class or any other cardio, which is tracked on its own and never in a workout.
+    public var isLift: Bool { !CardioExercises.isCardio(id) }
+
     /// "Weighted hold", "Carry", "Cardio", "Assisted". The picker shows it
     /// in blue under the name.
     public var typeLabel: String? {
@@ -101,7 +104,7 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         case .time: String(localized: "Hold")
         case .weightTime: String(localized: "Weighted hold")
         case .weightDistance: String(localized: "Carry")
-        case .distanceTime: String(localized: "Cardio")
+        case .distanceTime: isLift ? String(localized: "Distance and time") : String(localized: "Cardio")
         case .assistedReps: String(localized: "Assisted")
         case .weightReps, .reps: nil
         }

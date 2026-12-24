@@ -6,6 +6,7 @@ import SwiftUI
 /// Start workout are buttons on screens, never tabs.
 public enum AppTab: String, CaseIterable, Hashable, Sendable {
     case home
+    /// Train: the program and workouts under Lifting, then Cardio.
     case programs
     case history
     case you
@@ -14,7 +15,7 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
     var title: String {
         switch self {
         case .home: "Today"
-        case .programs: "Programs"
+        case .programs: "Train"
         case .history: "History"
         case .you: "You"
         }
@@ -25,7 +26,7 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
     var symbol: String {
         switch self {
         case .home: "house"
-        case .programs: "list.bullet.rectangle"
+        case .programs: "dumbbell"
         case .history: "clock.arrow.circlepath"
         case .you: "person"
         }

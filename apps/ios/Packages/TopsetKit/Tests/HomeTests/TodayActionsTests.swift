@@ -48,7 +48,7 @@ struct TodayActionsTests {
         #expect(TodayActions.links(today, hasAI: false).isEmpty)
     }
 
-    @Test("with no program the button opens Find my program itself, not the Programs tab")
+    @Test("with no program the button opens Find my program itself, not the Train tab")
     func noProgram() {
         #expect(TodayActions.main(.noProgram).title == "Find my program")
         #expect(TodayActions.main(.noProgram).route == .newProgram(.forMe))

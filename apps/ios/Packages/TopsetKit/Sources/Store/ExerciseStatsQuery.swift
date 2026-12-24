@@ -74,7 +74,10 @@ public enum ExerciseStatsQuery {
 
     /// The exercises logged most recently, for the picker's Recent section.
     public static func recent(limit: Int = 8) -> FetchDescriptor<ExerciseStats> {
-        var descriptor = FetchDescriptor<ExerciseStats>(sortBy: [SortDescriptor(\.lastPerformedAt, order: .reverse)])
+        let cardio = CardioExercises.ids
+        var descriptor = FetchDescriptor<ExerciseStats>(
+            predicate: #Predicate { !cardio.contains($0.exerciseID) },
+            sortBy: [SortDescriptor(\.lastPerformedAt, order: .reverse)])
         descriptor.fetchLimit = limit
         return descriptor
     }

@@ -15,7 +15,7 @@ final class HistorySearchTests: XCTestCase {
         let app = Launch.app(Launch.Options(screen: "history", seed: "store"))
         let camera = TourCamera(test: self)
         let field = app.searchFields["Search your lifts"].firstMatch
-        let programs = app.tabBars.buttons["Programs"].firstMatch
+        let programs = app.tabBars.buttons["Train"].firstMatch
         XCTAssertTrue(programs.waitForExistence(timeout: 10), "History opened without its tab bar")
         camera.keep(app, "history-search__1-top")
 

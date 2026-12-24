@@ -20,13 +20,15 @@ struct ExercisePicker: View {
     @State private var muscle = MuscleFilter.all
     /// Matches for the query, worked out once per keystroke rather than in `body`.
     @State private var results: [CatalogExercise] = []
+    /// The search found no lift because it names cardio.
+    @State private var namesCardio = false
     /// The lifter's own exercises.
     private let custom: [CatalogExercise]
     /// Everything a search reads: the lifter's own first, then the catalog.
     private let searchable: [CatalogExercise]
 
-    /// Every exercise: lifts, holds, carries, cardio and assisted lifts.
-    private static let loggable = Catalog.all
+    /// Lifts, holds, carries and assisted lifts. Cardio is tracked on its own, never in a workout.
+    private static let loggable = Catalog.lifts
 
     init(onPick: @escaping (CatalogExercise) -> Void) {
         self.onPick = onPick
@@ -55,7 +57,10 @@ struct ExercisePicker: View {
                     // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 }
-                .onChange(of: query) { _, typed in results = Catalog.search(typed, in: searchable) }
+                .onChange(of: query) { _, typed in
+                    results = Catalog.search(typed, in: searchable)
+                    namesCardio = results.isEmpty && Catalog.namesCardio(typed)
+                }
                 .sheet(isPresented: $creating) {
                     NewExerciseSheet(name: query) { exercise in
                         onPick(exercise)
@@ -96,7 +101,7 @@ struct ExercisePicker: View {
                     .disabled(practice != nil)
                     .listRowBackground(Palette.surface1)
             } footer: {
-                Text("Can't find it? Make your own.")
+                Text(namesCardio ? CardioPlace.note : "Can't find it? Make your own.")
             }
         }
     }

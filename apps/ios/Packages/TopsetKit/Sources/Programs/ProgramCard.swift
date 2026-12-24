@@ -4,8 +4,9 @@ import Foundation
 import Store
 import SwiftUI
 
-/// The Programs tab's hero: the program running or about to start, where you
-/// are in it, and what's next. It always answers "what do I do next".
+/// The Train tab's program: the one running or about to start, where you are
+/// in it, what's next, and the button that starts it. The rest of the card
+/// opens the program.
 struct ProgramCard: View {
     let program: Program
     /// The day up next, from `next(_:calendar:log:now:)`. The tab works it out
@@ -13,8 +14,30 @@ struct ProgramCard: View {
     var next: Next?
     /// The workouts done in each week, worked out with `next`.
     var done: [Int] = []
+    /// A workout is on already, so there is nothing to start.
+    var isTraining = false
+    let onOpen: () -> Void
+    let onStart: (ProgramDay) -> Void
 
     var body: some View {
+        VStack(spacing: 0) {
+            Button(action: onOpen) { opening.contentShape(.rect) }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens the program"))
+            if !isTraining, let next, let start = next.start {
+                CardButton(verbatim: start.title, start.isDue ? .filled : .tinted, systemImage: "play.fill") {
+                    onStart(next.planned)
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s4)
+            }
+        }
+        .cardSurface()
+        .clipShape(.rect(cornerRadius: Radius.xl))
+    }
+
+    /// Everything that opens the program: the stacks and the day up next.
+    private var opening: some View {
         let plan = program.current?.plan
         return VStack(alignment: .leading, spacing: 0) {
             if let plan, let calendar = program.calendar {
@@ -32,8 +55,6 @@ struct ProgramCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .combine)
     }
 
@@ -63,10 +84,25 @@ struct ProgramCard: View {
     }
 
     struct Next: Equatable {
+        /// The day as its workout opens, this week's changes included.
         let day: ProgramDay
+        /// The day as the program has it, which is what starts: starting it
+        /// makes this week's changes itself.
+        let planned: ProgramDay
         let date: Date
         /// "Pull · tomorrow", "Push · first day".
         let label: String
+        /// Today's own workout, or the next of a program on any days.
+        let isDue: Bool
+
+        /// "Start Pull" when it is due, "Start Pull now" ahead of its day;
+        /// nil when this week leaves nothing in it to lift.
+        var start: (title: String, isDue: Bool)? {
+            guard !day.prescriptions.isEmpty else { return nil }
+            return (
+                isDue ? String(localized: "Start \(day.name)") : String(localized: "Start \(day.name) now"), isDue
+            )
+        }
     }
 
     /// "Running · week 3 of 8", or "Starts Monday · in 2 days" before the first day.
@@ -92,7 +128,8 @@ struct ProgramCard: View {
     ) -> Next? {
         guard calendar.hasStarted(now: now) else {
             return calendar.firstSession(in: plan.days).map {
-                Next(day: $0.day, date: $0.date, label: "\($0.day.name) · first day")
+                Next(
+                    day: $0.day, planned: $0.day, date: $0.date, label: "\($0.day.name) · first day", isDue: false)
             }
         }
         guard let next = calendar.upNext(plan.days, log: log, from: now) else { return nil }
@@ -106,6 +143,7 @@ struct ProgramCard: View {
             case 2..<7: calendar.weekday(of: next.date).name
             default: next.date.formatted(.dateTime.month(.abbreviated).day())
             }
-        return Next(day: next.day, date: next.date, label: "\(next.day.name) · \(when)")
+        return Next(
+            day: next.day, planned: next.day, date: next.date, label: "\(next.day.name) · \(when)", isDue: ahead == 0)
     }
 }

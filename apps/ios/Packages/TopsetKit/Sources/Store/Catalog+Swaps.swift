@@ -40,7 +40,8 @@ extension Catalog {
     /// muscle at long lengths, each fitting the gym and the lifter's limits.
     public static func alternatives(to id: String, limit: Int = 12, fit: SwapFit = .any) -> [CatalogExercise] {
         guard let original = exercise(id) else { return [] }
-        let pool = all + customExercises
+        // A lift swaps for a lift: cardio is never offered inside a workout.
+        let pool = (all + customExercises).filter { $0.isLift == original.isLift }
         let limits = Swaps.Limits(
             equipment: fit.equipment, avoidPatterns: fit.avoidPatterns, logged: fit.logged, limit: limit)
         return Swaps.candidates(for: original.swapInput, in: pool.map(\.swapInput), limits: limits)

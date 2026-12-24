@@ -8,7 +8,7 @@ extension AppTabs {
     /// live workout, for CI screenshots.
     func openTour() {
         guard let screen = ScreenTour.current else { return }
-        // "history-day" opens the History tab, "programs-program" Programs.
+        // "history-day" opens the History tab, "programs-program" Train.
         if let tab = AppTab(rawValue: String(screen.prefix { $0 != "-" })) {
             selection = tab
         } else if ScreenTour.page(in: "settings") != nil {

@@ -14,7 +14,7 @@ struct OpenedWeek: Hashable {
     }
 }
 
-/// Screens pushed from the Programs tab that are not a program.
+/// Screens pushed from the Train tab that are not a program.
 enum ProgramsPath: Hashable {
     case library
     case changeLog

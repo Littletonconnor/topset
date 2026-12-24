@@ -5,17 +5,18 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The Programs tab, a hub: the program running or about to start, drafts
-/// from your AI waiting for a decision, then All programs once there
-/// are two. Each program holds its own goals and how each week went. With nothing running it offers the ways to start one.
+/// The Train tab: Lifting and Cardio, each a tap to start and neither inside
+/// the other. Lifting is the program running or about to start, or the way to
+/// one; Cardio is the last two kinds. Drafts from your AI wait between them,
+/// and an empty workout and All programs come last.
 public struct ProgramsScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
     @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     /// The last two weeks' workouts: enough to tell which days of this program week are done.
     @Query private var recent: [Workout]
+    @Query(WorkoutQuery.inProgress()) var running: [Workout]
     /// The hero card's next day, worked out when the workouts or the program change, never in `body`.
     @State private var cardNext: ProgramCard.Next?
     /// The workouts done in each week of its program, for the card's stacks.
@@ -29,8 +30,6 @@ public struct ProgramsScreen: View {
     @State private var runningAgain: Program?
     /// Ask your AI asked for Connect your AI; it opens once the sheet is gone.
     @State private var connectAfterClose = false
-    /// Which AIs Ask your AI names, worked out when the connections change.
-    @State var askChoice = AskAIChoice(connections: [], remembered: nil)
     /// The program the last 4 weeks make, built off the main actor as the tab
     /// opens, so From your last 4 weeks shows only when there is one and opens at once.
     @State var historyPlan: ProgramSpec?
@@ -57,7 +56,7 @@ public struct ProgramsScreen: View {
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
-                .navigationTitle("Programs")
+                .navigationTitle("Train")
                 .navigationDestination(for: Program.self) { programScreen($0) }
                 .navigationDestination(for: OpenedWeek.self) { programScreen($0.program, startWeek: $0.week) }
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
@@ -77,9 +76,6 @@ public struct ProgramsScreen: View {
         .onChange(of: nextKey, initial: true) {
             cardNext = nextForCard()
             doneByWeek = stacksForCard()
-        }
-        .onChange(of: connections, initial: true) {
-            askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
     }
 
@@ -139,24 +135,16 @@ public struct ProgramsScreen: View {
 
     private var hub: some View {
         List {
-            if let current {
-                Section {
-                    Button {
-                        path.append(current)
-                    } label: {
-                        ProgramCard(program: current, next: cardNext, done: doneByWeek).contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(Text("Opens the program"))
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+            TitledListSection("Lifting") {
+                if let current {
+                    ProgramCard(
+                        program: current, next: cardNext, done: doneByWeek, isTraining: !running.isEmpty,
+                        onOpen: { path.append(current) }, onStart: { onRoute(.startDay($0)) })
+                } else {
+                    EmptyProgramCard(
+                        onFind: { newProgram = .forMe },
+                        onEmpty: running.isEmpty ? { onRoute(.startWorkout) } : nil)
                 }
-            } else {
-                Section {
-                    EmptyProgramCard(ai: askChoice.selected, fromHistory: historyPlan != nil) { newProgram = $0 }
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
@@ -169,7 +157,7 @@ public struct ProgramsScreen: View {
             }
             upNext
             cardio
-            records
+            others
         }
     }
 
@@ -228,7 +216,8 @@ extension ProgramsScreen {
         else { return nil }
         // As its workout opens, a deload week's fewer sets included, so its minutes match Today's.
         let opened = ProgramBook(context: context).opening(next.day, in: current, on: next.date).day
-        return ProgramCard.Next(day: opened, date: next.date, label: next.label)
+        return ProgramCard.Next(
+            day: opened, planned: next.planned, date: next.date, label: next.label, isDue: next.isDue)
     }
 }
 

@@ -29,8 +29,8 @@ struct ExerciseChooser: View {
     /// The lifter's own exercises, re-read when one is made here.
     @State private var custom = Catalog.customExercises
 
-    /// Every catalog exercise: lifts, holds, carries, cardio and assisted.
-    private static let plannable = Catalog.all
+    /// Lifts, holds, carries and assisted lifts. Cardio is tracked on its own, never in a program day.
+    private static let plannable = Catalog.lifts
 
     var body: some View {
         NavigationStack {
@@ -114,7 +114,7 @@ struct ExerciseChooser: View {
                 Button("New exercise", systemImage: "plus") { creating = true }
                     .listRowBackground(Palette.surface1)
             } footer: {
-                Text("Can't find it? Make your own.")
+                Text(results.isEmpty && Catalog.namesCardio(query) ? CardioPlace.note : "Can't find it? Make your own.")
             }
         }
     }

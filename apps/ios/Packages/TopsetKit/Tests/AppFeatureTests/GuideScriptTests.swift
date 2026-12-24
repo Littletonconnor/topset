@@ -39,6 +39,6 @@ struct GuideScriptTests {
     @Test("a swap for today says the bench is back, and one from now on says where to undo it")
     func swaps() {
         #expect(script.swap(.swapped(.eachHand(50), fromNowOn: false)).text.contains("back next time"))
-        #expect(script.swap(.swapped(.weight, fromNowOn: true)).text.contains("Programs"))
+        #expect(script.swap(.swapped(.weight, fromNowOn: true)).text.contains("Train"))
     }
 }

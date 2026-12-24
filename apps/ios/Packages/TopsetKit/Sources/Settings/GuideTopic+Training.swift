@@ -9,7 +9,7 @@ extension GuideTopic {
                 id: "program", symbol: "list.bullet.rectangle", lift: "power-clean", title: "Get a program",
                 text:
                     "Say what you want most and get a finished program, with a reason for every lift. Or write your own.",
-                place: "Programs › +",
+                place: "Train › +",
                 picture: .rows([
                     GuideRow(lead: .symbol("wand.and.stars"), title: "Find my program"),
                     GuideRow(lead: .symbol("square.and.pencil"), title: "Build it yourself"),
@@ -32,7 +32,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "change-day", symbol: "calendar", lift: "barbell-row", title: "Change one day",
                 text: "Edit a day for this week only, or for every week.",
-                place: "Programs › the day",
+                place: "Train › the day",
                 picture: .rows([
                     GuideRow(
                         lead: .lift("barbell-bench-press"), title: "Bench Press", detail: "3 × 8–10"),
@@ -44,7 +44,7 @@ extension GuideTopic {
                 question: "Missed a day?",
                 text:
                     "Your plan doesn't shift, so the rest of the week stays put. To make the day up, open it and start it on any day you like.",
-                place: "Programs › the day › Start",
+                place: "Train › the day › Start",
                 picture: .rows([
                     GuideRow(lead: .day("Mon"), title: "Bench", detail: "Done", trail: .check),
                     GuideRow(lead: .day("Wed"), title: "Squat", detail: "Missed", trail: .button("Start")),
@@ -53,7 +53,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "undo", symbol: "arrow.uturn.backward", lift: "romanian-deadlift", title: "Undo a change",
                 text: "Every edit is kept as a version, whether you made it or your AI did. Undo any of them.",
-                place: "Programs › your program › ⋯ › Change log",
+                place: "Train › your program › ⋯ › Change log",
                 picture: .rows([
                     GuideRow(title: "Bench Press, 3 to 4 sets", detail: "You, today", trail: .button("Undo")),
                     GuideRow(title: "Squat moved to Thursday", detail: "You, Monday", trail: .button("Undo")),
@@ -103,7 +103,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "run", symbol: "figure.run", lift: "outdoor-run", title: "Track your cardio",
                 text: "Time and heart rate for a class, distance and pace for a run or a walk.",
-                place: "Programs › Cardio", picture: .run),
+                place: "Train › Cardio", picture: .run),
         ]
     }
 }
