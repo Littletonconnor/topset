@@ -35,6 +35,7 @@ struct InSessionTests {
         let set: InSession.Logged
         let target: Target
         let first: Bool
+        let learning: Bool
         let adjustments: Int
         let settled: Bool
         let ratingOffset: Double?
@@ -44,7 +45,7 @@ struct InSessionTests {
         let name: String
         let input: SetInputCase
         let kit: Kit
-        let expected: InSession.Load
+        let expected: InSession.Next
 
         var testDescription: String { name }
     }
@@ -63,7 +64,8 @@ struct InSessionTests {
         let load = InSession.nextSetLoad(
             after: input.set, target: (input.target.reps, input.target.rpe),
             progress: InSession.Progress(
-                loadLb: input.loadLb, first: input.first, adjustments: input.adjustments, settled: input.settled,
+                loadLb: input.loadLb, first: input.first, learning: input.learning, adjustments: input.adjustments,
+                settled: input.settled,
                 ratingOffset: input.ratingOffset ?? 0),
             kit: testCase.kit.kit)
         #expect(load == testCase.expected)

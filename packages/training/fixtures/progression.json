@@ -8952,6 +8952,74 @@
         "because": "Hit 15, 15, 15. Aim for 17 before adding 5 lb, or check your dumbbell steps.",
         "rule_applied": "double"
       }
+    },
+    {
+      "name": "effort: top reps over the target, with the load eased partway → hold until every set holds it",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 4,
+          "reps": {
+            "min": 5,
+            "max": 7
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 115
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 110,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 110,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 115
+      },
+      "expected": {
+        "load_lb": 115,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Hit 7, 7, 7, 7 at RPE 9. Same 115 until it's RPE 8.",
+        "rule_applied": "double"
+      }
     }
   ]
 }

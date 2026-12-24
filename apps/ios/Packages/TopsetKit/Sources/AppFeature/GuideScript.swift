@@ -78,7 +78,7 @@ struct GuideScript {
                 String(localized: "Right on plan"),
                 String(localized: "That's the effort your plan asks for, so your next sets stay at \(was).")
             )
-        case 7, 9:
+        case 7:
             let picked = decimalText(10 - rpe)
             let text =
                 countsRepsLeft

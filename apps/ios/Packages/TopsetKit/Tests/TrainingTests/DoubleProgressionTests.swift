@@ -65,7 +65,7 @@ struct DoubleProgressionTests {
         #expect(misses.isEmpty, Self.report(misses))
     }
 
-    @Test("every in-workout load change while a lift finds its weight matches")
+    @Test("every in-workout change to the next set matches")
     func setToSet() throws {
         let document = try #require(Self.document)
         let misses = document.setToSet.compactMap { testCase -> String? in
@@ -73,10 +73,16 @@ struct DoubleProgressionTests {
             let load = InSession.nextSetLoad(
                 after: input.set, target: (input.target.reps, input.target.rpe),
                 progress: InSession.Progress(
-                    loadLb: input.loadLb, first: input.first, adjustments: input.adjustments,
-                    settled: input.settled, ratingOffset: 0),
+                    loadLb: input.loadLb, first: input.first, learning: input.learning,
+                    adjustments: input.adjustments, settled: input.settled, ratingOffset: 0),
                 kit: document.kit(testCase.kit))
-            return Self.differs(testCase.name, load, testCase.expected, in: document)
+            let words = document.unit(lifterOf(testCase.name)) == .pounds
+            let expected = testCase.expected
+            let same = load.loadLb == expected.loadLb && load.reps == expected.reps
+            guard same, !words || load.because == expected.because else {
+                return "\(testCase.name): Swift \(load), TypeScript \(expected)"
+            }
+            return nil
         }
         #expect(misses.isEmpty, Self.report(misses))
     }

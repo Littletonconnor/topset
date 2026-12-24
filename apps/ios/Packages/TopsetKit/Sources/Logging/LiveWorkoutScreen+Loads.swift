@@ -6,33 +6,42 @@ import SwiftUI
 import Training
 
 extension LiveWorkoutScreen {
-    /// While a lift finds its weight, a rated set moves the sets still to
-    /// come, and a toast says where to and why, with Undo. On a lift Topset
-    /// knows, a heavy first working set offers a lighter day instead: a
-    /// choice, so it waits on the lift's page rather than in a toast.
+    /// A set harder than planned eases the sets still to come, and a light
+    /// one makes them heavier while the lift finds its weight; a toast says
+    /// where to and why, with Undo. On a lift Topset knows, a first working
+    /// set that met its plan but felt heavier than usual offers a lighter day
+    /// instead: a choice, so it waits on the lift's page, not in a toast.
     /// Today's reading follows either way: a top set sets its back-offs,
     /// and two light first lifts start the later lifts of the same muscles
     /// lighter, each in a toast with Undo.
     func adjustLoads(after set: WorkoutSet) {
         guard let id = set.exercise?.exerciseID else { return }
-        var change: LoadChange?
-        if calibrating[id] != nil {
-            change = log.adjustLoads(after: set)
-        } else if let day = log.lighterDay(after: set) {
+        let learning = calibrating[id] != nil
+        let change = log.adjustLoads(after: set, learning: learning)
+        if change == nil, !learning, let day = log.lighterDay(after: set) {
             Motion.animate(.layout) { lighterDay = day }
         }
         let today = log.todayLoads(after: set)
         guard let shown = change ?? today else { return }
-        toast = Self.toast(for: shown) { [context] in WorkoutLog(context: context).undo(shown) }
+        // Both can move at once, a set and the lifts after it: one toast, and its Undo puts back both.
+        let moved = [change, today].compactMap { $0 }
+        toast = Self.toast(for: shown, effort: effort) { [context] in
+            for each in moved { WorkoutLog(context: context).undo(each) }
+        }
     }
 
-    /// "Working sets now 185 lb", or "3 lifts start lighter", over the first sentence of why.
-    static func toast(for change: LoadChange, undo: @escaping () -> Void) -> ToastMessage {
+    /// "Working sets now 185 lb", "Aim for 8 reps next" or "3 lifts start
+    /// lighter", over the first sentence of why in the lifter's effort scale.
+    static func toast(for change: LoadChange, effort: EffortScale, undo: @escaping () -> Void) -> ToastMessage {
         let title =
-            change.lifts > 1
-            ? String(localized: "\(change.lifts) lifts start lighter")
-            : String(localized: "Working sets now \(loadLabel(change.loadLb))")
-        return .topset(title, because: firstSentence(of: change.because), undo: undo)
+            if change.lifts > 1 {
+                String(localized: "\(change.lifts) lifts start lighter")
+            } else if let reps = change.reps {
+                String(localized: "Aim for \(reps) reps next")
+            } else {
+                String(localized: "Working sets now \(loadLabel(change.loadLb))")
+            }
+        return .topset(title, because: effort.reworded(firstSentence(of: change.because)), undo: undo)
     }
 
     /// "Last warm-up had 3 left. Starting at 205." → "Last warm-up had 3 left."
@@ -59,7 +68,7 @@ extension LiveWorkoutScreen {
     private func takeLighterDay(_ day: LighterDay) {
         Motion.animate(.layout) { lighterDay = nil }
         guard let change = log.take(day) else { return }
-        toast = Self.toast(for: change) { [context] in WorkoutLog(context: context).undo(change) }
+        toast = Self.toast(for: change, effort: effort) { [context] in WorkoutLog(context: context).undo(change) }
     }
 
     /// Deletes at once, with Undo: deleting a set is common and easy to put back.

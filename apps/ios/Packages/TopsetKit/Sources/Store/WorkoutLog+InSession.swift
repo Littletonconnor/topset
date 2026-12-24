@@ -3,45 +3,57 @@ import SwiftData
 import Training
 
 extension WorkoutLog {
-    /// While a lift finds its weight, a working set 2 or more points off
-    /// target moves the working sets still to come. Warm-ups are never rated,
-    /// so they move nothing. Only sets still at the load being changed move,
-    /// so a weight the lifter typed stays. In a deload they never get heavier.
-    /// Ratings are read through the lifter's rating offset. Nil when nothing moved.
+    /// A working set harder than its target eases the working sets still to
+    /// come, on every lift, so the next one lands where the plan asks: a
+    /// lighter load, or fewer reps when the gym has none close enough. While
+    /// Topset is `learning` the lift, a set 2 or more points too easy makes
+    /// them heavier. Warm-ups are never rated, so they move nothing, and
+    /// neither does a set with a later one already logged. Only sets still at
+    /// the load just lifted move, so a weight the lifter typed stays. In a
+    /// deload they never get heavier. Ratings are read through the lifter's
+    /// rating offset. Nil when nothing moved.
     @discardableResult
-    public func adjustLoads(after set: WorkoutSet) -> LoadChange? {
+    public func adjustLoads(after set: WorkoutSet, learning: Bool) -> LoadChange? {
         guard set.isLogged, set.type.isWork, let exercise = set.exercise, let workout = exercise.workout,
-            let catalog = Catalog.exercise(exercise.exerciseID), let reps = set.reps, let lifted = set.loadLb,
-            let target = Self.target(of: exercise)
+            let catalog = Catalog.exercise(exercise.exerciseID), let reps = set.reps,
+            let lifted = set.loadLb ?? (catalog.tracking == .reps ? 0 : nil), let target = Self.target(of: exercise)
         else { return nil }
         let sets = exercise.orderedSets
-        let later = sets.drop { $0.id != set.id }.dropFirst()
-        let coming = later.filter { $0.type.isWork && !$0.isLogged }
+        let later = sets.drop { $0.id != set.id }.dropFirst().filter { $0.type.isWork }
+        let coming = later.filter { $0.loadLb == set.loadLb }
+        guard !coming.isEmpty, !later.contains(where: \.isLogged) else { return nil }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
-        let from = lifted
-        let load = InSession.nextSetLoad(
-            after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
-            progress: Self.progress(
-                before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout)),
-            kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps))
-        guard let because = load.because else { return nil }
+        var progress = Self.progress(before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout))
         // A lighter session stays light: an easy set there is the plan.
-        let harder = catalog.tracking == .assistedReps ? load.loadLb < from : load.loadLb > from
-        guard !(workout.deload && harder) else { return nil }
-        let moving = coming.filter { $0.loadLb == from }
-        guard !moving.isEmpty else { return nil }
-        let change = LoadChange(because: because, loadLb: load.loadLb, previous: moving.map { ($0, from) })
-        for next in moving { next.loadLb = load.loadLb }
+        progress.learning = learning && !workout.deload
+        let next = InSession.nextSetLoad(
+            after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
+            progress: progress,
+            kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps))
+        guard let because = next.because else { return nil }
+        let change: LoadChange
+        if let fewer = next.reps {
+            let moving = coming.compactMap { each in each.reps.flatMap { $0 > fewer ? (set: each, reps: $0) : nil } }
+            guard !moving.isEmpty else { return nil }
+            change = LoadChange(because: because, loadLb: lifted, reps: fewer, previousReps: moving)
+            for each in moving { each.set.reps = fewer }
+        } else {
+            change = LoadChange(because: because, loadLb: next.loadLb, previous: coming.map { ($0, lifted) })
+            for each in coming { each.loadLb = next.loadLb }
+        }
         commit(workout)
-        Diagnostics.note("loads adjusted", area: "workout", ["sets": .int(moving.count)])
+        let note: StaticString = next.reps == nil ? "loads adjusted" : "reps adjusted"
+        Diagnostics.note(note, area: "workout", ["sets": .int(coming.count)])
         return change
     }
 
-    /// Puts the loads `adjustLoads` moved back, on sets not yet logged.
+    /// Puts the loads and reps `adjustLoads` moved back, on sets not yet logged.
     public func undo(_ change: LoadChange) {
-        let still = change.previous.filter { !$0.set.isLogged }
-        guard let workout = still.first?.set.exercise?.workout else { return }
-        for (set, loadLb) in still { set.loadLb = loadLb }
+        let loads = change.previous.filter { !$0.set.isLogged }
+        let reps = change.previousReps.filter { !$0.set.isLogged }
+        guard let workout = (loads.first?.set ?? reps.first?.set)?.exercise?.workout else { return }
+        for (set, loadLb) in loads { set.loadLb = loadLb }
+        for (set, count) in reps { set.reps = count }
         commit(workout)
     }
 
@@ -62,8 +74,8 @@ extension WorkoutLog {
         let adjustments = zip(loads, loads.dropFirst()).count { $0 != $1 }
         let settled = earlier.contains { onTarget($0, target: target) }
         return InSession.Progress(
-            loadLb: set.loadLb ?? 0, first: earlier.isEmpty, adjustments: adjustments, settled: settled,
-            ratingOffset: ratingOffset)
+            loadLb: set.loadLb ?? 0, first: earlier.isEmpty, learning: false, adjustments: adjustments,
+            settled: settled, ratingOffset: ratingOffset)
     }
 
     /// Within a point of target: in the rep range give or take one, rated

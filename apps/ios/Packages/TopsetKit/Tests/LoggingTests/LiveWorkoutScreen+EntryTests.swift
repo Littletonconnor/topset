@@ -5,11 +5,12 @@ import Training
 
 @Suite("Live workout keypad context")
 struct LiveWorkoutScreenEntryTests {
-    @Test("only a set's first RPE moves the loads; a correction or a clear never does")
-    func firstRating() {
-        #expect(LiveWorkoutScreen.isFirstRating(was: nil, now: 9))
-        #expect(!LiveWorkoutScreen.isFirstRating(was: 8, now: 9))
-        #expect(!LiveWorkoutScreen.isFirstRating(was: 8, now: nil))
-        #expect(!LiveWorkoutScreen.isFirstRating(was: nil, now: nil))
+    @Test("a set's first RPE and a harder correction move the loads; an easier one or a clear never does")
+    func ratingMovesNext() {
+        #expect(LiveWorkoutScreen.ratingMovesNext(was: nil, now: 9))
+        #expect(LiveWorkoutScreen.ratingMovesNext(was: 8, now: 9))
+        #expect(!LiveWorkoutScreen.ratingMovesNext(was: 9, now: 8))
+        #expect(!LiveWorkoutScreen.ratingMovesNext(was: 8, now: nil))
+        #expect(!LiveWorkoutScreen.ratingMovesNext(was: nil, now: nil))
     }
 }

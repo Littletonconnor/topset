@@ -19,6 +19,8 @@ interface Running {
   load: number;
   adjustments: number;
   settled: boolean;
+  /** Fewer reps to aim for after a hard set, or null for the plan's. */
+  aim: number | null;
   firstTrueRpe: number;
   readonly moves: string[];
   readonly sets: SetInput[];
@@ -36,11 +38,11 @@ function onTarget(set: SetInput, context: SessionContext): boolean {
   return short + Math.max(0, set.rpe - target.max) < 2 && under < 2;
 }
 
-/** The app's in-session move while the lift finds its weight. */
-function moveWhileFinding(context: SessionContext, run: Running, set: SetInput): void {
+/** The app's in-session move: a hard set eases the next one, and a light one raises it while the lift finds its weight. */
+function moveNextSet(context: SessionContext, run: Running, set: SetInput): void {
   const first = run.sets.length === 1;
   const { reps, rpe } = context.slot.prescription;
-  if (context.calibration.state === "calibrated" || reps === null || set.reps === null) {
+  if (reps === null || set.reps === null) {
     return;
   }
   const kit = {
@@ -54,16 +56,18 @@ function moveWhileFinding(context: SessionContext, run: Running, set: SetInput):
     set: { reps: set.reps, rpe: set.rpe },
     target,
     first,
+    learning: context.calibration.state !== "calibrated",
     adjustments: run.adjustments,
     settled: run.settled,
   };
   const moved = nextSetLoad(input, kit);
   recordSetToSet({ lift: context.exercise.id, date: context.date }, { input, kit }, moved);
   run.settled ||= onTarget(set, context);
-  if (moved.because !== null && moved.load_lb !== run.load) {
+  if (moved.because !== null) {
     run.moves.push(moved.because);
+    run.adjustments += moved.load_lb === run.load ? 0 : 1;
     run.load = moved.load_lb;
-    run.adjustments += 1;
+    run.aim = moved.reps ?? run.aim;
   }
 }
 
@@ -98,11 +102,11 @@ function aim(context: SessionContext, memory: LiftMemory): { min: number; max: n
 function workingSets(context: SessionContext, start: number, reps: { min: number; max: number }): Running {
   const { persona, slot, random, exercise } = context;
   const count = slot.prescription.sets + (context.deload ? DELOAD.sets_delta : 0);
-  const run: Running = { load: start, adjustments: 0, settled: false, firstTrueRpe: 0, moves: [], sets: [] };
+  const run: Running = { load: start, adjustments: 0, settled: false, aim: null, firstTrueRpe: 0, moves: [], sets: [] };
   for (let i = 0; i < count; i += 1) {
     const attempt = {
       load_lb: run.load,
-      reps,
+      reps: { min: reps.min, max: run.aim ?? reps.max },
       rpe: slot.prescription.rpe,
       e1rm: context.e1rm * (1 - FATIGUE_PER_SET * i),
       tracking: exercise.tracking,
@@ -110,11 +114,15 @@ function workingSets(context: SessionContext, start: number, reps: { min: number
     };
     const { set, trueRpe } = liftSet(persona, attempt, random);
     run.sets.push(set);
+    const before = run.moves.length;
+    moveNextSet(context, run, set);
     if (i === 0) {
       run.firstTrueRpe = trueRpe;
-      lighterDay(context, run, set);
+      // Offered only when the set-to-set rule left the load alone.
+      if (run.moves.length === before) {
+        lighterDay(context, run, set);
+      }
     }
-    moveWhileFinding(context, run, set);
   }
   return run;
 }
