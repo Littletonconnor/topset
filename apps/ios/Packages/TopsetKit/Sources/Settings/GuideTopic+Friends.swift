@@ -35,7 +35,7 @@ extension GuideTopic {
         [
             GuideTopic(
                 id: "race-workouts", symbol: "flag.checkered", lift: "back-squat",
-                title: "Climb the week with a friend",
+                title: "Climb the week with friends",
                 text:
                     "You start at the foot of one mountain, and the top is your own full plan. Every set takes you higher, and sets past your plan don't count. The highest on Sunday wins.",
                 place: "Today › Friends › +",
@@ -62,8 +62,19 @@ extension GuideTopic {
                     GuideRow(lead: .person("You"), title: "You", trail: .value("6.4 \(miles)")),
                 ])),
             GuideTopic(
+                id: "race-several", symbol: "person.3", lift: "sled-push", title: "Challenge several friends",
+                text:
+                    "Tap up to nine faces when you start one. It begins with the first yes, and the rest have 3 days to join. Everyone level at the top wins.",
+                place: "Today › Friends › +",
+                picture: .rows([
+                    GuideRow(lead: .person("Maya"), title: "1st · Maya", trail: .value("140 min")),
+                    GuideRow(lead: .person("You"), title: "2nd · You", trail: .value("95 min")),
+                    GuideRow(lead: .person("Ana"), title: "3rd · Ana", trail: .value("60 min")),
+                ])),
+            GuideTopic(
                 id: "call-off", symbol: "xmark", lift: "plank", title: "Call off a challenge",
-                text: "Hurt or sick? End it for both of you with no winner, and start again when you're back.",
+                text:
+                    "Hurt or sick? End it for both of you with no winner, and start again when you're back. One with several friends goes on when you leave.",
                 place: "The challenge › ⋯",
                 picture: .rows([GuideRow(lead: .symbol("xmark"), title: "Call it off")])),
             GuideTopic(

@@ -25,12 +25,11 @@ struct ClimbStep: Equatable {
         before = start
     }
 
-    /// "You passed Riley", "You reached the top", or who is ahead.
+    /// "You passed Riley", "You passed Riley and Jo", "You reached the top", or who is ahead.
     var title: String {
         if after.me.share == 1, before.me.share < 1 { return String(localized: "You reached the top") }
-        if before.me.share <= before.friend.share, after.me.share > after.friend.share {
-            return String(localized: "You passed \(after.friend.firstName)")
-        }
+        let passed = after.others.filter { before.me.share <= $0.share && after.me.share > $0.share }
+        if !passed.isEmpty { return String(localized: "You passed \(RaceText.who(passed))") }
         return RaceText.against(after)
     }
 

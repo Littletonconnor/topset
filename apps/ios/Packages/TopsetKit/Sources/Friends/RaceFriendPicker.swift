@@ -3,24 +3,30 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Whom to race: a row of faces to tap, and a link for someone not here yet.
+/// Whom to challenge: a row of faces to tap, one or several, and a link for
+/// someone not here yet. Every face has a check, so it is plain that more than one can be in it.
 struct RaceFriendPicker: View {
     let friends: [FriendRecord]
     let colors: [String: PlateColor]
-    @Binding var picked: String?
+    /// The friends in it, in the order they were tapped.
+    @Binding var picked: [String]
     let onInvite: () -> Void
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: Space.s4) {
                 ForEach(friends) { friend in
-                    face(FriendsText.firstName(friend.displayName), picked: friend.athleteID == picked) {
-                        picked = friend.athleteID
+                    let isPicked = picked.contains(friend.athleteID)
+                    face(FriendsText.firstName(friend.displayName), picked: isPicked) {
+                        tap(friend.athleteID)
                     } picture: {
                         FriendFace(
                             id: friend.athleteID, name: friend.displayName, size: 56,
-                            color: colors[friend.athleteID])
+                            color: colors[friend.athleteID]
+                        )
+                        .overlay(alignment: .bottomTrailing) { check(isPicked) }
                     }
+                    .disabled(!isPicked && picked.count == Race.mostFriends)
                 }
                 face(String(localized: "Link"), picked: false) {
                     onInvite()
@@ -37,6 +43,20 @@ struct RaceFriendPicker: View {
             .padding(.top, Space.s2)
         }
         .scrollIndicators(.hidden)
+    }
+
+    private func tap(_ id: String) {
+        if let place = picked.firstIndex(of: id) { picked.remove(at: place) } else { picked.append(id) }
+    }
+
+    private func check(_ isPicked: Bool) -> some View {
+        Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
+            .font(.topsetTitle3)
+            .inFixedShape()
+            .foregroundStyle(isPicked ? Palette.onAccent : Palette.ink3, isPicked ? Palette.accent : Palette.ink3)
+            .background(Palette.bg, in: .circle)
+            .offset(x: Space.s1, y: Space.s1)
+            .accessibilityHidden(true)
     }
 
     private func face(

@@ -12,13 +12,14 @@ public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
     case milesRace = "miles_race"
     case both, minutes
 
-    /// A week, a duel, a miles duel, Week together and cardio minutes are between two people; the rest take more.
+    /// Week together is between two people; the rest take more.
     public var isPair: Bool { friends == 1...1 }
 
     /// The friends besides you each kind takes.
     public var friends: ClosedRange<Int> {
         switch self {
-        case .week, .duel, .miles, .both, .minutes: 1...1
+        case .both: 1...1
+        case .week, .duel, .miles, .minutes: 1...9
         case .league, .goal: 2...11
         case .milesGoal, .milesRace: 1...29
         }
@@ -152,9 +153,11 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
     public var goalM: Double?
     /// A league's last finished week and its top three.
     public var lastWeek: LastWeekRecord?
+    /// Started with more than one friend: each leaves on their own.
+    public var several = false
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, state, members
+        case id, kind, state, members, several
         case goalM = "goal_m"
         case lastWeek = "last_week"
         case exerciseID = "exercise_id"
@@ -162,6 +165,25 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
         case endsOn = "ends_on"
         case invitedBy = "invited_by"
         case canPause = "can_pause"
+    }
+}
+
+extension ChallengeRecord {
+    /// A copy saved before challenges with several friends doesn't say whether it is one.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        kind = try values.decode(ChallengeKind.self, forKey: .kind)
+        exerciseID = try values.decodeIfPresent(String.self, forKey: .exerciseID)
+        startsOn = try values.decode(String.self, forKey: .startsOn)
+        endsOn = try values.decode(String.self, forKey: .endsOn)
+        state = try values.decode(State.self, forKey: .state)
+        invitedBy = try values.decode(String.self, forKey: .invitedBy)
+        canPause = try values.decode(Bool.self, forKey: .canPause)
+        members = try values.decode([ChallengeMemberRecord].self, forKey: .members)
+        goalM = try values.decodeIfPresent(Double.self, forKey: .goalM)
+        lastWeek = try values.decodeIfPresent(LastWeekRecord.self, forKey: .lastWeek)
+        several = try values.decodeIfPresent(Bool.self, forKey: .several) ?? false
     }
 }
 
@@ -182,69 +204,6 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     /// Both of you trained your whole plan in a week together.
     case weekTogether = "week_together"
     case cardioWon = "cardio_won"
-}
-
-/// One member's line in a finished challenge.
-public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
-    public var athleteID: String
-    public var displayName: String
-    public var me: Bool
-    /// As a running challenge's: whole minutes for cardio minutes.
-    public var score: Double
-    /// A duel's gain, or an evened miles duel's percent of the runner's usual week.
-    public var gainPct: Double?
-    /// Metres run, for a miles duel or a miles goal.
-    public var metres: Double?
-    public var outcome: ChallengeOutcome
-    /// Days trained and planned, and which days ("2026-12-16"), for a week, a
-    /// league week or a goal; nil otherwise, and on results stored before they were kept.
-    public var trained: Int?
-    public var planned: Int?
-    public var days: [String]?
-    /// Working sets done and planned, for a week between two; nil on results stored before races counted sets.
-    public var sets: Int?
-    public var plannedSets: Int?
-
-    public var id: String { athleteID }
-
-    enum CodingKeys: String, CodingKey {
-        case me, score, outcome, metres, trained, planned, days, sets
-        case plannedSets = "planned_sets"
-        case athleteID = "athlete_id"
-        case displayName = "display_name"
-        case gainPct = "gain_pct"
-    }
-}
-
-/// One finished week, duel, league week, season or goal, stored once by the server.
-public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
-    public enum Kind: String, Codable, Hashable, Sendable {
-        case week, duel, season, goal, miles
-        case leagueWeek = "league_week"
-        case milesGoal = "miles_goal"
-        case milesWeek = "miles_week"
-        case milesRace = "miles_race"
-        case both, minutes
-    }
-
-    public var challengeID: String
-    public var kind: Kind
-    public var exerciseID: String?
-    public var from: String
-    public var to: String
-    /// The reader's outcome; for a goal, won means reached.
-    public var outcome: ChallengeOutcome
-    public var trophies: [TrophyKind]
-    public var members: [ResultMemberRecord]
-
-    /// Unique across results: a league stores one per week and one for the season.
-    public var id: String { "\(challengeID):\(kind.rawValue):\(from)" }
-
-    enum CodingKeys: String, CodingKey {
-        case kind, from, to, outcome, trophies, members
-        case challengeID = "challenge_id"
-        case exerciseID = "exercise_id"
-    }
 }
 
 public struct TrophyCountRecord: Codable, Hashable, Sendable, Identifiable {

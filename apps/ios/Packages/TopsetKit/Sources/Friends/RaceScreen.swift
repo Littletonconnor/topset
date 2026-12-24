@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A challenge that is on: two people on one mountain, two lines from the
-/// same start, or two faces on the trail. The title says where the lifter stands.
+/// A challenge that is on: everyone on one mountain, a line each from the
+/// same start, or their faces on the trail. The title says where the lifter stands.
 struct RaceScreen: View {
     let raceID: String
     let sync: SyncService
@@ -38,14 +38,29 @@ struct RaceScreen: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 MoreMenu {
-                    Button("Call it off", systemImage: "xmark", role: .destructive) { ending = true }
+                    if leaves {
+                        Button("Leave", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                            ending = true
+                        }
+                    } else {
+                        Button("Call it off", systemImage: "xmark", role: .destructive) { ending = true }
+                    }
                 }
             }
         }
-        .confirmationDialog("Call off this challenge?", isPresented: $ending, titleVisibility: .visible) {
-            Button("Call it off", role: .destructive, action: end)
+        .confirmationDialog(
+            leaves ? "Leave this challenge?" : "Call off this challenge?", isPresented: $ending,
+            titleVisibility: .visible
+        ) {
+            Button(leaves ? "Leave" : "Call it off", role: .destructive, action: end)
         } message: {
-            Text("It ends for both of you with no winner.")
+            if leaves {
+                Text("It goes on without you.")
+            } else if race?.several == true {
+                Text("Nobody has said yes yet, so it ends for everyone.")
+            } else {
+                Text("It ends for both of you with no winner.")
+            }
         }
         .onChange(of: states.first?.version, initial: true) { read() }
         .task {
@@ -53,6 +68,9 @@ struct RaceScreen: View {
             ready = true
         }
     }
+
+    /// With several friends in it, the lifter's going doesn't end it.
+    private var leaves: Bool { race?.several == true && race?.stage == .on }
 
     private func read() {
         guard let state = states.first else { return }
@@ -62,7 +80,7 @@ struct RaceScreen: View {
     }
 
     private func theirLift(_ race: Race) -> FriendLiftRoute? {
-        guard let id = race.exerciseID, let tab = states.first?.tab,
+        guard race.more.isEmpty, let id = race.exerciseID, let tab = states.first?.tab,
             tab.friends(training: id).contains(where: { $0.athleteID == race.friend.id })
         else { return nil }
         return FriendLiftRoute(exerciseID: id, friendID: race.friend.id)
@@ -101,7 +119,7 @@ struct RaceScreen: View {
             VStack(spacing: 0) {
                 RacePicture(kind: race.kind, sides: race.sides.map { $0.arriving(ready) }, faceSize: 48)
                     .frame(height: 240)
-                RaceFigures(kind: race.kind, sides: race.sides).padding(Space.s4)
+                RacePagePeople(race: race).padding(Space.s4)
             }
             .cardSurface()
             .clipShape(.rect(cornerRadius: Radius.xl))
@@ -114,7 +132,9 @@ struct RaceScreen: View {
     }
 
     private func end() {
-        ChallengesBook(context: context).pause(raceID)
+        let book = ChallengesBook(context: context)
+        // The server ends one with several friends once nobody is left in it.
+        if race?.several == true { book.leave(raceID) } else { book.pause(raceID) }
         sync.schedule()
         dismiss()
     }
@@ -128,7 +148,7 @@ struct RaceTitle: View {
     var body: some View {
         let time = RaceText.timing(race, today: LocalDate.string(for: .now))
         VStack(alignment: alignment, spacing: Space.s1) {
-            Text("\(RaceText.name(race)) with \(race.friend.firstName) · \(time)").font(.topsetFootnote)
+            Text("\(RaceText.name(race)) with \(RaceText.who(race.others)) · \(time)").font(.topsetFootnote)
             Text(verbatim: RaceText.headline(race)).font(.topsetTitle1)
         }
         .multilineTextAlignment(alignment == .center ? .center : .leading)

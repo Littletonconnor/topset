@@ -4,7 +4,7 @@ import Foundation
 import Store
 import Training
 
-/// A challenge between the lifter and one friend: who climbs higher up their
+/// A challenge between the lifter and a friend, or several: who climbs higher up their
 /// own week of sets, who gains most on one lift, who walks and runs furthest,
 /// or who does the most minutes of any cardio. To the server they are a
 /// "week", a "duel", a "miles" and a "minutes" challenge, and it scores all four.
@@ -36,25 +36,27 @@ struct Race: Identifiable, Equatable {
         }
     }
 
-    /// Where it stands: the lifter owes an answer, the friend does, or it is on.
+    /// Where it stands: the lifter owes an answer, every friend does, or it is on.
     enum Stage { case asked, sent, on }
 
-    /// One of the two, with what they have done in it.
+    /// One person in it, with what they have done.
     struct Side: Equatable, Identifiable {
         let id: String
         let name: String
         let me: Bool
-        let color: PlateColor
+        var color: PlateColor
         /// Workouts done and planned.
         var done = 0
         var planned = 3
         var metres: Double = 0
         /// Whole minutes of any cardio.
         var minutes = 0
-        /// Working sets done and planned; nil until the server has counted both people's.
+        /// Working sets done and planned; nil until the server has counted everyone's.
         var sets: Sets?
         /// A lift's gain since the start, week by week, in percent.
         var gains: [GainLine.Point] = []
+        /// They have said yes.
+        var isIn = true
 
         struct Sets: Equatable {
             var done: Int
@@ -83,32 +85,46 @@ struct Race: Identifiable, Equatable {
     var exerciseID: String?
     let stage: Stage
     var me: Side
+    /// The one it is with, or whoever started it when it is with several.
     var friend: Side
     /// "2026-12-21" and "2026-12-27".
     let from: String
     let to: String
+    /// Everyone else in it, when it was started with several friends.
+    var more: [Side] = []
+    /// Asked, and not answered yet, in one that is on already.
+    var waiting: [Side] = []
+    /// Started with more than one friend, so it goes on when the lifter leaves.
+    var several = false
 
-    var sides: [Side] { [me, friend] }
+    var others: [Side] { [friend] + more }
+    var sides: [Side] { [me] + others }
 }
 
 extension Race {
-    /// Nil for the kinds of challenge that are not between two people.
+    /// Nil for the kinds of challenge that nobody races in.
     ///
     /// - Parameter today: "2026-12-24", which says how far through its weeks a lift is.
     init?(_ challenge: ChallengeRecord, week: FriendsWeek, today: String = LocalDate.string(for: .now)) {
+        let several = challenge.several
+        let isOn = challenge.state == .running
+        // One with several friends starts with the first yes, so some may still owe an answer.
+        let others = challenge.members.filter { !$0.me && (!several || !isOn || $0.state == .joined) }
         guard let kind = Kind(challenge.kind), let mine = challenge.members.first(where: \.me),
-            let theirs = challenge.members.first(where: { !$0.me })
+            let theirs = others.first(where: { $0.athleteID == challenge.invitedBy }) ?? others.first
         else { return nil }
         id = challenge.id
         self.kind = kind
         exerciseID = challenge.exerciseID
-        stage = challenge.state == .running ? .on : mine.state == .invited ? .asked : .sent
+        self.several = several
+        stage = isOn ? .on : mine.state == .invited ? .asked : .sent
         from = challenge.startsOn
         to = challenge.endsOn
         // Only a challenge over this week starts with what is on this week's mountain and trail.
         let live = challenge.startsOn == week.monday
         let days = ChallengeText.days(from: challenge.startsOn, to: challenge.endsOn) + 1
         let through = Double(ChallengeText.days(from: challenge.startsOn, to: today) + 1) / Double(max(days, 1))
+        let colors = several ? Self.colors(challenge.members, known: week.colors) : [:]
         let side = { (member: ChallengeMemberRecord) in
             var side = Side(member.athleteID, name: member.displayName, me: member.me, week: week, live: live)
                 .scored(member, week: week, live: live)
@@ -116,21 +132,34 @@ extension Race {
                 side.minutes = member.me ? max(side.minutes, Int(score)) : Int(score)
             }
             side.gains = Side.gains(member.gainWeeks, weeks: max(1, days / 7), through: through)
+            side.isIn = member.state == .joined
+            if let color = colors[member.athleteID] { side.color = color }
             return side
         }
         me = side(mine)
         friend = side(theirs)
-        // Two people are only compared on the same count.
-        if me.sets == nil || friend.sets == nil { (me.sets, friend.sets) = (nil, nil) }
+        more = others.filter { $0.athleteID != theirs.athleteID }.map(side)
+        waiting = isOn ? challenge.members.filter { !$0.me && $0.state == .invited }.map(side) : []
+        matchCounts()
     }
 
-    /// How far apart the two are, 0 for level: a share of the climb, of the bigger gain, or of the most walked or done.
-    var gap: Double {
+    /// People are only compared on the same count: everyone's sets, or everyone's workouts.
+    private mutating func matchCounts() {
+        guard sides.contains(where: { $0.sets == nil }) else { return }
+        (me.sets, friend.sets) = (nil, nil)
+        for index in more.indices { more[index].sets = nil }
+    }
+
+    /// How far the lifter is from whoever is closest, 0 for level: a share of
+    /// the climb, of the bigger gain, or of the most walked or done.
+    var gap: Double { others.map { gap(to: $0) }.min() ?? 0 }
+
+    private func gap(to other: Side) -> Double {
         switch kind {
-        case .workouts: abs(me.share - friend.share)
-        case .lift: abs(me.gain - friend.gain) / max(me.gain, friend.gain, 1)
+        case .workouts: abs(me.share - other.share)
+        case .lift: abs(me.gain - other.gain) / max(me.gain, other.gain, 1)
         case .distance, .minutes:
-            abs(me.along(kind) - friend.along(kind)) / max(me.along(kind), friend.along(kind), 1)
+            abs(me.along(kind) - other.along(kind)) / max(me.along(kind), other.along(kind), 1)
         }
     }
 }

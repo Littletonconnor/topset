@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Store
 
-/// What challenges between two people say, apart from the views so each line is tested.
+/// What challenges say, apart from the views so each line is tested.
 enum RaceText {
     /// "Workouts", "One lift", "Walks and runs", "All cardio".
     static func name(_ kind: Race.Kind) -> String {
@@ -59,8 +59,10 @@ enum RaceText {
     private static func saysHowMuch(_ race: Race) -> Bool { Race.Kind.cardio.contains(race.kind) }
 
     /// On its own page, which names the friend already: "You’re ahead", "Riley is ahead", "You’re 1.3 mi behind".
+    /// With several friends, the lifter's place: "You’re 2nd of 4".
     static func standing(_ race: Race) -> String {
-        switch lead(race) {
+        guard race.more.isEmpty else { return place(race) }
+        return switch lead(race) {
         case .level: level(race)
         case .me:
             saysHowMuch(race)
@@ -74,6 +76,7 @@ enum RaceText {
 
     /// On a card, where it stands alone: "You’re ahead of Riley", "1.3 mi behind Maya", "You’re level with Jo".
     static func against(_ race: Race) -> String {
+        guard race.more.isEmpty else { return place(race) }
         let name = race.friend.firstName
         switch lead(race) {
         case .level:
@@ -99,52 +102,28 @@ enum RaceText {
     static func headline(_ race: Race) -> String {
         switch race.stage {
         case .on: standing(race)
-        case .sent: String(localized: "Waiting for \(race.friend.firstName)")
-        case .asked: String(localized: "\(race.friend.firstName) challenged you")
+        case .sent: String(localized: "Waiting for \(who(race.others))")
+        case .asked: String(localized: "\(race.friend.firstName) challenged \(asked(race))")
         }
     }
 
-    /// A card's bold line, with the friend's name in it.
+    /// A card's bold line, with the friend's name or the lifter's place in it.
     static func title(_ race: Race, today: String) -> String {
         guard race.stage == .on else { return headline(race) }
-        return race.from > today ? String(localized: "You and \(race.friend.firstName)") : against(race)
+        return race.from > today ? youAnd(race) : against(race)
     }
 
-    /// Under it: "Workouts · 3 days left".
-    static func detail(_ race: Race, today: String) -> String { "\(name(race)) · \(timing(race, today: today))" }
+    /// Under it: "Workouts · 3 days left", or with several friends, whose names the line above
+    /// leaves out, "Workouts with Maya, Riley, and Jo · 3 days left".
+    static func detail(_ race: Race, today: String) -> String {
+        let named = race.more.isEmpty || race.stage != .on || race.from > today
+        let what = named ? name(race) : String(localized: "\(name(race)) with \(who(race.others))")
+        return "\(what) · \(timing(race, today: today))"
+    }
 
     /// "Starts Monday", "3 days left", "Ends today".
     static func timing(_ race: Race, today: String) -> String {
         ChallengeText.timing(startsOn: race.from, endsOn: race.to, today: today)
-    }
-
-    /// In an invite's row: "Walks and runs, by Sunday", "Bench Press, for 4 weeks".
-    static func terms(_ race: Race, today: String) -> String {
-        let what = name(race)
-        if race.kind == .lift { return String(localized: "\(what), for \(weeks(race)) weeks") }
-        return race.from > today
-            ? String(localized: "\(what), next week") : String(localized: "\(what), by Sunday")
-    }
-
-    static func weeks(_ race: Race) -> Int { (ChallengeText.days(from: race.from, to: race.to) + 1) / 7 }
-
-    /// In the invite itself: "Highest climb by Sunday, each on your own plan. You’re level."
-    static func invite(_ race: Race, today: String) -> String {
-        let what: String
-        switch (race.kind, race.from > today) {
-        case (.workouts, false): what = String(localized: "Highest climb by Sunday, each on your own plan.")
-        case (.distance, false): what = String(localized: "Furthest by Sunday, walks and runs.")
-        case (.minutes, false): what = String(localized: "Most minutes of cardio by Sunday, any kind.")
-        case (.workouts, true): what = String(localized: "Highest climb next week, each on your own plan.")
-        case (.distance, true): what = String(localized: "Furthest next week, walks and runs.")
-        case (.minutes, true): what = String(localized: "Most minutes of cardio next week, any kind.")
-        case (.lift, _):
-            return String(
-                localized:
-                    "Biggest gain on \(name(race)) in \(weeks(race)) weeks. It counts in percent, so your weights stay yours."
-            )
-        }
-        return race.from > today ? what : "\(what) \(standing(race))."
     }
 
     // MARK: What each has done

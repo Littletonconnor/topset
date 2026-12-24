@@ -1,0 +1,82 @@
+import Foundation
+
+/// One member's line in a finished challenge.
+public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
+    public var athleteID: String
+    public var displayName: String
+    public var me: Bool
+    /// As a running challenge's: whole minutes for cardio minutes.
+    public var score: Double
+    /// A duel's gain, or an evened miles duel's percent of the runner's usual week.
+    public var gainPct: Double?
+    /// Metres run, for a miles duel or a miles goal.
+    public var metres: Double?
+    public var outcome: ChallengeOutcome
+    /// Days trained and planned, and which days ("2026-12-16"), for a week, a
+    /// league week or a goal; nil otherwise, and on results stored before they were kept.
+    public var trained: Int?
+    public var planned: Int?
+    public var days: [String]?
+    /// Working sets done and planned, for a week between two; nil on results stored before races counted sets.
+    public var sets: Int?
+    public var plannedSets: Int?
+
+    public var id: String { athleteID }
+
+    enum CodingKeys: String, CodingKey {
+        case me, score, outcome, metres, trained, planned, days, sets
+        case plannedSets = "planned_sets"
+        case athleteID = "athlete_id"
+        case displayName = "display_name"
+        case gainPct = "gain_pct"
+    }
+}
+
+/// One finished week, duel, league week, season or goal, stored once by the server.
+public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
+    public enum Kind: String, Codable, Hashable, Sendable {
+        case week, duel, season, goal, miles
+        case leagueWeek = "league_week"
+        case milesGoal = "miles_goal"
+        case milesWeek = "miles_week"
+        case milesRace = "miles_race"
+        case both, minutes
+    }
+
+    public var challengeID: String
+    public var kind: Kind
+    public var exerciseID: String?
+    public var from: String
+    public var to: String
+    /// The reader's outcome; for a goal, won means reached.
+    public var outcome: ChallengeOutcome
+    public var trophies: [TrophyKind]
+    public var members: [ResultMemberRecord]
+    /// Started with more than one friend.
+    public var several = false
+
+    /// Unique across results: a league stores one per week and one for the season.
+    public var id: String { "\(challengeID):\(kind.rawValue):\(from)" }
+
+    enum CodingKeys: String, CodingKey {
+        case kind, from, to, outcome, trophies, members, several
+        case challengeID = "challenge_id"
+        case exerciseID = "exercise_id"
+    }
+}
+
+extension ChallengeResultRecord {
+    /// A copy saved before challenges with several friends doesn't say whether it was one.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        challengeID = try values.decode(String.self, forKey: .challengeID)
+        kind = try values.decode(Kind.self, forKey: .kind)
+        exerciseID = try values.decodeIfPresent(String.self, forKey: .exerciseID)
+        from = try values.decode(String.self, forKey: .from)
+        to = try values.decode(String.self, forKey: .to)
+        outcome = try values.decode(ChallengeOutcome.self, forKey: .outcome)
+        trophies = try values.decode([TrophyKind].self, forKey: .trophies)
+        members = try values.decode([ResultMemberRecord].self, forKey: .members)
+        several = try values.decodeIfPresent(Bool.self, forKey: .several) ?? false
+    }
+}

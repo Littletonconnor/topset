@@ -1,9 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-/// Two people's challenge in one picture: both on a mountain, two lines from
-/// the same start, or both on the trail. Until someone gains on a lift there are
-/// no lines to tell apart, so it shows that lift with both faces under it.
+/// A challenge in one picture: everyone on a mountain, a line each from
+/// the same start, or everyone on the trail. Until someone gains on a lift there are
+/// no lines to tell apart, so it shows that lift with the faces under it.
 struct RacePicture: View {
     let kind: Race.Kind
     let sides: [Race.Side]
@@ -35,7 +35,8 @@ struct RacePicture: View {
     }
 
     private var faces: some View {
-        HStack(spacing: Space.s2) {
+        // Everyone's shows, closer together the more there are.
+        HStack(spacing: sides.count > 6 ? -faceSize / 5 : Space.s2) {
             ForEach(sides) { RaceFace(side: $0, size: faceSize) }
         }
     }
@@ -52,7 +53,7 @@ extension Race.Side {
     var line: GainLine { GainLine(id: id, color: color, points: gains) }
 }
 
-/// One of the two in a challenge, ringed in their colour.
+/// Someone in a challenge, ringed in their colour.
 struct RaceFace: View {
     let side: Race.Side
     var size: CGFloat = 40

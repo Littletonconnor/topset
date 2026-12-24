@@ -83,13 +83,13 @@ extension WaitingItem {
     /// "Maya challenged you", on Today and at the top of Friends: who, what it is on and until when.
     static func challenge(_ race: Race, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: race.id, title: String(localized: "\(race.friend.firstName) challenged you"),
+            id: race.id, title: RaceText.headline(race),
             detail: RaceText.terms(race, today: LocalDate.string(for: .now)), button: String(localized: "Answer"),
             mark: RaceFace(side: race.friend, size: WaitingRow.mark), open: open)
     }
 }
 
-/// The invite itself: where the two of you stand, and I'm in or Not now.
+/// The invite itself: where everyone stands, and I'm in or Not now.
 /// Either answer closes it.
 struct RaceInviteSheet: View {
     let race: Race
@@ -119,7 +119,7 @@ struct RaceInviteSheet: View {
                 }
             }
         }
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium])
+        .presentationDetents(typeSize.isAccessibilitySize || !race.more.isEmpty ? [.large] : [.medium])
         .onChange(of: isAsked) { _, asked in
             if !asked { dismiss() }
         }

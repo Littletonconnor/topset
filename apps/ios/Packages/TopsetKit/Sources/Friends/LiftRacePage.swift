@@ -3,7 +3,7 @@ import Foundation
 import Store
 import SwiftUI
 
-/// One lift, under way: both gains from the same start, and what each has
+/// One lift, under way: every gain from the same start, and what each has
 /// gained. Percent only, so nobody's weights are shown.
 struct LiftRacePage: View {
     let race: Race
@@ -16,7 +16,7 @@ struct LiftRacePage: View {
         VStack(alignment: .leading, spacing: Space.s4) {
             LiftRaceChart(sides: race.sides.map { $0.arriving(ready) }, from: race.from, to: race.to)
             Card {
-                RaceFigures(kind: .lift, sides: race.sides)
+                RacePagePeople(race: race)
             }
             if let theirs { theirLift(theirs) }
             RaceNote(
@@ -47,7 +47,7 @@ struct LiftRacePage: View {
     }
 }
 
-/// The two lines on a card, with the days it runs from and to.
+/// Everyone's lines on a card, with the days it runs from and to.
 struct LiftRaceChart: View {
     let sides: [Race.Side]
     let from: String

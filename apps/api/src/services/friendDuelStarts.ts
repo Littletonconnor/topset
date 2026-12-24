@@ -11,7 +11,7 @@ import { GAIN_DAYS, levelOf } from "./friendFigures.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 
-/** A duel lift must have been logged this often in the last 8 weeks by both. */
+/** A duel lift must have been logged this often in the last 8 weeks by everyone in it. */
 const DUEL_MIN_SESSIONS = 3;
 const DUEL_RECENT_DAYS = 56;
 const DUEL_START_RPE = 8;
@@ -29,9 +29,9 @@ export function duelStartLb(lifter: Lifter, exerciseId: string, startsOn: string
 export async function duelStarts(
   deps: Deps,
   caller: Caller,
-  challenge: { exerciseId: string; startsOn: string; other: AthleteID },
+  challenge: { exerciseId: string; startsOn: string; others: readonly AthleteID[] },
 ) {
-  const lifters = await loadLifters(deps, caller, { friendIds: [challenge.other], appOnly: true });
+  const lifters = await loadLifters(deps, caller, { friendIds: [...challenge.others], appOnly: true });
   return lifters.map((lifter) => {
     const first = lifter.history.get(challenge.exerciseId)?.[0]?.local_date ?? lifter.today;
     return {
@@ -43,12 +43,15 @@ export async function duelStarts(
   });
 }
 
-/** Why the two can't race on the lift, or null. */
+/** Who has to train the lift more before a challenge on it. */
+const WHO = ["You", "You both"];
+
+/** Why these lifters can't race on the lift, or null. */
 export function duelRefusal(starts: readonly { readonly startLb: number | null }[]): Failure | null {
   return starts.every((start) => start.startLb !== null)
     ? null
     : failure("not_allowed", {
-        message: "You both need 3 workouts with this lift in the last 8 weeks, with a set at RPE 8 or harder.",
-        fix: "Pick a lift you both train often.",
+        message: `${WHO[starts.length - 1] ?? "You all"} need 3 workouts with this lift in the last 8 weeks, with a set at RPE 8 or harder.`,
+        fix: "Pick a lift everyone trains often.",
       });
 }

@@ -160,7 +160,7 @@ describe("starting", () => {
     expect((await startChallenge(today(), ana, spec({ friend_ids: [stranger.athleteId] })))?.error.code).toBe(
       "not_found",
     );
-    const two = spec({ friend_ids: [ben.athleteId, stranger.athleteId] });
+    const two = spec({ kind: "both", friend_ids: [ben.athleteId, stranger.athleteId] });
     expect((await startChallenge(today(), ana, two))?.error.code).toBe("invalid_input");
     const twice = spec({ kind: "goal", friend_ids: [ben.athleteId, ben.athleteId] });
     expect((await startChallenge(today(), ana, twice))?.error.code).toBe("invalid_input");

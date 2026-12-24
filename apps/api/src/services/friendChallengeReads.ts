@@ -3,13 +3,13 @@
 // also freezes each week's plan once the week starts and stores any result
 // now due, so scores never wait on a scheduled job.
 import type { Challenge, ChallengeMember, Challenges } from "@topset/schema/challenges.ts";
-import { addDays } from "@topset/training/weeks.ts";
 import { challengePlans } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
 import { loadChallengeWorld, planKey } from "./friendChallengeLoad.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
-import { nameOf, pairKind, pastOf } from "./friendChallengePast.ts";
+import { betweenTwo, nameOf, pastOf } from "./friendChallengePast.ts";
+import { membersOf, shownIn, standing } from "./friendChallengeStanding.ts";
 import type { View } from "./friendChallengePast.ts";
 import { finishDue, trophyCase } from "./friendChallengeResults.ts";
 import { countsIn, memberScore, plansToFreeze } from "./friendChallengeScores.ts";
@@ -21,9 +21,6 @@ import { friendIdsOf } from "./friendships.ts";
 import { writeMeta } from "./rows.ts";
 
 const byStart = (a: Challenge, b: Challenge) => a.starts_on.localeCompare(b.starts_on);
-
-const membersOf = (world: ChallengeWorld, challenge: ChallengeRow) =>
-  world.members.filter((m) => m.challengeId === challenge.id);
 
 /** The member's score in the period running today; null before they start or before it does. */
 function scoreToday(view: View, challenge: ChallengeRow, member: MemberRow): MemberScore | null {
@@ -66,7 +63,7 @@ function liveMember(
   const season = seasonOf(results, challenge, member);
   return {
     athlete_id: member.athleteId,
-    display_name: nameOf(view, { pair: pairKind(challenge) }, member.athleteId),
+    display_name: nameOf(view, { pair: betweenTwo(challenge) }, member.athleteId),
     me: member.athleteId === view.caller.athleteId,
     state: member.state === "declined" ? "invited" : member.state,
     level: member.level,
@@ -86,7 +83,7 @@ function challengeOf(
   placed: { state: Challenge["state"]; results: readonly ResultRow[] },
 ): Challenge {
   const { state, results } = placed;
-  const members = membersOf(view.world, challenge).filter((m) => m.state !== "declined");
+  const members = shownIn(view, challenge);
   const mine = members.find((m) => m.athleteId === view.caller.athleteId);
   return {
     id: challenge.id,
@@ -96,40 +93,13 @@ function challengeOf(
     ends_on: challenge.endsOn,
     state,
     invited_by: challenge.athleteId,
-    can_pause: state === "running" && mine?.state === "joined",
+    can_pause: state === "running" && mine?.state === "joined" && !challenge.several,
     goal_m: challenge.goalM,
     even: challenge.even,
+    several: challenge.several,
     members: members.map((member) => liveMember(view, challenge, { member, results })),
     last_week: lastWeekOf(view, challenge, results),
   };
-}
-
-/** Whether nothing more is to come: every result stored, the pair broken up, or long past its end. */
-function isOver(view: View, challenge: ChallengeRow, results: readonly ResultRow[]): boolean {
-  const others = membersOf(view.world, challenge).filter((m) => m.athleteId !== view.caller.athleteId);
-  const brokenPair = pairKind(challenge) && others.some((m) => !view.friends.has(m.athleteId));
-  const finished = periodsOf(challenge).every((p) =>
-    results.some((r) => r.challengeId === challenge.id && r.kind === p.kind && r.fromDate === p.from),
-  );
-  // Results are due within a day of the end; anything still open 3 days on never had two people counting.
-  return brokenPair || finished || challenge.endsOn < addDays(view.today, -3);
-}
-
-/** Where a challenge stands for the reader: an invite, running, or nothing to show. */
-function standing(view: View, challenge: ChallengeRow, results: readonly ResultRow[]): Challenge["state"] | null {
-  const members = membersOf(view.world, challenge);
-  const mine = members.find((m) => m.athleteId === view.caller.athleteId);
-  if (challenge.pausedBy !== null || mine === undefined || mine.state === "declined") {
-    return null;
-  }
-  if (isOver(view, challenge, results)) {
-    return null;
-  }
-  const joined = members.filter((m) => m.state === "joined" || m.state === "left").length;
-  if (joined >= 2 && mine.state !== "invited") {
-    return "running";
-  }
-  return challenge.invitedUntil > view.now && challenge.endsOn >= view.today ? "invited" : null;
 }
 
 /** Freezes this week's plans where a week has started, and returns the plans with them. */

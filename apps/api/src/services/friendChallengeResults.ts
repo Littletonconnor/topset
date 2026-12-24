@@ -1,13 +1,12 @@
 // Results: each period's scores, stored once when it is
 // due and never changed, so a workout edited later changes History and not
-// the result. Trophies and the record between two lifters read stored rows.
-import { and, eq, inArray } from "drizzle-orm";
-import type { HeadToHead, TrophyCount } from "@topset/schema/challengeParts.ts";
+// the result. Trophies read stored rows.
+import type { TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { goalReached, headToHead, outcomes, seasonPoints, trophiesOf } from "@topset/training/challengeScore.ts";
+import { goalReached, groupOutcomes, outcomes, seasonPoints, trophiesOf } from "@topset/training/challengeScore.ts";
 import { milesGoalReached } from "@topset/training/milesScore.ts";
 import type { Outcome } from "@topset/training/challengeScore.ts";
-import { challengeMembers, challengeResults } from "../db/challenges.ts";
+import { challengeResults } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { isDue, periodsOf } from "./friendChallengeDates.ts";
 import type { Period } from "./friendChallengeDates.ts";
@@ -56,7 +55,7 @@ function scored(context: PeriodContext, counted: readonly { member: MemberRow; l
 
 /** Who won a period, in the order of the scores. */
 export function outcomesOf(
-  challenge: Pick<ChallengeRow, "goalM">,
+  challenge: Pick<ChallengeRow, "goalM" | "several">,
   period: Period,
   scores: readonly MemberScore[],
 ): Outcome[] {
@@ -81,13 +80,15 @@ export function outcomesOf(
     return scores.map(() => (reached ? "won" : "lost"));
   }
   // The biggest gain wins a duel; the pace beside it is for the app from before.
-  return outcomes(scores.map((s) => (period.kind === "duel" ? (s.gainPct ?? 0) : s.score)));
+  const decided = scores.map((s) => (period.kind === "duel" ? (s.gainPct ?? 0) : s.score));
+  return challenge.several ? groupOutcomes(decided) : outcomes(decided);
 }
 
-/** The members who count in a period and still have an account. */
+/** The members who count in a period and still have an account. Leaving several friends leaves the result too. */
 function countedIn(context: PeriodContext, lifters: ReadonlyMap<AthleteID, Lifter>) {
   return context.world.members
     .filter((m) => m.challengeId === context.challenge.id && countsIn(m, context.period))
+    .filter((m) => !context.challenge.several || m.state === "joined")
     .flatMap((member) => {
       const lifter = lifters.get(member.athleteId);
       return lifter === undefined ? [] : [{ member, lifter }];
@@ -176,24 +177,4 @@ export function trophyCase(rows: readonly ResultRow[]): TrophyCount[] {
     }
   }
   return [...counts].map(([kind, count]) => ({ kind, count }));
-}
-
-/** A friend's trophy case and the caller's record against them in weeks, duels, miles duels and cardio minutes. */
-export async function rivalryWith(
-  deps: Deps,
-  caller: Caller,
-  friendId: AthleteID,
-): Promise<{ record: HeadToHead; trophies: TrophyCount[] }> {
-  const shared = deps.db
-    .select({ id: challengeMembers.challengeId })
-    .from(challengeMembers)
-    .where(eq(challengeMembers.athleteId, friendId));
-  const [theirs, mine] = await Promise.all([
-    deps.db.select().from(challengeResults).where(eq(challengeResults.athleteId, friendId)),
-    deps.db
-      .select()
-      .from(challengeResults)
-      .where(and(eq(challengeResults.athleteId, caller.athleteId), inArray(challengeResults.challengeId, shared))),
-  ]);
-  return { record: headToHead(mine), trophies: trophyCase(theirs) };
 }
