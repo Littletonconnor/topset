@@ -26,7 +26,9 @@ struct LiftScroll<Content: View>: View {
                     // A tap on the page, off any field or button, puts the keypad away.
                     .contentShape(.rect)
                     .onTapGesture { putKeypadAway() }
-                    .environment(\.setCardMoved) { setID, span in keep(setID, at: span, proxy) }
+                    .environment(
+                        \.setCardMoves,
+                        SetCardMoves(place: place, typingID: typingID) { keep($0, at: $1, proxy) })
             }
             .scrollIndicators(.hidden)
             .onGeometryChange(for: CheckPlace.Span.self) {
@@ -80,7 +82,17 @@ extension CheckPlace.Span {
     }
 }
 
+/// Hears where the open set's card is drawn, whenever it moves. The same on the
+/// same page with the same set being typed, so the cards redraw only when one of those changes.
+nonisolated struct SetCardMoves: Equatable {
+    let place: CheckPlace
+    let typingID: WorkoutSet.ID?
+    let heard: @MainActor (WorkoutSet.ID, CheckPlace.Span) -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.place === rhs.place && lhs.typingID == rhs.typingID }
+}
+
 extension EnvironmentValues {
-    /// Hears where the open set's card is drawn, whenever it moves.
-    @Entry var setCardMoved: @MainActor (WorkoutSet.ID, CheckPlace.Span) -> Void = { _, _ in }
+    /// What a lift's page listens with; nil outside one.
+    @Entry var setCardMoves: SetCardMoves?
 }
