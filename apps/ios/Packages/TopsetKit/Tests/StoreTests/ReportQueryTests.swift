@@ -46,7 +46,8 @@ struct ReportQueryTests {
         var lines = ["Date,Workout Name,Exercise Name,Weight (lbs),Reps"]
         for day in stride(from: 0, to: 3 * 365, by: 3) {
             let date = try #require(calendar.date(byAdding: .day, value: day, to: first))
-            lines.append("\(LocalDate.string(for: date, calendar: calendar)) 12:00:00,Bench,Bench Press (Barbell),135,8")
+            let name = LocalDate.string(for: date, calendar: calendar)
+            lines.append("\(name) 12:00:00,Bench,Bench Press (Barbell),135,8")
         }
         let file = try HistoryFile.read(lines.joined(separator: "\n"))
         HistoryImporter(context: container.mainContext).apply(file, fileName: "history.csv")
