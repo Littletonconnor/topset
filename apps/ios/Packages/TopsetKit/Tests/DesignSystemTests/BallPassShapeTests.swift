@@ -19,7 +19,7 @@ struct BallPassShapeTests {
                 let round = PinOutline.radius(face: shape.faceSize)
                 #expect(head.x - round > 0 && head.x + round < shape.size.width)
                 #expect(head.y - PinOutline.height(face: shape.faceSize) > 0)
-                #expect(abs(shape.figure(side).x - shape.size.width / 2) + 45 * shape.unit < shape.size.width / 2)
+                #expect(abs(shape.figure(side).x - shape.size.width / 2) + 58 * shape.unit < shape.size.width / 2)
             }
             #expect(shape.ground < shape.size.height)
         }
@@ -40,6 +40,14 @@ struct BallPassShapeTests {
             #expect(held.x > shape.across(.me) && held.x < shape.size.width / 2)
             #expect(flying.x > shape.size.width / 2 && flying.x < shape.across(.friend))
             #expect(flying.y < held.y)
+        }
+    }
+
+    @Test("the ball flies clear of the plate's middle, on a picture no wider than it needs")
+    func clear() {
+        for shape in shapes where shape.unit == shape.size.height / 170 {
+            let hub = shape.plate.midY - shape.plate.height / 2 * 0.31
+            #expect(shape.ball(thrown: 1).y + 11.5 * shape.unit < hub)
         }
     }
 
