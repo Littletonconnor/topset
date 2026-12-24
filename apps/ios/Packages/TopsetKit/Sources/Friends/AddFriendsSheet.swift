@@ -37,7 +37,7 @@ public struct AddFriendsSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TrainingTogether().frame(height: 150).listRowInsets(EdgeInsets())
+                    TrainingTogether().frame(height: 170).listRowInsets(EdgeInsets())
                 }
                 if let link {
                     linkSection(link)

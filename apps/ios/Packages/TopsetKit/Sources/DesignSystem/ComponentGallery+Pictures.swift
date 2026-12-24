@@ -143,18 +143,18 @@ extension ComponentGallery {
         }
     }
 
-    @MainActor static var partnerLifts: some View {
+    @MainActor static var ballPasses: some View {
         VStack(spacing: Space.s3) {
-            partners(nil, light: .day)
-            partners(.red, light: .dusk)
-            partners(.green, light: .night)
+            ballPass(isOpen: true, light: .day)
+            ballPass(isOpen: false, light: .dusk)
+            ballPass(isOpen: false, light: .night)
         }
-        .frame(height: 480)
+        .frame(height: 534)
     }
 
     @MainActor
-    private static func partners(_ friend: PlateColor?, light: TrailLight) -> some View {
-        PartnerLift(friend: friend, light: light, settled: true) { person, size in
+    private static func ballPass(isOpen: Bool, light: TrailLight) -> some View {
+        BallPass(isOpen: isOpen, light: light, settled: true) { person, size in
             Circle().fill(person == .me ? Palette.plateBlue : Palette.plateRed).frame(width: size, height: size)
         }
     }

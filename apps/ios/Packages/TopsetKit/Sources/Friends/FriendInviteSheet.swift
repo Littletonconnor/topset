@@ -3,8 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// "Add Sam as a friend?", opened by a friend link or QR code: you and Sam
-/// press one bar together. Looking the link up and adding need the server, so this is one of the few waits that
+/// "Add Sam as a friend?", opened by a friend link or QR code: you
+/// throw Sam the ball. Looking the link up and adding need the server, so this is one of the few waits that
 /// shows the loader. Once added, Friends on Today shows Sam.
 public struct FriendInviteSheet: View {
     private let code: String
@@ -50,7 +50,7 @@ public struct FriendInviteSheet: View {
     private var page: some View {
         VStack(spacing: Space.s4) {
             TrainingTogether(friend: coming)
-                // The friend takes their end once the link says who they are.
+                // The friend takes their place once the link says who they are.
                 .id(coming?.id)
                 .frame(minHeight: 90, maxHeight: 170)
                 .clipShape(.rect(cornerRadius: Radius.xl))
