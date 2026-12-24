@@ -21,7 +21,7 @@ struct LiveFigure: View {
                 RestTime(phase: phase, font: .liveTimer, alignment: .leading)
                 small(Text(verbatim: state.next?.figure ?? ""))
             case .restOver:
-                small(Text(verbatim: state.upNowLine)).foregroundStyle(Palette.accentText)
+                small(Text(verbatim: state.upNowLine))
                 figure(Text(verbatim: state.next?.figure ?? ""))
                 small(Text(verbatim: state.next?.exercise ?? state.name))
             case .ready:

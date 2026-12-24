@@ -2,10 +2,11 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// A Live Activity on the Lock Screen: three lines over the sky, the lifter
-/// on the land beside them, and one button on the ground. Nothing sits in a
-/// box. The light follows the hour, and Always-On is always night. It is 136
-/// points tall, inside the 160 iOS allows.
+/// A Live Activity on the Lock Screen: three lines over open sky, the
+/// lifter on the land beside them, and one button on the ground. The words keep
+/// one ink, because no colour reads on every sky. Nothing sits in a box. The
+/// light follows the hour, and Always-On is always night. It is 136 points
+/// tall, inside the 160 iOS allows.
 struct LiveScene<Words: View, Action: View>: View {
     let exerciseID: String
     @ViewBuilder let words: Words
@@ -20,12 +21,12 @@ struct LiveScene<Words: View, Action: View>: View {
             // The lifter stands past here.
             .frame(maxWidth: 180, alignment: .leading)
             .padding(.leading, 18)
-            .padding(.top, 10)
+            .padding(.top, 8)
             // From the top, so the last line ends in the sky.
             .frame(maxWidth: .infinity, minHeight: 136, maxHeight: 136, alignment: .topLeading)
             .overlay(alignment: .bottomTrailing) { action.padding(14) }
             .background {
-                LiftScene(exerciseID, light: light, across: 0.67, share: 0.76, hasLowHills: true)
+                LiftScene(exerciseID, light: light, across: 0.67, share: 0.76, leading: .openSky)
                     .overlay { if light != .day { SkyShade(from: .leading) } }
             }
             .environment(\.colorScheme, light == .day ? .light : .dark)
@@ -62,7 +63,10 @@ private struct SkyShade: View {
 
     var body: some View {
         LinearGradient(
-            stops: [.init(color: .black.opacity(0.5), location: 0), .init(color: .clear, location: 0.66)],
+            stops: [
+                .init(color: .black.opacity(0.5), location: 0), .init(color: .black.opacity(0.42), location: 0.5),
+                .init(color: .clear, location: 0.62),
+            ],
             startPoint: from, endPoint: from == .leading ? .trailing : .leading)
     }
 }

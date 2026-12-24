@@ -86,7 +86,7 @@ struct RunLockScreenView: View {
                         .accessibilityLabel(Text("Distance"))
                         .accessibilityValue(Text(verbatim: distance))
                 } else {
-                    RunStatus(run: run, state: state, stale: stale)
+                    RunStatus(run: run, state: state, stale: stale, isOverSky: true)
                 }
                 RunClock(state: state, font: .liveTimer, alignment: .leading)
                 RunPace(state: state, stale: stale, leadsWithDistance: state.isPaused || stale)
@@ -108,7 +108,7 @@ struct RunPace: View {
             .font(.topsetCallout.weight(.semibold)).monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .opacity(stale && !state.isPaused ? 0.6 : 1)
+            .opacity(stale && !state.isPaused ? 0.75 : 1)
     }
 }
 
@@ -134,13 +134,16 @@ struct RunStatus: View {
     let run: RunActivityAttributes
     let state: RunActivityAttributes.ContentState
     let stale: Bool
+    /// Over the sky it keeps the scene's ink: yellow and orange fade into a bright one.
+    var isOverSky = false
 
     var body: some View {
         Group {
             if state.isPaused {
-                Text("Paused").foregroundStyle(Palette.paused)
+                Text("Paused").foregroundStyle(isOverSky ? AnyShapeStyle(.foreground) : AnyShapeStyle(Palette.paused))
             } else if stale {
-                Text("Open Topset to catch up").foregroundStyle(Palette.attention)
+                Text("Open Topset to catch up")
+                    .foregroundStyle(isOverSky ? AnyShapeStyle(.foreground) : AnyShapeStyle(Palette.attention))
             } else {
                 Text(verbatim: run.title)
             }
