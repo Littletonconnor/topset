@@ -2,10 +2,13 @@ import DesignSystem
 import SwiftUI
 
 /// Two people's challenge in one picture: both on a mountain, two lines from
-/// the same start, or both on the trail.
+/// the same start, or both on the trail. Until someone gains on a lift there are
+/// no lines to tell apart, so it shows that lift with both faces under it.
 struct RacePicture: View {
     let kind: Race.Kind
     let sides: [Race.Side]
+    /// The lift a challenge on one lift is on.
+    var exerciseID: String?
     var faceSize: CGFloat = 40
 
     var body: some View {
@@ -16,13 +19,24 @@ struct RacePicture: View {
                 faceSize: faceSize
             ) { climber, size in face(climber.id, size: size) }
         case .lift:
-            GainLines(lines: sides.map(\.line), faceSize: faceSize) { line in face(line.id, size: faceSize) }
+            if sides.contains(where: \.hasGained) {
+                GainLines(lines: sides.map(\.line), faceSize: faceSize) { line in face(line.id, size: faceSize) }
+            } else {
+                LiftScene(exerciseID ?? "barbell-bench-press", light: TrailLight(at: .now), across: 0.76)
+                    .overlay(alignment: .bottomLeading) { faces.padding(Space.s4) }
+            }
         case .distance, .minutes:
             TrailStrip(
                 walkers: sides.map { TrailWalker(id: $0.id, metres: $0.along(kind)) }, me: me,
                 light: TrailLight(at: .now),
                 faceSize: faceSize
             ) { walker in face(walker.id, size: faceSize) }
+        }
+    }
+
+    private var faces: some View {
+        HStack(spacing: Space.s2) {
+            ForEach(sides) { RaceFace(side: $0, size: faceSize) }
         }
     }
 

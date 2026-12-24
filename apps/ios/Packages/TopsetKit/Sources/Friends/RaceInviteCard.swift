@@ -16,7 +16,7 @@ struct RaceInviteCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RacePicture(kind: race.kind, sides: race.sides)
+            RacePicture(kind: race.kind, sides: race.sides, exerciseID: race.exerciseID)
                 .frame(height: 150)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s3) {

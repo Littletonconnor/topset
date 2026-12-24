@@ -15,8 +15,10 @@ struct RaceCard: View {
         NavigationLink(value: RaceRoute(raceID: race.id)) {
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize {
-                    RacePicture(kind: race.kind, sides: race.sides, faceSize: compact ? 26 : 30)
-                        .frame(height: compact ? 104 : Self.height(race.kind))
+                    RacePicture(
+                        kind: race.kind, sides: race.sides, exerciseID: race.exerciseID, faceSize: compact ? 26 : 30
+                    )
+                    .frame(height: compact ? 104 : Self.height(race.kind))
                 }
                 HStack(spacing: Space.s3) {
                     VStack(alignment: .leading, spacing: 2) {

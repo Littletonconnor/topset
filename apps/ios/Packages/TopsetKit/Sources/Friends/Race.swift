@@ -73,6 +73,8 @@ struct Race: Identifiable, Equatable {
         }
         /// The gain so far, in percent.
         var gain: Double { gains.last?.gain ?? 0 }
+        /// Whether their line on a lift ever leaves the start.
+        var hasGained: Bool { gains.contains { $0.gain > 0 } }
     }
 
     let id: String

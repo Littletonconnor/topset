@@ -125,6 +125,16 @@ struct RaceTests {
         #expect(self.race(own: OwnWeek(sets: 60), [me, friend])?.me.sets?.done == 40)
     }
 
+    @Test("a lift nobody has gained on yet has no lines to draw")
+    func startOfLift() throws {
+        var race = try #require(race(.duel, [member("me"), member("r")]))
+        #expect(race.sides.allSatisfy { !$0.hasGained })
+        race.friend.gains = Race.Side.gains([0, -1], weeks: 4, through: 0.4)
+        #expect(!race.friend.hasGained, "a slip stays on the start line")
+        race.me.gains = Race.Side.gains([0, 1.5], weeks: 4, through: 0.4)
+        #expect(race.me.hasGained)
+    }
+
     @Test("one lift runs from the same start to each week's gain, the last point today")
     func gains() {
         let points = Race.Side.gains([1, 2, 3], weeks: 4, through: 0.6)
