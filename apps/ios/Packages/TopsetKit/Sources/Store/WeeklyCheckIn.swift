@@ -53,7 +53,10 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
     public var daysPlanned: Int
     public var goals: [GoalLine]
     public var muscles: [MuscleLine]
-    /// The one change worth making after this week; nil once answered, for an
+    /// The one thing holding the lifter back, with its fix; nil once answered,
+    /// for an older week, or with nothing in the way.
+    public var advice: CoachAdvice?
+    /// The one change worth making after this week when nothing is in the way; nil once answered, for an
     /// older week, or with nothing to change.
     public var suggestion: CheckInHighlight?
     /// Each main lift from start to now, while the program is in its last week.

@@ -73,10 +73,23 @@ extension WeekReview {
         if tookSuggestion { answer(true) }
     }
 
+    /// The coach's page closed: the week shows what was answered at once.
+    func closeCoach() {
+        coaching = nil
+        Task { await load() }
+    }
+
+    func undo(_ taken: CoachMemory.Taken) {
+        ProgramBook(context: context).undo(taken)
+        fixTaken = nil
+        Task { await load() }
+    }
+
     /// The week again after a change, worked out off the main actor.
     func load() async {
         let container = context.container
         let id = program.id
+        fixTaken = ProgramBook(context: context).fixTaken(programID: id, week: week)
         if let fresh = await CheckInBuilder.build(in: container, programID: id, week: week, at: .now) {
             review = fresh
         }

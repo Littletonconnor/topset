@@ -1,7 +1,7 @@
 extension ReadyPrograms {
     /// The lift a muscle to bring up gains when its own can't hold more sets.
     /// Its swaps stand in where the gym lacks it.
-    static let focusLifts: [Muscle: String] = [
+    public static let focusLifts: [Muscle: String] = [
         .chest: "pec-deck", .lats: "lat-pulldown", .upperBack: "seated-cable-row", .sideDelts: "cable-lateral-raise",
         .rearDelts: "reverse-pec-deck", .biceps: "incline-dumbbell-curl",
         .triceps: "overhead-cable-triceps-extension", .quads: "leg-extension", .hamstrings: "seated-leg-curl",

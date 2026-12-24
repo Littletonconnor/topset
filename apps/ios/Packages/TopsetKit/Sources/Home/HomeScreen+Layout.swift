@@ -124,15 +124,18 @@ extension HomeScreen {
         return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first))
     }
 
-    /// What needs the lifter's answer: how last week went, a lighter week after two
+    /// What needs the lifter's answer: how last week went or the one thing to fix after it, a lighter week after two
     /// stalls, and any AI's drafts. What friends ask comes after them.
     var waiting: [WaitingItem] {
         var items: [WaitingItem] = []
-        if let checkIn {
+        if let checkIn, let advice = checkIn.advice {
+            items.append(.coach(advice) { onRoute(.coach(checkIn)) })
+        } else if let checkIn {
             items.append(
                 .week(checkIn) { onRoute(checkIn.asksWhatsNext ? .whatsNext(checkIn) : .week(checkIn.week)) })
         }
-        if let deload { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
+        // One thing to change at a time: the coach's answer already weighed a lighter week.
+        if let deload, checkIn?.advice == nil { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }

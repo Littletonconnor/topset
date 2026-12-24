@@ -1,0 +1,129 @@
+import Contracts
+import Foundation
+import SwiftData
+import Training
+
+/// The coach's read of a finished week: what the log says about each lift,
+/// the food, the effort and the rest, and the first answer this program has a fix for.
+extension CheckInBuilder {
+    /// Weeks of a program before there is enough to judge.
+    static let coachWeeks = 3
+    /// Effort and rest are read over the last two weeks.
+    private static let recentWeeks = 2
+    /// A weigh-in older than this says nothing about how the lifter eats now.
+    private static let weighInDays = 14
+    private static let secondsPerRep = 3.0
+    /// Shorter is a set logged late, longer is a break: neither is a rest.
+    private static let restSeconds = 20.0...900
+
+    /// The answer and its fix, or nil: too early, nothing wrong, or nothing here to fix it with.
+    /// - Parameter signals: what the week's other suggestion reads, which the coach reads too.
+    func advice(_ read: WeekRead, slots: [ReviewSlot], signals: CheckInInput, at date: Date) -> CoachAdvice? {
+        guard read.week >= Self.coachWeeks else { return nil }
+        let athlete = BlockReviewer(context: context).lifter()
+        let memory = CoachMemory.read(defaults)
+        var input = CoachInput(goal: read.program.goal, weekEnd: LocalDate.string(for: read.lastDay))
+        input.limits = Self.limits(athlete?.limits ?? [], in: read.plan)
+        input.missed = Self.missed(in: read.plan)
+        input.focus = read.plan.focus.compactMap { Muscle(rawValue: $0)?.group }
+        input.weight = weight(before: read.end)
+        input.losingOnPurpose = memory.isLosingOnPurpose(at: date)
+        input.lifts = lifts(read, slots: slots)
+        input.muscles = signals.muscles
+        input.ratingShifts = signals.ratingShifts
+        input.weeksLeft = signals.weeksLeft
+        input.waiting = memory.waiting(at: date)
+        input.declined = memory.declined(programID: read.program.id, at: date)
+        let lighter = read.plan.deload?.weeks ?? []
+        let fixer = CoachFixer(
+            plan: read.plan, fit: .init(athlete: athlete), slots: slots,
+            lighterSoon: lighter.contains(read.week + 1) || lighter.contains(read.week + 2))
+        return CoachRead.answers(input).lazy.compactMap { answer in
+            fixer.fix(for: answer).map { CoachAdvice(answer, fix: $0) }
+        }.first
+    }
+
+    /// The program's lifts that one of the lifter's limits points away from.
+    static func limits(_ limits: [TrainingLimit], in plan: ProgramSpec) -> [CoachInput.Limit] {
+        var seen: Set<String> = []
+        return plan.days.flatMap(\.prescriptions).compactMap { slot in
+            guard let pattern = Catalog.exercise(slot.exerciseID)?.movementPattern,
+                let limit = limits.first(where: { limit in
+                    LimitRules.rule(area: limit.area, note: limit.note)?.patterns.contains(pattern) ?? false
+                }), seen.insert(slot.exerciseID).inserted
+            else { return nil }
+            return CoachInput.Limit(slotKey: slot.slotKey, exerciseId: slot.exerciseID, area: limit.area)
+        }
+    }
+
+    /// The muscles the program is meant to bring up that none of its lifts trains directly.
+    static func missed(in plan: ProgramSpec) -> [Muscle] {
+        let trained = Set(
+            plan.days.flatMap(\.prescriptions).flatMap { Catalog.exercise($0.exerciseID)?.primaryMuscles ?? [] })
+        return plan.focus.filter { !trained.contains($0) }.compactMap(Muscle.init(rawValue:))
+    }
+
+    /// The body weight trend up to the week's end; nil without a recent weigh-in and one 4 weeks before.
+    private func weight(before end: Date) -> CoachInput.Weight? {
+        let since = end.addingTimeInterval(-Double(BodyTrend.changeDays + Self.weighInDays * 2) * 86_400)
+        let rows = Diagnostics.attempt { try context.fetch(BodyQuery.recent([.bodyweightLb], since: since)) } ?? []
+        let days = BodyQuery.days(.bodyweightLb, in: rows.filter { $0.measuredAt < end })
+        let oldest = LocalDate.string(for: end.addingTimeInterval(-Double(Self.weighInDays) * 86_400))
+        guard let trend = BodyQuery.trend(days), let change = trend.change4w, trend.latest.localDate >= oldest
+        else { return nil }
+        return CoachInput.Weight(nowLb: trend.average7d, changeLb: change)
+    }
+
+    /// Each of the program's lifts once: its sessions, and how hard and how rested its last two weeks were.
+    private func lifts(_ read: WeekRead, slots: [ReviewSlot]) -> [CoachInput.Lift] {
+        let recent = read.schedule.firstDate(week: max(1, read.week - Self.recentWeeks + 1))
+        let since = LocalDate.string(for: recent)
+        let rests = rests(from: recent, to: read.end)
+        // A program that builds its own effort, or trains for strength, stops short on purpose.
+        let holdsBack = read.plan.ramp || read.program.goal == .strength
+        var seen: Set<String> = []
+        return slots.compactMap { slot in
+            guard seen.insert(slot.exerciseId).inserted else { return nil }
+            let own = slots.filter { $0.exerciseId == slot.exerciseId }
+            let sessions = slot.history.filter { !$0.deload }
+            return CoachInput.Lift(
+                slotKey: slot.slotKey, exerciseId: slot.exerciseId, group: slot.group,
+                compound: slot.mechanic == .compound, points: sessions.compactMap { Self.point($0, of: slot) },
+                rpes: sessions.filter { $0.localDate >= since }.flatMap(\.sets).filter(\.type.isWork).compactMap(\.rpe),
+                restsS: rests[slot.exerciseId] ?? [],
+                easy: !holdsBack && own.contains { ($0.rpe?.max ?? 0) < CoachFixer.effort.min })
+        }
+    }
+
+    /// A session's best set, as its estimated max and the set itself.
+    private static func point(_ session: Exposure, of slot: ReviewSlot) -> CoachInput.Point? {
+        let work = session.sets.filter(\.type.isWork)
+        guard let best = E1RM.best(work, tracking: slot.exercise.tracking, loadingType: slot.exercise.loadingType),
+            let reps = work[best.setIndex].reps
+        else { return nil }
+        return CoachInput.Point(
+            localDate: session.localDate, e1rmLb: best.e1rmLb,
+            set: GoalSet(loadLb: work[best.setIndex].loadLb ?? 0, reps: reps))
+    }
+
+    /// Seconds of rest before each working set after the first, by lift: the
+    /// time since the set before it, less the set itself. Supersets, drop sets
+    /// and rest-pause rest differently on purpose, so they are left out.
+    private func rests(from start: Date, to end: Date) -> [String: [Double]] {
+        var descriptor = WorkoutQuery.sets(in: DateInterval(start: start, end: max(start, end)))
+        descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
+        let sets = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
+        var rests: [String: [Double]] = [:]
+        for (_, own) in Dictionary(grouping: sets, by: { $0.exercise?.persistentModelID }) {
+            guard let exercise = own.first?.exercise, exercise.superset == nil, exercise.style == nil else { continue }
+            let work = own.filter(\.type.isWork).compactMap { set in
+                set.completedAt.map { (at: $0, lasted: Double(set.reps ?? 0) * Self.secondsPerRep) }
+            }.sorted { $0.at < $1.at }
+            for (before, after) in zip(work, work.dropFirst()) {
+                let rest = after.at.timeIntervalSince(before.at) - after.lasted
+                if Self.restSeconds.contains(rest) { rests[exercise.exerciseID, default: []].append(rest) }
+            }
+        }
+        return rests
+    }
+}

@@ -21,6 +21,8 @@ public enum DemoSeed {
         case week3
         /// The last week of an 8-week program with goals on its main lifts: Today asks what's next.
         case lastWeek = "last-week"
+        /// Three weeks into a muscle program with a bench that won't move: Today asks to fix one thing.
+        case stuck
         /// Setup just finished: a program that starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
@@ -71,6 +73,8 @@ public enum DemoSeed {
             importHistory(csv(now: now, weeks: 7), into: context, at: now)
             runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
             setGoals(in: context, at: now)
+        case .stuck:
+            runStuckProgram(for: athlete, in: context, at: now)
         case .firstDay:
             runClaudeProgram(startOn: Calendar.iso.startOfDay(for: now), in: context, at: now)
         case .layoff:

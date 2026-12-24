@@ -8,7 +8,7 @@ import Training
 
 /// How a finished week went, under its days on the program's page: one
 /// suggestion at most, where each goal stands, and the sets each muscle gets
-/// behind a row. Built on the phone; the lifter's AI, when it wrote about the
+/// behind a row. A coach's answer takes the suggestion's place and opens its own page. Built on the phone; the lifter's AI, when it wrote about the
 /// week, adds its take at the end.
 struct WeekReview: View {
     let program: Program
@@ -24,6 +24,10 @@ struct WeekReview: View {
     @State var editing: GoalSuggestion?
     /// The goal sheet was opened from the suggestion, so saving answers it.
     @State var answering = false
+    /// The coach's answer, open on its own page.
+    @State var coaching: WeeklyCheckIn?
+    /// The coach's fix the lifter took after this week.
+    @State var fixTaken: CoachMemory.Taken?
     /// The last change made here, with the change-log line that undoes it.
     @State var done: Done?
     @State private var showingMuscles = false
@@ -40,8 +44,11 @@ struct WeekReview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s6) {
             if let done { doneNotice(done) }
+            if let fixTaken { takenNotice(fixTaken) }
             if let review {
-                if let suggestion = review.suggestion {
+                if let advice = review.advice {
+                    coachRow(advice) { coaching = review }
+                } else if let suggestion = review.suggestion {
                     SuggestionCard(
                         text: CheckInText.suggestion(suggestion, projected: projected(suggestion.exerciseId)),
                         take: { take(suggestion) }, dismiss: { answer(true) })
@@ -54,6 +61,12 @@ struct WeekReview: View {
         }
         .sheet(item: $editing, onDismiss: { answering = false }) { suggestion in
             GoalSheet(suggestion: suggestion) { set in save(set, for: suggestion) }
+        }
+        .sheet(item: $coaching, onDismiss: openConnectIfAsked) { review in
+            CoachScreen(review: review, onClose: { _ in closeCoach() }) {
+                connectAfterAsk = true
+                coaching = nil
+            }
         }
         .sheet(item: $asking, onDismiss: openConnectIfAsked) { topic in
             AskAISheet(topic: topic) {
