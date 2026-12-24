@@ -61,6 +61,29 @@ describe("supabaseVerifier's keys", () => {
     expect(issuer.fetches()).toBe(1);
   });
 
+  it("needs no fetch for the first token once the keys were fetched early", async () => {
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    await verify.fetchKeys();
+    expect(issuer.fetches()).toBe(1);
+    const sub = randomUUID();
+    expect((await verify(await issuer.sign({ sub })))?.sub).toBe(sub);
+    expect(issuer.fetches()).toBe(1);
+  });
+
+  it("fetches again for the first token when the early fetch failed", async () => {
+    const issuer = await fakeIssuer();
+    let down = true;
+    const verify = supabaseVerifier({
+      issuer: ISSUER,
+      keys: () => (down ? Promise.reject(new Error("Supabase is down")) : issuer.keys()),
+    });
+    await verify.fetchKeys();
+    down = false;
+    const sub = randomUUID();
+    expect((await verify(await issuer.sign({ sub })))?.sub).toBe(sub);
+  });
+
   it("refuses the token, without throwing, when the keys can't be fetched", async () => {
     const issuer = await fakeIssuer();
     const verify = supabaseVerifier({

@@ -1,5 +1,5 @@
 // Starts the API and MCP server: parse the environment, start crash reporting,
-// open the pool, listen.
+// open the pool and fetch the sign-in keys, then listen.
 import { serve } from "@hono/node-server";
 import { readEnv } from "./config/env.ts";
 import { startCrashReporting } from "./crashReporting.ts";
@@ -22,6 +22,9 @@ const logger = createLogger({
 });
 const server = createServer(env, logger);
 const stopPulse = startPulse(logger);
+
+// Railway sends requests here only once this listens, so nobody waits for the warm-up.
+await server.warmUp();
 
 const http = serve({ fetch: server.app.fetch, port: env.PORT }, (info) => {
   logger.log("info", "listening", {
