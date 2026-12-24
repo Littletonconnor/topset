@@ -51,6 +51,9 @@ const byMeThenName =
     return name(a).localeCompare(name(b));
   };
 
+/** What a result is decided on: a duel's gain, or the score. */
+const rankOf = (r: ResultRow) => (r.kind === "duel" ? (r.gainPct ?? 0) : r.score);
+
 export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResult[] {
   const since = addDays(view.today, -PAST_DAYS);
   const pairs = new Map(view.world.challenges.map((c) => [c.id, pairKind(c)]));
@@ -67,7 +70,7 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
       trophies: trophiesOf(mine),
       members: results
         .filter((r) => r.challengeId === mine.challengeId && r.kind === mine.kind && r.fromDate === mine.fromDate)
-        .toSorted(mine.kind === "miles_goal" ? byMeThenName(view) : (a, b) => b.score - a.score)
+        .toSorted(mine.kind === "miles_goal" ? byMeThenName(view) : (a, b) => rankOf(b) - rankOf(a))
         .map((r) => ({
           athlete_id: r.athleteId,
           display_name: nameOf(view, { pair: pairs.get(r.challengeId) ?? true }, r.athleteId),
@@ -78,6 +81,8 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
           trained: r.trained,
           planned: r.planned,
           days: r.days,
+          sets: r.sets,
+          planned_sets: r.plannedSets,
           outcome: r.outcome,
         })),
     }));

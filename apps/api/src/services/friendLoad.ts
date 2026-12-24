@@ -4,6 +4,7 @@
 // query across every lifter. Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
+import { setsDone } from "@topset/training/adherence.ts";
 import type { RunDay } from "@topset/training/milesScore.ts";
 import { isRun, isWalk } from "@topset/training/runRecords.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
@@ -123,6 +124,18 @@ function runsOf(logged: readonly LoggedSession[], counts: (exerciseId: string) =
   );
 }
 
+/** Working sets finished on each day, runs and walks left out. */
+function setsByDay(logged: readonly LoggedSession[]): Map<string, number> {
+  const days = new Map<string, number>();
+  for (const session of logged) {
+    const sets = session.exercises
+      .filter((entry) => !isOuting(entry.exercise_id))
+      .reduce((sum, entry) => sum + setsDone(entry.sets), 0);
+    days.set(session.local_date, (days.get(session.local_date) ?? 0) + sets);
+  }
+  return days;
+}
+
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
 export async function loadLifters(
   deps: Deps,
@@ -172,6 +185,7 @@ export async function loadLifters(
       lifts: liftsBySession(own, history),
       days: [...new Set(own.map((session) => session.local_date))],
       liftDays: [...new Set(lifting.map((session) => session.local_date))],
+      liftSets: setsByDay(lifting),
       moved: runsOf(own, isOuting),
       runs: runsOf(own, isRun),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),

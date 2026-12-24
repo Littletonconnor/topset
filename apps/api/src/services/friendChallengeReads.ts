@@ -37,11 +37,11 @@ function scoreToday(view: View, challenge: ChallengeRow, member: MemberRow): Mem
 
 /**
  * A goal reads in days trained of planned; a week or a league in its points
- * and its days of plan; a duel in its pace; runs in metres.
+ * and its days of plan, a week in its sets too; a duel in its pace; runs in metres.
  */
 function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
   if (score === null) {
-    return { score: null, metres: null, gain_pct: null, trained: null, planned: null };
+    return { score: null, metres: null, gain_pct: null, trained: null, planned: null, sets: null, planned_sets: null };
   }
   const goal = kind === "goal";
   const days = goal || kind === "week" || kind === "league" || kind === "both";
@@ -51,6 +51,8 @@ function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
     gain_pct: score.gainPct,
     trained: days ? score.trained : null,
     planned: days ? score.planned : null,
+    sets: score.sets ?? null,
+    planned_sets: score.plannedSets ?? null,
   };
 }
 
@@ -153,7 +155,7 @@ async function freezePlans(deps: Deps, caller: Caller, view: Omit<View, "today" 
     .onConflictDoNothing();
   const plans = new Map(view.world.plans);
   for (const plan of fresh) {
-    plans.set(planKey(plan.athleteId, plan.challengeId, plan.weekOf), plan.planned);
+    plans.set(planKey(plan.athleteId, plan.challengeId, plan.weekOf), { days: plan.planned, sets: plan.plannedSets });
   }
   return { ...view.world, plans };
 }

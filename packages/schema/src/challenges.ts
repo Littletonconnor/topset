@@ -49,6 +49,9 @@ export const ChallengeMember = z.object({
   /** Days of plan trained and planned so far, for a week, a league or a goal; null for a duel or runs. */
   trained: z.number().int().nullable(),
   planned: z.number().int().nullable(),
+  /** Working sets done, never past the plan, and planned, for a week between two; null otherwise and before races counted sets. */
+  sets: z.number().int().nullable().default(null),
+  planned_sets: z.number().int().nullable().default(null),
   /** The days trained so far in the running week (week, league) or month (goal); null for other kinds. */
   days: z.array(LocalDate).nullable().default(null),
   /** A duel's gain at the end of each week so far, the running week last, in percent; null for other kinds. */
@@ -110,6 +113,9 @@ export const ResultMember = z.object({
   trained: z.number().int().nullable().default(null),
   planned: z.number().int().nullable().default(null),
   days: z.array(LocalDate).nullable().default(null),
+  /** Working sets done, never past the plan, and planned, for a week between two; null otherwise and before races counted sets. */
+  sets: z.number().int().nullable().default(null),
+  planned_sets: z.number().int().nullable().default(null),
   outcome: Outcome,
 });
 

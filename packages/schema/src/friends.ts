@@ -137,6 +137,11 @@ export const SharedLift = z.object({
   exercise_id: z.string(),
   mine: LiftLevelName.nullable(),
   theirs: LiftLevelName.nullable(),
+  /** Percent each one's est. max rose in 12 weeks; null with no set 12 weeks ago. */
+  my_gain_pct: z.number().nullable().default(null),
+  their_gain_pct: z.number().nullable().default(null),
+  /** Both train it often and hard enough to race on it. */
+  can_race: z.boolean().default(false),
 });
 
 export const FriendPage = z.object({

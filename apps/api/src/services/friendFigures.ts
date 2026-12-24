@@ -56,6 +56,8 @@ export interface Lifter {
   readonly days: readonly string[];
   /** The days with a lift in them: a day of only runs and walks isn't one. */
   readonly liftDays: readonly string[];
+  /** Working sets finished on each of those days, warm-ups left out. */
+  readonly liftSets: ReadonlyMap<string, number>;
   /** Each finished run's and walk's day and distance, oldest first. */
   readonly moved: readonly RunDay[];
   /** Each finished run's day and distance, oldest first. */
