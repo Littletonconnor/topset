@@ -24,5 +24,6 @@ extension DemoSeed {
         state.apply(demo.lastMonth)
         state.apply(FriendLinkRecord(code: "DEM0SAM123", url: "https://mcp.gettopset.app/f/DEM0SAM123"))
         if let page = demo.rileyPage { context.insert(FriendPageState(page, at: now)) }
+        if let lifts = demo.benchLifts { context.insert(FriendLiftsState(lifts, at: now)) }
     }
 }

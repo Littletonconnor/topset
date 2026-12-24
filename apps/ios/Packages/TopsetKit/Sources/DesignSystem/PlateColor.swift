@@ -25,6 +25,14 @@ public enum PlateColor: Int, CaseIterable, Sendable {
         }
     }
 
+    /// A line or a dot on a card: white and black plates would be lost on one, so they draw in ink.
+    public var line: Color {
+        switch self {
+        case .white, .black: Palette.ink
+        case .blue, .red, .yellow, .green, .purple, .teal: fill
+        }
+    }
+
     /// A name or an initial on `fill`.
     public var ink: Color {
         switch self {

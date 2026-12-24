@@ -3,7 +3,7 @@
 // 12-week gain, and their latest workouts. Every figure compares a lifter with
 // their own plan or their own start, never with someone else's weights.
 import type { RunDay } from "@topset/training/milesScore.ts";
-import type { FriendWeek, LiftLevelName } from "@topset/schema/friends.ts";
+import type { FriendTopSet, FriendWeek, LiftLevelName } from "@topset/schema/friends.ts";
 import type { AthleteID, SessionID } from "@topset/schema/ids.ts";
 import { epleyRir } from "@topset/training/e1rm.ts";
 import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
@@ -80,6 +80,11 @@ export function weekOf(lifter: Lifter): FriendWeek {
   const trained = lifter.days.filter((day) => day >= from && day <= lifter.today).length;
   return { trained: Math.min(7, trained), planned: lifter.planned };
 }
+
+export const topSetOf = (set: Exposure["top_set"]): FriendTopSet | null =>
+  set === null
+    ? null
+    : { load_lb: set.load_lb, reps: set.reps, rpe: set.rpe !== null && isRpe(set.rpe) ? set.rpe : null };
 
 const best = (exposures: readonly Exposure[]): number | null =>
   exposures.reduce<number | null>(

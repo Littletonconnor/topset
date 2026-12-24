@@ -5,15 +5,14 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Friend, FriendPage, FriendSharing, FriendsTab, FriendWorkout } from "@topset/schema/friends.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import type { Exposure } from "@topset/training/exposures.ts";
-import { isRpe } from "@topset/training/rpe.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendChallengeResults.ts";
 import { duelStartLb } from "./friendDuelStarts.ts";
-import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
+import { gainOf, levelOf, liftsLogged, topSetOf, weekOf } from "./friendFigures.ts";
+import { liftsToCompare, sharesLifts, showsLoad } from "./friendLifts.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 import { strengthOf } from "./friendStrength.ts";
@@ -26,10 +25,6 @@ const LATEST_MAX = 30;
 /** The reader's own workouts sent back. */
 const OWN_MAX = 5;
 
-const topSetOf = (set: Exposure["top_set"]) =>
-  set === null
-    ? null
-    : { load_lb: set.load_lb, reps: set.reps, rpe: set.rpe !== null && isRpe(set.rpe) ? set.rpe : null };
 const PAGE_WORKOUTS = 10;
 
 async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[]) {
@@ -66,6 +61,7 @@ function friendOf(person: Person): Friend {
     me: person.me,
     friends_since: person.since?.toISOString() ?? null,
     week: person.shares.days ? weekOf(person.lifter) : null,
+    lifts: sharesLifts(person.shares) ? liftsToCompare(person.lifter) : [],
   };
 }
 
@@ -89,7 +85,7 @@ function workoutsOf({ people, limit }: Workouts): FriendWorkout[] {
     // This session's own lifts: a walk on the day of a workout shows only the walk.
     const lifts = (person.lifter.lifts.get(head.id) ?? []).map((lift) => ({
       exercise_id: lift.exercise_id,
-      top_set: person.shares.weights ? topSetOf(lift.top_set) : null,
+      top_set: person.shares.weights && showsLoad(lift.exercise_id) ? topSetOf(lift.top_set) : null,
       new_best: lift.prs.some((hit) => hit.kind === "e1rm"),
     }));
     return {
