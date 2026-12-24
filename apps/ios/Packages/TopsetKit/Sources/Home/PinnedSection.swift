@@ -5,8 +5,7 @@ import SwiftUI
 
 /// Pinned on Home, as in Apple's Health: the charts and findings the lifter
 /// chose, one under another at full width, in their order. Edit opens Edit
-/// Pinned; a long press moves or removes one. Under them, a row to every
-/// lift and chart in History.
+/// Pinned; a long press moves or removes one.
 struct PinnedSection: View {
     let items: [HomeItemRecord]
     let data: HomeData
@@ -24,7 +23,6 @@ struct PinnedSection: View {
                         }
                         .modifier(SwipeToRemove(item: item, actions: actions))
                 }
-                everyChart
             }
         }
     }
@@ -38,24 +36,6 @@ struct PinnedSection: View {
             if case .insight(_, _, let id) = item { return pinned[id.rawValue] != nil }
             return true
         }
-    }
-
-    private var everyChart: some View {
-        Button {
-            actions.route(.history)
-        } label: {
-            HStack(spacing: Space.s3) {
-                RowIcon("chart.bar.xaxis")
-                Text("Every lift and chart").font(.topsetBody).foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s2)
-                Chevron()
-            }
-            .padding(.horizontal, Space.s4)
-            .frame(minHeight: HitTarget.min + Space.s3)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .cardSurface()
     }
 }
 

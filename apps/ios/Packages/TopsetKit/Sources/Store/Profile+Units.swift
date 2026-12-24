@@ -44,7 +44,7 @@ extension Profile {
         return preferences.steps == unit.steps(for: gym) || preferences.steps == unit.standardSteps
     }
 
-    /// Sets the weight steps to what the default gym gives, as You › Training
+    /// Sets the weight steps to what the default gym gives, as You › Weights, rest and effort
     /// does with Set my own off, and as a gym change does while they follow it.
     public func useGymSteps(for athlete: Athlete) {
         let preferences = preferences(of: athlete)

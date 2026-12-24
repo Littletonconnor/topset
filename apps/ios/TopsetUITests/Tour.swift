@@ -36,7 +36,7 @@ enum Tour {
     /// Setup's two pages, then what Topset asks later in their place.
     static let setup =
         ["about_you", "first_program"].map { Start(name: "setup-\($0)", screen: "setup-\($0)") }
-        + ["health", "gym", "import", "connect"].map { Start(name: "setup-\($0)", screen: $0) }
+        + ["health", "gym", "import", "connect"].map { (page: String) in Start(name: "setup-\(page)", screen: page) }
 
     /// The Today tab.
     static let today = [Start(name: "home", screen: "home")]

@@ -15,6 +15,13 @@ struct MonthSummaryTests {
         #expect(summary.detail == "this month · 2 this week")
     }
 
+    @Test("a week with no day yet isn't counted out loud")
+    func quietWeek() {
+        let summary = MonthSummary(days: 5, week: 0, month: .now)
+        #expect(summary.detail == "this month")
+        #expect(summary.spoken == "5 days this month")
+    }
+
     @Test("a month gone by names itself; one day is singular")
     func pastMonth() {
         let summary = MonthSummary(days: 1, week: nil, month: november)

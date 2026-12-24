@@ -47,11 +47,11 @@ public final class HomeInsight {
 
     /// Takes the server's copy, keeping the lifter's own changes that have not reached it yet.
     func update(from record: InsightRecord, keepingLocal: Bool) {
-        recordData = Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? recordData
-        updatedAt = record.updatedAt
+        take(Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? recordData, at: \.recordData)
+        take(record.updatedAt, at: \.updatedAt)
         guard !keepingLocal else { return }
-        status = record.status
-        pinned = record.pinned
-        answer = record.question?.answer ?? answer
+        take(record.status.rawValue, at: \.statusRaw)
+        take(record.pinned, at: \.pinned)
+        take(record.question?.answer ?? answer, at: \.answer)
     }
 }

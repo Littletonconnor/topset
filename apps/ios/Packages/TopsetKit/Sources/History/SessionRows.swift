@@ -103,12 +103,15 @@ struct SessionRows: View {
         return sessions.enumerated().map { index, session in
             let before = index + 1 < sessions.count ? sessions[index + 1] : nil
             let weeks = before.map { Int(session.date.timeIntervalSince($0.date) / (7 * 86_400)) }
-            let top = DaySummary.top(session.sets) ?? session.bestSet
+            let top =
+                history.isAssisted
+                ? DaySummary.leastHelp(session.sets) : DaySummary.top(session.sets) ?? session.bestSet
             return Row(
                 id: session.id, date: session.date, line: SetLine(session.sets, columns: columns),
                 top: top.map(PersonalBest.setText),
                 change: SessionChange.between(
-                    session.sets, before?.sets, measure: SessionChange.measure(history, tracking: tracking)),
+                    session.sets, before?.sets, measure: SessionChange.measure(history, tracking: tracking),
+                    assisted: history.isAssisted),
                 weeksOff: weeks.flatMap { $0 >= 3 ? $0 : nil })
         }
     }

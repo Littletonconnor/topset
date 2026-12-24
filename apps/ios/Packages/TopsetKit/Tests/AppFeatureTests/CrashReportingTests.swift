@@ -40,11 +40,13 @@ struct CrashReportingTests {
         #expect(!options.enableNetworkTracking)
     }
 
-    @Test("launches, screens and frames are traced, and a one-second hang is reported")
+    @Test("taps are traced, screens and files are not, and a one-second hang is reported")
     func runtime() throws {
         let options = try #require(CrashReporting.options(dsn: dsn))
         #expect(options.tracesSampleRate?.doubleValue == 1)
         #expect(options.enableAutoPerformanceTracing)
+        #expect(!options.enableUIViewControllerTracing)
+        #expect(!options.enableFileIOTracing)
         #expect(options.appHangTimeoutInterval == 1)
     }
 

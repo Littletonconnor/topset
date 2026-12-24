@@ -19,6 +19,8 @@ struct NewProgramSheet: View {
         case readyDay(String)
         case readyAdjust
         case readyLibrary
+        /// The builder's length, deload and progression, from the row on its first page.
+        case lengthAndWeights
         case week
         case day(String)
         case review
@@ -91,6 +93,7 @@ struct NewProgramSheet: View {
                 if let input = finder.input { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
             case .readyAdjust: ReadyAdjustScreen(block: Binding(get: { finder.block }, set: adjust))
             case .readyLibrary: ReadyLibraryScreen(shownID: finder.ready?.program.id ?? "", onPick: change)
+            case .lengthAndWeights: LengthAndWeightsScreen(draft: draft)
             case .week:
                 WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }, onNext: { path.append(.review) })
             case .day(let key):
@@ -137,6 +140,7 @@ struct NewProgramSheet: View {
 
     private func save(_ startOn: Date) {
         guard let draft else { return }
+        draft.nameIfBlank()
         ProgramBook(context: context).start(draft.plan, startOn: startOn)
         dismiss()
     }

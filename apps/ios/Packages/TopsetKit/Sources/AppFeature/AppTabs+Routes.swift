@@ -30,6 +30,10 @@ extension AppTabs {
         case .gym: sheet = .gym
         case .report(let id): sheet = .report(id)
         case .history: selection = .history
+        case .calendar:
+            selection = .history
+            calendarAsked = true
+        case .trackRun: open(ProgramsRoute.trackRun)
         case .body: sheet = .body
         case .startAgain:
             let book = ProgramBook(context: context)
@@ -41,8 +45,6 @@ extension AppTabs {
             selection = .programs
             switch start {
             case .forMe: programStart = .forMe
-            case .build: programStart = .build
-            case .copy: programStart = .copy
             case .ask: programStart = .ask
             }
         }

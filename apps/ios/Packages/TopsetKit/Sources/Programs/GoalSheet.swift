@@ -63,7 +63,7 @@ struct GoalSheet: View {
             }
             if let start = suggestion.start {
                 Section {
-                    LabeledContent("At the start", value: CheckInText.set(start))
+                    Text(verbatim: GoalsScreen.atStart(start))
                     LabeledContent("Suggested", value: CheckInText.set(suggestion.suggested))
                     if goal != suggestion.suggested {
                         Button("Use suggested") {

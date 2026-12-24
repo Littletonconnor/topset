@@ -104,9 +104,14 @@ struct GoalsScreen: View {
         return CheckInText.set(suggestion.current ?? suggestion.suggested)
     }
 
+    /// "You could do about 280 lb × 4 when this started".
+    static func atStart(_ start: GoalSet) -> String {
+        String(localized: "You could do about \(CheckInText.set(start)) when this started")
+    }
+
     private func detail(_ suggestion: GoalSuggestion) -> String {
         guard let start = suggestion.start else { return String(localized: "Log a set to get a suggestion") }
-        return String(localized: "Started at \(CheckInText.set(start))")
+        return Self.atStart(start)
     }
 
     private func load() async {

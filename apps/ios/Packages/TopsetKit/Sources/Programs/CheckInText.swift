@@ -56,10 +56,7 @@ enum CheckInText {
         case .ratingsHarder:
             return Suggestion(
                 title: String(localized: "Make next week lighter"),
-                detail: String(
-                    localized:
-                        "The same weights felt about \(item.count ?? 1) RPE harder across your lifts. A lighter week now lets fatigue clear."
-                ),
+                detail: harder(by: item.count ?? 1),
                 button: String(localized: "Make it lighter"))
         case .goalBehind:
             let ends = projected.map { String(localized: " At its pace now it ends near \(set($0)).") } ?? ""
@@ -81,6 +78,18 @@ enum CheckInText {
         case .stalled, .record:
             return Suggestion(title: lift, detail: shown, button: String(localized: "See"))
         }
+    }
+
+    /// "The same weights felt about 1 RPE harder…", or how many fewer reps a first-year lifter has left.
+    static func harder(by count: Int, effort: EffortScale = .current) -> String {
+        guard effort == .repsLeft else {
+            return String(
+                localized:
+                    "The same weights felt about \(count) RPE harder across your lifts. A lighter week now lets fatigue clear."
+            )
+        }
+        return String(
+            localized: "You finish sets with about \(count) fewer left. A lighter week now lets fatigue clear.")
     }
 
     /// Sets a week a muscle's suggestion adds (+) or drops (−): at least one.

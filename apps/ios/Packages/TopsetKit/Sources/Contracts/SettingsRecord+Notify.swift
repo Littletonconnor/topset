@@ -11,7 +11,7 @@ extension SettingsRecord {
         public var stillRunning: Bool
         public var newBests: Bool
         public var weeklySummary: Bool
-        /// "Your week with Alex is in"; on when a server from before it sends none.
+        /// "Your week with Alex is over"; on when a server from before it sends none.
         public var challengeResults: Bool
 
         public init(

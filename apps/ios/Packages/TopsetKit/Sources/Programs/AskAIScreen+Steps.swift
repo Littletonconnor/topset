@@ -29,13 +29,14 @@ extension AskAIScreen {
             step(1, Self.firstStepTitle(client), Self.firstStepDetail(client))
             step(
                 2, String(localized: "It reads your history"),
-                String(localized: "\(client.name) reads your workouts, bests and RPE from Topset."))
+                String(localized: "\(client.name) reads your workouts, your bests and how hard each set was."))
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             if choice.entries.count <= 1, topic != .newProgram { titleHeader(choice) }
         }
     }
 
+    /// With none connected, only what asking does; the choices for a new program come once there is an AI to ask.
     func connectSteps(_ choice: AskAIChoice) -> some View {
         Section {
             step(
@@ -43,17 +44,10 @@ extension AskAIScreen {
                 String(localized: "Claude, ChatGPT, Gemini and other AI apps."))
             step(
                 2, topic.askStep,
-                String(localized: "It reads your past workouts, bests and RPE through Topset."))
+                String(localized: "It reads your past workouts, your bests and how hard each set was."))
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
-            if topic != .newProgram { titleHeader(choice) }
-        } footer: {
-            // The button connects, so the prompt is copied from here for
-            // later, or for an AI already connected somewhere else.
-            Button("Copy the prompt for later", systemImage: "doc.on.doc", action: copy)
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.accentText)
-                .padding(.top, Space.s1)
+            titleHeader(choice)
         }
     }
 
@@ -81,9 +75,7 @@ extension AskAIScreen {
 
     static func intro(_ choice: AskAIChoice, topic: AskTopic = .newProgram) -> String {
         guard let client = choice.selected else {
-            return topic == .newProgram
-                ? String(localized: "Pick what this program is for, then connect the AI you already use to build it.")
-                : String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
+            return String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
         }
         let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
         if case .session = topic {

@@ -14,10 +14,11 @@ enum ExerciseReadout {
 
     /// "Target 4–6 reps @ 8", "Target 8–10 reps @ 7–8", or nil with no plan.
     static func target(reps: Bounds?, rpe: Bounds?, effort scale: EffortScale = .rpe) -> String? {
-        let shown = rpe.map { scale == .rpe ? " \(Self.rpe($0))" : ", \(scale.range($0))" }
-        guard let reps else { return rpe.map { "Target \(scale == .rpe ? Self.rpe($0) : scale.range($0))" } }
+        guard let reps else {
+            return rpe.map { "Target \(scale == .rpe ? String(scale.after($0).dropFirst()) : scale.range($0))" }
+        }
         let range = range(reps)
-        let effort = shown ?? ""
+        let effort = rpe.map(scale.after) ?? ""
         return "Target \(range) \(range == "1" ? "rep" : "reps")\(effort)"
     }
 
@@ -80,8 +81,10 @@ enum ExerciseReadout {
 
     /// "Target 0:30–1:00 @ 7–8", "Target 40–60 yd", "Target 500 m": a hold's,
     /// carry's or piece's plan.
-    static func target(_ measure: MeasureRange, columns: SetColumns, rpe: Bounds?) -> String? {
-        let effort = rpe.map { " \(Self.rpe($0))" } ?? ""
+    static func target(_ measure: MeasureRange, columns: SetColumns, rpe: Bounds?, effort scale: EffortScale = .rpe)
+        -> String?
+    {
+        let effort = rpe.map(scale.after) ?? ""
         return measured(measure, columns: columns).map { "Target \($0)\(effort)" }
     }
 
@@ -118,10 +121,5 @@ enum ExerciseReadout {
         let low = Int(bounds.min)
         let high = Int(bounds.max)
         return low == high ? "\(low)" : "\(low)–\(high)"
-    }
-
-    private static func rpe(_ bounds: Bounds) -> String {
-        let high = decimalText(bounds.max)
-        return bounds.min == bounds.max ? "@ \(high)" : "@ \(decimalText(bounds.min))–\(high)"
     }
 }
