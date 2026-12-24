@@ -16,6 +16,7 @@ struct RaceScreen: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.liveBarShown) private var liveBarShown
     @Query private var states: [FriendsState]
     @State private var race: Race?
     @State private var ending = false
@@ -78,18 +79,20 @@ struct RaceScreen: View {
         }
         .refreshable { await sync.syncNow() }
         .safeAreaBar(edge: .bottom) {
-            Group {
-                switch race.kind {
-                case .distance:
-                    PrimaryButton("Start a walk or run", systemImage: "figure.walk", action: onTrackRun)
-                case .minutes:
-                    PrimaryButton("Start cardio", systemImage: "figure.mixed.cardio", action: onTrackRun)
-                case .workouts, .lift:
-                    PrimaryButton("Start workout", systemImage: "play.fill", action: onStartWorkout)
+            if !liveBarShown {
+                Group {
+                    switch race.kind {
+                    case .distance:
+                        PrimaryButton("Start a walk or run", systemImage: "figure.walk", action: onTrackRun)
+                    case .minutes:
+                        PrimaryButton("Start cardio", systemImage: "figure.mixed.cardio", action: onTrackRun)
+                    case .workouts, .lift:
+                        PrimaryButton("Start workout", systemImage: "play.fill", action: onStartWorkout)
+                    }
                 }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s2)
         }
     }
 

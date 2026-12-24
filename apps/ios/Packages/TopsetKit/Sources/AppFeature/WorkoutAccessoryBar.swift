@@ -1,3 +1,4 @@
+import DesignSystem
 import Health
 import Logging
 import Store
@@ -19,7 +20,7 @@ struct WorkoutAccessoryBar: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
-            content.tabViewBottomAccessory(isEnabled: isShown) {
+            content.environment(\.liveBarShown, isShown).tabViewBottomAccessory(isEnabled: isShown) {
                 if let run = awayRun, let tracker = run.tracker {
                     RunAccessory(
                         track: tracker.track, activity: run.activity, onOpen: onOpenRun,

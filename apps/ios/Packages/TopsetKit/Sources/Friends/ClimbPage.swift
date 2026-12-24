@@ -11,25 +11,18 @@ struct ClimbPage: View {
     /// Starts today's workout.
     let onStart: () -> Void
 
-    @State private var panelHeight: CGFloat = 220
+    @Environment(\.liveBarShown) private var liveBarShown
+    @State private var covered: CGFloat = 220
 
     var body: some View {
         let light = TrailLight(at: .now)
-        ClimbScene(sides: race.sides.map { $0.arriving(ready) }, light: light, covered: panelHeight) {
+        ClimbScene(sides: race.sides.map { $0.arriving(ready) }, light: light, covered: covered) {
             RaceTitle(race: race, alignment: .center)
                 .trailInk(light)
                 .padding(.horizontal, Space.s4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .overlay(alignment: .bottom) {
-            panel
-                .padding(.horizontal, Space.s3)
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.size.height
-                } action: {
-                    panelHeight = $0 + Space.s6
-                }
-        }
+        .picturePanel(covered: $covered) { panel }
     }
 
     private var panel: some View {
@@ -37,7 +30,7 @@ struct ClimbPage: View {
             VStack(alignment: .leading, spacing: Space.s3) {
                 RaceFigures(kind: .workouts, sides: race.sides)
                 Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                if race.me.share < 1 {
+                if race.me.share < 1, !liveBarShown {
                     CardButton("Start workout", systemImage: "play.fill", action: onStart)
                 }
             }

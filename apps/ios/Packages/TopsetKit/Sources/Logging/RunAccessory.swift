@@ -11,7 +11,7 @@ public struct RunAccessory: View {
     private let onOpen: () -> Void
     private let onPause: () -> Void
     private let onResume: () -> Void
-    /// Inline beside a shrunken tab bar, it keeps the clock and drops the line of detail.
+    /// Inline beside a shrunken tab bar, it keeps the clock, and the line of detail only when all of it fits.
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     public init(
@@ -33,12 +33,7 @@ public struct RunAccessory: View {
                         Image(systemName: activity.symbol).foregroundStyle(Palette.accentText)
                         Text(verbatim: timeText(track.seconds(at: timeline.date)))
                             .font(.system(.headline, weight: .semibold)).monospacedDigit()
-                        if placement != .inline {
-                            Text(verbatim: detail)
-                                .font(.topsetFootnote).monospacedDigit()
-                                .foregroundStyle(Palette.ink2)
-                                .lineLimit(1)
-                        }
+                        AccessoryDetail(detail, inline: placement == .inline)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(.rect)
