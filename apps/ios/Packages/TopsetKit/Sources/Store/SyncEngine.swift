@@ -114,7 +114,7 @@ public actor SyncEngine {
             try await sendProfile(entry, using: api)
         case .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression:
             try await sendHome(entry, using: api)
-        case .putFriendSharing, .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend,
+        case .putFriendSharing, .removeFriend, .blockFriend, .reportFriend,
             .declineChallenge, .pauseChallenge, .leaveChallenge, .putPhoto, .deletePhoto:
             try await sendFriends(entry, using: api)
         }

@@ -20,8 +20,12 @@ struct FriendNews: Identifiable, Equatable {
 
     /// "Push · Yesterday" or "3.1 mi walk · Today"; a friend with no workouts to show has their week.
     func line(now: Date = .now) -> String? {
-        guard let workout else { return FriendsText.week(friend.week) }
-        return "\(FriendNews.title(workout)) · \(FriendsText.day(workout.localDate, now: now))"
+        workout == nil ? FriendsText.week(friend.week) : lastWorkout(now: now).joined(separator: " · ")
+    }
+
+    /// "Push" and "Today": their newest workout and its day; empty without one.
+    func lastWorkout(now: Date = .now) -> [String] {
+        workout.map { [FriendNews.title($0), FriendsText.day($0.localDate, now: now)] } ?? []
     }
 
     /// "Bench Press 205 × 6" when the workout had a new best.
@@ -63,29 +67,6 @@ struct FriendNews: Identifiable, Equatable {
         let distance = FriendsText.distance(metres)
         return walked(workout)
             ? String(localized: "\(name) walked \(distance)") : String(localized: "\(name) ran \(distance)")
-    }
-
-    /// A friend's newest workout when the lifter cheered the one before it,
-    /// from today or yesterday: the cheer was waiting for this one.
-    static func landed(_ tab: FriendsTabRecord, today: String) -> FriendWorkoutRecord? {
-        guard let day = LocalDate.date(from: today),
-            let cutoff = Calendar.current.date(byAdding: .day, value: -1, to: day)
-        else { return nil }
-        let since = LocalDate.string(for: cutoff)
-        return tab.latest.first { workout in
-            guard workout.metres == nil, workout.localDate >= since else { return false }
-            let theirs = tab.latest.filter { $0.athleteID == workout.athleteID }
-            guard theirs.first(where: { $0.metres == nil }) == workout else { return false }
-            // Everything back to the workout before: a walk between them used no cheer up.
-            let earlier = theirs.drop { $0 != workout }.dropFirst()
-            let before = earlier.firstIndex { $0.metres == nil }.map { earlier[...$0] } ?? earlier
-            return before.contains(where: \.cheered)
-        }
-    }
-
-    /// "Riley trained with your cheer".
-    static func withCheer(_ workout: FriendWorkoutRecord) -> String {
-        String(localized: "\(FriendsText.firstName(workout.displayName)) trained with your cheer")
     }
 
     /// "Bench Press 205 × 6", or the lift alone for a friend who hides weights.

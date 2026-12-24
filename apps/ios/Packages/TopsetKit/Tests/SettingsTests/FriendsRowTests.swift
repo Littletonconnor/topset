@@ -15,7 +15,7 @@ struct FriendsRowTests {
 
     @Test("with no friends it says what adding one does; then it counts them")
     func summary() throws {
-        #expect(FriendsRow.summary(nil) == "Add friends to cheer and compare")
+        #expect(FriendsRow.summary(nil) == "Add friends to race and compare")
         let state = FriendsState(at: .now)
         state.apply(
             FriendsTabRecord(people: [try person("ath_me", me: true), try person("ath_a")], latest: [], strength: []),

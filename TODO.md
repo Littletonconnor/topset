@@ -797,8 +797,8 @@ Programs (LT.0 to LT.3) and every club state (CB.1 to CB.8, GO.A).
 ## Friends
 
 Friends on Today (the Friends tab left in PR 470, 21 Dec): who did their
-plan this week, named levels on squat, bench and deadlift, friends' workouts
-to cheer, challenges and a share card that adds the sender as a friend.
+plan this week, named levels on squat, bench and deadlift, friends'
+workouts, challenges and a share card that adds the sender as a friend.
 Design: the canvas Friends page. Decision: [RFC 0030](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0030-friends.md)
 (Connor said build, 19 Dec). Friends are part of the one Topset Pro plan like
 everything else (Connor, 21 Dec).
@@ -808,12 +808,11 @@ everything else (Connor, 21 Dec).
       and the Swift port running the same fixture.
 - [x] 🤖 The new Friends (Connor chose Build it, 23 Dec; canvas boards FR).
       Built: the week's bar and trail on one Today card and one Friends
-      screen, the trail full screen, cheers that greet the next workout,
-      the full bar's page, and races on workouts or on walks and
+      screen, the trail full screen, the full bar's page, and races on workouts or on walks and
       runs in place of the eight challenge kinds.
-- [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
+- [x] 🤖 API: friend links, friendships, blocks, reports and the
       four What friends see switches; routes to add, remove, block, report,
-      cheer, and read the Friends tab and a friend's page; every read
+      and read the Friends tab and a friend's page; every read
       filtered by the friend's switches; tests for non-friends and blocks.
 - [x] 🤖 Lint: no MCP tool imports the friends services (`no-restricted-imports` on `src/mcp/`).
 - [x] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
@@ -825,7 +824,7 @@ everything else (Connor, 21 Dec).
       3% down hold) once the app stores it.
 - [x] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
       friends (QR + link), a friend's page with ⋯ (Remove, Block, Report),
-      Cheer, You › Friends switches, empty states.
+      You › Friends switches, empty states.
 - [x] 🤖 Challenges on the server: week, lift duel, weekly league and goal
       together; scoring in `packages/training` with duel pace by level;
       invites, accept, decline, pause, leave; results stored once due;
@@ -847,9 +846,12 @@ everything else (Connor, 21 Dec).
       over-a-photo size.
 - [ ] 🤖 Privacy policy and App Privacy say what friends can see; App
       Review notes say how to report and block.
-- [ ] 🤖 Logs count friends added, cheers, challenges and reports; never
+- [ ] 🤖 Logs count friends added, challenges and reports; never
       names or ids.
-- [ ] 🤖 Later: push notifications for cheers.
+- [x] 🤖 Cheers are gone (Connor, 24 Dec: "cheers are useless"). The server
+      still answers the app from before as done and keeps nothing.
+- [ ] 🤖 Drop the cheer routes, the two retired fields and the `cheers` table
+      once no phone runs a version that sends them.
 
 ## Coaching that learns you
 

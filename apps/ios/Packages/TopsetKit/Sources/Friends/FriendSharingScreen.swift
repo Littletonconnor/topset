@@ -29,7 +29,7 @@ struct FriendSharingScreen: View {
             Section {
                 photoToggle
                 toggle("Days trained", detail: "Your week in their Friends", \.days)
-                toggle("Workouts", detail: "What you trained, for them to cheer", \.workouts)
+                toggle("Workouts", detail: "What you trained, and when", \.workouts)
                 toggle("Strength", detail: "Your level and gain on each lift", \.strength)
                 toggle("Weights", detail: "The top set of each lift in your workouts", \.weights)
             } footer: {
