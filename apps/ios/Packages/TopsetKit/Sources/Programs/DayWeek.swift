@@ -15,13 +15,16 @@ struct DayWeek: Equatable {
         /// What the session will start from this week.
         var shown: Prescription
         var skipped = false
+        /// Another exercise takes its place. The row says nothing more: the
+        /// "This week only" card above it names both.
+        var swapped = false
         /// It joined this week from another day of the program.
         var joined = false
-        /// "Instead of Back Squat · 1 set fewer", or nil when unchanged.
+        /// "1 set fewer · 10% lighter", or nil when there is nothing to say.
         var change: String?
 
         var id: String { planned.slotKey }
-        var isChanged: Bool { skipped || change != nil }
+        var isChanged: Bool { skipped || swapped || change != nil }
     }
 
     /// A change to the whole day.
@@ -104,7 +107,7 @@ struct DayWeek: Equatable {
             // The planned weight belongs to the planned lift: the new one starts
             // from its own history (`opening`), else from the target effort.
             if case .load = row.shown.target { row.shown.target = .rpe }
-            notes.append("Instead of \(Catalog.name(row.planned.exerciseID))")
+            row.swapped = true
         case .changeSets(_, let delta):
             row.shown.sets = max(1, row.shown.sets + delta)
             let count = abs(delta)

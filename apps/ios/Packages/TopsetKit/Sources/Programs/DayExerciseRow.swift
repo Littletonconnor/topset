@@ -7,8 +7,9 @@ import SwiftUI
 /// One exercise of a program day as this week runs it: art, name, then one
 /// quiet line of sets, reps, effort and rest, with the weight on the right as
 /// Today's card has it; your AI's note, and what this week changed in blue. A
-/// skipped exercise, or every one on a rest day, is struck through. The Day
-/// screen adds tap (history) and press and hold.
+/// swapped exercise reads like any other. A skipped one, or every one on a
+/// rest day, is struck through. The Day screen adds tap (history) and press
+/// and hold.
 struct DayExerciseRow: View {
     let row: DayWeek.Row
     /// The whole day is a rest day this week.
@@ -51,7 +52,7 @@ struct DayExerciseRow: View {
 
     private var struck: Bool { row.skipped || rest }
 
-    /// "Instead of Back Squat · 1 set fewer", or "Skipped this week".
+    /// "1 set fewer · 10% lighter", or "Skipped this week".
     private var change: String? {
         if row.skipped { return String(localized: "Skipped this week") }
         return row.change
