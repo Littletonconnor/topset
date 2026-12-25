@@ -44,6 +44,13 @@ struct SyncScreenTests {
         #expect(SyncScreen.value(for: .refused) == nil)
     }
 
+    @Test("no change is called sending before a sign-in")
+    func signedOut() {
+        #expect(SyncScreen.canSend(.pending(1)))
+        #expect(!SyncScreen.canSend(.waitingForAccount))
+        #expect(!SyncScreen.canSend(.needsSignIn))
+    }
+
     @Test("the list refreshes when a change is added, edited again or tried again")
     func signature() {
         let entry = OutboxEntry(kind: .putSettings, recordID: "set_1")

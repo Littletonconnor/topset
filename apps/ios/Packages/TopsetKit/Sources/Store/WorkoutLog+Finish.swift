@@ -9,6 +9,7 @@ extension WorkoutLog {
     /// discarded instead, and returns nil, so it never counts as a day trained.
     public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
         let watch = Stopwatch()
+        let skipped = workout.exercises.count { !$0.sets.contains(where: \.isLogged) }
         for exercise in workout.exercises {
             for set in exercise.sets where !set.isLogged { context.delete(set) }
             if !exercise.sets.contains(where: \.isLogged) { context.delete(exercise) }
@@ -55,7 +56,8 @@ extension WorkoutLog {
             bests: bests,
             nextTimes: nextTimes,
             earlyDeload: earlyDeload(at: date),
-            deload: workout.deload
+            deload: workout.deload,
+            skippedLifts: skipped
         )
     }
 

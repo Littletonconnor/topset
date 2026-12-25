@@ -8,7 +8,7 @@ extension InfoCopy {
             title: String(localized: "Sets per muscle"),
             answer: String(
                 localized:
-                    "Most muscles grow best on 10 to 20 hard sets a week. Aim for the low end first; sets past it still help, a little less each."
+                    "Most muscles grow best on 10 to 20 sets a week. Aim for the low end first; sets past it still help, a little less each."
             ),
             sections: [
                 InfoSection(

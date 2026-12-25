@@ -37,13 +37,15 @@ public struct SceneCard<Badge: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, Space.s1)
         } else {
-            InTheSky(height: { [size] in size.height(words: $0) }) {
+            // The lifter stands on the other side.
+            InTheSky(width: { SceneSize.words(in: $0) }, height: { [size] in size.height(words: $0) }) {
                 words(title: light.ink, detail: light.ink)
-                    // The lifter stands on the other side.
-                    .frame(maxWidth: 204, alignment: .leading)
-                    .padding([.top, .horizontal], Space.s4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding([.top, .leading], Space.s4)
             }
-            .background { LiftScene(exerciseID, light: light, across: 0.79) }
+            .background {
+                LiftScene(exerciseID, light: light, across: SceneSize.across, tallest: SceneSize.lifter)
+            }
             .clipShape(.rect(cornerRadius: Radius.xl))
         }
     }
@@ -84,23 +86,34 @@ public nonisolated enum SceneSize: Sendable {
     /// How much of a scene is sky, from the top down to the near hills.
     static let sky = 0.64
 
+    /// Where the lifter stands.
+    static let across: CGFloat = 0.79
+    /// The tallest the lifter and the plate behind them get, however many words the scene grows for.
+    static let lifter: CGFloat = 111
+
+    /// How far across words may reach in a scene this wide: they end before the plate.
+    static func words(in width: CGFloat) -> CGFloat { width * across - lifter / 2 - 8 }
+
     /// How tall the scene is so `words` of this height end above the hills.
     func height(words: CGFloat) -> CGFloat { max(height, (words / Self.sky).rounded(.up)) }
 }
 
 /// Words at the top of a scene as wide as it's offered, and tall enough that they end in the sky.
 nonisolated struct InTheSky: Layout {
+    /// How wide the words may be in a scene of a width: all of it, unless the scene says less.
+    var width: @Sendable (CGFloat) -> CGFloat = { $0 }
     /// How tall the scene is for words of a height.
     let height: @Sendable (CGFloat) -> CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let words = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        let words =
+            subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width.map(width), height: nil)) ?? .zero
         return CGSize(width: proposal.width ?? words.width, height: height(words.height))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(
-            at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+            at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: width(bounds.width), height: nil))
     }
 }
 

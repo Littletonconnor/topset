@@ -196,8 +196,15 @@ nonisolated extension HomeData {
         .map(\.element)
     }
 
+    /// The newest best. Bests of one workout share its time: the biggest est. max of them
+    /// leads, then the first name, so the same one shows every time Today opens.
     static func latestRecord(_ stats: [ExerciseStats]) -> Record? {
-        let latest = stats.filter { $0.bestAt != nil }.max { ($0.bestAt ?? .distantPast) < ($1.bestAt ?? .distantPast) }
+        let latest = stats.filter { $0.bestAt != nil }.max { lhs, rhs in
+            let (left, right) = (lhs.bestAt ?? .distantPast, rhs.bestAt ?? .distantPast)
+            if left != right { return left < right }
+            let (low, high) = (lhs.bestE1RMLb ?? 0, rhs.bestE1RMLb ?? 0)
+            return low != high ? low < high : lhs.name > rhs.name
+        }
         guard let latest, let date = latest.bestAt else { return nil }
         return Record(exerciseID: latest.exerciseID, name: latest.name, setText: latest.bestSet ?? "", date: date)
     }

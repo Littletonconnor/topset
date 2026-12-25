@@ -63,6 +63,13 @@ struct WorkoutSummaryTextWinsTests {
         #expect(lines.last?.detail == "6 of 6")
     }
 
+    @Test("a lift left out of the workout means not every planned set was done")
+    func wentWellSkippedLift() {
+        var workout = result([lift("Bench", .addLoad, sets: full), lift("Row", .addLoad, sets: full)])
+        workout.skippedLifts = 1
+        #expect(WorkoutSummaryText.wentWell(workout).isEmpty)
+    }
+
     @Test("a day with neither has nothing under went well")
     func wentWellEmpty() {
         let short = lift("Row", sets: [set(195, 5), set(195, 5)], last: [set(195, 8)])

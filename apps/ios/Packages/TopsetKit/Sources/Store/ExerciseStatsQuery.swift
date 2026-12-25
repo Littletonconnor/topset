@@ -77,7 +77,8 @@ public enum ExerciseStatsQuery {
         let cardio = CardioExercises.ids
         var descriptor = FetchDescriptor<ExerciseStats>(
             predicate: #Predicate { !cardio.contains($0.exerciseID) },
-            sortBy: [SortDescriptor(\.lastPerformedAt, order: .reverse)])
+            // Lifts of one workout share its time, so their names settle the order.
+            sortBy: [SortDescriptor(\.lastPerformedAt, order: .reverse), SortDescriptor(\.name)])
         descriptor.fetchLimit = limit
         return descriptor
     }
