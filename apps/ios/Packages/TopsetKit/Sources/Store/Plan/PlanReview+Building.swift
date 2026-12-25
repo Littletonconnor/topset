@@ -159,7 +159,7 @@ extension PlanReview {
             warnings.append(
                 Warning(
                     title: "\(row.name) goes to \(decimalText(row.after)) sets a week",
-                    detail: "Past \(decimalText(row.range.upperBound)) hard sets a week, "
+                    detail: "Past \(decimalText(row.range.upperBound)) sets a week, "
                         + "fatigue climbs faster than growth."))
         }
         for row in volume where row.after < row.range.lowerBound && row.before >= row.range.lowerBound {
@@ -167,7 +167,7 @@ extension PlanReview {
                 Warning(
                     title: "\(row.name) drops to \(decimalText(row.after)) sets a week",
                     detail:
-                        "Under \(decimalText(row.range.lowerBound)) hard sets a week, "
+                        "Under \(decimalText(row.range.lowerBound)) sets a week, "
                         + "growth slows for \(row.name.lowercased())."))
         }
         return warnings

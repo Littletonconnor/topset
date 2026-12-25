@@ -11,10 +11,10 @@ struct ReadyProgramReasonsTests {
     @Test("the sets claim holds only while the plan still has them")
     func volume() throws {
         let ready = try #require(ReadyProgram.make(.muscle, for: input))
-        #expect(ready.reasons(for: ready.plan, input: input).first?.title == "10 or more hard sets a week")
+        #expect(ready.reasons(for: ready.plan, input: input).first?.title == "10 or more sets a week")
         var cut = ready.plan
         for day in cut.days.indices { cut.days[day].prescriptions.removeLast(3) }
-        #expect(!ready.reasons(for: cut, input: input).contains { $0.title.contains("hard sets") })
+        #expect(!ready.reasons(for: cut, input: input).contains { $0.title.contains("sets a week") })
     }
 
     @Test("the gym is named only when it can load every lift")

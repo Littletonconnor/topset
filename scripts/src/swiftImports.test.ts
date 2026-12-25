@@ -6,7 +6,7 @@ const PACKAGE = {
   "Sources/Training/SetKind.swift": "public enum SetKind { case working, warmup }",
   "Sources/Store/Gear.swift": `
     import Training
-    public struct Bag { public let id: Int }
+    public struct Bag { public let id: Int; public let item: GearItem }
     public struct Gear { public static let items: [GearItem] = []; public var kind: SetKind }`,
   "Sources/Training/GearItem.swift":
     "public struct GearItem { public let id: String }\npublic struct Other { let id: Int }",
@@ -40,6 +40,16 @@ describe("checkSwiftImports", () => {
     expect(check("Tests/StoreTests/GearTests.swift", text)).toEqual([
       "Tests/StoreTests/GearTests.swift: Import Training: the file uses GearItem.id",
     ]);
+  });
+
+  it("follows a value whose type the file writes, even where the names on the way are common ones", () => {
+    const text = `import Store
+      struct Day { var item: Int }
+      func title(_ bag: Bag) -> String { bag.item.id }`;
+    expect(check("Sources/Logging/BagRow.swift", text)).toEqual([
+      "Sources/Logging/BagRow.swift: Import Training: the file uses GearItem.id",
+    ]);
+    expect(check("Sources/Logging/BagRow.swift", `import Training\n${text}`)).toEqual([]);
   });
 
   it("finds a CGFloat compared with a number in a file with no framework that brings it", () => {

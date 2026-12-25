@@ -71,6 +71,24 @@ public enum EffortScale: Equatable, Sendable {
         let left = RPE.repsInReserve(rpe)
         return left <= 0 ? "any effort" : "\(decimalText(left)) or more left"
     }
+
+    /// A progression reason in this scale: "Hit 10, 10 at RPE 9." reads "Hit 10, 10 with 1 left."
+    /// for a lifter who counts reps left, and "3–6 reps at RPE 8–9" reads "3–6 reps with 1–2 left".
+    public func reworded(_ reason: String) -> String {
+        guard self == .repsLeft else { return reason }
+        return reason.replacing(/(\ at|\ above)?(\ )?RPE\ ([\d.]*\d)(?:–([\d.]*\d))?/) { match in
+            let low = (Double(match.output.3) ?? 0).rounded()
+            let high = match.output.4.flatMap { Double($0)?.rounded() } ?? low
+            let space = match.output.2 ?? ""
+            switch match.output.1 {
+            case " at": return " with \(range(Bounds(min: low, max: high)))"
+            // Harder than RPE 8 is fewer than the 2 left it means.
+            case " above": return low < 9 ? " with under \(value(low)) left" : " with 0 left"
+            default: return "\(space)\(range(Bounds(min: low, max: high)))"
+            }
+        }
+        .replacing("land your RPE", with: "leave the reps your plan asks for")
+    }
 }
 
 /// Where the app keeps the lifter's scale for every screen to read, as it does

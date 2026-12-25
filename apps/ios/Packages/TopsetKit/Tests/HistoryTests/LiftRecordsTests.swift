@@ -7,31 +7,29 @@ import Training
 
 @Suite("Lift records")
 struct LiftRecordsTests {
-    func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
-    func set(_ load: Double, _ reps: Int, rpe: Double = 8) -> SetInput {
-        SetInput(type: .working, loadLb: load, reps: reps, rpe: rpe)
+    private func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
+    private func hold(_ seconds: Double) -> SetInput {
+        SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: seconds)
     }
-    let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+    private let plank = ExerciseTraits(tracking: .time, loadingType: .bodyweight, laterality: .bilateral)
 
-    @Test("best estimate, heaviest set and most reps; new when set in the latest session")
-    func three() {
+    @Test("a hold's longest and most in a day are new when set in the latest session, and tied later stay old")
+    func holds() {
         let history = ExerciseHistory(
             [
-                (id: "a", date: day(0), sets: [set(85, 10)]),
-                (id: "b", date: day(7), sets: [set(100, 6), set(100, 5, rpe: 9)]),
-            ], traits: traits)
-        let cells = LiftRecords(history).cells
-        #expect(cells.map(\.title) == ["Best est. max", "Heaviest set", "Most reps"])
-        #expect(cells.map(\.value) == ["127", "100 × 6", "85 × 10"])
-        #expect(cells.map(\.isNew) == [true, true, false])
+                (id: "a", date: day(0), sets: [hold(65)]),
+                (id: "b", date: day(7), sets: [hold(65), hold(50)]),
+            ], traits: plank)
+        let cells = LiftRecords(history, tracking: .time).cells
+        #expect(cells.map(\.value) == ["1:05", "1:55", "2"])
+        #expect(cells.map(\.isNew) == [false, true, false])
     }
 
-    @Test("a record tied later stays with the first time it was set")
-    func ties() {
-        let history = ExerciseHistory(
-            [(id: "a", date: day(0), sets: [set(100, 6)]), (id: "b", date: day(7), sets: [set(100, 6)])],
-            traits: traits)
-        let cells = LiftRecords(history).cells
-        #expect(cells.allSatisfy { !$0.isNew })
+    @Test("a lift in reps has none")
+    func reps() {
+        let bench = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let set = SetInput(type: .working, loadLb: 100, reps: 6, rpe: 8)
+        let history = ExerciseHistory([(id: "a", date: day(0), sets: [set])], traits: bench)
+        #expect(LiftRecords(history).cells.isEmpty)
     }
 }

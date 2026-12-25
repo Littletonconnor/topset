@@ -69,7 +69,7 @@ export function duelRefusal(starts: readonly { readonly startLb: number | null }
   return starts.every((start) => start.startLb !== null)
     ? null
     : failure("not_allowed", {
-        message: `${WHO[starts.length - 1] ?? "You all"} need 3 workouts with this lift in the last 8 weeks, with a set at RPE 8 or harder.`,
+        message: `${WHO[starts.length - 1] ?? "You all"} need 3 workouts with this lift in the last 8 weeks, with a set that left 2 reps or fewer.`,
         fix: "Pick a lift everyone trains often.",
       });
 }

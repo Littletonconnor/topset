@@ -1,4 +1,6 @@
 import DesignSystem
+import Foundation
+import Store
 import Testing
 
 @testable import Logging
@@ -53,5 +55,12 @@ struct RunSummaryWordsTests {
         #expect(words.highlights(review).map(\.isRecord) == [false])
         review.bests = [.mostWeek(metres: 1609.344), .longest(metres: 1000)]
         #expect(words.highlights(review).map(\.title) == ["Most miles in a week", "Longest walk yet"])
+    }
+
+    @Test("the longest in a while names the year once it is nearly a year back")
+    func longAgo() throws {
+        let now = try #require(LocalDate.date(from: "2026-12-25"))
+        #expect(words.longestSince("2026-10-04", now: now) == "Your longest walk since October")
+        #expect(words.longestSince("2025-12-20", now: now) == "Your longest walk since December 2025")
     }
 }

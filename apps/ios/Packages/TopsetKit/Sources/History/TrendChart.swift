@@ -192,7 +192,7 @@ struct WeekBars: View {
     var body: some View {
         Chart {
             ForEach(weeks) { week in
-                BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Hard sets", week.sets))
+                BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Sets", week.sets))
                     .foregroundStyle(Palette.statusUp.opacity(week.id == weeks.last?.id ? 1 : 0.55))
                     .cornerRadius(Radius.sm / 3)
             }
@@ -216,11 +216,11 @@ struct WeekBars: View {
         .inFixedShape()
         .frame(height: 170)
         .accessibilityElement()
-        .accessibilityLabel(Text("Hard sets each week"))
+        .accessibilityLabel(Text("Sets each week"))
         .accessibilityValue(Text(verbatim: "Average \(WeekSets.setsText(average)) a week"))
         .accessibilityChartDescriptor(
             ChartAudio(
-                title: String(localized: "Hard sets each week"), measure: String(localized: "Hard sets"),
+                title: String(localized: "Sets each week"), measure: String(localized: "Sets"),
                 unit: String(localized: "sets"),
                 points: weeks.map { ChartAudio.Point(date: $0.start, value: $0.sets) }, continuous: false))
     }
