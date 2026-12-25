@@ -5,7 +5,8 @@ import SwiftUI
 
 /// The whole rest timer, from a tap on the rest bar: a ring you can read
 /// from the floor, −15, Skip rest and +15 together under the thumb, the
-/// rest's length as one segmented row, and the set it leads to. An inset
+/// rest's length as one segmented row, and the set it leads to in plain words:
+/// the countdown is the picture here, so no scene competes with it. An inset
 /// sheet, so the workout stays in view behind it; swipe down or Close to go
 /// back, and the bar keeps counting.
 struct RestTimerSheet: View {
@@ -36,14 +37,7 @@ struct RestTimerSheet: View {
             controls
             presetPicker
             if let upNext {
-                SceneCard(
-                    upNext.exerciseID, title: Text(verbatim: upNext.set).monospacedDigit(),
-                    detail: Text(verbatim: [upNext.lift, plates].compactMap(\.self).joined(separator: "\n")),
-                    size: .strip
-                ) {
-                    Text("Next").font(.topsetFootnote.weight(.semibold))
-                        .foregroundStyle(TrailLight(at: .now).ink)
-                }
+                next(upNext)
             }
         }
         .padding(.horizontal, Space.s5)
@@ -58,7 +52,7 @@ struct RestTimerSheet: View {
 
     /// Tall enough for everything at the default text size; larger text
     /// sizes open it full height.
-    static let detents: Set<PresentationDetent> = [.height(660), .large]
+    static let detents: Set<PresentationDetent> = [.height(600), .large]
 
     private var header: some View {
         HStack(alignment: .center, spacing: Space.s3) {
@@ -83,6 +77,21 @@ struct RestTimerSheet: View {
             .buttonBorderShape(.circle)
             .accessibilityLabel("Close")
         }
+    }
+
+    /// "Next", "Set 2 · 240 × 4 @ 8", then what to know before it.
+    private func next(_ upNext: UpNext) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Next").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: upNext.set)
+                .font(.system(.body, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(Palette.ink)
+            ForEach(upNext.details(after: exercise, plates: plates), id: \.self) { line in
+                Text(verbatim: line).font(.system(.subheadline)).foregroundStyle(Palette.ink2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func ring(remaining: TimeInterval) -> some View {
