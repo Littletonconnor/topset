@@ -113,8 +113,9 @@ struct RaceTests {
     @Test("walks and runs come from the server, and kinds that aren't between two are left out")
     func kinds() {
         #expect(race(.miles, [member("me", metres: 1000), member("r", metres: 5000)])?.friend.metres == 5000)
-        for kind in ChallengeKind.allCases where ![.week, .duel, .miles, .minutes].contains(kind) {
-            #expect(race(kind, [member("me"), member("r")]) == nil)
+        for kind in ChallengeKind.allCases {
+            let isOlder = [.league, .goal, .milesGoal, .milesRace, .both].contains(kind)
+            #expect((race(kind, [member("me"), member("r")]) == nil) == isOlder)
         }
     }
 
@@ -131,9 +132,9 @@ struct RaceTests {
         #expect(next?.me.minutes == 0, "next week starts at none")
     }
 
-    @Test("every kind is picked from lifting or cardio, once")
+    @Test("every kind is picked from one shelf, once")
     func sections() {
-        #expect(Race.Kind.lifting + Race.Kind.cardio == Race.Kind.allCases)
+        #expect(Race.Kind.lifting + Race.Kind.cardio + Race.Kind.either == Race.Kind.allCases)
     }
 
     @Test("a tug of war counts sets of each person's own plan, never past it, and only when both are counted")

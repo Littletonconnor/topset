@@ -5,36 +5,8 @@ import Store
 
 /// A challenge between the lifter and a friend, or several: a tug of war each side pulls with
 /// how much of its own plan is done, who gains most on one lift, who walks and runs furthest,
-/// or who does the most minutes of any cardio. To the server they are a
-/// "week", a "duel", a "miles" and a "minutes" challenge, and it scores all four.
+/// who does the most minutes of any cardio, or one of the games. The server scores them all.
 struct Race: Identifiable, Equatable {
-    enum Kind: CaseIterable, Hashable {
-        case workouts, lift, distance, minutes
-
-        /// The ones on lifting, then the ones on cardio, as they are picked from.
-        static let lifting: [Self] = [.workouts, .lift]
-        static let cardio: [Self] = [.distance, .minutes]
-
-        var challenge: ChallengeKind {
-            switch self {
-            case .workouts: .week
-            case .lift: .duel
-            case .distance: .miles
-            case .minutes: .minutes
-            }
-        }
-
-        init?(_ kind: ChallengeKind) {
-            switch kind {
-            case .week: self = .workouts
-            case .duel: self = .lift
-            case .miles: self = .distance
-            case .minutes: self = .minutes
-            case .league, .goal, .milesGoal, .milesRace, .both, .ball, .bingo, .sun, .relay, .match: return nil
-            }
-        }
-    }
-
     /// Where it stands: the lifter owes an answer, every friend does, or it is on.
     enum Stage { case asked, sent, on }
 
@@ -58,6 +30,8 @@ struct Race: Identifiable, Equatable {
         var team: Int?
         /// Metres they began ahead on the trail.
         var headStart: Double = 0
+        /// What they have done in a game.
+        var play = RacePlay()
         /// They have said yes.
         var isIn = true
 
@@ -94,6 +68,10 @@ struct Race: Identifiable, Equatable {
     var waiting: [Side] = []
     /// Started with more than one friend, so it goes on when the lifter leaves.
     var several = false
+    /// Where a game stands beside its people.
+    var game = RaceGame()
+    /// "Coffee": what it is played for.
+    var playingFor: String?
 
     var others: [Side] { [friend] + more }
     var sides: [Side] { [me] + others }
@@ -129,6 +107,7 @@ extension Race {
             side.gain = member.gainWeeks?.last ?? member.gainPct ?? 0
             (side.team, side.headStart) = (member.side, member.headStartM ?? 0)
             side.isIn = member.state == .joined
+            if kind.isGame { side = side.playing(member) }
             if let color = colors[member.athleteID] { side.color = color }
             return side
         }
@@ -136,6 +115,8 @@ extension Race {
         friend = side(theirs)
         more = others.filter { $0.athleteID != theirs.athleteID }.map(side)
         waiting = isOn ? challenge.members.filter { !$0.me && $0.state == .invited }.map(side) : []
+        game = RaceGame(challenge)
+        playingFor = challenge.playingFor
         matchCounts()
     }
 
@@ -147,8 +128,10 @@ extension Race {
     }
 
     /// How far the lifter is from whoever is closest, 0 for level: a share of
-    /// a plan, of the bigger gain, or of the most walked or done.
+    /// a plan, of the bigger gain, or of the most walked or done. A game that
+    /// waits for the lifter comes before them all, and any other after.
     var gap: Double {
+        if kind.isGame { return isMyTurn ? -1 : 2 }
         if kind == .workouts { return abs(rope.mine.share - rope.theirs.share) }
         return others.map { gap(me.score(kind), $0.score(kind)) }.min() ?? 0
     }
@@ -174,6 +157,7 @@ extension Race.Side {
         guard !ready else { return self }
         var side = self
         (side.done, side.metres, side.minutes, side.sets, side.gain) = (0, 0, 0, nil, 0)
+        (side.play.squares, side.play.line) = ([], [])
         return side
     }
 

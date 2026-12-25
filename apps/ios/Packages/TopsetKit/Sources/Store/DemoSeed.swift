@@ -54,6 +54,8 @@ public enum DemoSeed {
         case friends
         /// friends, with everyone's workouts for the week done.
         case fullBar = "full-bar"
+        /// friends, with the five games running in place of everything else.
+        case games
         /// no-program with one friend who just joined and nothing running.
         case firstFriend = "first-friend"
         /// 13 weeks of a four-day program with nothing missed: the lifter in
@@ -78,7 +80,7 @@ public enum DemoSeed {
         // Health's page comes after a first workout, and these lifters are past theirs.
         profile.preferences(of: athlete).askedForHealth = true
         switch scenario {
-        case .week3, .kilograms, .midWorkout, .friends, .fullBar, .gaining, .sore:
+        case .week3, .kilograms, .midWorkout, .friends, .fullBar, .games, .gaining, .sore:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
         case .lastWeek:

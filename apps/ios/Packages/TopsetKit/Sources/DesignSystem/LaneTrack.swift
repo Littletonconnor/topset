@@ -15,6 +15,8 @@ public struct LaneRunner: Identifiable, Equatable, Sendable {
 /// they have gone, with a line for each half hour. It says nothing to VoiceOver: the words beside it do.
 public struct LaneTrack<Face: View>: View {
     private let runners: [LaneRunner]
+    /// Whoever is furthest first, so nearer faces are drawn in front.
+    private let drawn: [(offset: Int, element: LaneRunner)]
     private let most: Double
     private let me: String?
     private let light: TrailLight
@@ -31,6 +33,7 @@ public struct LaneTrack<Face: View>: View {
         @ViewBuilder face: @escaping (String, CGFloat) -> Face
     ) {
         self.runners = runners
+        drawn = runners.enumerated().sorted { $0.element.minutes > $1.element.minutes }
         self.most = most
         self.me = me
         self.light = light
@@ -57,8 +60,7 @@ public struct LaneTrack<Face: View>: View {
                     LandPainter(size: size, light: light, sun: .zero).grain(in: context)
                 }
                 labels(on: shape)
-                // Whoever is furthest is drawn first, so nearer faces stand in front.
-                ForEach(lanes.sorted { $0.element.minutes > $1.element.minutes }, id: \.element.id) { lane, runner in
+                ForEach(drawn, id: \.element.id) { lane, runner in
                     let size = shape.face(runner.minutes)
                     TrailPin(light: light, faceSize: size, mine: runner.id == me) { face(runner.id, size) }
                         .position(

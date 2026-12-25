@@ -6,7 +6,7 @@ extension DemoSeed {
     /// The friends as sync would have stored them: everyone and their
     /// races, or one friend and nothing running. Other lifters have no friends.
     static func addFriends(for scenario: Scenario, in context: ModelContext, at now: Date) {
-        guard [.friends, .fullBar, .firstFriend].contains(scenario) else { return }
+        guard [.friends, .fullBar, .games, .firstFriend].contains(scenario) else { return }
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
         let demo = DemoFriends(
@@ -20,7 +20,7 @@ extension DemoSeed {
             return
         }
         if let tab = demo.tab { state.apply(tab, at: now) }
-        if let challenges = demo.challenges { state.apply(challenges) }
+        if let challenges = scenario == .games ? demo.games : demo.challenges { state.apply(challenges) }
         if let runs = demo.runs { state.apply(runs) }
         state.apply(demo.lastMonth)
         state.apply(FriendLinkRecord(code: "DEM0SAM123", url: "https://mcp.gettopset.app/f/DEM0SAM123"))

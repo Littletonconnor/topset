@@ -104,11 +104,11 @@ enum ChallengeRowText {
         case .duel: RaceText.rule(.lift)
         case .miles: RaceText.rule(.distance)
         case .minutes: RaceText.rule(.minutes)
-        case .ball: String(localized: "Whoever holds the ball at the end loses")
-        case .bingo: String(localized: "Three in a row wins")
-        case .sun: String(localized: "Everyone wins, or no one")
-        case .relay: String(localized: "Finish it together")
-        case .match: String(localized: "Copy it, or take a letter")
+        case .ball: RaceText.rule(.ball)
+        case .bingo: RaceText.rule(.bingo)
+        case .sun: RaceText.rule(.sun)
+        case .relay: RaceText.rule(.relay)
+        case .match: RaceText.rule(.match)
         }
     }
 

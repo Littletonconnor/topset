@@ -36,7 +36,7 @@ extension AppTabs {
             case .share(let moments):
                 AnyView(ShareSheet(moments: moments))
             case .countsFor(let localDate):
-                AnyView(CountsForCard(localDate: localDate))
+                AnyView(CountsForCard(localDate: localDate, sync: sync))
             }
         }
     }

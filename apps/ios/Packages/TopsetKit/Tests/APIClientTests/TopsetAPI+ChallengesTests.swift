@@ -26,7 +26,7 @@ extension TopsetAPITests {
         #expect(request.httpMethod == "PUT")
         #expect(request.url?.path() == "/v1/friends/challenges/chl_1")
         #expect(
-            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several",
+            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several,games",
             "or the server leaves out all cardio and challenges with several friends")
     }
 

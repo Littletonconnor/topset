@@ -9,12 +9,11 @@ struct ChallengeDates: Equatable {
     static let mostDays = 84
     static let mostAhead = 56
     /// Strength shows over weeks, so one lift takes two at least.
-    static let fewestForLift = 14
 
     private(set) var from: Date
     private(set) var to: Date
     private let today: Date
-    private let fewest: Int
+    private var fewest: Int
     private let calendar: Calendar
 
     /// - Parameters:
@@ -30,7 +29,7 @@ struct ChallengeDates: Equatable {
 
     /// Four weeks on one lift, and never under two.
     static func lift(days: Int = 28, now: Date = .now, calendar: Calendar = .current) -> ChallengeDates {
-        ChallengeDates(days: days, fewest: fewestForLift, now: now, calendar: calendar)
+        ChallengeDates(days: days, fewest: Race.Kind.lift.fewestDays, now: now, calendar: calendar)
     }
 
     /// From this week's Monday, which counts what is already done.
@@ -56,6 +55,16 @@ struct ChallengeDates: Equatable {
 
     /// How many it runs, the first and the last included.
     var days: Int { (calendar.dateComponents([.day], from: from, to: to).day ?? 0) + 1 }
+
+    /// The same first day for another kind: its usual length, unless the lifter
+    /// picked one of their own, and never under the fewest it can run.
+    func changing(from was: Race.Kind, to now: Race.Kind) -> ChallengeDates {
+        var dates = self
+        dates.fewest = now.fewestDays
+        let length = days == was.usualDays ? now.usualDays : max(days, now.fewestDays)
+        dates.to = Self.held(Self.day(length - 1, after: from, calendar), in: dates.ends)
+        return dates
+    }
 
     /// "2026-12-25" and "2026-12-31", as they are sent.
     var startsOn: String { LocalDate.string(for: from, calendar: calendar) }

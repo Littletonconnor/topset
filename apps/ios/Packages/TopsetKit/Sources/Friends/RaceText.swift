@@ -4,13 +4,18 @@ import Store
 
 /// What challenges say, apart from the views so each line is tested.
 enum RaceText {
-    /// "Tug of war", "Raise the bar", "Walks and runs", "All cardio".
+    /// "Tug of war", "Raise the bar", "Pass the ball".
     static func name(_ kind: Race.Kind) -> String {
         switch kind {
         case .workouts: String(localized: "Tug of war")
         case .lift: String(localized: "Raise the bar")
         case .distance: String(localized: "Walks and runs")
         case .minutes: String(localized: "All cardio")
+        case .ball: ChallengeText.game(.ball)
+        case .bingo: ChallengeText.game(.bingo)
+        case .sun: ChallengeText.game(.sun)
+        case .relay: ChallengeText.game(.relay)
+        case .match: ChallengeText.game(.match)
         }
     }
 
@@ -26,6 +31,11 @@ enum RaceText {
         case .lift: String(localized: "Biggest gain wins")
         case .distance: String(localized: "Furthest wins")
         case .minutes: String(localized: "Most minutes wins")
+        case .ball: String(localized: "Don’t be left holding it")
+        case .bingo: String(localized: "Three in a row wins")
+        case .sun: String(localized: "Everyone wins, or no one")
+        case .relay: String(localized: "Finish it together")
+        case .match: String(localized: "Copy it, or take a letter")
         }
     }
 
@@ -41,6 +51,7 @@ enum RaceText {
             case .lift: ((race.me.gain * 10).rounded(), (race.friend.gain * 10).rounded())
             case .distance: (FriendsText.gap(race.me.along, past: race.friend.along), 0)
             case .minutes: (Double(race.me.minutes), Double(race.friend.minutes))
+            case .ball, .bingo, .sun, .relay, .match: (0, 0)
             }
         return abs(mine - theirs) < 0.001 ? .level : mine > theirs ? .me : .friend
     }
@@ -55,6 +66,7 @@ enum RaceText {
     /// "You’re pulling ahead", "Riley’s bar is higher", "You’re 1.3 mi behind", "You’re level". With
     /// several friends, whose side pulls ahead or the lifter's place: "You’re 2nd of 4".
     static func standing(_ race: Race) -> String {
+        guard !race.kind.isGame else { return GameText.headline(race) }
         guard race.more.isEmpty || race.hasTeams else { return place(race) }
         return switch lead(race) {
         case .level: level(race)
@@ -67,7 +79,7 @@ enum RaceText {
         switch race.kind {
         case .workouts: String(localized: "You’re pulling ahead")
         case .lift: String(localized: "Your bar’s higher")
-        case .distance, .minutes: String(localized: "You’re \(apart(race.me, race.friend, kind: race.kind)) ahead")
+        default: String(localized: "You’re \(apart(race.me, race.friend, kind: race.kind)) ahead")
         }
     }
 
@@ -78,7 +90,7 @@ enum RaceText {
                 ? String(localized: "They’re pulling ahead")
                 : String(localized: "\(race.friend.firstName)’s pulling ahead")
         case .lift: String(localized: "\(race.friend.firstName)’s bar is higher")
-        case .distance, .minutes: String(localized: "You’re \(apart(race.me, race.friend, kind: race.kind)) behind")
+        default: String(localized: "You’re \(apart(race.me, race.friend, kind: race.kind)) behind")
         }
     }
 
@@ -130,6 +142,7 @@ enum RaceText {
         case .lift: gain(side.gain)
         case .distance: FriendsText.distance(side.along, tenths: true)
         case .minutes: FriendsText.minutes(side.minutes)
+        case .ball, .bingo, .sun, .relay, .match: GameText.figure(side, kind: kind)
         }
     }
 

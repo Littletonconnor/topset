@@ -63,6 +63,15 @@ extension GuideTopic {
                     GuideRow(lead: .person("You"), title: "You", trail: .value("6.4 \(miles)")),
                 ])),
             GuideTopic(
+                id: "race-games", symbol: "square.grid.3x3", lift: "push-up", title: "Play a game with friends",
+                text:
+                    "Throw a ball on with each workout, get three in a row on a bingo card, or match a friend's push-ups. Two you win together: keep the sun up until the end, or carry a baton to the flag.",
+                place: "Today › Friends › +",
+                picture: .rows([
+                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("Has the ball")),
+                    GuideRow(lead: .person("You"), title: "You", trail: .value("5 squares")),
+                ])),
+            GuideTopic(
                 id: "race-several", symbol: "person.3", lift: "sled-push", title: "Challenge several friends",
                 text:
                     "Tap up to nine faces when you start one. It begins with the first yes, and the rest have 3 days to join. Everyone level at the top wins.",
