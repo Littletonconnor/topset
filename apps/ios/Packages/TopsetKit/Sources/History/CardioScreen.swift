@@ -7,7 +7,7 @@ import Training
 
 /// Cardio, the page every run, ride, class and swim is on: the time each week
 /// as bars, then each day's total under its week. A lifter who only runs and
-/// walks has it in miles instead: this week's, over a dot for each day out. A day leads to its one piece, or to
+/// walks has it in miles instead: this week's, over a bar for each day out. A day leads to its one piece, or to
 /// all of them when it has more. The filter shows only runs or only walks, in
 /// miles, and adds what each has of its own: the mile time one by one and the
 /// records. They load off the main thread; the page draws at once.
@@ -48,7 +48,7 @@ struct CardioScreen: View {
                             empty
                         } else {
                             // A new filter starts with no day touched.
-                            MilesDotsCard(page: page, words: words).id(kind)
+                            MilesCard(page: page, words: words).id(kind)
                             if kind != .all { own(page) }
                             LazyVStack(alignment: .leading, spacing: Space.s5) {
                                 ForEach(page.weeks) { week in

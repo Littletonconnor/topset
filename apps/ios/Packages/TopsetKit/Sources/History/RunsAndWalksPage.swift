@@ -41,8 +41,8 @@ nonisolated struct RunsAndWalksPage: Sendable {
     let chart: [RunWeek]
     /// Every week with something in it, newest first.
     let weeks: [Week]
-    /// The chart: a dot for each day out in those weeks.
-    let miles: MilesDots
+    /// The chart: a bar for each day out in the last four weeks.
+    let miles: MilesDays
     /// Each timed run's mile (or km) time, oldest first. Empty for All: a walk
     /// and a run don't share a mile time.
     let paces: [Pace]
@@ -79,7 +79,7 @@ nonisolated struct RunsAndWalksPage: Sendable {
                     metres: days.map(\.metres).reduce(0, +), days: days)
             }
             .sorted { $0.id > $1.id }
-        miles = MilesDots(days, unit: unit, first: chart.first?.monday ?? today, today: today)
+        miles = MilesDays(days, unit: unit, today: today)
         guard kind != .all else {
             paces = []
             records = []
