@@ -192,7 +192,7 @@ let package = Package(
             swiftSettings: uiSettings),
         .testTarget(
             name: "AppFeatureTests",
-            dependencies: ["AppFeature", "Health", "Store", "Training", "WatchSync", "Sentry"],
+            dependencies: ["AppFeature", "Activities", "Health", "Store", "Training", "WatchSync", "Sentry"],
             swiftSettings: uiSettings),
     ]
 )

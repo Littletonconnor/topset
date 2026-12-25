@@ -40,7 +40,8 @@ struct MissedDaySheetTests {
 
     @Test("skipping it moves nothing")
     func skips() {
-        #expect(MissedDaySheet.pegs(missed, choice: missed.choices.last)[2].lifts == 0)
+        let pegs = MissedDaySheet.pegs(missed, choice: missed.choices.last)
+        #expect(pegs[2] == WeekStacks.Peg(letter: "W", lifts: 0, isSolid: false, isToday: true))
         #expect(MissedDaySheet.move(missed, choice: missed.choices.last) == nil)
     }
 }
