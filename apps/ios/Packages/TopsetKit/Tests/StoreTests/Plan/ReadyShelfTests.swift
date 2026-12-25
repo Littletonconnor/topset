@@ -41,6 +41,15 @@ struct ReadyShelfTests {
         #expect(names.contains("just-bands") && names.contains("first-full-body"))
     }
 
+    @Test("the shelves are ready well before the page has slid in")
+    func shelvesAreQuick() async throws {
+        let home = input(days: four, equipment: [.dumbbell, .bench])
+        #expect(await ReadyShelf.find(for: home) == ReadyShelf.all(for: home))
+        let clock = ContinuousClock()
+        let times = (0..<5).map { _ in clock.measure { _ = ReadyShelf.all(for: home) } }
+        #expect(try #require(times.min()) < .milliseconds(50))
+    }
+
     @Test("the weekend program stays on the weekend, and 30-minute workouts take about 30")
     func shortOnTime() throws {
         let weekend = try #require(ReadyProgram.all.first { $0.id == "weekend-lifter" })

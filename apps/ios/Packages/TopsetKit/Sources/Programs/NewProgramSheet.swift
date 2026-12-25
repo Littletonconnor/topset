@@ -95,7 +95,7 @@ struct NewProgramSheet: View {
                 if let input = finder.fitted { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
             case .readyAdjust:
                 ReadyAdjustScreen(
-                    block: Binding(get: { finder.block }, set: adjust), choices: finder.fitted?.focusChoices ?? [])
+                    block: Binding(get: { finder.block }, set: adjust), choices: finder.ready?.focusChoices ?? [])
             case .readyLibrary: shelves
             case .lengthAndWeights: LengthAndWeightsScreen(draft: draft)
             case .week:

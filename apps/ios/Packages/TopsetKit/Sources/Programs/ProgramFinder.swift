@@ -69,10 +69,10 @@ final class ProgramFinder {
         }
         let days = athlete?.trainingDays ?? []
         if days.count > input.weekdays.count { input.weekdays = days.sorted() }
-        let choices = input.using(program).focusChoices
-        input.focus.removeAll { !choices.contains($0) }
         let lifter = input
         guard let found = await newest({ await ReadyProgram.fit(program, for: lifter) }) else { return false }
+        // A muscle this program's equipment has no lift for isn't brought up.
+        input.focus.removeAll { !found.focusChoices.contains($0) }
         self.input = input
         ready = found
         after = nil
