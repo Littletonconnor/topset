@@ -10,10 +10,16 @@ import Training
 @Suite("Your own number of sets")
 struct OwnSetsFindTests {
     private static let now = Date(timeIntervalSince1970: 1_796_000_000)
+    /// Kept for the whole test: its context crashes once the container is gone.
+    private let container: ModelContainer
+
+    init() throws {
+        container = try TopsetStore.makeContainer(inMemory: true)
+    }
 
     /// The own-sets lifter: 8, 12 then 16 chest sets a week, the bench climbing fastest on 12.
     private func seed() throws -> (context: ModelContext, defaults: UserDefaults) {
-        let context = try TopsetStore.makeContainer(inMemory: true).mainContext
+        let context = container.mainContext
         let defaults = try #require(UserDefaults(suiteName: "own-sets-\(UUID().uuidString)"))
         DemoSeed.apply("own-sets", to: context, now: Self.now, defaults: defaults)
         return (context, defaults)
@@ -84,7 +90,7 @@ struct OwnSetsFindTests {
 
     @Test("three weeks of one number say nothing")
     func newLifter() throws {
-        let context = try TopsetStore.makeContainer(inMemory: true).mainContext
+        let context = container.mainContext
         let defaults = try #require(UserDefaults(suiteName: "own-sets-\(UUID().uuidString)"))
         DemoSeed.apply("week3", to: context, now: Self.now, defaults: defaults)
         #expect(due(context, defaults) == nil)
