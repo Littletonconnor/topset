@@ -161,6 +161,8 @@ describe("a race over this week", () => {
       rematch_of: null,
       goal_m: null,
       even: false,
+      head_start: false,
+      playing_for: null,
     };
     const started = { ...spec, id, kind: "miles" as const, friend_ids: [ben.athleteId], starts: "this_week" as const };
     expect(await startChallenge(deps(), ana, started)).toBeNull();
@@ -182,6 +184,8 @@ describe("a race over this week", () => {
       rematch_of: null,
       goal_m: null,
       even: false,
+      head_start: false,
+      playing_for: null,
     };
     const started = { ...spec, id, kind: "miles" as const, friend_ids: [ben.athleteId], starts: "now" as const };
     expect(await startChallenge(deps(), ana, started)).toBeNull();

@@ -341,4 +341,10 @@ Readiness compares today's heart rate variability (HRV), resting heart rate and 
 
 - _Training weeks:_ 300 points for training every planned day, in proportion for fewer. Extra days add nothing.
 - _Lift duels:_ the gain in estimated max against the usual gain at each lifter's level, from 2.5% a month for a beginner to 0.25% for elite.
-- _Miles duels:_ raw distance, or a percentage of each runner's usual week.
+- _Miles duels:_ raw distance, or a percentage of each runner's usual week. With a head start, each person begins as far along as their usual week falls short of the biggest one in the group, over the days it runs.
+- _Tug of war:_ a workouts challenge with several friends splits into two even sides, and a side pulls with the average of its people's points.
+- _Pass the ball:_ a workout, or 20 minutes of cardio, lets whoever holds the ball throw it on. Holding it at the end loses.
+- _Bingo:_ one 3 by 3 card for everyone. The first to finish three in a row wins; with no row, the most squares.
+- _Keep the sun up:_ it starts at 0.7 of the way up and goes down after 2 to 4 nights with nobody training. A workout lifts it so that about 70% of everyone's plan keeps it up to the end, and nobody lifts it past their own plan.
+- _Relay:_ a leg is each person's usual week over the days it runs, split by how many carry the baton, a mile at least.
+- _Match me:_ a called set is turned into the same share of each person's own best. No answer or no call in 48 hours is a letter, and four letters is out.

@@ -3,7 +3,6 @@ import {
   duelScore,
   goalReached,
   groupOutcomes,
-  headToHead,
   outcomes,
   planPoints,
   seasonPoints,
@@ -11,6 +10,7 @@ import {
   usualGainPct,
   usualMonthlyGain,
 } from "../src/challengeScore.ts";
+import { headToHead } from "../src/headToHead.ts";
 import type { Exposure, WorkSet } from "../src/exposures.ts";
 
 const exposure = (local_date: string, sets: WorkSet[]): Exposure => ({

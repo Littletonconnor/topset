@@ -2474,6 +2474,99 @@
         ]
       }
     },
+    "/v1/friends/challenges/{challengeId}/play": {
+      "post": {
+        "operationId": "playChallenge",
+        "summary": "Throws the ball on, calls a set in Match me, or answers a call. Idempotent.",
+        "parameters": [
+          {
+            "name": "challengeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChallengeID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengePlay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The challenge, after the play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a ChallengePlay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such challenge for this lifter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It isn't this lifter's turn, or they haven't trained since the ball came.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/challenges/{challengeId}/pause": {
       "post": {
         "operationId": "pauseChallenge",
@@ -11964,6 +12057,13 @@
               "type": "string",
               "format": "date"
             }
+          },
+          "usual_week_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11972,7 +12072,8 @@
           "me",
           "friends_since",
           "lifts",
-          "days"
+          "days",
+          "usual_week_m"
         ],
         "additionalProperties": false
       },
@@ -12588,6 +12689,239 @@
         ],
         "additionalProperties": false
       },
+      "BallNow": {
+        "type": "object",
+        "properties": {
+          "holder_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "from_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "can_throw": {
+            "type": "boolean"
+          },
+          "to_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        },
+        "required": [
+          "holder_id",
+          "since",
+          "can_throw",
+          "to_ids"
+        ],
+        "additionalProperties": false
+      },
+      "BingoSquare": {
+        "type": "string",
+        "enum": [
+          "workout",
+          "cardio_30",
+          "new_best",
+          "two_miles",
+          "two_in_three",
+          "before_9",
+          "new_exercise",
+          "weekend",
+          "back_to_back",
+          "cardio_twice",
+          "sets_15",
+          "three_workouts",
+          "after_6"
+        ]
+      },
+      "SunNow": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "number"
+          },
+          "by_morning": {
+            "type": "number"
+          },
+          "lift": {
+            "type": "number"
+          },
+          "set_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "required": [
+          "height",
+          "by_morning",
+          "lift",
+          "set_on"
+        ],
+        "additionalProperties": false
+      },
+      "MatchMove": {
+        "type": "string",
+        "enum": [
+          "push-up",
+          "bodyweight-squat",
+          "plank",
+          "wall-sit"
+        ]
+      },
+      "MatchNow": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "caller_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "move": {
+            "$ref": "#/components/schemas/MatchMove"
+          },
+          "amount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "round",
+          "caller_id",
+          "amount",
+          "due_at"
+        ],
+        "additionalProperties": false
+      },
+      "BallThrow": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "throw"
+          },
+          "to": {
+            "$ref": "#/components/schemas/AthleteID"
+          }
+        },
+        "required": [
+          "kind",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "MatchCall": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "call"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "move": {
+            "$ref": "#/components/schemas/MatchMove"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "kind",
+          "round",
+          "move",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "MatchDone": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "match"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind",
+          "round"
+        ],
+        "additionalProperties": false
+      },
+      "LetterTaken": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "letter"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind",
+          "round"
+        ],
+        "additionalProperties": false
+      },
+      "ChallengePlay": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BallThrow"
+          },
+          {
+            "$ref": "#/components/schemas/MatchCall"
+          },
+          {
+            "$ref": "#/components/schemas/MatchDone"
+          },
+          {
+            "$ref": "#/components/schemas/LetterTaken"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "throw": "#/components/schemas/BallThrow",
+            "call": "#/components/schemas/MatchCall",
+            "match": "#/components/schemas/MatchDone",
+            "letter": "#/components/schemas/LetterTaken"
+          }
+        }
+      },
       "ChallengeKind": {
         "type": "string",
         "enum": [
@@ -12599,7 +12933,12 @@
           "miles_goal",
           "miles_race",
           "both",
-          "minutes"
+          "minutes",
+          "ball",
+          "bingo",
+          "sun",
+          "relay",
+          "match"
         ]
       },
       "ChallengeSpec": {
@@ -12684,6 +13023,19 @@
           "even": {
             "default": false,
             "type": "boolean"
+          },
+          "head_start": {
+            "default": false,
+            "type": "boolean"
+          },
+          "playing_for": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 30
           }
         },
         "required": [
@@ -12696,7 +13048,9 @@
           "starts_on",
           "ends_on",
           "goal_m",
-          "even"
+          "even",
+          "head_start",
+          "playing_for"
         ],
         "additionalProperties": false
       },
@@ -12826,6 +13180,111 @@
               "number",
               "null"
             ]
+          },
+          "side": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "head_start_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "squares": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "line": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "leg_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "baton": {
+            "default": false,
+            "type": "boolean"
+          },
+          "letters": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 4
+          },
+          "target": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "answer": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "match",
+              "letter"
+            ]
+          },
+          "bests": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "move": {
+                  "$ref": "#/components/schemas/MatchMove"
+                },
+                "best": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "move",
+                "best"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -12845,7 +13304,17 @@
           "usual_pct",
           "weeks_won",
           "season_points",
-          "total_m"
+          "total_m",
+          "side",
+          "head_start_m",
+          "squares",
+          "line",
+          "leg_m",
+          "baton",
+          "letters",
+          "target",
+          "answer",
+          "bests"
         ],
         "additionalProperties": false
       },
@@ -12895,6 +13364,17 @@
           "even": {
             "default": false,
             "type": "boolean"
+          },
+          "head_start": {
+            "default": false,
+            "type": "boolean"
+          },
+          "playing_for": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "several": {
             "default": false,
@@ -12961,6 +13441,25 @@
               "places"
             ],
             "additionalProperties": false
+          },
+          "ball": {
+            "$ref": "#/components/schemas/BallNow"
+          },
+          "card": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/BingoSquare"
+            }
+          },
+          "sun": {
+            "$ref": "#/components/schemas/SunNow"
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchNow"
           }
         },
         "required": [
@@ -12974,9 +13473,12 @@
           "can_pause",
           "goal_m",
           "even",
+          "head_start",
+          "playing_for",
           "several",
           "members",
-          "last_week"
+          "last_week",
+          "card"
         ],
         "additionalProperties": false
       },
@@ -13002,7 +13504,12 @@
           "miles_race_won",
           "plan_kept",
           "week_together",
-          "cardio_won"
+          "cardio_won",
+          "ball_won",
+          "bingo_won",
+          "sun_kept",
+          "relay_finished",
+          "match_won"
         ]
       },
       "TrophyCount": {
@@ -13124,6 +13631,62 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "side": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "head_start_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "squares": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "line": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "leg_m": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "letters": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 4
+          },
           "outcome": {
             "$ref": "#/components/schemas/ChallengeOutcome"
           }
@@ -13140,6 +13703,12 @@
           "days",
           "sets",
           "planned_sets",
+          "side",
+          "head_start_m",
+          "squares",
+          "line",
+          "leg_m",
+          "letters",
           "outcome"
         ],
         "additionalProperties": false
@@ -13163,7 +13732,12 @@
               "miles_week",
               "miles_race",
               "both",
-              "minutes"
+              "minutes",
+              "ball",
+              "bingo",
+              "sun",
+              "relay",
+              "match"
             ]
           },
           "exercise_id": {
@@ -13193,6 +13767,23 @@
             "default": false,
             "type": "boolean"
           },
+          "playing_for": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card": {
+            "default": null,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/BingoSquare"
+            }
+          },
           "members": {
             "type": "array",
             "items": {
@@ -13209,6 +13800,8 @@
           "outcome",
           "trophies",
           "several",
+          "playing_for",
+          "card",
           "members"
         ],
         "additionalProperties": false

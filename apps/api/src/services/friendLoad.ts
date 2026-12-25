@@ -14,6 +14,7 @@ import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
+import { bestsOf, effortsOf } from "./friendEfforts.ts";
 import { cardioTimeOf, isOuting, runsOf, setsByDay, sortWorkouts } from "./friendOutings.ts";
 import { plannedIn } from "./friendPlan.ts";
 import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
@@ -21,7 +22,7 @@ import { localDate } from "./periods.ts";
 import { toProgram, toVersion } from "./programs.ts";
 
 /** Workouts kept per lifter. */
-const RECENT_MAX = 60;
+const RECENT_MAX = 180;
 
 const minutesOf = (row: { startedAt: Date | null; endedAt: Date | null; pausedS: number }): number | null =>
   row.startedAt === null || row.endedAt === null
@@ -102,6 +103,7 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
         localDate: row.localDate,
         minutes: minutesOf(row),
         startedAt: row.startedAt,
+        endedAt: row.endedAt,
       });
     }
   }
@@ -148,19 +150,25 @@ export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope):
     );
     const { lifting, outings, cardioOnly } = sortWorkouts(own);
     const history = historyOf(own);
+    const lifts = liftsBySession(own, history);
+    const heads = new Map<string, Pick<WorkoutHead, "startedAt" | "endedAt">>(
+      (recent.get(row.id) ?? []).map((head) => [head.id, head]),
+    );
     const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
     return {
       id: row.id,
       athlete: { display_name: row.displayName, sex: row.sex, birth_year: row.birthYear, bodyweight_lb: bodyweightLb },
       today,
       history,
-      lifts: liftsBySession(own, history),
+      lifts,
       days: [...new Set(own.map((session) => session.local_date))],
       liftDays: [...new Set(lifting.map((session) => session.local_date))],
       liftSets: setsByDay(lifting),
       moved: runsOf(own, isOuting),
       runs: runsOf(own, isRun),
       cardio: cardioTimeOf(own),
+      efforts: effortsOf(own, { heads, lifts, tz: row.tz }),
+      bests: bestsOf(own),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
       recent: (recent.get(row.id) ?? [])

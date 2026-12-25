@@ -44,7 +44,12 @@ export function lastDay(kind: ChallengeKind, from: string, weeks: number | null)
     case "week":
     case "both":
     case "miles":
-    case "minutes": {
+    case "minutes":
+    case "ball":
+    case "bingo":
+    case "sun":
+    case "relay":
+    case "match": {
       return addDays(weekStart(from), 6);
     }
     case "duel": {
