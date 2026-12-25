@@ -2,7 +2,8 @@
 // friend, a second week3 lifter, made once through the friend's link; cases
 // that end a friendship use a lifter who was never added.
 import { FriendsMonth } from "@topset/schema/friendMonth.ts";
-import { Friend, FriendInvite, FriendLink, FriendPage, FriendSharing, FriendsTab } from "@topset/schema/friends.ts";
+import { FriendPage } from "@topset/schema/friendPage.ts";
+import { Friend, FriendInvite, FriendLink, FriendSharing, FriendsTab } from "@topset/schema/friends.ts";
 import { FriendLifts } from "@topset/schema/friendLifts.ts";
 import { AthleteID, FriendReportID } from "@topset/schema/ids.ts";
 import type { SessionID } from "@topset/schema/ids.ts";

@@ -31,8 +31,10 @@ struct FriendLiftTests {
             riley([(21, 0), (14, 5), (7, 10)], weights: true), since: .distantPast, now: now)
         #expect(lift.theirs.measure == .weight)
         #expect(lift.theirs.dots.map(\.value) == [200, 205, 210])
-        #expect(lift.lastTime == "210 lb × 6")
-        #expect(lift.level == "Advanced")
+        #expect(lift.workouts.map(\.topSet?.text) == ["210 lb × 6", "205 lb × 6", "200 lb × 6"], "newest first")
+        #expect(lift.workouts.allSatisfy { $0.gain == nil })
+        #expect(FriendLiftWorkouts.detail(lift.workouts) == nil)
+        #expect(lift.level == .advanced)
     }
 
     @Test("hidden weights show as percent, and no weight anywhere")
@@ -40,7 +42,9 @@ struct FriendLiftTests {
         let lift = FriendLift(riley([(21, 0), (14, 5), (7, 10)]), since: .distantPast, now: now)
         #expect(lift.theirs.measure == .gain)
         #expect(lift.theirs.dots.map(\.value) == [0, 5, 10])
-        #expect(lift.lastTime == nil)
+        #expect(lift.workouts.map(\.gain) == ["+10%", "+5%", "0%"])
+        #expect(lift.workouts.allSatisfy { $0.topSet == nil })
+        #expect(FriendLiftWorkouts.detail(lift.workouts)?.hasPrefix("Strength since ") == true)
         #expect(lift.theirs.now.map(lift.theirs.measure.number) == "+10%")
         #expect(lift.theirs.measure.unit(10) == nil)
     }

@@ -2,7 +2,6 @@
 // filtered by each friend's sharing switches. Friendship is mutual and made
 // only through a friend link. Nothing here reaches MCP.
 import { z } from "zod";
-import { HeadToHead, TrophyCount } from "./challengeParts.ts";
 import { AthleteID, FriendReportID, SessionID } from "./ids.ts";
 import { Instant, Lb, LocalDate, Rpe } from "./primitives.ts";
 
@@ -86,7 +85,7 @@ export const Friend = z.object({
   friends_since: Instant.nullable(),
   /** null when this friend doesn't share days trained. */
   week: FriendWeek.nullable(),
-  /** Every lift they trained in the last 12 weeks, so History knows whose it can show; empty unless they share days and strength. */
+  /** Every lift they trained in the last 12 weeks, so a friend's page knows which it can open; empty unless they share days and strength. */
   lifts: z.array(z.string()).default([]),
   /** Each day they lifted in the last 13 weeks, this one included, oldest first; empty unless they share days. */
   days: z.array(LocalDate).default([]),
@@ -144,34 +143,6 @@ export const FriendsTab = z.object({
   gains: z.array(StrengthBoard).default([]),
 });
 
-export const SharedLift = z.object({
-  exercise_id: z.string(),
-  mine: LiftLevelName.nullable(),
-  theirs: LiftLevelName.nullable(),
-  /** Percent each one's est. max rose in 12 weeks; null with no set 12 weeks ago. */
-  my_gain_pct: z.number().nullable().default(null),
-  their_gain_pct: z.number().nullable().default(null),
-  /** Both train it often and hard enough to race on it. */
-  can_race: z.boolean().default(false),
-});
-
-export const FriendPage = z.object({
-  friend: Friend,
-  /** Weeks and duels between the reader and this friend. */
-  record: HeadToHead,
-  /** This friend's trophy case. */
-  trophies: z.array(TrophyCount),
-  /** Days trained last calendar month; null when they don't share days. */
-  last_month_days: z.number().int().nullable(),
-  lifts: z.array(SharedLift),
-  workouts: z.array(FriendWorkout),
-  /** Runs the reader and this friend ran together this month, and their distance; null before any. */
-  runs_together: z
-    .object({ runs: z.number().int().min(1), metres: z.number() })
-    .nullable()
-    .default(null),
-});
-
 export const FriendReportSpec = z.object({
   id: FriendReportID,
   reason: z.enum(["name", "photo", "pretending", "spam", "other"]),
@@ -189,5 +160,4 @@ export type Friend = z.infer<typeof Friend>;
 export type StrengthRow = z.infer<typeof StrengthRow>;
 export type WeekTogether = z.infer<typeof WeekTogether>;
 export type FriendsTab = z.infer<typeof FriendsTab>;
-export type FriendPage = z.infer<typeof FriendPage>;
 export type FriendReportSpec = z.infer<typeof FriendReportSpec>;

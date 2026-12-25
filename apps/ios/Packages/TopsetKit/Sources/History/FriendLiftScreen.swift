@@ -15,7 +15,6 @@ public struct FriendLiftScreen: View {
     @Query private var states: [FriendsState]
     /// The friend, while they show this lift.
     @State private var friend: FriendRecord?
-    @State private var color = PlateColor.red
     /// Whether the phone's friends have been read, so nobody is called gone before that.
     @State private var hasRead = false
     @State private var outcome = FriendLiftsRead.reading
@@ -62,14 +61,9 @@ public struct FriendLiftScreen: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                SceneCard(
-                    exerciseID, title: Text(verbatim: title),
-                    detail: Catalog.exercise(exerciseID).map { Text(verbatim: $0.detail) }, size: .strip
-                )
-                .padding(.top, Space.s2)
                 if let friend {
                     FriendLiftPage(
-                        exerciseID: exerciseID, friend: friend, color: color, outcome: outcome
+                        exerciseID: exerciseID, friend: friend, title: title, outcome: outcome
                     ) {
                         attempt += 1
                     }
@@ -77,6 +71,7 @@ public struct FriendLiftScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Space.s4)
+            .padding(.top, Space.s2)
             .padding(.bottom, Space.s6)
         }
         .titleOnScroll(title, after: 64)
@@ -93,7 +88,6 @@ public struct FriendLiftScreen: View {
     private func read() {
         let tab = states.first?.tab ?? .empty
         friend = Self.friend(friendID, showing: exerciseID, in: tab)
-        color = FriendRecord.places(tab.people)[friendID].map(PlateColor.init(place:)) ?? .red
         hasRead = true
     }
 

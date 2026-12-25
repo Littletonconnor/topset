@@ -35,7 +35,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
             case .added: String(localized: "Added weight")
             case .help: String(localized: "Help")
             case .reps: String(localized: "Most reps")
-            case .gain: String(localized: "Gain")
+            case .gain: String(localized: "Strength")
             case .speed: String(localized: "Average speed")
             case .splitTime: String(localized: "500 m time")
             }

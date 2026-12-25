@@ -78,7 +78,7 @@ struct CardioProgressTests {
             piece("rowing-machine", 47, minutes: 10, metres: 2000),
         ])
         let day = now.addingTimeInterval(-40 * 86_400).formatted(.dateTime.month(.abbreviated).day())
-        #expect(lift.change == .note("Your best is 2:00, from \(day)"))
+        #expect(lift.change == .note("Best: 2:00, from \(day)"))
     }
 
     @Test("a class with no distance is charted in time")

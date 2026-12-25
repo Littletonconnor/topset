@@ -2,7 +2,8 @@
 // figures pass through their own sharing switches here, the one place a
 // lifter's training reaches another lifter. MCP never calls this file.
 import { and, eq, inArray } from "drizzle-orm";
-import type { Friend, FriendPage, FriendSharing, FriendsTab, FriendWorkout } from "@topset/schema/friends.ts";
+import type { Friend, FriendSharing, FriendsTab, FriendWorkout } from "@topset/schema/friends.ts";
+import type { FriendPage } from "@topset/schema/friendPage.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
@@ -12,7 +13,7 @@ import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendRivalry.ts";
 import { duelStartLb } from "./friendDuelStarts.ts";
 import { gainOf, levelOf, liftsLogged, topSetOf, weekOf } from "./friendFigures.ts";
-import { liftsToCompare, sharesLifts, showsLoad } from "./friendLifts.ts";
+import { liftsToCompare, sharesLifts, showsLoad, trainedLifts } from "./friendLifts.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 import { gainsOf, strengthOf } from "./friendStrength.ts";
@@ -146,7 +147,7 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
 const notFriends = (): Failure =>
   failure("not_found", { message: "You're not friends with this lifter.", fix: "Open their friend link to add them." });
 
-/** A friend's page: their week, last month, both levels on each lift you share, and their latest workouts. */
+/** A friend's page: their week, last month, both levels on each lift you share, every lift they do, and their latest workouts. */
 export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID): Promise<FriendPage | Failure> {
   const friendIds = await friendIdsOf(deps, caller);
   if (!friendIds.includes(friendId)) {
@@ -176,6 +177,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
         their_gain_pct: gainOf(friend.lifter, id),
         can_race: [me, friend].every((person) => duelStartLb(person.lifter, id, person.lifter.today) !== null),
       })),
+    trained: trainedLifts(friend.lifter, friend.shares),
     workouts: workoutsOf({ people: [friend], limit: PAGE_WORKOUTS }),
     ...rivalry,
     runs_together: together,

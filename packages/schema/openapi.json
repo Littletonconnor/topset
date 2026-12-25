@@ -12192,6 +12192,36 @@
         ],
         "additionalProperties": false
       },
+      "TrainedLift": {
+        "type": "object",
+        "properties": {
+          "exercise_id": {
+            "type": "string"
+          },
+          "last_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "e1rm_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "gain_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "exercise_id",
+          "last_date",
+          "gain_pct"
+        ],
+        "additionalProperties": false
+      },
       "FriendPage": {
         "type": "object",
         "properties": {
@@ -12219,6 +12249,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SharedLift"
+            }
+          },
+          "trained": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainedLift"
             }
           },
           "workouts": {
@@ -12256,6 +12293,7 @@
           "trophies",
           "last_month_days",
           "lifts",
+          "trained",
           "workouts",
           "runs_together"
         ],

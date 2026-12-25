@@ -1,7 +1,8 @@
 // Friends: a friendship is made only through a friend link, both ways at
 // once; each friend's figures pass through their sharing switches; remove,
 // block and report end it; a stranger reads nothing.
-import { FriendPage, FriendsTab } from "@topset/schema/friends.ts";
+import { FriendPage } from "@topset/schema/friendPage.ts";
+import { FriendsTab } from "@topset/schema/friends.ts";
 import { AthleteID, FriendReportID } from "@topset/schema/ids.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

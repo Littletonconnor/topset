@@ -14,7 +14,6 @@ public struct FriendsHomeSection: View {
     private let onSignIn: () -> Void
     private let onTrackRun: () -> Void
     private let onStartWorkout: () -> Void
-    private let lift: (FriendLiftRoute) -> AnyView
 
     @Query private var states: [FriendsState]
     @Query private var finished: [Workout]
@@ -32,15 +31,13 @@ public struct FriendsHomeSection: View {
     ///   - onSignIn: opens sign-in, for adding friends without an account.
     ///   - onTrackRun: opens Cardio, from the trail.
     ///   - onStartWorkout: starts today's workout, from a challenge.
-    ///   - lift: a friend's lift, which another feature builds.
     public init(
         sync: SyncService, onSignIn: @escaping () -> Void, onTrackRun: @escaping () -> Void,
-        onStartWorkout: @escaping () -> Void, lift: @escaping (FriendLiftRoute) -> AnyView
+        onStartWorkout: @escaping () -> Void
     ) {
         self.sync = sync
         self.onTrackRun = onTrackRun
         self.onStartWorkout = onStartWorkout
-        self.lift = lift
         self.onSignIn = onSignIn
         var finished = WorkoutQuery.completed()
         finished.fetchLimit = FriendsHome.workoutsBeforeInvite
@@ -65,8 +62,7 @@ public struct FriendsHomeSection: View {
         content(home)
             .modifier(
                 FriendsDestinations(
-                    sync: sync, onSignIn: onSignIn, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout,
-                    lift: lift)
+                    sync: sync, onSignIn: onSignIn, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout)
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .onChange(of: home, initial: true) { _, now in kept = now }

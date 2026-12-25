@@ -81,13 +81,13 @@ private struct GuideStageView: View {
             HomeScreen(friends: {
                 AnyView(
                     FriendsHomeSection(
-                        sync: model.stage.sync, onSignIn: {}, onTrackRun: {}, onStartWorkout: {},
-                        lift: AppTabs.friendLift))
+                        sync: model.stage.sync, onSignIn: {}, onTrackRun: {}, onStartWorkout: {}))
             }) {
                 route in
                 if case .review = route { model.openSheet() }
             }
             .sheet(isPresented: $model.showsSheet) { sheet }
+            .environment(\.friendLiftLink, AppTabs.friendLiftLink)
         }
     }
 

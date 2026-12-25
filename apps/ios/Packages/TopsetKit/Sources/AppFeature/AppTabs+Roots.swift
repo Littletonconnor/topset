@@ -29,12 +29,12 @@ extension AppTabs {
     private var friendsSection: FriendsHomeSection {
         FriendsHomeSection(
             sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) },
-            onStartWorkout: { open(HomeRoute.startWorkout) }, lift: Self.friendLift)
+            onStartWorkout: { open(HomeRoute.startWorkout) })
     }
 
-    /// A friend's lift, which draws its chart as History does.
-    static func friendLift(_ route: FriendLiftRoute) -> AnyView {
-        AnyView(FriendLiftScreen(exerciseID: route.exerciseID, friendID: route.friendID))
+    /// A friend's lift, which is laid out as the lifter's own is in History.
+    static let friendLiftLink = FriendLiftLink {
+        AnyView(FriendLiftScreen(exerciseID: $0.exerciseID, friendID: $0.friendID))
     }
 
     var programsTab: SteadyTab<some View> {

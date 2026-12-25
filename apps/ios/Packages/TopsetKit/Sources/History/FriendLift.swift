@@ -7,10 +7,21 @@ import Training
 /// their first workout in the range. Plain values, tested without a screen.
 nonisolated struct FriendLift: Hashable, Sendable {
     let theirs: LiftDots
-    /// "205 lb × 6"; nil while the friend keeps weights private.
-    let lastTime: String?
-    /// "Intermediate"; nil before a set heavy enough to tell.
-    let level: String?
+    /// Every workout of the last 6 months, newest first.
+    let workouts: [Workout]
+    /// Nil before a set heavy enough to tell.
+    let level: LiftLevel.Level?
+
+    /// One workout with the lift.
+    nonisolated struct Workout: Hashable, Sendable, Identifiable {
+        /// The day, "2026-12-18".
+        let id: String
+        let date: Date
+        /// Its heaviest set; nil while the friend keeps weights private.
+        let topSet: SetLine?
+        /// "+4.5%" on the first of them; nil when weights show, or the day gave no estimate.
+        let gain: String?
+    }
 
     private typealias Day = (id: String, date: Date, value: Double)
 
@@ -35,10 +46,13 @@ nonisolated struct FriendLift: Hashable, Sendable {
                 days.compactMap { date, day in day.gainPct.map { (id: day.localDate, date: date, value: 100 + $0) } },
                 since: start, now: now)
         }
-        lastTime = record.days.last?.topSet.map {
-            SetLine([Self.set($0.loadLb, reps: $0.reps, rpe: $0.rpe)]).text
+        workouts = days.reversed().map { date, day in
+            Workout(
+                id: day.localDate, date: date,
+                topSet: day.topSet.map { SetLine([Self.set($0.loadLb, reps: $0.reps, rpe: $0.rpe)]) },
+                gain: record.weights ? nil : day.gainPct.map(LiftDots.Measure.gain.number))
         }
-        level = record.level.flatMap(LiftLevel.Level.init(rawValue:)).map(StrengthText.levelName)
+        level = record.level.flatMap(LiftLevel.Level.init(rawValue:))
     }
 
     private static func set(_ load: Double, reps: Int, rpe: Int?) -> SetInput {

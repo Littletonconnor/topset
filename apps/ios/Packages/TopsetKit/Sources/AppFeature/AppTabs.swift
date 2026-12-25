@@ -112,6 +112,7 @@ struct AppTabs: View {
         }
         .environment(\.zoomNamespace, zoom)
         .environment(\.addFriendsLink, addFriendsLink)
+        .environment(\.friendLiftLink, Self.friendLiftLink)
         .onAppear {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()
