@@ -106,6 +106,7 @@ extension HomeScreen {
             activeProgram.map { ProgramBook(context: context).opening(next.day, in: $0, on: next.date) }
                 ?? OpeningDay(day: next.day)
         }
+        arrangeShort()
         beat = opening.flatMap { opening in
             // A lighter session has nothing to beat.
             guard !opening.isDeload, today.lineupDay != nil else { return nil }

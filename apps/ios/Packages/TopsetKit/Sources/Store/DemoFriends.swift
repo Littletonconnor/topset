@@ -27,7 +27,7 @@ struct DemoFriends {
     private let today: Date
     private let monday: Date
     /// The lifter's last workout on the phone.
-    private let lastWorkout: String
+    let lastWorkout: String
     /// Everyone's planned workouts are done, for the full bar's page.
     let barIsFull: Bool
 

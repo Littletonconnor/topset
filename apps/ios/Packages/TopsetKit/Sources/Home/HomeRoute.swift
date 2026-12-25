@@ -6,10 +6,10 @@ import Store
 public enum HomeRoute: Equatable, Sendable {
     case startWorkout
     case programs
-    /// Today's day from the active program.
-    case startDay(ProgramDay)
-    /// A past workout's lifts again, at today's weights.
-    case doAgain(workoutID: String)
+    /// Today's day from the active program, cut to `minutes` when the lifter is short on time.
+    case startDay(ProgramDay, minutes: Int? = nil)
+    /// A past workout's lifts again, at today's weights, cut to `minutes` when the lifter is short on time.
+    case doAgain(workoutID: String, minutes: Int? = nil)
     /// The program goes on after a break, from the week it was left in.
     case pickUp
     /// The program from week 1 again, starting today.

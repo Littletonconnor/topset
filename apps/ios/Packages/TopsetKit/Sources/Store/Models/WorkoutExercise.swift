@@ -83,6 +83,39 @@ public final class WorkoutExercise {
         self.lastTime = lastTime
     }
 
+    /// The lift's values in a new model, its id included, outside any workout
+    /// and with no sets: what puts a lift back after Undo.
+    init(copying lift: WorkoutExercise) {
+        id = lift.id
+        exerciseID = lift.exerciseID
+        name = lift.name
+        position = lift.position
+        plannedSets = lift.plannedSets
+        repsMin = lift.repsMin
+        repsMax = lift.repsMax
+        rpeMin = lift.rpeMin
+        rpeMax = lift.rpeMax
+        targetLoadLb = lift.targetLoadLb
+        secondsMin = lift.secondsMin
+        secondsMax = lift.secondsMax
+        metresMin = lift.metresMin
+        metresMax = lift.metresMax
+        lastTime = lift.lastTime
+        note = lift.note
+        targetReason = lift.targetReason
+        slotKey = lift.slotKey
+        superset = lift.superset
+        supersetRestSeconds = lift.supersetRestSeconds
+        restSeconds = lift.restSeconds
+        backoffPct = lift.backoffPct
+        setSchemeRaw = lift.setSchemeRaw
+        miniSets = lift.miniSets
+        pauseSeconds = lift.pauseSeconds
+        dropPct = lift.dropPct
+        chosenLoadMode = lift.chosenLoadMode
+        runData = lift.runData
+    }
+
     /// Warm-ups first, then working sets, in the order they were planned.
     public var orderedSets: [WorkoutSet] {
         sets.sorted { $0.position < $1.position }

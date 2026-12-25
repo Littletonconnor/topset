@@ -9,7 +9,8 @@ extension WorkoutLog {
     /// there is one, else the program's starting load. This week's changes to
     /// the day ("This week only", an accepted session adjustment) apply first.
     /// Returns the workout already running instead, if there is one.
-    public func start(_ day: ProgramDay, for athlete: Athlete?, at date: Date = .now) -> Workout {
+    /// - Parameter minutes: the time there is today; the day is cut to it, as `ShortWorkout` shows.
+    public func start(_ day: ProgramDay, for athlete: Athlete?, at date: Date = .now, minutes: Int? = nil) -> Workout {
         let watch = Stopwatch()
         if let running = activeWorkout() { return running }
         let workout = Workout(name: day.name, startedAt: date)
@@ -24,7 +25,8 @@ extension WorkoutLog {
         workout.programID = program?.id
         workout.dayKey = program == nil ? nil : day.dayKey
         let plan = program.map { book.thisWeek(day, in: $0, at: date) } ?? SessionPlan(day: day, changes: [])
-        for (index, slot) in plan.slots.enumerated() {
+        let slots = Self.slots(of: plan, minutes: minutes, focus: program?.current?.plan.focus ?? [])
+        for (index, slot) in slots.enumerated() {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             add(exercise, to: workout, slot: slot, position: index + 1)
         }
@@ -41,8 +43,21 @@ extension WorkoutLog {
         commit(workout, at: date)
         Diagnostics.timing(
             "workout started", area: "workout", watch.wait(budget: Budget.openWorkout),
-            ["plan": .name("program"), "exercises": .int(plan.slots.count)])
+            ["plan": .name("program"), "exercises": .int(slots.count), "cut_to_minutes": .int(minutes ?? 0)])
         return workout
+    }
+
+    /// The day's lifts, or the ones that stay in `minutes`, at the sets each keeps.
+    private static func slots(of plan: SessionPlan, minutes: Int?, focus: [String]) -> [SessionPlan.Slot] {
+        guard let minutes else { return plan.slots }
+        let sets = ShortWorkout.sets(plan.slots.map(\.prescription), minutes: minutes, focus: focus)
+        return zip(plan.slots, sets).compactMap { slot, count in
+            slot.prescription.kept(count).map { kept in
+                var slot = slot
+                slot.prescription = kept
+                return slot
+            }
+        }
     }
 
     /// Marks a lighter session so progression skips it, and in a planned

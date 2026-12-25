@@ -72,7 +72,7 @@ struct TodayCardTests {
     func eyebrow() {
         let day = ProgramDay(
             dayKey: "a", name: "Upper", weekday: nil, prescriptions: ["barbell-bench-press", "pull-up"].map(slot))
-        let length = "~\(PlanText.minutes(day)) min"
+        let length = "~\(ShortWorkout.wholeMinutes(day)) min"
         let card = TodayCard(today: .today(day: day, week: 3), week: (3, 8), hasAI: false) { _ in }
         #expect(card.eyebrowText == "Week 3 of 8 · \(length)")
         #expect(card.detail == nil)
@@ -94,7 +94,7 @@ struct TodayCardTests {
         let weekday = tuesday.formatted(.dateTime.weekday(.wide))
         for today in [HomeToday.done(name: "Workout C", on: .now, next: next), .weekDone(count: 4, next: next)] {
             let card = TodayCard(today: today, week: (2, 8), hasAI: false) { _ in }
-            #expect(card.eyebrowText == "Next: \(weekday) · ~\(PlanText.minutes(day)) min")
+            #expect(card.eyebrowText == "Next: \(weekday) · ~\(ShortWorkout.wholeMinutes(day)) min")
             #expect(card.title == "Workout D")
             #expect(card.detail == nil)
             #expect(card.showsProgramLink)
@@ -153,6 +153,6 @@ struct TodayCardTests {
         #expect(
             card.shownNote
                 == "Deload week: 10% lighter, 1 set fewer. Stop at RPE 6. Moved from Thursday")
-        #expect(card.eyebrowText == "Week 4 of 8 · ~\(PlanText.minutes(shorter)) min")
+        #expect(card.eyebrowText == "Week 4 of 8 · ~\(ShortWorkout.wholeMinutes(shorter)) min")
     }
 }

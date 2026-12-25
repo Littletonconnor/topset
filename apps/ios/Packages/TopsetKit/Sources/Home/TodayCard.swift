@@ -22,6 +22,10 @@ struct TodayCard: View {
     let hasAI: Bool
     /// The workout to come as it would open: this week's sets, each lift's load, and whether it is a deload.
     var opening: OpeningDay?
+    /// The workout cut to the time the lifter picked, in place of the whole one.
+    var short: ShortWorkout?
+    /// The times to pick from, under Start.
+    var time: ShortTime?
     /// The set to beat, under its lift in the lineup.
     var beat: TodayLineup.Beat?
     /// The week so far, for its bar.
@@ -134,7 +138,12 @@ struct TodayCard: View {
                     .padding(.top, Space.s1)
             }
             if let lineupDay = today.lineupDay {
-                TodayLineup(day: opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s3)
+                TodayLineup(day: short?.day ?? opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s3)
+                if let line = short?.leftOutLine {
+                    Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.s3)
+                }
             }
             buttons
         }
@@ -143,7 +152,7 @@ struct TodayCard: View {
     @ViewBuilder
     private var buttons: some View {
         if !Self.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: hasAI, onRoute: onRoute).padding(.top, Space.s4)
+            TodayActions(today: today, hasAI: hasAI, time: time, onRoute: onRoute).padding(.top, Space.s4)
         }
     }
 

@@ -101,7 +101,7 @@ extension TodayCard {
                 localized: "Same days from Monday, with weights from what you logged.")
         // A day with its lifts listed under it needs no count of them.
         case .again, .startsLater, .today, .done, .weekDone: return nil
-        case .rest(let next): return next.map { PlanText.summary(opening?.day ?? $0.day) }
+        case .rest(let next): return next.map { "\(PlanText.contents(opening?.day ?? $0.day)) · \(length($0.day))" }
         case .upNext(_, let place, let of): return "Day \(place) of \(of)"
         case .off(let day, _, let next):
             // A moved day's title already says when it runs.
@@ -121,8 +121,8 @@ extension TodayCard {
         }
     }
 
-    /// "~55 min": how long a day with its lifts listed takes.
+    /// "~55 min": how long a day with its lifts listed takes, warm-up included, or the time it was cut to.
     private func length(_ day: ProgramDay) -> String {
-        "~\(PlanText.minutes(opening?.day ?? day, defaultRest: { Catalog.defaultRest($0) })) min"
+        "~\(short?.minutes ?? ShortWorkout.wholeMinutes(opening?.day ?? day)) min"
     }
 }

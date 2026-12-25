@@ -11,19 +11,27 @@ import Training
 extension WorkoutLog {
     /// Starts a workout like `past`, or nil while another is running: there is
     /// only ever one. Lifts with no working set logged in `past` are left out.
+    /// - Parameter minutes: the time there is today; the workout is cut to it, and is whole again next time.
     @discardableResult
-    public func again(_ past: Workout, for athlete: Athlete?, at date: Date = .now) -> Workout? {
+    public func again(_ past: Workout, for athlete: Athlete?, at date: Date = .now, minutes: Int? = nil) -> Workout? {
         let watch = Stopwatch()
         guard activeWorkout() == nil else { return nil }
         let workout = start(name: past.name, at: date)
+        let kept = minutes.map { ShortWorkout(planned(past, for: athlete), minutes: $0) }
+        let keptSets = kept.map { Dictionary($0.day.prescriptions.map { ($0.slotKey, $0.sets) }) { first, _ in first } }
         for old in past.orderedExercises {
             let done = old.sets.count(where: { $0.type.isWork && $0.isLogged })
             guard done > 0, let exercise = Catalog.exercise(old.exerciseID) else { continue }
+            if let keptSets, keptSets[old.id] == nil { continue }
             let entry = add(exercise, to: workout, for: athlete)
-            matchWorkingSets(of: entry, to: done)
+            matchWorkingSets(of: entry, to: keptSets?[old.id] ?? done)
             entry.superset = old.superset
             entry.supersetRestSeconds = old.supersetRestSeconds
         }
+        // A short day can leave one lift of a superset.
+        tidySupersets(workout.orderedExercises)
+        ShortMemory(defaults).repeats(workout.id, of: past.id)
+        if minutes != nil { ShortMemory(defaults).cut(workout.id) }
         if let deload = deloadWeek(on: date) { ease(workout, by: deload, wasLighter: past.deload) }
         commit(workout, at: date)
         Diagnostics.timing(

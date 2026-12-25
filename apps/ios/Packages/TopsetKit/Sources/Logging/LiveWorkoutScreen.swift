@@ -38,6 +38,8 @@ struct LiveWorkoutScreen: View {
     @State var hasAI = false
     /// The way back from the last change: "Saved as version 4", loads Topset moved.
     @State var toast: ToastMessage?
+    /// What the last cut to the time left took, so All of it puts it back.
+    @State var cut: WorkoutCut?
     /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.
     @State var lighterDay: LighterDay?
     @State var sheet: Sheet?
