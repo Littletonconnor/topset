@@ -185,11 +185,13 @@ public struct FitCheckRow: View {
             Image(systemName: "checkmark")
                 .fontWeight(.semibold)
                 .foregroundStyle(Palette.statusUp)
+                .inFixedShape()
                 .frame(width: 24)
                 .accessibilityHidden(true)
         case .fix:
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(Palette.attention)
+                .inFixedShape()
                 .frame(width: 24)
                 .accessibilityHidden(true)
         case .note:

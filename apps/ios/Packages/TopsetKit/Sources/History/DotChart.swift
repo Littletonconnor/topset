@@ -91,7 +91,7 @@ struct DotChart: View {
 }
 
 /// The chart as VoiceOver's Audio Graph plays it, built only when it asks.
-private struct DotAudio: AXChartDescriptorRepresentable {
+struct DotAudio: AXChartDescriptorRepresentable {
     let lift: LiftDots
 
     func makeChartDescriptor() -> AXChartDescriptor {

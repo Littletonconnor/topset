@@ -29,6 +29,7 @@ public struct HighlightRows: View {
                         Image(systemName: row.isRecord ? "star.fill" : "arrow.up")
                             .font(.topsetHeadline)
                             .foregroundStyle(row.isRecord ? Palette.record : Palette.statusUp)
+                            .inFixedShape()
                             .frame(width: 24)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {

@@ -129,10 +129,10 @@ enum Tour {
         ]
         + [
             Start(name: "home-progress", screen: "home", seed: "friends", taps: false, path: ["See all"]),
-            Start(name: "lift-rack", screen: "exercise", seed: "friends", taps: false, path: ["Barbell Bench Press"]),
+            Start(name: "lift-rack", screen: "exercise", seed: "friends", taps: false, path: ["Strength level"]),
             Start(
                 name: "lift-rack-levels", screen: "exercise", seed: "friends", taps: false,
-                path: ["Barbell Bench Press", "How levels work"]),
+                path: ["Strength level", "How levels work"]),
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(name: "friends-today-faces", screen: "home", seed: "first-friend", taps: false),
             Start(
@@ -200,7 +200,7 @@ enum Tour {
 
 extension Tour {
     /// Gaining, holding or losing weight: the choice, the fix and the trail on Body. Then a sore lift coming back, and a
-    /// muscle's own number of sets, and maxes that step up.
+    /// muscle's own number of sets, maxes that step up, and a new lifter's first month.
     private static let weight = [
         Start(name: "weight-goal", screen: "weight-goal"),
         Start(name: "weight-off", screen: "weight-off", seed: "gaining"),
@@ -208,6 +208,7 @@ extension Tour {
         Start(name: "way-back", screen: "way-back", seed: "sore"),
         Start(name: "own-sets", screen: "own-sets", seed: "own-sets"),
         Start(name: "max-steps", screen: "max-steps", seed: "percent"),
+        Start(name: "first-month", screen: "first-month", seed: "first-month"),
     ]
 
     private static func friend(_ name: String, _ path: [String]) -> Start {

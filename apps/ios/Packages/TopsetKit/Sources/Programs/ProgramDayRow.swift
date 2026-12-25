@@ -23,6 +23,8 @@ struct ProgramDayRow: View {
     let thisWeek: DayWeek
     let onOpen: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     /// The first lift, as large as three lines of words.
     static let drawing: CGFloat = 64
 
@@ -36,7 +38,7 @@ struct ProgramDayRow: View {
                             .foregroundStyle(isToday ? Palette.ink : Palette.ink2)
                     }
                     Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
+                    detailText.font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: Space.s2)
                 trailing
@@ -48,6 +50,19 @@ struct ProgramDayRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityValue(Text(verbatim: done ? "Done" : ""))
+    }
+
+    /// The whole line, or the main lift alone where the line would be cut short.
+    @ViewBuilder
+    private var detailText: some View {
+        if let brief, !typeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                Text(verbatim: detail).lineLimit(1)
+                Text(verbatim: brief).lineLimit(1)
+            }
+        } else {
+            Text(verbatim: detail).maxLines(1)
+        }
     }
 
     @ViewBuilder
@@ -74,21 +89,32 @@ struct ProgramDayRow: View {
     /// "Back squat 235 × 6 · 5 exercises", or "5 exercises · ~45 min" with no
     /// main weight; "Rest day this week" or "Changed this week" first when
     /// the week changed it.
-    private var detail: String {
+    var detail: String {
         if done, let result { return result }
         if let movedFrom { return String(localized: "Moved from \(movedFrom.formatted(.dateTime.weekday(.wide)))") }
         if let whole = thisWeek.whole { return DayScreen.wholeText(whole) }
-        if missed { return String(localized: "Not trained") }
+        if missed, !done { return String(localized: "Not trained") }
         let running = thisWeek.running
         let count = running.count
         let exercises = count == 1 ? "1 exercise" : "\(count) exercises"
         let changed = thisWeek.isAsPlanned ? "" : String(localized: "Changed this week · ")
         // The next load is next time's: a done day leaves it out.
-        if !done, let main = running.first?.shown, let load = PlanText.load(main), case .load = main.target {
-            return changed + "\(Catalog.name(main.exerciseID)) \(load) · \(exercises)"
-        }
+        if !done, let mainLift { return changed + "\(mainLift) · \(exercises)" }
         var lasting = day
         lasting.prescriptions = running.map(\.shown)
         return changed + "\(exercises) · ~\(PlanText.minutes(lasting, defaultRest: { Catalog.defaultRest($0) })) min"
+    }
+
+    /// "Back squat 235 × 6", for a day still to come whose first lift has a weight.
+    private var mainLift: String? {
+        guard let main = thisWeek.running.first?.shown, let load = PlanText.load(main), case .load = main.target
+        else { return nil }
+        return "\(Catalog.name(main.exerciseID)) \(load)"
+    }
+
+    /// What `detail` opens with, for a phone too narrow for its count of exercises; nil when it names no lift.
+    var brief: String? {
+        guard let mainLift, detail.contains(mainLift) else { return nil }
+        return detail.hasPrefix(mainLift) ? mainLift : String(localized: "Changed this week")
     }
 }

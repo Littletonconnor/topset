@@ -64,9 +64,11 @@ struct BringUpTradeScreen: View {
                 if hold.id != trade.holds.first?.id { Divider().padding(.leading, PageRow.inset) }
                 HStack(spacing: Space.s3) {
                     ExerciseIcon(hold.group.liftID, size: 36)
-                    Text(verbatim: PlanReview.name(hold.group)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Spacer(minLength: Space.s2)
-                    SetsChange(from: hold.from, to: hold.to)
+                    SideBySide {
+                        Text(verbatim: PlanReview.name(hold.group)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    } trailing: {
+                        SetsChange(from: hold.from, to: hold.to)
+                    }
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.vertical, Space.s3)

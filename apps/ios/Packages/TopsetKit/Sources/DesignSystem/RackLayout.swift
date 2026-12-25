@@ -54,27 +54,6 @@ struct RackLayout: Equatable {
         }
     }
 
-    /// One bar across a card, on its trailing side. The uprights run past the top.
-    init(strip size: CGSize, bar: RackBar) {
-        self.size = size
-        count = 1
-        collar = 6
-        sleeve = 6
-        step = size.height * 0.78
-        glow = size.height * 0.7
-        ground = size.height - 10
-        middle = size.width - Self.stripReach - 8
-        lift = (ground - size.height * 0.48) / step
-        half = bar.isDumbbells ? 50 : 22
-        let heaviest = bar.edges.reduce(0) { $0 + $1.width + Self.gap }
-        squeeze = min(0.75, (Self.stripReach - half - collar - sleeve) / max(heaviest, 1))
-    }
-
-    /// From the middle to the end of a strip's bar.
-    private static let stripReach: CGFloat = 68
-    /// How much of a strip's width the bar takes, which its words leave clear.
-    static let stripWidth = stripReach * 2 + 16
-
     /// The top of the uprights.
     var crown: CGFloat { height(of: Double(count - 1)) - step * Self.above }
 

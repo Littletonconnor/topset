@@ -99,7 +99,7 @@ extension WorkoutSummaryText {
     /// Empty on a day with neither: the sets are counted under the title already.
     static func wentWell(_ result: WorkoutResult) -> [Line] {
         var lines: [Line] = []
-        if let done = allPlannedDone(result.nextTimes) {
+        if result.skippedLifts == 0, let done = allPlannedDone(result.nextTimes) {
             lines.append(Line(kind: .done, title: "Every planned set done", detail: "\(done) of \(done)"))
         }
         let named = result.bests.isEmpty ? result.lead?.name : nil

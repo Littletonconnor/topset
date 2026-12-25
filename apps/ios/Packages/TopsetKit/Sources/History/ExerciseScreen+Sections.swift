@@ -6,19 +6,24 @@ import Training
 
 /// The page's tabs, section titles and the rows several sections share.
 extension ExerciseScreen {
-    /// The lift's picture with its level, and how sure Topset is of the lift.
+    /// A hold's or carry's drawing, and how sure Topset is of it.
     var header: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            LiftHeader(exerciseID: exerciseID, subtitle: subtitle)
-            notes
+            SceneCard(
+                exerciseID, title: Text(verbatim: Catalog.name(exerciseID)), detail: Text(verbatim: subtitle),
+                size: .strip)
+            if hasNotes { notes }
         }
         .padding(.top, Space.s2)
     }
 
-    private var notes: some View {
-        VStack(alignment: .leading, spacing: 2) {
+    var hasNotes: Bool { pinned != nil || calibration.flatMap { Self.calibrationWords($0.state) } != nil }
+
+    /// "Finding its weight" and the pinned note.
+    var notes: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
             if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
-                Badge(verbatim: words).padding(.top, Space.s1)
+                Badge(verbatim: words)
             }
             if let pinned {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
@@ -26,7 +31,6 @@ extension ExerciseScreen {
                     Text(verbatim: pinned)
                 }
                 .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                .padding(.top, Space.s1)
             }
         }
         .accessibilityElement(children: .combine)
@@ -42,11 +46,11 @@ extension ExerciseScreen {
         }
     }
 
-    /// "Finding its weight" or "Settling in"; nil once Topset knows the lift.
+    /// "Finding its weight" or "Its weight is settling in"; nil once Topset knows the lift.
     static func calibrationWords(_ state: CalibrationState) -> String? {
         switch state {
         case .finding: String(localized: "Finding its weight")
-        case .settling: String(localized: "Settling in")
+        case .settling: String(localized: "Its weight is settling in")
         case .calibrated: nil
         }
     }

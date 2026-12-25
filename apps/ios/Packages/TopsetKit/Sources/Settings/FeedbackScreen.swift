@@ -63,7 +63,7 @@ struct FeedbackScreen: View {
         } footer: {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(
-                    "Read by the person who builds Topset. Sent with Topset \(version) and your phone model, never your training."
+                    "Sent with Topset \(version) and your phone model, never your training."
                 )
                 if text.count > FeedbackRecord.maxCharacters - 200 {
                     Text(verbatim: "\(text.count) / \(FeedbackRecord.maxCharacters)")

@@ -83,6 +83,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     var monthsBefore: [Int] = []
     /// Last month's recap in the first week of this one, and in January the year's before it.
     var recaps: [RecapOffer] = []
+    /// A new lifter's first month, in the week after it; it takes the recaps' place.
+    var firstMonth: FirstMonth?
     var sessionsThisWeek = 0
     var plannedThisWeek: Int?
     /// A program on any days: this program week's days done, in order, and the days left in it.

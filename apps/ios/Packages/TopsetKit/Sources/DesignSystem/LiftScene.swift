@@ -11,6 +11,7 @@ public struct LiftScene: View {
     private let share: CGFloat
     private let leading: LeadingLand
     private let clear: CGFloat
+    private let tallest: CGFloat
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
@@ -19,9 +20,10 @@ public struct LiftScene: View {
     ///   - share: how much of the height the drawing takes, less where words need the sky.
     ///   - leading: what stands on the leading side, where words may be.
     ///   - clear: the height at the foot of the scene a button covers, which the lifter stands above.
+    ///   - tallest: the most the drawing grows to in a tall scene, so the plate behind it stays clear of the words.
     public init(
         _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84,
-        leading: LeadingLand = .hills, clear: CGFloat = 0
+        leading: LeadingLand = .hills, clear: CGFloat = 0, tallest: CGFloat = .infinity
     ) {
         self.exerciseID = exerciseID
         self.light = light
@@ -29,13 +31,14 @@ public struct LiftScene: View {
         self.share = share
         self.leading = leading
         self.clear = clear
+        self.tallest = tallest
     }
 
     public var body: some View {
         GeometryReader { proxy in
             let name = ExerciseIconMap.drawing(for: exerciseID)
             let layout = LiftSceneLayout(
-                size: proxy.size, across: across, share: share, clear: clear,
+                size: proxy.size, across: across, share: share, clear: clear, tallest: tallest,
                 place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
             ZStack(alignment: .topLeading) {
                 Landscape(light: light, layout: layout, leading: leading)
@@ -94,6 +97,8 @@ struct LiftSceneLayout: Equatable {
     var share: CGFloat = 0.84
     /// What a button covers at the foot of the scene.
     var clear: CGFloat = 0
+    /// The most the drawing grows to.
+    var tallest: CGFloat = .infinity
     var place = ScenePlace.land
     var leading = LeadingLand.hills
 
@@ -109,7 +114,9 @@ struct LiftSceneLayout: Equatable {
     var hasWordsBeside: Bool { across > 0.65 }
 
     /// The drawing's square side, small enough that a lifter standing above a button keeps their head in the picture.
-    var figure: CGFloat { min(size.height * share, size.width * 0.8, clear > 0 ? ground * 0.9 : .infinity) }
+    var figure: CGFloat {
+        min(size.height * share, size.width * 0.8, tallest, clear > 0 ? ground * 0.9 : .infinity)
+    }
     /// Where the lifter's feet are.
     var ground: CGFloat { min(size.height * (hasDeepFloor ? 0.89 : 0.93), size.height - clear) }
     /// Where the land meets the ground, or a window the floor.
