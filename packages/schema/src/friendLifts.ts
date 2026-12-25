@@ -1,5 +1,5 @@
-// A friend's history on one lift, for switching between your lift and theirs
-// in History. Percent for everyone; weights only from friends who share them.
+// A friend's history on one lift, for their page of it, opened from Friends.
+// Percent for everyone; weights only from friends who share them.
 import { z } from "zod";
 import { FriendTopSet, LiftLevelName } from "./friends.ts";
 import { AthleteID } from "./ids.ts";

@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The lifts you and a friend both do, each with what you have both gained in
 /// 12 weeks, or your levels. No weights, so it compares fairly at any size.
-/// A lift the friend shows in History opens there, on them.
+/// A lift the friend shows opens their own page of it.
 struct SharedLiftsCard: View {
     let lifts: [SharedLiftRecord]
     let friend: FriendRecord

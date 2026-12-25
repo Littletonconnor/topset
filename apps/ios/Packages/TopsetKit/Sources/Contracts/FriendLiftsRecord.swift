@@ -1,6 +1,6 @@
 import Foundation
 
-// Friends on one lift, for History: packages/schema/src/friendLifts.ts.
+// Friends on one lift, for a friend's page of it: packages/schema/src/friendLifts.ts.
 
 extension FriendRecord {
     /// A copy saved before friends' lifts, or before their days, has none.

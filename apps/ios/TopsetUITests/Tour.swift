@@ -110,7 +110,7 @@ enum Tour {
         [
             friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley, Push"]),
             friend("friends-lift-percent", ["Friends", "Riley, Push", "Barbell Bench Press"]),
-            friend("friends-lift-weights", ["Friends", "Riley, Push", "Barbell Bench Press", "Maya"]),
+            friend("friends-lift-weights", ["Friends", "You’re ahead of Maya", "Maya’s Barbell Bench Press"]),
             friend("friends-workout", ["Friends", "Riley, Push", "Push, today"]),
             friend("friends-add", ["Friends", "Add", "Add friends"]),
             friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),

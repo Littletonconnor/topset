@@ -32,9 +32,9 @@ extension AppTabs {
             onStartWorkout: { open(HomeRoute.startWorkout) }, lift: Self.friendLift)
     }
 
-    /// A friend's lift, in History's own screen.
+    /// A friend's lift, which draws its chart as History does.
     static func friendLift(_ route: FriendLiftRoute) -> AnyView {
-        AnyView(ExerciseScreen(exerciseID: route.exerciseID, friendID: route.friendID))
+        AnyView(FriendLiftScreen(exerciseID: route.exerciseID, friendID: route.friendID))
     }
 
     var programsTab: SteadyTab<some View> {

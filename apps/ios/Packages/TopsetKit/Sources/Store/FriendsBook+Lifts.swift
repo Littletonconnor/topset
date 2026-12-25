@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import SwiftData
 
-/// Friends on one lift, for the switch in History.
+/// Friends on one lift, for a friend's page of it.
 extension FriendsBook {
     /// Takes the friend out of every lift the phone keeps.
     func dropLifts(of friendID: String, at date: Date) {
