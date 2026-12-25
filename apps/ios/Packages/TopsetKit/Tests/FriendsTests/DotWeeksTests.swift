@@ -1,7 +1,7 @@
-import Contracts
 import Foundation
 import Testing
 
+@testable import Contracts
 @testable import Friends
 
 @MainActor

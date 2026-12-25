@@ -67,6 +67,8 @@ struct CardioScreen: View {
             }
         }
         .titleOnScroll(String(localized: "Cardio"), after: 48)
+        // A hard edge under the bar, so the big number never reads through the title.
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
         .toolbar {
             if filters.count > 1 {
