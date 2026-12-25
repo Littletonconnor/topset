@@ -129,10 +129,10 @@ enum Tour {
         ]
         + [
             Start(name: "home-progress", screen: "home", seed: "friends", taps: false, path: ["See all"]),
-            Start(name: "lift-rack", screen: "exercise", seed: "friends", taps: false, path: ["Barbell Bench Press"]),
+            Start(name: "lift-rack", screen: "exercise", seed: "friends", taps: false, path: ["Strength level"]),
             Start(
                 name: "lift-rack-levels", screen: "exercise", seed: "friends", taps: false,
-                path: ["Barbell Bench Press", "How levels work"]),
+                path: ["Strength level", "How levels work"]),
             Start(name: "friends-today", screen: "home", seed: "friends", taps: false),
             Start(name: "friends-today-faces", screen: "home", seed: "first-friend", taps: false),
             Start(

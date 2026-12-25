@@ -8,6 +8,8 @@ struct LandPainter {
     let light: TrailLight
     /// The plate in the sky.
     let sun: CGRect
+    /// The plate's inks, when they aren't the hour's own.
+    var plate: PlateInks?
 
     static let far = [Peak(0.02, 0.5, 0.4, 0.5), Peak(0.3, 0.66, 0.4, 0.4), Peak(0.98, 0.46, 0.5, 0.5)]
     /// The far mountains with the left one no taller than the hills in front, for words over the sky on that side.
@@ -40,7 +42,7 @@ struct LandPainter {
             context.fill(edge, with: self.band(from: height * top, in: upper, colors[band + 1]))
         }
         if hasWords, light == .dusk { dusk(in: context) }
-        SunPlate(frame: sun, inks: light.plate, line: light.line).paint(in: context)
+        SunPlate(frame: sun, inks: plate ?? light.plate, line: light.line).paint(in: context)
     }
 
     /// How much of the evening's darkest colour is over the sky behind words: white reads at 4.5:1 even on its orange.
