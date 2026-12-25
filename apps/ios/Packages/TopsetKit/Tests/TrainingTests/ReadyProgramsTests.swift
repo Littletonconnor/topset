@@ -9,9 +9,10 @@ private struct CatalogRow: Decodable {
     let secondaryMuscles: [String]
     let equipment: [String]
     let movementPattern: String
+    let mechanic: String
 
     enum CodingKeys: String, CodingKey {
-        case id, equipment
+        case id, equipment, mechanic
         case primaryMuscles = "primary_muscles"
         case secondaryMuscles = "secondary_muscles"
         case movementPattern = "movement_pattern"
@@ -70,6 +71,11 @@ struct ReadyProgramsTests {
                 id: $0.id, primaryMuscles: $0.primaryMuscles, secondaryMuscles: $0.secondaryMuscles,
                 loadingType: .barbell, laterality: .bilateral, tracking: .weightReps)
         }
+    }
+
+    /// The usual rest after a set of it, in seconds.
+    func rest(_ id: String) -> Int {
+        rows[id]?.mechanic == "isolation" ? RestSetting().accessory : RestSetting().compound
     }
 
     func lifter(_ gym: Set<String>, new: Bool, avoid: Set<String> = []) -> ReadyPrograms.Lifter {

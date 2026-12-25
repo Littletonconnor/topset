@@ -99,7 +99,7 @@ extension HistoryFile {
             let base = columns.value(columns.baseWeight, in: row).flatMap { Double($0) }.flatMap {
                 $0 > 0 && $0.isFinite ? $0 : nil
             }
-            let pounds = Self.total(raw.map(unit.pounds), base.map((columns.baseUnit ?? unit).pounds))
+            let pounds = Self.total(raw, in: unit, base: base, in: columns.baseUnit ?? unit)
             var rpe = columns.value(columns.rpe, in: row).flatMap { Double($0) }.flatMap(Self.rpe)
             if rpe == nil { rpe = columns.value(columns.rir, in: row).flatMap { Double($0) }.flatMap(Self.rpeFromRIR) }
             if rpe == nil, kind.contains("failure") { rpe = 10 }
@@ -120,10 +120,13 @@ extension HistoryFile {
         /// MacroFactor's "Warm-Up Set", Fitbod's isWarmup "true".
         static let warmups: Set<String> = ["w", "warmup", "warm-up", "warm_up", "warm-up set", "warmup set", "true"]
 
-        /// The plates plus a machine's own weight, to 0.1 lb.
-        static func total(_ load: Double?, _ base: Double?) -> Double? {
+        /// The plates plus a machine's own weight, in pounds: to 0.1 lb, or in
+        /// full from kilograms, so 82.5 kg reads back as 82.5.
+        static func total(_ load: Double?, in unit: Unit, base: Double?, in baseUnit: Unit) -> Double? {
             guard load != nil || base != nil else { return nil }
-            return (((load ?? 0) + (base ?? 0)) * 10).rounded() / 10
+            guard unit == baseUnit else { return unit.pounds(load ?? 0) + baseUnit.pounds(base ?? 0) }
+            let total = (load ?? 0) + (base ?? 0)
+            return unit == .kilograms ? unit.pounds(total) : (total * 10).rounded() / 10
         }
 
         /// RPE from reps in reserve: 10 − RIR, whole. Four or more reps left is

@@ -36,7 +36,7 @@ extension HistoryImporter {
             entry.exerciseID = target.id
             entry.name = target.name
             if factor != 1 {
-                for set in entry.sets { set.loadLb = set.loadLb.map { ($0 * factor * 10).rounded() / 10 } }
+                for set in entry.sets { set.loadLb = set.loadLb.map { $0 * factor } }
             }
             guard let workout = entry.workout else { continue }
             workout.touch(at: date)

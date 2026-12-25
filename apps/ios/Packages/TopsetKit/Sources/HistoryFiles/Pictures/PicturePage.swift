@@ -31,9 +31,10 @@ struct PicturePage {
 
     /// Sets under the name written with them, or else the last line above that is a lift.
     mutating func add(_ sets: [PictureLog.LoggedSet], under written: String) {
-        let name = written.isEmpty ? names.last(where: isLift) ?? names.last ?? "" : written
+        let name = written.isEmpty ? names.last(where: isLiftName) ?? names.last ?? "" : written
         if current.lifts.isEmpty, current.name == nil {
-            current.name = names.first { $0 != name && !isLift($0) }.map { String($0.prefix(80)) }
+            // A title stands above the lift; a line between it and its sets is a note.
+            current.name = names.prefix { $0 != name }.first { !isLiftName($0) }.map { String($0.prefix(80)) }
         }
         names = []
         if name.isEmpty || current.lifts.last?.name == name {
@@ -44,6 +45,17 @@ struct PicturePage {
             current.lifts.append(PictureLog.Lift(name: String(name.prefix(80)), sets: sets))
         }
     }
+
+    /// "Push" and "Leg day" name a day of a split, however much one looks like a lift Topset knows ("Push Up").
+    private func isLiftName(_ line: String) -> Bool {
+        let words = line.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        return isLift(line) && !words.allSatisfy(Self.splitWords.contains)
+    }
+
+    private static let splitWords: Set<String> = [
+        "push", "pull", "leg", "legs", "upper", "lower", "full", "body", "chest", "back", "shoulders", "arms", "core",
+        "day", "and", "a", "b", "c", "d", "1", "2", "3", "4", "5", "6", "7",
+    ]
 
     /// Words an app puts around the sets, which name no lift.
     private static let labels: Set<String> = [
