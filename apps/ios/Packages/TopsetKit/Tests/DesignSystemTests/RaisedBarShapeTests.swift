@@ -1,0 +1,42 @@
+import CoreGraphics
+import Testing
+
+@testable import DesignSystem
+
+@MainActor
+@Suite("Where bars sit on a rack")
+struct RaisedBarShapeTests {
+    private let rooms = [
+        PictureRoom(CGSize(width: 370, height: 104), place: .card),
+        PictureRoom(CGSize(width: 370, height: 150), place: .card),
+        PictureRoom(CGSize(width: 402, height: 874), place: .screen(covered: 260, words: 170)),
+    ]
+
+    @Test("a bigger gain is a higher bar, and a slip stays on the start")
+    func heights() {
+        let shape = RaisedBarShape(highest: 3.2, count: 2, room: rooms[1])
+        #expect(shape.height(3.2) < shape.height(1.9))
+        #expect(shape.height(-2) == shape.height(0) && shape.height(0) == shape.start)
+    }
+
+    @Test("the highest bar and its pin stay in the picture, whatever the gain", arguments: [0, 3.2, 12, 40])
+    func fits(highest: Double) {
+        for room in rooms {
+            for count in [2, 4, 10] {
+                let shape = RaisedBarShape(highest: highest, count: count, room: room)
+                #expect(shape.height(highest) - PinOutline.height(face: shape.faceSize) > room.top)
+                for place in 0..<count {
+                    let across = shape.pin(place)
+                    #expect(across > 0 && across < room.size.width)
+                }
+            }
+        }
+    }
+
+    @Test("a hole for every half percent, and only a full screen has them numbered")
+    func holes() {
+        let card = RaisedBarShape(highest: 2, count: 2, room: rooms[1])
+        #expect(card.holes.count == card.most * 2 + 1 && card.labels.isEmpty)
+        #expect(RaisedBarShape(highest: 2, count: 2, room: rooms[2]).labels.first == 0)
+    }
+}

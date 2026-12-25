@@ -54,6 +54,9 @@ struct ChallengeDates: Equatable {
         to = Self.held(calendar.startOfDay(for: date), in: ends)
     }
 
+    /// How many it runs, the first and the last included.
+    var days: Int { (calendar.dateComponents([.day], from: from, to: to).day ?? 0) + 1 }
+
     /// "2026-12-25" and "2026-12-31", as they are sent.
     var startsOn: String { LocalDate.string(for: from, calendar: calendar) }
     var endsOn: String { LocalDate.string(for: to, calendar: calendar) }

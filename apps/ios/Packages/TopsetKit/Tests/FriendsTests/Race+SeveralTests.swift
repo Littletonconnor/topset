@@ -34,7 +34,7 @@ struct RaceSeveralTests {
                 FriendRecord(
                     athleteID: "maya", displayName: "Maya Okafor", me: false, friendsSince: .distantPast, week: nil),
             ], latest: [], strength: [])
-        return Race(challenge, week: FriendsWeek(tab: tab, own: OwnWeek(), monday: monday), today: today)
+        return Race(challenge, week: FriendsWeek(tab: tab, own: OwnWeek(), monday: monday))
     }
 
     private var four: [ChallengeMemberRecord] {

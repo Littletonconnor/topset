@@ -8,9 +8,10 @@ struct RaceResultMissing: View {
     let older: ChallengeResultRecord?
 
     var body: some View {
-        RaceValley(
-            title: older.map { ChallengeText.outcome($0) } ?? String(localized: "Result on its way"),
-            detail: older.map(ChallengeText.what) ?? String(localized: "It shows here once Topset syncs.")
-        ) { _, _ in EmptyView() }
+        RaceScene(kind: .distance, sides: [], light: .dusk) {
+            RaceWords(
+                title: older.map { ChallengeText.outcome($0) } ?? String(localized: "Result on its way"),
+                detail: older.map(ChallengeText.what) ?? String(localized: "It shows here once Topset syncs."))
+        }
     }
 }

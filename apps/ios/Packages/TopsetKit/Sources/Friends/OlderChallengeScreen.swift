@@ -151,7 +151,7 @@ struct OlderChallengePicture: View {
                 LoadedBar(plates: plates, planned: joined.reduce(0) { $0 + ($1.planned ?? 0) }, leading: 24)
             case .duel:
                 LiftScene(challenge.exerciseID ?? "back-squat", light: TrailLight(at: .now))
-            case .goal, .league, .miles, .milesGoal, .milesRace, .minutes:
+            case .goal, .league, .miles, .milesGoal, .milesRace, .minutes, .ball, .bingo, .sun, .relay, .match:
                 TrailStrip(
                     walkers: walkers, me: joined.first(where: \.me)?.id, light: TrailLight(at: .now), faceSize: 36
                 ) { walker in

@@ -51,7 +51,7 @@ struct ChallengesSection: View {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Challenge your friends").font(.topsetTitle3).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Take on the week’s workouts or one lift, see who goes furthest, or who does the most cardio.")
+                    Text("Pull a rope with every set you finish, take on one lift, or see who goes furthest.")
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
                 }

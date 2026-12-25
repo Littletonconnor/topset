@@ -9,8 +9,8 @@ struct RaceResultRoute: Identifiable, Hashable {
     let id: String
 }
 
-/// How a challenge ended, over everything: who won and by how much on the
-/// trail, the mountain or two lines, and one tap to go again. Found by id in the phone's
+/// How a challenge ended, over everything: who won and by how much in its
+/// own picture, and one tap to go again. Found by id in the phone's
 /// copy, from its notification, Today, Friends and Past challenges. Closing it
 /// marks the result seen.
 public struct RaceResultScreen: View {
@@ -62,39 +62,9 @@ public struct RaceResultScreen: View {
     }
 
     private func page(_ result: RaceResult) -> some View {
-        ZStack(alignment: .top) {
-            switch result.kind {
-            case .distance, .minutes:
-                RaceValley(
-                    walkers: result.sides.map {
-                        TrailWalker(id: $0.id, metres: $0.arriving(ready).along(result.kind))
-                    },
-                    me: result.me.id, covered: panelHeight, title: result.title, detail: result.detail
-                ) { walker, size in
-                    if let side = result.sides.first(where: { $0.id == walker.id }) {
-                        RaceFace(side: side, size: size)
-                    }
-                }
-            case .workouts:
-                ClimbScene(sides: result.sides.map { $0.arriving(ready) }, light: .dusk, covered: panelHeight) {
-                    RaceWords(title: result.title, detail: result.detail)
-                }
-            case .lift:
-                Palette.bg.ignoresSafeArea()
-                ScrollView {
-                    VStack(spacing: Space.s5) {
-                        RaceWords(title: result.title, detail: result.detail)
-                        LiftRaceChart(
-                            sides: result.sides.map { $0.arriving(ready) }, from: result.from, to: result.to
-                        )
-                        .padding(.horizontal, Space.s4)
-                    }
-                    .padding(.bottom, panelHeight)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
+        RaceScene(kind: result.kind, sides: result.sides, ready: ready, light: .dusk, covered: panelHeight) {
+            RaceWords(title: result.title, detail: result.detail)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .bottom) {
             panel(result)
                 .padding(.horizontal, Space.s3)
@@ -109,7 +79,7 @@ public struct RaceResultScreen: View {
     private func panel(_ result: RaceResult) -> some View {
         Card {
             VStack(spacing: Space.s3) {
-                RaceStandings(kind: result.kind, sides: result.sides, inPanel: true)
+                RaceStandings(kind: result.kind, sides: result.sides, inPanel: true, hasTeams: result.hasTeams)
                 if let wins = result.wins {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
@@ -153,7 +123,8 @@ public struct RaceResultScreen: View {
                     exerciseID: result.kind == .lift ? result.exerciseID : nil,
                     starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn,
                     // A rematch is the same people; without someone it is a new challenge.
-                    rematchOf: friends.count == result.others.count ? result.challengeID : nil))
+                    rematchOf: friends.count == result.others.count ? result.challengeID : nil,
+                    headStart: result.hadHeadStart))
             refusal = RaceText.refusal(answer)
             again = refusal == nil ? .sent : .offered
         }

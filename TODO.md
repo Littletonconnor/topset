@@ -101,9 +101,9 @@ On the next TestFlight build.
       rate), check that a run your watch or running app saved shows on
       History › Outdoor Run with its mile time and splits.
 - [ ] 🙋 **Challenges** (since 24 Dec): with a friend on Topset, tap + on
-      Friends and start one of each: the week's workouts, one lift, and walks
-      and runs. Finish a workout and check your face climbs the mountain on
-      Workout complete. On a run's page tap Add who you ran with; they see
+      Friends and start one of each: Tug of war, Raise the bar, Walks and
+      runs with Head start on, and All cardio. Finish a workout and check it
+      pulls the rope your way on Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
       With two friends, tap both faces: it starts when one says yes, everyone
       has a place, and ⋯ Leave goes without ending it for them.

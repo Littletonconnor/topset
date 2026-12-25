@@ -1,17 +1,27 @@
 import DesignSystem
 import SwiftUI
 
-/// What everyone has done: two side by side, or several from first place down
-/// with whoever hasn't answered yet under them.
+/// What everyone has done: two side by side, both ends of a rope, or several from
+/// first place down with whoever hasn't answered yet under them.
 struct RaceStandings: View {
     let kind: Race.Kind
     let sides: [Race.Side]
     var waiting: [Race.Side] = []
     /// In a card over a picture, so a long list scrolls inside it.
     var inPanel = false
+    /// Several friends pull on two sides, which are what is compared.
+    var hasTeams = false
 
     var body: some View {
-        if sides.count + waiting.count > 2 {
+        if hasTeams {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                RaceEndRow(end: RaceRope(sides).mine)
+                RaceEndRow(end: RaceRope(sides).theirs)
+                if !waiting.isEmpty {
+                    RacePeople(rows: Self.rows([], waiting: waiting, kind: kind), inPanel: inPanel)
+                }
+            }
+        } else if sides.count + waiting.count > 2 {
             RacePeople(rows: Self.rows(sides, waiting: waiting, kind: kind), inPanel: inPanel)
         } else {
             RaceFigures(kind: kind, sides: sides)
@@ -26,6 +36,26 @@ struct RaceStandings: View {
     }
 }
 
+/// One end of the rope: its faces, who they are and how much of their plans they have done.
+private struct RaceEndRow: View {
+    let end: RaceRope.End
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            HStack(spacing: -Space.s3) { ForEach(end.sides) { RaceFace(side: $0, size: 32) } }
+            SideBySide {
+                Text(verbatim: RaceText.who(end)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+            } trailing: {
+                Text(verbatim: RaceText.done(end))
+                    .font(.topsetBody)
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The people on a challenge's page: how they stand once it is on, or who has
 /// answered while several friends are still being waited for.
 struct RacePagePeople: View {
@@ -34,7 +64,8 @@ struct RacePagePeople: View {
 
     var body: some View {
         if race.stage == .on || race.more.isEmpty {
-            RaceStandings(kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel)
+            RaceStandings(
+                kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel, hasTeams: race.hasTeams)
         } else {
             RacePeople(rows: RaceText.answers(race), inPanel: inPanel)
         }

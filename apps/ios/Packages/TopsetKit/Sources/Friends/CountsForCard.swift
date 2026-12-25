@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// The running challenges a finished workout moved, on Workout complete: the
-/// lifter's face climbs by the sets just done, and older kinds have a line
+/// sets just done pull the lifter's rope, and older kinds have a line
 /// each. Read from the phone's copy with no network call. It takes no space
 /// for a lifter with no challenge that counts workouts.
 public struct CountsForCard: View {
@@ -20,13 +20,13 @@ public struct CountsForCard: View {
     public var body: some View {
         if let state = states.first {
             let challenges = state.challenges
-            let climbs = challenges.running.contains {
+            let pulls = challenges.running.contains {
                 $0.kind == .week && $0.startsOn <= today && today <= $0.endsOn
             }
             let rows = CountsForText.rows(challenges, today: today)
-            if climbs || !rows.isEmpty {
+            if pulls || !rows.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    if climbs { ClimbAfterWorkout(state: state, today: today) }
+                    if pulls { TugAfterWorkout(state: state, today: today) }
                     if !rows.isEmpty { CountsForRows(rows: rows, challenges: challenges) }
                 }
             }

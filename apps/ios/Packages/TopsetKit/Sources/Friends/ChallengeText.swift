@@ -7,15 +7,18 @@ import Store
 enum ChallengeText {
     /// "Bench Press challenge", the one challenge named by its lift.
     static func duel(_ exerciseID: String?) -> String {
-        exerciseID.map { "\(Catalog.name($0)) challenge" } ?? "One lift challenge"
+        exerciseID.map { "\(Catalog.name($0)) challenge" } ?? "Raise the bar"
     }
 
-    /// "Challenge with Alex", "Bench Press challenge with Alex", "12-week race": what a result was for.
+    /// "Tug of war with Alex", "Bench Press challenge with Alex", "12-week race": what a result was for.
     static func what(_ result: ChallengeResultRecord) -> String {
         let others = result.members.filter { !$0.me }
         let with = others.isEmpty ? "" : " with \(RaceText.who(others.map { FriendsText.firstName($0.displayName) }))"
         switch result.kind {
-        case .week, .miles, .minutes: return "Challenge\(with)"
+        case .week: return "\(RaceText.name(.workouts))\(with)"
+        case .miles: return "\(RaceText.name(.distance))\(with)"
+        case .minutes: return "\(RaceText.name(.minutes))\(with)"
+        case .ball, .bingo, .sun, .relay, .match: return "\(game(result.kind))\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(duel(result.exerciseID))\(with)"
         case .leagueWeek: return "12-week race, one week"
@@ -76,10 +79,12 @@ enum ChallengeText {
     static func outcome(_ result: ChallengeResultRecord) -> String {
         let what: String
         switch result.kind {
-        case .week, .miles, .minutes, .duel: what = "the challenge"
+        case .week, .miles, .minutes, .duel, .ball, .bingo, .match: what = "the challenge"
         case .leagueWeek: what = "the race week"
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
+        case .sun: return result.outcome == .won ? "You kept the sun up" : "The sun went down"
+        case .relay: return result.outcome == .won ? "You finished the relay" : "The relay ran out of time"
         case .both: return result.outcome == .won ? "You both kept the week" : "Missed the week together"
         case .milesGoal:
             let name = ChallengeArrival.distanceTitle
@@ -113,6 +118,7 @@ enum ChallengeText {
         case .miles, .milesGoal, .milesWeek, .milesRace: ran(metres: member.metres ?? 0, ofUsual: member.gainPct)
         case .minutes: FriendsText.minutes(Int(member.score))
         case .leagueWeek, .season: points(member.score)
+        case .ball, .bingo, .sun, .relay, .match: gameScore(member, kind: kind)
         }
     }
 }

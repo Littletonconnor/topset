@@ -35,9 +35,9 @@ extension GuideTopic {
         [
             GuideTopic(
                 id: "race-workouts", symbol: "flag.checkered", lift: "back-squat",
-                title: "Climb the week with friends",
+                title: "Pull a rope with friends",
                 text:
-                    "You start at the foot of one mountain, and the top is your own full plan. Every set takes you higher, and sets past your plan don't count. The highest at the end wins.",
+                    "Every set you finish pulls the rope your way, counted as a share of your own plan, so 3 days a week against 5 is even. Sets past your plan don't pull. With several friends you pull in two sides.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("38 of 52 sets")),
@@ -45,9 +45,9 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "race-lift", symbol: "chart.line.uptrend.xyaxis", lift: "barbell-bench-press",
-                title: "Take on one lift",
+                title: "Raise the bar on one lift",
                 text:
-                    "Pick a lift you both train, for two weeks or more. You both start at zero, and the biggest gain in est. max wins. It counts in percent, so your weights stay yours.",
+                    "Pick a lift you both train, for two weeks or more. Your bar goes up a hole for each half percent your est. max gains, and the highest wins. It shows percent, so your weights stay yours.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("+3.2%")),
@@ -55,7 +55,8 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "race-distance", symbol: "figure.walk", lift: "walk", title: "See who goes furthest",
-                text: "Walking counts the same as running. Whoever has gone furthest at the end wins.",
+                text:
+                    "Walking counts the same as running. Whoever has gone furthest at the end wins. Turn on Head start and whoever covers less in a usual week starts further along.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("Ana"), title: "Ana", trail: .value("9.2 \(miles)")),
@@ -82,7 +83,7 @@ extension GuideTopic {
                 text: "Every challenge you win is kept with its result.",
                 place: "Today › Friends › Past challenges",
                 picture: .rows([
-                    GuideRow(lead: .symbol("trophy"), title: "Workouts challenge won", detail: "With Maya"),
+                    GuideRow(lead: .symbol("trophy"), title: "Tug of war won", detail: "With Maya"),
                     GuideRow(
                         lead: .symbol("trophy"), title: "\(ChallengeArrival.distanceTitle) challenge won",
                         detail: "With Ana"),

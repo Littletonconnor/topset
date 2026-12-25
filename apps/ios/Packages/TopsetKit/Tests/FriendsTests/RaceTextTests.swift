@@ -25,25 +25,25 @@ struct RaceTextTests {
             me: .init(id: "me", name: "Sam", me: true, color: .blue),
             friend: .init(id: "r", name: "Riley Chen", me: false, color: .red),
             from: "2026-12-21", to: "2027-01-17")
-        race.me.gains = [.start, .init(along: 0.5, gain: mine)]
-        race.friend.gains = [.start, .init(along: 0.5, gain: theirs)]
+        (race.me.gain, race.friend.gain) = (mine, theirs)
         return race
     }
 
-    @Test("whoever is higher up their own plan is ahead, and the top is worth saying")
+    @Test("whoever has done more of their own plan pulls ahead, and both plans done is worth saying")
     func workouts() {
-        #expect(RaceText.standing(race((20, 52), (29, 45))) == "Riley is ahead")
-        #expect(RaceText.standing(race((40, 52), (29, 45))) == "You’re ahead")
+        #expect(RaceText.standing(race((20, 52), (29, 45))) == "Riley’s pulling ahead")
+        #expect(RaceText.standing(race((40, 52), (29, 45))) == "You’re pulling ahead")
         #expect(RaceText.standing(race((10, 20), (20, 40))) == "You’re level")
-        #expect(RaceText.standing(race((52, 52), (45, 45))) == "You both reached the top")
-        #expect(RaceText.against(race((20, 52), (29, 45))) == "Riley is ahead of you")
-        #expect(RaceText.left(race((31, 52), (29, 45)).me) == "21 sets to the top")
+        #expect(RaceText.standing(race((52, 52), (45, 45))) == "You both finished your plans")
+        #expect(RaceText.left(race((31, 52), (29, 45)).me) == "21 sets to go")
         #expect(RaceText.left(race((52, 52), (29, 45)).me) == nil)
+        #expect(RacePage.note(race((31, 52), (29, 45))) == "21 sets to go. Sets past your plan don’t pull.")
     }
 
     @Test("one lift is said in percent, and level to the tenth it is written to")
     func gains() {
-        #expect(RaceText.standing(lift(3.2, 1.9)) == "You’re ahead")
+        #expect(RaceText.standing(lift(3.2, 1.9)) == "Your bar’s higher")
+        #expect(RaceText.standing(lift(1.9, 3.2)) == "Riley’s bar is higher")
         #expect(RaceText.standing(lift(3.21, 3.19)) == "You’re level")
         #expect(RaceText.figure(lift(3.2, 1.9).me, kind: .lift) == "+3.2%")
         #expect(RaceText.gain(0) == "0%")
@@ -58,9 +58,9 @@ struct RaceTextTests {
         #expect(RaceText.standing(race) == "You’re level")
         (race.me.minutes, race.friend.minutes) = (95, 70)
         #expect(RaceText.standing(race) == "You’re 25 min ahead")
-        #expect(RaceText.against(race) == "25 min ahead of Riley")
+        #expect(RaceText.title(race, today: "2026-12-24") == "You’re 25 min ahead")
         #expect(RaceText.figure(race.me, kind: .minutes) == "95 min")
-        #expect(RaceText.detail(race, today: "2026-12-24") == "All cardio · 3 days left")
+        #expect(RaceText.detail(race, today: "2026-12-24") == "All cardio with Riley · 3 days left")
         #expect(
             RaceText.invite(race, today: "2026-12-24")
                 == "Most minutes of cardio by Sunday, any kind. You’re 25 min ahead.")
@@ -81,12 +81,12 @@ struct RaceTextTests {
         #expect(RaceText.standing(race) == "You’re level")
         (race.me.metres, race.friend.metres) = (metres(24.4), metres(23.6))
         #expect(RaceText.figure(race.me, kind: .distance) == "24.4 \(symbol.rawValue)")
-        #expect(RaceText.against(race) == "0.8 \(symbol.rawValue) ahead of Riley")
+        #expect(RaceText.standing(race) == "You’re 0.8 \(symbol.rawValue) ahead")
     }
 
     @Test("one nobody has answered leads with whose answer it waits for, never a score")
     func headline() {
-        #expect(RaceText.headline(race((20, 52), (29, 45))) == "Riley is ahead")
+        #expect(RaceText.headline(race((20, 52), (29, 45))) == "Riley’s pulling ahead")
         #expect(RaceText.headline(race((20, 52), (29, 45), stage: .sent)) == "Waiting for Riley")
         #expect(RaceText.headline(race((20, 52), (29, 45), stage: .asked)) == "Riley challenged you")
     }
@@ -94,18 +94,18 @@ struct RaceTextTests {
     @Test("a card says where it stands, what it is on and how long is left")
     func cards() {
         let on = race((20, 52), (29, 45))
-        #expect(RaceText.title(on, today: "2026-12-24") == "Riley is ahead of you")
+        #expect(RaceText.title(on, today: "2026-12-24") == "Riley’s pulling ahead")
         #expect(RaceText.title(on, today: "2026-12-20") == "You and Riley")
-        #expect(RaceText.detail(on, today: "2026-12-24") == "Workouts · 3 days left")
-        #expect(RaceText.detail(on, today: "2026-12-20") == "Workouts · Starts Monday")
+        #expect(RaceText.detail(on, today: "2026-12-24") == "Tug of war with Riley · 3 days left")
+        #expect(RaceText.detail(on, today: "2026-12-20") == "Tug of war · Starts Monday")
     }
 
     @Test("an invite says what wins it")
     func invites() {
         #expect(
             RaceText.invite(race((20, 52), (29, 45)), today: "2026-12-24")
-                == "Highest climb by Sunday, each on your own plan. Riley is ahead.")
-        #expect(RaceText.terms(race((20, 52), (29, 45)), today: "2026-12-24") == "Workouts, by Sunday")
+                == "Whoever does more of their own plan by Sunday wins. Riley’s pulling ahead.")
+        #expect(RaceText.terms(race((20, 52), (29, 45)), today: "2026-12-24") == "Tug of war, by Sunday")
         #expect(RaceText.terms(lift(0, 0), today: "2026-12-24").hasSuffix(", by Jan 17"))
         #expect(RaceText.when(race((0, 52), (0, 45)), today: "2026-12-20") == "from Dec 21 to Dec 27")
         #expect(RaceText.when(race((0, 52), (0, 45)), today: "2026-12-27") == "today")
