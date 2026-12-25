@@ -28,7 +28,7 @@ struct FriendsMonths: View {
     }
 
     private func row(_ news: FriendNews) -> some View {
-        let dots = dots[news.id]
+        let theirs = dots[news.id]
         let line = FriendsText.newest(news)
         return HStack(spacing: Space.s3) {
             FriendFace(id: news.id, name: news.friend.displayName, size: 44, color: week.colors[news.id])
@@ -39,7 +39,7 @@ struct FriendsMonths: View {
                 }
                 .maxLines(1)
             } trailing: {
-                if let dots { WorkoutDots(weeks: dots, color: week.colors[news.id] ?? .red) }
+                if let theirs { WorkoutDots(weeks: theirs, color: week.colors[news.id] ?? .red) }
             }
             Chevron()
         }
@@ -50,6 +50,6 @@ struct FriendsMonths: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [news.name, line].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityValue(
-            Text(verbatim: dots.map { String(localized: "\(FriendsText.workouts($0.total)) in 3 months") } ?? ""))
+            Text(verbatim: theirs.map { String(localized: "\(FriendsText.workouts($0.total)) in 3 months") } ?? ""))
     }
 }
