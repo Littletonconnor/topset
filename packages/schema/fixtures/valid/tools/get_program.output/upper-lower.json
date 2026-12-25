@@ -31,7 +31,7 @@
       "day_key": "lower-a",
       "display": "Lower A is today and not logged yet. A workout in progress shows once it's finished."
     },
-    "away": "A break doesn't pause the program: its weeks keep counting from the start date, missed days stay missed, and each slot's target holds."
+    "away": "After two weeks without a workout the app holds the program, and the next workout picks it up at the week it was left in. Back within 4 weeks: the same loads, with two sets of each lift in the first workout. After longer: an easy week first, two sets of each lift and loads 1% a week lighter (at most 20%), then the program goes on and ends a week later. A break needs no new program."
   },
   "adherence": {
     "block": "54 of 54 sets (100%)",

@@ -57,6 +57,7 @@ extension AppTabs {
         case .weight(let page): WeightFlow(page) { self.sheet = nil }
         case .wayBack(let id): WayBackScreen(exerciseID: id) { self.sheet = nil }
         case .recap(let period): closable(RecapScreen(period: period))
+        case .firstMonth: closable(FirstMonthScreen())
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
         case .health:
@@ -210,6 +211,8 @@ enum AppSheet: Identifiable, Hashable {
     case wayBack(String)
     /// A finished month's or year's recap, from Today.
     case recap(RecapPeriod)
+    /// A new lifter's first month, from Today.
+    case firstMonth
     /// Your friend link, QR code and what friends see.
     case addFriends
     /// "Add Sam as a friend?", from a friend link's code.

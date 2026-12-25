@@ -79,7 +79,8 @@ public struct CheckInBuilder {
             return checkIn(for: program, week: week, at: date, calendar: calendar)
         }
         let last = week - 1
-        guard last >= 1, last <= schedule.weeks else { return nil }
+        // An easy week after a break has nothing to judge.
+        guard last >= 1, last <= schedule.weeks, !schedule.isEasy(week: last) else { return nil }
         let isRead = opened(program.id).contains(last)
         guard !isRead || !defaults.bool(forKey: Self.answeredKey(program.id, week: last)) else { return nil }
         let review = checkIn(for: program, week: last, at: date, calendar: calendar)

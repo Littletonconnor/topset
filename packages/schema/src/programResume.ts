@@ -6,12 +6,16 @@ import { LocalDate } from "./primitives.ts";
 /**
  * One time a stopped program picked up again: the last day it ran, the day it
  * resumed and the program week it resumed at. Week `week` starts on
- * `resumed_on`, and the days between belong to no program week.
+ * `resumed_on`, and the days between belong to no program week. After more than
+ * four weeks away, that week is `easy`: at most two sets of each lift, at the
+ * lighter weights a break brings. It is the week before the one the program
+ * goes on from, done again, so the program ends a week later.
  */
 export const ProgramResume = z.object({
   stopped_on: LocalDate,
   resumed_on: LocalDate,
   week: z.number().int().min(1).max(26),
+  easy: z.boolean().optional(),
 });
 
 /**

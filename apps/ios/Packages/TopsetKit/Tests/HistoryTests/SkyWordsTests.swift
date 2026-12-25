@@ -1,0 +1,66 @@
+import Foundation
+import Store
+import Testing
+import Training
+
+@testable import History
+
+@MainActor
+@Suite("What the sky over a lift says")
+struct SkyWordsTests {
+    private func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
+
+    private func lift(
+        _ sets: [[SetInput]], tracking: Tracking = .weightReps, bodyweight: Bool = false
+    ) -> LiftDots {
+        LiftDots(
+            ExerciseHistory(
+                sets.enumerated().map { (id: "d\($0.offset)", date: day($0.offset * 7), sets: $0.element) },
+                traits: ExerciseTraits(
+                    tracking: tracking, loadingType: bodyweight ? .bodyweight : .barbell, laterality: .bilateral)),
+            since: .distantPast, bodyweight: bodyweight)
+    }
+
+    private func set(_ load: Double?, _ reps: Int) -> SetInput {
+        SetInput(type: .working, loadLb: load, reps: reps, rpe: 8)
+    }
+
+    private func date(_ offset: Int) -> String {
+        day(offset).formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
+    @Test("the weight now, with how it moved")
+    func now() {
+        let words = SkyWords(lift([[set(135, 8)], [set(145, 8)]]))
+        #expect(words.number == "145" && words.unit == "lb")
+        #expect(words.change == .better("10 lb", since: ExerciseScreen.since(day(0))))
+    }
+
+    @Test("a touched workout is its weight, day and reps, and every weight when there were several")
+    func touched() {
+        let lift = lift([[set(135, 8), set(135, 7)], [set(145, 6), set(135, 8)]])
+        let words = lift.dots.map { SkyWords(lift, touched: $0, now: day(7)) }
+        #expect(words[0].number == "135")
+        #expect(words[0].change == .note("\(date(0)) · 8, 7 reps"))
+        #expect(words[1].change == .note("\(date(7)) · 145 lb × 6 · 135 lb × 8"))
+    }
+
+    @Test("added weight says so, since the number alone isn't what was lifted")
+    func added() {
+        #expect(SkyWords(lift([[set(25, 8)]], bodyweight: true)).unit == "lb added")
+        #expect(SkyWords(lift([[set(nil, 12)]], bodyweight: true)).unit == "reps")
+    }
+
+    @Test("less help is a gain that points down")
+    func help() {
+        let words = SkyWords(lift([[set(60, 8)], [set(40, 8)]], tracking: .assistedReps))
+        #expect(words.unit == "lb help" && words.goesDown)
+    }
+
+    @Test("the dot that stands out is the one the number came from")
+    func mark() {
+        let lift = lift([[set(200, 8)], [set(210, 8)], [set(185, 8)]])
+        #expect(lift.mark?.value == 210)
+        #expect(SkyWords(lift).number == "210")
+    }
+}

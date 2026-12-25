@@ -18,6 +18,25 @@ struct SceneCardTests {
         #expect(114 <= height * SceneSize.sky)
     }
 
+    @Test(
+        "words end before the plate on every phone, however tall they make the card", arguments: [288, 343, 361, 408])
+    func wordsBesideThePlate(width: CGFloat) {
+        for height in [88, 132, 200, 260] as [CGFloat] {
+            let layout = LiftSceneLayout(
+                size: CGSize(width: width, height: height), across: SceneSize.across, tallest: SceneSize.lifter)
+            #expect(SceneSize.words(in: width) <= layout.sun.minX)
+        }
+    }
+
+    @Test("a choice's words end above the floor")
+    func choiceFloor() {
+        for place in [ScenePlace.land, .gym, .treadmill] {
+            let layout = LiftSceneLayout(
+                size: CGSize(width: 361, height: SceneChoice.height), across: 0.76, place: place, leading: .openSky)
+            #expect(layout.floor >= SceneChoice.height * SceneChoice.land)
+        }
+    }
+
     @Test("a choice grows only when its words would reach the ground")
     func choices() {
         #expect(SceneChoice.height(words: 79, isShort: false) == SceneChoice.height)

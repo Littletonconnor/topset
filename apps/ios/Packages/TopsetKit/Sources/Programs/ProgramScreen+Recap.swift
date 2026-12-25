@@ -12,7 +12,7 @@ extension ProgramScreen {
     var showsRecap: Bool {
         guard isActive else { return true }
         guard let week = currentWeek, let deload = program.current?.plan.deload else { return false }
-        return deload.weeks.contains(week)
+        return deload.weeks.contains(week) && program.calendar?.isEasy(week: week) != true
     }
 
     /// Changes when a workout is added or edited, or the week rolls into a deload.

@@ -27,6 +27,8 @@ public struct SessionPlan: Hashable, Sendable {
     /// A lighter session than the plan: the program's deload week, or a whole
     /// day scaled lighter for the week. Progression skips it.
     public var deload: Bool
+    /// Two sets of each lift, coming back after time away.
+    public private(set) var isEasy = false
 
     /// - Parameters:
     ///   - percentsWritten: what the deload's changes take off every load, given back to a percent of a max
@@ -51,6 +53,14 @@ public struct SessionPlan: Hashable, Sendable {
         }
         self.slots = slots
         self.deload = lighter
+    }
+
+    /// Leaves each lift its first two sets.
+    mutating func ease() {
+        for index in slots.indices {
+            slots[index].prescription.sets = min(slots[index].prescription.sets, ProgramCalendar.easySets)
+        }
+        isEasy = true
     }
 
     /// The changes a deload week makes to every slot: its load percent and

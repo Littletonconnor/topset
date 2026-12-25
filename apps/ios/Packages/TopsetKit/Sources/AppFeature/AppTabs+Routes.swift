@@ -13,14 +13,8 @@ extension AppTabs {
         switch route {
         case .startWorkout: workout = log.start()
         case .programs: selection = .programs
-        case .startDay(let day, let minutes): workout = log.start(day, for: athlete, minutes: minutes)
-        case .doAgain(let id, let minutes): workout = log.again(id, for: athlete, minutes: minutes)
-        case .pickUp:
-            let book = ProgramBook(context: context)
-            if let program = book.activeProgram() { book.pickUp(program) }
-        case .startFresh:
-            let book = ProgramBook(context: context)
-            if let program = book.activeProgram() { book.start(program, on: .now) }
+        case .startDay(let day, let size): workout = log.start(day, for: athlete, size: size)
+        case .doAgain(let id, let size): workout = log.again(id, for: athlete, size: size)
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
         case .exerciseDay(let id, let day): sheet = .exerciseDay(id, day: day)
@@ -48,6 +42,7 @@ extension AppTabs {
         case .ownSets(let find): sheet = .ownSets(find)
         case .maxSteps(let steps): sheet = .maxSteps(steps)
         case .recap(let period): sheet = .recap(period)
+        case .firstMonth: sheet = .firstMonth
         case .newProgram(let start):
             selection = .programs
             switch start {

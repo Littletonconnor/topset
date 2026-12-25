@@ -108,10 +108,15 @@ public struct WorkoutResult: Hashable, Sendable {
     public var earlyDeload: EarlyDeload?
     /// A lighter session: its lifts go back up next time.
     public var deload: Bool
+    /// Planned lifts finished without a set, which `nextTimes` leaves out.
+    public var skippedLifts: Int
+    /// Days since the workout before this one, when it is the first after two weeks away.
+    public var daysAway: Int?
 
     public init(
         workoutID: String, name: String, startedAt: Date, figures: WorkoutFigures, bests: [Best],
-        nextTimes: [NextTime], earlyDeload: EarlyDeload? = nil, deload: Bool = false
+        nextTimes: [NextTime], earlyDeload: EarlyDeload? = nil, deload: Bool = false,
+        skippedLifts: Int = 0, daysAway: Int? = nil
     ) {
         self.workoutID = workoutID
         self.name = name
@@ -121,6 +126,8 @@ public struct WorkoutResult: Hashable, Sendable {
         self.nextTimes = nextTimes
         self.earlyDeload = earlyDeload
         self.deload = deload
+        self.skippedLifts = skippedLifts
+        self.daysAway = daysAway
     }
 
     /// The best set on this lift today, if it was one.

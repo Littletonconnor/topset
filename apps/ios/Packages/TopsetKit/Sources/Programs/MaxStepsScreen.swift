@@ -61,14 +61,16 @@ public struct MaxStepsScreen: View {
                 if lift.id != steps.lifts.first?.id { Divider().padding(.leading, Space.s4 + 40 + Space.s3) }
                 HStack(spacing: Space.s3) {
                     ExerciseIcon(lift.id, size: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: Catalog.name(lift.id)).font(.topsetBody).foregroundStyle(Palette.ink)
-                        if let reason = MaxText.reason(lift.step) {
-                            Text(verbatim: reason).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    SideBySide {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: Catalog.name(lift.id)).font(.topsetBody).foregroundStyle(Palette.ink)
+                            if let reason = MaxText.reason(lift.step) {
+                                Text(verbatim: reason).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
                         }
+                    } trailing: {
+                        Self.change(lift.step).monospacedDigit()
                     }
-                    Spacer(minLength: Space.s2)
-                    Self.change(lift.step).monospacedDigit()
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.vertical, Space.s3)

@@ -19,7 +19,8 @@ struct LiftsList: View {
     let onImport: () -> Void
 
     @Environment(\.modelContext) private var context
-    @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
+    @Query(sort: [SortDescriptor(\ExerciseStats.lastPerformedAt, order: .reverse), SortDescriptor(\.name)])
+    private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
     /// "Stronger than in October"; nil until two lifts go back far enough.
     @State private var strength: StrengthAnswer?

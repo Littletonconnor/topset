@@ -21,7 +21,7 @@ struct NextLiftRow: View {
                 Text(verbatim: next.name)
                     .font(.topsetBody.weight(.semibold))
                     .foregroundStyle(Palette.ink)
-                    .maxLines(1)
+                    .maxLines(2)
             } trailing: {
                 VStack(alignment: .trailing, spacing: 0) {
                     if let target {

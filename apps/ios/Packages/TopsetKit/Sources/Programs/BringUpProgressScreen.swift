@@ -86,12 +86,14 @@ struct BringUpProgressScreen: View {
     ) -> some View {
         HStack(spacing: Space.s3) {
             ExerciseIcon(lift, size: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                if let detail { Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    if let detail { Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+                }
+            } trailing: {
+                trailing()
             }
-            Spacer(minLength: Space.s2)
-            trailing()
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)

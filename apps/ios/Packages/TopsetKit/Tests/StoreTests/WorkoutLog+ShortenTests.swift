@@ -24,7 +24,7 @@ struct WorkoutLogShortenTests {
 
     @Test("starts with exactly the lifts and sets Today shows")
     func startsShort() {
-        let workout = log.start(ShortWorkoutTests.upper, for: nil, minutes: 25)
+        let workout = log.start(ShortWorkoutTests.upper, for: nil, size: .init(minutes: 25))
         #expect(workout.orderedExercises.map(\.exerciseID) == ["barbell-bench-press", "barbell-row", "overhead-press"])
         #expect(workout.orderedExercises.allSatisfy { $0.plannedSets == 2 && $0.sets.count == 2 })
         #expect(workout.orderedExercises.map(\.position) == [1, 2, 3])
@@ -81,7 +81,8 @@ struct WorkoutLogShortenTests {
         }
         let first = log.start(ShortWorkoutTests.upper, for: nil, at: .now.addingTimeInterval(-7 * 86_400))
         finishAll(first, at: .now.addingTimeInterval(-7 * 86_400))
-        let short = try #require(log.again(first, for: nil, at: .now.addingTimeInterval(-86_400), minutes: 20))
+        let short = try #require(
+            log.again(first, for: nil, at: .now.addingTimeInterval(-86_400), size: .init(minutes: 20)))
         #expect(short.exercises.count < 5)
         finishAll(short, at: .now.addingTimeInterval(-86_400))
         let next = try #require(log.nextAgain(from: [short, first], for: nil))

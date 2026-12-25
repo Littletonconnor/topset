@@ -13,7 +13,7 @@ public enum TodayStart: Equatable {
     /// A lifter with neither: an empty workout to add lifts to.
     case empty
     /// Nothing planned today (a rest day, today's done, a program ended or
-    /// still to begin, a break just over): Today opens, where each choice is one tap.
+    /// still to begin): Today opens, where each choice is one tap.
     case choose
 
     public static func resolve(in context: ModelContext, now: Date = .now) -> TodayStart {
@@ -31,10 +31,10 @@ public enum TodayStart: Equatable {
             log: ProgramLog(programID: program.id, workouts: recent),
             at: HomeToday.Moment(now: now, changes: changes, layoff: book.layoff(of: program, at: now)))
         return switch today {
-        case .today(let day, _), .upNext(let day, _, _): .day(day)
+        case .today(let day, _), .upNext(let day, _, _), .back(_, let day): .day(day)
         case .again(let next): .again(next)
         case .noProgram: .empty
-        case .back, .ended, .startsLater, .done, .rest, .off, .weekDone: .choose
+        case .ended, .startsLater, .done, .rest, .off, .weekDone: .choose
         }
     }
 }

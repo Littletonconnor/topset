@@ -3,12 +3,13 @@
 // which run 7 days from its first day; a day with no weekday is planned on
 // each week's first day. A program on any days plans every day on its week's
 // last day, so a day only counts as missed once its week is over, and the next
-// day is simply the first one not done yet. Deload weeks plan fewer sets.
+// day is simply the first one not done yet. Deload weeks plan fewer sets, and an
+// easy week after a long break at most two of each lift.
 // A rest day (skip_day) drops that week's session; a moved day (move_day)
 // plans it on its new date.
 import type { ProgramVersion, Schedule } from "@topset/schema/program.ts";
 import type { PlannedSessionInput } from "@topset/training/adherence.ts";
-import { blockRuns, weekFirstDay } from "@topset/training/blockRuns.ts";
+import { EASY_SETS, blockRuns, isEasyDay, weekFirstDay } from "@topset/training/blockRuns.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { blockWeek, blockWeekStart } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
@@ -32,14 +33,18 @@ export interface PlanScope {
   readonly adjustments?: readonly DayAdjustment[];
 }
 
-function setsFor(day: ProgramVersion["days"][number], deloadDelta: number): number {
-  return day.prescriptions.reduce((total, slot) => total + Math.max(1, slot.sets + deloadDelta), 0);
+function setsFor(day: ProgramVersion["days"][number], week: { easy: boolean; deloadDelta: number }): number {
+  return day.prescriptions.reduce(
+    (total, slot) => total + (week.easy ? Math.min(EASY_SETS, slot.sets) : Math.max(1, slot.sets + week.deloadDelta)),
+    0,
+  );
 }
 
 /** Each session as the program plans it, before dated changes. */
 function scheduled(scope: PlanScope, span: { from: string; to: string }): PlannedDay[] {
   const { version, block } = scope;
   const planned: PlannedDay[] = [];
+  const runs = blockRuns(block.start, block.resumes);
   for (let date = span.from; date <= span.to; date = addDays(date, 1)) {
     const week = blockWeek(block, date);
     if (week === null) {
@@ -47,6 +52,7 @@ function scheduled(scope: PlanScope, span: { from: string; to: string }): Planne
     }
     const weekday = WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
     const deloadDelta = version.deload?.weeks.includes(week) === true ? version.deload.sets_delta : 0;
+    const easy = isEasyDay(runs, date);
     const weekStart = blockWeekStart(block, date);
     const anyDays = version.schedule === "any_days";
     for (const day of version.days) {
@@ -54,7 +60,7 @@ function scheduled(scope: PlanScope, span: { from: string; to: string }): Planne
         ? date === addDays(weekStart, 6)
         : day.weekday === weekday || (day.weekday === null && date === weekStart);
       if (dated) {
-        planned.push({ date, dayKey: day.day_key, name: day.name, week, sets: setsFor(day, deloadDelta) });
+        planned.push({ date, dayKey: day.day_key, name: day.name, week, sets: setsFor(day, { easy, deloadDelta }) });
       }
     }
   }

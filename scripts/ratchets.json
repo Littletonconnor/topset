@@ -2,10 +2,10 @@
   "lintOverrides": 7,
   "swiftLintOverrides": 7,
   "tests": {
-    "@topset/api": 822,
+    "@topset/api": 823,
     "@topset/schema": 190,
     "@topset/scripts": 159,
     "@topset/tokens": 13,
-    "@topset/training": 1033
+    "@topset/training": 1035
   }
 }

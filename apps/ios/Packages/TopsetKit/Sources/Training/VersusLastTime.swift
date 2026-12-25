@@ -70,7 +70,7 @@ public struct VersusLastTime: Equatable, Sendable {
     }
 
     /// The heaviest working set, the most reps breaking a tie.
-    private static func top(of sets: [SetInput]) -> SetInput? {
+    static func top(of sets: [SetInput]) -> SetInput? {
         sets.filter { $0.type != .warmup && $0.reps != nil }
             .max { ($0.loadLb ?? 0, $0.reps ?? 0) < ($1.loadLb ?? 0, $1.reps ?? 0) }
     }

@@ -72,7 +72,8 @@ struct PinnedNumber: Identifiable, Equatable {
         data.program.map { program in
             let title =
                 program.startsOn.map { String(localized: "Starts \($0.formatted(.dateTime.weekday(.wide)))") }
-                ?? String(localized: "Week \(program.week) of \(program.weeks)")
+                ?? (program.isEasy
+                    ? String(localized: "Easy week") : String(localized: "Week \(program.week) of \(program.weeks)"))
             return PinnedNumber(
                 id: WidgetType.program.rawValue, mark: .symbol(WidgetType.program.systemImage), title: title,
                 detail: program.name,

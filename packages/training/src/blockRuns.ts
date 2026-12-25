@@ -11,6 +11,8 @@ export interface BlockResume {
   readonly resumed_on: string;
   /** The program week it picked up at. */
   readonly week: number;
+  /** True when that week is an easy one: two sets of each lift, after more than four weeks away. */
+  readonly easy?: boolean | undefined;
 }
 
 /** One stretch of a program's weeks: week `week` starts on `from`, and it ran through `until`. */
@@ -19,19 +21,26 @@ export interface BlockRun {
   readonly week: number;
   /** The last day of the run, or null for the run going on now. */
   readonly until: string | null;
+  /** The run's first week is an easy one. */
+  readonly easy: boolean;
 }
+
+/** The most sets of a lift in an easy week. */
+export const EASY_SETS = 2;
 
 /** The runs of a program that started on `start`, oldest first. */
 export function blockRuns(start: string, resumes: readonly BlockResume[] = []): BlockRun[] {
   const runs: BlockRun[] = [];
   let from = start;
   let week = 1;
+  let easy = false;
   for (const resume of resumes.toSorted((a, b) => a.resumed_on.localeCompare(b.resumed_on))) {
-    runs.push({ from, week, until: resume.stopped_on });
+    runs.push({ from, week, until: resume.stopped_on, easy });
     from = resume.resumed_on;
     week = resume.week;
+    easy = resume.easy === true;
   }
-  runs.push({ from, week, until: null });
+  runs.push({ from, week, until: null, easy });
   return runs;
 }
 
@@ -49,6 +58,12 @@ export function runOf(runs: readonly BlockRun[], localDate: string): BlockRun | 
 /** The program week a date in a run falls in. */
 export function runWeek(run: BlockRun, localDate: string): number {
   return run.week + Math.floor(daysBetween(run.from, localDate) / 7);
+}
+
+/** Whether a date falls in the easy week a run began with. */
+export function isEasyDay(runs: readonly BlockRun[], localDate: string): boolean {
+  const run = runOf(runs, localDate);
+  return run !== null && run.easy && runWeek(run, localDate) === run.week;
 }
 
 /** The first day of the program week a date in a run falls in. */

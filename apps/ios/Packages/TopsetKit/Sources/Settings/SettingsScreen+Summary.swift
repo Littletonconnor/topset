@@ -5,12 +5,13 @@ import Training
 
 /// The one-line values under each row of You.
 extension SettingsScreen {
-    /// "Drafts", "Reminders, weekly summary", or "Off".
-    static func notificationsSummary(drafts: Bool, reminders: Bool, weekly: Bool) -> String {
+    /// "Reminders, weekly summary", in the order the page lists them, or "Off".
+    static func notificationsSummary(drafts: Bool, reminders: Bool, weekly: Bool, challenges: Bool) -> String {
         let on = [
-            drafts ? String(localized: "drafts") : nil,
             reminders ? String(localized: "reminders") : nil,
             weekly ? String(localized: "weekly summary") : nil,
+            challenges ? String(localized: "challenge results") : nil,
+            drafts ? String(localized: "drafts") : nil,
         ].compactMap { $0 }
         guard let first = on.first else { return String(localized: "Off") }
         return ([first.prefix(1).uppercased() + first.dropFirst()] + on.dropFirst()).joined(separator: ", ")
@@ -115,6 +116,7 @@ extension SettingsScreen {
         return notificationsSummary(
             drafts: preferences.notifyAIDrafts,
             reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
-            weekly: preferences.notifyWeeklySummary)
+            weekly: preferences.notifyWeeklySummary,
+            challenges: preferences.notifyChallengeResults)
     }
 }

@@ -76,6 +76,21 @@ struct HomeDataBuildTests {
         #expect(after.volume.first { $0.group == "Chest" }?.sets == 0)
     }
 
+    @Test("of two bests from one workout, the heavier lift is the one shown, whatever order they come in")
+    func recordTie() {
+        let day = now
+        func stats(_ id: String, _ name: String, best: Double, at: Date) -> ExerciseStats {
+            let stats = ExerciseStats(exerciseID: id, name: name, performedAt: at)
+            (stats.bestE1RMLb, stats.bestAt) = (best, at)
+            return stats
+        }
+        let curl = stats("dumbbell-curl", "Dumbbell Curl", best: 50, at: day)
+        let squat = stats("back-squat", "Back Squat", best: 315, at: day)
+        let old = stats("deadlift", "Deadlift", best: 405, at: day.addingTimeInterval(-86_400))
+        #expect(HomeData.latestRecord([curl, squat, old])?.exerciseID == "back-squat")
+        #expect(HomeData.latestRecord([old, squat, curl])?.exerciseID == "back-squat")
+    }
+
     @Test("a muscle last trained five weeks ago drops out")
     func oldMuscleDropsOut() async throws {
         try workout(["back-squat"], load: 225, daysAgo: 35)

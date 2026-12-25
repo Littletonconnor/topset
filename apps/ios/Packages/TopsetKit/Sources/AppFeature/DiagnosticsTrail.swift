@@ -82,6 +82,7 @@ extension AppSheet {
         case .wayBack: "wayBack"
         case .weight: "weight"
         case .recap: "recap"
+        case .firstMonth: "firstMonth"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
         case .challengeResult: "challengeResult"

@@ -21,6 +21,8 @@ nonisolated extension HomeData {
         /// months back, which can reach past the 12 weeks above, and since last
         /// January 1 while the year's recap is offered.
         var monthsLiftedOn: Set<String> = []
+        /// A new lifter's first month, while Today offers it.
+        var firstMonth: FirstMonth?
     }
 
     init(_ inputs: Inputs, now: Date) {
@@ -30,7 +32,9 @@ nonisolated extension HomeData {
         liftedOn = Set(inputs.workouts.map(\.localDate))
         months = (0..<3).reversed().map { MonthDays(back: $0, now: now, trainedOn: inputs.monthsLiftedOn) }
         monthsBefore = Self.monthsBefore(now: now, first: inputs.firstWorkoutAt, liftedOn: inputs.monthsLiftedOn)
-        recaps = RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn)
+        firstMonth = inputs.firstMonth
+        // One look back at a time.
+        recaps = firstMonth == nil ? RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn) : []
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count
@@ -60,9 +64,10 @@ nonisolated extension HomeData {
                 plannedThisWeek = days.count
             }
             let counted = calendar.currentWeek(now: now) - (volumeIsLastWeek ? 1 : 0)
-            isDeload = started && plan.deload?.weeks.contains(counted) == true
+            isDeload = started && plan.deload?.weeks.contains(counted) == true && !calendar.isEasy(week: counted)
             program = Program(
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
+                isEasy: started && calendar.isEasy(week: calendar.currentWeek(now: now)),
                 startsOn: started ? nil : calendar.firstDay)
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
@@ -196,8 +201,15 @@ nonisolated extension HomeData {
         .map(\.element)
     }
 
+    /// The newest best. Bests of one workout share its time: the biggest est. max of them
+    /// leads, then the first name, so the same one shows every time Today opens.
     static func latestRecord(_ stats: [ExerciseStats]) -> Record? {
-        let latest = stats.filter { $0.bestAt != nil }.max { ($0.bestAt ?? .distantPast) < ($1.bestAt ?? .distantPast) }
+        let latest = stats.filter { $0.bestAt != nil }.max { lhs, rhs in
+            let (left, right) = (lhs.bestAt ?? .distantPast, rhs.bestAt ?? .distantPast)
+            if left != right { return left < right }
+            let (low, high) = (lhs.bestE1RMLb ?? 0, rhs.bestE1RMLb ?? 0)
+            return low != high ? low < high : lhs.name > rhs.name
+        }
         guard let latest, let date = latest.bestAt else { return nil }
         return Record(exerciseID: latest.exerciseID, name: latest.name, setText: latest.bestSet ?? "", date: date)
     }
