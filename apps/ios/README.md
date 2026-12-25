@@ -93,6 +93,6 @@ A change to a target that uses Apple's frameworks is proven only on a Mac or by 
 
 ## Releases
 
-TestFlight uploads start on their own when main's app has changed ([`testflight-auto.yml`](../../.github/workflows/testflight-auto.yml)), at most one every two hours. One can also be started by hand, from the TestFlight workflow, by a label on a pull request or by a version tag. [`testflight.yml`](../../.github/workflows/testflight.yml) describes each way and the secrets it needs.
+TestFlight uploads start on their own when main's app has changed ([`testflight-auto.yml`](../../.github/workflows/testflight-auto.yml)), one for several merges close together. One can also be started by hand, from the TestFlight workflow, by a label on a pull request or by a version tag. [`testflight.yml`](../../.github/workflows/testflight.yml) describes each way and the secrets it needs.
 
 The conventions for changing this code are in [`AGENTS.md`](AGENTS.md).
