@@ -36,11 +36,11 @@ struct NewProgramSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
-    @State private var draft: PlanDraft?
-    @State private var path: [Step] = []
+    @Query(sort: \Athlete.createdAt) var athletes: [Athlete]
+    @State var draft: PlanDraft?
+    @State var path: [Step] = []
     @State private var copiedFrom: CopySource?
-    @State private var finder = ProgramFinder()
+    @State var finder = ProgramFinder()
 
     var body: some View {
         // Read here, not only in the pages' closure: SwiftUI keeps that closure, and would push a page
@@ -53,6 +53,8 @@ struct NewProgramSheet: View {
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
                 case .forMe:
                     WantScreen(onPick: answer)
+                case .readyMade:
+                    shelves
                 case .fromHistory:
                     builtForYou
                 case .build:
@@ -90,9 +92,11 @@ struct NewProgramSheet: View {
             case .whereAndHowOften: EmptyView()
             case .ready: readyScreen(draft)
             case .readyDay(let key):
-                if let input = finder.input { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
-            case .readyAdjust: ReadyAdjustScreen(block: Binding(get: { finder.block }, set: adjust))
-            case .readyLibrary: ReadyLibraryScreen(shownID: finder.ready?.program.id ?? "", onPick: change)
+                if let input = finder.fitted { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
+            case .readyAdjust:
+                ReadyAdjustScreen(
+                    block: Binding(get: { finder.block }, set: adjust), choices: finder.fitted?.focusChoices ?? [])
+            case .readyLibrary: shelves
             case .lengthAndWeights: LengthAndWeightsScreen(draft: draft)
             case .week:
                 WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }, onNext: { path.append(.review) })
@@ -100,24 +104,9 @@ struct NewProgramSheet: View {
                 DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
             case .review:
                 BuildReviewScreen(
-                    draft: draft, label: String(localized: "Step 3 of 3 · Review"), choosesSchedule: start == .forMe,
+                    draft: draft, label: String(localized: "Step 3 of 3 · Review"),
+                    choosesSchedule: start == .forMe || start == .readyMade,
                     onSave: save)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func readyScreen(_ draft: PlanDraft) -> some View {
-        if let ready = finder.ready, let input = finder.input {
-            ReadyProgramScreen(
-                ready: ready, draft: draft, input: input, after: finder.after,
-                onDay: { path.append(.readyDay($0)) }, onAdjust: { path.append(.readyAdjust) },
-                onOthers: { path.append(.readyLibrary) }, onStart: save
-            )
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Edit") { path.append(.week) }
-                }
             }
         }
     }
@@ -138,7 +127,7 @@ struct NewProgramSheet: View {
         }
     }
 
-    private func save(_ startOn: Date) {
+    func save(_ startOn: Date) {
         guard let draft else { return }
         draft.nameIfBlank()
         ProgramBook(context: context).start(draft.plan, startOn: startOn)
@@ -148,7 +137,7 @@ struct NewProgramSheet: View {
     private func begin() {
         guard draft == nil else { return }
         switch start {
-        case .ask, .forMe: return
+        case .ask, .forMe, .readyMade: return
         case .fromHistory:
             guard let plan = historyPlan else { return }
             draft = newDraft(plan)
@@ -173,60 +162,7 @@ struct NewProgramSheet: View {
         copiedFrom = draft == nil ? nil : CopySource(program)
     }
 
-    private var startingLoad: (String) -> Double? {
+    var startingLoad: (String) -> Double? {
         { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
-    }
-}
-
-/// Find my program: from an answer to its page.
-extension NewProgramSheet {
-    /// The first question answered. The second waits only when the lifter's
-    /// days aren't known and the program doesn't set them.
-    private func answer(_ want: ReadyPrograms.Want) {
-        if finder.needsDays(want, athlete: athletes.first) {
-            path.append(.whereAndHowOften(want))
-        } else {
-            find(want)
-        }
-    }
-
-    private func find(_ want: ReadyPrograms.Want, days: Int? = nil) {
-        Task {
-            guard await finder.find(want, days: days, athlete: athletes.first) else { return }
-            draftReady()
-            path.append(.ready)
-        }
-    }
-
-    /// Another program picked from the library takes this one's place.
-    private func change(to program: ReadyPrograms.Program) {
-        Task {
-            guard await finder.change(to: program, athlete: athletes.first) else { return }
-            draftReady()
-            // Back may have been tapped while it was fitted.
-            if path.last == .readyLibrary { path.removeLast() }
-        }
-    }
-
-    /// Muscles to bring up fit the program again; a new length only moves the deload.
-    private func adjust(_ block: BlockChoices) {
-        draft?.plan.weeks = block.weeks
-        draft?.plan.deload = PlanDeload(weeks: [block.weeks])
-        Task.immediate {
-            guard await finder.adjust(block), finder.ready?.plan.focus != draft?.plan.focus else { return }
-            draftReady()
-        }
-    }
-
-    private func draftReady() {
-        guard let plan = finder.ready?.plan else { return }
-        draft = newDraft(plan)
-        Diagnostics.note("ready-made program shown", area: "programs", ["days": .int(plan.days.count)])
-    }
-
-    private func newDraft(_ plan: ProgramSpec) -> PlanDraft {
-        PlanDraft(
-            plan: plan, original: nil, experience: athletes.first?.experience ?? .intermediate,
-            startingLoad: startingLoad)
     }
 }

@@ -26,6 +26,15 @@ final class FindProgramTests: XCTestCase {
         XCTAssertTrue(hint.exists, "The day's page opened empty")
     }
 
+    @MainActor func testAProgramOnAShelfOpens() {
+        let app = Launch.app(Launch.Options(screen: "programs-ready"))
+        let program = starting("Muscle All Over", in: app)
+        XCTAssertTrue(program.waitForExistence(timeout: 10), "The shelves opened empty")
+        program.tap()
+        XCTAssertTrue(
+            app.staticTexts["Why it fits you"].waitForExistence(timeout: 10), "The program's page opened empty")
+    }
+
     @MainActor private func starting(_ label: String, in app: XCUIApplication) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
     }

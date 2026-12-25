@@ -127,6 +127,7 @@ public struct ProgramsScreen: View {
         case "build": newProgram = .build
         case "ask": newProgram = .ask
         case "find": newProgram = .forMe
+        case "ready": newProgram = .readyMade
         case "library": path.append(ProgramsPath.library)
         case "changelog": path.append(ProgramsPath.changeLog)
         default: break

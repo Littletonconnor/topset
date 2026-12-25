@@ -119,7 +119,7 @@ extension ReadyProgramTests {
     @Test("a muscle to bring up passes the fit check in every program, and nothing else goes over its range")
     func focus() throws {
         for program in ReadyProgram.all {
-            for muscle in BlockChoices.Focus.allCases {
+            for muscle in input(days: four).using(program).focusChoices {
                 var lifter = input(days: four)
                 lifter.focus = [muscle]
                 let plan = try #require(ReadyProgram.make(program, for: lifter)).plan

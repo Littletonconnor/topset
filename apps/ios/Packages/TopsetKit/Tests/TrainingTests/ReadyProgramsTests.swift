@@ -41,7 +41,7 @@ struct ReadyProgramsTests {
 
     let ready: ReadyPrograms
     private let rows: [String: CatalogRow]
-    private let items: [GymGear.Item]
+    let items: [GymGear.Item]
 
     init() throws {
         ready = try Self.read("programs")
@@ -82,11 +82,12 @@ struct ReadyProgramsTests {
             })
     }
 
-    @Test("in a full gym every version keeps every muscle in range exactly as written")
+    @Test("in a full gym, or with the kit it is for, every version keeps every muscle in range exactly as written")
     func asWritten() {
         for program in ready.programs {
             for version in program.versions {
-                let who = lifter(Self.everything, new: program.id == ReadyPrograms.first)
+                let kit = program.kit.map { Set($0) } ?? Self.everything
+                let who = lifter(kit, new: program.id == ReadyPrograms.first)
                 #expect(
                     ready.fitted(version, goal: program.goal, to: who) == version.days,
                     "\(program.name), \(version.days.count) days: \(ReadyPrograms.sets(version.days, exercise: exercise))"
@@ -98,7 +99,7 @@ struct ReadyProgramsTests {
     @Test("every gym with something to pull on gets each program with every muscle in range", arguments: gyms.keys)
     func everyGym(_ gym: String) throws {
         let kit = try #require(Self.gyms[gym])
-        for program in ready.programs {
+        for program in ready.programs where program.kit == nil {
             let new = program.id == ReadyPrograms.first
             for version in program.versions {
                 let who = lifter(kit, new: new)
@@ -115,11 +116,16 @@ struct ReadyProgramsTests {
     }
 
     @Test("with no equipment the week gets shorter until every day has enough to do")
-    func bodyweight() {
-        for program in ready.programs {
-            let days = ready.week(program, days: 6, for: lifter([], new: false))
+    func bodyweight() throws {
+        let bare = lifter([], new: false)
+        for program in ready.programs where program.kit == nil && program.versions.count > 1 {
+            #expect(ready.suits(program, lifter: bare), "\(program.name)")
+            let days = ready.week(program, days: 6, for: bare)
             #expect(days.count >= 2 && days.allSatisfy { $0.lifts.count >= 3 }, "\(program.name): \(days)")
         }
+        let back = try #require(ready.program("back-first"))
+        #expect(!ready.suits(back, lifter: bare))
+        #expect(ready.suits(back, lifter: lifter(["dumbbell"], new: false)))
         let full = ready.week(ready.programs[1], days: 6, for: lifter(Self.everything, new: false))
         #expect(full.count == 6)
     }

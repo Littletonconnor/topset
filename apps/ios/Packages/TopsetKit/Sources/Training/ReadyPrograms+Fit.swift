@@ -39,6 +39,12 @@ extension ReadyPrograms {
         return week
     }
 
+    /// Whether a program leaves the lifter a real workout on each day. One split into a back day and a chest
+    /// day has nothing for the back in a gym with nothing to pull on.
+    public func suits(_ program: Program, lifter: Lifter) -> Bool {
+        program.version(days: 0).days.allSatisfy { swapped($0, for: lifter).lifts.count >= Self.dayLifts }
+    }
+
     /// The version's days with each lift the lifter can't do swapped for its
     /// best stand-in, then sets moved by ones until each muscle is in range.
     /// With everything in the gym the days come back as written.
@@ -71,12 +77,12 @@ extension ReadyPrograms {
     }
 
     /// The weekly sets each group should land in: none too few on a strength
-    /// block, 4 or more on two days, else Topset's usual range.
+    /// block, 4 or more on two days or a program that trades sets for time, else Topset's usual range.
     public static func range(_ group: MuscleGroup, goal: Goal, days: Int, experience: Experience) -> Bounds {
         guard var range = PeriodVolume.groupTargets[group] else { return Bounds(min: 0, max: .infinity) }
         if goal == .strength || range.min == 0 {
             range.min = 0
-        } else if days <= 2 {
+        } else if days <= 2 || goal == .general {
             range.min = ProgramFit.keepSets
         } else {
             range.min = ProgramFit.groupFloor(range, weeks: ProgramFit.stintWeeks + 1, experience: experience)

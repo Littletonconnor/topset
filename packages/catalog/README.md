@@ -1,16 +1,16 @@
 # @topset/catalog
 
-Topset's exercise library: 1,752 exercises, how to do each one, the equipment a gym can have, and six ready-made programs.
+Topset's exercise library: 1,752 exercises, how to do each one, the equipment a gym can have, and 25 ready-made programs.
 
 It is plain JSON. The API imports it, and the iPhone app ships with a copy so search works offline.
 
-| File                               | What it holds                                                      | Edited in       |
-| ---------------------------------- | ------------------------------------------------------------------ | --------------- |
-| [`exercises.json`](exercises.json) | Every exercise: name, muscles, equipment and how it is logged      | `build.py`      |
-| [`exercises.csv`](exercises.csv)   | The same exercises, for a spreadsheet                              | `build.py`      |
-| [`guides.json`](guides.json)       | Cues and tips for each lift, each with its source                  | The file itself |
-| [`equipment.json`](equipment.json) | 145 pieces of equipment in 12 groups                               | The file itself |
-| [`programs.json`](programs.json)   | The ready-made programs, with why each lift is there and its swaps | The file itself |
+| File                               | What it holds                                                                         | Edited in       |
+| ---------------------------------- | ------------------------------------------------------------------------------------- | --------------- |
+| [`exercises.json`](exercises.json) | Every exercise: name, muscles, equipment and how it is logged                         | `build.py`      |
+| [`exercises.csv`](exercises.csv)   | The same exercises, for a spreadsheet                                                 | `build.py`      |
+| [`guides.json`](guides.json)       | Cues and tips for each lift, each with its source                                     | The file itself |
+| [`equipment.json`](equipment.json) | 145 pieces of equipment in 12 groups                                                  | The file itself |
+| [`programs.json`](programs.json)   | The ready-made programs: shelf, equipment, days, why each lift is there and its swaps | The file itself |
 
 ## Usage
 

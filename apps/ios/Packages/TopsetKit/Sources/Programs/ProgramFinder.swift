@@ -12,6 +12,8 @@ final class ProgramFinder {
     private(set) var ready: ReadyProgram?
     /// Who it is fitted to: the profile, and the days asked for here.
     private(set) var input: ReadyProgram.Input?
+    /// `input` with the equipment the program is written for, when it has its own.
+    var fitted: ReadyProgram.Input? { ready.flatMap { input?.using($0.program) } }
     /// The program a new lifter asked for: they get First Full Body, and this one next.
     private(set) var after: String?
     /// The latest fit asked for: an earlier one that finishes later is dropped.
@@ -58,11 +60,17 @@ final class ProgramFinder {
         return true
     }
 
-    /// Fits a program picked from the list instead, to every day the lifter trains.
+    /// Fits a program picked from the library, to every day the lifter trains. Opened without the two
+    /// questions, a lifter whose days aren't known gets its week nearest three days.
     func change(to program: ReadyPrograms.Program, athlete: Athlete?) async -> Bool {
-        guard var input else { return false }
+        var input = self.input ?? ReadyProgram.Input(athlete: athlete)
+        if input.weekdays.isEmpty {
+            input.weekdays = ReadyProgram.usualDays(max(3, program.version(days: 3).days.count))
+        }
         let days = athlete?.trainingDays ?? []
         if days.count > input.weekdays.count { input.weekdays = days.sorted() }
+        let choices = input.using(program).focusChoices
+        input.focus.removeAll { !choices.contains($0) }
         let lifter = input
         guard let found = await newest({ await ReadyProgram.fit(program, for: lifter) }) else { return false }
         self.input = input

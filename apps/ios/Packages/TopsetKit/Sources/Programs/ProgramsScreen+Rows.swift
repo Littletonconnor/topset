@@ -48,13 +48,14 @@ extension ProgramsScreen {
         }
     }
 
-    /// An empty workout beside a program, whose own card has one without it, and
+    /// The shelves of ready-made programs with none running, an empty workout beside one that is, and
     /// All programs once there is one the card doesn't show. The change log is in a program's ⋯.
     @ViewBuilder var others: some View {
         let hasLibrary = programs.count > 1 || (current == nil && !programs.isEmpty)
         let hasEmpty = current != nil && running.isEmpty
-        if hasEmpty || hasLibrary {
+        if hasEmpty || hasLibrary || current == nil {
             Section {
+                if current == nil { readyMade.listRowBackground(Palette.surface1) }
                 if hasEmpty {
                     Button {
                         onRoute(.startWorkout)
@@ -74,6 +75,27 @@ extension ProgramsScreen {
                 }
                 if hasLibrary { library.listRowBackground(Palette.surface1) }
             }
+        }
+    }
+
+    private var readyMade: some View {
+        Button {
+            newProgram = .readyMade
+        } label: {
+            HStack {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Ready-made programs").foregroundStyle(Palette.ink)
+                        Text("\(ReadyProgram.all.count), by what you want or have")
+                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                } icon: {
+                    RowIcon("books.vertical")
+                }
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .contentShape(.rect)
         }
     }
 
@@ -97,6 +119,7 @@ extension ProgramsScreen {
     var newProgramMenu: some View {
         Menu {
             Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
+            Button("Ready-made programs", systemImage: "books.vertical") { newProgram = .readyMade }
             if historyPlan != nil {
                 Button("From your last 4 weeks", systemImage: "clock.arrow.circlepath") { newProgram = .fromHistory }
             }

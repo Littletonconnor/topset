@@ -7,6 +7,7 @@ import Training
 /// lifter who wants more say than the two questions give. No AI needed.
 struct ReadyAdjustScreen: View {
     @Binding var block: BlockChoices
+    let choices: [BlockChoices.Focus]
 
     var body: some View {
         List {
@@ -16,7 +17,7 @@ struct ReadyAdjustScreen: View {
                     title: Text(verbatim: block.focusText ?? String(localized: "Everything together")),
                     detail: Text("\(block.weeks) weeks, the last one easy")))
             Section {
-                FocusMenu(block: $block)
+                FocusMenu(block: $block, choices: choices)
             } footer: {
                 Text("Up to two, trained early with more sets. A change here puts back lifts you swapped.")
             }

@@ -255,8 +255,12 @@ included, without finding anything he wants fixed.** In this order:
       Today asks a week later, and it comes back lighter over four workouts
       (Connor picked A · Swap it now, build back later, 24 Dec). Try it with
       `pnpm ios:run --seed sore`.
-- [ ] 🤖 From 6 ready-made programs to about 25: home, bands, kettlebells,
-      busy weeks, one muscle first.
+- [x] 🤖 **25 ready-made programs**, up from 6: five each for muscle all over
+      and home (dumbbells, barbell, kettlebells, bands, no weights), four to get
+      stronger, seven that put one area first and four short on time. Tests hold
+      each to its weekly sets, every muscle's jobs and its own equipment. A home
+      with one kind of weight gets the program written for it, and Train has them
+      all on shelves
 - [ ] 🤖 Programs written as a percent of the lifter's max.
 - [ ] 🤖 Peaking for a meet or a day of testing maxes.
 - [ ] 🤖 A lifting plan that takes the week's runs into account.

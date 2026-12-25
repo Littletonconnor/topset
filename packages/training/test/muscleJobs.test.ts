@@ -23,14 +23,20 @@ describe("muscle-jobs.json", () => {
   });
 });
 
-/** What a version leaves out on purpose: two days hold the big lifts, and a first program holds ones to learn. */
+/** What a version leaves out on purpose: two days hold the big lifts, a first
+ * program holds ones to learn, and a home may have nothing to hang from. */
 const LEFT_OUT: Readonly<Record<string, readonly MuscleJob[]>> = {
   "first-full-body 2": ["knee_extension", "triceps_overhead", "rear_delts", "abs"],
   "first-full-body 3": ["triceps_overhead", "rear_delts", "abs"],
   "first-full-body 4": ["triceps_overhead", "rear_delts", "abs"],
   "glutes-and-legs-first 2": ["knee_extension", "rear_delts", "abs"],
   "bigger-upper-body 2": ["rear_delts", "abs"],
-  "two-days-a-week 2": ["knee_extension", "rear_delts", "abs"],
+  "dumbbells-and-a-bench 3": ["vertical_pull"],
+  "dumbbells-and-a-bench 4": ["vertical_pull"],
+  "barbell-and-a-rack 3": ["vertical_pull"],
+  "barbell-and-a-rack 4": ["vertical_pull"],
+  "just-kettlebells 3": ["vertical_pull", "upper_chest"],
+  "just-bands 3": ["upper_chest"],
 };
 
 describe("ready-made muscle programs", () => {

@@ -3,42 +3,68 @@ import Store
 import SwiftUI
 import Training
 
-/// See other programs: every ready-made program, each fitted to the lifter when it opens.
+/// Every ready-made program on shelves by what the lifter wants or has, each one drawn. A tap fits it
+/// to the lifter. Programs their equipment can't do are left out.
 struct ReadyLibraryScreen: View {
-    let shownID: String
+    let input: ReadyProgram.Input
+    /// The program shown before this page opened, outlined.
+    let shownID: String?
     let onPick: (ReadyPrograms.Program) -> Void
+
+    @State private var shelves: [ReadyShelf] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         List {
-            Section {
-                ForEach(ReadyProgram.all) { program in
-                    SceneChoice(
-                        program.name, detail: Self.detail(program), exerciseID: Self.lift(program),
-                        isSelected: program.id == shownID
-                    ) { onPick(program) }
+            ForEach(shelves) { shelf in
+                TitledListSection(shelf.shelf.title) {
+                    row(shelf.programs)
                 }
-                .sceneChoiceRow()
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("Programs")
+        .navigationTitle("Ready-made programs")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if shelves.isEmpty { shelves = ReadyShelf.all(for: input) } }
     }
 
-    /// The lift the program is known for: the one its answer is drawn with.
-    static func lift(_ program: ReadyPrograms.Program) -> String {
-        let want = ReadyPrograms.Want.allCases.first { ReadyProgram.asked($0)?.id == program.id }
-        return want?.drawing ?? "leg-press"
+    private func row(_ programs: [ReadyPrograms.Program]) -> some View {
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: Space.s3) {
+                ForEach(programs) { program in
+                    SceneTile(
+                        program.name, detail: Self.detail(program), exerciseID: program.picture,
+                        isLast: program.id == shownID
+                    ) { onPick(program) }
+                    .frame(width: typeSize.isAccessibilitySize ? 280 : 168)
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
     }
 
-    /// "2 to 5 days a week", or "2 days a week" for a program with one version.
+    /// "2 to 5 days a week", "4 days a week", or "Saturday and Sunday" for a program with its own days.
     static func detail(_ program: ReadyPrograms.Program) -> String {
+        if program.weekdays != nil { return String(localized: "Saturday and Sunday") }
         let days = program.versions.map(\.days.count)
         guard let low = days.min(), let high = days.max(), low < high else {
             return String(localized: "\(days.first ?? 0) days a week")
         }
         return String(localized: "\(low) to \(high) days a week")
+    }
+}
+
+extension ReadyPrograms.Shelf {
+    var title: LocalizedStringKey {
+        switch self {
+        case .allOver: "Muscle all over"
+        case .stronger: "Get stronger"
+        case .oneArea: "One area first"
+        case .short: "Short on time"
+        case .atHome: "At home"
+        }
     }
 }
