@@ -53,6 +53,21 @@ struct WorkoutLogFinishTests {
         #expect(next.sets.allSatisfy { $0.loadLb == 185 && $0.reps == 12 })
     }
 
+    @Test("a lift with no set logged is counted as skipped")
+    func skipped() throws {
+        let workout = log.start()
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: athlete)
+        _ = log.add(try #require(Catalog.exercise("back-squat")), to: workout, for: athlete)
+        for set in bench.orderedSets {
+            log.update(set, loadLb: 185, reps: 8)
+            log.log(set, via: .row, restSeconds: 0)
+        }
+        let result = try #require(log.finish(workout))
+        #expect(result.skippedLifts == 1)
+        #expect(result.nextTimes.map(\.exerciseID) == ["barbell-bench-press"])
+        #expect(try finishBenchWorkout(at: 185).skippedLifts == 0)
+    }
+
     @Test("a new best carries the estimate it beat")
     func previousBest() throws {
         let first = try finishBenchWorkout(at: 185)

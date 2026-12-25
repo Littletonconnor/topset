@@ -17,7 +17,7 @@ public struct SceneChoice: View {
     nonisolated static let height: CGFloat = 118
     /// On a page that asks something else under the choices, which has to be in view too.
     nonisolated static let shortHeight: CGFloat = 92
-    /// How far down the words may reach: over the low hills, never the dark ground.
+    /// How far down the words may reach: over open sky, never the dark ground.
     nonisolated static let land = 0.82
     /// The same over a trail, whose high end may be under the words.
     nonisolated static let slopeLand = 0.66
@@ -83,7 +83,7 @@ extension SceneChoice {
         if let slope {
             SlopeScene(exerciseID, slope: slope, light: light)
         } else {
-            LiftScene(exerciseID, light: light, across: 0.76)
+            LiftScene(exerciseID, light: light, across: 0.76, leading: .openSky)
         }
     }
 }
@@ -114,7 +114,7 @@ extension View {
             "Strength", detail: "Lift heavier on the big compound lifts", exerciseID: "deadlift", isSelected: true
         ) {}
         SceneChoice(
-            "Muscle", detail: "Build muscle with more hard sets", exerciseID: "dumbbell-curl", isSelected: false
+            "Muscle", detail: "Build muscle with more sets", exerciseID: "dumbbell-curl", isSelected: false
         ) {}
     }
     .padding()

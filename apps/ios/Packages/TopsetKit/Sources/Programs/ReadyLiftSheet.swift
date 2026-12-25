@@ -63,6 +63,7 @@ struct ReadyLiftSheet: View {
     /// "Stop with 3 reps left in week 1, then push a little closer each week."
     static func effort(_ prescription: Prescription) -> String {
         let left = max(0, 10 - Int(prescription.rpe?.max ?? 8))
-        return String(localized: "Stop with \(left) reps left in week 1, then push a little closer each week.")
+        let reps = left == 1 ? String(localized: "1 rep") : String(localized: "\(left) reps")
+        return String(localized: "Stop with \(reps) left in week 1, then push a little closer each week.")
     }
 }

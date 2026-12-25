@@ -21,26 +21,26 @@ struct WidgetTile<Content: View>: View {
     var opens = false
     @ViewBuilder let content: Content
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
                 // One colour per card: the symbol carries the data colour, the words stay ink.
                 Image(systemName: systemImage).font(.caption.weight(.bold))
                     .foregroundStyle(event ? Palette.onRecord : tint)
-                Text(label).font(.topsetLabel).lineLimit(1).layoutPriority(1)
+                Text(label).font(.topsetLabel).maxLines(1).layoutPriority(1)
                     .foregroundStyle(event ? Palette.onRecord : Palette.ink)
                 if corner != nil || opens { Spacer(minLength: Space.s1) }
-                if let corner {
-                    Text(verbatim: corner).font(.caption.weight(.medium))
-                        .foregroundStyle(event ? Palette.onRecord : Palette.ink2).lineLimit(1)
-                        .layoutPriority(-1)
-                }
+                if !typeSize.isAccessibilitySize { cornerText.layoutPriority(-1) }
                 if opens {
                     Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
                         .foregroundStyle(event ? Palette.onRecord : Palette.ink3)
                         .accessibilityHidden(true)
                 }
             }
+            // No room for both on one line at the largest text sizes.
+            if typeSize.isAccessibilitySize { cornerText }
             // On the gold fill every word is dark: white or grey text there is unreadable in dark mode.
             content.frame(maxWidth: .infinity, alignment: .topLeading)
                 .foregroundStyle(event ? AnyShapeStyle(Palette.onRecord) : AnyShapeStyle(.primary))
@@ -52,6 +52,13 @@ struct WidgetTile<Content: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(background, in: .rect(cornerRadius: Radius.xl, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var cornerText: some View {
+        if let corner {
+            Text(verbatim: corner).font(.caption.weight(.medium))
+                .foregroundStyle(event ? Palette.onRecord : Palette.ink2).maxLines(1)
+        }
     }
 
     private var background: AnyShapeStyle {
@@ -115,7 +122,7 @@ struct VerdictText: View {
             }
         }
         .font(.topsetFootnote.weight(.semibold))
-        .lineLimit(1)
+        .maxLines(1)
         .foregroundStyle(onEvent ? Palette.onRecord : colour)
     }
 
