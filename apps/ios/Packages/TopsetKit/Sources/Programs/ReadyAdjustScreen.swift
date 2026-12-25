@@ -8,6 +8,7 @@ import Training
 struct ReadyAdjustScreen: View {
     @Binding var block: BlockChoices
     let choices: [BlockChoices.Focus]
+    var program: ReadyPrograms.Program?
 
     var body: some View {
         List {
@@ -23,11 +24,18 @@ struct ReadyAdjustScreen: View {
             }
             Section {
                 Picker("Length", selection: $block.weeks) {
-                    ForEach(BlockChoices.weekOptions, id: \.self) { Text("\($0) weeks").tag($0) }
+                    ForEach(program.map(ReadyProgram.weekOptions) ?? BlockChoices.weekOptions, id: \.self) {
+                        Text("\($0) weeks").tag($0)
+                    }
                 }
                 .listRowBackground(Palette.surface1)
             } footer: {
-                Text("Week \(block.weeks) is a deload to clear fatigue.")
+                let lighter = program.map { ReadyProgram.lighterWeeks(block.weeks, of: $0) } ?? [block.weeks]
+                if lighter.count > 1 {
+                    Text("Weeks \(lighter.map(String.init).formatted(.list(type: .and))) are deloads to clear fatigue.")
+                } else {
+                    Text("Week \(block.weeks) is a deload to clear fatigue.")
+                }
             }
         }
         .pickerStyle(.menu)

@@ -6072,6 +6072,104 @@
       }
     },
     {
+      "name": "percent of the lifter's own max: that weight, whatever was lifted",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "rpe": null,
+          "target": {
+            "kind": "pct_e1rm",
+            "pct": 85,
+            "max_lb": 315
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 235,
+                "reps": 5,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 235,
+                "reps": 5,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 235,
+                "reps": 5,
+                "rpe": null
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 185,
+        "e1rm_lb": 300
+      },
+      "expected": {
+        "load_lb": 265,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "85% of your 315 max.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "percent of the lifter's own max, first time",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "rpe": null,
+          "target": {
+            "kind": "pct_e1rm",
+            "pct": 65,
+            "max_lb": 315
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [],
+        "current_load_lb": 185,
+        "e1rm_lb": null
+      },
+      "expected": {
+        "load_lb": 200,
+        "decision": "first_time",
+        "sets_delta": 0,
+        "because": "65% of your 315 max.",
+        "rule_applied": "double"
+      }
+    },
+    {
       "name": "timed slot: a fixed time held on every set stays there",
       "input": {
         "rule": {

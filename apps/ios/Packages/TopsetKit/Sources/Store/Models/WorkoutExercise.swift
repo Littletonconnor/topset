@@ -20,6 +20,12 @@ public final class WorkoutExercise {
     public var rpeMin: Double?
     public var rpeMax: Double?
     public var targetLoadLb: Double?
+    /// In a program written in percents: the percent today's weight is, of the
+    /// lifter's max then. Nil for a weight that came from anywhere else.
+    public var percent: Double?
+    public var maxLb: Double?
+    /// The last working set goes past its reps while there are some left.
+    public var amrapLast = false
     /// For a hold, carry or piece of cardio: the seconds and metres it aims
     /// for. Nil for lifts counted in reps.
     public var secondsMin: Double?
@@ -96,6 +102,9 @@ public final class WorkoutExercise {
         rpeMin = lift.rpeMin
         rpeMax = lift.rpeMax
         targetLoadLb = lift.targetLoadLb
+        percent = lift.percent
+        maxLb = lift.maxLb
+        amrapLast = lift.amrapLast
         secondsMin = lift.secondsMin
         secondsMax = lift.secondsMax
         metresMin = lift.metresMin

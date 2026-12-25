@@ -30,6 +30,7 @@ extension SlotEditorSheet {
     /// The footer line under the prescription, for the range it plans.
     var rangeNote: String? {
         switch draft.target {
+        case .percentOfE1RM: nil
         case .time: String(localized: "Add time each workout until every set reaches the top of the range.")
         case .distance: String(localized: "Each workout aims to beat the last.")
         default:
@@ -80,7 +81,7 @@ extension SlotEditorSheet {
     private var loadingType: LoadingType { exercise?.loadingType ?? .barbell }
 
     /// Push-ups, pull-ups, dips: weight is what's added to bodyweight.
-    private var isBodyweight: Bool { loadingType == .bodyweight && !isAssisted }
+    var isBodyweight: Bool { loadingType == .bodyweight && !isAssisted }
 
-    private var isAssisted: Bool { exercise?.tracking == .assistedReps }
+    var isAssisted: Bool { exercise?.tracking == .assistedReps }
 }

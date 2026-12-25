@@ -80,7 +80,9 @@ public enum PlanProgression: Hashable, Sendable {
 /// What a prescription's load aims at.
 public enum LoadTarget: Hashable, Sendable {
     case load(lb: Double)
-    case percentOfE1RM(Double)
+    /// A percent of the lifter's max for the lift, which holds until it steps
+    /// up; `maxLb` is nil until their own sets give one.
+    case percentOfE1RM(Double, maxLb: Double? = nil)
     /// Pick a load that lands the prescribed RPE.
     case rpe
     case bodyweight(addedLb: Double?)

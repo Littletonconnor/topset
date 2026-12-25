@@ -3475,12 +3475,28 @@
                                   "pct": {
                                     "type": "number",
                                     "minimum": 40,
-                                    "maximum": 100
+                                    "maximum": 100,
+                                    "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                  },
+                                  "max_lb": {
+                                    "default": null,
+                                    "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "kind",
-                                  "pct"
+                                  "pct",
+                                  "max_lb"
                                 ],
                                 "additionalProperties": false
                               },
@@ -5479,7 +5495,22 @@
                                   "pct": {
                                     "type": "number",
                                     "minimum": 40,
-                                    "maximum": 100
+                                    "maximum": 100,
+                                    "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                  },
+                                  "max_lb": {
+                                    "default": null,
+                                    "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -6523,7 +6554,22 @@
                                   "pct": {
                                     "type": "number",
                                     "minimum": 40,
-                                    "maximum": 100
+                                    "maximum": 100,
+                                    "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                  },
+                                  "max_lb": {
+                                    "default": null,
+                                    "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -7158,7 +7204,22 @@
                                 "pct": {
                                   "type": "number",
                                   "minimum": 40,
-                                  "maximum": 100
+                                  "maximum": 100,
+                                  "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                },
+                                "max_lb": {
+                                  "default": null,
+                                  "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -7452,7 +7513,22 @@
                                 "pct": {
                                   "type": "number",
                                   "minimum": 40,
-                                  "maximum": 100
+                                  "maximum": 100,
+                                  "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                },
+                                "max_lb": {
+                                  "default": null,
+                                  "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -7928,7 +8004,22 @@
                                 "pct": {
                                   "type": "number",
                                   "minimum": 40,
-                                  "maximum": 100
+                                  "maximum": 100,
+                                  "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                },
+                                "max_lb": {
+                                  "default": null,
+                                  "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -8524,7 +8615,22 @@
                                       "pct": {
                                         "type": "number",
                                         "minimum": 40,
-                                        "maximum": 100
+                                        "maximum": 100,
+                                        "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                      },
+                                      "max_lb": {
+                                        "default": null,
+                                        "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                        "anyOf": [
+                                          {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [

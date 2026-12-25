@@ -40,11 +40,16 @@ final class ProgramFinder {
         return true
     }
 
+    private var weeks: Int {
+        let asked = input?.weeks ?? BlockChoices.defaultWeeks
+        return ready.map { ReadyProgram.weeks(asked, of: $0.program) } ?? asked
+    }
+
     /// The muscles to bring up and the length, as Focus and length shows them.
     var block: BlockChoices {
         BlockChoices(
             goal: ready?.program.goal ?? .general, focus: input?.focus ?? [], weekdays: input?.weekdays ?? [],
-            sessionMinutes: input?.sessionMinutes, weeks: input?.weeks ?? BlockChoices.defaultWeeks)
+            sessionMinutes: input?.sessionMinutes, weeks: weeks)
     }
 
     /// Fits the same program again with muscles to bring up or another length.

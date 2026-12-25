@@ -25,6 +25,7 @@ public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
 enum NextTarget {
     static func baseTarget(_ input: NextTargetInput) -> NextTargetResult {
         let applied = input.rule.kind
+        if let percent = ofMax(input, applied) { return percent }
         if let measured = timeOrDistance(input, applied) { return measured }
         let last = input.history.first
         if last?.deload ?? false {
@@ -42,6 +43,15 @@ enum NextTarget {
             return autoregulated(input, lifted: lifted, load: fromE1rm, applied)
         }
         return byRule(input.rule, input, lifted: lifted)
+    }
+
+    /// A percent of a max the lifter has set: that, whatever the last session was. The max moves, not the weight.
+    private static func ofMax(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied) -> NextTargetResult? {
+        guard case .percentOfE1RM(let pct, let max?) = input.prescription.target else { return nil }
+        let load = Loads.snap(max * pct / 100, loadingType: input.loadingType, gym: input.gym, mode: .down)
+        return input.result(
+            load: load, input.history.isEmpty ? .firstTime : .hold,
+            "\(decimalText(pct))% of your \(loadText(max)) max.", applied)
     }
 
     /// Holds, carries and cardio: their own rules, or the plan again when the
@@ -76,7 +86,7 @@ enum NextTarget {
         let prescription = input.prescription
         let raw: Double
         switch prescription.target {
-        case .percentOfE1RM(let pct):
+        case .percentOfE1RM(let pct, _):
             raw = e1rm * pct / 100
         case .rpe:
             let top = prescription.rpe?.max ?? 8
@@ -115,7 +125,7 @@ enum NextTarget {
     ) -> NextTargetResult {
         let decision: NextTargetResult.Decision = load > lifted ? .addLoad : load < lifted ? .drop : .hold
         let how =
-            if case .percentOfE1RM(let pct) = input.prescription.target {
+            if case .percentOfE1RM(let pct, _) = input.prescription.target {
                 "\(decimalText(pct))% is \(loadText(load))"
             } else {
                 "\(loadText(load)) should land your RPE"

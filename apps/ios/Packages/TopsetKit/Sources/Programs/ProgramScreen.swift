@@ -116,6 +116,7 @@ struct ProgramScreen: View {
                 }
                 if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
                 weekFollowUp
+                maxesSection
                 if let change {
                     WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
                 }

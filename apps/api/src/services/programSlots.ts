@@ -24,7 +24,7 @@ import type { LoggedSession } from "./history.ts";
 import type { Setup } from "./setup.ts";
 
 export interface SlotContext {
-  readonly version: Pick<ProgramVersion, "progression" | "deload">;
+  readonly version: Pick<ProgramVersion, "progression" | "deload" | "ramp">;
   readonly setup: Setup;
   readonly lifts: LiftHistory;
   /** This program's completed sessions, oldest first. */
@@ -143,12 +143,14 @@ function slotHistory(slot: Prescription, context: SlotContext): MathExposure[] {
     .toReversed();
 }
 
-function deloadNext(context: SlotContext) {
+function deloadNext(slot: Prescription, context: SlotContext) {
   const deload = context.version.deload;
   if (deload === null || context.nextWeek === null || !deload.weeks.includes(context.nextWeek)) {
     return null;
   }
-  return { sets_delta: deload.sets_delta, load_pct: deload.load_pct };
+  // A percent in a ramping program already has its lighter week written in.
+  const isWritten = context.version.ramp && slot.target.kind === "pct_e1rm";
+  return { sets_delta: deload.sets_delta, load_pct: isWritten ? 0 : deload.load_pct };
 }
 
 /** What the slot's progression rule gives next, or null for an exercise outside the catalog. */
@@ -177,7 +179,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     e1rm_lb: context.lifts.get(slot.exercise_id)?.at(-1)?.e1rm_lb ?? null,
     gym: context.setup.gym,
     steps: context.setup.settings.steps_lb,
-    deload_next: deloadNext(context),
+    deload_next: deloadNext(slot, context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
     linear: linearFor(context.experience, exercise),
     rating_offset: offsetFor(context),

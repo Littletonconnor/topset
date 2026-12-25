@@ -37,12 +37,13 @@ public enum PlanText {
         return setsAndReps(prescription) + target
     }
 
-    /// "185 lb", "BW + 25 lb", "RPE 8", "75% of est. max", or nil when there is nothing to say.
+    /// "185 lb", "BW + 25 lb", "RPE 8", "85% of 315", or nil when there is nothing to say.
     public static func load(_ prescription: Prescription, effort: EffortScale = .current) -> String? {
         switch prescription.target {
         case .load(let lb): "\(loadLabel(lb))"
         case .bodyweight(let added): added.map { "BW + \(loadLabel($0))" } ?? "BW"
-        case .percentOfE1RM(let pct): "\(decimalText(pct))% of est. max"
+        case .percentOfE1RM(let pct, let max):
+            max.map { MaxText.percent(pct, of: $0) } ?? String(localized: "\(decimalText(pct))% of your max")
         case .rpe: prescription.rpe.map { effort.rated($0.max) }
         case .time(_, _, let load), .distance(_, _, let load, _): load.map { loadLabel($0) }
         case .assisted(let help): "−\(loadLabel(help)) help"

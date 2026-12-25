@@ -25,7 +25,10 @@ extension WorkoutLog {
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         var progress = Self.progress(before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout))
         // A lighter session, or a lift coming back from something that hurt, stays light: an easy set is the plan.
-        progress.learning = learning && !workout.deload && !SoreLift.resting(defaults).contains(exercise.exerciseID)
+        // A percent stays the percent: only its max moves, and only between workouts.
+        progress.learning =
+            learning && !workout.deload && exercise.maxLb == nil
+            && !SoreLift.resting(defaults).contains(exercise.exerciseID)
         let next = InSession.nextSetLoad(
             after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
             progress: progress,

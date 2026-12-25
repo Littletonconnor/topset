@@ -11,6 +11,9 @@ extension WeightUnit {
 }
 
 extension Profile {
+    /// The gym weights round to: the lifter's default one, or the usual plates.
+    public var gym: GymInput { current()?.defaultGym?.input ?? WeightUnit.current.standardGym }
+
     /// Switches the unit loads read in. Logged sets keep their values; gyms and
     /// weight steps move to the nearest usual equipment in the new unit, so a
     /// lifter who switches to kilograms gets a 20 kg bar and kilogram plates.

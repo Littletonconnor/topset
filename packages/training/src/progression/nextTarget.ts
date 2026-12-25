@@ -5,6 +5,7 @@ import { isMeasured, measuredTarget } from "./measured.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
+import { percentOfMax } from "./percentOfMax.ts";
 import { aiFallsBack, e1rmLoad, plannedLoad } from "./targetLoad.ts";
 import type { NextTargetInput, NextTargetResult, ProgressionRule } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -128,6 +129,10 @@ function fromDeload(input: NextTargetInput, applied: Applied): NextTargetResult 
 
 function baseTarget(input: NextTargetInput): NextTargetResult {
   const applied: Applied = input.rule.kind;
+  const percent = percentOfMax(input, applied);
+  if (percent !== null) {
+    return percent;
+  }
   const measured = timeOrDistance(input, applied);
   if (measured !== null) {
     return measured;

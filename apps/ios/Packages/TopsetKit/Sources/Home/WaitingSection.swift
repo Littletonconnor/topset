@@ -109,6 +109,14 @@ extension WaitingItem {
             open: open)
     }
 
+    /// Maxes ready to step up after the weeks they held for.
+    static func maxSteps(_ steps: MaxSteps, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "max-steps", title: MaxText.title(steps), detail: MaxText.detail(steps),
+            button: String(localized: "See"), mark: ExerciseIcon(steps.lead?.id ?? "", size: WaitingRow.mark),
+            open: open)
+    }
+
     /// Body weight off its pace, a goal that is over, or the offer of one.
     static func weight(_ ask: WeightAsk, open: @escaping () -> Void) -> WaitingItem {
         let words: (title: String, detail: String) =

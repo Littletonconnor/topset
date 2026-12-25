@@ -89,6 +89,10 @@ public struct HomeScreen: View {
     @State var ownSets: OwnSetsFind?
     /// When the lifter last answered that, so its row leaves Today.
     @AppStorage(OwnSetsMemory.changedAtKey) var ownSetsChangedAt = 0.0
+    /// Maxes ready to step up, in a program written in percents.
+    @State var maxSteps: MaxSteps?
+    /// The last stretch the lifter kept their maxes after, so its row leaves Today.
+    @AppStorage(MaxSteps.answeredKey) var maxStepsAnswered = ""
     /// Set when a what’s-next answer is saved, so its row leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
@@ -188,6 +192,7 @@ public struct HomeScreen: View {
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await rebuild() }
             .task(id: ownSetsKey) { ownSets = await OwnSetsReader.due(in: context.container, at: now) }
+            .task(id: maxStepsKey) { maxSteps = await MaxSteps.due(in: context.container, at: now) }
             .onChange(of: recapsOpened) { highlights = found() }
             .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }

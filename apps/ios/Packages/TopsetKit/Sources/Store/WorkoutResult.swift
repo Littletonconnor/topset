@@ -47,6 +47,8 @@ public struct WorkoutResult: Hashable, Sendable {
         /// A new lifter's barbell compound: it adds weight once every set hits
         /// its reps, not the top of the range.
         public var linear: Bool
+        /// The program names the weight as a percent of the lifter's max, so no reps today add to it.
+        public var isPercent = false
         public var id: String { exerciseID }
 
         public init(

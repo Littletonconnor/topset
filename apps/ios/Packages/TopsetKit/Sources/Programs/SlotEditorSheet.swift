@@ -15,7 +15,9 @@ struct SlotEditorSheet: View {
     let onSave: (Prescription) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
+    /// The lift's max: the plan's, else worked out from the lifter's sets as the sheet opens.
+    @State var maxLb: Double?
     @State var draft: Prescription
     let original: Prescription
 
@@ -60,6 +62,7 @@ struct SlotEditorSheet: View {
                 }
             }
             .cue(.selection, trigger: draft)
+            .onAppear(perform: findMax)
             .onChange(of: keepsStyle) { _, keeps in draft = Self.clearingStyle(draft, takes: keeps) }
         }
         .presentationDetents([.large])
@@ -102,19 +105,11 @@ struct SlotEditorSheet: View {
                 }
             }
             .tint(Palette.ink2)
-            if takesLoad {
-                Toggle(loadToggleTitle, isOn: hasLoad).tint(Palette.accent)
-            }
-            if takesLoad, hasLoad.wrappedValue {
-                NumberField(
-                    loadFieldTitle, value: load, unit: WeightUnit.current.symbol,
-                    scale: WeightUnit.current.fromPounds(1),
-                    in: 0...1500)
-            }
+            loadRows
         } header: {
             InfoHeader("Rest and effort", topic: .rpe)
         } footer: {
-            if draft != original { Text(verbatim: changeNote) }
+            if let note { Text(verbatim: note) }
         }
     }
 

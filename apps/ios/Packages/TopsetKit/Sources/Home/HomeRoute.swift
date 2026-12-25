@@ -46,6 +46,8 @@ public enum HomeRoute: Equatable, Sendable {
     case wayBack(exerciseID: String)
     /// The number of sets a muscle did best on, with how to go back to it.
     case ownSets(OwnSetsFind)
+    /// Maxes that step up after the weeks they held for.
+    case maxSteps(MaxSteps)
     /// The finished program again, from next Monday.
     case startAgain
     /// How a finished week of the running program went, on its page.

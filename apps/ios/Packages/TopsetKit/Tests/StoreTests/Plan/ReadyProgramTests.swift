@@ -37,7 +37,7 @@ struct ReadyProgramTests {
 
     @Test("five building weeks, then a deload; every slot has a key and an RPE")
     func block() throws {
-        for program in ReadyProgram.all {
+        for program in ReadyProgram.all where !program.isByPercent {
             let plan = try #require(ReadyProgram.make(program, for: input(days: four))).plan
             #expect(plan.weeks == 6)
             #expect(plan.deload?.weeks == [6])
@@ -47,6 +47,32 @@ struct ReadyProgramTests {
             #expect(Set(slots.map(\.slotKey)).count == slots.count)
             #expect(slots.allSatisfy { Catalog.exercise($0.exerciseID) != nil })
         }
+    }
+
+    @Test("Strong by Percent runs its four big lifts on a max, four weeks at a time")
+    func byPercent() throws {
+        let program = try #require(ReadyProgram.all.first { $0.id == "strong-by-percent" })
+        let plan = try #require(ReadyProgram.make(program, for: input(days: four))).plan
+        #expect(plan.weeks == 8)
+        #expect(plan.deload?.weeks == [4, 8])
+        #expect(plan.percentLifts == ["back-squat", "barbell-bench-press", "deadlift", "overhead-press"])
+        for slot in plan.days.flatMap(\.prescriptions) {
+            #expect((slot.target.percent == nil) == (slot.rpe != nil))
+            #expect((slot.target.percent == nil) == !slot.amrapLast)
+        }
+        var short = input(days: four)
+        short.weeks = 4
+        #expect(ReadyProgram.make(program, for: short)?.plan.deload?.weeks == [4])
+    }
+
+    @Test("a gym with no bar gets Strong by Percent on dumbbells, by effort")
+    func byPercentWithoutABar() throws {
+        let program = try #require(ReadyProgram.all.first { $0.id == "strong-by-percent" })
+        let plan = try #require(
+            ReadyProgram.make(program, for: input(days: four, equipment: [.dumbbell, .bench, .cable, .machine]))
+        ).plan
+        #expect(plan.percentLifts.isEmpty)
+        #expect(plan.days.flatMap(\.prescriptions).allSatisfy { ($0.reps?.max ?? 0) > ($0.reps?.min ?? 0) })
     }
 
     @Test("workouts land on the lifter's own days, spaced through the week")

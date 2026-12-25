@@ -25,7 +25,7 @@ extension WorkoutLog {
     }
 
     private var gymInput: GymInput {
-        Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        Profile(context: context).gym
     }
 
     /// A top set's back-offs from what it showed today: the sets still at

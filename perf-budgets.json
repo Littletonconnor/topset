@@ -242,6 +242,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/FinishWeekTests.swift"
     },
     {
+      "id": "max_steps",
+      "path": "Today: the maxes of a program written in percents, once the weeks they held for are over",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty reads on a context of their own, with a year of workouts in the store and four weeks of the program done, after one untimed read",
+      "reason": "It runs after each workout and when Today opens on a new day, off the main actor, so it costs no frame. 50 ms in a Debug simulator build keeps the row on Today before the lifter has read past the workout.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/MaxStepsTests.swift"
+    },
+    {
       "id": "missed_day",
       "path": "Today: this week's missed workout and the best thing to do about it",
       "limit": 50,

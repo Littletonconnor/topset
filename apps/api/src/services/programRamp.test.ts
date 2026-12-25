@@ -59,6 +59,39 @@ describe("a ramping program's week", () => {
     expect(bench === undefined ? null : rampedSlot(bench, ramped)).toMatchObject({ sets: 4, rpe: { min: 8, max: 9 } });
   });
 
+  test("a percent names the heaviest week; the week runs at its own percent and reps, of the same max", () => {
+    const squat = ProgramDay.parse({
+      ...push,
+      prescriptions: [
+        {
+          slot_key: "push.1",
+          exercise_id: "back-squat",
+          sets: 3,
+          reps: { min: 3, max: 3 },
+          amrap_last: true,
+          target: { kind: "pct_e1rm", pct: 85, max_lb: 315 },
+        },
+      ],
+    });
+    const deload = { weeks: [4], sets_delta: -1, load_pct: -10 };
+    const week = (at: number) => {
+      const ramped = rampedWeek({
+        version: { days: [squat], weeks: 4, deload, ramp: true },
+        block: { start: "2026-11-02", weeks: 4, deload_weeks: [4] },
+        sessions: [],
+        week: at,
+      });
+      return squat.prescriptions.map((slot) => rampedSlot(slot, ramped)).at(0);
+    };
+    expect(week(1)).toMatchObject({
+      reps: { min: 5, max: 5 },
+      amrap_last: false,
+      target: { kind: "pct_e1rm", pct: 75, max_lb: 315 },
+    });
+    expect(week(3)).toMatchObject({ reps: { min: 3, max: 3 }, amrap_last: true, target: { pct: 85 } });
+    expect(week(4)).toMatchObject({ target: { pct: 65, max_lb: 315 } });
+  });
+
   test("a program that doesn't ramp runs as written", () => {
     expect(rampedWeek({ version: { ...version, ramp: false }, block, sessions, week: 3 })).toBeNull();
   });

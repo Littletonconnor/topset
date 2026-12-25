@@ -31,6 +31,7 @@ extension WorkoutSummaryText {
     /// Today against the plan: "3 of 4 sets done.", "All 3 sets at 7, under the 8–10 range."
     static func why(_ next: WorkoutResult.NextTime, effort scale: EffortScale = .rpe) -> String {
         let because = scale.reworded(next.because)
+        if next.isPercent { return because }
         // Held by the rule, yet heavier than today: the first workout after a
         // deload, which only the rule's own line explains.
         if next.decision == .hold, case .up = change(next) { return because }
@@ -60,7 +61,8 @@ extension WorkoutSummaryText {
     /// What earns the next jump, or what comes after one: "To add weight",
     /// "All 4 sets at 6 reps, RPE 8 or easier." Nil when there's nothing to add.
     static func goal(_ next: WorkoutResult.NextTime, effort scale: EffortScale = .rpe) -> Goal? {
-        guard next.measure == nil, !assisted(next), let range = next.reps, (next.loadLb ?? 0) > 0 else { return nil }
+        guard next.measure == nil, !next.isPercent, !assisted(next), let range = next.reps, (next.loadLb ?? 0) > 0
+        else { return nil }
         // A new lifter's barbell lift adds weight at the bottom of its range.
         let high = Int(next.linear ? range.min : range.max)
         switch next.decision {

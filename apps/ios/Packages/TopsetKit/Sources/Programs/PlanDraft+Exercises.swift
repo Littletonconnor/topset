@@ -51,6 +51,11 @@ extension PlanDraft {
             exercise, reps: prescription.reps, fallback: startingReps(exercise), loadLb: startingLoad(exercise.id))
         prescription.exerciseID = exercise.id
         prescription.reps = start.reps
+        if prescription.target.percent != nil {
+            // The percent and its last set belong to the old lift's max.
+            prescription.amrapLast = false
+            prescription.rpe = prescription.rpe ?? WireRange(min: 8, max: 8)
+        }
         prescription.target = start.target
         update(prescription)
     }

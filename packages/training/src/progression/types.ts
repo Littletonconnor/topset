@@ -10,7 +10,7 @@ export type ProgressionRule =
 /** Target from program.ts. */
 export type Target =
   | { readonly kind: "load"; readonly load_lb: number }
-  | { readonly kind: "pct_e1rm"; readonly pct: number }
+  | { readonly kind: "pct_e1rm"; readonly pct: number; readonly max_lb?: number | null }
   | { readonly kind: "rpe" }
   | { readonly kind: "bodyweight"; readonly added_lb?: number | null }
   | {
