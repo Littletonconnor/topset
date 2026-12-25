@@ -125,7 +125,7 @@ struct ProgramCard: View {
                 ? "Starts \(calendar.firstDay.formatted(.dateTime.month(.abbreviated).day()))"
                 : "Starts \(weekday) · \(when)"
         }
-        return "Week \(calendar.currentWeek(now: now)) of \(calendar.weeks)"
+        return calendar.weekText(calendar.currentWeek(now: now))
     }
 
     /// The first day before the program starts; once running, today's day

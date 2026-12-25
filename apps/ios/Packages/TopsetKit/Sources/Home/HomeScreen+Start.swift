@@ -9,8 +9,8 @@ extension HomeScreen {
     var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, opening: opening, short: short.workout, time: shortTime, beat: beat, bar: bar,
-            onRoute: onRoute
+            isEasyWeek: data.program?.isEasy == true, hasAI: !connections.isEmpty, opening: opening,
+            short: short.workout, time: shortTime, easy: easySets, beat: beat, bar: bar, onRoute: onRoute
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
@@ -32,7 +32,7 @@ extension HomeScreen {
     @ViewBuilder
     var pinnedStart: some View {
         if built, running.isEmpty, TodayCard.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: !connections.isEmpty, time: shortTime, onRoute: onRoute)
+            TodayActions(today: today, hasAI: !connections.isEmpty, time: shortTime, easy: easySets, onRoute: onRoute)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }

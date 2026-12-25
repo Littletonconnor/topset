@@ -69,6 +69,8 @@ public struct HomeScreen: View {
     @State var opening: OpeningDay?
     /// The times today's workout can be cut to, the one picked, and the workout it leaves.
     @State var short = ShortState()
+    /// The workout the lifter asked to do in full after time away, "day/2026-12-28".
+    @State var wholeDay: String?
     /// This week's plates, for the bar on Today's card.
     @State var bar: FinishWeek?
     /// The set to beat today, under its lift in Today's lineup.

@@ -289,7 +289,7 @@ users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10
 - [x] 🤖 After the first month, what changed since day one: Your first month
       on Today, then in History's calendar.
 - [ ] 🤖 Reminders at the time the lifter usually trains.
-- [ ] 🤖 After weeks off, the plan and the welcome ease back in, as the
+- [x] 🤖 After weeks off, the plan and the welcome ease back in, as the
       weights already do.
 
 Also here: Notifications, the rest of the redesign.

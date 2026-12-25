@@ -43,14 +43,14 @@ struct HomeTodayTests {
         #expect(today.lineupDay?.name == "Lower")
     }
 
-    @Test("back from a break, the week to pick up comes before the day the calendar says")
+    @Test("back from a break, the program goes on today with the next day of its week")
     func layoff() {
         let layoff = Layoff(week: 1, of: 8)
         let today = HomeToday.resolve(
             program: plan, calendar: calendar, log: ProgramLog(programID: "prg", logged: []),
             at: HomeToday.Moment(now: date(30), layoff: layoff))
         #expect(today == .back(layoff, day: plan.days[0]))
-        #expect(today.lineupDay == nil)
+        #expect(today.lineupDay == plan.days[0])
     }
 
     @Test("before the start date it previews the first day")

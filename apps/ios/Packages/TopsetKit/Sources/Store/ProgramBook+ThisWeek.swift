@@ -31,13 +31,19 @@ extension ProgramBook {
     }
 
     /// The day as it runs this week: a ramping program's sets and RPE, then its overrides.
-    public func thisWeek(_ day: ProgramDay, in program: Program, at date: Date = .now) -> SessionPlan {
+    /// - Parameter allSets: the lifter wants the whole workout in an easy week.
+    public func thisWeek(
+        _ day: ProgramDay, in program: Program, at date: Date = .now, allSets: Bool = false
+    ) -> SessionPlan {
         guard let week = program.calendar?.week(of: date) else { return SessionPlan(day: day, changes: []) }
-        return sessionPlan(day, in: program, week: week)
+        return sessionPlan(day, in: program, week: week, allSets: allSets)
     }
 
     /// The day as it runs in one week of the program.
-    func sessionPlan(_ day: ProgramDay, in program: Program, week: Int) -> SessionPlan {
+    func sessionPlan(_ day: ProgramDay, in program: Program, week: Int, allSets: Bool = false) -> SessionPlan {
+        if !program.resumes.isEmpty, program.calendar?.isEasy(week: week) == true {
+            return easyPlan(day, in: program, week: week, allSets: allSets)
+        }
         // A planned deload week runs lighter and shorter before the week's own changes.
         let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
         let changes = program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes)
@@ -53,6 +59,29 @@ extension ProgramBook {
             // A ramping program's percents have their lighter week written in.
             deload: deload != nil, percentsWritten: program.current?.plan.ramp == true ? deload?.loadPct ?? 0 : 0,
             days: days.map { ramped($0, in: program, week: week) })
+    }
+
+    /// The day as an easy week runs it: the week the program goes on with, at two sets of each lift. Neither the
+    /// deload nor the ramp of the week it stands in for applies.
+    /// - Parameter easy: the easy week, which has no changes of its own before it starts.
+    func easyPlan(_ day: ProgramDay, in program: Program, week easy: Int, allSets: Bool) -> SessionPlan {
+        let isOn = program.calendar?.isEasy(week: easy) == true
+        let changes = isOn ? program.overrides(week: easy, dayKey: day.dayKey).flatMap(\.changes) : []
+        let week = min(easy + 1, program.current?.plan.weeks ?? easy)
+        let days = program.current?.plan.days.map { ramped($0, in: program, week: week) } ?? []
+        var plan = SessionPlan(day: ramped(day, in: program, week: week), changes: changes, days: days)
+        if !allSets { plan.ease() }
+        return plan
+    }
+
+    /// The day as it opens for a lifter just back, before the program is picked up.
+    func plan(_ day: ProgramDay, backFrom layoff: Layoff, in program: Program, allSets: Bool) -> SessionPlan {
+        guard !layoff.isLighter else {
+            return easyPlan(day, in: program, week: layoff.easyWeek, allSets: allSets)
+        }
+        var plan = sessionPlan(day, in: program, week: layoff.week)
+        if !allSets { plan.ease() }
+        return plan
     }
 
     /// The change-log line that added an override, for undoing it from the day.

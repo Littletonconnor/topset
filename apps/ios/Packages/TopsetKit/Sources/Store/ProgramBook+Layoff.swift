@@ -1,15 +1,18 @@
+import Contracts
 import Foundation
 import SwiftData
 import Training
 
 /// Coming back after a break: two weeks without a workout while a program
 /// runs. The program waits where it was, so the lifter picks a week up again
-/// rather than returning to one they never trained for.
+/// rather than returning to one they never trained for. The first workout back
+/// has two sets of each lift; after more than four weeks, so does a whole extra
+/// week, at lighter weights.
 public struct Layoff: Equatable, Sendable {
     /// The program week to pick up at, and how many the program has.
     public let week: Int
     public let weeks: Int
-    /// True once the break is long enough that every first load back is lighter.
+    /// True once the break is long enough that every first load back is lighter, and an easy week comes first.
     public let isLighter: Bool
 
     public init(week: Int, of weeks: Int, isLighter: Bool = false) {
@@ -17,11 +20,14 @@ public struct Layoff: Equatable, Sendable {
         self.weeks = weeks
         self.isLighter = isLighter
     }
+
+    /// The week a long break's easy one stands in for: done before the break, so the easy one is extra.
+    var easyWeek: Int { max(1, week - 1) }
 }
 
 extension ProgramBook {
     /// Days without a workout before Today offers to pick the program up again.
-    static let layoffDays = 14
+    public static let layoffDays = 14
 
     /// The break the lifter is coming back from, or nil while they train,
     /// before the program starts, and once a program was all but finished.
@@ -39,21 +45,26 @@ extension ProgramBook {
     }
 
     /// Picks the running program up after a break: the week `layoff` names
-    /// starts today, and the days away count in no week.
+    /// starts today, or after a long one an easy week first, in the place of the
+    /// week before it. The days away count in no week. The workout that starts it does this itself.
     public func pickUp(_ program: Program, on day: Date = .now) {
         guard let layoff = layoff(of: program, at: day), let calendar = program.calendar,
             let last = lastTrained(in: calendar)
         else { return }
-        carryOn(program, from: layoff.week, stoppedOn: last, on: day)
+        let easy = layoff.isLighter
+        let week = easy ? layoff.easyWeek : layoff.week
+        program.resumes.append(ProgramResume(stopped: last, resumed: day, week: week, easy: easy))
         program.updatedAt = day
         upload(program, at: day)
         save()
-        Diagnostics.note("program picked up after a break", area: "programs", ["week": .int(layoff.week)])
+        Diagnostics.note(
+            "program picked up after a break", area: "programs",
+            ["week": .int(layoff.week), "easy_week": .bool(easy)])
     }
 
     /// The last day the program was trained on: the newest workout of any
     /// kind, or the day the program last started when none came after it.
-    private func lastTrained(in calendar: ProgramCalendar) -> Date? {
+    func lastTrained(in calendar: ProgramCalendar) -> Date? {
         var descriptor = WorkoutQuery.completed()
         descriptor.fetchLimit = 1
         let newest = Diagnostics.attempt { try context.fetch(descriptor) }?.first?.startedAt

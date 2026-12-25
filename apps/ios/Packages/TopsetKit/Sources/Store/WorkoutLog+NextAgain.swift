@@ -14,12 +14,20 @@ public struct NextAgain: Equatable, Sendable {
     public let last: Date
     /// False for a workout the lifter never named.
     public let isNamed: Bool
+    /// Back after two weeks without a workout: two sets of each lift, unless the lifter wants them all.
+    public let isBack: Bool
 
-    public init(workoutID: String, day: ProgramDay, last: Date, isNamed: Bool = true) {
+    public init(workoutID: String, day: ProgramDay, last: Date, isNamed: Bool = true, isBack: Bool = false) {
         self.workoutID = workoutID
         self.day = day
         self.last = last
         self.isNamed = isNamed
+        self.isBack = isBack
+    }
+
+    /// The workout as it opens today.
+    public func opening(allSets: Bool) -> OpeningDay {
+        isBack && !allSets ? OpeningDay(day: day.eased, isEasy: true) : OpeningDay(day: day)
     }
 }
 
@@ -31,7 +39,7 @@ extension WorkoutLog {
     /// the newest, the one trained longest ago, so Upper follows Lower. Nil
     /// with no lifts in any.
     /// - Parameter recent: finished workouts, newest first.
-    public func nextAgain(from recent: [Workout], for athlete: Athlete?) -> NextAgain? {
+    public func nextAgain(from recent: [Workout], for athlete: Athlete?, at now: Date = .now) -> NextAgain? {
         let lifted = recent.filter { workout in
             workout.exercises.contains { entry in entry.sets.contains { $0.type.isWork && $0.isLogged } }
         }
@@ -47,7 +55,19 @@ extension WorkoutLog {
         let past = whole == last.id ? last : workout(whole) ?? last
         let day = planned(past, for: athlete)
         guard !day.prescriptions.isEmpty else { return nil }
-        return NextAgain(workoutID: past.id, day: day, last: last.startedAt, isNamed: past.name != Self.unnamed)
+        let days = LocalDay.daysBetween(newest.localDate, LocalDate.string(for: now))
+        return NextAgain(
+            workoutID: past.id, day: day, last: last.startedAt, isNamed: past.name != Self.unnamed,
+            isBack: days >= ProgramBook.layoffDays)
+    }
+
+    /// The break this workout ended, when it was two weeks or longer.
+    func daysAway(before workout: Workout) -> Int? {
+        var earlier = WorkoutQuery.completed(in: DateInterval(start: .distantPast, end: workout.startedAt))
+        earlier.fetchLimit = 1
+        guard let last = Diagnostics.attempt({ try context.fetch(earlier) })?.first else { return nil }
+        let days = LocalDay.daysBetween(last.localDate, workout.localDate)
+        return days >= ProgramBook.layoffDays ? days : nil
     }
 
     /// A past workout as a day: its lifts as `again` would start them, each one's id as its slot.
@@ -57,11 +77,11 @@ extension WorkoutLog {
 
     /// Starts the workout with this id again, or returns the one already running.
     @discardableResult
-    public func again(_ workoutID: String, for athlete: Athlete?, at date: Date = .now, minutes: Int? = nil)
-        -> Workout?
-    {
+    public func again(
+        _ workoutID: String, for athlete: Athlete?, at date: Date = .now, size: WorkoutSize = .init()
+    ) -> Workout? {
         guard let past = workout(workoutID) else { return activeWorkout() }
-        return again(past, for: athlete, at: date, minutes: minutes) ?? activeWorkout()
+        return again(past, for: athlete, at: date, size: size) ?? activeWorkout()
     }
 
     /// The lifts `again` would start with, at the sets, reps and load each opens at.

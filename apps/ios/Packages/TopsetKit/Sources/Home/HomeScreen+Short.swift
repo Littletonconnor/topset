@@ -63,7 +63,8 @@ extension HomeScreen {
             short.pick = .init(minutes: 25, dayKey: day.dayKey, on: LocalDate.string(for: now))
         }
         short.arrange(
-            today.canBeShort ? opening?.day : nil, on: LocalDate.string(for: now),
+            // Two sets of each lift is short already.
+            today.canBeShort && opening?.isEasy != true ? opening?.day : nil, on: LocalDate.string(for: now),
             focus: activeProgram?.current?.plan.focus ?? [])
     }
 }
@@ -72,7 +73,7 @@ extension HomeToday {
     /// A workout to do today, which can be cut to the time there is.
     var canBeShort: Bool {
         switch self {
-        case .today, .upNext, .again: true
+        case .today, .upNext, .again, .back: true
         default: false
         }
     }

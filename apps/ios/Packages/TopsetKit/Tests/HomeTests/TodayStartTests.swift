@@ -61,6 +61,12 @@ struct TodayStartTests {
         #expect(TodayStart.resolve(in: context, now: now) == .choose)
     }
 
+    @Test("back after weeks away, starts the program again even on a rest day")
+    func back() {
+        program([.mon, .fri], startOn: now.addingTimeInterval(-30 * 86_400))
+        #expect(startedDay() == "Day 2")
+    }
+
     @Test("a program on any days starts the first day still to do")
     func anyDays() {
         program([nil, nil], startOn: now)

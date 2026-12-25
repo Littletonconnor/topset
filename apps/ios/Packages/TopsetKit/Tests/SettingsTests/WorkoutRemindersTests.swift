@@ -16,6 +16,14 @@ struct WorkoutRemindersTests {
         #expect(WorkoutReminders.title(.init(at: .now, day: nil)) == "Workout today")
     }
 
+    @Test("after two weeks away it offers the easier workout, and says how short it is")
+    func easier() {
+        let push = WorkoutReminderPlan.Reminder(at: .now, day: "Push A", easyMinutes: 35)
+        #expect(WorkoutReminders.title(push) == "An easier Push A")
+        #expect(WorkoutReminders.body(push) == "Two sets a lift, about 35 min")
+        #expect(WorkoutReminders.title(.init(at: .now, day: nil, easyMinutes: 35)) == "An easier workout")
+    }
+
     @Test("a picked time round-trips through minutes after midnight")
     func roundTrip() {
         var calendar = Calendar(identifier: .gregorian)

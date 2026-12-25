@@ -46,6 +46,8 @@ extension ProgramBook {
         else { return nil }
         let stopped = max(1, calendar.week(of: date))
         guard stopped <= calendar.weeks else { return nil }
+        // Left again in an easy week: the week it led to is still the one to go on from.
+        if calendar.isEasy(week: stopped) { return stopped < calendar.weeks ? stopped + 1 : nil }
         let first = calendar.firstDate(week: stopped)
         let last = calendar.lastDate(week: stopped).addingTimeInterval(86_400)
         let programID: String? = program.id
@@ -70,7 +72,7 @@ extension ProgramBook {
         stopActive(besides: program, at: date)
         let stopped = program.endedAt ?? date
         if weeks.week(of: day) != week || weeks.isStopped(on: day) {
-            carryOn(program, from: week, stoppedOn: stopped, on: day)
+            program.resumes.append(ProgramResume(stopped: stopped, resumed: day, week: week))
         }
         program.status = .active
         program.endedAt = nil
@@ -78,15 +80,6 @@ extension ProgramBook {
         upload(program, at: date)
         save()
         Diagnostics.note("program resumed", area: "programs", ["week": .int(week)])
-    }
-
-    /// Starts week `week` again on a day; the days since `stopped` count in no week.
-    func carryOn(_ program: Program, from week: Int, stoppedOn stopped: Date, on day: Date) {
-        let calendar = Calendar.current
-        program.resumes.append(
-            ProgramResume(
-                stoppedOn: LocalDate.string(for: min(stopped, day), calendar: calendar),
-                resumedOn: LocalDate.string(for: day, calendar: calendar), week: week))
     }
 
     /// Stops whichever program runs now, other than `program`.
@@ -193,5 +186,14 @@ extension ProgramBook {
         context.delete(program)
         startWaiting(at: date)
         save()
+    }
+}
+
+extension ProgramResume {
+    /// Starts week `week` again on a day; the days since it stopped count in no week.
+    init(stopped: Date, resumed: Date, week: Int, easy: Bool = false) {
+        self.init(
+            stoppedOn: LocalDate.string(for: min(stopped, resumed)), resumedOn: LocalDate.string(for: resumed),
+            week: week, easy: easy)
     }
 }

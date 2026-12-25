@@ -18,7 +18,9 @@ struct ProgramWidget: View {
         ) {
             if let program = data.program {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    if program.startsOn == nil {
+                    if program.isEasy {
+                        Text("Easy week").font(.topsetTitle2).foregroundStyle(Palette.ink)
+                    } else if program.startsOn == nil {
                         WidgetNumber(value: "Week \(program.week)", unit: "of \(program.weeks)")
                     } else {
                         WidgetNumber(value: "\(program.weeks)", unit: "weeks")

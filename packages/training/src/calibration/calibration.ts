@@ -19,6 +19,8 @@ export const SPREAD_FINDING = 0.2;
 export const SPREAD_CALIBRATED = 0.06;
 const WEEKLY_NOISE = 0.01;
 const LAYOFF_FREE_DAYS = 28;
+/** Half a year away: too long to trust the last weight. */
+const LOST_DAYS = 182;
 const MAX_LAYOFF_DROP = 0.2;
 
 interface Estimate {
@@ -67,7 +69,8 @@ function age(est: Estimate, days: number): void {
   }
   const off = weeks - LAYOFF_FREE_DAYS / 7;
   est.e *= 1 - Math.min(0.01 * off, MAX_LAYOFF_DROP);
-  const floor = Math.min(0.05 + 0.01 * weeks, 0.15);
+  // Past half a year the lift finds its weight again, as on day one.
+  const floor = days > LOST_DAYS ? SPREAD_FINDING : Math.min(0.05 + 0.01 * weeks, 0.15);
   est.s2 = Math.max(est.s2, floor * floor);
 }
 
