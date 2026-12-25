@@ -52,8 +52,9 @@ public struct LaneTrack<Face: View>: View {
                 }
                 ForEach(lanes, id: \.element.id) { lane, runner in
                     let mine = runner.id == me
-                    LaneFill(shape: shape, lane: lane, minutes: runner.minutes)
-                        .fill(mine ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.white.opacity(0.3)))
+                    LaneFill(
+                        shape: shape, lane: lane, color: mine ? Palette.accent : .white.opacity(0.3),
+                        minutes: runner.minutes)
                 }
                 Canvas { context, size in
                     LanePainter(shape: shape, light: light).lines(in: context)
@@ -99,9 +100,10 @@ public struct LaneTrack<Face: View>: View {
 }
 
 /// One lane, from the start to where its runner is.
-private struct LaneFill: Shape {
+private struct LaneFill: View, Animatable {
     let shape: LaneShape
     let lane: Int
+    let color: Color
     var minutes: Double
 
     var animatableData: Double {
@@ -109,8 +111,9 @@ private struct LaneFill: Shape {
         set { minutes = newValue }
     }
 
-    func path(in rect: CGRect) -> Path {
+    var body: some View {
         LanePainter.band(shape, lanes: CGFloat(lane) + 0.06...CGFloat(lane) + 0.94, minutes: 0...max(0, minutes))
+            .fill(color)
     }
 }
 
