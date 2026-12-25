@@ -139,7 +139,7 @@ struct MaxStepsTests {
             set.loadLb = 225
             log.log(set, via: .row, restSeconds: 120, at: week(1))
         }
-        log.finish(workout, at: week(1).addingTimeInterval(3600))
+        _ = log.finish(workout, at: week(1).addingTimeInterval(3600))
         // 225 × 5 is an estimated 262: rounded down to 260.
         #expect(program.current?.plan.maxLb(of: "back-squat") == 260)
         #expect(book.nextOpening(of: "back-squat", at: week(2))?.loadLb == 205)
