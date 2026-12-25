@@ -20,8 +20,8 @@ import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
 import { localDate } from "./periods.ts";
 import { toProgram, toVersion } from "./programs.ts";
 
-/** Workouts kept per lifter for Latest. */
-const RECENT_MAX = 30;
+/** Workouts kept per lifter. */
+const RECENT_MAX = 60;
 
 const minutesOf = (row: { startedAt: Date | null; endedAt: Date | null; pausedS: number }): number | null =>
   row.startedAt === null || row.endedAt === null
@@ -113,11 +113,13 @@ interface LoadScope {
   readonly appOnly?: boolean;
   /** Only these lifts' sets, when that is all the caller reads: every other figure then covers them alone. */
   readonly exerciseIds?: readonly ExerciseID[];
+  /** How many days back each lifter's workouts go; two weeks unless a friend's page asks for more. */
+  readonly recentDays?: number;
 }
 
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
 export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope): Promise<Lifter[]> {
-  const { friendIds } = scope;
+  const { friendIds, recentDays = LATEST_DAYS } = scope;
   const now = deps.now();
   // Everyone's today is within a day of UTC's, so nothing waits on their time zones: read a day wide, trim below.
   const utc = localDate(now, "UTC");
@@ -131,12 +133,12 @@ export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope):
       appOnly: scope.appOnly ?? false,
     }),
     activeOf(deps, caller, friendIds),
-    recentOf(deps, caller, { friendIds, from: addDays(utc, -LATEST_DAYS - 1) }),
+    recentOf(deps, caller, { friendIds, from: addDays(utc, -recentDays - 1) }),
   ]);
   const todays = new Map(profiles.map(({ row }) => [row.id, localDate(now, row.tz)]));
   const earliest = [...todays.values()].toSorted()[0] ?? utc;
   const historyFrom = addDays(earliest, -LEVEL_DAYS);
-  const latestFrom = addDays(earliest, -LATEST_DAYS);
+  const latestFrom = addDays(earliest, -recentDays);
   const isCaller = (entry: (typeof profiles)[number]) => entry.row.id === caller.athleteId;
   const ordered = [...profiles.filter(isCaller), ...profiles.filter((entry) => !isCaller(entry))];
   return ordered.map(({ row, bodyweightLb }) => {

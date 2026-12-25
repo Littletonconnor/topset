@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 
 /// Friends, pushed from its card on Today once the lifter has a friend: what
-/// waits for an answer, the challenges that are on, a face for each friend and
-/// links to past challenges and the month. It reads the phone's copy,
+/// waits for an answer, the challenges that are on, each friend's last three months
+/// with their newest workout, and past challenges. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
@@ -96,15 +96,12 @@ public struct FriendsScreen: View {
             older: (challenges.running + challenges.invites).filter { Race.Kind($0.kind) == nil },
             groups: state.clubs.clubs.filter { $0.state == .joined }, colors: week.colors, today: today, sync: sync
         ) { starting = RaceStart() }
-        VStack(alignment: .leading, spacing: Space.s3) {
-            if week.showsBar { SectionLabel("Workouts this week") }
-            FriendFaces(week: week)
-        }
+        FriendsMonths(week: week)
         // With a walks and runs challenge on, two of these faces are on a trail already.
         if week.showsTrail, !races.contains(where: { $0.kind == .distance && $0.stage == .on }) {
             trail(week, people: tab.people)
         }
-        FriendsLinks(challenges: challenges, month: state.month)
+        FriendsLinks(challenges: challenges)
     }
 
     private func trail(_ week: FriendsWeek, people: [FriendRecord]) -> some View {

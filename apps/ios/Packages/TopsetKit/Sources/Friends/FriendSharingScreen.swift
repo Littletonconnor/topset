@@ -28,8 +28,9 @@ struct FriendSharingScreen: View {
             }
             Section {
                 photoToggle
-                toggle("Days trained", detail: "Your week in their Friends", \.days)
-                toggle("Strength", detail: "Your level and progress on each lift, in percent", \.strength)
+                toggle("Days trained", detail: "Each workout’s name and day, for the last 3 months", \.days)
+                toggle(
+                    "Strength", detail: "The lifts in each workout, and your level and progress in percent", \.strength)
                 toggle("Weights", detail: "Your loads on each lift, and how they have moved", \.weights)
             } footer: {
                 Text(
@@ -77,14 +78,14 @@ struct FriendSharingScreen: View {
         }
     }
 
-    /// The switches with one of them moved. Turning Strength on also turns on the workouts an older
-    /// version of the app had a switch for, so new bests are never kept off with no way back.
+    /// The switches with one of them moved. Turning Days or Strength on also turns on the workouts an
+    /// older version of the app had a switch for, so they are never kept off with no way back.
     static func switched(
         _ sharing: FriendSharingRecord, _ key: WritableKeyPath<FriendSharingRecord, Bool>, on: Bool
     ) -> FriendSharingRecord {
         var changed = sharing
         changed[keyPath: key] = on
-        if changed.strength, !sharing.strength { changed.workouts = true }
+        if (changed.strength && !sharing.strength) || (changed.days && !sharing.days) { changed.workouts = true }
         return changed
     }
 

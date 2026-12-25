@@ -104,14 +104,15 @@ enum Tour {
         ] + weight
 
     /// Every friends screen and sheet: Friends, a friend, the rack on a lift's page, every kind
-    /// of challenge, results, trophies, the recap and adding, then the
+    /// of challenge, results, trophies, a friend's workout and adding, then the
     /// full bar, a friend's link, one friend with nothing running and no friends.
     static let friends =
         [
-            friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley, 3 of 4"]),
-            friend("friends-lift-percent", ["Friends", "Riley, 3 of 4", "Barbell Bench Press"]),
-            friend("friends-lift-weights", ["Friends", "Riley, 3 of 4", "Barbell Bench Press", "Maya"]),
-            friend("friends-recap", ["Friends", lastMonth]), friend("friends-add", ["Friends", "Add", "Add friends"]),
+            friend("friends", ["Friends"]), friend("friends-page", ["Friends", "Riley, Push"]),
+            friend("friends-lift-percent", ["Friends", "Riley, Push", "Barbell Bench Press"]),
+            friend("friends-lift-weights", ["Friends", "Riley, Push", "Barbell Bench Press", "Maya"]),
+            friend("friends-workout", ["Friends", "Riley, Push", "Push, today"]),
+            friend("friends-add", ["Friends", "Add", "Add friends"]),
             friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),
             friend("races-start", ["Friends", "Add", "New challenge"]),
             friend("races-pick-lift", ["Friends", "Add", "New challenge", "One lift", "Pick a lift"]),
@@ -210,11 +211,5 @@ extension Tour {
 
     private static func friend(_ name: String, _ path: [String]) -> Start {
         Start(name: name, screen: "home", seed: "friends", taps: false, path: path)
-    }
-
-    /// The month before this one, as its recap row starts.
-    private static var lastMonth: String {
-        let month = Calendar.current.date(byAdding: .month, value: -1, to: .now) ?? .now
-        return month.formatted(.dateTime.month(.wide))
     }
 }

@@ -2,7 +2,7 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// The top of a friend's page: your two faces, and under each what they have
+/// On a friend's page: your two faces, and under each what they have
 /// done this week and how many challenges they have won against the other.
 struct YouAndFriend: View {
     let me: Race.Side
@@ -72,7 +72,7 @@ struct YouAndFriend: View {
 
     private func face(_ side: Race.Side, name: String) -> some View {
         VStack(spacing: Space.s2) {
-            RaceFace(side: side, size: 72)
+            RaceFace(side: side, size: 48)
             Text(verbatim: name).font(.topsetHeadline).foregroundStyle(Palette.ink)
         }
         .frame(maxWidth: .infinity)

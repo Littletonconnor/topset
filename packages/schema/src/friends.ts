@@ -88,6 +88,8 @@ export const Friend = z.object({
   week: FriendWeek.nullable(),
   /** Every lift they trained in the last 12 weeks, so History knows whose it can show; empty unless they share days and strength. */
   lifts: z.array(z.string()).default([]),
+  /** Each day they lifted in the last 13 weeks, this one included, oldest first; empty unless they share days. */
+  days: z.array(LocalDate).default([]),
 });
 
 export const StrengthRow = z.object({

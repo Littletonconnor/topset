@@ -110,6 +110,9 @@ On the next TestFlight build.
 - [ ] 🙋 **Friends on Today** (since 24 Dec): with a challenge on, its picture
       shows there and opens it; with none on, your friends' faces do. See all
       opens Friends, and What friends see has no Workouts switch any more.
+- [ ] 🙋 **Friends' last 3 months** (since 25 Dec): on Friends, each friend has
+      a dot for every workout. Tap one for their workouts, then a workout for
+      its lifts. Weights show only when they share them.
 - [ ] 🙋 **A friend's lift in History** (since 24 Dec): open a lift you both
       train and tap their face at the top. Their dots show in their colour with
       yours in grey behind, in percent unless they share weights.
@@ -989,7 +992,9 @@ everything else (Connor, 21 Dec).
       Past challenges, the trophy case and the record on a friend's page.
 - [x] 🤖 Share a workout or its biggest PR as a picture: square or story, white
       or black, Show weights. Only workouts and PRs are shared, and only the picture goes.
-- [x] 🤖 Month recap from History and the Friends tab: days against the month
+- [x] 🤖 Friends' last three months in dots, their workouts and each workout's
+      lifts, in place of the month recap row on Friends (25 Dec).
+- [x] 🤖 Month recap from History: days against the month
       before, workouts, sets, new bests, lifts that moved; Friends in the month
       with three awards (`GET /v1/friends/month`).
 - [x] 🤖 Challenges explain themselves the first time: a Challenges section

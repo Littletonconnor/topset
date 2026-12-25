@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Friend, FriendPage, FriendSharing, FriendsTab, FriendWorkout } from "@topset/schema/friends.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { addDays } from "@topset/training/weeks.ts";
+import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
@@ -25,7 +25,10 @@ const LATEST_MAX = 30;
 /** The reader's own workouts sent back. */
 const OWN_MAX = 5;
 
-const PAGE_WORKOUTS = 10;
+/** Enough for a workout most days of the three months a friend's page covers. */
+const PAGE_WORKOUTS = 60;
+/** The weeks of dots on Friends: this one and the 12 before. */
+const DOT_WEEKS = 13;
 
 async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[]) {
   const rows =
@@ -39,9 +42,14 @@ async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[
 }
 
 /** The reader (who sees all of their own) and the given friends, each loaded once. */
-async function peopleOf(deps: Deps, caller: Caller, friendIds: readonly AthleteID[]): Promise<Person[]> {
+async function peopleOf(
+  deps: Deps,
+  caller: Caller,
+  scope: { friendIds: readonly AthleteID[]; recentDays?: number },
+): Promise<Person[]> {
+  const { friendIds } = scope;
   const [lifters, sharing, since] = await Promise.all([
-    loadLifters(deps, caller, { friendIds }),
+    loadLifters(deps, caller, scope),
     sharingOf(deps, caller, friendIds),
     friendsSince(deps, caller, friendIds),
   ]);
@@ -54,6 +62,12 @@ async function peopleOf(deps: Deps, caller: Caller, friendIds: readonly AthleteI
   }));
 }
 
+/** The days with a lift in them that make this person's dots, the same days that fill their week. */
+function dotDays(lifter: Person["lifter"]): string[] {
+  const from = addDays(weekStart(lifter.today), -7 * (DOT_WEEKS - 1));
+  return lifter.liftDays.filter((day) => day >= from).toSorted();
+}
+
 function friendOf(person: Person): Friend {
   return {
     athlete_id: person.lifter.id,
@@ -62,6 +76,7 @@ function friendOf(person: Person): Friend {
     friends_since: person.since?.toISOString() ?? null,
     week: person.shares.days ? weekOf(person.lifter) : null,
     lifts: sharesLifts(person.shares) ? liftsToCompare(person.lifter) : [],
+    days: person.shares.days ? dotDays(person.lifter) : [],
   };
 }
 
@@ -75,8 +90,8 @@ interface Workouts {
 }
 
 /**
- * Their latest workouts, newest first. The app shows no friend's workouts any more, so it has no
- * switch for them: one says when they trained, so it goes with Days, and its lifts go with Strength.
+ * Their latest workouts, newest first. The app has no switch for them: one says when they trained,
+ * so it goes with Days, and its lifts go with Strength.
  */
 function workoutsOf({ people, limit }: Workouts): FriendWorkout[] {
   const heads = people
@@ -113,7 +128,7 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
   if (friendIds.length === 0) {
     return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [] };
   }
-  const people = await peopleOf(deps, caller, friendIds);
+  const people = await peopleOf(deps, caller, { friendIds });
   const [me, ...friends] = people.map(friendOf);
   const own = people.filter((person) => person.me);
   const others = people.filter((person) => !person.me);
@@ -138,7 +153,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     return notFriends();
   }
   const [[me, friend], rivalry] = await Promise.all([
-    peopleOf(deps, caller, [friendId]),
+    peopleOf(deps, caller, { friendIds: [friendId], recentDays: 7 * DOT_WEEKS }),
     rivalryWith(deps, caller, friendId),
   ]);
   if (me === undefined || friend === undefined) {

@@ -113,7 +113,7 @@ extension DemoFriends {
                 ],
                 ["exercise_id": "barbell-row", "mine": "novice", "theirs": "intermediate", "can_race": false],
             ],
-            "workouts": [rileyWorkout],
+            "workouts": [rileyWorkout] + rileyEarlier,
             "record": ["won": 3, "lost": 2, "tied": 1],
             "trophies": trophies,
             "runs_together": ["runs": 2, "metres": 12_400],
@@ -166,39 +166,12 @@ extension DemoFriends {
     private func person(_ person: Person, trained: Int?, planned: Int?) -> JSON {
         var json = Self.named(person)
         if !person.isMe { json["friends_since"] = "2026-03-02T09:00:00Z" }
-        if let trained, let planned { json["week"] = ["trained": trained, "planned": planned] }
+        if let trained, let planned {
+            json["week"] = ["trained": trained, "planned": planned]
+            json["days"] = days(of: person, thisWeek: trained)
+        }
         if let lifts = Self.lifts[person.id] { json["lifts"] = lifts }
         return json
-    }
-
-    private var rileyWorkout: JSON {
-        [
-            "session_id": "ses_riley", "athlete_id": Self.riley.id, "display_name": Self.riley.name, "name": "Push",
-            "local_date": ago(0), "minutes": 52,
-            "lifts": [
-                [
-                    "exercise_id": "barbell-bench-press", "new_best": true,
-                    "top_set": ["load_lb": 205, "reps": 6, "rpe": 8],
-                ],
-                ["exercise_id": "single-arm-cable-rear-delt-fly", "new_best": false],
-            ],
-        ]
-    }
-
-    private var mayaWalk: JSON {
-        [
-            "session_id": "ses_maya", "athlete_id": Self.maya.id, "display_name": Self.maya.name, "name": "Walk",
-            "local_date": ago(1), "minutes": 56, "metres": 4989,
-            "lifts": [["exercise_id": "walk", "new_best": false]],
-        ]
-    }
-
-    private var joWorkout: JSON {
-        [
-            "session_id": "ses_jo", "athlete_id": Self.jo.id, "display_name": Self.jo.name, "name": "Upper",
-            "local_date": ago(2), "minutes": 49,
-            "lifts": [["exercise_id": "barbell-row", "new_best": false]],
-        ]
     }
 
     /// Nine of the week's 15 workouts, or all of 14, and four people on the trail.
@@ -218,14 +191,6 @@ extension DemoFriends {
         return [
             "from": day(0), "planned": barIsFull ? 14 : 15, "plates": plates,
             "distances": distances.map { person, metres -> JSON in ["athlete_id": person.id, "metres": metres] },
-        ]
-    }
-
-    private var samWorkout: JSON {
-        [
-            "session_id": lastWorkout, "athlete_id": Self.sam.id, "display_name": Self.sam.name, "name": "Upper",
-            "local_date": ago(1), "minutes": 58,
-            "lifts": [["exercise_id": "barbell-bench-press", "new_best": true]],
         ]
     }
 

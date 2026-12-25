@@ -59,6 +59,7 @@ public struct AddFriendsSheet: View {
             .background(Palette.bg)
             .navigationTitle(friends.isEmpty ? "Add friends" : "Friends")
             .navigationBarTitleDisplayMode(.inline)
+            .modifier(FriendWorkoutDestinations())
             .toolbar { toolbar }
             .confirmationDialog("Make a new link?", isPresented: $asking, titleVisibility: .visible) {
                 Button("Make a new link") { Task { failed = !(await sync.replaceFriendLink()) } }

@@ -1,0 +1,53 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftUI
+
+/// Every friend on the Friends screen, whoever trained last first: their newest workout, and a dot
+/// for each one in the last three months. A row opens that friend's page.
+struct FriendsMonths: View {
+    let week: FriendsWeek
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                SectionLabel("Last 3 months")
+                Text("A dot is a workout").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+            VStack(spacing: 0) {
+                ForEach(week.friends) { news in
+                    if news.id != week.friends.first?.id { Divider().padding(.leading, 72) }
+                    NavigationLink(value: FriendPageRoute(friendID: news.id)) { row(news) }
+                        .buttonStyle(.plain)
+                }
+            }
+            .cardSurface()
+        }
+    }
+
+    private func row(_ news: FriendNews) -> some View {
+        let dots = news.friend.week.map { _ in DotWeeks(days: news.friend.days, monday: week.monday) }
+        let line = FriendsText.newest(news)
+        return HStack(spacing: Space.s3) {
+            FriendFace(id: news.id, name: news.friend.displayName, size: 44, color: week.colors[news.id])
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: news.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    if let line { Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+                }
+                .maxLines(1)
+            } trailing: {
+                if let dots { WorkoutDots(weeks: dots, color: week.colors[news.id] ?? .red) }
+            }
+            Chevron()
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
+        .frame(minHeight: 60)
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [news.name, line].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityValue(
+            Text(verbatim: dots.map { String(localized: "\(FriendsText.workouts($0.total)) in 3 months") } ?? ""))
+    }
+}
