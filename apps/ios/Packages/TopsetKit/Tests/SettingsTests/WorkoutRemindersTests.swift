@@ -4,6 +4,7 @@ import Store
 import SwiftData
 import Testing
 import Training
+import UserNotifications
 
 @testable import Settings
 
