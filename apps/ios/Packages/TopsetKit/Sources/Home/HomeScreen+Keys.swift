@@ -12,6 +12,8 @@ struct HomeMarks {
 
 /// What Home watches to know when to work its cards out again.
 extension HomeScreen {
+    var activeProgram: Store.Program? { programs.first { $0.status == .active } }
+
     /// Runs `work` unless nothing was saved since it last finished for the same
     /// `key`: coming back to Today with nothing changed reads nothing again.
     func once(

@@ -220,8 +220,6 @@ public struct HomeScreen: View {
             }
         }
     }
-
-    var activeProgram: Store.Program? { programs.first { $0.status == .active } }
 }
 
 #Preview {

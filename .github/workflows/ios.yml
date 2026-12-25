@@ -95,3 +95,66 @@ jobs:
             done
           done
           (cd "$here" && ONLY_TESTING="HomeTests StoreTests AppFeatureTests" apps/ios/scripts/xcode.sh test 2>&1 | tail -80)
+      - name: Profile
+        if: always()
+        run: |
+          sed -i '' 's/ui_tests PerfTests perf/ui_tests TabProfileTests perf/' apps/ios/scripts/xcode.sh
+          mkdir -p "$RUNNER_TEMP/samples"
+          cat > "$RUNNER_TEMP/watch.sh" <<'SH'
+          n=0; last=""
+          while true; do
+            pid=$(pgrep -x Topset | head -1)
+            if [[ -n "$pid" && "$pid" != "$last" ]]; then
+              last=$pid; n=$((n+1))
+              sudo sample "$pid" 5 1 -file "$RUNNER_TEMP/samples/launch-$n.txt" >/dev/null 2>&1
+              if [[ $n == 6 ]]; then
+                sleep 30
+                sudo sample "$pid" 40 1 -file "$RUNNER_TEMP/samples/tabs.txt" >/dev/null 2>&1
+              fi
+            fi
+            sleep 0.02
+          done
+          SH
+          nohup bash "$RUNNER_TEMP/watch.sh" >/dev/null 2>&1 &
+          apps/ios/scripts/xcode.sh perf 2>&1 | tail -40 || true
+          pkill -f watch.sh || true
+          turns() { grep -h "longest_turn_ms" -r "$1/apps/ios/build/perf" | awk '{r[$4]=r[$4]" "int($6)} END {for (t in r) print "TURNS '"$2"' tab", t, r[t]}'; }
+          turns "$PWD" after || true
+          base="$RUNNER_TEMP/base"
+          cp apps/ios/TopsetUITests/TabProfileTests.swift "$base/apps/ios/TopsetUITests/"
+          cp apps/ios/scripts/xcode.sh "$base/apps/ios/scripts/xcode.sh"
+          (cd "$base" && apps/ios/scripts/xcode.sh perf 2>&1 | tail -40) || true
+          turns "$base" before || true
+      - name: Report
+        if: always()
+        run: |
+          sudo chmod -R a+r "$RUNNER_TEMP/samples"; ls -la "$RUNNER_TEMP/samples"
+          cat > "$RUNNER_TEMP/report.py" <<'PY'
+          import re, sys, collections
+          path = sys.argv[1]
+          lines = open(path, errors="replace").read().split("Call graph:")[-1].split("Total number in stack")[0].splitlines()
+          row = re.compile(r"^([\s+!:|]*)(\d+) (.*)$")
+          main, stack, app, on = [], [], collections.Counter(), False
+          for line in lines:
+              m = row.match(line)
+              if not m: continue
+              depth, count, text = len(m[1]), int(m[2]), m[3]
+              if "Thread_" in text:
+                  on = "main-thread" in text.lower() or "Main Thread" in text; stack = []
+                  if on: total = count
+              if not on: continue
+              while stack and stack[-1][0] >= depth: stack.pop()
+              name = re.sub(r"  \(in (\S+)\).*", r" [\1]", text)[:170]
+              if "[Topset" in name and all(s[1] != name for s in stack): app[name] += count
+              stack.append((depth, name)); main.append((len(stack), count, name))
+          print("MAIN total", total)
+          print("--- inclusive, our own code")
+          for name, count in app.most_common(130): print(count, name)
+          print("--- tree")
+          for depth, count, name in main:
+              if count >= max(6, total * 0.004): print(f"{depth} {count} {name}")
+          PY
+          for f in launch-2 launch-3 launch-4 tabs; do
+            echo "=== $f"
+            python3 "$RUNNER_TEMP/report.py" "$RUNNER_TEMP/samples/$f.txt" | xcrun swift-demangle --simplified | cut -c1-260 | head -1800
+          done
