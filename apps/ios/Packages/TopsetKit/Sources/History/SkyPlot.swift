@@ -4,7 +4,7 @@ import Foundation
 /// Where a lift's dots go in the sky over its page: across by day and up by
 /// weight, with the lifter on the ground under them. Plain values, so a dot is never
 /// drawn over the lifter without a test saying so.
-nonisolated struct SkyPlot: Equatable {
+nonisolated struct SkyPlot: Equatable, Sendable {
     /// The sky from under the words down to the ground.
     let size: CGSize
     /// The whole width, wider than the dots so they keep clear of the screen's edges.

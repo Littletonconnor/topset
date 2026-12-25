@@ -18,7 +18,7 @@ struct LiftSkyScene: View {
     let exerciseID: String
     let title: String
     /// Nil while the workouts are being read.
-    let lift: LiftDots?
+    let picture: SkyPicture?
     /// There are no workouts to draw.
     let isEmpty: Bool
     /// "Your first time", in place of the weight while there are none.
@@ -44,7 +44,7 @@ struct LiftSkyScene: View {
             chart
                 .frame(height: isEmpty ? Self.emptyHeight : SkyPlot.height)
                 .anchorPreference(key: PlotBounds.self, value: .bounds) { $0 }
-            SkyGround(lift: isEmpty ? nil : lift, width: place.width, light: light)
+            SkyGround(picture: isEmpty ? nil : picture, width: place.width, light: light)
                 .padding(.top, Space.s2)
                 .padding(.bottom, Space.s4 + Self.tuck)
         }
@@ -58,20 +58,15 @@ struct LiftSkyScene: View {
 
     // MARK: The picture
 
-    private var plot: SkyPlot? {
-        lift.map { SkyPlot($0, size: CGSize(width: place.width, height: SkyPlot.height)) }
-    }
-
     private func sky(over chart: CGRect) -> some View {
-        let plot = plot
         // Until the dots are read the plate waits where the latest one is on most lifts.
         var plate = CGPoint(x: place.width - SkyPlot.trailing, y: SkyPlot.top)
-        var lifter = plot?.lifter ?? place.width - 102
+        var lifter = picture?.plot.lifter ?? place.width - 102
         if isEmpty {
             lifter = place.width * 0.6
             plate = CGPoint(x: lifter, y: Self.emptyHeight * 0.4)
-        } else if let plot, let lift, let mark = lift.mark {
-            plate = plot.point(mark, lift.measure)
+        } else if let picture, let mark = picture.mark {
+            plate = picture.plot.point(mark, picture.lift.measure)
         }
         return LiftSky(
             exerciseID, light: light, floor: chart.maxY,
@@ -82,12 +77,13 @@ struct LiftSkyScene: View {
     }
 
     @ViewBuilder private var chart: some View {
-        if !isEmpty, let lift, let plot, !lift.dots.isEmpty {
-            SkyChart(lift: lift, plot: plot, ink: light.ink, selected: $selected)
+        if !isEmpty, let picture, !picture.lift.dots.isEmpty {
+            let lift = picture.lift
+            SkyChart(picture: picture, ink: light.ink, selected: $selected)
                 .overlay(alignment: .topLeading) {
                     // The first weight, for how far up the rest have come. The largest text has no room for it.
-                    if !typeSize.isAccessibilitySize, let first = lift.line.first, first.id != lift.mark?.id {
-                        let dot = plot.point(first, lift.measure)
+                    if !typeSize.isAccessibilitySize, let first = lift.line.first, first.id != picture.mark?.id {
+                        let dot = picture.plot.point(first, lift.measure)
                         Text(verbatim: lift.measure.number(first.value))
                             .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
                             .foregroundStyle(light.ink)
@@ -114,7 +110,7 @@ struct LiftSkyScene: View {
                 if let emptyNote { Text(verbatim: emptyNote).font(.topsetBody) }
             } else {
                 // Held open while the workouts are read, so nothing moves when they are.
-                let words = lift.map { SkyWords($0, touched: selected) }
+                let words = picture?.words(touching: selected)
                 HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                     Text(verbatim: words?.number ?? " ").numberStyle(.hero)
                         .contentTransition(.numericText())

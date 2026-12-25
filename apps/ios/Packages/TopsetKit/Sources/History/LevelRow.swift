@@ -12,16 +12,15 @@ struct LevelRow: View {
     @Environment(\.modelContext) private var context
     @Query private var athletes: [Athlete]
     @State private var own: OwnStrength?
-    /// Kept, and worked out again only when something it shows changes. The first frame makes its own.
+    /// Kept, and worked out again only when something it shows changes.
     @State private var standing: LiftStanding?
     @State private var opensRack = false
 
     var body: some View {
         let inputs = StandingInputs(own: own, athlete: athletes.first)
-        let lift = standing ?? makeStanding(inputs)
         // A stack, so the read runs while there is no row.
         VStack(spacing: 0) {
-            if !lift.bars.isEmpty {
+            if let lift = standing, !lift.bars.isEmpty {
                 // Nothing is claimed while the sets are being read.
                 LinkRow(
                     title: String(localized: "Strength level"), value: own == nil ? nil : StrengthText.row(lift),
@@ -32,7 +31,9 @@ struct LevelRow: View {
                 .allowsHitTesting(own != nil)
             }
         }
-        .onChange(of: inputs, initial: true) { standing = makeStanding(inputs) }
+        .onChange(of: inputs, initial: true) {
+            standing = LiftStanding(exerciseID, own: inputs.own?.lift, details: inputs.details, tab: .empty)
+        }
         .task(id: exerciseID) { own = await OwnStrength.load(exerciseID, from: context.container) }
         .navigationDestination(isPresented: $opensRack) {
             StrengthScreen(
@@ -43,9 +44,5 @@ struct LevelRow: View {
                     own = $0
                 })
         }
-    }
-
-    private func makeStanding(_ inputs: StandingInputs) -> LiftStanding {
-        LiftStanding(exerciseID, own: inputs.own?.lift, details: inputs.details, tab: .empty)
     }
 }

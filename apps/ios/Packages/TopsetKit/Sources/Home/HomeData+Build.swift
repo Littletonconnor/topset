@@ -64,9 +64,10 @@ nonisolated extension HomeData {
                 plannedThisWeek = days.count
             }
             let counted = calendar.currentWeek(now: now) - (volumeIsLastWeek ? 1 : 0)
-            isDeload = started && plan.deload?.weeks.contains(counted) == true
+            isDeload = started && plan.deload?.weeks.contains(counted) == true && !calendar.isEasy(week: counted)
             program = Program(
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
+                isEasy: started && calendar.isEasy(week: calendar.currentWeek(now: now)),
                 startsOn: started ? nil : calendar.firstDay)
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)

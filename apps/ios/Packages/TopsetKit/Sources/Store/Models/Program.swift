@@ -79,9 +79,13 @@ public final class Program {
         versions.sorted { $0.number > $1.number }
     }
 
-    /// The overrides that apply to one day in one week, oldest first.
+    /// The overrides that apply to one day in one week, oldest first. An easy
+    /// week takes none made for the week it stands in for.
     public func overrides(week: Int, dayKey: String) -> [SessionOverride] {
-        overrides.filter { $0.isActive && $0.week == week && $0.dayKey == dayKey }.sorted {
+        let since = resumesData == nil ? nil : calendar?.easyStart(week: week)
+        return overrides.filter {
+            $0.isActive && $0.week == week && $0.dayKey == dayKey && $0.createdAt >= since ?? .distantPast
+        }.sorted {
             $0.createdAt < $1.createdAt
         }
     }

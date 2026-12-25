@@ -64,6 +64,8 @@ nonisolated struct HomeData: Equatable, Sendable {
         let name: String
         let week: Int
         let weeks: Int
+        /// The week after a long break: two sets of each lift.
+        var isEasy = false
         /// The day the program begins, while that is still ahead.
         var startsOn: Date?
     }

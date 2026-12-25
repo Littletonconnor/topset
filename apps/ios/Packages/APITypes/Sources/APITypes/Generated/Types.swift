@@ -27613,25 +27613,31 @@ extension Components {
                 package var resumedOn: Swift.String
                 /// - Remark: Generated from `#/components/schemas/Program/ResumesPayload/week`.
                 package var week: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/Program/ResumesPayload/easy`.
+                package var easy: Swift.Bool?
                 /// Creates a new `ResumesPayloadPayload`.
                 ///
                 /// - Parameters:
                 ///   - stoppedOn:
                 ///   - resumedOn:
                 ///   - week:
+                ///   - easy:
                 package init(
                     stoppedOn: Swift.String,
                     resumedOn: Swift.String,
-                    week: Swift.Int
+                    week: Swift.Int,
+                    easy: Swift.Bool? = nil
                 ) {
                     self.stoppedOn = stoppedOn
                     self.resumedOn = resumedOn
                     self.week = week
+                    self.easy = easy
                 }
                 package enum CodingKeys: String, CodingKey {
                     case stoppedOn = "stopped_on"
                     case resumedOn = "resumed_on"
                     case week
+                    case easy
                 }
                 package init(from decoder: any Swift.Decoder) throws {
                     let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -27647,10 +27653,15 @@ extension Components {
                         Swift.Int.self,
                         forKey: .week
                     )
+                    self.easy = try container.decodeIfPresent(
+                        Swift.Bool.self,
+                        forKey: .easy
+                    )
                     try decoder.ensureNoAdditionalProperties(knownKeys: [
                         "stopped_on",
                         "resumed_on",
-                        "week"
+                        "week",
+                        "easy"
                     ])
                 }
             }
@@ -28857,25 +28868,31 @@ extension Components {
                 package var resumedOn: Swift.String
                 /// - Remark: Generated from `#/components/schemas/ProgramUpload/ResumesPayload/week`.
                 package var week: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/ProgramUpload/ResumesPayload/easy`.
+                package var easy: Swift.Bool?
                 /// Creates a new `ResumesPayloadPayload`.
                 ///
                 /// - Parameters:
                 ///   - stoppedOn:
                 ///   - resumedOn:
                 ///   - week:
+                ///   - easy:
                 package init(
                     stoppedOn: Swift.String,
                     resumedOn: Swift.String,
-                    week: Swift.Int
+                    week: Swift.Int,
+                    easy: Swift.Bool? = nil
                 ) {
                     self.stoppedOn = stoppedOn
                     self.resumedOn = resumedOn
                     self.week = week
+                    self.easy = easy
                 }
                 package enum CodingKeys: String, CodingKey {
                     case stoppedOn = "stopped_on"
                     case resumedOn = "resumed_on"
                     case week
+                    case easy
                 }
                 package init(from decoder: any Swift.Decoder) throws {
                     let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -28891,10 +28908,15 @@ extension Components {
                         Swift.Int.self,
                         forKey: .week
                     )
+                    self.easy = try container.decodeIfPresent(
+                        Swift.Bool.self,
+                        forKey: .easy
+                    )
                     try decoder.ensureNoAdditionalProperties(knownKeys: [
                         "stopped_on",
                         "resumed_on",
-                        "week"
+                        "week",
+                        "easy"
                     ])
                 }
             }

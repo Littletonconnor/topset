@@ -7943,6 +7943,9 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 26
+                },
+                "easy": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -8498,6 +8501,9 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 26
+                },
+                "easy": {
+                  "type": "boolean"
                 }
               },
               "required": [

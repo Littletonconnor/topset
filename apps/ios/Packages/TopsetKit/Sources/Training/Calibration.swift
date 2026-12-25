@@ -63,6 +63,8 @@ public enum Calibrate {
     static let setNoise = 0.085
     static let weeklyNoise = 0.01
     static let layoffFreeDays = 28
+    /// Half a year away: too long to trust the last weight.
+    static let lostDays = 182
     static let maxLayoffDrop = 0.2
     static let maxReps = 20
     /// Past this many reps the e1RM formula drifts further: the reading is noisier still.
@@ -165,7 +167,8 @@ public enum Calibrate {
         guard days > layoffFreeDays else { return }
         let off = weeks - Double(layoffFreeDays) / 7
         est.e1rmLb *= 1 - min(0.01 * off, maxLayoffDrop)
-        let floor = min(0.05 + 0.01 * weeks, 0.15)
+        // Past half a year the lift finds its weight again, as on day one.
+        let floor = days > lostDays ? spreadFinding : min(0.05 + 0.01 * weeks, 0.15)
         est.variance = max(est.variance, floor * floor)
     }
 

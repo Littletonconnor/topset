@@ -5,7 +5,7 @@ import SwiftUI
 /// dots, and how often the lift is done.
 struct SkyGround: View {
     /// Nil with nothing to say yet; the lines keep their height.
-    let lift: LiftDots?
+    let picture: SkyPicture?
     let width: CGFloat
     let light: TrailLight
 
@@ -25,14 +25,13 @@ struct SkyGround: View {
 
     /// The months, or the first and last day, each under its dots.
     private var dates: some View {
-        let dates = lift.map { SkyDates($0) }
-        return ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topLeading) {
             // The line keeps its height with nothing on it.
             Text(verbatim: " ")
-            if let lift, let dates {
-                let plot = SkyPlot(lift, size: CGSize(width: width, height: SkyPlot.height))
+            if let picture {
+                let dates = picture.dates
                 ForEach(dates.months) { month in
-                    Text(verbatim: month.label).offset(x: plot.across(month.date))
+                    Text(verbatim: month.label).offset(x: picture.plot.across(month.date))
                 }
                 if let first = dates.first {
                     Text(verbatim: first).padding(.leading, Space.s5)
@@ -51,7 +50,7 @@ struct SkyGround: View {
 
     /// "48 of 51 weeks · 56 workouts", or how many there are while there are too few weeks to count.
     private var frequency: Text {
-        guard let lift, !lift.dots.isEmpty else { return Text(verbatim: " ") }
+        guard let lift = picture?.lift, !lift.dots.isEmpty else { return Text(verbatim: " ") }
         let often = lift.frequency
         let count = Text(verbatim: "\(often.value) \(often.unit)").fontWeight(.semibold)
         guard often.countsWeeks, !typeSize.isAccessibilitySize else { return count }

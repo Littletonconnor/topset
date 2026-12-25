@@ -67,6 +67,7 @@ struct WorkoutSummaryScreen: View {
                 if let bar = ownBar {
                     OwnBarAfterWorkout(week: bar, next: summary.week?.next)
                 }
+                if let back = summary.back { SummaryBack(back: back) }
                 if let moment = summary.moment { SummaryMoment(moment: moment) }
                 // The bar above already counts the week, so the seven discs would say it twice.
                 if ownBar == nil, let week = summary.week { SummaryWeek(week: week) }

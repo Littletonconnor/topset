@@ -47,3 +47,25 @@ describe("a resumed program's plan", () => {
     expect(nextUndone(scope, sessions, "2026-12-12")).toMatchObject({ date: "2026-12-14", dayKey: "push", week: 3 });
   });
 });
+
+describe("an easy week after a long break", () => {
+  // Week 3 was the one to go on from, so the easy week runs in week 2's place.
+  const easy: PlanScope = {
+    ...scope,
+    block: {
+      ...scope.block,
+      resumes: [{ stopped_on: "2026-11-18", resumed_on: "2026-12-28", week: 2, easy: true }],
+    },
+  };
+
+  it("plans two sets of each lift, then all of them from the week the program goes on with", () => {
+    const planned = plannedDays(easy, { from: "2026-12-28", to: "2027-01-06" });
+    expect(planned.map((p) => [p.date, p.week, p.sets])).toEqual([
+      ["2026-12-28", 2, 2],
+      ["2026-12-30", 2, 2],
+      ["2027-01-01", 2, 2],
+      ["2027-01-04", 3, 3],
+      ["2027-01-06", 3, 3],
+    ]);
+  });
+});

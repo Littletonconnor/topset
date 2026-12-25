@@ -9,16 +9,20 @@ public struct OpeningDay: Equatable, Sendable {
     public var day: ProgramDay
     /// A lighter session: the program's deload week, or a day made lighter for the week.
     public var isDeload: Bool
+    /// Two sets of each lift, coming back after time away.
+    public var isEasy: Bool
     /// The program's planned deload, when the week is one.
     public var planned: PlanDeload?
     /// Where each lift that joined from a missed day came from, by slot key.
     public var joined: [String: ProgramDay.Source]
 
     public init(
-        day: ProgramDay, isDeload: Bool = false, planned: PlanDeload? = nil, joined: [String: ProgramDay.Source] = [:]
+        day: ProgramDay, isDeload: Bool = false, isEasy: Bool = false, planned: PlanDeload? = nil,
+        joined: [String: ProgramDay.Source] = [:]
     ) {
         self.day = day
         self.isDeload = isDeload
+        self.isEasy = isEasy
         self.planned = planned
         self.joined = joined
     }
@@ -26,9 +30,30 @@ public struct OpeningDay: Equatable, Sendable {
 
 extension ProgramBook {
     /// One day as its workout would open in the week `date` falls in.
-    public func opening(_ day: ProgramDay, in program: Program, on date: Date = .now) -> OpeningDay {
-        opening([day], in: program, week: max(1, program.calendar?.week(of: date) ?? 1))[day.dayKey]
+    /// - Parameter allSets: in an easy week, the lifter wants the whole workout, not two sets of each lift.
+    public func opening(
+        _ day: ProgramDay, in program: Program, on date: Date = .now, allSets: Bool = false
+    ) -> OpeningDay {
+        let week = max(1, program.calendar?.week(of: date) ?? 1)
+        let plan = sessionPlan(day, in: program, week: week, allSets: allSets)
+        return open([(day, plan)], deload: deload(in: program, week: week), at: .now)[day.dayKey]
             ?? OpeningDay(day: day)
+    }
+
+    /// One day as its workout would open for a lifter back from a break, until it picks the program up.
+    public func opening(
+        _ day: ProgramDay, in program: Program, backFrom layoff: Layoff, allSets: Bool = false
+    ) -> OpeningDay {
+        let plan = self.plan(day, backFrom: layoff, in: program, allSets: allSets)
+        return open([(day, plan)], deload: nil, at: .now)[day.dayKey] ?? OpeningDay(day: day)
+    }
+
+    /// The planned deload in force in a week; an easy week has none.
+    private func deload(in program: Program, week: Int) -> PlanDeload? {
+        guard let deload = program.current?.plan.deload, deload.weeks.contains(week),
+            program.calendar?.isEasy(week: week) != true
+        else { return nil }
+        return deload
     }
 
     /// Days of one week as their workouts would open, by day key: the same
@@ -36,8 +61,12 @@ extension ProgramBook {
     public func opening(_ days: [ProgramDay], in program: Program, week: Int, at now: Date = .now)
         -> [String: OpeningDay]
     {
-        let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
-        let plans = days.map { ($0, sessionPlan($0, in: program, week: week)) }
+        open(
+            days.map { ($0, sessionPlan($0, in: program, week: week)) }, deload: deload(in: program, week: week),
+            at: now)
+    }
+
+    private func open(_ plans: [(ProgramDay, SessionPlan)], deload: PlanDeload?, at now: Date) -> [String: OpeningDay] {
         let lifts = Set(plans.flatMap { $0.1.slots.map(\.prescription.exerciseID) })
         let stats = ExerciseStatsQuery.stats(for: lifts, in: context)
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
@@ -57,7 +86,7 @@ extension ProgramBook {
                 return (
                     day.dayKey,
                     OpeningDay(
-                        day: opened, isDeload: plan.deload, planned: deload,
+                        day: opened, isDeload: plan.deload, isEasy: plan.isEasy, planned: deload,
                         joined: Dictionary(joined) { first, _ in first })
                 )
             },

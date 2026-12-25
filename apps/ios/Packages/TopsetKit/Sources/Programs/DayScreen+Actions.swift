@@ -36,13 +36,17 @@ extension DayScreen {
         .day(date: date, dayKey: day.dayKey, programID: program.id, dayName: day.name)
     }
 
+    /// The week after a long break: two sets of each lift.
+    private var isEasy: Bool { program.calendar?.isEasy(week: week) == true }
+
     var deload: PlanDeload? {
-        program.current.flatMap { PlanWeek.deload(in: $0.plan, week: week) }
+        isEasy ? nil : program.current.flatMap { PlanWeek.deload(in: $0.plan, week: week) }
     }
 
     /// "Wednesday · Week 4 · deload".
     var eyebrow: String {
         let weekday = day.weekday.map { "\($0.name) · " } ?? ""
+        if isEasy { return "\(weekday)Easy week" }
         return "\(weekday)Week \(week)\(deload == nil ? "" : " · deload")"
     }
 

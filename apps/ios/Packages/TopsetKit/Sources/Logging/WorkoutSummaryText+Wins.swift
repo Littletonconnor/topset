@@ -44,6 +44,8 @@ extension WorkoutSummaryText {
     /// opens so the view only lays it out.
     struct Summary: Equatable {
         var moment: Moment?
+        /// The first workout after weeks away, in place of a gain on last time.
+        var back: Back?
         var meta: String
         var wentWell: [Line]
         var workOn: [Line]
@@ -53,8 +55,11 @@ extension WorkoutSummaryText {
 
         init(_ result: WorkoutResult, week: FinishWeek? = nil, effort: EffortScale = .rpe) {
             let lifted = WorkoutSummaryText.moment(result)
+            let back = WorkoutSummaryText.back(result)
+            self.back = back
+            let gain = back == nil ? lifted : nil
             moment =
-                lifted?.kind == .best ? lifted : week.flatMap { WorkoutSummaryText.milestone($0.lifetime) } ?? lifted
+                lifted?.kind == .best ? lifted : week.flatMap { WorkoutSummaryText.milestone($0.lifetime) } ?? gain
             meta = WorkoutSummaryText.meta(result, lifetime: week?.lifetime)
             self.week = week.map(WorkoutSummaryText.week)
             wentWell = WorkoutSummaryText.wentWell(result)

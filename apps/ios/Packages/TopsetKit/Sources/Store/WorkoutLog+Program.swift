@@ -9,8 +9,11 @@ extension WorkoutLog {
     /// there is one, else the program's starting load. This week's changes to
     /// the day ("This week only", an accepted session adjustment) apply first.
     /// Returns the workout already running instead, if there is one.
-    /// - Parameter minutes: the time there is today; the day is cut to it, as `ShortWorkout` shows.
-    public func start(_ day: ProgramDay, for athlete: Athlete?, at date: Date = .now, minutes: Int? = nil) -> Workout {
+    /// After two weeks away it picks the program up, with two sets of each lift.
+    public func start(
+        _ day: ProgramDay, for athlete: Athlete?, at date: Date = .now, size: WorkoutSize = .init()
+    ) -> Workout {
+        let allSets = size.sets == .all
         let watch = Stopwatch()
         if let running = activeWorkout() { return running }
         let workout = Workout(name: day.name, startedAt: date)
@@ -22,10 +25,14 @@ extension WorkoutLog {
         if let program, program.calendar?.hasStarted(now: date) == false {
             book.start(program, on: date, at: date)
         }
+        let layoff = program.flatMap { book.layoff(of: $0, at: date) }
+        if let program, layoff != nil { book.pickUp(program, on: date) }
         workout.programID = program?.id
         workout.dayKey = program == nil ? nil : day.dayKey
-        let plan = program.map { book.thisWeek(day, in: $0, at: date) } ?? SessionPlan(day: day, changes: [])
-        let slots = Self.slots(of: plan, minutes: minutes, focus: program?.current?.plan.focus ?? [])
+        var plan =
+            program.map { book.thisWeek(day, in: $0, at: date, allSets: allSets) } ?? SessionPlan(day: day, changes: [])
+        if layoff != nil && !allSets || size.sets == .two { plan.ease() }
+        let slots = Self.slots(of: plan, minutes: size.minutes, focus: program?.current?.plan.focus ?? [])
         for (index, slot) in slots.enumerated() {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             add(exercise, to: workout, slot: slot, position: index + 1)
@@ -43,7 +50,10 @@ extension WorkoutLog {
         commit(workout, at: date)
         Diagnostics.timing(
             "workout started", area: "workout", watch.wait(budget: Budget.openWorkout),
-            ["plan": .name("program"), "exercises": .int(slots.count), "cut_to_minutes": .int(minutes ?? 0)])
+            [
+                "plan": .name("program"), "exercises": .int(slots.count), "cut_to_minutes": .int(size.minutes ?? 0),
+                "two_sets": .bool(plan.isEasy),
+            ])
         return workout
     }
 
@@ -65,7 +75,8 @@ extension WorkoutLog {
     private func markDeload(_ workout: Workout, plan: SessionPlan, program: Program?) {
         workout.deload = plan.deload
         guard let calendar = program?.calendar, let deload = program?.current?.plan.deload,
-            deload.weeks.contains(calendar.week(of: workout.startedAt))
+            deload.weeks.contains(calendar.week(of: workout.startedAt)),
+            !calendar.isEasy(week: calendar.week(of: workout.startedAt))
         else { return }
         let reason = Self.deloadReason(deload)
         for entry in workout.orderedExercises where entry.targetReason == nil { entry.targetReason = reason }

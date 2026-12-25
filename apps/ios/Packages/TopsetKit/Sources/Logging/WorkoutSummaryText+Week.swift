@@ -20,8 +20,9 @@ extension WorkoutSummaryText {
     }
 
     static func nextWorkout(_ next: FinishWeek.NextWorkout) -> String {
-        guard let date = next.date else { return String(localized: "Next: \(next.name)") }
-        return String(localized: "Next: \(next.name), \(date.formatted(.dateTime.weekday(.wide)))")
+        let easy = next.isEasy ? String(localized: ". Two sets of each lift again.") : ""
+        guard let date = next.date else { return String(localized: "Next: \(next.name)") + easy }
+        return String(localized: "Next: \(next.name), \(date.formatted(.dateTime.weekday(.wide)))") + easy
     }
 
     /// The workout counts that get their own moment.

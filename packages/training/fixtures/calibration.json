@@ -483,6 +483,94 @@
       }
     },
     {
+      "name": "Bench after seven months off: finds its weight again",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "barbell-bench-press": [
+          {
+            "local_date": "2026-04-24",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-04-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-04-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 194,
+          "spread": 0.2,
+          "qualifying_sets": 7,
+          "sessions": 3
+        },
+        "load_lb": 115
+      }
+    },
+    {
       "name": "Sets with no RPE count, read as taken to failure, and noisier",
       "lifter": {
         "experience": "intermediate",

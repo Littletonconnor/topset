@@ -43,10 +43,14 @@ struct TodayActionsTests {
 
     @Test("short on time, Start opens the workout cut to the time picked")
     func short() {
-        #expect(TodayActions.main(.today(day: upper, week: 1), minutes: 25).route == .startDay(upper, minutes: 25))
+        #expect(
+            TodayActions.main(.today(day: upper, week: 1), minutes: 25).route
+                == .startDay(upper, size: .init(minutes: 25)))
         #expect(TodayActions.main(.today(day: upper, week: 1)).route == .startDay(upper))
         let again = NextAgain(workoutID: "ses_1", day: upper, last: .now)
-        #expect(TodayActions.main(.again(again), minutes: 30).route == .doAgain(workoutID: "ses_1", minutes: 30))
+        #expect(
+            TodayActions.main(.again(again), minutes: 30).route
+                == .doAgain(workoutID: "ses_1", size: .init(minutes: 30)))
     }
 
     @Test("a day moved later this week can still start now")
