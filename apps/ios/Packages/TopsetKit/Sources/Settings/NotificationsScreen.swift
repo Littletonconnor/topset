@@ -2,6 +2,7 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 import UIKit
 
 /// You › Notifications: the few kinds Topset sends, each its own switch, and
@@ -15,6 +16,7 @@ struct NotificationsScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @State private var allowed = true
+    @State private var usual: UsualStart?
 
     var body: some View {
         Form {
@@ -35,11 +37,7 @@ struct NotificationsScreen: View {
                 }
             }
             Section {
-                Toggle(isOn: $preferences.notifyReminder) {
-                    labelled("Workout reminders", detail: "On the days a workout is due")
-                }
-                DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
-                    .disabled(!preferences.notifyReminder)
+                reminderRows
                 Toggle(isOn: $preferences.notifyWeeklySummary) {
                     labelled("Weekly summary", detail: "Sunday at 6 PM: workouts and sets")
                 }
@@ -61,6 +59,7 @@ struct NotificationsScreen: View {
         .background(Palette.bg)
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { usual = UsualStart.read(in: context) }
         .task(id: scenePhase) { allowed = await permissions.notificationsAllowed() }
         .onChange(of: preferences.notifyAIDrafts) { save() }
         .onChange(of: preferences.notifyChallengeResults) { save() }
@@ -70,14 +69,45 @@ struct NotificationsScreen: View {
             WeeklySummary.schedule(in: context)
         }
         .onChange(of: preferences.notifyReminder) { _, on in
-            if on, preferences.reminderMinutes == nil { preferences.reminderMinutes = WorkoutReminders.defaultMinutes }
+            // With no usual start yet, the picker's own time.
+            if on, usual == nil, preferences.reminderMinutes == nil {
+                preferences.reminderMinutes = WorkoutReminders.defaultMinutes
+            }
             if on, !allowed { turnOn() }
             save()
         }
     }
 
+    /// The switch, whether the reminder follows the lifter, and the time when it doesn't.
+    @ViewBuilder private var reminderRows: some View {
+        Toggle(isOn: $preferences.notifyReminder) {
+            labelled("Workout reminders", detail: "On the days a workout is due")
+        }
+        if usual != nil {
+            Picker("When", selection: followsUsual) {
+                Text("Before my usual start").tag(true)
+                Text("At a set time").tag(false)
+            }
+            .disabled(!preferences.notifyReminder)
+        }
+        if usual == nil || preferences.reminderMinutes != nil {
+            DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                .disabled(!preferences.notifyReminder)
+        }
+    }
+
+    @ViewBuilder private var scene: some View {
+        if let usual, allowed, preferences.notifyReminder, preferences.reminderMinutes == nil {
+            Section {
+                starts(usual).listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+        } else {
+            timeScene
+        }
+    }
+
     /// In the light of the hour the reminder comes, so it changes with the time picked.
-    private var scene: some View {
+    private var timeScene: some View {
         let on = allowed && preferences.notifyReminder
         return SceneSection(
             SceneCard(
@@ -106,6 +136,18 @@ struct NotificationsScreen: View {
         )
     }
 
+    /// Follows the lifter with no time of its own; a set time starts from where the reminder is now.
+    private var followsUsual: Binding<Bool> {
+        Binding(
+            get: { preferences.reminderMinutes == nil },
+            set: { follows in
+                let now = usual.map { UsualStart.reminder(for: $0.weekday) } ?? WorkoutReminders.defaultMinutes
+                preferences.reminderMinutes = follows ? nil : now
+                save()
+            }
+        )
+    }
+
     /// Asks iOS the first time; after a refusal only the Settings app can turn them on.
     private func turnOn() {
         Task {
@@ -122,5 +164,20 @@ struct NotificationsScreen: View {
     private func save() {
         Profile(context: context).save()
         WorkoutReminders.update(in: context)
+    }
+}
+
+extension NotificationsScreen {
+    /// Why the reminder comes when it does: a dot for each of the last workouts, and the line half an hour before.
+    private func starts(_ usual: UsualStart) -> some View {
+        let reminder = UsualStart.reminder(for: usual.weekday)
+        return StartSky(
+            title: ReminderText.usual(usual), detail: ReminderText.weekends(usual),
+            dots: usual.shown.map { start in
+                let day = LocalDate.date(from: start.day)?.formatted(.dateTime.month(.abbreviated).day())
+                return .init(minutes: start.minutes, day: day ?? "")
+            },
+            line: .init(minutes: reminder, text: ReminderText.time(reminder)),
+            light: TrailLight(at: WorkoutReminders.date(minutes: reminder)))
     }
 }

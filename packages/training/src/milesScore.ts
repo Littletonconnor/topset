@@ -43,6 +43,17 @@ export function milesScore(metres: number, usual: number | null, even: boolean):
 }
 
 /**
+ * How much of a start each person gets on the trail: the gap between their
+ * usual week and the biggest of the group's, over the days it runs. Someone with no
+ * recent miles counts as usually covering 5 km.
+ */
+export function headStarts(usual: readonly (number | null)[], days: number): number[] {
+  const weeks = usual.map((week) => week ?? DEFAULT_WEEK_METRES);
+  const most = Math.max(...weeks);
+  return weeks.map((week) => Math.round(((most - week) * days) / 7));
+}
+
+/**
  * The goal Topset suggests for a month: last month's group distance plus 5%,
  * rounded to a whole mile (to 5 km for kilometres), or 20 miles a member
  * when nobody ran.

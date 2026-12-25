@@ -3,12 +3,13 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { HeadToHead, TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { headToHead } from "@topset/training/challengeScore.ts";
-import { challengeMembers, challengeResults, challenges } from "../db/challenges.ts";
+import { headToHead } from "@topset/training/headToHead.ts";
+import { challengeResults } from "../db/challengeResults.ts";
+import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { trophyCase } from "./friendChallengeResults.ts";
 
-/** A friend's trophy case and the caller's record against them in weeks, duels, miles duels and cardio minutes between just the two. */
+/** A friend's trophy case and the caller's record against them in every challenge one of them won, between just the two. */
 export async function rivalryWith(
   deps: Deps,
   caller: Caller,

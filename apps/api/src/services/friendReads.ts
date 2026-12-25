@@ -6,6 +6,7 @@ import type { Friend, FriendSharing, FriendsTab, FriendWorkout } from "@topset/s
 import type { FriendPage } from "@topset/schema/friendPage.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
+import { DEFAULT_WEEK_METRES, USUAL_WEEKS, usualWeek } from "@topset/training/milesScore.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -69,6 +70,12 @@ function dotDays(lifter: Person["lifter"]): string[] {
   return lifter.liftDays.filter((day) => day >= from).toSorted();
 }
 
+/** Metres they cover in a usual week, as a head start counts it. */
+function usualWeekOf(lifter: Person["lifter"]): number {
+  const before = { from: addDays(lifter.today, -USUAL_WEEKS * 7), to: addDays(lifter.today, -1) };
+  return Math.round(usualWeek(lifter.moved, before) ?? DEFAULT_WEEK_METRES);
+}
+
 function friendOf(person: Person): Friend {
   return {
     athlete_id: person.lifter.id,
@@ -78,6 +85,7 @@ function friendOf(person: Person): Friend {
     week: person.shares.days ? weekOf(person.lifter) : null,
     lifts: sharesLifts(person.shares) ? liftsToCompare(person.lifter) : [],
     days: person.shares.days ? dotDays(person.lifter) : [],
+    usual_week_m: person.shares.days ? usualWeekOf(person.lifter) : null,
   };
 }
 

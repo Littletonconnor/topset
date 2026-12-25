@@ -4,7 +4,8 @@
 // as its first is refused.
 import { and, eq } from "drizzle-orm";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
-import { challengeMembers, challengeResults, challenges } from "../db/challenges.ts";
+import { challengeResults } from "../db/challengeResults.ts";
+import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";

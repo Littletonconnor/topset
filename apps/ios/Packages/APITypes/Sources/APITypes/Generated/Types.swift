@@ -208,6 +208,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/decline`.
     /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)`.
     func declineChallenge(_ input: Operations.DeclineChallenge.Input) async throws -> Operations.DeclineChallenge.Output
+    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/play`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)`.
+    func playChallenge(_ input: Operations.PlayChallenge.Input) async throws -> Operations.PlayChallenge.Output
     /// Ends a running challenge with no result, for illness or injury. Once per member.
     ///
     /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/pause`.
@@ -872,6 +877,21 @@ extension APIProtocol {
         try await declineChallenge(Operations.DeclineChallenge.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/play`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)`.
+    package func playChallenge(
+        path: Operations.PlayChallenge.Input.Path,
+        headers: Operations.PlayChallenge.Input.Headers = .init(),
+        body: Operations.PlayChallenge.Input.Body
+    ) async throws -> Operations.PlayChallenge.Output {
+        try await playChallenge(Operations.PlayChallenge.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Ends a running challenge with no result, for illness or injury. Once per member.
@@ -12407,6 +12427,398 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/play`.
+    /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)`.
+    package enum PlayChallenge {
+        package static let id: Swift.String = "playChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/path/challengeId`.
+                package var challengeId: Components.Schemas.ChallengeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - challengeId:
+                package init(challengeId: Components.Schemas.ChallengeID) {
+                    self.challengeId = challengeId
+                }
+            }
+            package var path: Operations.PlayChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PlayChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PlayChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PlayChallenge.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.ChallengePlay)
+            }
+            package var body: Operations.PlayChallenge.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PlayChallenge.Input.Path,
+                headers: Operations.PlayChallenge.Input.Headers = .init(),
+                body: Operations.PlayChallenge.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Challenge)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Challenge {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PlayChallenge.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PlayChallenge.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The challenge, after the play.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.PlayChallenge.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.PlayChallenge.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PlayChallenge.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PlayChallenge.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a ChallengePlay.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PlayChallenge.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PlayChallenge.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PlayChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PlayChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PlayChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PlayChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PlayChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PlayChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PlayChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PlayChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PlayChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PlayChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such challenge for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PlayChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PlayChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/challenges/{challengeId}/play/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PlayChallenge.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PlayChallenge.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// It isn't this lifter's turn, or they haven't trained since the ball came.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.PlayChallenge.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.PlayChallenge.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
                             response: self
                         )
                     }
@@ -35781,6 +36193,8 @@ extension Components {
             package var lifts: [Swift.String]
             /// - Remark: Generated from `#/components/schemas/Friend/days`.
             package var days: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/Friend/usual_week_m`.
+            package var usualWeekM: Swift.Double?
             /// Creates a new `Friend`.
             ///
             /// - Parameters:
@@ -35791,6 +36205,7 @@ extension Components {
             ///   - week:
             ///   - lifts:
             ///   - days:
+            ///   - usualWeekM:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
@@ -35798,7 +36213,8 @@ extension Components {
                 friendsSince: Foundation.Date? = nil,
                 week: Components.Schemas.FriendWeek? = nil,
                 lifts: [Swift.String],
-                days: [Swift.String]
+                days: [Swift.String],
+                usualWeekM: Swift.Double? = nil
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
@@ -35807,6 +36223,7 @@ extension Components {
                 self.week = week
                 self.lifts = lifts
                 self.days = days
+                self.usualWeekM = usualWeekM
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -35816,6 +36233,7 @@ extension Components {
                 case week
                 case lifts
                 case days
+                case usualWeekM = "usual_week_m"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -35847,6 +36265,10 @@ extension Components {
                     [Swift.String].self,
                     forKey: .days
                 )
+                self.usualWeekM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .usualWeekM
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
@@ -35854,7 +36276,8 @@ extension Components {
                     "friends_since",
                     "week",
                     "lifts",
-                    "days"
+                    "days",
+                    "usual_week_m"
                 ])
             }
         }
@@ -37044,6 +37467,470 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/BallNow`.
+        package struct BallNow: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/BallNow/holder_id`.
+            package var holderId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/BallNow/from_id`.
+            package var fromId: Components.Schemas.AthleteID?
+            /// - Remark: Generated from `#/components/schemas/BallNow/since`.
+            package var since: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/BallNow/can_throw`.
+            package var canThrow: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/BallNow/to_ids`.
+            package var toIds: [Components.Schemas.AthleteID]
+            /// Creates a new `BallNow`.
+            ///
+            /// - Parameters:
+            ///   - holderId:
+            ///   - fromId:
+            ///   - since:
+            ///   - canThrow:
+            ///   - toIds:
+            package init(
+                holderId: Components.Schemas.AthleteID,
+                fromId: Components.Schemas.AthleteID? = nil,
+                since: Foundation.Date,
+                canThrow: Swift.Bool,
+                toIds: [Components.Schemas.AthleteID]
+            ) {
+                self.holderId = holderId
+                self.fromId = fromId
+                self.since = since
+                self.canThrow = canThrow
+                self.toIds = toIds
+            }
+            package enum CodingKeys: String, CodingKey {
+                case holderId = "holder_id"
+                case fromId = "from_id"
+                case since
+                case canThrow = "can_throw"
+                case toIds = "to_ids"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.holderId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .holderId
+                )
+                self.fromId = try container.decodeIfPresent(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .fromId
+                )
+                self.since = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .since
+                )
+                self.canThrow = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .canThrow
+                )
+                self.toIds = try container.decode(
+                    [Components.Schemas.AthleteID].self,
+                    forKey: .toIds
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "holder_id",
+                    "from_id",
+                    "since",
+                    "can_throw",
+                    "to_ids"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/BingoSquare`.
+        @frozen package enum BingoSquare: String, Codable, Hashable, Sendable, CaseIterable {
+            case workout = "workout"
+            case cardio30 = "cardio_30"
+            case newBest = "new_best"
+            case twoMiles = "two_miles"
+            case twoInThree = "two_in_three"
+            case before9 = "before_9"
+            case newExercise = "new_exercise"
+            case weekend = "weekend"
+            case backToBack = "back_to_back"
+            case cardioTwice = "cardio_twice"
+            case sets15 = "sets_15"
+            case threeWorkouts = "three_workouts"
+            case after6 = "after_6"
+        }
+        /// - Remark: Generated from `#/components/schemas/SunNow`.
+        package struct SunNow: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SunNow/height`.
+            package var height: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/SunNow/by_morning`.
+            package var byMorning: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/SunNow/lift`.
+            package var lift: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/SunNow/set_on`.
+            package var setOn: Swift.String?
+            /// Creates a new `SunNow`.
+            ///
+            /// - Parameters:
+            ///   - height:
+            ///   - byMorning:
+            ///   - lift:
+            ///   - setOn:
+            package init(
+                height: Swift.Double,
+                byMorning: Swift.Double,
+                lift: Swift.Double,
+                setOn: Swift.String? = nil
+            ) {
+                self.height = height
+                self.byMorning = byMorning
+                self.lift = lift
+                self.setOn = setOn
+            }
+            package enum CodingKeys: String, CodingKey {
+                case height
+                case byMorning = "by_morning"
+                case lift
+                case setOn = "set_on"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.height = try container.decode(
+                    Swift.Double.self,
+                    forKey: .height
+                )
+                self.byMorning = try container.decode(
+                    Swift.Double.self,
+                    forKey: .byMorning
+                )
+                self.lift = try container.decode(
+                    Swift.Double.self,
+                    forKey: .lift
+                )
+                self.setOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .setOn
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "height",
+                    "by_morning",
+                    "lift",
+                    "set_on"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MatchMove`.
+        @frozen package enum MatchMove: String, Codable, Hashable, Sendable, CaseIterable {
+            case pushUp = "push-up"
+            case bodyweightSquat = "bodyweight-squat"
+            case plank = "plank"
+            case wallSit = "wall-sit"
+        }
+        /// - Remark: Generated from `#/components/schemas/MatchNow`.
+        package struct MatchNow: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MatchNow/round`.
+            package var round: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/MatchNow/caller_id`.
+            package var callerId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/MatchNow/move`.
+            package var move: Components.Schemas.MatchMove?
+            /// - Remark: Generated from `#/components/schemas/MatchNow/amount`.
+            package var amount: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/MatchNow/due_at`.
+            package var dueAt: Foundation.Date?
+            /// Creates a new `MatchNow`.
+            ///
+            /// - Parameters:
+            ///   - round:
+            ///   - callerId:
+            ///   - move:
+            ///   - amount:
+            ///   - dueAt:
+            package init(
+                round: Swift.Int,
+                callerId: Components.Schemas.AthleteID,
+                move: Components.Schemas.MatchMove? = nil,
+                amount: Swift.Int? = nil,
+                dueAt: Foundation.Date? = nil
+            ) {
+                self.round = round
+                self.callerId = callerId
+                self.move = move
+                self.amount = amount
+                self.dueAt = dueAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case round
+                case callerId = "caller_id"
+                case move
+                case amount
+                case dueAt = "due_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.round = try container.decode(
+                    Swift.Int.self,
+                    forKey: .round
+                )
+                self.callerId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .callerId
+                )
+                self.move = try container.decodeIfPresent(
+                    Components.Schemas.MatchMove.self,
+                    forKey: .move
+                )
+                self.amount = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .amount
+                )
+                self.dueAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .dueAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "round",
+                    "caller_id",
+                    "move",
+                    "amount",
+                    "due_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/BallThrow`.
+        package struct BallThrow: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/BallThrow/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case _throw = "throw"
+            }
+            /// - Remark: Generated from `#/components/schemas/BallThrow/kind`.
+            package var kind: Components.Schemas.BallThrow.KindPayload
+            /// - Remark: Generated from `#/components/schemas/BallThrow/to`.
+            package var to: Components.Schemas.AthleteID
+            /// Creates a new `BallThrow`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - to:
+            package init(
+                kind: Components.Schemas.BallThrow.KindPayload,
+                to: Components.Schemas.AthleteID
+            ) {
+                self.kind = kind
+                self.to = to
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case to
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.BallThrow.KindPayload.self,
+                    forKey: .kind
+                )
+                self.to = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .to
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "to"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MatchCall`.
+        package struct MatchCall: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MatchCall/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case call = "call"
+            }
+            /// - Remark: Generated from `#/components/schemas/MatchCall/kind`.
+            package var kind: Components.Schemas.MatchCall.KindPayload
+            /// - Remark: Generated from `#/components/schemas/MatchCall/round`.
+            package var round: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/MatchCall/move`.
+            package var move: Components.Schemas.MatchMove
+            /// - Remark: Generated from `#/components/schemas/MatchCall/amount`.
+            package var amount: Swift.Int
+            /// Creates a new `MatchCall`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - round:
+            ///   - move:
+            ///   - amount:
+            package init(
+                kind: Components.Schemas.MatchCall.KindPayload,
+                round: Swift.Int,
+                move: Components.Schemas.MatchMove,
+                amount: Swift.Int
+            ) {
+                self.kind = kind
+                self.round = round
+                self.move = move
+                self.amount = amount
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case round
+                case move
+                case amount
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.MatchCall.KindPayload.self,
+                    forKey: .kind
+                )
+                self.round = try container.decode(
+                    Swift.Int.self,
+                    forKey: .round
+                )
+                self.move = try container.decode(
+                    Components.Schemas.MatchMove.self,
+                    forKey: .move
+                )
+                self.amount = try container.decode(
+                    Swift.Int.self,
+                    forKey: .amount
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "round",
+                    "move",
+                    "amount"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MatchDone`.
+        package struct MatchDone: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MatchDone/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case match = "match"
+            }
+            /// - Remark: Generated from `#/components/schemas/MatchDone/kind`.
+            package var kind: Components.Schemas.MatchDone.KindPayload
+            /// - Remark: Generated from `#/components/schemas/MatchDone/round`.
+            package var round: Swift.Int
+            /// Creates a new `MatchDone`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - round:
+            package init(
+                kind: Components.Schemas.MatchDone.KindPayload,
+                round: Swift.Int
+            ) {
+                self.kind = kind
+                self.round = round
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case round
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.MatchDone.KindPayload.self,
+                    forKey: .kind
+                )
+                self.round = try container.decode(
+                    Swift.Int.self,
+                    forKey: .round
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "round"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LetterTaken`.
+        package struct LetterTaken: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LetterTaken/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case letter = "letter"
+            }
+            /// - Remark: Generated from `#/components/schemas/LetterTaken/kind`.
+            package var kind: Components.Schemas.LetterTaken.KindPayload
+            /// - Remark: Generated from `#/components/schemas/LetterTaken/round`.
+            package var round: Swift.Int
+            /// Creates a new `LetterTaken`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - round:
+            package init(
+                kind: Components.Schemas.LetterTaken.KindPayload,
+                round: Swift.Int
+            ) {
+                self.kind = kind
+                self.round = round
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case round
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.LetterTaken.KindPayload.self,
+                    forKey: .kind
+                )
+                self.round = try container.decode(
+                    Swift.Int.self,
+                    forKey: .round
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "round"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ChallengePlay`.
+        @frozen package enum ChallengePlay: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/MatchCall`.
+            case call(Components.Schemas.MatchCall)
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/LetterTaken`.
+            case letter(Components.Schemas.LetterTaken)
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/MatchDone`.
+            case match(Components.Schemas.MatchDone)
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/BallThrow`.
+            case _throw(Components.Schemas.BallThrow)
+            package enum CodingKeys: String, CodingKey {
+                case kind
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                let discriminator = try container.decode(
+                    Swift.String.self,
+                    forKey: .kind
+                )
+                switch discriminator {
+                case "call":
+                    self = .call(try .init(from: decoder))
+                case "letter":
+                    self = .letter(try .init(from: decoder))
+                case "match":
+                    self = .match(try .init(from: decoder))
+                case "throw":
+                    self = ._throw(try .init(from: decoder))
+                default:
+                    throw Swift.DecodingError.unknownOneOfDiscriminator(
+                        discriminatorKey: CodingKeys.kind,
+                        discriminatorValue: discriminator,
+                        codingPath: decoder.codingPath
+                    )
+                }
+            }
+            package func encode(to encoder: any Swift.Encoder) throws {
+                switch self {
+                case let .call(value):
+                    try value.encode(to: encoder)
+                case let .letter(value):
+                    try value.encode(to: encoder)
+                case let .match(value):
+                    try value.encode(to: encoder)
+                case let ._throw(value):
+                    try value.encode(to: encoder)
+                }
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ChallengeKind`.
         @frozen package enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
             case week = "week"
@@ -37055,6 +37942,11 @@ extension Components {
             case milesRace = "miles_race"
             case both = "both"
             case minutes = "minutes"
+            case ball = "ball"
+            case bingo = "bingo"
+            case sun = "sun"
+            case relay = "relay"
+            case match = "match"
         }
         /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
         package struct ChallengeSpec: Codable, Hashable, Sendable {
@@ -37085,6 +37977,10 @@ extension Components {
             package var goalM: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/even`.
             package var even: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/head_start`.
+            package var headStart: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/playing_for`.
+            package var playingFor: Swift.String?
             /// Creates a new `ChallengeSpec`.
             ///
             /// - Parameters:
@@ -37098,6 +37994,8 @@ extension Components {
             ///   - rematchOf:
             ///   - goalM:
             ///   - even:
+            ///   - headStart:
+            ///   - playingFor:
             package init(
                 id: Components.Schemas.ChallengeID,
                 kind: Components.Schemas.ChallengeKind,
@@ -37108,7 +38006,9 @@ extension Components {
                 endsOn: Swift.String? = nil,
                 rematchOf: Components.Schemas.ChallengeID? = nil,
                 goalM: Swift.Double? = nil,
-                even: Swift.Bool
+                even: Swift.Bool,
+                headStart: Swift.Bool,
+                playingFor: Swift.String? = nil
             ) {
                 self.id = id
                 self.kind = kind
@@ -37120,6 +38020,8 @@ extension Components {
                 self.rematchOf = rematchOf
                 self.goalM = goalM
                 self.even = even
+                self.headStart = headStart
+                self.playingFor = playingFor
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -37132,6 +38034,8 @@ extension Components {
                 case rematchOf = "rematch_of"
                 case goalM = "goal_m"
                 case even
+                case headStart = "head_start"
+                case playingFor = "playing_for"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -37175,6 +38079,14 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .even
                 )
+                self.headStart = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .headStart
+                )
+                self.playingFor = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .playingFor
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "kind",
@@ -37185,7 +38097,9 @@ extension Components {
                     "ends_on",
                     "rematch_of",
                     "goal_m",
-                    "even"
+                    "even",
+                    "head_start",
+                    "playing_for"
                 ])
             }
         }
@@ -37233,6 +38147,71 @@ extension Components {
             package var seasonPoints: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/ChallengeMember/total_m`.
             package var totalM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/side`.
+            package var side: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/head_start_m`.
+            package var headStartM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/squares`.
+            package var squares: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/line`.
+            package var line: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/leg_m`.
+            package var legM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/baton`.
+            package var baton: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/letters`.
+            package var letters: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/target`.
+            package var target: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/answer`.
+            @frozen package enum AnswerPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case match = "match"
+                case letter = "letter"
+            }
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/answer`.
+            package var answer: Components.Schemas.ChallengeMember.AnswerPayload?
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/BestsPayload`.
+            package struct BestsPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ChallengeMember/BestsPayload/move`.
+                package var move: Components.Schemas.MatchMove
+                /// - Remark: Generated from `#/components/schemas/ChallengeMember/BestsPayload/best`.
+                package var best: Swift.Int
+                /// Creates a new `BestsPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - move:
+                ///   - best:
+                package init(
+                    move: Components.Schemas.MatchMove,
+                    best: Swift.Int
+                ) {
+                    self.move = move
+                    self.best = best
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case move
+                    case best
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.move = try container.decode(
+                        Components.Schemas.MatchMove.self,
+                        forKey: .move
+                    )
+                    self.best = try container.decode(
+                        Swift.Int.self,
+                        forKey: .best
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "move",
+                        "best"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/bests`.
+            package typealias BestsPayload = [Components.Schemas.ChallengeMember.BestsPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/ChallengeMember/bests`.
+            package var bests: Components.Schemas.ChallengeMember.BestsPayload?
             /// Creates a new `ChallengeMember`.
             ///
             /// - Parameters:
@@ -37254,6 +38233,16 @@ extension Components {
             ///   - weeksWon:
             ///   - seasonPoints:
             ///   - totalM:
+            ///   - side:
+            ///   - headStartM:
+            ///   - squares:
+            ///   - line:
+            ///   - legM:
+            ///   - baton:
+            ///   - letters:
+            ///   - target:
+            ///   - answer:
+            ///   - bests:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
@@ -37272,7 +38261,17 @@ extension Components {
                 usualPct: Swift.Double? = nil,
                 weeksWon: Swift.Int? = nil,
                 seasonPoints: Swift.Double? = nil,
-                totalM: Swift.Double? = nil
+                totalM: Swift.Double? = nil,
+                side: Swift.Int? = nil,
+                headStartM: Swift.Double? = nil,
+                squares: [Swift.Int]? = nil,
+                line: [Swift.Int]? = nil,
+                legM: Swift.Double? = nil,
+                baton: Swift.Bool,
+                letters: Swift.Int? = nil,
+                target: Swift.Int? = nil,
+                answer: Components.Schemas.ChallengeMember.AnswerPayload? = nil,
+                bests: Components.Schemas.ChallengeMember.BestsPayload? = nil
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
@@ -37292,6 +38291,16 @@ extension Components {
                 self.weeksWon = weeksWon
                 self.seasonPoints = seasonPoints
                 self.totalM = totalM
+                self.side = side
+                self.headStartM = headStartM
+                self.squares = squares
+                self.line = line
+                self.legM = legM
+                self.baton = baton
+                self.letters = letters
+                self.target = target
+                self.answer = answer
+                self.bests = bests
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -37312,6 +38321,16 @@ extension Components {
                 case weeksWon = "weeks_won"
                 case seasonPoints = "season_points"
                 case totalM = "total_m"
+                case side
+                case headStartM = "head_start_m"
+                case squares
+                case line
+                case legM = "leg_m"
+                case baton
+                case letters
+                case target
+                case answer
+                case bests
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -37387,6 +38406,46 @@ extension Components {
                     Swift.Double.self,
                     forKey: .totalM
                 )
+                self.side = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .side
+                )
+                self.headStartM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .headStartM
+                )
+                self.squares = try container.decodeIfPresent(
+                    [Swift.Int].self,
+                    forKey: .squares
+                )
+                self.line = try container.decodeIfPresent(
+                    [Swift.Int].self,
+                    forKey: .line
+                )
+                self.legM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .legM
+                )
+                self.baton = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .baton
+                )
+                self.letters = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .letters
+                )
+                self.target = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .target
+                )
+                self.answer = try container.decodeIfPresent(
+                    Components.Schemas.ChallengeMember.AnswerPayload.self,
+                    forKey: .answer
+                )
+                self.bests = try container.decodeIfPresent(
+                    Components.Schemas.ChallengeMember.BestsPayload.self,
+                    forKey: .bests
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
@@ -37405,7 +38464,17 @@ extension Components {
                     "usual_pct",
                     "weeks_won",
                     "season_points",
-                    "total_m"
+                    "total_m",
+                    "side",
+                    "head_start_m",
+                    "squares",
+                    "line",
+                    "leg_m",
+                    "baton",
+                    "letters",
+                    "target",
+                    "answer",
+                    "bests"
                 ])
             }
         }
@@ -37436,6 +38505,10 @@ extension Components {
             package var goalM: Swift.Double?
             /// - Remark: Generated from `#/components/schemas/Challenge/even`.
             package var even: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Challenge/head_start`.
+            package var headStart: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Challenge/playing_for`.
+            package var playingFor: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Challenge/several`.
             package var several: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Challenge/members`.
@@ -37564,6 +38637,14 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/Challenge/last_week`.
             package var lastWeek: Components.Schemas.Challenge.LastWeekPayload?
+            /// - Remark: Generated from `#/components/schemas/Challenge/ball`.
+            package var ball: Components.Schemas.BallNow?
+            /// - Remark: Generated from `#/components/schemas/Challenge/card`.
+            package var card: [Components.Schemas.BingoSquare]?
+            /// - Remark: Generated from `#/components/schemas/Challenge/sun`.
+            package var sun: Components.Schemas.SunNow?
+            /// - Remark: Generated from `#/components/schemas/Challenge/match`.
+            package var match: Components.Schemas.MatchNow?
             /// Creates a new `Challenge`.
             ///
             /// - Parameters:
@@ -37577,9 +38658,15 @@ extension Components {
             ///   - canPause:
             ///   - goalM:
             ///   - even:
+            ///   - headStart:
+            ///   - playingFor:
             ///   - several:
             ///   - members:
             ///   - lastWeek:
+            ///   - ball:
+            ///   - card:
+            ///   - sun:
+            ///   - match:
             package init(
                 id: Components.Schemas.ChallengeID,
                 kind: Components.Schemas.ChallengeKind,
@@ -37591,9 +38678,15 @@ extension Components {
                 canPause: Swift.Bool,
                 goalM: Swift.Double? = nil,
                 even: Swift.Bool,
+                headStart: Swift.Bool,
+                playingFor: Swift.String? = nil,
                 several: Swift.Bool,
                 members: [Components.Schemas.ChallengeMember],
-                lastWeek: Components.Schemas.Challenge.LastWeekPayload? = nil
+                lastWeek: Components.Schemas.Challenge.LastWeekPayload? = nil,
+                ball: Components.Schemas.BallNow? = nil,
+                card: [Components.Schemas.BingoSquare]? = nil,
+                sun: Components.Schemas.SunNow? = nil,
+                match: Components.Schemas.MatchNow? = nil
             ) {
                 self.id = id
                 self.kind = kind
@@ -37605,9 +38698,15 @@ extension Components {
                 self.canPause = canPause
                 self.goalM = goalM
                 self.even = even
+                self.headStart = headStart
+                self.playingFor = playingFor
                 self.several = several
                 self.members = members
                 self.lastWeek = lastWeek
+                self.ball = ball
+                self.card = card
+                self.sun = sun
+                self.match = match
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -37620,9 +38719,15 @@ extension Components {
                 case canPause = "can_pause"
                 case goalM = "goal_m"
                 case even
+                case headStart = "head_start"
+                case playingFor = "playing_for"
                 case several
                 case members
                 case lastWeek = "last_week"
+                case ball
+                case card
+                case sun
+                case match
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -37666,6 +38771,14 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .even
                 )
+                self.headStart = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .headStart
+                )
+                self.playingFor = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .playingFor
+                )
                 self.several = try container.decode(
                     Swift.Bool.self,
                     forKey: .several
@@ -37678,6 +38791,22 @@ extension Components {
                     Components.Schemas.Challenge.LastWeekPayload.self,
                     forKey: .lastWeek
                 )
+                self.ball = try container.decodeIfPresent(
+                    Components.Schemas.BallNow.self,
+                    forKey: .ball
+                )
+                self.card = try container.decodeIfPresent(
+                    [Components.Schemas.BingoSquare].self,
+                    forKey: .card
+                )
+                self.sun = try container.decodeIfPresent(
+                    Components.Schemas.SunNow.self,
+                    forKey: .sun
+                )
+                self.match = try container.decodeIfPresent(
+                    Components.Schemas.MatchNow.self,
+                    forKey: .match
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "kind",
@@ -37689,9 +38818,15 @@ extension Components {
                     "can_pause",
                     "goal_m",
                     "even",
+                    "head_start",
+                    "playing_for",
                     "several",
                     "members",
-                    "last_week"
+                    "last_week",
+                    "ball",
+                    "card",
+                    "sun",
+                    "match"
                 ])
             }
         }
@@ -37715,6 +38850,11 @@ extension Components {
             case planKept = "plan_kept"
             case weekTogether = "week_together"
             case cardioWon = "cardio_won"
+            case ballWon = "ball_won"
+            case bingoWon = "bingo_won"
+            case sunKept = "sun_kept"
+            case relayFinished = "relay_finished"
+            case matchWon = "match_won"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -37827,6 +38967,18 @@ extension Components {
             package var sets: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ResultMember/planned_sets`.
             package var plannedSets: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/side`.
+            package var side: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/head_start_m`.
+            package var headStartM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/squares`.
+            package var squares: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/line`.
+            package var line: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/leg_m`.
+            package var legM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ResultMember/letters`.
+            package var letters: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/ResultMember/outcome`.
             package var outcome: Components.Schemas.ChallengeOutcome
             /// Creates a new `ResultMember`.
@@ -37843,6 +38995,12 @@ extension Components {
             ///   - days:
             ///   - sets:
             ///   - plannedSets:
+            ///   - side:
+            ///   - headStartM:
+            ///   - squares:
+            ///   - line:
+            ///   - legM:
+            ///   - letters:
             ///   - outcome:
             package init(
                 athleteId: Components.Schemas.AthleteID,
@@ -37856,6 +39014,12 @@ extension Components {
                 days: [Swift.String]? = nil,
                 sets: Swift.Int? = nil,
                 plannedSets: Swift.Int? = nil,
+                side: Swift.Int? = nil,
+                headStartM: Swift.Double? = nil,
+                squares: [Swift.Int]? = nil,
+                line: [Swift.Int]? = nil,
+                legM: Swift.Double? = nil,
+                letters: Swift.Int? = nil,
                 outcome: Components.Schemas.ChallengeOutcome
             ) {
                 self.athleteId = athleteId
@@ -37869,6 +39033,12 @@ extension Components {
                 self.days = days
                 self.sets = sets
                 self.plannedSets = plannedSets
+                self.side = side
+                self.headStartM = headStartM
+                self.squares = squares
+                self.line = line
+                self.legM = legM
+                self.letters = letters
                 self.outcome = outcome
             }
             package enum CodingKeys: String, CodingKey {
@@ -37883,6 +39053,12 @@ extension Components {
                 case days
                 case sets
                 case plannedSets = "planned_sets"
+                case side
+                case headStartM = "head_start_m"
+                case squares
+                case line
+                case legM = "leg_m"
+                case letters
                 case outcome
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -37931,6 +39107,30 @@ extension Components {
                     Swift.Int.self,
                     forKey: .plannedSets
                 )
+                self.side = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .side
+                )
+                self.headStartM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .headStartM
+                )
+                self.squares = try container.decodeIfPresent(
+                    [Swift.Int].self,
+                    forKey: .squares
+                )
+                self.line = try container.decodeIfPresent(
+                    [Swift.Int].self,
+                    forKey: .line
+                )
+                self.legM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .legM
+                )
+                self.letters = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .letters
+                )
                 self.outcome = try container.decode(
                     Components.Schemas.ChallengeOutcome.self,
                     forKey: .outcome
@@ -37947,6 +39147,12 @@ extension Components {
                     "days",
                     "sets",
                     "planned_sets",
+                    "side",
+                    "head_start_m",
+                    "squares",
+                    "line",
+                    "leg_m",
+                    "letters",
                     "outcome"
                 ])
             }
@@ -37968,6 +39174,11 @@ extension Components {
                 case milesRace = "miles_race"
                 case both = "both"
                 case minutes = "minutes"
+                case ball = "ball"
+                case bingo = "bingo"
+                case sun = "sun"
+                case relay = "relay"
+                case match = "match"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
             package var kind: Components.Schemas.ChallengeResult.KindPayload
@@ -37983,6 +39194,10 @@ extension Components {
             package var trophies: [Components.Schemas.TrophyKind]
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/several`.
             package var several: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/playing_for`.
+            package var playingFor: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/card`.
+            package var card: [Components.Schemas.BingoSquare]?
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/members`.
             package var members: [Components.Schemas.ResultMember]
             /// Creates a new `ChallengeResult`.
@@ -37996,6 +39211,8 @@ extension Components {
             ///   - outcome:
             ///   - trophies:
             ///   - several:
+            ///   - playingFor:
+            ///   - card:
             ///   - members:
             package init(
                 challengeId: Components.Schemas.ChallengeID,
@@ -38006,6 +39223,8 @@ extension Components {
                 outcome: Components.Schemas.ChallengeOutcome,
                 trophies: [Components.Schemas.TrophyKind],
                 several: Swift.Bool,
+                playingFor: Swift.String? = nil,
+                card: [Components.Schemas.BingoSquare]? = nil,
                 members: [Components.Schemas.ResultMember]
             ) {
                 self.challengeId = challengeId
@@ -38016,6 +39235,8 @@ extension Components {
                 self.outcome = outcome
                 self.trophies = trophies
                 self.several = several
+                self.playingFor = playingFor
+                self.card = card
                 self.members = members
             }
             package enum CodingKeys: String, CodingKey {
@@ -38027,6 +39248,8 @@ extension Components {
                 case outcome
                 case trophies
                 case several
+                case playingFor = "playing_for"
+                case card
                 case members
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -38063,6 +39286,14 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .several
                 )
+                self.playingFor = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .playingFor
+                )
+                self.card = try container.decodeIfPresent(
+                    [Components.Schemas.BingoSquare].self,
+                    forKey: .card
+                )
                 self.members = try container.decode(
                     [Components.Schemas.ResultMember].self,
                     forKey: .members
@@ -38076,6 +39307,8 @@ extension Components {
                     "outcome",
                     "trophies",
                     "several",
+                    "playing_for",
+                    "card",
                     "members"
                 ])
             }

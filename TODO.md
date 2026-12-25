@@ -280,20 +280,6 @@ progression, calibration and warm-ups.
       apps › Apple Watch app.
 - [ ] 🤖 After it: runs and other cardio with the phone left at home.
 
-**The first 28 days**
-
-How often a beginner trains in the first 28 days was the best predictor of who
-stays in a [study of 389,481 Fitbod
-users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full).
-
-- [x] 🤖 After the first month, what changed since day one: Your first month
-      on Today, then in History's calendar.
-- [ ] 🤖 Reminders at the time the lifter usually trains.
-- [x] 🤖 After weeks off, the plan and the welcome ease back in, as the
-      weights already do.
-
-Also here: Notifications, the rest of the redesign.
-
 **Your AI, deeper than theirs**
 
 - [ ] 🤖 Paste a coach's program, or a photo of one, into your AI and get it in
@@ -1690,6 +1676,18 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## The first 28 days
+
+How often a beginner trains in the first 28 days was the best predictor of who
+stays in a [study of 389,481 Fitbod
+users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full).
+
+- [x] 🤖 After the first month, what changed since day one: Your first month
+      on Today, then in History's calendar.
+- [x] 🤖 Reminders at the time the lifter usually trains.
+- [x] 🤖 After weeks off, the plan and the welcome ease back in, as the
+      weights already do.
 
 ## All cardio, not only runs and walks
 

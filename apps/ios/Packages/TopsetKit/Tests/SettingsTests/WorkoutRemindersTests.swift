@@ -10,18 +10,19 @@ import Training
 @MainActor
 @Suite("Workout reminders")
 struct WorkoutRemindersTests {
-    @Test("a reminder names the program's day, or just the workout with no program")
-    func title() {
-        #expect(WorkoutReminders.title(.init(at: .now, day: "Push A")) == "Push A today")
-        #expect(WorkoutReminders.title(.init(at: .now, day: nil)) == "Workout today")
-    }
-
-    @Test("after two weeks away it offers the easier workout, and says how short it is")
-    func easier() {
-        let push = WorkoutReminderPlan.Reminder(at: .now, day: "Push A", easyMinutes: 35)
-        #expect(WorkoutReminders.title(push) == "An easier Push A")
-        #expect(WorkoutReminders.body(push) == "Two sets a lift, about 35 min")
-        #expect(WorkoutReminders.title(.init(at: .now, day: nil, easyMinutes: 35)) == "An easier workout")
+    @Test("a day that can move carries where to, and its actions offer tomorrow")
+    func move() {
+        let move = ReminderNote.Move(dayKey: "a", to: "2026-12-29")
+        let content = WorkoutReminders.content(.init(at: .now, title: "Push A today", body: "Bench first", move: move))
+        #expect(content.categoryIdentifier == WorkoutReminders.movable)
+        #expect(WorkoutReminders.move(from: content) == move)
+        let fixed = WorkoutReminders.content(.init(at: .now, title: "Workout today", body: "", move: nil))
+        #expect(fixed.categoryIdentifier == WorkoutReminders.fixed)
+        #expect(WorkoutReminders.move(from: fixed) == nil)
+        let actions = Dictionary(
+            uniqueKeysWithValues: WorkoutReminders.categories.map { ($0.identifier, $0.actions.map(\.title)) })
+        #expect(actions[WorkoutReminders.movable] == ["Start", "Remind me in an hour", "Move to tomorrow"])
+        #expect(actions[WorkoutReminders.fixed] == ["Start", "Remind me in an hour"])
     }
 
     @Test("a picked time round-trips through minutes after midnight")
@@ -64,11 +65,11 @@ struct WorkoutRemindersTests {
             _ = log.finish(workout, at: date)
         }
         let limit = try Self.budget("workout_reminders")
-        #expect(WorkoutReminders.due(in: context, now: .now).count > 10)
+        #expect(ReminderNotes.due(in: context, now: .now).count > 10)
         let clock = ContinuousClock()
         // The fastest: other tests running beside it only add to a run.
         let fastest = try #require(
-            (0..<5).map { _ in clock.measure { _ = WorkoutReminders.due(in: context, now: .now) } }.min())
+            (0..<5).map { _ in clock.measure { _ = ReminderNotes.due(in: context, now: .now) } }.min())
         #expect(fastest < .milliseconds(limit), "workout_reminders took \(fastest), budget \(limit) ms")
     }
 

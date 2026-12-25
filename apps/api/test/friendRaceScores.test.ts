@@ -7,7 +7,8 @@ import type { Period } from "../src/services/friendChallengeDates.ts";
 import type { ChallengeRow, FrozenPlan, MemberRow } from "../src/services/friendChallengeLoad.ts";
 import { planKey } from "../src/services/friendChallengeLoad.ts";
 import { outcomesOf } from "../src/services/friendChallengeResults.ts";
-import { memberScore, plansToFreeze } from "../src/services/friendChallengeScores.ts";
+import { memberScore } from "../src/services/friendChallengeScores.ts";
+import { plansToFreeze } from "../src/services/friendChallengePlans.ts";
 import type { Lifter } from "../src/services/friendFigures.ts";
 import { newId } from "../src/services/ids.ts";
 
@@ -33,6 +34,9 @@ const challenge: ChallengeRow = {
   rematchOf: null,
   goalM: null,
   even: false,
+  headStart: false,
+  playingFor: null,
+  card: null,
   several: false,
   invitedUntil: new Date("2026-12-17T00:00:00Z"),
   pausedBy: null,
@@ -44,6 +48,7 @@ const member: MemberRow = {
   challengeId: challenge.id,
   state: "joined",
   leftOn: null,
+  joinedAt: null,
   usualM: null,
   startLb: null,
   level: null,
@@ -64,6 +69,8 @@ const lifter = (sets: Record<string, number>): Lifter => ({
   moved: [],
   runs: [],
   cardio: [],
+  efforts: () => [],
+  bests: () => new Map(),
   planned: null,
   plan: { active: null, usualDays: 3 },
   recent: [],
@@ -71,7 +78,7 @@ const lifter = (sets: Record<string, number>): Lifter => ({
 
 const score = (sets: Record<string, number>, frozen?: FrozenPlan) => {
   const plans = new Map(frozen === undefined ? [] : [[planKey(athleteId, challenge.id, week.from), frozen]]);
-  const world = { challenges: [], members: [], people: new Map(), plans, results: [] };
+  const world = { challenges: [], members: [], people: new Map(), plans, results: [], plays: [] };
   return memberScore({ world, challenge, period: week }, member, lifter(sets));
 };
 

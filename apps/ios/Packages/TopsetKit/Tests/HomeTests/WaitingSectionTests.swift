@@ -17,6 +17,14 @@ struct WaitingSectionTests {
         #expect(WaitingSection.hidden(of: 5, showsAll: true) == 0)
     }
 
+    @Test("the reminder is asked once with the time it would come")
+    func reminder() throws {
+        let starts = [18 * 60, 18 * 60, 18 * 60].map { UsualStart.Start(minutes: $0, isWeekend: false, day: "") }
+        let item = WaitingItem.reminder(try #require(UsualStart(starts))) {}
+        #expect(item.title == ReminderText.question(try #require(UsualStart(starts))))
+        #expect(item.button == "Remind me")
+    }
+
     private func review(week: Int, next: BlockCheckIn? = nil) -> WeeklyCheckIn {
         var review = WeeklyCheckIn(
             programID: "prg_1", programName: "Upper Lower", week: week, weeks: 6, firstDay: .now, lastDay: .now,
