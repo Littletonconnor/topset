@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: you and them side by side, this week and every challenge
-/// between you, then the lifts you both do. Opens from the last copy on the
+/// A friend's page: their last three months over yours, the workouts they did,
+/// then you and them side by side and the lifts you both do. Opens from the last copy on the
 /// phone and reads a fresh one behind it. The ⋯ menu holds Remove friend,
 /// Block and Report; Challenge starts one with them.
 struct FriendPageScreen: View {
@@ -35,6 +35,13 @@ struct FriendPageScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 if let friend {
+                    header(friend)
+                    if friend.week != nil {
+                        FriendMonthsCard(
+                            friend: friend, days: friend.days, color: week.colors[friendID] ?? .red,
+                            mine: Set((me?.days ?? []) + week.own.days), monday: week.monday)
+                        FriendWorkoutsSection(friendID: friendID, workouts: page?.workouts ?? [])
+                    }
                     YouAndFriend(
                         me: side(me ?? friend, me: true), friend: side(friend, me: false),
                         sharesDays: friend.week != nil, record: page?.record,
@@ -50,8 +57,7 @@ struct FriendPageScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .navigationTitle(friend?.displayName ?? "")
-        .navigationBarTitleDisplayMode(.inline)
+        .titleOnScroll(friend?.displayName ?? "", after: 96)
         .safeAreaBar(edge: .bottom) {
             if let friend, friend.athleteID != me?.athleteID {
                 PrimaryButton(
@@ -83,6 +89,19 @@ struct FriendPageScreen: View {
         }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }
+    }
+
+    private func header(_ friend: FriendRecord) -> some View {
+        VStack(spacing: Space.s1) {
+            FriendFace(id: friend.athleteID, name: friend.displayName, size: 72, color: week.colors[friend.athleteID])
+            Text(verbatim: friend.displayName)
+                .font(.topsetTitle1)
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func side(_ person: FriendRecord, me: Bool) -> Race.Side {

@@ -8,10 +8,10 @@ import Testing
 struct FriendsLinksTests {
     @Test("a row shows only once it has something behind it")
     func links() {
-        #expect(FriendsLinks.links(challenges: .empty, month: nil).isEmpty)
+        #expect(FriendsLinks.links(challenges: .empty).isEmpty)
         let trophies = ChallengesRecord(
             invites: [], running: [], past: [], trophies: [TrophyCountRecord(kind: .planKept, count: 1)])
-        let links = FriendsLinks.links(challenges: trophies, month: "2026-11")
-        #expect(links.map(\.id) == ["past", "recap"])
+        let links = FriendsLinks.links(challenges: trophies)
+        #expect(links.map(\.id) == ["past"])
     }
 }

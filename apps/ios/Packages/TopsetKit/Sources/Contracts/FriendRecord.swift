@@ -75,11 +75,13 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
     public var week: FriendWeekRecord?
     /// The lifts History can show of theirs; empty unless they share days and strength.
     public var lifts: [String] = []
+    /// Each day they lifted in the last 13 weeks, oldest first; empty unless they share days.
+    public var days: [String] = []
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, week, lifts
+        case me, week, lifts, days
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case friendsSince = "friends_since"

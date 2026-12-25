@@ -3,7 +3,7 @@ import Foundation
 // Friends on one lift, for History: packages/schema/src/friendLifts.ts.
 
 extension FriendRecord {
-    /// A copy saved before friends' lifts has none.
+    /// A copy saved before friends' lifts, or before their days, has none.
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
@@ -12,7 +12,8 @@ extension FriendRecord {
             me: try values.decode(Bool.self, forKey: .me),
             friendsSince: try values.decodeIfPresent(Date.self, forKey: .friendsSince),
             week: try values.decodeIfPresent(FriendWeekRecord.self, forKey: .week),
-            lifts: try values.decodeIfPresent([String].self, forKey: .lifts) ?? [])
+            lifts: try values.decodeIfPresent([String].self, forKey: .lifts) ?? [],
+            days: try values.decodeIfPresent([String].self, forKey: .days) ?? [])
     }
 }
 

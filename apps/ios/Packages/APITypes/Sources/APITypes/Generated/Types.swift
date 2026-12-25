@@ -35525,6 +35525,8 @@ extension Components {
             package var week: Components.Schemas.FriendWeek?
             /// - Remark: Generated from `#/components/schemas/Friend/lifts`.
             package var lifts: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/Friend/days`.
+            package var days: [Swift.String]
             /// Creates a new `Friend`.
             ///
             /// - Parameters:
@@ -35534,13 +35536,15 @@ extension Components {
             ///   - friendsSince:
             ///   - week:
             ///   - lifts:
+            ///   - days:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
                 me: Swift.Bool,
                 friendsSince: Foundation.Date? = nil,
                 week: Components.Schemas.FriendWeek? = nil,
-                lifts: [Swift.String]
+                lifts: [Swift.String],
+                days: [Swift.String]
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
@@ -35548,6 +35552,7 @@ extension Components {
                 self.friendsSince = friendsSince
                 self.week = week
                 self.lifts = lifts
+                self.days = days
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -35556,6 +35561,7 @@ extension Components {
                 case friendsSince = "friends_since"
                 case week
                 case lifts
+                case days
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -35583,13 +35589,18 @@ extension Components {
                     [Swift.String].self,
                     forKey: .lifts
                 )
+                self.days = try container.decode(
+                    [Swift.String].self,
+                    forKey: .days
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
                     "me",
                     "friends_since",
                     "week",
-                    "lifts"
+                    "lifts",
+                    "days"
                 ])
             }
         }

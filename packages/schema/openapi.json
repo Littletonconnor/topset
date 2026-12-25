@@ -11876,6 +11876,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "days": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
           }
         },
         "required": [
@@ -11883,7 +11891,8 @@
           "display_name",
           "me",
           "friends_since",
-          "lifts"
+          "lifts",
+          "days"
         ],
         "additionalProperties": false
       },

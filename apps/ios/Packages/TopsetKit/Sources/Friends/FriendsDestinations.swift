@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftUI
@@ -11,6 +12,25 @@ struct FriendPageRoute: Hashable {
 public struct FriendLiftRoute: Hashable {
     public let exerciseID: String
     public let friendID: String
+}
+
+/// One of a friend's workouts, pushed from their page.
+struct FriendWorkoutRoute: Hashable {
+    let workout: FriendWorkoutRecord
+}
+
+/// Every workout a friend did in three months, pushed from their page.
+struct FriendWorkoutsRoute: Hashable {
+    let friendID: String
+}
+
+/// What a friend's page pushes about their workouts, for every stack that shows the page.
+struct FriendWorkoutDestinations: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: FriendWorkoutRoute.self) { FriendWorkoutScreen(workout: $0.workout) }
+            .navigationDestination(for: FriendWorkoutsRoute.self) { FriendWorkoutsScreen(friendID: $0.friendID) }
+    }
 }
 
 /// Every screen Friends pushes from Home: Friends itself, a friend's page, a
@@ -29,6 +49,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }
+            .modifier(FriendWorkoutDestinations())
             .navigationDestination(for: FriendLiftRoute.self) { lift($0) }
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(
@@ -40,7 +61,6 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendsMoreRoute.self) { route in
                 switch route {
                 case .past: PastRacesScreen(sync: sync)
-                case .recap(let month): RecapScreen(period: .month(of: month))
                 }
             }
     }
