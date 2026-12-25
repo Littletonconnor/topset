@@ -242,6 +242,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/FinishWeekTests.swift"
     },
     {
+      "id": "usual_start",
+      "path": "Today: when the lifter usually starts, to offer a reminder before it",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of five reads on a context of their own with 30 workouts in the store, after one untimed read",
+      "reason": "It runs as Today refreshes while reminders are off, off the main actor, so it costs no frame. 50 ms in a Debug simulator build keeps the row on Today before the lifter has read past the workout.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ReminderNotesTests.swift"
+    },
+    {
       "id": "max_steps",
       "path": "Today: the maxes of a program written in percents, once the weeks they held for are over",
       "limit": 50,

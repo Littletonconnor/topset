@@ -51,18 +51,21 @@ public struct WorkoutReminderPlan: Sendable {
     var waiting: Running?
     /// The weekdays the lifter said they train.
     var trainingDays: [Weekday]
-    /// Minutes after midnight.
+    /// Minutes after midnight, and on Saturday and Sunday when they differ.
     var minutes: Int
+    var weekendMinutes: Int?
     /// Where the reminders stop if the lifter doesn't train again.
     var comeback: Comeback?
 
     public init(
-        program: Running?, waiting: Running? = nil, trainingDays: [Weekday], minutes: Int, comeback: Comeback? = nil
+        program: Running?, waiting: Running? = nil, trainingDays: [Weekday], minutes: Int, weekendMinutes: Int? = nil,
+        comeback: Comeback? = nil
     ) {
         self.program = program
         self.waiting = waiting
         self.trainingDays = trainingDays
         self.minutes = minutes
+        self.weekendMinutes = weekendMinutes
         self.comeback = comeback
     }
 
@@ -74,8 +77,7 @@ public struct WorkoutReminderPlan: Sendable {
         var found: [Reminder] = []
         for offset in 0..<Self.daysAhead {
             guard let date = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
-                let at = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: date),
-                at > now, offset > 0 || !trainedToday
+                let at = time(on: date, calendar: calendar), at > now, offset > 0 || !trainedToday
             else { continue }
             if let comeback, date >= comeback.from { break }
             let trains = trains(on: date, calendar: calendar)
@@ -94,7 +96,7 @@ public struct WorkoutReminderPlan: Sendable {
                 found.append(Reminder(at: at, day: day.name))
             }
         }
-        let back = comeback?.reminder(minutes: minutes, trainingDays: trainingDays, now: now, calendar: calendar)
+        let back = comeback?.reminder(for: self, now: now, calendar: calendar)
         return found + [back].compactMap(\.self)
     }
 
@@ -111,6 +113,13 @@ public struct WorkoutReminderPlan: Sendable {
         guard let day = toDo.first(where: { $0.weekday == weekday }) else { return nil }
         let change = changes.first { $0.dayKey == day.dayKey }
         return change == nil || change?.kind == .changed ? day : nil
+    }
+
+    /// When that day's reminder comes.
+    func time(on date: Date, calendar: Calendar) -> Date? {
+        let isWeekend = [Weekday.sat, .sun].contains(Self.weekday(of: date, calendar: calendar))
+        let minutes = isWeekend ? weekendMinutes ?? minutes : minutes
+        return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: date)
     }
 
     private func trains(on date: Date, calendar: Calendar) -> Bool {

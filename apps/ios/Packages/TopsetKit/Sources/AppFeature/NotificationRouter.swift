@@ -2,6 +2,7 @@ import Activities
 import Foundation
 import Logging
 import Observation
+import Settings
 import Store
 import UIKit
 import UserNotifications
@@ -12,6 +13,8 @@ import UserNotifications
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     /// The link of the last notification tapped, or Start workout's, until the tabs open it.
     var link: DeepLink?
+    /// Moves a reminded day to tomorrow; set at launch, when the log is open.
+    @ObservationIgnored var moveToTomorrow: (ReminderNote.Move) -> Void = { _ in }
 
     /// UIKit asserts that `completionHandler` runs on the main thread when a tap
     /// opens the app from the background. The `async` form of this method calls
@@ -21,11 +24,22 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping @Sendable () -> Void
     ) {
-        let text = response.notification.request.content.userInfo["link"] as? String
+        let content = response.notification.request.content
+        let action = WorkoutReminders.Action(rawValue: response.actionIdentifier)
+        let (title, body, move) = (content.title, content.body, WorkoutReminders.move(from: content))
+        let text = content.userInfo["link"] as? String
         let link = text.flatMap { URL(string: $0) }.flatMap { DeepLink(url: $0) }
-        Diagnostics.note("notification opened", area: "app", ["linked": .bool(link != nil)])
+        Diagnostics.note(
+            "notification opened", area: "app",
+            ["linked": .bool(link != nil), "action": .name(action.map { "\($0)" } ?? "open")])
         Task { @MainActor in
             if let link { self.link = link }
+            switch action {
+            case .start: LiveWorkoutActions.shared.startWorkout()
+            case .later: WorkoutReminders.remindLater(title: title, body: body)
+            case .tomorrow: if let move { self.moveToTomorrow(move) }
+            case nil: break
+            }
             completionHandler()
         }
     }
