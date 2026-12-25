@@ -19,6 +19,9 @@ struct FriendPageScreen: View {
     @State private var asking: FriendAction?
     @State private var racing = false
     @State private var week = FriendsWeek.empty
+    /// The stored page and what its dots draw, read when it changes: it holds three months of workouts.
+    @State private var page: FriendPageRecord?
+    @State private var months: FriendMonthsCard.Weeks?
 
     init(friendID: String, sync: SyncService) {
         self.friendID = friendID
@@ -27,7 +30,6 @@ struct FriendPageScreen: View {
     }
 
     private var tab: FriendsTabRecord { states.first?.tab ?? .empty }
-    private var page: FriendPageRecord? { pages.first?.page }
     private var friend: FriendRecord? { page?.friend ?? tab.people.first { $0.athleteID == friendID } }
     private var me: FriendRecord? { tab.people.first { $0.me } }
 
@@ -37,9 +39,10 @@ struct FriendPageScreen: View {
                 if let friend {
                     header(friend)
                     if friend.week != nil {
-                        FriendMonthsCard(
-                            friend: friend, days: friend.days, color: week.colors[friendID] ?? .red,
-                            mine: Set((me?.days ?? []) + week.own.days), monday: week.monday)
+                        if let months {
+                            FriendMonthsCard(
+                                name: friend.firstName, color: week.colors[friendID] ?? .red, weeks: months)
+                        }
                         FriendWorkoutsSection(friendID: friendID, workouts: page?.workouts ?? [])
                     }
                     YouAndFriend(
@@ -86,9 +89,19 @@ struct FriendPageScreen: View {
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
             week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
+            countWeeks()
+        }
+        .onChange(of: pages.first?.updatedAt, initial: true) { _, _ in
+            page = pages.first?.page
+            countWeeks()
         }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }
+    }
+
+    private func countWeeks() {
+        months = FriendMonthsCard.Weeks(
+            theirs: friend?.days ?? [], mine: (me?.days ?? []) + week.own.days, monday: FriendsWeek.monday())
     }
 
     private func header(_ friend: FriendRecord) -> some View {

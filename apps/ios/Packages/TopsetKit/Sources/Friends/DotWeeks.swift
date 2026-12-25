@@ -24,6 +24,13 @@ struct DotWeeks: Equatable {
         self.weeks = weeks
     }
 
+    /// Each person's dots by athlete id, for a list to hold; someone who hides their days has none.
+    static func all(_ people: [FriendRecord], monday: String) -> [String: DotWeeks] {
+        people.reduce(into: [:]) { dots, person in
+            if person.week != nil { dots[person.athleteID] = DotWeeks(days: person.days, monday: monday) }
+        }
+    }
+
     /// A month's name over the week it starts in.
     struct Month: Equatable, Identifiable {
         let week: Int

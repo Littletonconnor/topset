@@ -18,6 +18,8 @@ public struct FriendsScreen: View {
     @State private var adding = false
     /// The lifter's own training this week.
     @State private var own = OwnWeek()
+    /// Each friend's three months in dots.
+    @State private var dots: [String: DotWeeks] = [:]
     @State private var starting: RaceStart?
     /// The invite being answered.
     @State private var answering: Race?
@@ -67,7 +69,10 @@ public struct FriendsScreen: View {
         .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
     }
 
-    private func readOwn() { own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty) }
+    private func readOwn() {
+        own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty)
+        dots = DotWeeks.all(states.first?.tab.people ?? [], monday: FriendsWeek.monday())
+    }
 
     @ViewBuilder
     private func content(_ state: FriendsState) -> some View {
@@ -96,7 +101,7 @@ public struct FriendsScreen: View {
             older: (challenges.running + challenges.invites).filter { Race.Kind($0.kind) == nil },
             groups: state.clubs.clubs.filter { $0.state == .joined }, colors: week.colors, today: today, sync: sync
         ) { starting = RaceStart() }
-        FriendsMonths(week: week)
+        FriendsMonths(week: week, dots: dots)
         // With a walks and runs challenge on, two of these faces are on a trail already.
         if week.showsTrail, !races.contains(where: { $0.kind == .distance && $0.stage == .on }) {
             trail(week, people: tab.people)
