@@ -89,6 +89,7 @@ public struct HistoryScreen: View {
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
             .navigationDestination(for: RecapRoute.self) { route in recap(route.period) }
+            .navigationDestination(for: FirstMonthScreen.Route.self) { _ in FirstMonthScreen() }
         }
         .onChange(of: calendarAsked, initial: true) { openCalendar() }
     }

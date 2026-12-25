@@ -3,6 +3,7 @@ import Foundation
 import OSLog
 import Store
 import SwiftData
+import Training
 
 /// Reads what Home's widgets draw on a context of its own, off the main
 /// actor, so opening Home and every tap stay within their budgets while the
@@ -25,17 +26,36 @@ nonisolated extension HomeData {
             start: min(Self.monthsStart(now: now), RecapOffer.readsFrom(now: now) ?? .distantFuture), end: window.end)
         let monthsLiftedOn = read { try context.fetch(WorkoutQuery.completed(in: monthsWindow)).map(\.localDate) } ?? []
         let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
+        let firstWorkoutAt = read { try context.fetch(oldest) }?.first?.startedAt
         let inputs = Inputs(
             workouts: workouts,
             loggedSets: Self.logged(sets),
             totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
-            firstWorkoutAt: read { try context.fetch(oldest) }?.first?.startedAt,
+            firstWorkoutAt: firstWorkoutAt,
             stats: read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? [],
             program: programs.first { $0.status == .active },
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [],
-            monthsLiftedOn: Set(monthsLiftedOn))
+            monthsLiftedOn: Set(monthsLiftedOn),
+            firstMonth: firstMonth(in: context, now: now, first: firstWorkoutAt, recent: workouts))
         return HomeData(inputs, now: now)
+    }
+
+    /// Read only in the week it is offered; the workouts at hand rule out every other day.
+    private static func firstMonth(
+        in context: ModelContext, now: Date, first: Date?, recent: [Workout]
+    ) -> FirstMonth? {
+        guard let first else { return nil }
+        let today = LocalDate.string(for: now)
+        let lifted = recent.filter { workout in
+            workout.exercises.contains { !CardioExercises.isCardio($0.exerciseID) }
+        }
+        guard
+            FirstMonth.mayBeOffered(
+                on: today, first: LocalDate.string(for: first), liftingDays: lifted.map(\.localDate)),
+            FirstMonth.span(in: context)?.isOffered(on: today) == true
+        else { return nil }
+        return FirstMonth.read(context)
     }
 
     /// Logged sets by the exercise they belong to, in planned order.

@@ -11,6 +11,8 @@ struct StackPainter {
     let isAhead: Bool
     /// Stacks still to come, whose plates show faintly.
     var ahead: Set<Int> = []
+    /// Plates at the top of a stack that weren't there before, by stack: a deeper blue.
+    var added: [Int: Int] = [:]
     let light: TrailLight
 
     private var size: CGSize { shape.size }
@@ -24,6 +26,13 @@ struct StackPainter {
         .init(color: TrailLight.color(0x6DB5FF), location: 0.32),
         .init(color: TrailLight.color(0x1F80F5), location: 0.6),
         .init(color: TrailLight.color(0x0B50B4), location: 1),
+    ])
+    /// A plate added since: the same light on a deeper blue.
+    private static let addedPlate = Gradient(stops: [
+        .init(color: TrailLight.color(0x083B86), location: 0), .init(color: TrailLight.color(0x0F57BD), location: 0.1),
+        .init(color: TrailLight.color(0x2F7FE0), location: 0.32),
+        .init(color: TrailLight.color(0x0F52B0), location: 0.6),
+        .init(color: TrailLight.color(0x052C68), location: 1),
     ])
     /// The light on a plate's top edge and the shade under its bottom one.
     private static let edges = Gradient(stops: [
@@ -78,12 +87,13 @@ struct StackPainter {
         for place in 0..<(isAhead ? shape.planned : count) {
             plate(
                 shape.plate(week: week, place: place, easy: easy.contains(week)),
-                isFaint: isAhead || ahead.contains(week), in: context)
+                isFaint: isAhead || ahead.contains(week),
+                isAdded: place >= count - (added[week] ?? 0), in: context)
         }
     }
 
     /// A plate on its side, with light along its top edge and shade along its bottom one.
-    private func plate(_ rect: CGRect, isFaint: Bool, in context: GraphicsContext) {
+    private func plate(_ rect: CGRect, isFaint: Bool, isAdded: Bool, in context: GraphicsContext) {
         let outline = Path(roundedRect: rect, cornerRadius: min(4.5, rect.height * 0.36))
         guard !isFaint else {
             context.fill(outline, with: .color(light.rim.opacity(0.45)))
@@ -92,7 +102,7 @@ struct StackPainter {
         context.fill(
             outline,
             with: .linearGradient(
-                Self.plate, startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                isAdded ? Self.addedPlate : Self.plate, startPoint: CGPoint(x: rect.minX, y: rect.midY),
                 endPoint: CGPoint(x: rect.maxX, y: rect.midY)))
         context.fill(
             outline,

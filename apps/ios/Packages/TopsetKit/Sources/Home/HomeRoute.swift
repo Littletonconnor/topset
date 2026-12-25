@@ -60,6 +60,8 @@ public enum HomeRoute: Equatable, Sendable {
     case bringUp(programID: String)
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
+    /// A new lifter's first month: day 1 beside now.
+    case firstMonth
     /// A new program: found for the lifter, or asked of their AI.
     case newProgram(NewProgram)
 
