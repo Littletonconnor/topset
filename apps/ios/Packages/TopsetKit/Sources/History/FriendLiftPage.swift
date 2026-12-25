@@ -4,9 +4,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What a friend's lift shows under its picture: their dots in their colour with the
-/// lifter's own in grey behind, then their last time and level. In percent
-/// while the friend keeps weights private.
+/// What a friend's lift shows under its picture: their dots in their
+/// colour, then their last time and level. In percent while the friend keeps
+/// weights private.
 struct FriendLiftPage: View {
     let exerciseID: String
     let friend: FriendRecord
@@ -15,8 +15,6 @@ struct FriendLiftPage: View {
     /// How asking the server went, for when the phone has nothing to draw.
     let outcome: FriendLiftsRead
     let onRetry: () -> Void
-    /// The lifter's own workouts with the lift.
-    let history: ExerciseHistory
 
     @Query private var stored: [FriendLiftsState]
     @State private var period: ExerciseScreen.Period = .sixMonths
@@ -27,19 +25,18 @@ struct FriendLiftPage: View {
     @State private var selected: LiftDots.Dot?
 
     init(
-        exerciseID: String, friend: FriendRecord, color: PlateColor, history: ExerciseHistory,
-        outcome: FriendLiftsRead, onRetry: @escaping () -> Void
+        exerciseID: String, friend: FriendRecord, color: PlateColor, outcome: FriendLiftsRead,
+        onRetry: @escaping () -> Void
     ) {
         self.exerciseID = exerciseID
         self.friend = friend
         self.color = color
-        self.history = history
         self.outcome = outcome
         self.onRetry = onRetry
         _stored = Query(filter: #Predicate<FriendLiftsState> { $0.id == exerciseID })
     }
 
-    /// What the charts are worked out from.
+    /// What the chart is worked out from.
     private struct Asked: Equatable {
         let friendID: String
         let period: ExerciseScreen.Period
@@ -51,11 +48,12 @@ struct FriendLiftPage: View {
             if let lift {
                 LiftDotsCard(
                     // A friend's workouts go back 6 months.
-                    period: $period, periods: [.threeMonths, .sixMonths], lift: lift.theirs, behind: lift.own,
+                    period: $period, periods: [.threeMonths, .sixMonths], lift: lift.theirs,
                     color: color.line, selected: $selected)
                 facts(lift)
-                if let note = Self.note(friend.firstName, weights: sharesWeights, own: lift.own != nil) {
-                    Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if !sharesWeights {
+                    Text("\(friend.firstName) keeps weights private, so this is in percent.")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)
                 }
             } else if isMissing {
@@ -72,8 +70,8 @@ struct FriendLiftPage: View {
             isMissing = true
             return
         }
-        let fresh = await FriendLift.make(record, own: history, since: period.start())
-        // Cancelled when another face is tapped, so a slow one never lands late.
+        let fresh = await FriendLift.make(record, since: period.start())
+        // Cancelled when the range changes, so a slow one never lands late.
         guard !Task.isCancelled else { return }
         sharesWeights = record.weights
         selected = nil
@@ -103,14 +101,5 @@ struct FriendLiftPage: View {
             }
             .cardSurface()
         }
-    }
-
-    /// "Your own dots are grey. Riley keeps weights private, so this is in percent."
-    static func note(_ name: String, weights: Bool, own: Bool) -> String? {
-        let lines = [
-            own ? String(localized: "Your own dots are grey.") : nil,
-            weights ? nil : String(localized: "\(name) keeps weights private, so this is in percent."),
-        ].compactMap { $0 }
-        return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 }
