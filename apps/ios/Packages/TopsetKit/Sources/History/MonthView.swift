@@ -27,8 +27,8 @@ struct MonthView: View {
     let links: PastWorkoutLinks
 
     @Query private var workouts: [Workout]
-    /// This week's workouts, for "2 this week" on this month.
-    @Query private var thisWeek: [Workout]
+    /// Workouts within a week of today, for "2 this week" on this month.
+    @Query private var nearby: [Workout]
     /// Every program, for the days their weeks changed this month.
     @Query private var programs: [Store.Program]
     @Environment(\.modelContext) private var context
@@ -59,8 +59,7 @@ struct MonthView: View {
         self.onAgain = onAgain
         self.links = links
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
-        let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
-        _thisWeek = Query(WorkoutQuery.completed(in: week))
+        _nearby = Query(WorkoutQuery.completed(in: HistoryCounts.reach(now: .now)))
     }
 
     var body: some View {
@@ -93,9 +92,12 @@ struct MonthView: View {
             hasYear = findYear()
             hasFirstMonth = findFirstMonth()
         }
-        .onChange(of: thisWeek.map(\.id)) { recount() }
+        .onChange(of: nearby.map(\.id)) { recount() }
         .onChange(of: overridesKey, initial: true) { findOffDays() }
-        .onChange(of: programsKey, initial: true) { findPlanned() }
+        .onChange(of: programsKey, initial: true) {
+            findPlanned()
+            recount()
+        }
         .onAppear(perform: openTour)
     }
 
@@ -104,9 +106,9 @@ struct MonthView: View {
         programs.flatMap { program in program.overrides.filter(\.isActive).map(\.id) }.sorted()
     }
 
-    /// Changes when a program starts, stops or gets a new version.
+    /// Changes when a program starts, stops, moves its first day or gets a new version.
     private var programsKey: [String] {
-        programs.map { "\($0.id):\($0.status.rawValue):\($0.current?.number ?? 0)" }.sorted()
+        programs.map { "\($0.id):\($0.status.rawValue):\($0.startedOn):\($0.current?.number ?? 0)" }.sorted()
     }
 
     /// Counts the month's days and this week's, so drawing only reads.
@@ -116,9 +118,12 @@ struct MonthView: View {
             summary = nil
             return
         }
-        let isThisMonth = grid.interval.contains(.now)
-        let week = HistoryCounts.week(thisWeek.map(\.startedAt), now: .now)
-        summary = MonthSummary(days: trained.count, week: isThisMonth ? week : nil, month: grid.interval.start)
+        var week: Int?
+        if grid.interval.contains(.now) {
+            let program = ProgramBook(context: context).activeProgram()?.calendar
+            week = HistoryCounts.week(nearby.map(\.startedAt), now: .now, program: program)
+        }
+        summary = MonthSummary(days: trained.count, week: week, month: grid.interval.start)
     }
 
     /// Whether December's year was trained in another month: one count, only on a December with workouts.

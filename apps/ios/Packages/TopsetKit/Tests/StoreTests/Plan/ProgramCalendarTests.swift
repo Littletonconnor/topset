@@ -35,6 +35,19 @@ struct ProgramCalendarTests {
         #expect(program.interval.end == calendar.startOfDay(for: date(2026, 11, 30)))
     }
 
+    @Test("the week around a date runs seven days from the program's weekday, and none outside it")
+    func weekInterval() throws {
+        let resume = ProgramResume(stoppedOn: "2026-12-16", resumedOn: "2026-12-24", week: 1)
+        let program = try #require(
+            ProgramCalendar(startedOn: "2026-12-13", weeks: 2, resumes: [resume], calendar: calendar))
+        let week = try #require(program.weekInterval(containing: date(2026, 12, 25)))
+        #expect(week.start == calendar.startOfDay(for: date(2026, 12, 24)))
+        #expect(week.end == calendar.startOfDay(for: date(2026, 12, 31)))
+        #expect(program.weekInterval(containing: date(2026, 12, 12)) == nil)
+        #expect(program.weekInterval(containing: date(2026, 12, 20)) == nil)
+        #expect(program.weekInterval(containing: date(2027, 1, 7)) == nil)
+    }
+
     @Test("the next Monday is today on a Monday")
     func nextMonday() {
         let monday = ProgramCalendar.nextMonday(after: date(2026, 12, 7), calendar: calendar)

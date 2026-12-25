@@ -118,6 +118,15 @@ public struct ProgramCalendar: Sendable {
         return calendar.date(byAdding: .day, value: 6, to: first) ?? first
     }
 
+    /// The program week a date falls in, midnight to midnight seven days on.
+    /// Nil before the program starts, after it ends and while it is stopped.
+    public func weekInterval(containing date: Date) -> DateInterval? {
+        guard isInProgram(date) else { return nil }
+        let first = firstDate(week: week(of: date))
+        guard let end = calendar.date(byAdding: .day, value: 7, to: first) else { return nil }
+        return DateInterval(start: first, end: end)
+    }
+
     /// Days from the start of a program week to a weekday: 0 for the weekday the
     /// program started on, or picked up again on.
     public func offset(of weekday: Weekday) -> Int {
