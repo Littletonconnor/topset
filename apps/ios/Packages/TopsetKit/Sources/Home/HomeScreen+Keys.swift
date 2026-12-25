@@ -25,6 +25,10 @@ extension HomeScreen {
         marks[keyPath: mark] = next
     }
 
+    func readOwnSets() async { ownSets = await OwnSetsReader.due(in: context.container, at: now) }
+
+    func readMaxSteps() async { maxSteps = await MaxSteps.due(in: context.container, at: now) }
+
     /// Changes whenever anything a widget draws does. A hash, because Home
     /// works this out every time it draws, over twelve weeks of workouts.
     var rebuildKey: Int {

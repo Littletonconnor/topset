@@ -59,7 +59,7 @@ public struct URLSessionTransport: HTTPTransport {
         hurried.timeoutInterval = patience
         do {
             return try await first(hurried)
-        } catch let error as URLError where error.code == .timedOut || error.code == .networkConnectionLost {
+        } catch URLError.timedOut, URLError.networkConnectionLost {
             return try await again(request)
         }
     }

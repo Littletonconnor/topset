@@ -192,19 +192,9 @@ public struct HomeScreen: View {
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
-            .task(id: rebuildKey) {
-                await once(\.rebuild, for: rebuildKey) { await rebuild() }
-            }
-            .task(id: ownSetsKey) {
-                await once(\.ownSets, for: ownSetsKey) {
-                    ownSets = await OwnSetsReader.due(in: context.container, at: now)
-                }
-            }
-            .task(id: maxStepsKey) {
-                await once(\.maxSteps, for: maxStepsKey) {
-                    maxSteps = await MaxSteps.due(in: context.container, at: now)
-                }
-            }
+            .task(id: rebuildKey) { await once(\.rebuild, for: rebuildKey) { await rebuild() } }
+            .task(id: ownSetsKey) { await once(\.ownSets, for: ownSetsKey) { await readOwnSets() } }
+            .task(id: maxStepsKey) { await once(\.maxSteps, for: maxStepsKey) { await readMaxSteps() } }
             .onChange(of: recapsOpened) { highlights = found() }
             .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }

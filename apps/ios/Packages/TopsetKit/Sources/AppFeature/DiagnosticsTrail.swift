@@ -15,23 +15,31 @@ struct DiagnosticsTrail: ViewModifier {
     let tab: AppTab
     let sheet: AppSheet?
     let workoutOpen: Bool
+    /// The tabs shown since launch: a tab's first visit builds its screen, a later one only shows it again.
+    @State private var visited: Set<AppTab> = []
 
     func body(content: Content) -> some View {
         content
             .onChange(of: scenePhase, initial: true) {
                 switch scenePhase {
-                case .active: Diagnostics.note("app opened", area: "app")
+                case .active:
+                    visited.insert(tab)
+                    Diagnostics.note("app opened", area: "app")
                 case .background: Diagnostics.note("app backgrounded", area: "app")
                 default: break
                 }
             }
             .onChange(of: tab) {
                 let watch = Stopwatch()
+                let isFirst = visited.insert(tab).inserted
                 // The next turn of the main thread comes once the tab's first screen is built and drawn.
                 Task {
                     Diagnostics.timing(
                         "tab shown", area: "navigation", watch.wait(budget: Budget.hang),
-                        ["tab": .name("\(tab)")])
+                        [
+                            "tab": .name("\(tab)"), "first_visit": .bool(isFirst),
+                            "low_power": .bool(ProcessInfo.processInfo.isLowPowerModeEnabled),
+                        ])
                 }
             }
             .onChange(of: sheet) {

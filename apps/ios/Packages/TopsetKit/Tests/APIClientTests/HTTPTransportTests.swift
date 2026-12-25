@@ -20,9 +20,11 @@ struct HTTPTransportTests {
         return request
     }
 
-    @Test("a read on a dead connection is asked again over a new one", arguments: [
-        URLError.Code.timedOut, .networkConnectionLost,
-    ])
+    @Test(
+        "a read on a dead connection is asked again over a new one",
+        arguments: [
+            URLError.Code.timedOut, .networkConnectionLost,
+        ])
     func asksAgain(code: URLError.Code) async throws {
         let read = try request("GET")
         var waits: [TimeInterval] = []
@@ -55,9 +57,11 @@ struct HTTPTransportTests {
         #expect(waits == [write.timeoutInterval])
     }
 
-    @Test("a stop, being offline or a tap's short wait isn't asked again", arguments: [
-        (URLError.Code.cancelled, 60.0), (.notConnectedToInternet, 60), (.timedOut, 5),
-    ])
+    @Test(
+        "a stop, being offline or a tap's short wait isn't asked again",
+        arguments: [
+            (URLError.Code.cancelled, 60.0), (.notConnectedToInternet, 60), (.timedOut, 5),
+        ])
     func givesUp(code: URLError.Code, timeout: TimeInterval) async throws {
         let read = try request("GET")
         await #expect(throws: URLError.self) {
