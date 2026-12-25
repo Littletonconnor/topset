@@ -136,7 +136,14 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           SIMULATOR: 'iphone \d+ pro$'
-        run: apps/ios/scripts/xcode.sh journey LiveWorkoutJourneyTests
+        run: |
+          # The tests' own simulator is still up, and two at once starve this Mac.
+          xcrun simctl shutdown all || true
+          status=0
+          apps/ios/scripts/xcode.sh journey LiveWorkoutJourneyTests || status=$?
+          ls -t ~/Library/Logs/DiagnosticReports | head -20 || true
+          for report in $(ls -t ~/Library/Logs/DiagnosticReports/Topset*.ips 2>/dev/null | head -2); do head -c 12000 "$report"; done
+          exit $status
 
       # Saved as soon as the tests have resolved the packages, even when they
       # then fail: a pull request reads only main's caches, and a cache saved
