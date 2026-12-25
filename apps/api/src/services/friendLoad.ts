@@ -167,8 +167,8 @@ export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope):
       moved: runsOf(own, isOuting),
       runs: runsOf(own, isRun),
       cardio: cardioTimeOf(own),
-      efforts: effortsOf(own, { heads, lifts, tz: row.tz }),
-      bests: bestsOf(own),
+      efforts: () => effortsOf(own, { heads, lifts, tz: row.tz }),
+      bests: () => bestsOf(own),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
       recent: (recent.get(row.id) ?? [])

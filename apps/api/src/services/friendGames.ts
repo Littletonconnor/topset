@@ -84,9 +84,9 @@ export function gameOf(
     if (lifter === undefined || member.state !== "joined") {
       return [];
     }
-    const efforts = lifter.efforts.filter(
-      (e) => e.local_date >= challenge.startsOn && e.local_date <= challenge.endsOn,
-    );
+    const efforts = lifter
+      .efforts()
+      .filter((e) => e.local_date >= challenge.startsOn && e.local_date <= challenge.endsOn);
     return [{ member, lifter, efforts }];
   });
   const game = PLAY[challenge.kind]({ world, challenge, now, people });

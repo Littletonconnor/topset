@@ -48,7 +48,10 @@ export function playRelay(table: GameTable): Game {
       efforts,
     })),
   );
-  const last = people.at(-1)?.lifter.efforts.find((effort) => effort.at === relay.finished_at);
+  const last = people
+    .at(-1)
+    ?.lifter.efforts()
+    .find((effort) => effort.at === relay.finished_at);
   return {
     now: {},
     sides: new Map(

@@ -60,9 +60,9 @@ export interface Lifter {
   /** Each finished piece of cardio's day and time, of any kind, oldest first. */
   readonly cardio: readonly CardioDay[];
   /** Each finished workout as the games between friends read it, oldest first. */
-  readonly efforts: readonly Effort[];
+  readonly efforts: () => readonly Effort[];
   /** The best they have done of each bodyweight move Match me can call. */
-  readonly bests: ReadonlyMap<MatchMove, number>;
+  readonly bests: () => ReadonlyMap<MatchMove, number>;
   readonly planned: number | null;
   /** What planned days come from: the active program, or the usual days a week. */
   readonly plan: PlanSource;

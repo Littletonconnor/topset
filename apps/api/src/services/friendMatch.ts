@@ -19,12 +19,13 @@ export function matchBests(
   plays: readonly PlayRow[],
   until: string,
 ): Map<MatchMove, number> {
+  const logged = lifter.bests();
   return new Map(
     MOVES.map((move) => {
       const here = plays.filter(
         (p) => p.athleteId === member.athleteId && p.move === move && p.playedAt.toISOString() < until,
       );
-      const best = Math.max(lifter.bests.get(move) ?? 0, ...here.map((p) => p.amount ?? 0));
+      const best = Math.max(logged.get(move) ?? 0, ...here.map((p) => p.amount ?? 0));
       return [move, best > 0 ? best : MATCH_MOVES[move].usual];
     }),
   );

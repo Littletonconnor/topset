@@ -15,7 +15,6 @@ struct TypesTests {
         "Athlete": Components.Schemas.Athlete.self,
         "AthleteProfile": Components.Schemas.AthleteProfile.self,
         "ChallengePlay": Components.Schemas.ChallengePlay.self,
-        "ChallengeSpec": Components.Schemas.ChallengeSpec.self,
         "ConnectionPreferences": Components.Schemas.ConnectionPreferences.self,
         "ConsentDecision": Components.Schemas.ConsentDecision.self,
         "CustomExerciseSpec": Components.Schemas.CustomExerciseSpec.self,
