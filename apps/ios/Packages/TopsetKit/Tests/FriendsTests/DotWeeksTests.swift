@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Testing
 
@@ -19,6 +20,14 @@ struct DotWeeksTests {
     func unknown() {
         #expect(DotWeeks(days: ["2026-12-21"], monday: "").total == 0)
         #expect(DotWeeks.months(monday: "").isEmpty)
+    }
+
+    @Test("someone who hides their days has no dots")
+    func hidden() {
+        let riley = FriendRecord(
+            athleteID: "r", displayName: "Riley", me: false, friendsSince: nil, week: .init(trained: 1, planned: 3))
+        let theo = FriendRecord(athleteID: "t", displayName: "Theo", me: false, friendsSince: nil, week: nil)
+        #expect(Set(DotWeeks.all([riley, theo], monday: "2026-12-21").keys) == ["r"])
     }
 
     @Test("a month is named over the week its first falls in")

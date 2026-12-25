@@ -7,6 +7,8 @@ import SwiftUI
 /// for each one in the last three months. A row opens that friend's page.
 struct FriendsMonths: View {
     let week: FriendsWeek
+    /// Each friend's dots by athlete id, counted when the tab is read rather than on every draw.
+    let dots: [String: DotWeeks]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
@@ -26,7 +28,7 @@ struct FriendsMonths: View {
     }
 
     private func row(_ news: FriendNews) -> some View {
-        let dots = news.friend.week.map { _ in DotWeeks(days: news.friend.days, monday: week.monday) }
+        let dots = dots[news.id]
         let line = FriendsText.newest(news)
         return HStack(spacing: Space.s3) {
             FriendFace(id: news.id, name: news.friend.displayName, size: 44, color: week.colors[news.id])

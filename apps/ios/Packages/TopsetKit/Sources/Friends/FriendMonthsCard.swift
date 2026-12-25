@@ -1,17 +1,28 @@
-import Contracts
 import DesignSystem
 import SwiftUI
 
 /// A friend's last three months over the lifter's own, week under week, with how many workouts
 /// each has done. Someone's own plan is their business, so neither is scored.
 struct FriendMonthsCard: View {
-    let friend: FriendRecord
-    /// The days the friend lifted.
-    let days: [String]
+    /// What the card draws, counted when the page is read rather than on every draw.
+    struct Weeks: Equatable {
+        let theirs: DotWeeks
+        let mine: DotWeeks
+        let months: [DotWeeks.Month]
+
+        /// - Parameters:
+        ///   - theirs: the days the friend lifted.
+        ///   - mine: the days the lifter did, this phone's own included.
+        init(theirs: [String], mine: [String], monday: String) {
+            self.theirs = DotWeeks(days: theirs, monday: monday)
+            self.mine = DotWeeks(days: mine, monday: monday)
+            months = DotWeeks.months(monday: monday)
+        }
+    }
+
+    let name: String
     let color: PlateColor
-    /// The days the lifter did, this phone's own included.
-    let mine: Set<String>
-    let monday: String
+    let weeks: Weeks
 
     private static let dot: CGFloat = 13
 
@@ -19,9 +30,9 @@ struct FriendMonthsCard: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionLabel("Last 3 months")
             VStack(alignment: .leading, spacing: Space.s4) {
-                person(friend.firstName, weeks: DotWeeks(days: days, monday: monday), color: color)
+                person(name, weeks: weeks.theirs, color: color)
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    person(String(localized: "You"), weeks: DotWeeks(days: mine, monday: monday), color: .blue)
+                    person(String(localized: "You"), weeks: weeks.mine, color: .blue)
                     months
                 }
             }
@@ -49,7 +60,7 @@ struct FriendMonthsCard: View {
     private var months: some View {
         GeometryReader { space in
             let across = WorkoutDots.across(space.size.width, dot: Self.dot)
-            ForEach(DotWeeks.months(monday: monday)) { month in
+            ForEach(weeks.months) { month in
                 Text(verbatim: month.name).fixedSize().offset(x: CGFloat(month.week) * across)
             }
         }
