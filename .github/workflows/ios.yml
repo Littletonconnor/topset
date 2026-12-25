@@ -61,7 +61,7 @@ jobs:
     name: build-and-test (measure)
     if: github.event.action != 'closed'
     runs-on: xcode-27
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v6
         with:
@@ -87,14 +87,31 @@ jobs:
           git worktree add -f "$base" origin/main >/dev/null
           cp apps/ios/Packages/TopsetKit/Tests/HomeTests/WidgetSnapshotBuilder+SessionsTests.swift "$base/apps/ios/Packages/TopsetKit/Tests/HomeTests/"
           cp apps/ios/scripts/xcode.sh "$base/apps/ios/scripts/xcode.sh"
-          for round in 1 2; do
-            for tree in "$base" "$here"; do
-              rm -f /tmp/topset-bench.txt
-              (cd "$tree" && ONLY_TESTING="HomeTests/SpeedBench" apps/ios/scripts/xcode.sh test > "$RUNNER_TEMP/bench.log" 2>&1) || tail -60 "$RUNNER_TEMP/bench.log"
-              sed "s|^|$round $([[ $tree == "$here" ]] && echo after || echo before) |" /tmp/topset-bench.txt || true
-            done
-          done
-          (cd "$here" && ONLY_TESTING="HomeTests StoreTests AppFeatureTests" apps/ios/scripts/xcode.sh test 2>&1 | tail -80)
+          errors() { grep -E "error:|FAILED|crashed" "$1" | sort -u | cut -c1-300 | head -40; }
+          cp "$here/apps/ios/Packages/TopsetKit/Tests/SettingsTests/WorkoutRemindersTests.swift" "$base/apps/ios/Packages/TopsetKit/Tests/SettingsTests/"
+          # Build each version once, then run the timings in turn.
+          bench() {
+            local tree=$1 name=$2 round=$3 how=$4 only=$5
+            rm -f /tmp/topset-bench.txt
+            (cd "$tree" && ONLY_TESTING="$only" SKIP_BUILD="$how" apps/ios/scripts/xcode.sh test > "$RUNNER_TEMP/bench.log" 2>&1) || { echo "FAILED $name $round"; errors "$RUNNER_TEMP/bench.log"; tail -c 6000 "$RUNNER_TEMP/bench.log"; }
+            sed "s|^|$round $name |" /tmp/topset-bench.txt || true
+            date
+          }
+          python3 - "$here/apps/ios/scripts/xcode.sh" "$base/apps/ios/scripts/xcode.sh" <<'PY'
+          import sys
+          for path in sys.argv[1:]:
+              text = open(path).read()
+              old = "    compile build-for-testing build-for-testing \\\n"
+              assert text.count(old) == 1
+              open(path, "w").write(text.replace(old, "    [[ -n \"${SKIP_BUILD:-}\" ]] || " + old.lstrip()))
+          PY
+          bench "$here" after 1 "" HomeTests/SpeedBench
+          bench "$base" before 1 "" HomeTests/SpeedBench
+          bench "$here" after 2 yes HomeTests/SpeedBench
+          bench "$base" before 2 yes HomeTests/SpeedBench
+          bench "$here" after 3 yes HomeTests/SpeedBench
+          bench "$here" tests 1 yes "HomeTests StoreTests AppFeatureTests"
+          cp "$RUNNER_TEMP/bench.log" "$RUNNER_TEMP/tests.log"; tail -45 "$RUNNER_TEMP/tests.log"
       - name: Profile
         if: always()
         run: |
