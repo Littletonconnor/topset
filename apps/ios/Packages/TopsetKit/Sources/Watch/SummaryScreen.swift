@@ -14,7 +14,7 @@ struct SummaryScreen: View {
                     Text(summary.name).font(.title2.bold())
                     Text("\(lengthText(summary.seconds)) · \(summary.sets == 1 ? "1 set" : "\(summary.sets) sets")")
                     ForEach(summary.bests, id: \.self) { name in
-                        Label("New best: \(name)", systemImage: "trophy.fill").foregroundStyle(.yellow)
+                        Label("New best: \(name)", systemImage: "star.fill").foregroundStyle(.yellow)
                     }
                     if let bpm = model.heart.averageBpm {
                         Label("\(bpm) bpm average", systemImage: "heart.fill")

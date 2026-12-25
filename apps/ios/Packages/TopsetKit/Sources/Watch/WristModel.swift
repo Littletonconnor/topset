@@ -27,7 +27,7 @@ public final class WristModel {
     @ObservationIgnored private var restEnds: Date?
     @ObservationIgnored private var restEnd: Task<Void, Never>?
 
-    init(file: WristFile = WristFile()) {
+    init(file: WristFile = WristFile(url: .applicationSupportDirectory.appending(path: "wrist-log.json"))) {
         self.file = file
         log = file.read() ?? WristLog()
         useSettings()

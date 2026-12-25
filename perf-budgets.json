@@ -22,6 +22,16 @@
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {
+      "id": "watch_tap_handler",
+      "path": "Log set on the Watch: applied, saved and encoded for the phone, on the main thread",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty taps, on the machine that runs the tests; a Watch is slower, so its feel is checked on the wrist",
+      "test": "apps/ios/Packages/TopsetKit/Tests/WatchSyncTests/WristFileTests.swift",
+      "reason": "The same main-thread allowance as a tap on the iPhone."
+    },
+    {
       "id": "watch_apply_command",
       "path": "Apply one command from the Watch to its copy of the workout",
       "limit": 1,

@@ -36,7 +36,8 @@ its build to TestFlight (`.github/workflows/testflight.yml`); add it only when C
   `Widgets` target.
 - `TopsetShare/`: the share extension's view controller, Info.plist and entitlements. It saves a shared export to the
   App Group through `SharedImport` in `Activities`; the app opens the import on its next foreground.
-- `TopsetWatch/`: the Watch app's `@main`, assets, Info.plist and entitlements.
+- `TopsetWatch/`: the Watch app's `@main`, assets, Info.plist and entitlements. `TopsetWatchFace/` is its extension for
+  the complication in `WatchFace`.
 - `Packages/TopsetKit/`: all app code, one target per layer and feature.
 
 Targets, bottom up. Imports only point down.

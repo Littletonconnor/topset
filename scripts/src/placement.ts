@@ -36,6 +36,7 @@ const SWIFT_HOMES = [
   "apps/ios/TopsetWidgets/",
   "apps/ios/TopsetShare/",
   "apps/ios/TopsetWatch/",
+  "apps/ios/TopsetWatchFace/",
   "apps/ios/TopsetUITests/",
   "apps/ios/Packages/TopsetKit/Sources/",
   "apps/ios/Packages/TopsetKit/Tests/",

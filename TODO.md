@@ -1610,9 +1610,12 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 - [x] 🤖 Heart rate and calories from the Watch's workout session, saved to
       Apple Health once: the Watch saves the workout and the phone holds its
       own copy back for up to 30 minutes. Not mirrored to the phone live.
-- [ ] 🤖 The other four watch budgets in `perf-budgets.json` with their tests
-      (RFC 0021, part 5); applying a command has its own.
-- [ ] 🤖 A complication that opens today's workout.
+- [x] 🤖 Watch budgets in `perf-budgets.json` for a tap and for applying a
+      command, tested on every run.
+- [ ] 🤖 The three that need a Watch or its simulator: log a set to the rest
+      on screen (50 ms), cold launch (600 ms), a phone change on the Watch
+      (1 s).
+- [x] 🤖 A complication that opens today's workout.
 - [ ] 🤖 Watch screenshots for the App Store, which asks for them once a
       build has a Watch app.
 - [ ] 🙋 Log a workout from the Watch, then check it on the phone and in

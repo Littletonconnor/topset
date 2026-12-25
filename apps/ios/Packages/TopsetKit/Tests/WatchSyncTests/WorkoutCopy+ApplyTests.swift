@@ -76,7 +76,7 @@ struct WorkoutCopyApplyTests {
 
     @Test("a command from the other side lands inside its budget")
     func budget() throws {
-        let limit = try Self.budget("watch_apply_command")
+        let limit = try budgetMilliseconds("watch_apply_command")
         let clock = ContinuousClock()
         let command = WatchCommand(number: 1, workoutID: "ses", madeAt: noon, action: logged("b2"))
         let fastest = (0..<20).map { _ in
@@ -84,16 +84,5 @@ struct WorkoutCopyApplyTests {
             return clock.measure { copy.apply(command) }
         }.min()
         #expect(try #require(fastest) < .milliseconds(limit))
-    }
-
-    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
-    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
-        var root = URL(filePath: file)
-        // Tests/WatchSyncTests/WorkoutCopy+ApplyTests.swift is seven levels below the root.
-        for _ in 0..<7 { root.deleteLastPathComponent() }
-        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
-        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        let budgets = object?["budgets"] as? [[String: Any]] ?? []
-        return try #require(budgets.first { $0["id"] as? String == id }?["limit"] as? Int)
     }
 }

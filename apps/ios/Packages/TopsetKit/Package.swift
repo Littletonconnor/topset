@@ -35,6 +35,8 @@ let package = Package(
         .library(name: "Activities", targets: ["Activities"]),
         // The Apple Watch app's screens, for the watch target only.
         .library(name: "Watch", targets: ["Watch"]),
+        // Topset on the watch face, for the Watch app's widget extension only.
+        .library(name: "WatchFace", targets: ["WatchFace"]),
     ],
     targets: [
         // Sentry: crash, hang and out-of-memory reports from release builds. AppFeature links it for the app,
@@ -133,6 +135,9 @@ let package = Package(
         // The Apple Watch app: its screens, its Health session and its end of
         // the link. Built for watchOS alone, so its rules live in WatchSync, where tests reach them.
         .target(name: "Watch", dependencies: ["WatchSync", "Training"], swiftSettings: uiSettings),
+
+        // The complication, which only opens the Watch app, so it needs nothing below it.
+        .target(name: "WatchFace", swiftSettings: uiSettings),
 
         // Tabs and navigation. The only target that knows every feature.
         .target(

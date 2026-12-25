@@ -21,6 +21,7 @@ export const SWIFT_LAYERS: Readonly<Record<string, readonly string[]>> = {
   Store: ["Contracts", "Training", "APIClient"],
   WatchSync: ["Training", "Contracts"],
   Watch: ["WatchSync", "Training"],
+  WatchFace: [],
   Activities: ["Contracts"],
   Health: ["Store", "Training", "Contracts"],
   Widgets: ["Activities", "DesignSystem", "Contracts"],
