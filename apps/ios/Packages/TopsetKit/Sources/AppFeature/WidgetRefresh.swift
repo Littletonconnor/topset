@@ -25,12 +25,14 @@ enum WidgetRefresh {
         allowance = UIApplication.shared.beginBackgroundTask(withName: "widgets") { @Sendable in
             Task { @MainActor in end() }
         }
+        // Held by the task: a context doesn't keep its container, and using one whose container is gone crashes.
+        let container = context.container
         refresh = Task {
             var watch = Stopwatch()
-            let lifts = await WidgetSnapshotBuilder.lifts(in: context.container)
+            let lifts = await WidgetSnapshotBuilder.lifts(in: container)
             let liftsMs = watch.lap()
             guard !Task.isCancelled else { return }
-            let snapshot = WidgetSnapshotBuilder.snapshot(in: context, lifts: lifts)
+            let snapshot = WidgetSnapshotBuilder.snapshot(in: container.mainContext, lifts: lifts)
             let mainMs = watch.lap()
             await save(snapshot)
             Diagnostics.note(
