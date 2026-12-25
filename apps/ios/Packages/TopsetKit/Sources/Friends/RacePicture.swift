@@ -2,11 +2,13 @@ import DesignSystem
 import SwiftUI
 
 /// A challenge in one picture: two ends of a rope, everyone's bar on one rack,
-/// their faces on the trail, or a lane each on a track. Across a card, or the
+/// their faces on the trail, a lane each on a track, or a game's own. Across a card, or the
 /// whole screen behind its page.
 struct RacePicture: View {
     let kind: Race.Kind
     let sides: [Race.Side]
+    /// Where a game stands beside its people.
+    var game = RaceGame()
     /// False holds everyone at the start, so a page can open and then move them to where they are.
     var ready = true
     var place = PicturePlace.card
@@ -35,6 +37,8 @@ struct RacePicture: View {
                 runners: now.map { LaneRunner(id: $0.id, minutes: Double($0.minutes)) },
                 most: Double(sides.map(\.minutes).max() ?? 0), me: me, light: light, place: place
             ) { face($0, $1) }
+        case .ball, .bingo, .sun, .relay, .match:
+            GamePicture(kind: kind, sides: now, game: game, place: place, light: light, faceSize: faceSize)
         }
     }
 

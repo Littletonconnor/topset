@@ -59,6 +59,12 @@ extension Race.Side {
         case .lift: gain
         case .distance: along
         case .minutes: Double(minutes)
+        case .ball: play.won ? 1 : 0
+        // A row beats any number of squares, and a finished card says whose came first.
+        case .bingo: Double(play.squares.count + (play.line.isEmpty ? 0 : 10) + (play.won ? 10 : 0))
+        case .sun: Double(done)
+        case .relay: metres
+        case .match: Double(RacePlay.mostLetters - play.letters)
         }
     }
 }

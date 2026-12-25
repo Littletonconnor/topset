@@ -62,7 +62,9 @@ public struct RaceResultScreen: View {
     }
 
     private func page(_ result: RaceResult) -> some View {
-        RaceScene(kind: result.kind, sides: result.sides, ready: ready, light: .dusk, covered: panelHeight) {
+        RaceScene(
+            kind: result.kind, sides: result.sides, game: result.game, ready: ready, light: .dusk, covered: panelHeight
+        ) {
             RaceWords(title: result.title, detail: result.detail)
         }
         .overlay(alignment: .bottom) {
@@ -83,6 +85,7 @@ public struct RaceResultScreen: View {
                 if let wins = result.wins {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
+                if let prize = result.playingFor { PlayedFor(prize) }
                 if let refusal {
                     Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
                 }
@@ -124,7 +127,7 @@ public struct RaceResultScreen: View {
                     starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn,
                     // A rematch is the same people; without someone it is a new challenge.
                     rematchOf: friends.count == result.others.count ? result.challengeID : nil,
-                    headStart: result.hadHeadStart))
+                    headStart: result.hadHeadStart, playingFor: result.playingFor))
             refusal = RaceText.refusal(answer)
             again = refusal == nil ? .sent : .offered
         }

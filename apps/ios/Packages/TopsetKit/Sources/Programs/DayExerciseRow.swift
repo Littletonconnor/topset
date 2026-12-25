@@ -72,7 +72,7 @@ struct DayExerciseRow: View {
         }
     }
 
-    /// "3 × 6–8 @ 8 · 2:30 rest", with "75% of est. max" between when that sets the weight.
+    /// "3 × 6–8 @ 8 · 2:30 rest", with "75% of your max" between when that sets the weight.
     static func line(_ prescription: Prescription) -> String {
         let rest = PlanText.rest(prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID))
         var parts = [PlanText.work(prescription)]

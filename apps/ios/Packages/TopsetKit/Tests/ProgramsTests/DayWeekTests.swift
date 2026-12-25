@@ -41,7 +41,7 @@ struct DayWeekTests {
         #expect(DayExerciseRow.line(squat) == "4 × 4–6 @ 7–8 · 2:30 rest")
         #expect(DayExerciseRow.weight(squat) == "250 lb")
         squat.target = .percentOfE1RM(75)
-        #expect(DayExerciseRow.line(squat) == "4 × 4–6 @ 7–8 · 75% of est. max · 2:30 rest")
+        #expect(DayExerciseRow.line(squat) == "4 × 4–6 @ 7–8 · 75% of your max · 2:30 rest")
         #expect(DayExerciseRow.weight(squat) == nil)
         #expect(DayExerciseRow.weight(curl) == nil)
     }

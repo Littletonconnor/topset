@@ -55,7 +55,7 @@ struct FriendsHome: Equatable {
         else { return nil }
         let since = LocalDate.string(for: cutoff)
         return challenges.past.first {
-            [.week, .duel, .miles, .minutes].contains($0.kind) && !seen.contains($0.id) && $0.to >= since
+            Race.Kind($0.kind) != nil && !seen.contains($0.id) && $0.to >= since
         }
     }
 }

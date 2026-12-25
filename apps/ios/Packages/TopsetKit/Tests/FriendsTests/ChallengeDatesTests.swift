@@ -41,6 +41,20 @@ struct ChallengeDatesTests {
         #expect(dates.startsOn == "2026-12-21")
     }
 
+    @Test("another kind takes its own usual length, and keeps one the lifter picked unless it is too short")
+    func kinds() throws {
+        let week = ChallengeDates(now: try friday())
+        #expect(week.changing(from: .workouts, to: .match).endsOn == "2027-01-21")
+        #expect(week.changing(from: .workouts, to: .match).changing(from: .match, to: .sun).days == 7)
+        var short = week
+        short.end(on: try date("2026-12-26"))
+        #expect(short.changing(from: .workouts, to: .ball).days == 2)
+        var sun = short.changing(from: .workouts, to: .sun)
+        #expect(sun.days == 5 && sun.startsOn == "2026-12-25")
+        sun.end(on: try date("2026-12-26"))
+        #expect(sun.days == 5)
+    }
+
     @Test("runs twelve weeks at most, and one lift two at least")
     func lengths() throws {
         var dates = ChallengeDates(now: try friday())
