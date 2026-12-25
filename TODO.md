@@ -1352,8 +1352,8 @@ when only a feature target changed, and Linux CI in under 2.**
       run's new copy pushed the 933 MB package cache out of the
       repository's 10 GB, which costs about 3 minutes of package resolution.
 - [x] 🤖 Main uploads to TestFlight by itself when the app has changed
-      (`.github/workflows/testflight-auto.yml`; Connor, 24 Dec), at most once
-      every two hours. It replaces uploads only on request, below.
+      (`.github/workflows/testflight-auto.yml`; Connor, 24 Dec), once for
+      merges close together. It replaces uploads only on request, below.
 - [x] 🤖 TestFlight uploads only on request: the `testflight` label on a
       pull request, Run workflow on any branch, or a release tag (Connor,
       12 Dec). Uploads after every pull request and main merge held up to

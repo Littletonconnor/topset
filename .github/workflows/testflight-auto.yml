@@ -1,14 +1,15 @@
 name: TestFlight auto
 
 # Starts a TestFlight upload when main has gained changes to the app, so nobody
-# has to remember to. It looks after each iPhone check on main and twice an
-# hour: scripts/src/testflightDue.ts holds the rules (app changes only, tests
-# passed, two hours apart). The upload itself is testflight.yml, which this
-# starts on main, so its secrets never reach this job.
+# has to remember to. It looks whenever a check or an upload of main ends:
+# scripts/src/testflightDue.ts holds the rules (app changes only, tests passed,
+# merges close together share one). The schedule is only a backstop, because
+# GitHub starts it hours late or not at all. The upload itself is
+# testflight.yml, which this starts on main, so its secrets never reach this job.
 
 on:
   workflow_run:
-    workflows: [iOS]
+    workflows: [iOS, CI, TestFlight]
     types: [completed]
     branches: [main]
   schedule:

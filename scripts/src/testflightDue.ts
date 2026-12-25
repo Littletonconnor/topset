@@ -1,8 +1,10 @@
 // Whether main has gained changes to the app that TestFlight does not have yet,
 // and which commit to upload. The newest commit whose iPhone tests passed is
 // used; when tests alone have held a change up for four hours, main's newest
-// commit goes anyway and the build's note says so. Uploads start at least two
-// hours apart, because Macs are scarce and merges close together can share one.
+// commit goes anyway and the build's note says so. While more app changes are on
+// their way, uploads start at least two hours apart, because Macs are scarce and
+// merges close together can share one. A tested commit that has them all goes at
+// once: nothing may look again for hours, since GitHub starts schedules late.
 
 import { isRecord } from "./ratchets.ts";
 
@@ -69,31 +71,34 @@ function isTried(main: Main, commit: string): boolean {
   return main.uploads.some((upload) => upload.commit === commit);
 }
 
-/** Why no upload can start now, whatever main holds. */
-function busy(main: Main, latest: Upload): string | null {
-  if (latest.state === "running") {
-    return "an upload is still running";
-  }
-  return main.now.getTime() - latest.startedAt.getTime() < APART_MS
-    ? "the last upload started under two hours ago"
-    : null;
+function isTooSoon(main: Main, latest: Upload): boolean {
+  return main.now.getTime() - latest.startedAt.getTime() < APART_MS;
 }
 
 /** The newest tested commit, when it has app changes the last upload lacks. */
-function testedUpload(main: Main, last: Upload): Decision | null {
+function testedUpload(main: Main, latest: Upload, last: Upload): Decision | null {
   if (main.tested === null || isTried(main, main.tested)) {
     return null;
   }
   const changes = main.changesBetween(last.commit, main.tested);
-  return changes.length === 0 ? null : { kind: "upload", commit: main.tested, notes: notesFor(changes, true) };
+  if (changes.length === 0) {
+    return null;
+  }
+  const hasMoreComing = main.changesBetween(main.tested, main.newest).length > 0;
+  return hasMoreComing && isTooSoon(main, latest)
+    ? null
+    : { kind: "upload", commit: main.tested, notes: notesFor(changes, true) };
 }
 
 /** Main's newest commit, once its oldest app change has waited long enough for the tests. */
-function untestedUpload(main: Main, last: Upload): Decision {
+function untestedUpload(main: Main, latest: Upload, last: Upload): Decision {
   const waiting = main.changesBetween(last.commit, main.newest);
   const oldest = waiting.at(-1);
   if (oldest === undefined) {
     return { kind: "wait", because: "nothing in the app changed since the last upload" };
+  }
+  if (isTooSoon(main, latest)) {
+    return { kind: "wait", because: "the last upload started under two hours ago and more changes are coming" };
   }
   if (isTried(main, main.newest)) {
     return { kind: "wait", because: "main's newest commit was already tried" };
@@ -110,8 +115,10 @@ export function decideUpload(main: Main): Decision {
   if (latest === undefined || last === undefined) {
     return { kind: "wait", because: "no earlier upload of main to compare with; start one by hand" };
   }
-  const because = busy(main, latest);
-  return because === null ? (testedUpload(main, last) ?? untestedUpload(main, last)) : { kind: "wait", because };
+  if (latest.state === "running") {
+    return { kind: "wait", because: "an upload is still running" };
+  }
+  return testedUpload(main, latest, last) ?? untestedUpload(main, latest, last);
 }
 /** Reads `git log --format=%cI%x1f%s%x1f%b%x1e`. A merge commit is named by its pull request's title. */
 export function parseChanges(log: string): AppChange[] {
