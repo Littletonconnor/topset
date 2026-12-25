@@ -83,7 +83,7 @@ struct CardioWeekBars: View {
 
     /// Each month's name under its first whole week.
     private var months: some View {
-        let names = MilesCard.months(weeks.map(\.monday))
+        let names = Self.months(weeks.map(\.monday))
         return HStack(spacing: 0) {
             ForEach(weeks.indices, id: \.self) { index in
                 Text(verbatim: names.first { $0.week == index }?.name ?? "")
@@ -91,6 +91,18 @@ struct CardioWeekBars: View {
                     .fixedSize()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    /// Each month's name under its first whole week on a chart. The last
+    /// week never starts one, because its name would run off the edge.
+    static func months(_ mondays: [String]) -> [(week: Int, name: String)] {
+        let starts = mondays.map { LocalDate.date(from: $0) }
+        return zip(starts, starts.dropFirst()).enumerated().compactMap { index, pair in
+            guard let before = pair.0, let start = pair.1, index + 2 < mondays.count,
+                !Calendar.current.isDate(before, equalTo: start, toGranularity: .month)
+            else { return nil }
+            return (week: index + 1, name: start.formatted(.dateTime.month(.abbreviated)))
         }
     }
 

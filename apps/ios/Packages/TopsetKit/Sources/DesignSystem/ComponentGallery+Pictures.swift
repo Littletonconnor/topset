@@ -110,19 +110,6 @@ extension ComponentGallery {
         .frame(height: 700)
     }
 
-    @MainActor static var milesRidges: some View {
-        VStack(spacing: Space.s3) {
-            MilesRidge(
-                weeks: [3, 5, 5.5, 4, 7, 8, 7, 0, 8.4, 9, 10, 12.6],
-                months: [.init(week: 1, name: "Oct"), .init(week: 5, name: "Nov")], light: .dusk, onTap: { _ in }
-            ) { Circle().fill(Palette.plateBlue).frame(width: 34, height: 34) }
-            MilesRidge(weeks: [0, 0, 6, 2], months: [], light: .day, onTap: { _ in }) {
-                Circle().fill(Palette.plateBlue).frame(width: 34, height: 34)
-            }
-        }
-        .frame(height: 560)
-    }
-
     @MainActor static var trailStrips: some View {
         VStack(spacing: Space.s3) {
             trail([3700, 9000, 14_800], light: .day)
@@ -165,16 +152,6 @@ extension ComponentGallery {
             light: .dusk, covered: 160
         ) { _, size in Circle().fill(Palette.plateRed).frame(width: size, height: size) }
         .frame(height: 760)
-    }
-
-    @MainActor static var outingStrips: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            OutingStrip(share: 1, isWalk: false, light: .day)
-            OutingStrip(share: 0.6, isWalk: true, light: .dusk)
-            OutingStrip(share: 0.05, isWalk: true, light: .night)
-        }
-        .padding(Space.s4)
-        .cardSurface()
     }
 
     @MainActor static var barGlyphs: some View {

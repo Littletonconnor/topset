@@ -20,9 +20,7 @@ nonisolated struct CardioPiece: Hashable, Sendable, Identifiable {
 
     init(_ run: RunSummary, now: Date = .now) {
         self.run = run
-        let thisYear = Calendar.current.isDate(run.startedAt, equalTo: now, toGranularity: .year)
-        let style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
-        day = run.startedAt.formatted(thisYear ? style : style.year())
+        day = RunningWords().date(run.startedAt, now: now)
         if let speed = Self.speed(run) {
             let measure = Self.measure(of: run.exerciseID)
             value = measure.number(speed)

@@ -35,43 +35,14 @@ struct CardioPieceRows: View {
     }
 
     private func row(_ piece: CardioPiece) -> some View {
-        HStack(spacing: Space.s3) {
-            SideBySide(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: piece.day).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    if let detail = piece.detail {
-                        Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } trailing: {
-                Figures(piece: piece)
-            }
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .frame(minHeight: HitTarget.min)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// "13.4 mph" over its average heart rate: at the row's end, or under the day at the largest text.
-    private struct Figures: View {
-        let piece: CardioPiece
-        @Environment(\.dynamicTypeSize) private var typeSize
-
-        var body: some View {
-            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                if let value = piece.value {
-                    Text(verbatim: [value, piece.unit].compactMap { $0 }.joined(separator: " "))
-                        .font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
-                }
-                if let bpm = piece.bpm {
-                    Text("\(Image(systemName: "heart.fill")) \(bpm)")
-                        .font(.topsetFootnote.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.dataHRV)
-                        .accessibilityLabel(Text("Average heart rate \(bpm)"))
-                }
+        CardioRow(
+            day: piece.day, detail: piece.detail,
+            value: piece.value.map { [$0, piece.unit].compactMap { $0 }.joined(separator: " ") }
+        ) {
+            if let bpm = piece.bpm {
+                Text("\(Image(systemName: "heart.fill")) \(bpm)")
+                    .font(.topsetFootnote.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.dataHRV)
+                    .accessibilityLabel(Text("Average heart rate \(bpm)"))
             }
         }
     }

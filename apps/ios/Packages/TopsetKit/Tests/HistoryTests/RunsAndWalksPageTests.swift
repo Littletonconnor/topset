@@ -47,28 +47,13 @@ struct RunsAndWalksPageTests {
         #expect(walks.records.map(\.title) == ["Fastest mile", "Longest walk"])
     }
 
-    @Test("a full bar is the longest one in the chart's weeks, not one from years back")
-    func longest() {
-        let old = [outing("2024-05-05", miles: 26)]
-        let page = RunsAndWalksPage(outings + old, kind: .all, unit: .mi, today: "2026-12-22")
-        #expect(page.longest == 6 * mile)
-        #expect(RunsAndWalksPage(old, kind: .all, unit: .mi, today: "2026-12-22").longest == 26 * mile)
-    }
-
-    @Test("a full bar is a whole day, so two on one day count together")
-    func longestDay() {
+    @Test("two on one day are one row and one day out")
+    func sameDay() {
         let twice = [outing("2026-12-21", miles: 4), outing("2026-12-21", miles: 3, walk: true)]
         let page = RunsAndWalksPage(outings + twice, kind: .all, unit: .mi, today: "2026-12-22")
-        #expect(abs(page.longest - 10 * mile) < 1)
         #expect(page.weeks[0].days.map(\.outings.count) == [1, 3])
-    }
-
-    @Test("a tapped week with nothing in it goes to the one before, or the oldest")
-    func tapped() {
-        let page = RunsAndWalksPage(outings, kind: .all, unit: .mi, today: "2026-12-22")
-        #expect(page.week(tapped: "2026-12-14") == "2026-12-14")
-        #expect(page.week(tapped: "2026-12-07") == "2026-11-30")
-        #expect(page.week(tapped: "2026-10-05") == "2026-11-30")
+        #expect(page.daysThisWeek == 2)
+        #expect(RunsAndWalksPage(outings, kind: .all, unit: .mi, today: "2026-12-29").daysThisWeek == 0)
     }
 
     @Test("a run names the records it still holds, and the only one names none")

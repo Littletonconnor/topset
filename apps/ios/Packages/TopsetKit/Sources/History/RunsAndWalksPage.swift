@@ -41,8 +41,8 @@ nonisolated struct RunsAndWalksPage: Sendable {
     let chart: [RunWeek]
     /// Every week with something in it, newest first.
     let weeks: [Week]
-    /// The day with the most distance in the chart's weeks (or ever, before them): a full bar in the list.
-    let longest: Double
+    /// The chart: a dot for each day out in those weeks.
+    let miles: MilesDots
     /// Each timed run's mile (or km) time, oldest first. Empty for All: a walk
     /// and a run don't share a mile time.
     let paces: [Pace]
@@ -52,6 +52,8 @@ nonisolated struct RunsAndWalksPage: Sendable {
     private let count: Int
 
     var thisWeek: RunWeek? { chart.last }
+    /// How many days this week had a run or walk.
+    var daysThisWeek: Int { weeks.first { $0.id == thisWeek?.monday }?.days.count ?? 0 }
 
     /// The page for each filter.
     @concurrent
@@ -77,9 +79,7 @@ nonisolated struct RunsAndWalksPage: Sendable {
                     metres: days.map(\.metres).reduce(0, +), days: days)
             }
             .sorted { $0.id > $1.id }
-        let first = chart.first?.monday ?? today
-        let recent = days.filter { $0.id >= first }
-        longest = (recent.isEmpty ? days : recent).map(\.metres).max() ?? 0
+        miles = MilesDots(days, unit: unit, first: chart.first?.monday ?? today, today: today)
         guard kind != .all else {
             paces = []
             records = []
@@ -89,12 +89,6 @@ nonisolated struct RunsAndWalksPage: Sendable {
             run.pace(unit).map { Pace(id: run.id, date: run.startedAt, seconds: $0) }
         }
         records = Self.records(outings, unit: unit, walks: kind == .walks)
-    }
-
-    /// The week a tapped bar scrolls to: that one, or the closest before it
-    /// with something in it, or the oldest.
-    func week(tapped monday: String) -> String? {
-        (weeks.first { $0.id <= monday } ?? weeks.last)?.id
     }
 
     /// The records `run` still holds, for its own page: none once a later one beat it.
