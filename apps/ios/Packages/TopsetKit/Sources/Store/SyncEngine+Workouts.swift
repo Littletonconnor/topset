@@ -144,12 +144,12 @@ extension SyncEngine {
         var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         let context = ModelContext(modelContainer)
-        // The context stays until the workout's lifts and sets are read.
-        return try withExtendedLifetime(context) {
-            guard let workout = try context.fetch(descriptor).first else { return nil }
-            return SessionRecord(
-                workout: workout, athleteID: athleteID, program: workout.programID.flatMap(program(id:)))
-        }
+        // The context stays until the workout's lifts and sets are read. Read outside its
+        // closure: capturing the context there counts as handing it to another thread.
+        defer { withExtendedLifetime(context) {} }
+        guard let workout = try context.fetch(descriptor).first else { return nil }
+        return SessionRecord(
+            workout: workout, athleteID: athleteID, program: workout.programID.flatMap(program(id:)))
     }
 
     private func held(_ id: String, athleteID: AthleteID) -> SessionRecord? {
