@@ -144,6 +144,10 @@ extension HomeScreen {
                 .sore(sore, notYet: { SoreLift.notYet(sore.id) }) { onRoute(.wayBack(exerciseID: sore.id)) })
         }
         if let bringUp { items.append(.bringUp(bringUp) { onRoute(.bringUp(programID: bringUp.programID)) }) }
+        // Only once nothing else asks to change the program.
+        if let ownSets, checkIn?.advice == nil, deload == nil, bringUp == nil {
+            items.append(.ownSets(ownSets) { onRoute(.ownSets(ownSets)) })
+        }
         if let weight { items.append(.weight(weight) { onRoute(.weight(isOff: weight.isOff)) }) }
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })

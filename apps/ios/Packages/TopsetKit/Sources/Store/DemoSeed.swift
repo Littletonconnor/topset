@@ -27,6 +27,8 @@ public enum DemoSeed {
         case gaining
         /// The same lifter a week after the bench hurt their shoulder, with an easier lift standing in.
         case sore
+        /// Five months in, with chest on 8, 12 and now 16 sets a week: Today says 12 did best.
+        case ownSets = "own-sets"
         /// Setup just finished: a program that starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
@@ -81,6 +83,8 @@ public enum DemoSeed {
             setGoals(in: context, at: now)
         case .stuck:
             runStuckProgram(for: athlete, in: context, at: now)
+        case .ownSets:
+            findOwnSets(for: athlete, in: context, at: now)
         case .firstDay:
             runClaudeProgram(startOn: Calendar.iso.startOfDay(for: now), in: context, at: now)
         case .layoff:
@@ -112,7 +116,7 @@ public enum DemoSeed {
         Diagnostics.attempt { try context.save() }
     }
 
-    private static func importHistory(_ csv: String, into context: ModelContext, at now: Date) {
+    static func importHistory(_ csv: String, into context: ModelContext, at now: Date) {
         guard let file = try? HistoryFile.read(csv) else { return }
         HistoryImporter(context: context).apply(file, fileName: "demo seed", at: now)
     }

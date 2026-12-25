@@ -1,6 +1,7 @@
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
@@ -13,7 +14,10 @@ struct MuscleSetsSheet: View {
     let onChange: (Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @State private var picked: Double
+    /// What each number did for this lifter, once a year of workouts is read.
+    @State private var own: OwnSets?
 
     init(choice: MuscleChoice, onChange: @escaping (Int) -> Void) {
         self.choice = choice
@@ -32,10 +36,8 @@ struct MuscleSetsSheet: View {
                     ForEach(options, id: \.self) { sets in
                         option(sets)
                     }
-                } header: {
-                    SectionLabel(verbatim: range)
                 } footer: {
-                    Text("The sets go to the lifts that train it, one at a time, from next week.")
+                    Text("\(range) The sets go to the lifts that train it, one at a time, from next week.")
                 }
             }
             .listStyle(.insetGrouped)
@@ -58,6 +60,7 @@ struct MuscleSetsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .task { own = await OwnSetsReader.read(choice.line.group, in: context.container, at: .now) }
     }
 
     private func option(_ sets: Double) -> some View {
@@ -65,10 +68,12 @@ struct MuscleSetsSheet: View {
             picked = sets
         } label: {
             HStack {
-                Text(verbatim: String(localized: "\(HouseText.sets(sets)) sets a week"))
-                    .foregroundStyle(Palette.ink)
-                if sets == choice.line.sets {
-                    Text("Now").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: String(localized: "\(HouseText.sets(sets)) sets a week"))
+                        .foregroundStyle(Palette.ink)
+                    if let note = note(sets) {
+                        Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
                 }
                 Spacer()
                 Image(systemName: "checkmark").foregroundStyle(Palette.accentText)
@@ -80,12 +85,31 @@ struct MuscleSetsSheet: View {
         .accessibilityAddTraits(sets == picked ? .isSelected : [])
     }
 
-    /// "Range 10–20 sets a week".
-    private var range: String {
-        String(localized: "Range \(Int(choice.line.band.min))–\(Int(choice.line.band.max)) sets a week")
+    /// "Now", and what the lifter's own log says about a number.
+    private func note(_ sets: Double) -> String? {
+        let known = own.flatMap {
+            OwnSetsText.note(on: sets, planned: choice.line.sets, own: $0, band: choice.line.band)
+        }
+        return known ?? (sets == choice.line.sets ? String(localized: "Now") : nil)
     }
 
-    private var options: [Double] { Self.options(now: choice.line.sets, band: choice.line.band) }
+    private var range: String { Self.range(choice.line.band) }
+
+    /// "Most people do best on 10 to 20.", or "up to 20" for a muscle other lifts already train.
+    static func range(_ band: Bounds) -> String {
+        band.min > 0
+            ? String(localized: "Most people do best on \(Int(band.min)) to \(Int(band.max)).")
+            : String(localized: "Most people do best on up to \(Int(band.max)).")
+    }
+
+    /// The steps from now, and the lifter's own best number between them.
+    private var options: [Double] {
+        let steps = Self.options(now: choice.line.sets, band: choice.line.band)
+        guard let best = own?.answer(planned: choice.line.sets, band: choice.line.band)?.stretch.sets,
+            !steps.contains(Double(best))
+        else { return steps }
+        return (steps + [Double(best)]).sorted()
+    }
 
     /// Now, and two and four sets either side, inside the range. Off the range, now and the steps
     /// back toward it, two sets at a time, never past its far end.

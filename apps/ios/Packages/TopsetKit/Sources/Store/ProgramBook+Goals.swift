@@ -61,14 +61,8 @@ extension ProgramBook {
         _ group: MuscleGroup, by change: Int, in program: Program, at date: Date = .now
     ) -> ChangeEntry? {
         guard let plan = program.current?.plan, let schedule = program.calendar else { return nil }
-        let reviewer = BlockReviewer(context: context)
-        let chain = reviewer.sameName(as: program)
-        let slots = plan.days.flatMap { day in
-            day.prescriptions.compactMap { reviewer.reviewSlot($0, day: day, chain: chain, history: []) }
-        }
-        let edits = CheckInSignals.edits(slots, group: group, change: change).map(BlockCheckIn.op)
         let week = min(schedule.weeks, schedule.currentWeek(now: date) + 1)
-        guard let edited = Diagnostics.attempt({ try plan.applying(edits) }), edited != plan,
+        guard let edited = BlockReviewer(context: context).plan(program, moving: group, by: change), edited != plan,
             let version = save(edited, to: program, fromWeek: week, at: date)
         else { return nil }
         Diagnostics.note("weekly sets changed", area: "programs", ["sets": .int(change)])

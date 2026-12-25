@@ -67,6 +67,8 @@ struct ProgramScreen: View {
     @State var goalsText = ""
     /// The row for bringing up a muscle, read when the program changes, never in `body`.
     @State var bringUp = BringUpRow.none
+    /// A muscle just moved to its own best number of sets, while that is news.
+    @State var ownSetsTaken: OwnSetsMemory.Taken?
     /// The program's last week while it runs, which asks what's next; nil before it.
     @State var lastWeek: WeeklyCheckIn?
     /// When the lifter last answered what's next, so its row says so.
@@ -109,6 +111,7 @@ struct ProgramScreen: View {
                 if let plan, let calendar {
                     weekSection(plan, calendar: calendar)
                 }
+                if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
                 weekFollowUp
                 if let change {
                     WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
@@ -172,16 +175,7 @@ struct ProgramScreen: View {
         .task(id: recapKey) { await loadRecap() }
         .task(id: openingsKey) { loadOpenings() }
         .task(id: goalsKey) { await loadGoals() }
-        .onAppear {
-            // Back from a page of this week or another, the week stays picked.
-            if followedWeek == nil {
-                showThisWeek()
-                if let startWeek { week = startWeek }
-            } else {
-                followToday()
-            }
-            countRun()
-        }
+        .onAppear(perform: appear)
         .onChange(of: isActive) {
             showThisWeek()
             countRun()
@@ -219,6 +213,17 @@ extension ProgramScreen {
 
     /// In use but before its first day: one start card in place of the week bar's card.
     var startsLater: Bool { program.isInUse && program.calendar?.hasStarted() == false }
+
+    private func appear() {
+        // Back from a page of this week or another, the week stays picked.
+        if followedWeek == nil {
+            showThisWeek()
+            if let startWeek { week = startWeek }
+        } else {
+            followToday()
+        }
+        countRun()
+    }
 
     private func openConnectIfAsked() {
         guard connectAfterAsk else { return }

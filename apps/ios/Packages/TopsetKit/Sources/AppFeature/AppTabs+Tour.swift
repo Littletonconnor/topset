@@ -22,6 +22,7 @@ extension AppTabs {
             practice = PracticeStart(page: page)
         } else {
             sheet = tourSheet(screen)
+            if screen == "own-sets" { Task { await openOwnSets() } }
             if screen == "whats-next" || screen == "coach" { Task { await openWeekAnswer() } }
         }
     }
@@ -35,6 +36,11 @@ extension AppTabs {
         } else if review.advice != nil {
             sheet = .coach(review)
         }
+    }
+
+    /// Needs a lifter with a number to go back to, such as the own-sets seed.
+    private func openOwnSets() async {
+        sheet = await OwnSetsReader.due(in: context.container, at: .now).map(AppSheet.ownSets)
     }
 
     /// The sheet a screen's name opens; nil for a name with none.

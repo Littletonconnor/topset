@@ -295,6 +295,18 @@ A lifter can choose to gain, hold or lose weight for 12 weeks. The pace is a sha
 
 An answer holds for 14 days. While losing, sets stay as they are, a lift that holds is the win, and flat lifts never bring up a lighter week. Losing is never offered to a lifter whose birth year says they may be under 18.
 
+## Your own number of sets
+
+Lifters differ in how many sets a week each muscle does best on, and one lifter's gains tend to repeat. So the last year of workouts is read for what each number did.
+
+1. Weeks in a row within 1.5 sets of each other make a stretch, counted like a program's sets: 1 for a lift that trains the muscle directly and half for one that helps. It needs 5 weeks. Lighter weeks, weeks under 60% of the usual sets and the week under way are left out, and more than 2 weeks off starts a new stretch.
+2. A stretch's gain is the slope of a straight line through one lift's estimated max each day, a month at a time. The same lift is used for every stretch: the one with the most of them, with at least 5 days in each. Lifts that hurt lately are left out.
+3. A stretch in which body weight fell 1% a month or more is left out, because food explains it. Nothing is said while losing weight on purpose.
+
+A number **did best** when it gained at least 1 lb a month more than the program's number now, and more than one standard error of the difference. Gains slow with time, so an older stretch also has to have gained twice as much. **Fewer sets did as well** when they gained within half a pound a month, less than 12 weeks apart, with little enough noise to say so.
+
+The number has to be inside the muscle's weekly range, at most 4 sets more or 6 fewer than now. A number tried twice counts by its last time. After an answer, the muscle is left alone for 12 weeks. Changes in effort or rep range between stretches are not corrected for.
+
 ## A lift that hurts
 
 The lifter says where it hurts: one of the joints the lift loads, or the muscle itself.

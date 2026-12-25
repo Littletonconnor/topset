@@ -39,6 +39,11 @@ extension AppTabs {
         openWeek(CheckInBuilder.weeks(of: program).first ?? program.calendar?.currentWeek() ?? 1)
     }
 
+    /// The running program on the week under way.
+    func openThisWeek() {
+        openWeek(ProgramBook(context: context).activeProgram()?.calendar?.currentWeek() ?? 1)
+    }
+
     /// A week of the running program, on the Train tab.
     func openWeek(_ week: Int) {
         sheet = nil
