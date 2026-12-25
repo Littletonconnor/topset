@@ -36,7 +36,7 @@ extension WidgetSnapshotBuilder {
             let day = opened["\(one.program.id) \(one.week)"]?[one.next.day.dayKey]?.day ?? one.next.day
             return session(
                 day, on: LocalDate.string(for: one.next.date),
-                week: one.program.calendar.map { "Week \(one.week) of \($0.weeks)" })
+                week: one.program.calendar?.weekText(one.week))
         }
     }
 

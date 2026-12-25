@@ -1,8 +1,9 @@
 // /v1/friends/challenges: the lifter's challenges, and
-// starting, accepting, declining, pausing and leaving one. Thin: parse, call
+// starting, accepting, playing, declining, pausing and leaving one. Thin: parse, call
 // a service. Mounted under /v1/friends, whose middleware refuses an AI's token.
 import { Hono } from "hono";
 import type { Context } from "hono";
+import { ChallengePlay } from "@topset/schema/challengeGames.ts";
 import { ChallengeSpec } from "@topset/schema/challenges.ts";
 import type { Challenge } from "@topset/schema/challenges.ts";
 import { ChallengeID } from "@topset/schema/ids.ts";
@@ -15,6 +16,7 @@ import {
 } from "../services/friendChallengeAnswers.ts";
 import { getChallenges } from "../services/friendChallengeReads.ts";
 import { startChallenge } from "../services/friendChallengeStart.ts";
+import { playChallenge } from "../services/friendGamePlay.ts";
 import type { Failure } from "../services/failures.ts";
 import { addToEvent } from "../requestEvent.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -67,6 +69,23 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
         return notFound(c);
       }
       const refused = await acceptChallenge(deps, c.get("caller"), id.data);
+      if (refused !== null) {
+        return refuse(c, refused);
+      }
+      const challenge = await challengeNamed(deps, c.get("caller"), id.data);
+      return challenge === null ? notFound(c) : c.json(challenge);
+    })
+    .post("/challenges/:challengeId/play", async (c) => {
+      const id = ChallengeID.safeParse(c.req.param("challengeId"));
+      const play = await readBody(c, ChallengePlay);
+      if (!id.success) {
+        return notFound(c);
+      }
+      if (!play.success) {
+        return c.json({ error: "invalid_input", message: "Send a ChallengePlay." }, 400);
+      }
+      addToEvent({ play: play.data.kind });
+      const refused = await playChallenge(deps, c.get("caller"), { id: id.data, play: play.data });
       if (refused !== null) {
         return refuse(c, refused);
       }

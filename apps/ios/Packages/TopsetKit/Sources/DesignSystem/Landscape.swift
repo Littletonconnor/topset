@@ -38,7 +38,7 @@ public struct Landscape: View {
             let painter = LandPainter(size: size, light: light, sun: plate ?? layout?.sun ?? low)
             let floor = layout?.floor ?? size.height * 0.86
             let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
-            painter.sky(in: context)
+            painter.sky(hasWords: layout?.hasWordsBeside == true, in: context)
             let hills = hills
             painter.mountains(.init(peaks: hills.far, inks: light.far, foot: floor + 4), in: context)
             painter.haze(foot: floor, height: size.height * 0.26, opacity: 0.45, in: context)

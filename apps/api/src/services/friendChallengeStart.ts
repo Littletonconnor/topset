@@ -2,6 +2,7 @@
 // run one of each kind at a time, and a lifter is in at most 3 leagues.
 import { eq } from "drizzle-orm";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
+import { bingoCard } from "@topset/training/bingo.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
@@ -23,9 +24,10 @@ const invalid = (message: string): Failure => failure("invalid_input", { message
 const PAIR = { min: 1, max: 1 };
 const GROUP = { min: 2, max: 11 };
 const RUN = { min: 1, max: 29 };
-/** Won by one person, against one friend or several. */
+/** With one friend or several. */
 const RIVALS = { min: 1, max: 9 };
-const RACES = { week: RIVALS, duel: RIVALS, miles: RIVALS, minutes: RIVALS };
+const GAMES = { ball: RIVALS, bingo: RIVALS, sun: RIVALS, relay: RIVALS, match: RIVALS };
+const RACES = { week: RIVALS, duel: RIVALS, miles: RIVALS, minutes: RIVALS, ...GAMES };
 const FRIENDS = { ...RACES, both: PAIR, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
 
 function shapeProblem(spec: ChallengeSpec): Failure | null {
@@ -112,12 +114,15 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
           ? (spec.goal_m ?? (await groupGoal(deps, caller, { friendIds: spec.friend_ids, startsOn })))
           : null,
       even: spec.kind === "miles" && spec.even,
+      headStart: spec.kind === "miles" && spec.head_start,
+      playingFor: spec.playing_for,
+      card: spec.kind === "bingo" ? bingoCard(spec.id) : null,
       several: spec.kind in RACES && spec.friend_ids.length > 1,
     });
     await tx
       .insert(challengeMembers)
       .values([
-        { ...meta, challengeId: spec.id, state: "joined" },
+        { ...meta, challengeId: spec.id, state: "joined", joinedAt: deps.now() },
         ...spec.friend_ids.map((id) => ({ ...meta, athleteId: id, challengeId: spec.id, state: "invited" as const })),
       ]);
   });

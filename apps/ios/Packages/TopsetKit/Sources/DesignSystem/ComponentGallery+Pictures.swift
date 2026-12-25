@@ -172,7 +172,7 @@ extension ComponentGallery {
                 isSelected: true, light: .day
             ) {}
             SceneChoice(
-                "Muscle", detail: "Build muscle with more hard sets", exerciseID: "dumbbell-curl",
+                "Muscle", detail: "Build muscle with more sets", exerciseID: "dumbbell-curl",
                 isSelected: false, light: .night
             ) {}
         }

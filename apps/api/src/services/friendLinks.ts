@@ -158,5 +158,6 @@ export async function acceptFriendInvite(deps: Deps, caller: Caller, code: strin
     week: null,
     days: [],
     lifts: [],
+    usual_week_m: null,
   };
 }

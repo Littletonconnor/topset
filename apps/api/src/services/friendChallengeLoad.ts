@@ -4,12 +4,16 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
-import { challengeMembers, challengePlans, challengeResults, challenges } from "../db/challenges.ts";
+import { challengeResults } from "../db/challengeResults.ts";
+import { challengePlays } from "../db/challengePlays.ts";
+import { challengeMembers, challengePlans, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 
 export type ChallengeRow = typeof challenges.$inferSelect;
 export type MemberRow = typeof challengeMembers.$inferSelect;
 export type ResultRow = typeof challengeResults.$inferSelect;
+
+export type PlayRow = typeof challengePlays.$inferSelect;
 
 /** What a member planned in one week, as it stood when that week began. */
 export interface FrozenPlan {
@@ -26,6 +30,8 @@ export interface ChallengeWorld {
   /** Frozen plans by `${athleteId}:${challengeId}:${weekOf}`. */
   readonly plans: ReadonlyMap<string, FrozenPlan>;
   readonly results: readonly ResultRow[];
+  /** Every play in the games with turns. */
+  readonly plays: readonly PlayRow[];
 }
 
 export const planKey = (athleteId: AthleteID, challengeId: ChallengeID, weekOf: string) =>
@@ -39,17 +45,18 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
     .where(and(eq(challengeMembers.athleteId, caller.athleteId), ne(challengeMembers.state, "declined")));
   const ids = mine.map((row) => row.id);
   if (ids.length === 0) {
-    return { challenges: [], members: [], people: new Map(), plans: new Map(), results: [] };
+    return { challenges: [], members: [], people: new Map(), plans: new Map(), results: [], plays: [] };
   }
   const everyMember = deps.db
     .select({ id: challengeMembers.athleteId })
     .from(challengeMembers)
     .where(inArray(challengeMembers.challengeId, ids));
-  const [rows, members, plans, results, named] = await Promise.all([
+  const [rows, members, plans, results, plays, named] = await Promise.all([
     deps.db.select().from(challenges).where(inArray(challenges.id, ids)),
     deps.db.select().from(challengeMembers).where(inArray(challengeMembers.challengeId, ids)),
     deps.db.select().from(challengePlans).where(inArray(challengePlans.challengeId, ids)),
     deps.db.select().from(challengeResults).where(inArray(challengeResults.challengeId, ids)),
+    deps.db.select().from(challengePlays).where(inArray(challengePlays.challengeId, ids)),
     deps.db
       .select({ id: athletes.id, name: athletes.displayName, tz: athletes.tz })
       .from(athletes)
@@ -63,5 +70,6 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
       plans.map((p) => [planKey(p.athleteId, p.challengeId, p.weekOf), { days: p.planned, sets: p.plannedSets }]),
     ),
     results,
+    plays,
   };
 }

@@ -107,7 +107,7 @@ extension WorkoutLog {
 
     /// The lift and every lift its first guess can come from, nearest first:
     /// incline bench, bench, squat.
-    static func calibrationChain(_ id: String) -> [String] {
+    nonisolated static func calibrationChain(_ id: String) -> [String] {
         var chain = [id]
         var from = CalibrationPriors.liftRatios[id]?.from
         while let next = from, !chain.contains(next) {
@@ -118,7 +118,7 @@ extension WorkoutLog {
     }
 
     /// A catalog lift as calibration reads it; nil outside the catalog.
-    static func calibrationInput(_ id: String) -> CalibrationExercise? {
+    nonisolated static func calibrationInput(_ id: String) -> CalibrationExercise? {
         guard let catalog = Catalog.exercise(id) else { return nil }
         return CalibrationExercise(
             id: catalog.id, loadingType: catalog.loadingType, tracking: catalog.tracking, mechanic: catalog.mechanic,

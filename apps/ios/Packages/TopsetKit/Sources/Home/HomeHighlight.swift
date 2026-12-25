@@ -75,6 +75,14 @@ struct HomeHighlight: Identifiable, Equatable {
             route: .recap(offer.period))
     }
 
+    /// "Your first month" / "Machine Chest Press is up 20 lb", until it is opened.
+    static func firstMonth(_ month: FirstMonth?, opened: String) -> HomeHighlight? {
+        guard let month, !RecapOffer.isOpened(FirstMonth.openedKey, in: opened) else { return nil }
+        return HomeHighlight(
+            id: "first-month", mark: month.best.map { .lift($0.id) } ?? .symbol("calendar"),
+            sentence: FirstMonthText.title, detail: FirstMonthText.headline(month), points: [], route: .firstMonth)
+    }
+
     static let monthChallengeID = "month-challenge"
 
     /// "Train 14 days in December" / "9 so far · 5 to go", from the months

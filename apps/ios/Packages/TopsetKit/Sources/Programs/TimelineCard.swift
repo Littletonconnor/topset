@@ -60,7 +60,7 @@ struct TimelineCard: View {
     private var detail: String {
         let versions = program.versions.count == 1 ? "1 version" : "\(program.versions.count) versions"
         guard program.status == .active, let calendar = program.calendar else { return versions }
-        return "Week \(calendar.currentWeek()) of \(calendar.weeks) · \(versions)"
+        return "\(calendar.weekText(calendar.currentWeek())) · \(versions)"
     }
 }
 

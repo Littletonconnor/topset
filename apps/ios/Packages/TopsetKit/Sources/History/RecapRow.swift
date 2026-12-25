@@ -8,26 +8,20 @@ struct RecapRoute: Hashable {
 }
 
 /// Under a finished month with workouts: one row that opens its recap, and
-/// under December a second for the year's.
-struct RecapRow: View {
-    let period: RecapPeriod
-
-    private var name: String {
-        switch period {
-        case .month(let start): start.formatted(.dateTime.month(.wide))
-        case .year(let start): start.formatted(.dateTime.year())
-        }
-    }
+/// under December a second for the year's. A new lifter's first month has one too.
+struct RecapRow<Route: Hashable>: View {
+    let title: String
+    let route: Route
 
     var body: some View {
-        NavigationLink(value: RecapRoute(period: period)) {
+        NavigationLink(value: route) {
             HStack(spacing: Space.s3) {
                 Image(systemName: "calendar")
                     .inFixedShape()
                     .foregroundStyle(Palette.accent)
                     .frame(width: 24)
                     .accessibilityHidden(true)
-                Text("\(name) recap")
+                Text(verbatim: title)
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.s2)
@@ -40,5 +34,16 @@ struct RecapRow: View {
         }
         .buttonStyle(.plain)
         .cardSurface()
+    }
+}
+
+extension RecapRow where Route == RecapRoute {
+    init(period: RecapPeriod) {
+        let name =
+            switch period {
+            case .month(let start): start.formatted(.dateTime.month(.wide))
+            case .year(let start): start.formatted(.dateTime.year())
+            }
+        self.init(title: String(localized: "\(name) recap"), route: RecapRoute(period: period))
     }
 }

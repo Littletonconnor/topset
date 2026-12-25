@@ -105,7 +105,10 @@ export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeI
       .set({ startsOn, endsOn: lastDay(challenge.kind, startsOn, weeks) })
       .where(eq(challenges.id, id));
   }
-  await deps.db.update(challengeMembers).set({ state: "joined", updatedAt: deps.now() }).where(mineOnly(caller, id));
+  await deps.db
+    .update(challengeMembers)
+    .set({ state: "joined", joinedAt: deps.now(), updatedAt: deps.now() })
+    .where(mineOnly(caller, id));
   return null;
 }
 

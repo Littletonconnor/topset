@@ -6,14 +6,10 @@ import Store
 public enum HomeRoute: Equatable, Sendable {
     case startWorkout
     case programs
-    /// Today's day from the active program, cut to `minutes` when the lifter is short on time.
-    case startDay(ProgramDay, minutes: Int? = nil)
-    /// A past workout's lifts again, at today's weights, cut to `minutes` when the lifter is short on time.
-    case doAgain(workoutID: String, minutes: Int? = nil)
-    /// The program goes on after a break, from the week it was left in.
-    case pickUp
-    /// The program from week 1 again, starting today.
-    case startFresh
+    /// Today's day from the active program, as much of it as the lifter has time or legs for.
+    case startDay(ProgramDay, size: WorkoutSize = .init())
+    /// A past workout's lifts again, at today's weights.
+    case doAgain(workoutID: String, size: WorkoutSize = .init())
     /// An AI's draft, on its review screen.
     case review(proposalID: String)
     /// An exercise's history and chart.
@@ -60,6 +56,8 @@ public enum HomeRoute: Equatable, Sendable {
     case bringUp(programID: String)
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
+    /// A new lifter's first month: day 1 beside now.
+    case firstMonth
     /// A new program: found for the lifter, or asked of their AI.
     case newProgram(NewProgram)
 

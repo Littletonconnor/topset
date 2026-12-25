@@ -54,6 +54,8 @@ async function racing(): Promise<{ ana: Caller; ben: Caller }> {
     rematch_of: null,
     goal_m: null,
     even: false,
+    head_start: false,
+    playing_for: null,
   };
   expect(await startChallenge(today(), ana, spec)).toBeNull();
   expect(await acceptChallenge(today(), ben, spec.id)).toBeNull();

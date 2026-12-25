@@ -20,9 +20,11 @@ struct MaxRow: View {
         } label: {
             HStack(spacing: Space.s3) {
                 ExerciseIcon(exerciseID, size: 40)
-                Text(verbatim: Catalog.name(exerciseID)).font(.topsetBody).foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s2)
-                Text(verbatim: value).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
+                SideBySide {
+                    Text(verbatim: Catalog.name(exerciseID)).font(.topsetBody).foregroundStyle(Palette.ink)
+                } trailing: {
+                    Text(verbatim: value).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
+                }
                 Chevron()
             }
             .frame(minHeight: HitTarget.min)

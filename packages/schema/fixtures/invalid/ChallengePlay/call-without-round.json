@@ -1,0 +1,8 @@
+{
+  "why": "an answer or call names its round, so one sent late can't land on the next",
+  "input": {
+    "kind": "call",
+    "move": "plank",
+    "amount": 60
+  }
+}

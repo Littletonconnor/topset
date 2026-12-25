@@ -119,7 +119,9 @@ export function seasonPoints(weekly: readonly number[]): number {
 export const goalReached = (trained: number, planned: number): boolean => planned > 0 && trained >= planned;
 
 type LiftResult = "week" | "duel" | "league_week" | "season" | "goal" | "both";
-export type ResultKind = LiftResult | "miles" | "miles_goal" | "miles_week" | "miles_race" | "minutes";
+/** Kinds with rules of their own, each in its own file. */
+export type GameKind = "ball" | "bingo" | "sun" | "relay" | "match";
+export type ResultKind = LiftResult | GameKind | "miles" | "miles_goal" | "miles_week" | "miles_race" | "minutes";
 type LiftTrophy =
   | "week_won"
   | "duel_won"
@@ -129,7 +131,8 @@ type LiftTrophy =
   | "rematch_won"
   | "plan_kept"
   | "week_together";
-export type TrophyKind = LiftTrophy | "miles_won" | "miles_goal_reached" | "miles_race_won" | "cardio_won";
+type GameTrophy = "ball_won" | "bingo_won" | "sun_kept" | "relay_finished" | "match_won";
+export type TrophyKind = LiftTrophy | GameTrophy | "miles_won" | "miles_goal_reached" | "miles_race_won" | "cardio_won";
 
 export interface MemberResult {
   readonly kind: ResultKind;
@@ -155,6 +158,11 @@ const TROPHY: Readonly<Record<ResultKind, TrophyKind | null>> = {
   miles_week: null,
   miles_race: "miles_race_won",
   minutes: "cardio_won",
+  ball: "ball_won",
+  bingo: "bingo_won",
+  sun: "sun_kept",
+  relay: "relay_finished",
+  match: "match_won",
 };
 
 /** Every planned day of a week or a league week trained, win or lose; days past the plan add nothing. */
@@ -175,24 +183,8 @@ export function trophiesOf(result: MemberResult): TrophyKind[] {
   if (!earned || trophy === null) {
     return kept;
   }
-  return result.rematch && result.kind !== "both" ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
+  return result.rematch && !TOGETHER.has(result.kind) ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
 }
 
-/** The kinds one of two lifters wins. */
-const PAIR_RACES: ReadonlySet<ResultKind> = new Set(["week", "duel", "miles", "minutes"]);
-
-export interface HeadToHead {
-  readonly won: number;
-  readonly lost: number;
-  readonly tied: number;
-}
-
-/** The record between two lifters, from the caller's outcomes in weeks, duels, miles duels and cardio minutes between just the two. */
-export function headToHead(results: readonly Pick<MemberResult, "kind" | "outcome">[]): HeadToHead {
-  const counted = results.filter((r) => PAIR_RACES.has(r.kind));
-  return {
-    won: counted.filter((r) => r.outcome === "won").length,
-    lost: counted.filter((r) => r.outcome === "lost").length,
-    tied: counted.filter((r) => r.outcome === "tied").length,
-  };
-}
+/** The kinds won or lost together, where a rematch beats nobody. */
+const TOGETHER: ReadonlySet<ResultKind> = new Set(["both", "sun", "relay"]);

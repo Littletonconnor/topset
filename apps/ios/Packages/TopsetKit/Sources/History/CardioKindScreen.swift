@@ -46,7 +46,7 @@ struct CardioKindScreen: View {
                         pieces: Array(progress.pieces.prefix(Self.latest)),
                         more: progress.pieces.count > Self.latest ? noun.all(progress.pieces.count) : nil,
                         onMore: { showsAll = true }, onOpen: { opened = $0 })
-                    GuideRow(exerciseID: exerciseID)
+                    GuideRow(exerciseID: exerciseID).cardSurface()
                 } else if runs?.isEmpty == true {
                     firstTime
                 }

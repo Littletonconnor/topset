@@ -52,6 +52,8 @@ describe("both of us", () => {
       rematch_of: null,
       goal_m: null,
       even: false,
+      head_start: false,
+      playing_for: null,
       friend_ids: [ben.athleteId],
     };
     expect(await startChallenge(today(), ana, spec)).toBeNull();
@@ -78,6 +80,8 @@ describe("both of us", () => {
       rematch_of: null,
       goal_m: null,
       even: false,
+      head_start: false,
+      playing_for: null,
       friend_ids: [],
     });
     expect(refused?.error.code).toBeDefined();

@@ -1,6 +1,7 @@
 import Foundation
 import Store
 import Testing
+import Training
 
 @testable import Home
 
@@ -118,5 +119,18 @@ extension HomeHighlightTests {
         #expect(month?.detail == "1 day trained")
         #expect(month?.route == .recap(.month(start)))
         #expect(HomeHighlight.recap(offers, opened: "2026,2026-12") == nil)
+    }
+
+    @Test("a new lifter's first month leads with its lift until it is opened")
+    func firstMonth() throws {
+        let days = (0..<8).map { _ in "2026-11-30" }
+        let span = try #require(FirstMonth.Span(days))
+        let month = FirstMonth(span: span, workoutDays: days, lifts: [])
+        let found = HomeHighlight.firstMonth(month, opened: "2026-11")
+        #expect(found?.sentence == "Your first month")
+        #expect(found?.detail == "8 workouts done")
+        #expect(found?.route == .firstMonth)
+        #expect(HomeHighlight.firstMonth(month, opened: "2026-11,first-month") == nil)
+        #expect(HomeHighlight.firstMonth(nil, opened: "") == nil)
     }
 }

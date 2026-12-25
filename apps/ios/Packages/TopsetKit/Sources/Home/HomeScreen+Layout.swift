@@ -18,10 +18,13 @@ extension HomeScreen {
         return widget.type == .records && item.isPinned
     }
 
-    /// A recap waiting to be opened, then what Topset noticed.
+    /// A look back waiting to be opened, then what Topset noticed about other lifts.
     func found(size: MonthChallenge.Size? = nil) -> [HomeHighlight] {
-        let recap = HomeHighlight.recap(data.recaps, opened: recapsOpened)
-        return (recap.map { [$0] } ?? []) + HomeHighlight.from(data, size: size ?? monthChallengeSize)
+        let firstMonth = HomeHighlight.firstMonth(data.firstMonth, opened: recapsOpened)
+        let recap = firstMonth ?? HomeHighlight.recap(data.recaps, opened: recapsOpened)
+        let said = firstMonth == nil ? nil : data.firstMonth?.best?.id
+        return [recap].compactMap(\.self)
+            + HomeHighlight.from(data, skipping: Set([said].compactMap(\.self)), size: size ?? monthChallengeSize)
     }
 
     /// Findings show while the AI that writes them is connected.
@@ -103,18 +106,7 @@ extension HomeScreen {
         bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
         weight = WeightAsk.read(context, at: now)
         sore = SoreLift.due(at: now)
-        opening = today.opens(now: now).map { next in
-            activeProgram.map { ProgramBook(context: context).opening(next.day, in: $0, on: next.date) }
-                ?? OpeningDay(day: next.day)
-        }
-        arrangeShort()
-        beat = opening.flatMap { opening in
-            // A lighter session has nothing to beat.
-            guard !opening.isDeload, today.lineupDay != nil else { return nil }
-            let lineup = Set(opening.day.prescriptions.map(\.exerciseID))
-            let lastSets = stats.filter { lineup.contains($0.exerciseID) }.map { ($0.exerciseID, $0.lastSets) }
-            return TodayLineup.beat(opening.day, lastSets: Dictionary(lastSets) { first, _ in first })
-        }
+        openToday()
         grow()
         // The numbers may have moved with the same news and the same charts.
         arrangeProgress()
@@ -126,7 +118,7 @@ extension HomeScreen {
     private var offersFromLog: (layoff: Layoff?, again: NextAgain?) {
         guard restoredSoFar == nil else { return (nil, nil) }
         if let activeProgram { return (ProgramBook(context: context).layoff(of: activeProgram, at: now), nil) }
-        return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first))
+        return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first, at: now))
     }
 
     /// What needs the lifter's answer: how last week went or the one thing to fix after it, a lighter week after two

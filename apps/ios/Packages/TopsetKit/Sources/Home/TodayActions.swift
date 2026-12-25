@@ -11,16 +11,19 @@ struct TodayActions: View {
     let hasAI: Bool
     /// Short on time, under Start on a day with a workout to do.
     var time: ShortTime?
+    /// Two sets of each lift or all of them, under Start after time away.
+    var easy: EasySets?
     let onRoute: (HomeRoute) -> Void
 
     var body: some View {
-        let main = Self.main(today, minutes: time?.minutes)
+        let main = Self.main(today, minutes: time?.minutes, easy: easy)
         let links = Self.links(today, hasAI: hasAI)
         VStack(spacing: Space.s1) {
             CardButton(verbatim: main.title, main.isPlanned ? .filled : .tinted, systemImage: main.systemImage) {
                 onRoute(main.route)
             }
             if let time { timeMenu(time) }
+            if let easy { allSets(easy) }
             if !links.isEmpty {
                 HStack(spacing: Space.s5) {
                     ForEach(links, id: \.title) { link in
@@ -38,6 +41,20 @@ struct TodayActions: View {
                 .padding(.top, Space.s1)
             }
         }
+    }
+
+    private func allSets(_ easy: EasySets) -> some View {
+        Button(action: easy.toggle) {
+            Group {
+                if easy.allSets { Text("Do two sets of each lift") } else { Text("Do all the sets") }
+            }
+            .font(.topsetCallout.weight(.semibold))
+            .foregroundStyle(Palette.accentText)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, Space.s1)
     }
 
     /// A native menu of times; the card shows what stays as soon as one is picked.
@@ -83,11 +100,15 @@ extension TodayActions {
         let route: HomeRoute
     }
 
-    /// - Parameter minutes: the time picked for today's workout, or nil for all of it.
-    static func main(_ today: HomeToday, minutes: Int? = nil) -> Choice {
+    /// - Parameters:
+    ///   - minutes: the time picked for today's workout, or nil for all of it.
+    ///   - easy: whether a workout after time away has every set.
+    static func main(_ today: HomeToday, minutes: Int? = nil, easy: EasySets? = nil) -> Choice {
         switch today {
-        case .today(let day, _), .upNext(let day, _, _):
-            return Choice(title: String(localized: "Start \(day.name)"), route: .startDay(day, minutes: minutes))
+        case .today(let day, _), .upNext(let day, _, _), .back(_, let day):
+            return Choice(
+                title: String(localized: "Start \(day.name)"),
+                route: .startDay(day, size: .init(minutes: minutes, sets: easy?.allSets == true ? .all : .planned)))
         case .noProgram:
             return Choice(
                 title: String(localized: "Find my program"), systemImage: "wand.and.stars", route: .newProgram(.forMe))
@@ -95,9 +116,9 @@ extension TodayActions {
             return Choice(
                 title: next.isNamed ? String(localized: "Do \(next.day.name) again") : String(localized: "Do it again"),
                 isPlanned: !Calendar.current.isDateInToday(next.last),
-                route: .doAgain(workoutID: next.workoutID, minutes: minutes))
-        case .back(let layoff, _):
-            return Choice(title: String(localized: "Pick up at week \(layoff.week)"), route: .pickUp)
+                route: .doAgain(
+                    workoutID: next.workoutID,
+                    size: .init(minutes: minutes, sets: easy?.allSets == false ? .two : .planned)))
         case .ended: return Choice(title: String(localized: "Start again on Monday"), route: .startAgain)
         case .startsLater(let day, _): return now(day)
         case .off(let day, let change, let next):
@@ -118,12 +139,6 @@ extension TodayActions {
                     title: String(localized: "Find my program"), systemImage: "wand.and.stars",
                     route: .newProgram(.forMe)), empty,
             ]
-        case .back:
-            return [
-                Choice(
-                    title: String(localized: "Start from week 1"), systemImage: "arrow.counterclockwise",
-                    route: .startFresh)
-            ]
         case .ended:
             return [
                 Choice(title: String(localized: "Pick a new program"), systemImage: "list.bullet", route: .programs)
@@ -132,7 +147,7 @@ extension TodayActions {
         case .off(_, let change, let next):
             if case .moved = change.kind { return [] }
             return next == nil ? [run] : [empty, run]
-        case .today, .upNext, .startsLater, .done, .weekDone: return []
+        case .today, .upNext, .startsLater, .done, .weekDone, .back: return []
         }
     }
 

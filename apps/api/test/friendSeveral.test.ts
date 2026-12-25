@@ -100,8 +100,8 @@ describe("a week with several friends", () => {
     expect((await getChallenges(today(), ana)).invites.map((c) => c.several)).toEqual([true]);
 
     expect(await acceptChallenge(at("2026-12-16T12:00:00Z"), ben, week.id)).toBeNull();
-    const started = (await getChallenges(at("2026-12-16T12:00:00Z"), ana)).running[0];
-    expect([started?.starts_on, started?.ends_on, started?.can_pause]).toEqual(["2026-12-16", "2026-12-20", false]);
+    const [week1] = (await getChallenges(at("2026-12-16T12:00:00Z"), ana)).running;
+    expect([week1?.starts_on, week1?.ends_on, week1?.can_pause]).toEqual(["2026-12-16", "2026-12-20", false]);
 
     expect(await declineChallenge(at(LATER), dee, week.id)).toBeNull();
     const asked = (await getChallenges(at(LATER), cy)).invites[0];
@@ -116,7 +116,7 @@ describe("a week with several friends", () => {
     expect(names(settled?.members)).toEqual(["Ana Hart joined", "Ben Oak joined", "Cy Moss joined"]);
   });
 
-  it("goes to whoever climbed highest, counts for nobody's record, and can go again", async () => {
+  it("goes to the side that pulled harder, counts for nobody's record, and can go again", async () => {
     const { ana, ben, cy } = await group();
     const week = spec([ben, cy]);
     expect(await startChallenge(today(), ana, week)).toBeNull();
@@ -124,8 +124,9 @@ describe("a week with several friends", () => {
     expect(await acceptChallenge(today(), cy, week.id)).toBeNull();
     await trainOn(cy, "2026-12-16");
     const done = (await getChallenges(at(AFTER_WEEK), ana)).past;
-    expect(done.map((r) => [r.kind, r.several, r.outcome])).toEqual([["week", true, "lost"]]);
-    expect(done[0]?.members.map((m) => [m.display_name, m.outcome])[0]).toEqual(["Cy Moss", "won"]);
+    expect(done.map((r) => [r.kind, r.several, r.outcome])).toEqual([["week", true, "won"]]);
+    const sides = done[0]?.members.map((m) => `${m.display_name} ${m.side} ${m.outcome}`);
+    expect(sides).toEqual(["Cy Moss 0 won", "Ana Hart 0 won", "Ben Oak 1 lost"]);
     const page = await friendPage(at(AFTER_WEEK), ana, cy.athleteId);
     expect(isFailure(page) ? null : page.record).toEqual({ won: 0, lost: 0, tied: 0 });
     expect(await startChallenge(at(AFTER_WEEK), ana, spec([cy, ben], { rematch_of: week.id }))).toBeNull();

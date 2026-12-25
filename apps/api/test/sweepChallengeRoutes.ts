@@ -47,6 +47,8 @@ const goal = (friendIds: AthleteID[]): ChallengeSpec => ({
   rematch_of: null,
   goal_m: null,
   even: false,
+  head_start: false,
+  playing_for: null,
 });
 
 /** A goal the sweep lifter started (joined) or was invited to by their friend. */
@@ -108,6 +110,18 @@ export const CHALLENGE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     status: 200,
     output: Challenge,
   }),
+  "POST /v1/friends/challenges/:challengeId/play": {
+    budget: "sync_push",
+    // A goal still waiting for its answers has nothing to play, so the play is read, looked up and turned down.
+    status: 404,
+    signedIn: true,
+    make: async (ctx) =>
+      new Request(`${ctx.url}/v1/friends/challenges/${await goalFor(ctx, "starter")}/play`, {
+        method: "POST",
+        headers: { ...ctx.headers, "content-type": "application/json" },
+        body: JSON.stringify({ kind: "letter", round: 1 }),
+      }),
+  },
   "POST /v1/friends/challenges/:challengeId/decline": answer({ path: "decline", as: "invited", status: 204 }),
   "POST /v1/friends/challenges/:challengeId/pause": answer({ path: "pause", as: "starter", status: 204 }),
   "POST /v1/friends/challenges/:challengeId/leave": answer({ path: "leave", as: "starter", status: 204 }),

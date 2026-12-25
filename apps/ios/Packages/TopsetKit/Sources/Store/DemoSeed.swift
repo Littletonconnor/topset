@@ -31,6 +31,8 @@ public enum DemoSeed {
         case ownSets = "own-sets"
         /// Four weeks into Strong by Percent with every squat made: Today offers a bigger max.
         case percent
+        /// Four weeks into lifting for the first time: Today opens their first month.
+        case firstMonth = "first-month"
         /// Setup just finished: a program that starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
@@ -92,6 +94,9 @@ public enum DemoSeed {
             findOwnSets(for: athlete, in: context, at: now)
         case .percent:
             runPercentProgram(in: context, at: now)
+        case .firstMonth:
+            athlete.experience = .new
+            importHistory(firstMonth(now: now), into: context, at: now)
         case .firstDay:
             runClaudeProgram(startOn: Calendar.iso.startOfDay(for: now), in: context, at: now)
         case .layoff:

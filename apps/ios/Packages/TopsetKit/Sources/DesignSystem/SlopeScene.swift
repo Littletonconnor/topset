@@ -40,7 +40,7 @@ struct SlopeScene: View {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     let painter = LandPainter(size: size, light: light, sun: layout.sun)
-                    painter.sky(in: context)
+                    painter.sky(hasWords: true, in: context)
                     painter.mountains(
                         .init(peaks: LandPainter.farUnderWords, inks: light.far, foot: size.height), in: context)
                     painter.haze(foot: size.height * 0.95, height: size.height * 0.4, opacity: 0.5, in: context)
