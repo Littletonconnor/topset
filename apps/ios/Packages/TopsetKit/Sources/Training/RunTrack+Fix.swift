@@ -24,10 +24,21 @@ extension RunTrack {
     public struct Point: Sendable, Equatable {
         public var latitude: Double
         public var longitude: Double
+
+        public init(latitude: Double, longitude: Double) {
+            self.latitude = latitude
+            self.longitude = longitude
+        }
     }
 
     /// Great-circle distance between two fixes, in metres.
     static func metres(from first: Fix, to second: Fix) -> Double {
+        metres(
+            from: Point(latitude: first.latitude, longitude: first.longitude),
+            to: Point(latitude: second.latitude, longitude: second.longitude))
+    }
+
+    static func metres(from first: Point, to second: Point) -> Double {
         let radius = 6_371_008.8
         let lat1 = first.latitude * .pi / 180
         let lat2 = second.latitude * .pi / 180

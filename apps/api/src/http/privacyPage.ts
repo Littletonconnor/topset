@@ -29,6 +29,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 </ul>
 <p>Your profile photo is optional. While Profile photo is on in What friends see, Topset keeps a small copy on its server and shows it only to friends you added. Turn that off, or remove the photo, and the copy is deleted.</p>
 <p>Progress photos stay on your iPhone and never sync. Neither kind of photo goes in an export, and no AI can see them.</p>
+<p>The route of a run, walk or ride stays on your iPhone and never syncs. It isn't in an export, and neither your friends nor an AI can see it. Allow it in Apple Health and Topset also shows the routes your watch or other apps recorded.</p>
 
 <h2>How Topset uses it</h2>
 <ul>

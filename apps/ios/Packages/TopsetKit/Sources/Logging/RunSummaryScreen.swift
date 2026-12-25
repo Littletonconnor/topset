@@ -6,7 +6,7 @@ import Training
 
 /// What Topset tracked, once a run, class or other cardio ends, in the live screen's order:
 /// time largest, then distance, then the smaller figures in one quiet row.
-/// Under it, what was special about it (a record keeps a new best's gold
+/// Under it, the way it went on a map when it was outdoors, what was special about it (a record keeps a new best's gold
 /// star), how it went against your last few of the same kind, and the splits.
 /// Anything but a run or a walk asks how hard it was, and shows the time in each heart rate zone.
 /// It is already saved.
@@ -47,6 +47,7 @@ public struct RunSummaryScreen: View {
                         format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
                     light: TrailLight(at: entry.startedAt))
                 figures
+                if let route = entry.route { RouteMapCard(lines: route.coordinates, region: route.mapFrame.region) }
                 if let onEffort {
                     Card {
                         EffortChoice(selected: entry.detail?.effort) {

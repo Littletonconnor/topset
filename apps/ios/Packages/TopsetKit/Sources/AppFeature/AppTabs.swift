@@ -12,6 +12,7 @@ import Settings
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// The floating Liquid Glass tab bar, one navigation stack per tab, and the
 /// live workout over everything. Features ask to go somewhere by naming a
@@ -113,6 +114,7 @@ struct AppTabs: View {
         .environment(\.zoomNamespace, zoom)
         .environment(\.addFriendsLink, addFriendsLink)
         .environment(\.friendLiftLink, Self.friendLiftLink)
+        .environment(\.recordedRoute, RecordedRoute { [health] in await health.route(of: $0) })
         .onAppear {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()
