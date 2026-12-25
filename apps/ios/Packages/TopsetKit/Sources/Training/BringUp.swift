@@ -36,16 +36,19 @@ public struct BringUp: Hashable, Sendable {
         public var exercise: (String) -> ExerciseInput?
         /// Lifts to add for a muscle when its own are full, best first, all ones the lifter can do.
         public var liftsToAdd: (Muscle) -> [String]
+        /// How long one set of a lift takes with its rest, in seconds.
+        public var setSeconds: (Lift) -> Int
 
         public init(
             experience: Experience, age: Int?, goal: Goal, exercise: @escaping (String) -> ExerciseInput?,
-            liftsToAdd: @escaping (Muscle) -> [String]
+            liftsToAdd: @escaping (Muscle) -> [String], setSeconds: @escaping (Lift) -> Int
         ) {
             self.experience = experience
             self.age = age
             self.goal = goal
             self.exercise = exercise
             self.liftsToAdd = liftsToAdd
+            self.setSeconds = setSeconds
         }
     }
 
@@ -63,6 +66,8 @@ public struct BringUp: Hashable, Sendable {
 
     /// The most sets a day grows by once the others have given theirs.
     static let longer = 3
+    /// The most a day grows by in seconds, since a big lift's set takes longer than the small one that made room for it.
+    static let longerSeconds = 12 * 60
 
     /// The week with the muscles brought up. The same week back when nothing can move.
     /// - Parameter muscles: each muscle to bring up, or the parts of one trained together, as the back's are.

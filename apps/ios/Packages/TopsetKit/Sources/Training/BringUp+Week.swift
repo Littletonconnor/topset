@@ -8,12 +8,15 @@ extension BringUp {
         private let floors: [MuscleGroup: (own: Double, helper: Double)]
         /// Each day's sets before anything moved.
         private let counts: [Int]
+        /// How long each day took before anything moved, in seconds.
+        private let seconds: [Int]
 
         init(days: [Day], muscles: [Muscle], lifter: Lifter) {
             self.days = days
             self.muscles = muscles
             self.lifter = lifter
             counts = days.map(\.count)
+            seconds = days.map { $0.seconds(lifter.setSeconds) }
             let share = (lifter.age ?? 0) >= 60 ? BringUp.heldPast60 : BringUp.held
             floors = BringUp.groups(in: days, exercise: lifter.exercise)
                 .reduce(into: [:]) { floors, now in
@@ -73,10 +76,10 @@ extension BringUp {
         /// One more set on the muscle's lift with the fewest.
         private mutating func addSet(_ muscle: Muscle) -> Bool {
             var best: (day: Int, lift: Int)?
-            for day in days.indices where canGrow(day, by: 1) {
+            for day in days.indices {
                 for (index, lift) in days[day].lifts.enumerated()
                 where trains(muscle, with: lift.exercise) && lift.sets < BringUp.liftSets.upperBound
-                    && hasRoom(for: lift.exercise, sets: 1)
+                    && canGrow(day, by: 1, of: lift) && hasRoom(for: lift.exercise, sets: 1)
                 {
                     if best.map({ lift.sets < days[$0.day].lifts[$0.lift].sets }) ?? true { best = (day, index) }
                 }
@@ -92,18 +95,22 @@ extension BringUp {
             let free = lifter.liftsToAdd(muscle).first { id in
                 hasRoom(for: id, sets: sets) && !days.contains { $0.lifts.contains { $0.exercise == id } }
             }
+            guard let free else { return false }
+            let lift = Lift(slotKey: nil, exercise: free, sets: sets)
             let open = days.indices.filter {
-                days[$0].lifts.count < BringUp.mostLifts && canGrow($0, by: sets)
+                days[$0].lifts.count < BringUp.mostLifts && canGrow($0, by: sets, of: lift)
             }
             let near = open.filter { suits(muscle, day: days[$0]) }
             let day = (near.isEmpty ? open : near).min { days[$0].lifts.count < days[$1].lifts.count }
-            guard let free, let day else { return false }
-            days[day].lifts.append(Lift(slotKey: nil, exercise: free, sets: sets))
+            guard let day else { return false }
+            days[day].lifts.append(lift)
             return true
         }
 
-        private func canGrow(_ day: Int, by sets: Int) -> Bool {
+        private func canGrow(_ day: Int, by sets: Int, of lift: Lift) -> Bool {
             days[day].count + sets <= counts[day] + BringUp.longer
+                && days[day].seconds(lifter.setSeconds) + sets * lifter.setSeconds(lift)
+                    <= seconds[day] + BringUp.longerSeconds
         }
 
         private func suits(_ muscle: Muscle, day: Day) -> Bool {
@@ -147,4 +154,8 @@ extension BringUp {
 
 extension BringUp.Day {
     fileprivate var count: Int { lifts.reduce(0) { $0 + $1.sets } }
+
+    fileprivate func seconds(_ setSeconds: (BringUp.Lift) -> Int) -> Int {
+        lifts.reduce(0) { $0 + $1.sets * setSeconds($1) }
+    }
 }
