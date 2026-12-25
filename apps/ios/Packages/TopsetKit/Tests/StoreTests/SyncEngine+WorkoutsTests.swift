@@ -147,7 +147,8 @@ struct SyncEngineWorkoutsTests {
         #expect(first.workout?.exercises.first?.sets.count == rows)
         #expect(first.queued == 0)
         #expect(second.queued == 0)
-        let stored = try #require(account.session(try #require(first.workout?.id)))
+        let id = try #require(first.workout?.id)
+        let stored = try #require(account.session(id))
         #expect(stored.exercises.flatMap(\.sets).compactMap(\.reps) == [8, 7, 6])
     }
 
@@ -162,7 +163,8 @@ struct SyncEngineWorkoutsTests {
         #expect(first.reps == [[8, 7]])
         #expect(first.workout?.exercises.flatMap(\.sets).count == 2)
         #expect(await first.engine.takePulledLifts() == ["barbell-bench-press"])
-        let stored = try #require(account.session(try #require(first.workout?.id)))
+        let id = try #require(first.workout?.id)
+        let stored = try #require(account.session(id))
         #expect(stored.exercises.flatMap(\.sets).count == 2)
     }
 
