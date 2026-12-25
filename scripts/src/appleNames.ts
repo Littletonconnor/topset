@@ -103,5 +103,6 @@ export const APPLE_MEMBERS: readonly { readonly use: RegExp; readonly modules: r
   { use: /\.modelContext\b/, modules: ["SwiftData"] },
   { use: /\.categoryIdentifier\b/, modules: ["UserNotifications"] },
   { use: /\.(?:formatted|precision|fractionLength)\(/, modules: ["Foundation", "SwiftUI"] },
+  { use: /\.host\(/, modules: ["Foundation", "SwiftUI", "UIKit"] },
   { use: /\.boundingRect\b|\bPath\s*[({]/, modules: SHOWS_VIEWS },
 ];

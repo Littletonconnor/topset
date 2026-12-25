@@ -4,7 +4,7 @@
   "tests": {
     "@topset/api": 835,
     "@topset/schema": 195,
-    "@topset/scripts": 161,
+    "@topset/scripts": 164,
     "@topset/tokens": 13,
     "@topset/training": 1057
   }
