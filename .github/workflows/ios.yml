@@ -62,6 +62,8 @@ jobs:
     if: github.event.action != 'closed'
     runs-on: xcode-27
     timeout-minutes: 200
+    env:
+      SIMULATOR: 'iphone \d+ pro$'
     steps:
       - uses: actions/checkout@v6
         with:

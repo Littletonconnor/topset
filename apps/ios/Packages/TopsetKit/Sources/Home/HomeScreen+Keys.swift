@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import SwiftData
 import Training
 
 /// What each of Today's reads was last worked out from; nil until it has run.

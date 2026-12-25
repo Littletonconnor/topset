@@ -17,7 +17,7 @@ final class TabProfileTests: XCTestCase {
         let app = Launch.app(.init(seeded: false, fresh: false, perfFile: file))
         Launch.settle(20)
         let tabs = ["Train", "History", "You", "Today"].map { name in
-            let frame = app.tabBars.buttons[name].firstMatch.frame
+            let frame = (app.tabBars.firstMatch.exists ? app.tabBars.buttons : app.buttons)[name].firstMatch.frame
             return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
         }
         var turns: [String] = []
