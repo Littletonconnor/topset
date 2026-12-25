@@ -1,9 +1,16 @@
 import MapKit
 import Training
 
-// A route in the types Apple's maps draw.
-extension RunRoute {
-    public var coordinates: [[CLLocationCoordinate2D]] { lines.map { $0.map(\.coordinate) } }
+/// A route in the types Apple's maps draw. A long ride holds thousands of
+/// points, so a screen makes this once and keeps it, never in its `body`.
+public struct RouteOnMap {
+    public let lines: [[CLLocationCoordinate2D]]
+    public let region: MKCoordinateRegion
+
+    public init(_ route: RunRoute) {
+        lines = route.lines.map { $0.map(\.coordinate) }
+        region = route.mapFrame.region
+    }
 }
 
 extension RunTrack.Point {
