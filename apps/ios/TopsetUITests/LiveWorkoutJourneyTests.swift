@@ -61,7 +61,8 @@ final class LiveWorkoutJourneyTests: XCTestCase {
 
     /// A lift's tile in the strip: its value counts the sets logged.
     @MainActor private func tile(_ app: XCUIApplication, _ lift: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label == %@", lift)).firstMatch
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND value ENDSWITH 'sets logged'", lift)).firstMatch
     }
 
     /// Taps the open set's check until the lift's tile, which counts its
