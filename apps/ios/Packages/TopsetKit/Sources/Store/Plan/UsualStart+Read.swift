@@ -14,18 +14,37 @@ extension UsualStart {
     /// keep hours of their own.
     @MainActor
     public static func read(in context: ModelContext, defaults: UserDefaults = .standard) -> UsualStart? {
-        var newest = WorkoutQuery.completed()
-        newest.fetchLimit = read
-        let workouts = Diagnostics.attempt { try context.fetch(newest) } ?? []
-        let saved = defaults.array(forKey: key) as? [Int] ?? []
-        let before = saved.count == 2 ? (weekday: saved[0], weekend: saved[1]) : nil
-        guard let usual = UsualStart(workouts.compactMap(start), before: before) else { return nil }
+        remember(from(context, saved: saved(in: defaults)), in: defaults)
+    }
+
+    /// The same, for Today: worked out on a context of its own off the main actor, so a refresh never waits for it.
+    @MainActor
+    static func load(from container: ModelContainer, defaults: UserDefaults = .standard) async -> UsualStart? {
+        remember(await load(from: container, saved: saved(in: defaults)), in: defaults)
+    }
+
+    @concurrent
+    private static func load(from container: ModelContainer, saved: [Int]) async -> UsualStart? {
+        from(ModelContext(container), saved: saved)
+    }
+
+    private static func saved(in defaults: UserDefaults) -> [Int] { defaults.array(forKey: key) as? [Int] ?? [] }
+
+    private static func remember(_ usual: UsualStart?, in defaults: UserDefaults) -> UsualStart? {
+        guard let usual else { return nil }
         let now = [usual.weekday, usual.weekend]
-        if now != saved { defaults.set(now, forKey: key) }
+        if now != saved(in: defaults) { defaults.set(now, forKey: key) }
         return usual
     }
 
-    @MainActor
+    private static func from(_ context: ModelContext, saved: [Int]) -> UsualStart? {
+        var newest = WorkoutQuery.completed()
+        newest.fetchLimit = read
+        let workouts = Diagnostics.attempt { try context.fetch(newest) } ?? []
+        let before = saved.count == 2 ? (weekday: saved[0], weekend: saved[1]) : nil
+        return UsualStart(workouts.compactMap(start), before: before)
+    }
+
     private static func start(_ workout: Workout) -> Start? {
         guard workout.importID == nil, workout.healthSource == nil, !workout.isTimeAssumed,
             workout.exercises.contains(where: { !CardioExercises.isCardio($0.exerciseID) })

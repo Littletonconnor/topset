@@ -106,7 +106,7 @@ extension HomeScreen {
         bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
         weight = WeightAsk.read(context, at: now)
         sore = SoreLift.due(at: now)
-        reminderAsk = practice == nil && restoredSoFar == nil ? ReminderNotes.ask(in: context, now: now) : nil
+        reminderAsk = practice == nil && restoredSoFar == nil ? await ReminderNotes.ask(in: context, now: now) : nil
         openToday()
         grow()
         // The numbers may have moved with the same news and the same charts.

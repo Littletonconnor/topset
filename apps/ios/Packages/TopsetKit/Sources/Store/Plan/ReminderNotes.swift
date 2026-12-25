@@ -43,13 +43,17 @@ public enum ReminderNotes {
     /// The lifter's usual start, when Today should ask whether to remind them
     /// before it. Never of someone who once picked a time.
     @MainActor
-    public static func ask(in context: ModelContext, now: Date, defaults: UserDefaults = .standard) -> UsualStart? {
+    public static func ask(
+        in context: ModelContext, now: Date, defaults: UserDefaults = .standard
+    ) async -> UsualStart? {
         guard let preferences = Profile(context: context).current()?.preferences, !preferences.notifyReminder,
             preferences.reminderMinutes == nil
         else { return nil }
         let asked = defaults.object(forKey: askedKey) as? Date
         if let asked, now.timeIntervalSince(asked) >= asksFor { return nil }
-        guard let usual = UsualStart.read(in: context, defaults: defaults), usual.isSteady else { return nil }
+        guard let usual = await UsualStart.load(from: context.container, defaults: defaults), usual.isSteady else {
+            return nil
+        }
         if asked == nil { defaults.set(now, forKey: askedKey) }
         return usual
     }
