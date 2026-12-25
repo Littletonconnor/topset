@@ -27,6 +27,7 @@ public struct WayBackScreen: View {
                         Text(verbatim: SoreText.wayBack(lift)).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
+                            .padding(.top, Space.s2)
                         if !steps.isEmpty {
                             StepStacks(steps.map { loadText($0) }).clipShape(.rect(cornerRadius: Radius.xl))
                         }
@@ -39,6 +40,7 @@ public struct WayBackScreen: View {
                     .padding(.bottom, Space.s6)
                 }
             }
+            .titleOnScroll(lift?.name ?? "")
             .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
