@@ -23,10 +23,11 @@ struct TrailGapTests {
             tab: FriendsTabRecord(people: people, latest: [], week: shared, strength: []), own: OwnWeek(),
             monday: "2026-12-21")
         let gaps = TrailGap.around("me", in: week, before: 3000)
-        #expect(gaps == [.init(id: "m", now: 1000, before: 4000), .init(id: "j", now: -2000, before: 1000)])
+        #expect(gaps.map(\.id) == ["m", "j"])
         #expect(gaps[0].line("Maya") == "\(FriendsText.distance(1000)) behind Maya")
         #expect(gaps[0].wasLine == "It was \(FriendsText.distance(4000)) before this")
         #expect(gaps[1].wasLine == "You just went past")
+        #expect(TrailGap(id: "j", now: 0, before: 1000).line("Jo") == "Level with Jo")
         #expect(TrailGap(id: "j", now: -2000, before: -500).wasLine == nil)
     }
 }

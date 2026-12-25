@@ -1,6 +1,7 @@
 import Contracts
 import DesignSystem
 import Testing
+import Training
 
 @testable import Friends
 
@@ -64,6 +65,24 @@ struct RaceTextTests {
         #expect(
             RaceText.invite(race, today: "2026-12-24")
                 == "Most minutes of cardio by Sunday, any kind. You’re 25 min ahead.")
+    }
+
+    @Test("the headline on distance agrees with the two distances under it")
+    func distance() {
+        var race = Race(
+            id: "chl_4", kind: .distance, stage: .on, me: .init(id: "me", name: "Sam", me: true, color: .blue),
+            friend: .init(id: "r", name: "Riley Chen", me: false, color: .red), from: "2026-12-21", to: "2026-12-27")
+        let symbol = DistanceUnit.long.symbol()
+        let metres = { (long: Double) in long * symbol.metres }
+        (race.me.metres, race.friend.metres) = (metres(3.16), metres(6.44))
+        #expect(RaceText.figure(race.me, kind: .distance) == "3.2 \(symbol.rawValue)")
+        #expect(RaceText.figure(race.friend, kind: .distance) == "6.4 \(symbol.rawValue)")
+        #expect(RaceText.standing(race) == "You’re 3.2 \(symbol.rawValue) behind")
+        (race.me.metres, race.friend.metres) = (metres(3.16), metres(3.24))
+        #expect(RaceText.standing(race) == "You’re level")
+        (race.me.metres, race.friend.metres) = (metres(24.4), metres(23.6))
+        #expect(RaceText.figure(race.me, kind: .distance) == "24.4 \(symbol.rawValue)")
+        #expect(RaceText.against(race) == "0.8 \(symbol.rawValue) ahead of Riley")
     }
 
     @Test("one nobody has answered leads with whose answer it waits for, never a score")

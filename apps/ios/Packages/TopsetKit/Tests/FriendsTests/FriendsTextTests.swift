@@ -55,5 +55,15 @@ struct FriendsTextTests {
         #expect(FriendsText.distance(37_000, unit: .pounds) == "23 mi")
         #expect(FriendsText.distance(0, unit: .pounds) == "0 mi")
         #expect(FriendsText.distance(5000, unit: .kilograms) == "5 km")
+        #expect(FriendsText.distance(37_000, tenths: true, unit: .pounds) == "23 mi")
+        #expect(FriendsText.distance(38_000, tenths: true, unit: .pounds) == "23.6 mi")
+    }
+
+    @Test("a gap is between the distances as they are written")
+    func gap() {
+        // 3.16 and 6.44 mi, written 3.2 and 6.4: 3.28 mi apart, but 3.2 on the screen.
+        let gap = FriendsText.gap(10_364, past: 5086, unit: .pounds)
+        #expect(FriendsText.distance(gap, unit: .pounds) == "3.2 mi")
+        #expect(FriendsText.gap(5086, past: 5150, unit: .pounds) == 0)
     }
 }

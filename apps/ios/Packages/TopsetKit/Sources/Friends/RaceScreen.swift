@@ -42,17 +42,20 @@ struct RaceScreen: View {
                         Button("Leave", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                             ending = true
                         }
+                        .tint(Palette.alert)
                     } else {
-                        Button("Call it off", systemImage: "xmark", role: .destructive) { ending = true }
+                        // The app's blue tint would colour the symbol beside the red words.
+                        Button("End challenge", systemImage: "xmark", role: .destructive) { ending = true }
+                            .tint(Palette.alert)
                     }
                 }
             }
         }
         .confirmationDialog(
-            leaves ? "Leave this challenge?" : "Call off this challenge?", isPresented: $ending,
+            leaves ? "Leave this challenge?" : "End this challenge?", isPresented: $ending,
             titleVisibility: .visible
         ) {
-            Button(leaves ? "Leave" : "Call it off", role: .destructive, action: end)
+            Button(leaves ? "Leave" : "End challenge", role: .destructive, action: end)
         } message: {
             if leaves {
                 Text("It goes on without you.")

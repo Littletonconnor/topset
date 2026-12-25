@@ -53,7 +53,8 @@ struct TrailStandingTests {
     func pass() {
         let now = week(["me": 10_000, "m": 14_000, "j": 13_000])
         #expect(
-            TrailStanding(now, me: "me", names: names, seen: ["j"]).passed == .init(id: "j", name: "Jo", ahead: 3000))
+            TrailStanding(now, me: "me", names: names, seen: ["j"]).passed
+                == .init(id: "j", name: "Jo", ahead: FriendsText.distance(3000)))
         #expect(TrailStanding(now, me: "me", names: names).passed == nil)
         let level = week(["me": 10_000, "j": 10_000])
         #expect(TrailStanding(level, me: "me", names: names, seen: ["j"]).passed == nil, "level is not a pass")

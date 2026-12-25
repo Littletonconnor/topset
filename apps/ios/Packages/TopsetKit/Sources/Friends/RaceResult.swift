@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
+import Training
 
 /// How a challenge ended: who won, by how much, and what each did in it.
 struct RaceResult: Equatable, Identifiable {
@@ -118,6 +119,10 @@ struct RaceResult: Equatable, Identifiable {
             return kind == .workouts && me.sets != nil
                 ? String(localized: "You \(mine) sets, \(friend.firstName) \(theirs)")
                 : String(localized: "You \(mine), \(friend.firstName) \(theirs)")
+        }
+        // Won by less than either distance is written to.
+        if outcome != .tied, kind == .distance, FriendsText.gap(me.metres, past: friend.metres) == 0 {
+            return String(localized: "by less than 0.1 \(DistanceUnit.long.symbol().rawValue)")
         }
         return outcome == .tied
             ? String(localized: "\(RaceText.figure(me, kind: kind)) each")

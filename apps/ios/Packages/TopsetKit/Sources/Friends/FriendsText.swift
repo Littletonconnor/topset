@@ -65,11 +65,21 @@ enum FriendsText {
     }
 
     /// "3.1 mi", to the tenth, and whole from 20 up, in the lifter's long unit.
-    static func distance(_ metres: Double, unit: WeightUnit = .current) -> String {
+    ///
+    /// - Parameter tenths: keep the tenth past 20 too, where two distances are compared.
+    static func distance(_ metres: Double, tenths: Bool = false, unit: WeightUnit = .current) -> String {
         let symbol = DistanceUnit.long.symbol(unit: unit)
         let value = metres / symbol.metres
-        let digits = value >= 20 ? 0 : 1
+        let digits = value >= 20 && !tenths ? 0 : 1
         let text = value.formatted(.number.precision(.fractionLength(0...digits)))
         return "\(text) \(symbol.rawValue)"
+    }
+
+    /// How far one is past the other in metres, from each distance to the tenth it is
+    /// written to, so 6.4 mi and 3.2 mi are 3.2 mi apart whatever was rounded away.
+    static func gap(_ metres: Double, past other: Double, unit: WeightUnit = .current) -> Double {
+        let tenth = DistanceUnit.long.symbol(unit: unit).metres / 10
+        let tenths = { (metres: Double) in (metres / tenth).rounded(.toNearestOrEven) }
+        return (tenths(metres) - tenths(other)) * tenth
     }
 }
