@@ -23,6 +23,7 @@ extension AppTabs {
         } else {
             sheet = tourSheet(screen)
             if screen == "own-sets" { Task { await openOwnSets() } }
+            if screen == "max-steps" { Task { await openMaxSteps() } }
             if screen == "whats-next" || screen == "coach" { Task { await openWeekAnswer() } }
         }
     }
@@ -41,6 +42,11 @@ extension AppTabs {
     /// Needs a lifter with a number to go back to, such as the own-sets seed.
     private func openOwnSets() async {
         sheet = await OwnSetsReader.due(in: context.container, at: .now).map(AppSheet.ownSets)
+    }
+
+    /// Needs a lifter whose maxes are ready to step up, such as the percent seed.
+    private func openMaxSteps() async {
+        sheet = await MaxSteps.due(in: context.container, at: .now).map(AppSheet.maxSteps)
     }
 
     /// The sheet a screen's name opens; nil for a name with none.

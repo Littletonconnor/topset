@@ -34,7 +34,7 @@ struct NewProgramSheet: View {
     /// Ask your AI with nothing connected: close and open Connect your AI.
     var onConnect: () -> Void = {}
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Athlete.createdAt) var athletes: [Athlete]
     @State var draft: PlanDraft?
@@ -95,7 +95,8 @@ struct NewProgramSheet: View {
                 if let input = finder.fitted { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
             case .readyAdjust:
                 ReadyAdjustScreen(
-                    block: Binding(get: { finder.block }, set: adjust), choices: finder.ready?.focusChoices ?? [])
+                    block: Binding(get: { finder.block }, set: adjust), choices: finder.ready?.focusChoices ?? [],
+                    program: finder.ready?.program)
             case .readyLibrary: shelves
             case .lengthAndWeights: LengthAndWeightsScreen(draft: draft)
             case .week:

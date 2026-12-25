@@ -33,7 +33,8 @@ public enum ProgressionRule: Hashable, Sendable {
 /// What a prescription aims for (Target in program.ts).
 public enum Target: Hashable, Sendable {
     case load(lb: Double)
-    case percentOfE1RM(Double)
+    /// A percent of the lifter's max: `maxLb` once one is set, else of the rolling e1RM.
+    case percentOfE1RM(Double, maxLb: Double? = nil)
     case rpe
     case bodyweight(addedLb: Double?)
     /// A hold or timed piece: `seconds` to `maxSeconds` (nil = exactly

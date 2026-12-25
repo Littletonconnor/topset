@@ -12,13 +12,33 @@ extension BlockRamp {
         public var sets: Int
         public var reps: Bounds?
         public var rpe: Bounds?
+        /// A lift written as a percent of the lifter's max: its heaviest week.
+        public var pct: Double?
+        public var amrapLast: Bool
 
-        public init(slotKey: String, exerciseId: String, sets: Int, reps: Bounds?, rpe: Bounds?) {
+        public init(
+            slotKey: String, exerciseId: String, sets: Int, reps: Bounds?, rpe: Bounds?, pct: Double? = nil,
+            amrapLast: Bool = false
+        ) {
+            self.pct = pct
+            self.amrapLast = amrapLast
             self.slotKey = slotKey
             self.exerciseId = exerciseId
             self.sets = sets
             self.reps = reps
             self.rpe = rpe
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            self.init(
+                slotKey: try values.decode(String.self, forKey: .slotKey),
+                exerciseId: try values.decode(String.self, forKey: .exerciseId),
+                sets: try values.decode(Int.self, forKey: .sets),
+                reps: try values.decodeIfPresent(Bounds.self, forKey: .reps),
+                rpe: try values.decodeIfPresent(Bounds.self, forKey: .rpe),
+                pct: try values.decodeIfPresent(Double.self, forKey: .pct),
+                amrapLast: try values.decodeIfPresent(Bool.self, forKey: .amrapLast) ?? false)
         }
     }
 
@@ -40,8 +60,11 @@ extension BlockRamp {
     public struct Ramped: Codable, Hashable, Sendable {
         public var sets: Int
         public var rpe: Bounds?
+        /// The week's percent and reps, for a lift written as one.
+        public var percent: PercentSlot?
 
-        public init(sets: Int, rpe: Bounds?) {
+        public init(sets: Int, rpe: Bounds?, percent: PercentSlot? = nil) {
+            self.percent = percent
             self.sets = sets
             self.rpe = rpe
         }
@@ -77,20 +100,33 @@ extension BlockRamp {
         let slots = input.prescriptions.compactMap { slot -> Slot? in
             guard let lift = input.exercise(slot.exerciseId) else { return nil }
             return Slot(
-                slotKey: slot.slotKey, sets: slot.sets, primary: lift.primaryMuscles, secondary: lift.secondaryMuscles)
+                slotKey: slot.slotKey, sets: slot.sets, primary: lift.primaryMuscles, secondary: lift.secondaryMuscles,
+                fixed: slot.pct != nil)
         }
         let extra = sets(slots: slots, met: met, cap: weeklyCap)
         var plan: [String: Ramped] = [:]
         for slot in input.prescriptions {
             plan[slot.slotKey] = Ramped(
-                sets: slot.sets + extra[slot.slotKey, default: 0], rpe: rpe(of: slot, input: input, week: input.at.week)
-            )
+                sets: slot.sets + extra[slot.slotKey, default: 0],
+                rpe: rpe(of: slot, input: input, week: input.at.week),
+                percent: percent(of: slot, input: input, week: input.at.week))
         }
         return plan
     }
 
+    static func percent(of slot: Prescription, input: PlanInput, week: Int) -> PercentSlot? {
+        slot.pct.map { pct in
+            var at = input.at
+            at.week = week
+            return PercentSlot(pct: pct, reps: slot.reps, amrapLast: slot.amrapLast).week(at)
+        }
+    }
+
+    /// A percent sets how hard the week is, so its effort stays as written.
     static func rpe(of slot: Prescription, input: PlanInput, week: Int) -> Bounds? {
-        guard let written = slot.rpe, let lift = input.exercise(slot.exerciseId) else { return slot.rpe }
+        guard let written = slot.rpe, slot.pct == nil, let lift = input.exercise(slot.exerciseId) else {
+            return slot.rpe
+        }
         var at = input.at
         at.week = week
         return rpe(written, lift: Lift(mechanic: lift.mechanic, loadingType: lift.loadingType), at: at)
@@ -100,8 +136,9 @@ extension BlockRamp {
         guard let run = run(of: input.at) else { return [] }
         return (input.at.week - run.index..<input.at.week).map { week in
             input.prescriptions.compactMap { slot in
+                let reps = percent(of: slot, input: input, week: week)?.reps ?? slot.reps
                 guard let sets = input.logged(week, slot.slotKey),
-                    met(reps: slot.reps, rpe: rpe(of: slot, input: input, week: week), sets: sets)
+                    met(reps: reps, rpe: rpe(of: slot, input: input, week: week), sets: sets)
                 else { return nil }
                 return slot.slotKey
             }

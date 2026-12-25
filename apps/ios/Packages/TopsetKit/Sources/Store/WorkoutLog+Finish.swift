@@ -39,6 +39,7 @@ extension WorkoutLog {
         }
         let figures = WorkoutQuery.figures(of: workout)
         commit(workout, at: date)
+        nextTimes = percentNextTimes(nextTimes, after: workout, at: date)
         followStillRunning(from: nil)
         Diagnostics.timing(
             "workout finished", area: "workout", watch.wait(budget: Budget.hang),
@@ -139,7 +140,8 @@ extension WorkoutLog {
             ), mechanic: catalog?.mechanic)
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
-        stats.stalledAt = stallCount(input) > 0 ? workout.startedAt : nil
+        // Percents go lighter on purpose, so an easier week isn't a stall.
+        stats.stalledAt = exercise.maxLb == nil && stallCount(input) > 0 ? workout.startedAt : nil
         let previousBestLb = stats.bestE1RMLb
         let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: previousBestLb)
         recordBest(logged, traits: traits, on: stats, at: workout.startedAt)

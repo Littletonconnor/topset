@@ -9,6 +9,8 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
         public var reps: Bounds
         /// Seconds between sets.
         public var rest: Int
+        /// Of the lifter's max, in the heaviest week; nil for a lift done by reps and effort.
+        public var percent: Double?
 
         public init(exercise: String, sets: Int, reps: Bounds, rest: Int) {
             self.exercise = exercise
@@ -66,6 +68,10 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
             versions.last { $0.days.count <= days } ?? versions.first ?? Version(days: [])
         }
 
+        /// Whether any lift runs on a percent of the lifter's max, so its weeks come four at a time.
+        public var isByPercent: Bool {
+            versions.contains { $0.days.contains { $0.lifts.contains { $0.percent != nil } } }
+        }
     }
 
     /// What a lift is there for, and what takes its place, best first.

@@ -43,9 +43,10 @@ public struct ReadyProgram: Hashable, Sendable {
                 dayKey: "", name: day.name, weekday: weekday, prescriptions: day.lifts.map(prescription))
             return trimmed(planned, to: input.sessionMinutes, keeping: Set(muscles.map(\.rawValue)))
         }
+        let weeks = weeks(input.weeks, of: program)
         let plan = ProgramSpec(
-            name: program.name, goal: program.goal.rawValue, weeks: input.weeks,
-            deload: PlanDeload(weeks: [input.weeks]), ramp: true, progression: .double(),
+            name: program.name, goal: program.goal.rawValue, weeks: weeks,
+            deload: PlanDeload(weeks: lighterWeeks(weeks, of: program)), ramp: true, progression: .double(),
             focus: input.focus.compactMap(\.muscles.first?.rawValue), days: PlanKeys.assigningKeys(days))
         return ReadyProgram(program: program, plan: plan, focusChoices: choices)
     }
@@ -66,11 +67,38 @@ public struct ReadyProgram: Hashable, Sendable {
     /// Week 1 stops 3 reps short on big lifts and 2 on small ones; the weekly
     /// build takes it from there. Weights are found in the first workout.
     private static func prescription(_ lift: ReadyPrograms.Lift) -> Prescription {
-        let rpe: Double = Catalog.exercise(lift.exercise)?.mechanic == .compound ? 7 : 8
+        let exercise = Catalog.exercise(lift.exercise)
+        var lift = lift
+        if let percent = lift.percent {
+            if exercise?.loadingType == .barbell {
+                return Prescription(
+                    slotKey: "", exerciseID: lift.exercise, sets: lift.sets,
+                    reps: WireRange(min: lift.reps.min, max: lift.reps.max), target: .percentOfE1RM(percent),
+                    restSeconds: lift.rest, amrapLast: true)
+            }
+            // What a gym with no bar gets instead goes by effort: its steps are too big for a percent.
+            lift.reps = Bounds(min: 6, max: 10)
+        }
+        let rpe: Double = exercise?.mechanic == .compound ? 7 : 8
         return Prescription(
             slotKey: "", exerciseID: lift.exercise, sets: lift.sets,
             reps: WireRange(min: lift.reps.min, max: lift.reps.max), target: .rpe,
             rpe: WireRange(min: rpe, max: rpe), restSeconds: lift.rest)
+    }
+
+    /// How long a program can run: any length, or four weeks at a time for one by percent.
+    public static func weekOptions(_ program: ReadyPrograms.Program) -> [Int] {
+        program.isByPercent ? [4, 8] : BlockChoices.weekOptions
+    }
+
+    /// The length asked for, or the closest the program has.
+    public static func weeks(_ asked: Int, of program: ReadyPrograms.Program) -> Int {
+        program.isByPercent ? (asked <= 4 ? 4 : 8) : asked
+    }
+
+    /// Its deload weeks: the last, and every fourth for one by percent.
+    public static func lighterWeeks(_ weeks: Int, of program: ReadyPrograms.Program) -> [Int] {
+        program.isByPercent ? Array(stride(from: 4, through: weeks, by: 4)) : [weeks]
     }
 
     /// The days a program has to fall on: Saturday and Sunday for one built for the weekend.

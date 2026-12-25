@@ -50,7 +50,9 @@ extension ProgramBook {
         return SessionPlan(
             day: ramped(day, in: program, week: week),
             changes: (deload.map(SessionPlan.deloadChanges) ?? []) + changes,
-            deload: deload != nil, days: days.map { ramped($0, in: program, week: week) })
+            // A ramping program's percents have their lighter week written in.
+            deload: deload != nil, percentsWritten: program.current?.plan.ramp == true ? deload?.loadPct ?? 0 : 0,
+            days: days.map { ramped($0, in: program, week: week) })
     }
 
     /// The change-log line that added an override, for undoing it from the day.

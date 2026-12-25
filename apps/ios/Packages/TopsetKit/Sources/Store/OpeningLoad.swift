@@ -15,6 +15,10 @@ struct OpeningLoad {
     var because: String?
     /// The reps to aim for when the load was worked out for a new range.
     private var aim: Int?
+    /// The percent the load is, of the lifter's max, when that is all that set it.
+    private(set) var percent: (pct: Double, maxLb: Double)?
+    /// A percent with no max yet: the first workout finds one.
+    private(set) var findsMax = false
     /// Fewer reps on the way back from something that hurt, on a lift with no weight to take off.
     private var repShare = 1.0
 
@@ -41,6 +45,9 @@ struct OpeningLoad {
         let isRule = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil
         because = isRule ? fit?.because ?? stats?.because : first
         aim = loadLb == fit?.loadLb ? fit?.reps : nil
+        if slot.loadLb == nil, let written = plan.target.percent {
+            openAtPercent(slot, of: written, exercise: exercise, gym: gym)
+        }
         // On the way back from something that hurt, its own steps set the weight.
         if let back = SoreLift.step(exercise, gym: gym, in: log, on: date) {
             let lighter = [back.loadLb, slot.loadPct < 0 ? loadLb : nil].compactMap { $0 }.min()
@@ -48,6 +55,7 @@ struct OpeningLoad {
             because = back.because
             repShare = back.share
             aim = nil
+            percent = nil
             return
         }
         // Weeks away: the first load back is lighter, and says why.
@@ -59,6 +67,27 @@ struct OpeningLoad {
         loadLb = back.loadLb
         because = back.because
         aim = nil
+        percent = nil
+    }
+
+    /// A percent of the lifter's max, and nothing the log earned: the max
+    /// moves, not the weight. With no max yet, the first workout works up to a
+    /// hard set of 5 that gives one.
+    private mutating func openAtPercent(
+        _ slot: SessionPlan.Slot, of written: (pct: Double, maxLb: Double?), exercise: CatalogExercise, gym: GymInput
+    ) {
+        guard let max = written.maxLb else {
+            because = MaxText.firstWorkout
+            findsMax = true
+            return
+        }
+        let pct = written.pct * Double(100 + slot.loadPct) / 100
+        loadLb = ProgramSpec.load(pct: pct, maxLb: max, exercise: exercise, gym: gym)
+        because = MaxText.because(written.pct, of: max, pastReps: slot.prescription.amrapLast)
+        aim = nil
+        // Made lighter for the day, it is no longer the percent it says.
+        percent = slot.loadPct == 0 ? (written.pct, max) : nil
+        if percent == nil { because = nil }
     }
 
     /// The same sets with a share of their reps.
@@ -77,6 +106,14 @@ struct OpeningLoad {
             sets: plan.sets, reps: plan.reps, loadLb: loadLb, last: stats?.lastSets ?? [])
         if repShare < 1 {
             return Self.fewer(rows, share: repShare)
+        }
+        if percent != nil || findsMax {
+            let reps = findsMax ? 5 : plan.reps.map { Int($0.min) }
+            return rows.map { row in
+                var asked = row
+                asked.reps = reps ?? row.reps
+                return asked
+            }
         }
         guard let reps = plan.reps, let stats, stats.nextReps != reps else { return rows }
         return rows.map { row in

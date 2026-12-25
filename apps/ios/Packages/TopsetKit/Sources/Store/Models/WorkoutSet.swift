@@ -92,3 +92,11 @@ public final class WorkoutSet {
         SetInput(type: type, loadLb: loadLb, reps: reps, rpe: rpe, durationS: durationS, distanceM: distanceM)
     }
 }
+
+extension WorkoutSet {
+    /// The last working set of a lift whose program asks for more reps while there are some left: "3+".
+    public var goesPastReps: Bool {
+        guard type.isWork, !isLogged, let exercise, exercise.amrapLast else { return false }
+        return exercise.orderedSets.last { $0.type.isWork }?.id == id
+    }
+}

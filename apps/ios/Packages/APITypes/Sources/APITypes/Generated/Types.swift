@@ -26024,23 +26024,31 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/TargetPctE1rm/kind`.
             package var kind: Components.Schemas.TargetPctE1rm.KindPayload
+            /// Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week.
+            ///
             /// - Remark: Generated from `#/components/schemas/TargetPctE1rm/pct`.
             package var pct: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/TargetPctE1rm/max_lb`.
+            package var maxLb: Components.Schemas.Lb?
             /// Creates a new `TargetPctE1rm`.
             ///
             /// - Parameters:
             ///   - kind:
-            ///   - pct:
+            ///   - pct: Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week.
+            ///   - maxLb:
             package init(
                 kind: Components.Schemas.TargetPctE1rm.KindPayload,
-                pct: Swift.Double
+                pct: Swift.Double,
+                maxLb: Components.Schemas.Lb? = nil
             ) {
                 self.kind = kind
                 self.pct = pct
+                self.maxLb = maxLb
             }
             package enum CodingKeys: String, CodingKey {
                 case kind
                 case pct
+                case maxLb = "max_lb"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -26052,9 +26060,14 @@ extension Components {
                     Swift.Double.self,
                     forKey: .pct
                 )
+                self.maxLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .maxLb
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "kind",
-                    "pct"
+                    "pct",
+                    "max_lb"
                 ])
             }
         }

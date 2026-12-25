@@ -32,12 +32,25 @@ public enum BlockRamp {
         public var sets: Int
         public var primary: [String]
         public var secondary: [String]
+        /// A lift written as a percent keeps its sets: its weight is what climbs.
+        public var fixed: Bool
 
-        public init(slotKey: String, sets: Int, primary: [String], secondary: [String]) {
+        public init(slotKey: String, sets: Int, primary: [String], secondary: [String], fixed: Bool = false) {
+            self.fixed = fixed
             self.slotKey = slotKey
             self.sets = sets
             self.primary = primary
             self.secondary = secondary
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            self.init(
+                slotKey: try values.decode(String.self, forKey: .slotKey),
+                sets: try values.decode(Int.self, forKey: .sets),
+                primary: try values.decode([String].self, forKey: .primary),
+                secondary: try values.decode([String].self, forKey: .secondary),
+                fixed: try values.decodeIfPresent(Bool.self, forKey: .fixed) ?? false)
         }
     }
 
@@ -114,7 +127,7 @@ public enum BlockRamp {
     static func slot(for muscle: String, slots: [Slot], extra: [String: Int], cap: Double) -> Slot? {
         let totals = weekly(slots, extra: extra)
         let open = slots.filter { slot in
-            slot.primary.contains(muscle) && slot.sets + extra[slot.slotKey, default: 0] < slotMax
+            slot.primary.contains(muscle) && !slot.fixed && slot.sets + extra[slot.slotKey, default: 0] < slotMax
                 && slot.primary.allSatisfy { totals[$0, default: 0] + 1 <= cap }
                 && slot.secondary.allSatisfy { totals[$0, default: 0] + secondaryCredit <= cap }
         }

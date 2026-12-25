@@ -7161,7 +7161,11 @@
           "pct": {
             "type": "number",
             "minimum": 40,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+          },
+          "max_lb": {
+            "$ref": "#/components/schemas/Lb"
           }
         },
         "required": [

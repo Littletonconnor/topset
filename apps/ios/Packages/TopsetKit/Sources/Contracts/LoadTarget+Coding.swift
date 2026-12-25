@@ -6,6 +6,7 @@ extension LoadTarget: Codable {
         case kind
         case loadLb = "load_lb"
         case pct
+        case maxLb = "max_lb"
         case addedLb = "added_lb"
         case seconds
         case maxSeconds = "max_seconds"
@@ -28,7 +29,10 @@ extension LoadTarget: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         switch try container.decode(Kind.self, forKey: .kind) {
         case .load: self = .load(lb: try container.decode(Double.self, forKey: .loadLb))
-        case .pctE1RM: self = .percentOfE1RM(try container.decode(Double.self, forKey: .pct))
+        case .pctE1RM:
+            self = .percentOfE1RM(
+                try container.decode(Double.self, forKey: .pct),
+                maxLb: try container.decodeIfPresent(Double.self, forKey: .maxLb))
         case .rpe: self = .rpe
         case .bodyweight: self = .bodyweight(addedLb: try container.decodeIfPresent(Double.self, forKey: .addedLb))
         case .time:
@@ -52,9 +56,10 @@ extension LoadTarget: Codable {
         case .load(let lb):
             try container.encode(Kind.load, forKey: .kind)
             try container.encode(lb, forKey: .loadLb)
-        case .percentOfE1RM(let pct):
+        case .percentOfE1RM(let pct, let max):
             try container.encode(Kind.pctE1RM, forKey: .kind)
             try container.encode(pct, forKey: .pct)
+            try container.encode(max, forKey: .maxLb)
         case .rpe:
             try container.encode(Kind.rpe, forKey: .kind)
         case .bodyweight(let added):

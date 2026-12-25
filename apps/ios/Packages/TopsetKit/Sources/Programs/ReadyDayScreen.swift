@@ -52,7 +52,7 @@ struct ReadyDayScreen: View {
             ExerciseIcon(slot.exerciseID, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Catalog.name(slot.exerciseID)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: PlanText.setsAndReps(slot)).font(.topsetFootnote).monospacedDigit()
+                Text(verbatim: Self.work(slot)).font(.topsetFootnote).monospacedDigit()
                     .foregroundStyle(Palette.ink)
                 if let why = ReadyProgram.why(slot.exerciseID) {
                     Text(verbatim: why).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -64,6 +64,11 @@ struct ReadyDayScreen: View {
         .padding(.vertical, Space.s1)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    /// "3 × 8–12", or "3 × 3+ · 85% of 315" for a lift that runs on a max.
+    static func work(_ slot: Prescription) -> String {
+        slot.target.percent == nil ? PlanText.setsAndReps(slot) : PlanText.line(slot)
     }
 
     /// "Monday · ~45 min" over "6 exercises · 18 sets": two short lines, because

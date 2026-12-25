@@ -150,8 +150,9 @@ extension HomeScreen {
                 .sore(sore, notYet: { SoreLift.notYet(sore.id) }) { onRoute(.wayBack(exerciseID: sore.id)) })
         }
         if let bringUp { items.append(.bringUp(bringUp) { onRoute(.bringUp(programID: bringUp.programID)) }) }
+        if let maxSteps { items.append(.maxSteps(maxSteps) { onRoute(.maxSteps(maxSteps)) }) }
         // Only once nothing else asks to change the program.
-        if let ownSets, checkIn?.advice == nil, deload == nil, bringUp == nil {
+        if let ownSets, maxSteps == nil, checkIn?.advice == nil, deload == nil, bringUp == nil {
             items.append(.ownSets(ownSets) { onRoute(.ownSets(ownSets)) })
         }
         if let weight { items.append(.weight(weight) { onRoute(.weight(isOff: weight.isOff)) }) }

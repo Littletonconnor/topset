@@ -1,14 +1,19 @@
 // Ready-made programs: written lift by lift for each number of training days, with a reason on every lift.
 import { z } from "zod";
 
-const Lift = z.strictObject({
-  /** A catalog exercise id. */
-  exercise: z.string().min(1),
-  sets: z.int().min(2).max(5),
-  reps: z.strictObject({ min: z.int().min(1), max: z.int().max(30) }).refine((reps) => reps.min < reps.max),
-  /** Seconds between sets. */
-  rest: z.int().min(60).max(240),
-});
+const Lift = z
+  .strictObject({
+    /** A catalog exercise id. */
+    exercise: z.string().min(1),
+    sets: z.int().min(2).max(5),
+    reps: z.strictObject({ min: z.int().min(1), max: z.int().max(30) }),
+    /** Seconds between sets. */
+    rest: z.int().min(60).max(240),
+    /** Of the lifter's max, in the heaviest week; left out for a lift done by reps and effort. */
+    percent: z.int().min(60).max(95).optional(),
+  })
+  // A percent names one weight for one number of reps; every other lift has a range to climb.
+  .refine(({ reps, percent }) => (percent === undefined ? reps.min < reps.max : reps.min === reps.max));
 
 const Day = z.strictObject({ name: z.string().min(1).max(24), lifts: z.array(Lift).min(3).max(8) });
 

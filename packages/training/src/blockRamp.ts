@@ -79,6 +79,8 @@ export interface RampSlot {
   readonly sets: number;
   readonly primary: readonly string[];
   readonly secondary: readonly string[];
+  /** A lift written as a percent keeps its sets: its weight is what climbs. */
+  readonly fixed?: boolean;
 }
 
 export interface SetRampInput {
@@ -121,6 +123,7 @@ function slotFor(muscle: string, input: SetRampInput, extra: ReadonlyMap<string,
   const open = input.slots.filter(
     (slot) =>
       slot.primary.includes(muscle) &&
+      slot.fixed !== true &&
       slot.sets + (extra.get(slot.slot_key) ?? 0) < SLOT_MAX &&
       fits(slot, totals, input.cap),
   );

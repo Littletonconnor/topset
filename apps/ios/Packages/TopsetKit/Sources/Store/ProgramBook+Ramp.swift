@@ -29,6 +29,11 @@ extension ProgramBook {
             var slot = written
             slot.sets = found.sets
             slot.rpe = found.rpe.map { WireRange(min: $0.min, max: $0.max) }
+            if let percent = found.percent {
+                slot.reps = percent.reps.map { WireRange(min: $0.min, max: $0.max) }
+                slot.amrapLast = percent.amrapLast
+                slot.target = .percentOfE1RM(percent.pct, maxLb: written.target.percent?.maxLb)
+            }
             return slot
         }
         return day
@@ -76,7 +81,8 @@ extension ProgramBook {
         BlockRamp.Prescription(
             slotKey: slot.slotKey, exerciseId: slot.exerciseID, sets: slot.sets,
             reps: slot.reps.map { Bounds(min: $0.min, max: $0.max) },
-            rpe: slot.rpe.map { Bounds(min: $0.min, max: $0.max) })
+            rpe: slot.rpe.map { Bounds(min: $0.min, max: $0.max) }, pct: slot.target.percent?.pct,
+            amrapLast: slot.amrapLast)
     }
 
     private static func rampExercise(_ exercise: CatalogExercise) -> BlockRamp.Exercise {

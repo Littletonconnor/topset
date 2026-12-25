@@ -49,6 +49,14 @@ extension HomeScreen {
         ]
     }
 
+    /// Read again after each workout, when the program changes or the lifter answers.
+    var maxStepsKey: [String] {
+        [
+            LocalDate.string(for: now), activeProgram?.id ?? "", "\(activeProgram?.current?.number ?? 0)",
+            activeProgram?.startedOn ?? "", maxStepsAnswered,
+        ] + recent.map { "\($0.id):\($0.rev)" }
+    }
+
     /// A lift's best and its stall, so a new record or a stalled lift rebuilds Home.
     private static func add(_ stats: ExerciseStats, to key: inout Hasher) {
         key.combine(stats.exerciseID)

@@ -12,7 +12,8 @@ extension LiveWorkoutScreen {
         let hasLoad =
             (entry.sets.first(where: { !$0.isLogged && $0.type.isWork })?.loadLb ?? item.targetLoadLb) != nil
         return WhyThisWeight.Facts(
-            learning: calibration?.state,
+            // A percent of a max the lifter knows leaves nothing to find.
+            learning: item.maxLb == nil ? calibration?.state : nil,
             source: calibration?.source,
             fromName: calibration?.fromExerciseId.flatMap { Catalog.exercise($0)?.name },
             hasLoad: hasLoad,

@@ -99,7 +99,7 @@ struct SetCard: View {
             HoldCell(timer: hold, title: columns.title(column))
         } else {
             let typed = typing.map { $0.entry.display(field) }
-            let own = columns.text(column, of: set.input)
+            let own = columns.text(column, of: set.input) + (column == .reps && set.goesPastReps ? "+" : "")
             fieldBox(
                 title: columns.title(column),
                 value: typed.map { $0.isEmpty ? "–" : $0 } ?? own,

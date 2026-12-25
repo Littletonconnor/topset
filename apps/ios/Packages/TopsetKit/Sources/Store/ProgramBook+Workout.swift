@@ -53,13 +53,18 @@ extension ProgramBook {
             with: PrescriptionPatch(reps: .some(start.reps), target: start.target))
     }
 
-    /// The slot's sets, reps, load, effort and rest as edited.
+    /// The slot's sets, reps, load, effort, rest and style as edited.
     public static func update(_ prescription: Prescription) -> ChangeOp {
-        .updatePrescription(
-            slotKey: prescription.slotKey,
-            set: PrescriptionPatch(
-                sets: prescription.sets, reps: .some(prescription.reps), target: prescription.target,
-                rpe: .some(prescription.rpe), restSeconds: .some(prescription.restSeconds)))
+        var patch = PrescriptionPatch(
+            sets: prescription.sets, reps: .some(prescription.reps), target: prescription.target,
+            rpe: .some(prescription.rpe), restSeconds: .some(prescription.restSeconds))
+        patch.lastSet = prescription.amrapLast ? .asManyAsPossible : .prescribed
+        patch.scheme = prescription.scheme
+        patch.backoffPct = .some(prescription.backoffPct)
+        patch.miniSets = .some(prescription.miniSets)
+        patch.pauseSeconds = .some(prescription.pauseSeconds)
+        patch.dropPct = .some(prescription.dropPct)
+        return .updatePrescription(slotKey: prescription.slotKey, set: patch)
     }
 
     /// Changes for one week of one day reach the workout running that day, if

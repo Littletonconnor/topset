@@ -1,5 +1,5 @@
 {
-  "about": "Block ramp. rpe: a slot's RPE range climbs with its run of training weeks between deloads: shift = round(points x index / (length - 1)), points 1 for barbell compounds and isolation, 2 for other compounds; the top is capped at 9 (10 for isolation and machines, or the written top if higher). met: every working set reached the bottom of the reps at or under the top RPE. sets: for each earlier week of the run, every muscle whose slots all met their target gains one set on its slot with the fewest added (program order breaks ties), if no muscle passes the weekly cap (secondary sets count 0.5); a slot holds at most 10. plans: a ramping program's week, each slot's sets and RPE, from the slots met in the run's earlier weeks (judged against that week's ramped RPE), with a weekly cap of 20.",
+  "about": "Block ramp. rpe: a slot's RPE range climbs with its run of training weeks between deloads: shift = round(points x index / (length - 1)), points 1 for barbell compounds and isolation, 2 for other compounds; the top is capped at 9 (10 for isolation and machines, or the written top if higher). met: every working set reached the bottom of the reps at or under the top RPE. sets: for each earlier week of the run, every muscle whose slots all met their target gains one set on its slot with the fewest added (program order breaks ties), if no muscle passes the weekly cap (secondary sets count 0.5); a slot holds at most 10. plans: a ramping program's week, each slot's sets and RPE, from the slots met in the run's earlier weeks (judged against that week's ramped RPE), with a weekly cap of 20. A lift written as a percent (pct) names its heaviest week, the last of the run: each week before it is 5 points lighter with a rep more (up to 3 weeks back), the deload week 20 points lighter with 2 reps more; its sets and RPE stay as written, and it takes no set the ramp adds.",
   "rpe": [
     {
       "name": "barbell compound, week 1 of 5: as written",
@@ -1100,6 +1100,551 @@
           "rpe": {
             "min": 7,
             "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "percent, week 1 of 4: 10 points under the heaviest, 2 reps more",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 1,
+        "weeks": 8,
+        "deloads": [
+          4,
+          8
+        ]
+      },
+      "logged": {},
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 75,
+            "reps": {
+              "min": 5,
+              "max": 5
+            },
+            "amrap_last": false
+          }
+        }
+      }
+    },
+    {
+      "name": "percent, week 3 of 4: as written, the last set going past",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 3,
+        "weeks": 8,
+        "deloads": [
+          4,
+          8
+        ]
+      },
+      "logged": {},
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 85,
+            "reps": {
+              "min": 3,
+              "max": 3
+            },
+            "amrap_last": true
+          }
+        }
+      }
+    },
+    {
+      "name": "percent, week 4: the deload week, 20 points under",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 4,
+        "weeks": 8,
+        "deloads": [
+          4,
+          8
+        ]
+      },
+      "logged": {},
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 65,
+            "reps": {
+              "min": 5,
+              "max": 5
+            },
+            "amrap_last": false
+          }
+        }
+      }
+    },
+    {
+      "name": "percent, week 5: the next run starts over",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 5,
+        "weeks": 8,
+        "deloads": [
+          4,
+          8
+        ]
+      },
+      "logged": {},
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 75,
+            "reps": {
+              "min": 5,
+              "max": 5
+            },
+            "amrap_last": false
+          }
+        }
+      }
+    },
+    {
+      "name": "percent, five weeks that build: no more than 15 points under",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 1,
+        "weeks": 6,
+        "deloads": [
+          6
+        ]
+      },
+      "logged": {},
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 70,
+            "reps": {
+              "min": 6,
+              "max": 6
+            },
+            "amrap_last": false
+          }
+        }
+      }
+    },
+    {
+      "name": "percent week 2: made its week 1 reps, and the set the quads earn goes to the other lift",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        },
+        {
+          "slot_key": "squat.2",
+          "exercise_id": "leg-extension",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 8
+          }
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 2,
+        "weeks": 8,
+        "deloads": [
+          4,
+          8
+        ]
+      },
+      "logged": {
+        "1": {
+          "squat.1": [
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 5,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 5,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 5,
+              "rpe": null
+            }
+          ],
+          "squat.2": [
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 12,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 12,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 12,
+              "rpe": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 80,
+            "reps": {
+              "min": 4,
+              "max": 4
+            },
+            "amrap_last": false
+          }
+        },
+        "squat.2": {
+          "sets": 4,
+          "rpe": {
+            "min": 9,
+            "max": 9
+          }
+        }
+      }
+    },
+    {
+      "name": "percent week 2: reps short of week 1's, so no set is added",
+      "prescriptions": [
+        {
+          "slot_key": "squat.1",
+          "exercise_id": "back-squat",
+          "sets": 3,
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "rpe": null,
+          "pct": 85,
+          "amrap_last": true
+        },
+        {
+          "slot_key": "squat.2",
+          "exercise_id": "leg-extension",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 8
+          }
+        }
+      ],
+      "exercises": {
+        "back-squat": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": [
+            "glutes"
+          ]
+        },
+        "leg-extension": {
+          "mechanic": "isolation",
+          "loading_type": "machine",
+          "primary_muscles": [
+            "quads"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 2,
+        "weeks": 8,
+        "deloads": [
+          4,
+          8
+        ]
+      },
+      "logged": {
+        "1": {
+          "squat.1": [
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 4,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 4,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 4,
+              "rpe": null
+            }
+          ],
+          "squat.2": [
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 12,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 12,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 235,
+              "reps": 12,
+              "rpe": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "squat.1": {
+          "sets": 3,
+          "rpe": null,
+          "percent": {
+            "pct": 80,
+            "reps": {
+              "min": 4,
+              "max": 4
+            },
+            "amrap_last": false
+          }
+        },
+        "squat.2": {
+          "sets": 3,
+          "rpe": {
+            "min": 9,
+            "max": 9
           }
         }
       }

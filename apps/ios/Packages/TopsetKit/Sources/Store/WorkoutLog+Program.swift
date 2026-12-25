@@ -149,6 +149,10 @@ extension WorkoutLog {
         entry.note = prescription.note
         entry.targetReason = opening.because?.isEmpty == false ? opening.because : nil
         entry.slotKey = prescription.slotKey
+        entry.percent = opening.percent?.pct
+        entry.maxLb = opening.percent?.maxLb
+        entry.amrapLast = prescription.amrapLast && !opening.findsMax
+        if opening.findsMax { (entry.repsMin, entry.repsMax) = (5, 5) }
         entry.superset = prescription.superset
         entry.restSeconds = prescription.superset == nil ? prescription.restSeconds : nil
         entry.supersetRestSeconds = prescription.superset == nil ? nil : prescription.restSeconds

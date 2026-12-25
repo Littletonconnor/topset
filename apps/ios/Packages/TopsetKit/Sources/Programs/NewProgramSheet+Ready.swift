@@ -40,7 +40,7 @@ extension NewProgramSheet {
     func find(_ want: ReadyPrograms.Want, days: Int? = nil) {
         Task {
             guard await finder.find(want, days: days, athlete: athletes.first) else { return }
-            draftReady()
+            await draftReady()
             path.append(.ready)
         }
     }
@@ -49,7 +49,7 @@ extension NewProgramSheet {
     func change(to program: ReadyPrograms.Program) {
         Task {
             guard await finder.change(to: program, athlete: athletes.first) else { return }
-            draftReady()
+            await draftReady()
             // Back may have been tapped while it was fitted.
             if path.last == .readyLibrary {
                 path.removeLast()
@@ -67,15 +67,25 @@ extension NewProgramSheet {
     /// Muscles to bring up fit the program again; a new length only moves the deload.
     func adjust(_ block: BlockChoices) {
         draft?.plan.weeks = block.weeks
-        draft?.plan.deload = PlanDeload(weeks: [block.weeks])
+        if let program = finder.ready?.program {
+            draft?.plan.deload = PlanDeload(weeks: ReadyProgram.lighterWeeks(block.weeks, of: program))
+        }
         Task.immediate {
             guard await finder.adjust(block), finder.ready?.plan.focus != draft?.plan.focus else { return }
-            draftReady()
+            await draftReady()
         }
     }
 
-    func draftReady() {
-        guard let plan = finder.ready?.plan else { return }
+    /// The plan with the maxes the lifter's own log knows, or the ones they typed before changing it.
+    func draftReady() async {
+        guard let ready = finder.ready else { return }
+        let typed = draft?.plan.maxes ?? [:]
+        let kept = ready.plan.percentLifts.reduce(ready.plan) { plan, lift in
+            typed[lift].map { plan.settingMax($0, of: lift) } ?? plan
+        }
+        let plan = kept.percentLifts.isEmpty ? kept : await kept.fillingMaxes(in: context.container)
+        // Another program may have been picked while the log was read.
+        guard finder.ready == ready else { return }
         draft = newDraft(plan)
         Diagnostics.note("ready-made program shown", area: "programs", ["days": .int(plan.days.count)])
     }

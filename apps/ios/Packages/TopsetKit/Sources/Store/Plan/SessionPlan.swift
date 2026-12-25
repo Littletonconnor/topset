@@ -28,14 +28,22 @@ public struct SessionPlan: Hashable, Sendable {
     /// day scaled lighter for the week. Progression skips it.
     public var deload: Bool
 
-    /// - Parameter days: the program's days, which a lift from another day is read from.
-    public init(day: ProgramDay, changes: [AdjustOp], deload: Bool = false, days: [ProgramDay] = []) {
+    /// - Parameters:
+    ///   - percentsWritten: what the deload's changes take off every load, given back to a percent of a max
+    ///     whose own lighter week is written in; 0 when they take it all.
+    ///   - days: the program's days, which a lift from another day is read from.
+    public init(
+        day: ProgramDay, changes: [AdjustOp], deload: Bool = false, percentsWritten: Int = 0, days: [ProgramDay] = []
+    ) {
         var slots = day.prescriptions.map { Slot(prescription: $0, loadLb: nil, loadPct: 0) }
         for change in changes {
             if case .addFromDay(let dayKey, let slotKey, let sets) = change {
                 Self.add(slotKey, sets: sets, from: days.first { $0.dayKey == dayKey }, to: &slots)
             }
             Self.apply(change, to: &slots)
+        }
+        for index in slots.indices where slots[index].prescription.target.percent != nil {
+            slots[index].loadPct -= percentsWritten
         }
         let lighter = deload || changes.contains { Self.lighterDay($0) }
         if lighter {
@@ -114,7 +122,10 @@ public struct SessionPlan: Hashable, Sendable {
             // The planned weight belongs to the planned lift: the new one opens
             // at its own next load, else at the weight that lands the effort.
             switch slot.prescription.target {
-            case .load, .percentOfE1RM: slot.prescription.target = .rpe
+            case .load: slot.prescription.target = .rpe
+            case .percentOfE1RM:
+                slot.prescription.target = .rpe
+                slot.prescription.amrapLast = false
             case .rpe, .bodyweight, .time, .distance, .assisted: break
             }
         case .skipExercise, .skipDay, .moveDay, .addFromDay:

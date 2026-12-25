@@ -3241,6 +3241,234 @@
       ]
     },
     {
+      "id": "strong-by-percent",
+      "name": "Strong by Percent",
+      "goal": "strength",
+      "shelf": "stronger",
+      "picture": "overhead-press",
+      "summary": "The four big barbell lifts at a set percent of your max, so you always know the next weight.",
+      "reasons": [
+        {
+          "title": "The weight is never a guess",
+          "text": "75, 80, then 85% of your max, and a lighter fourth week. The rest goes by effort."
+        },
+        {
+          "title": "Your max steps up as you do",
+          "text": "Get every rep for 4 weeks and it goes up, and the weights go up with it."
+        }
+      ],
+      "versions": [
+        {
+          "days": [
+            {
+              "name": "Squat",
+              "lifts": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 3,
+                  "reps": {
+                    "min": 3,
+                    "max": 3
+                  },
+                  "rest": 180,
+                  "percent": 85
+                },
+                {
+                  "exercise": "leg-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-leg-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Bench",
+              "lifts": [
+                {
+                  "exercise": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 3,
+                    "max": 3
+                  },
+                  "rest": 180,
+                  "percent": 85
+                },
+                {
+                  "exercise": "chest-supported-dumbbell-row",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-dumbbell-shoulder-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "cable-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "overhead-cable-triceps-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Deadlift",
+              "lifts": [
+                {
+                  "exercise": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 3,
+                    "max": 3
+                  },
+                  "rest": 180,
+                  "percent": 85
+                },
+                {
+                  "exercise": "leg-extension",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 90
+                },
+                {
+                  "exercise": "lat-pulldown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            },
+            {
+              "name": "Press",
+              "lifts": [
+                {
+                  "exercise": "overhead-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 3,
+                    "max": 3
+                  },
+                  "rest": 180,
+                  "percent": 85
+                },
+                {
+                  "exercise": "incline-dumbbell-bench-press",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "seated-cable-row",
+                  "sets": 4,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "rest": 120
+                },
+                {
+                  "exercise": "reverse-pec-deck",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 20
+                  },
+                  "rest": 75
+                },
+                {
+                  "exercise": "incline-dumbbell-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 10,
+                    "max": 15
+                  },
+                  "rest": 75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "bigger-bench",
       "name": "Bigger Bench",
       "goal": "strength",

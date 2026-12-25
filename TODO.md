@@ -264,7 +264,10 @@ included, without finding anything he wants fixed.** In this order:
       each to its weekly sets, every muscle's jobs and its own equipment. A home
       with one kind of weight gets the program written for it, and Train has them
       all on shelves (Connor picked A · Shelves, 24 Dec)
-- [ ] 🤖 Programs written as a percent of the lifter's max.
+- [x] 🤖 **Programs written as a percent of the lifter's max**: a max that holds
+      four weeks and steps up on the lifter's yes, a Percent of max choice in the
+      editor, and the ready-made Strong by Percent (Connor picked A · A steady max
+      that steps up, 25 Dec). Try it with `pnpm ios:run --seed percent`.
 - [ ] 🤖 Peaking for a meet or a day of testing maxes.
 - [ ] 🤖 A lifting plan that takes the week's runs into account.
 

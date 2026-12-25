@@ -81,7 +81,7 @@ public struct ProgramBook {
 
     @discardableResult
     func start(_ plan: ProgramSpec, startOn: Date, by author: Authorship, at date: Date) -> Program {
-        var plan = plan
+        var plan = fillingMaxes(plan, at: date)
         plan.days = PlanKeys.assigningKeys(plan.days)
         plan.startOn = LocalDate.string(for: startOn)
         let previous = activeProgram()
@@ -128,7 +128,7 @@ public struct ProgramBook {
         -> ProgramVersion?
     {
         guard let current = program.current else { return nil }
-        var plan = draft.plan
+        var plan = fillingMaxes(draft.plan, at: date)
         plan.days = PlanKeys.assigningKeys(plan.days)
         plan.startOn = program.startedOn
         let items = PlanDiff.items(from: current.plan, to: plan, exerciseName: Catalog.name)

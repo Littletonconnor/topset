@@ -24,17 +24,13 @@ struct ReadyProgramScreen: View {
     /// Worked out when the plan changes, never in `body`.
     @State private var reasons: [ReadyPrograms.Reason] = []
     @State private var toFix: [ProgramFit.Finding] = []
+    /// The first lift's weights, in a program by percent.
+    @State private var weeks: [ProgramSpec.PercentWeek] = []
 
     var body: some View {
         List {
-            Section {
-                ProgramStacks(
-                    plan: draft.plan, current: nil, title: draft.plan.name, detail: ReadyProgram.line(draft.plan)
-                )
-                .clipShape(.rect(cornerRadius: Radius.xl))
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            }
+            picture
+            if !draft.plan.percentLifts.isEmpty { maxesSection }
             whySection
             if !toFix.isEmpty {
                 Section(label: "Worth a look") {
@@ -67,6 +63,42 @@ struct ReadyProgramScreen: View {
                 .disabled(!draft.isComplete)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+        }
+    }
+
+    /// The block as plates; for one by percent, its first lift's next four weights once its max is known.
+    private var picture: some View {
+        Section {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                if let lift = draft.plan.percentLifts.first, !weeks.isEmpty {
+                    Text(verbatim: draft.plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(verbatim: ReadyProgram.line(draft.plan)).font(.topsetBody).foregroundStyle(Palette.ink2)
+                    PercentWeeks(lift, weeks: weeks).clipShape(.rect(cornerRadius: Radius.xl))
+                } else {
+                    ProgramStacks(
+                        plan: draft.plan, current: nil, title: draft.plan.name, detail: ReadyProgram.line(draft.plan)
+                    )
+                    .clipShape(.rect(cornerRadius: Radius.xl))
+                }
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    private var maxesSection: some View {
+        Section {
+            ForEach(draft.plan.percentLifts, id: \.self) { lift in
+                MaxRow(plan: draft.plan, exerciseID: lift, week: 1) {
+                    draft.plan = draft.plan.settingMax($0, of: lift)
+                }
+                .listRowBackground(Palette.surface1)
+            }
+        } header: {
+            SectionLabel("Your maxes")
+        } footer: {
+            Text("The most you could lift once on a normal day. Tap one to change it.")
         }
     }
 
@@ -108,6 +140,10 @@ struct ReadyProgramScreen: View {
     }
 
     private func check() {
+        weeks =
+            draft.plan.percentLifts.first.map {
+                draft.plan.percentWeeks(of: $0, in: 1, gym: Profile(context: context).gym)
+            } ?? []
         reasons = ready.reasons(for: draft.plan, input: input)
         let chosen = ready.program.onPurpose(days: draft.plan.days.count)
         toFix = ProgramFit.findings(draft.plan, in: context)

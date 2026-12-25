@@ -23,8 +23,9 @@ enum ExerciseReadout {
     }
 
     /// What a set aims for, at the right of its card's title: "4–6, RPE 7–8",
-    /// "4–6 reps, 2–3 left", "0:30–1:00, RPE 7–8", or nil with no plan.
+    /// "4–6 reps, 2–3 left", "0:30–1:00, RPE 7–8", "85% of 315", or nil with no plan.
     static func aim(of exercise: WorkoutExercise, effort: EffortScale) -> String? {
+        if let pct = exercise.percent, let max = exercise.maxLb { return MaxText.percent(pct, of: max) }
         let how = exercise.rpeRange.map(effort.range)
         let count = exercise.repRange.map { reps in
             effort == .rpe && how != nil ? range(reps) : "\(range(reps)) \(reps.max == 1 ? "rep" : "reps")"

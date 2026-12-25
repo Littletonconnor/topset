@@ -70,6 +70,7 @@ extension AppSheet {
         case .coach: "coach"
         case .bringUp: "bringUp"
         case .ownSets: "ownSets"
+        case .maxSteps: "maxSteps"
         case .wayBack: "wayBack"
         case .weight: "weight"
         case .recap: "recap"

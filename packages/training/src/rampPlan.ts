@@ -3,6 +3,8 @@
 // The API and the app both read the week through this, so they agree.
 import { metTarget, rampedRpe, runOf, setRamp } from "./blockRamp.ts";
 import type { RampSlot, RampWeek } from "./blockRamp.ts";
+import { percentWeek } from "./percentWave.ts";
+import type { PercentSlot } from "./percentWave.ts";
 import type { Range, SetInput } from "./types.ts";
 
 /** Fractional sets per muscle per week a ramp stops adding at. */
@@ -14,6 +16,9 @@ export interface RampPrescription {
   readonly sets: number;
   readonly reps: Range | null;
   readonly rpe: Range | null;
+  /** A lift written as a percent of the lifter's max: its heaviest week. */
+  readonly pct?: number | null;
+  readonly amrap_last?: boolean;
 }
 
 export interface RampExercise {
@@ -35,11 +40,22 @@ export interface RampPlanInput {
 export interface RampedSlot {
   readonly sets: number;
   readonly rpe: Range | null;
+  /** The week's percent and reps, for a lift written as one. */
+  readonly percent?: PercentSlot;
+}
+
+function percentIn(slot: RampPrescription, input: RampPlanInput, week: number): PercentSlot | null {
+  const pct = slot.pct ?? null;
+  return pct === null
+    ? null
+    : percentWeek({ pct, reps: slot.reps, amrap_last: slot.amrap_last ?? false }, { ...input.at, week });
 }
 
 function rpeIn(slot: RampPrescription, input: RampPlanInput, week: number): Range | null {
   const lift = input.exercise(slot.exercise_id);
-  return slot.rpe === null || lift === undefined ? slot.rpe : rampedRpe(slot.rpe, lift, { ...input.at, week });
+  // A percent sets how hard the week is, so the effort stays as written.
+  const asWritten = slot.rpe === null || lift === undefined || (slot.pct ?? null) !== null;
+  return asWritten ? slot.rpe : rampedRpe(slot.rpe, lift, { ...input.at, week });
 }
 
 /** The slots that met their target in each earlier week of this run, oldest first. */
@@ -53,7 +69,7 @@ function metWeeks(input: RampPlanInput): string[][] {
     weeks.push(
       input.prescriptions.flatMap((slot) => {
         const sets = input.logged(week, slot.slot_key);
-        const target = { reps: slot.reps, rpe: rpeIn(slot, input, week) };
+        const target = { reps: percentIn(slot, input, week)?.reps ?? slot.reps, rpe: rpeIn(slot, input, week) };
         return sets !== undefined && metTarget(target, sets) ? [slot.slot_key] : [];
       }),
     );
@@ -72,6 +88,7 @@ function rampSlots(input: RampPlanInput): RampSlot[] {
             sets: slot.sets,
             primary: lift.primary_muscles,
             secondary: lift.secondary_muscles,
+            fixed: (slot.pct ?? null) !== null,
           },
         ];
   });
@@ -81,9 +98,10 @@ function rampSlots(input: RampPlanInput): RampSlot[] {
 export function rampPlan(input: RampPlanInput): Map<string, RampedSlot> {
   const extra = setRamp({ slots: rampSlots(input), met: metWeeks(input), cap: RAMP_WEEKLY_CAP });
   return new Map(
-    input.prescriptions.map((slot) => [
-      slot.slot_key,
-      { sets: slot.sets + (extra.get(slot.slot_key) ?? 0), rpe: rpeIn(slot, input, input.at.week) },
-    ]),
+    input.prescriptions.map((slot) => {
+      const percent = percentIn(slot, input, input.at.week);
+      const week = { sets: slot.sets + (extra.get(slot.slot_key) ?? 0), rpe: rpeIn(slot, input, input.at.week) };
+      return [slot.slot_key, percent === null ? week : { ...week, percent }];
+    }),
   );
 }

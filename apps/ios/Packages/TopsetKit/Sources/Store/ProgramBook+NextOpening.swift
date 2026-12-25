@@ -10,7 +10,11 @@ public struct NextOpening: Equatable, Sendable {
     /// Empty when this week's change sets the load, which the rule's reason doesn't explain.
     public var because: String
 
-    public init(loadLb: Double?, reps: Bounds?, because: String) {
+    /// The program names it as a percent of the lifter's max.
+    public var isPercent: Bool
+
+    public init(loadLb: Double?, reps: Bounds?, because: String, isPercent: Bool = false) {
+        self.isPercent = isPercent
         self.loadLb = loadLb
         self.reps = reps
         self.because = because
@@ -36,7 +40,8 @@ extension ProgramBook {
         let rule = slot.loadLb == nil && slot.loadPct == 0 ? stats?.because : nil
         return NextOpening(
             loadLb: load.loadLb, reps: slot.prescription.reps.map { Bounds(min: $0.min, max: $0.max) },
-            because: load.because ?? deload.map { WorkoutLog.deloadReason($0) } ?? rule ?? "")
+            because: load.because ?? deload.map { WorkoutLog.deloadReason($0) } ?? rule ?? "",
+            isPercent: load.percent != nil)
     }
 
     /// The next day still to do that has the lift, and its week. A day missed

@@ -50,6 +50,7 @@ extension NextTargetTests {
         let kind: String
         let loadLb: Double?
         let pct: Double?
+        let maxLb: Double?
         let addedLb: Double?
         let seconds: Int?
         let maxSeconds: Int?
@@ -191,7 +192,7 @@ extension NextTargetTests.TargetJSON {
     func model() throws -> Target {
         switch kind {
         case "load": .load(lb: loadLb ?? 0)
-        case "pct_e1rm": .percentOfE1RM(pct ?? 0)
+        case "pct_e1rm": .percentOfE1RM(pct ?? 0, maxLb: maxLb)
         case "rpe": .rpe
         case "bodyweight": .bodyweight(addedLb: addedLb)
         case "time": .time(seconds: seconds ?? 0, maxSeconds: maxSeconds, loadLb: loadLb)

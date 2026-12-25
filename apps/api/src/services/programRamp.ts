@@ -41,7 +41,12 @@ export function rampedWeek(scope: RampScope): ReadonlyMap<string, RampedSlot> | 
   }
   const logged = loggedByWeek(scope);
   return rampPlan({
-    prescriptions: version.days.flatMap((day) => day.prescriptions),
+    prescriptions: version.days
+      .flatMap((day) => day.prescriptions)
+      .map(({ slot_key, exercise_id, sets, reps, rpe, amrap_last, target }) => {
+        const pct = target.kind === "pct_e1rm" ? target.pct : null;
+        return { slot_key, exercise_id, sets, reps, rpe, amrap_last, pct };
+      }),
     at: { week, weeks: version.weeks, deloads: version.deload?.weeks ?? [] },
     exercise: (id) => exerciseById(id),
     logged: (at, slotKey) => logged.get(`${at}:${slotKey}`),
@@ -51,5 +56,13 @@ export function rampedWeek(scope: RampScope): ReadonlyMap<string, RampedSlot> | 
 /** The slot as this week runs it. */
 export function rampedSlot(slot: Prescription, ramped: ReadonlyMap<string, RampedSlot> | null): Prescription {
   const found = ramped?.get(slot.slot_key);
-  return found === undefined ? slot : { ...slot, sets: found.sets, rpe: found.rpe };
+  if (found === undefined) {
+    return slot;
+  }
+  const { percent, sets, rpe } = found;
+  if (percent === undefined || slot.target.kind !== "pct_e1rm") {
+    return { ...slot, sets, rpe };
+  }
+  const { pct, reps, amrap_last } = percent;
+  return { ...slot, sets, rpe, reps, amrap_last, target: { ...slot.target, pct } };
 }
