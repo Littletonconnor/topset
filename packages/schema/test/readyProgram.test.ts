@@ -19,6 +19,13 @@ describe("ready-made programs", () => {
     expect(Object.keys(lifts).filter((id) => !used.includes(id))).toEqual([]);
   });
 
+  test("every picture is in the catalog, and set weekdays match the workouts", () => {
+    expect(programs.filter((program) => !inCatalog.has(program.picture)).map((program) => program.id)).toEqual([]);
+    for (const { weekdays, versions } of programs) {
+      expect(versions.every((version) => weekdays === undefined || version.days.length === weekdays.length)).toBe(true);
+    }
+  });
+
   test("a program is written once for each number of days, fewest first", () => {
     for (const { versions } of programs) {
       const counts = versions.map((version) => version.days.length);

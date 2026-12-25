@@ -5,11 +5,13 @@ import SwiftUI
 /// Bring up: up to two muscles, each a checkmark in one menu.
 struct FocusMenu: View {
     @Binding var block: BlockChoices
+    /// The muscles on offer: all of them, or the ones a home program has a lift for.
+    var choices = BlockChoices.Focus.allCases
 
     var body: some View {
         LabeledContent("Bring up") {
             Menu {
-                ForEach(BlockChoices.Focus.allCases) { muscle in
+                ForEach(choices) { muscle in
                     Toggle(
                         muscle.name,
                         isOn: Binding(get: { block.focus.contains(muscle) }, set: { _ in block.toggle(muscle) })

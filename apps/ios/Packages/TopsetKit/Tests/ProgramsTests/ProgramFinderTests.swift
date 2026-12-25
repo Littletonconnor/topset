@@ -51,6 +51,21 @@ struct ProgramFinderTests {
         #expect(finder.ready?.plan.days.map(\.weekday) == [.mon, .wed, .fri])
     }
 
+    @Test("a program picked from the shelves needs no questions first, and drops a muscle it has no lift for")
+    func fromShelves() async throws {
+        let finder = ProgramFinder()
+        let bands = try #require(ReadyProgram.all.first { $0.id == "just-bands" })
+        #expect(await finder.change(to: bands, athlete: nil))
+        #expect(finder.ready?.plan.days.map(\.weekday) == [.mon, .wed, .fri])
+        var block = finder.block
+        block.toggle(.sideDelts)
+        #expect(await finder.adjust(block))
+        let bar = try #require(ReadyProgram.all.first { $0.id == "no-weights" })
+        #expect(await finder.change(to: bar, athlete: nil))
+        #expect(finder.ready?.plan.focus.isEmpty == true)
+        #expect(ReadyLibraryScreen.detail(bands) == "3 days a week")
+    }
+
     @Test("focus and length are kept when another program is picked")
     func adjust() async throws {
         let finder = ProgramFinder()

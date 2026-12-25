@@ -49,7 +49,7 @@ extension ReadyPrograms {
 
     /// Each lift, or the first swap the lifter can do that the day doesn't
     /// already hold. When every stand-in is taken, its sets go onto one of them.
-    private func swapped(_ day: Day, for lifter: Lifter) -> Day {
+    func swapped(_ day: Day, for lifter: Lifter) -> Day {
         let kept = Set(day.lifts.map(\.exercise).filter(lifter.canDo))
         var lifts: [Lift] = []
         for lift in day.lifts {
@@ -71,12 +71,12 @@ extension ReadyPrograms {
     }
 
     /// The weekly sets each group should land in: none too few on a strength
-    /// block, 4 or more on two days, else Topset's usual range.
+    /// block, 4 or more on two days or a program that trades sets for time, else Topset's usual range.
     public static func range(_ group: MuscleGroup, goal: Goal, days: Int, experience: Experience) -> Bounds {
         guard var range = PeriodVolume.groupTargets[group] else { return Bounds(min: 0, max: .infinity) }
         if goal == .strength || range.min == 0 {
             range.min = 0
-        } else if days <= 2 {
+        } else if days <= 2 || goal == .general {
             range.min = ProgramFit.keepSets
         } else {
             range.min = ProgramFit.groupFloor(range, weeks: ProgramFit.stintWeeks + 1, experience: experience)

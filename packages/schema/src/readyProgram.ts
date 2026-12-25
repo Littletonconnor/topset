@@ -24,8 +24,17 @@ const Version = z.strictObject({
 const Program = z.strictObject({
   id: z.string().regex(/^[a-z]+(?:-[a-z]+)*$/),
   name: z.string().min(1).max(28),
+  /** General trains every muscle on fewer sets, for a short week or short workouts. */
   goal: z.enum(["strength", "muscle", "general"]),
+  /** Where the library lists it. */
+  shelf: z.enum(["all_over", "stronger", "one_area", "short", "at_home"]),
+  /** The exercise whose drawing stands for it. */
+  picture: z.string().min(1),
   summary: z.string().min(1).max(140),
+  /** The equipment it is written for, by equipment id. Its lifts need nothing else. */
+  kit: z.array(z.string()).min(1).optional(),
+  /** The days it has to fall on, whatever days the lifter trains. */
+  weekdays: z.array(z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"])).optional(),
   /** Why it is built this way, shown before the lifter starts it. */
   reasons: z.array(Reason).length(2),
   /** One for each number of days it is written for, fewest first. */

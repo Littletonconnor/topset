@@ -109,10 +109,9 @@ struct ReadyProgramScreen: View {
 
     private func check() {
         reasons = ready.reasons(for: draft.plan, input: input)
-        // Two days give fewer sets than the usual range by design, and the reasons say so.
-        let isShortWeek = draft.plan.days.count <= 2
+        let chosen = ready.program.onPurpose(days: draft.plan.days.count)
         toFix = ProgramFit.findings(draft.plan, in: context)
-            .filter { $0.row.status == .fix && !(isShortWeek && $0.row.check == .volume) }
+            .filter { $0.row.status == .fix && !chosen.contains($0.row.check) }
     }
 
     private var current: Program? { programs.first { $0.status == .active } }

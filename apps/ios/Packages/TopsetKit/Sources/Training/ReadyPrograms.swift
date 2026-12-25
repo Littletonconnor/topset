@@ -49,7 +49,14 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
         public var id: String
         public var name: String
         public var goal: Goal
+        public var shelf: Shelf
+        /// The exercise whose drawing stands for it.
+        public var picture: String
         public var summary: String
+        /// The equipment it is written for, as a gym lists it; nil for one that fits itself to the lifter's gym.
+        public var kit: [String]?
+        /// The days it has to fall on: "sat", "sun".
+        public var weekdays: [String]?
         public var reasons: [Reason]
         /// One for each number of days, fewest first.
         public var versions: [Version]
@@ -58,6 +65,7 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
         public func version(days: Int) -> Version {
             versions.last { $0.days.count <= days } ?? versions.first ?? Version(days: [])
         }
+
     }
 
     /// What a lift is there for, and what takes its place, best first.
@@ -100,10 +108,12 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
     public func program(_ id: String) -> Program? { programs.first { $0.id == id } }
 
     /// The one program for these answers. A new lifter starts with First Full
-    /// Body whatever they want most; all-over muscle on two days is Two Days a Week.
-    public func pick(_ want: Want, days: Int, experience: Experience) -> Program? {
+    /// Body whatever they want most; all-over muscle on two days is Two Days a
+    /// Week, and at home it is the program written for what the lifter has.
+    public func pick(_ want: Want, days: Int, experience: Experience, kit: Set<String>? = nil) -> Program? {
         if experience == .new { return program(Self.first) }
         if want == .muscle, days <= 2 { return program(Self.twoDays) }
+        if want == .muscle, let kit, let written = programs.first(where: { $0.isWritten(for: kit) }) { return written }
         return program(want.programID)
     }
 }

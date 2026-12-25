@@ -4,6 +4,7 @@ extension Tour {
     static let programs =
         [
             "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
+            "programs-ready",
             "programs-library", "programs-week", "changelog",
         ].map { Start(name: $0, screen: $0) } + [
             Start(name: "ready-days", screen: "programs-find", taps: false, path: ["Muscle all over"]),

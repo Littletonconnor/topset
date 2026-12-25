@@ -85,11 +85,12 @@ extension ReadyPrograms {
             return false
         }
 
-        /// Takes a set off another lift in a group that is full, so one for the
+        /// Takes a set off another lift in a group with no room for a new lift, so one for the
         /// muscle fits: a row gives way to a pulldown when lats come up.
         private mutating func makeRoom() -> Bool {
             let totals = ReadyPrograms.sets(days, exercise: lifter.exercise)
-            let full = Set(MuscleGroup.allCases.filter { (totals[$0] ?? 0) + 1 > range($0).max })
+            let lift = Double(ReadyPrograms.liftSets.lowerBound)
+            let full = Set(MuscleGroup.allCases.filter { (totals[$0] ?? 0) + lift > range($0).max })
             var most: (day: Int, lift: Int)?
             for day in days.indices {
                 for (index, lift) in days[day].lifts.enumerated() where canGive(lift, to: full, totals: totals) {

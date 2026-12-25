@@ -8,62 +8,6 @@ import os
 /// packages/catalog/programs.json; `ReadyPrograms` picks one and swaps what
 /// the gym lacks. Five weeks that build, then a deload. Nothing here needs an AI.
 public struct ReadyProgram: Hashable, Sendable {
-    /// What fitting reads about the lifter.
-    public struct Input: Sendable {
-        public var experience: Experience
-        /// Nil when they never gave a birth year.
-        public var age: Int?
-        /// The days they train, in order.
-        public var weekdays: [Weekday]
-        /// Minutes a workout may take; nil for no limit.
-        public var sessionMinutes: Int?
-        /// The default gym's name; nil when none is set up.
-        public var gymName: String?
-        /// The equipment ids the gym has, as `Gym.kit` lists them.
-        public var kit: Set<String>
-        /// Movement patterns the lifter's limits rule out: "vertical_push" for a sore shoulder.
-        public var avoid: Set<String>
-        /// Up to two muscles to bring up, when the lifter asks for them.
-        public var focus: [BlockChoices.Focus] = []
-        /// How long the block runs, its last week a deload.
-        public var weeks = BlockChoices.defaultWeeks
-
-        public init(
-            experience: Experience, weekdays: [Weekday], sessionMinutes: Int? = nil, gymName: String? = nil,
-            kit: Set<String> = Gym.commercialKit, avoid: Set<String> = []
-        ) {
-            self.experience = experience
-            self.weekdays = weekdays.sorted()
-            self.sessionMinutes = sessionMinutes
-            self.gymName = gymName
-            self.kit = kit
-            self.avoid = avoid
-        }
-
-        /// The lifter's own answers from setup and Settings, and a full gym when they set none up.
-        public init(athlete: Athlete?) {
-            let gym = athlete?.defaultGym
-            self.init(
-                experience: athlete?.experience ?? .intermediate, weekdays: athlete?.trainingDays ?? [],
-                sessionMinutes: athlete?.sessionMinutes, gymName: gym?.name,
-                kit: gym?.kit ?? Gym.commercialKit,
-                avoid: Set(Swaps.avoidedPatterns((athlete?.limits ?? []).map { ($0.area, $0.note) })))
-            age = athlete?.birthYear.map { Calendar.current.component(.year, from: .now) - $0 }
-        }
-
-        /// The gym can load it and no limit rules it out.
-        func canDo(_ id: String) -> Bool {
-            guard let exercise = Catalog.exercise(id) else { return false }
-            return GymGear.missing(exercise.equipment, owned: kit).isEmpty
-                && !(exercise.movementPattern.map(avoid.contains) ?? false)
-        }
-
-        var lifter: ReadyPrograms.Lifter {
-            ReadyPrograms.Lifter(
-                experience: experience, exercise: { Catalog.exercise($0)?.input }, canDo: { canDo($0) })
-        }
-    }
-
     /// The most days a week a program is planned over.
     static let maxDays = 6
 
@@ -72,7 +16,8 @@ public struct ReadyProgram: Hashable, Sendable {
 
     /// The one program for the lifter's answers.
     public static func make(_ want: ReadyPrograms.Want, for input: Input) -> ReadyProgram? {
-        library.pick(want, days: input.weekdays.count, experience: input.experience).flatMap { make($0, for: input) }
+        library.pick(want, days: input.weekdays.count, experience: input.experience, kit: input.kit)
+            .flatMap { make($0, for: input) }
     }
 
     /// The program an answer names for a lifter past their first year.
@@ -83,11 +28,12 @@ public struct ReadyProgram: Hashable, Sendable {
     /// `program` fitted to the lifter, or nil when they have no days or nothing fits.
     public static func make(_ program: ReadyPrograms.Program, for input: Input) -> ReadyProgram? {
         guard !input.weekdays.isEmpty else { return nil }
+        let input = input.using(program)
         let fitted = library.week(program, days: min(maxDays, input.weekdays.count), for: input.lifter)
         let muscles = input.focus.flatMap(\.muscles)
         let week = library.focused(fitted, on: muscles, goal: program.goal, for: input.lifter)
         guard !week.isEmpty else { return nil }
-        let weekdays = spread(week.count, over: input.weekdays)
+        let weekdays = fixedDays(program) ?? spread(week.count, over: input.weekdays)
         let days = zip(week, weekdays).map { day, weekday in
             let planned = ProgramDay(
                 dayKey: "", name: day.name, weekday: weekday, prescriptions: day.lifts.map(prescription))
@@ -121,6 +67,11 @@ public struct ReadyProgram: Hashable, Sendable {
             slotKey: "", exerciseID: lift.exercise, sets: lift.sets,
             reps: WireRange(min: lift.reps.min, max: lift.reps.max), target: .rpe,
             rpe: WireRange(min: rpe, max: rpe), restSeconds: lift.rest)
+    }
+
+    /// The days a program has to fall on: Saturday and Sunday for one built for the weekend.
+    static func fixedDays(_ program: ReadyPrograms.Program) -> [Weekday]? {
+        program.weekdays?.compactMap(Weekday.init(rawValue:)).sorted()
     }
 
     /// `count` of the lifter's days, spaced through their week. More days than

@@ -2,6 +2,18 @@ import Contracts
 import Foundation
 import Training
 
+extension ReadyPrograms.Program {
+    /// The checks it goes against by design, which its page doesn't ask the lifter to fix: fewer sets in a short
+    /// week or short workouts, equipment they picked it for, days it has to fall on.
+    public func onPurpose(days: Int) -> Set<ProgramFit.Check> {
+        var checks: Set<ProgramFit.Check> = []
+        if days <= 2 || goal == .general { checks.insert(.volume) }
+        if kit != nil { checks.insert(.kit) }
+        if weekdays != nil { checks.insert(.days) }
+        return checks
+    }
+}
+
 /// Why the program fits this lifter. Each line is checked against the plan as
 /// it stands, so a swap or a short workout never leaves a claim that is no longer true.
 extension ReadyProgram {
@@ -45,7 +57,7 @@ extension ReadyProgram {
 
     /// Only when every muscle is in its range on a program that trains it that much.
     private func volumeReason(_ plan: ProgramSpec, input: Input) -> ReadyPrograms.Reason? {
-        guard program.goal != .strength, plan.days.count > 2 else { return nil }
+        guard program.goal == .muscle, plan.days.count > 2 else { return nil }
         let days = plan.days.map { day in
             ReadyPrograms.Day(
                 name: day.name,
