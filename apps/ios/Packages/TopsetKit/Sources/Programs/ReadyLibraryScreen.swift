@@ -27,7 +27,7 @@ struct ReadyLibraryScreen: View {
         .background(Palette.bg)
         .navigationTitle("Ready-made programs")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { if shelves.isEmpty { shelves = ReadyShelf.all(for: input) } }
+        .task { if shelves.isEmpty { shelves = await ReadyShelf.find(for: input) } }
     }
 
     private func row(_ programs: [ReadyPrograms.Program]) -> some View {

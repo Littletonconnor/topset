@@ -7,6 +7,12 @@ public struct ReadyShelf: Identifiable, Hashable, Sendable {
 
     public var id: ReadyPrograms.Shelf { shelf }
 
+    /// `all` off the main actor, so the tap that opens the shelves never waits.
+    @concurrent
+    public static func find(for input: ReadyProgram.Input) async -> [ReadyShelf] {
+        all(for: input)
+    }
+
     /// Every shelf with something on it. At home the programs written for home come first.
     public static func all(for input: ReadyProgram.Input) -> [ReadyShelf] {
         let shelves = ReadyPrograms.Shelf.allCases

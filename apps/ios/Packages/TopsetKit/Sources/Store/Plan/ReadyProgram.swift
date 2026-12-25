@@ -13,6 +13,8 @@ public struct ReadyProgram: Hashable, Sendable {
 
     public let program: ReadyPrograms.Program
     public let plan: ProgramSpec
+    /// The muscles its equipment can bring up, worked out once as it is fitted.
+    public let focusChoices: [BlockChoices.Focus]
 
     /// The one program for the lifter's answers.
     public static func make(_ want: ReadyPrograms.Want, for input: Input) -> ReadyProgram? {
@@ -28,7 +30,9 @@ public struct ReadyProgram: Hashable, Sendable {
     /// `program` fitted to the lifter, or nil when they have no days or nothing fits.
     public static func make(_ program: ReadyPrograms.Program, for input: Input) -> ReadyProgram? {
         guard !input.weekdays.isEmpty else { return nil }
-        let input = input.using(program)
+        var input = input.using(program)
+        let choices = input.focusChoices
+        input.focus.removeAll { !choices.contains($0) }
         let fitted = library.week(program, days: min(maxDays, input.weekdays.count), for: input.lifter)
         let muscles = input.focus.flatMap(\.muscles)
         let week = library.focused(fitted, on: muscles, goal: program.goal, for: input.lifter)
@@ -43,7 +47,7 @@ public struct ReadyProgram: Hashable, Sendable {
             name: program.name, goal: program.goal.rawValue, weeks: input.weeks,
             deload: PlanDeload(weeks: [input.weeks]), ramp: true, progression: .double(),
             focus: input.focus.compactMap(\.muscles.first?.rawValue), days: PlanKeys.assigningKeys(days))
-        return ReadyProgram(program: program, plan: plan)
+        return ReadyProgram(program: program, plan: plan, focusChoices: choices)
     }
 
     /// The one program for the lifter's answers, picked and fitted off the main
