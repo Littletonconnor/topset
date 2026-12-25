@@ -23,7 +23,7 @@ extension Profile {
             WorkoutSet.self, WorkoutExercise.self, Workout.self, ExerciseStats.self, ProgramVersion.self, Program.self,
             Proposal.self, ChangeEntry.self, SessionOverride.self, CustomExercise.self, BodyMetric.self,
             SavedReport.self, ImportBatch.self, HomeInsightEvent.self, HomeInsight.self, InsightBlock.self,
-            LifterGoal.self,
+            LifterGoal.self, SyncedWorkout.self,
         ]
     }
 

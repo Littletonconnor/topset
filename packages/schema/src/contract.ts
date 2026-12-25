@@ -148,6 +148,7 @@ export const NAMED_SCHEMAS = {
   ToolError,
   HttpError: routes.HttpError,
   SessionList: routes.SessionList,
+  SessionSaved: routes.SessionSaved,
   ProposalList: routes.ProposalList,
   ProgramList: syncRoutes.ProgramList,
   CustomExerciseList: syncRoutes.CustomExerciseList,
