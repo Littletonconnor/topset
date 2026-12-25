@@ -6,6 +6,7 @@ extension ReadyPrograms {
         case allOver = "all_over"
         case stronger
         case oneArea = "one_area"
+        case sport
         case short
         case atHome = "at_home"
 
