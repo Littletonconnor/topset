@@ -249,8 +249,10 @@ included, without finding anything he wants fixed.** In this order:
       (Connor picked A · Your weight on a trail, 24 Dec). Try it with
       `pnpm ios:run --seed gaining`.
 - [ ] 🤖 Each lifter's own number of sets for each muscle.
-- [ ] 🤖 "This hurts" on a lift mid-workout: swap it, ease back in over the
-      next weeks, and remember it.
+- [x] 🤖 **"This hurts"** on a lift mid-workout: an easier lift takes its place,
+      Today asks a week later, and it comes back lighter over four workouts
+      (Connor picked A · Swap it now, build back later, 24 Dec). Try it with
+      `pnpm ios:run --seed sore`.
 - [ ] 🤖 From 6 ready-made programs to about 25: home, bands, kettlebells,
       busy weeks, one muscle first.
 - [ ] 🤖 Programs written as a percent of the lifter's max.

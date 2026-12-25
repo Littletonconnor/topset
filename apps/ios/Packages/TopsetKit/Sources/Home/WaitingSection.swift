@@ -110,6 +110,14 @@ extension WaitingItem {
             open: open)
     }
 
+    /// A lift on hold, once its days are up: better, or not yet.
+    static func sore(_ lift: SoreLift, notYet: @escaping () -> Void, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "sore", title: SoreText.question(lift), detail: String(localized: "Bring \(lift.name) back"),
+            button: String(localized: "Yes"), mark: ExerciseIcon(lift.id, size: WaitingRow.mark),
+            decline: .init(String(localized: "No"), action: notYet), open: open)
+    }
+
     /// An AI's draft: its name, who wrote it and what it is.
     static func draft(_ draft: Proposal, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

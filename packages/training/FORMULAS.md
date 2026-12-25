@@ -295,6 +295,17 @@ A lifter can choose to gain, hold or lose weight for 12 weeks. The pace is a sha
 
 An answer holds for 14 days. While losing, sets stay as they are, a lift that holds is the win, and flat lifts never bring up a lighter week. Losing is never offered to a lifter whose birth year says they may be under 18.
 
+## A lift that hurts
+
+The lifter says where it hurts: one of the joints the lift loads, or the muscle itself.
+
+1. A sore joint gets another lift for the same muscle that asks less of that joint, from a list made by hand. It has to suit the lifter's gym and what they avoid, and can't be sore too. It starts 20% lighter than its usual weight and takes the slot in the program.
+2. A sore muscle, or a joint with no easier lift, stops the lift for the day.
+3. Today asks after 7 days if it feels better, or after 14 when it has hurt before. "No" asks again in 7.
+4. Back in the program, its workouts go 60%, 75%, 90% and then 100% of the heaviest working set from the day it hurt, rounded to the gym. A lift with no weight to take off does that share of its reps. Hurting again on the way keeps the first weight to climb to.
+
+Until six weeks after it comes back, a sore lift never counts as stuck. The steps are a careful choice, not a studied number: strength holds for about 4 weeks off, and trials that let some pain in did no worse.
+
 ## Readiness
 
 Readiness compares today's heart rate variability (HRV), resting heart rate and sleep with the lifter's own last 30 days.

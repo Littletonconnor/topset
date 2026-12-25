@@ -11,6 +11,8 @@ extension LiveWorkoutScreen {
     enum Sheet: Identifiable {
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
+        /// This hurts, from the lift's ⋯: where, and the lift to do instead.
+        case hurts(WorkoutExercise)
         case note(WorkoutExercise)
         /// The note pinned to the lift, opened from its line under the name.
         case pinnedNote(WorkoutExercise)
@@ -31,6 +33,7 @@ extension LiveWorkoutScreen {
             switch self {
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
+            case .hurts(let exercise): "hurts-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
             case .pinnedNote(let exercise): "pinned-note-\(exercise.id)"
             case .warmUp(let exercise): "warm-up-\(exercise.id)"
@@ -177,6 +180,8 @@ extension LiveWorkoutScreen {
             }
             .practiceSpot(.swapSheet)
             .guideCardInSheet()
+        case .hurts(let exercise):
+            SoreSheet(exercise: exercise) { hold(exercise, $0) }
         case .link(let link):
             links.content(link) { entry in savedFromNowOn(entry) }
         case .superset(let exercise):

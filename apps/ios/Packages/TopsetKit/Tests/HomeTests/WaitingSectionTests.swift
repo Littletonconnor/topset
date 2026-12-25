@@ -62,4 +62,21 @@ struct WaitingSectionTests {
         #expect(done.title == "You held your weight")
         #expect(done.detail == "12 weeks done. Pick what’s next")
     }
+
+    @Test("a lift on hold asks yes or no, and each answer does its own thing")
+    func sore() {
+        var tapped: [String] = []
+        let lift = SoreLift(id: "barbell-bench-press", spot: .shoulder, askAt: .now)
+        let item = WaitingItem.sore(lift) {
+            tapped.append("no")
+        } open: {
+            tapped.append("yes")
+        }
+        #expect(item.title == "Shoulder feeling better?")
+        #expect(item.detail == "Bring Barbell Bench Press back")
+        #expect(item.button == "Yes")
+        item.decline?.action()
+        item.open()
+        #expect(tapped == ["no", "yes"])
+    }
 }

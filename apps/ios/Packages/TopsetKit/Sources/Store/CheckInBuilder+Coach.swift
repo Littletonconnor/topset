@@ -30,7 +30,9 @@ extension CheckInBuilder {
         input.weight = weight(before: read.end)
         let weightGoal = WeightGoal.running(defaults, at: date)
         input.losingOnPurpose = weightGoal.map { $0.direction == .lose } ?? memory.isLosingOnPurpose(at: date)
-        input.lifts = lifts(read, slots: slots)
+        // A lift that hurt is light on purpose, not stuck.
+        let sore = SoreLift.resting(defaults)
+        input.lifts = lifts(read, slots: slots).filter { !sore.contains($0.exerciseId) }
         input.muscles = signals.muscles
         input.ratingShifts = signals.ratingShifts
         input.weeksLeft = signals.weeksLeft

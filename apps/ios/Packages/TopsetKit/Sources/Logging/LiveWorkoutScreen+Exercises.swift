@@ -201,6 +201,7 @@ extension LiveWorkoutScreen {
             howTo: { if let lift = guided(exercise) { sheet = .howTo(lift) } },
             why: { sheet = .why(exercise, why) },
             swap: { sheet = .swap(exercise) },
+            hurts: { sheet = .hurts(exercise) },
             note: { sheet = .note(exercise) },
             sets: { sheet = .sets(exercise) },
             changeFromNowOn: {

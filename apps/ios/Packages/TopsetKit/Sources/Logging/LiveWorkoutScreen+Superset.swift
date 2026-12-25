@@ -38,6 +38,7 @@ extension LiveWorkoutScreen {
         SupersetLiftMenu.Actions(
             history: { sheet = .history(lift) },
             swap: { sheet = .swap(lift) },
+            hurts: { sheet = .hurts(lift) },
             note: { sheet = .note(lift) },
             addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: lift) } },
             moveInside: { offset in Motion.animate(.layout) { log.moveInSuperset(lift, by: offset) } },

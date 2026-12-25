@@ -60,8 +60,9 @@ extension WorkoutLog {
         else { return nil }
         let descriptor = FetchDescriptor<ExerciseStats>(
             predicate: #Predicate { $0.stalledAt != nil }, sortBy: [SortDescriptor(\.exerciseID)])
+        let sore = SoreLift.resting(defaults)
         let stalled = (Diagnostics.attempt { try context.fetch(descriptor) } ?? []).filter { stats in
-            guard let at = stats.stalledAt, week.contains(at) else { return false }
+            guard !sore.contains(stats.exerciseID), let at = stats.stalledAt, week.contains(at) else { return false }
             guard let answered = stats.stallAnsweredAt else { return true }
             return at.timeIntervalSince(answered) > EarlyDeload.quiet
         }

@@ -12,9 +12,12 @@ public struct WorkoutLog {
     /// What a workout started without a program is called. Friends read it as "Riley trained".
     public nonisolated static let unnamed = "Workout"
     let context: ModelContext
+    /// Where this phone keeps the lifts that hurt.
+    let defaults: UserDefaults
 
-    public init(context: ModelContext) {
+    public init(context: ModelContext, defaults: UserDefaults = .standard) {
         self.context = context
+        self.defaults = defaults
     }
 
     /// The workout in progress, if the lifter has one: what "Resume" opens.
@@ -68,7 +71,8 @@ public struct WorkoutLog {
         let first =
             stats == nil
             ? firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: workout.startedAt) : nil
-        let load = stats?.nextLoadLb ?? first
+        let back = SoreLift.step(exercise, gym: gym, in: self, on: workout.startedAt)
+        let load = back?.loadLb ?? stats?.nextLoadLb ?? first
         let entry = WorkoutExercise(
             exercise: exercise,
             position: (workout.exercises.map(\.position).max() ?? 0) + 1,
@@ -77,14 +81,14 @@ public struct WorkoutLog {
             lastTime: stats.flatMap { exercise.lastTimeText($0.lastSets) }
         )
         entry.measure = measure
-        if first != nil { entry.targetReason = Self.firstLoadReason }
+        entry.targetReason = back?.because ?? (first != nil ? Self.firstLoadReason : nil)
         entry.workout = workout
         context.insert(entry)
         let rows =
             measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
             ?? Prefill.workingSets(
                 sets: plan.sets, reps: plan.reps, loadLb: load, last: stats?.lastSets ?? [])
-        insertSets(rows, into: entry, athlete: athlete)
+        insertSets(OpeningLoad.fewer(rows, share: back?.share ?? 1), into: entry, athlete: athlete)
         commit(workout)
         return entry
     }

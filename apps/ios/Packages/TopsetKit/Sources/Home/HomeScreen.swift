@@ -79,12 +79,16 @@ public struct HomeScreen: View {
     @State var bringUp: BringUpRun?
     /// A body weight pace that is off, a goal that is over, or the offer of one.
     @State var weight: WeightAsk?
+    /// A lift that hurt a week ago, until the lifter says whether it's better.
+    @State var sore: SoreLift?
     /// Set when a what’s-next answer is saved, so its row leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
     @AppStorage(CheckInBuilder.openedAtKey) var checkInOpenedAt = 0.0
     /// Set when a weight goal starts or its pace is answered, so its row leaves.
     @AppStorage(WeightGoal.changedAtKey) var weightChangedAt = 0.0
+    /// Set when a lift goes on hold or comes back, so its row leaves.
+    @AppStorage(SoreLift.changedAtKey) var soreChangedAt = 0.0
     /// What a new lifter has done of Today's offers under the workout.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
     /// The recaps opened so far, whose rows have left Your progress.
