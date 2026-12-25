@@ -55,6 +55,21 @@ struct WorkoutLogNextAgainTests {
         #expect(next?.workoutID == upper.id)
     }
 
+    @Test("after two weeks away it comes back with two sets of each lift, and only until they train")
+    func back() throws {
+        let upper = try train("Upper", "barbell-bench-press", day: 0)
+        let soon = start.addingTimeInterval(13 * 86_400)
+        #expect(log.nextAgain(from: try recent(), for: nil, at: soon)?.isBack == false)
+        let later = start.addingTimeInterval(15 * 86_400)
+        let next = try #require(log.nextAgain(from: recent(), for: nil, at: later))
+        #expect(next.isBack)
+        #expect(next.opening(allSets: false).day.prescriptions.map(\.sets) == [2])
+        #expect(next.opening(allSets: false).isEasy)
+        #expect(next.opening(allSets: true).day == next.day)
+        let workout = try #require(log.again(upper.id, for: nil, at: later, size: .init(sets: .two)))
+        #expect(workout.orderedExercises.first?.sets.count { $0.type.isWork } == 2)
+    }
+
     @Test("a workout never named is offered without one, and an empty log offers nothing")
     func unnamed() throws {
         #expect(log.nextAgain(from: [], for: nil) == nil)

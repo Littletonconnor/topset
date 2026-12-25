@@ -34,7 +34,7 @@ struct LibraryRow: View {
             guard calendar.hasStarted() else {
                 return "Starts \(calendar.firstDay.formatted(.dateTime.month(.abbreviated).day()))"
             }
-            return "Week \(calendar.currentWeek()) of \(calendar.weeks)"
+            return calendar.weekText(calendar.currentWeek())
         }
         let end = program.endedAt ?? calendar.interval.end.addingTimeInterval(-86_400)
         let span = DateRangeText.days(from: calendar.firstDay, to: end)

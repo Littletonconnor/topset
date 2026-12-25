@@ -8,7 +8,7 @@ import Training
 
 @Suite("Today card")
 struct TodayCardTests {
-    private func slot(_ id: String) -> Prescription {
+    func slot(_ id: String) -> Prescription {
         Prescription(
             slotKey: id, exerciseID: id, sets: 3, reps: WireRange(min: 6, max: 8), target: .rpe,
             rpe: WireRange(min: 8, max: 8), restSeconds: 120)
@@ -31,19 +31,6 @@ struct TodayCardTests {
         #expect(beat?.exerciseID == "barbell-bench-press")
         #expect(beat?.text == "Beat \(loadText(195)) × 6")
         #expect(TodayLineup.beat(day, lastSets: [:]) == nil)
-    }
-
-    @MainActor
-    @Test("back from a break it says which week, and lighter only after a long one")
-    func back() {
-        let day = ProgramDay(dayKey: "a", name: "Upper", weekday: nil, prescriptions: [slot("pull-up")])
-        func card(_ layoff: Layoff) -> TodayCard {
-            TodayCard(today: .back(layoff, day: day), week: (6, 8), hasAI: false) { _ in }
-        }
-        #expect(card(Layoff(week: 3, of: 8)).eyebrowText == "Week 3 of 8")
-        #expect(card(Layoff(week: 3, of: 8)).detail?.contains("lighter") == false)
-        #expect(card(Layoff(week: 3, of: 8, isLighter: true)).detail?.contains("lighter") == true)
-        #expect(card(Layoff(week: 3, of: 8)).picture == .lift("pull-up"))
     }
 
     @MainActor

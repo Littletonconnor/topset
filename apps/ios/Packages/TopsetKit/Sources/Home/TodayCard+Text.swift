@@ -9,7 +9,7 @@ extension TodayCard {
     var isSentence: Bool {
         switch today {
         case .noProgram, .back, .ended: return true
-        default: return false
+        default: return easyLine != nil
         }
     }
 
@@ -24,16 +24,19 @@ extension TodayCard {
     var eyebrow: Text { Text(eyebrowText) }
 
     var eyebrowText: String {
-        let ofWeeks = week.map { " · week \($0.now) of \($0.of)" } ?? ""
+        let ofWeeks =
+            isEasyWeek ? String(localized: " · easy week") : week.map { " · week \($0.now) of \($0.of)" } ?? ""
         switch today {
         case .noProgram: return String(localized: "Get started")
+        case .again(let next) where next.isBack: return "\(Self.welcome) · \(length(next.day))"
         case .again(let next): return "\(Self.lastDone(next.last)) · \(length(next.day))"
-        case .back(let layoff, _): return "Week \(layoff.week) of \(layoff.weeks)"
+        case .back(_, let day): return "\(Self.welcome) · \(length(day))"
         case .ended: return String(localized: "Program done")
         case .startsLater(let day, let date):
             return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(length(day))"
         case .today(let day, _):
             // The page is already titled Today, so the card leads with the week and how long it takes.
+            if isEasyWeek { return String(localized: "Easy week · \(length(day))") }
             return (week.map { "Week \($0.now) of \($0.of) · " } ?? "") + length(day)
         case .done(_, _, let next?), .weekDone(_, let next?):
             // What was lifted today is in History: the card is about the workout to come.
@@ -47,6 +50,7 @@ extension TodayCard {
             return "Rest day\(ofWeeks)"
         case .upNext(let day, _, _): return "Up next\(ofWeeks) · \(length(day))"
         case .weekDone(let count, _):
+            if isEasyWeek { return String(localized: "Easy week done · \(count) of \(count)") }
             return week.map { "Week \($0.now) done · \(count) of \(count)" } ?? "Week done · \(count) of \(count)"
         }
     }
@@ -55,9 +59,8 @@ extension TodayCard {
         switch today {
         case .noProgram: return String(localized: "What will you train?")
         case .again(let next): return next.isNamed ? next.day.name : String(localized: "Your last workout")
-        case .back: return String(localized: "Good to have you back")
         case .ended(let name): return "\(name) is done"
-        case .startsLater(let day, _), .today(let day, _): return day.name
+        case .startsLater(let day, _), .today(let day, _), .back(_, let day): return day.name
         case .done(_, _, let next?), .weekDone(_, let next?): return next.day.name
         case .done(let name, _, _): return name
         case .weekDone: return String(localized: "Rest")
@@ -86,6 +89,7 @@ extension TodayCard {
     }
 
     var detail: String? {
+        if let easyLine { return easyLine }
         switch today {
         case .noProgram:
             return String(
@@ -94,8 +98,8 @@ extension TodayCard {
             )
         case .back(let layoff, _):
             return layoff.isLighter
-                ? String(localized: "The weights start a little lighter.")
-                : String(localized: "The weights are where you left them.")
+                ? String(localized: "Every set, a little lighter.")
+                : String(localized: "Every set, at the weights you left.")
         case .ended:
             return String(
                 localized: "Same days from Monday, with weights from what you logged.")

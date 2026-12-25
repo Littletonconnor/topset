@@ -25,17 +25,6 @@ public struct FinishWeek: Equatable, Sendable {
         }
     }
 
-    /// The program's next workout: its name, and its day when the program sets one.
-    public struct NextWorkout: Equatable, Sendable {
-        public let name: String
-        public let date: Date?
-
-        public init(name: String, date: Date?) {
-            self.name = name
-            self.date = date
-        }
-    }
-
     /// A day trained this week, as a plate on the week's bar.
     public struct Plate: Equatable, Sendable {
         /// The day's workout, "Bench".
@@ -111,7 +100,8 @@ public struct FinishWeek: Equatable, Sendable {
                 weekdays = Set(plan.days.compactMap { $0.weekday?.number })
                 planned = weekdays.isEmpty ? nil : weekdays.count
             }
-            deload = plan.deload?.weeks.contains(calendar.week(of: now)) ?? false
+            let thisWeek = calendar.week(of: now)
+            deload = plan.deload?.weeks.contains(thisWeek) == true && !calendar.isEasy(week: thisWeek)
         }
         let days = week.days.enumerated().map { index, day in
             Day(
@@ -173,19 +163,5 @@ public struct FinishWeek: Equatable, Sendable {
             guard times > thisWeek.count || thisWeek.contains(where: { $0 < best }) else { return }
             dates[id] = best
         }
-    }
-
-    /// The next day still to do, from tomorrow on, where the week's moves and
-    /// rest days leave it. A program on any days names the day and no date.
-    @MainActor
-    private static func nextWorkout(in program: Program, book: ProgramBook, now: Date) -> NextWorkout? {
-        guard let running = book.running(program, now: now) else { return nil }
-        if ProgramCalendar.runsOnAnyDays(running.days) {
-            return running.calendar.upNext(running.days, log: running.log, from: now)
-                .map { NextWorkout(name: $0.day.name, date: nil) }
-        }
-        let ahead = WorkoutReminderPlan(program: running, trainingDays: [], minutes: 12 * 60)
-            .reminders(now: now, trainedToday: true)
-        return ahead.lazy.compactMap { ahead in ahead.day.map { NextWorkout(name: $0, date: ahead.at) } }.first
     }
 }

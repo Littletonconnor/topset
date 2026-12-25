@@ -12,10 +12,11 @@ import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
+import { blockRuns, isEasyDay } from "@topset/training/blockRuns.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
 import { adjustedDays } from "./programAdjustments.ts";
-import { positionOf } from "./programPosition.ts";
+import { easyLine, positionOf } from "./programPosition.ts";
 import { programHeader } from "./programHeader.ts";
 import { programProposals } from "./programProposals.ts";
 import { lighterDays, prescriptionLine, slotNext } from "./programSlots.ts";
@@ -31,9 +32,14 @@ import type { Setup } from "./setup.ts";
 
 type Output = z.input<typeof GetProgramOutput>;
 
-function headlineOf(found: ActiveProgram, week: number | null): string {
+function headlineOf(found: ActiveProgram, week: number | null, today: string): string {
   const { program, version } = found;
+  const block = blockOf(found);
+  const easy = block !== null && isEasyDay(blockRuns(block.start, block.resumes), today);
   const where = week === null ? "Not started" : `Week ${week} of ${version.weeks}`;
+  if (easy && week !== null) {
+    return `${program.name}, version ${version.number}. ${easyLine(week, version.weeks)}.`;
+  }
   const deload = version.deload?.weeks.find((w) => week === null || w >= week);
   const tail = deload === undefined ? "" : `; deload in week ${deload}`;
   return `${program.name}, version ${version.number}. ${where}${tail}.`;
@@ -149,7 +155,7 @@ export async function programView(
   const shown = { ...slots, lighterDays: lighterDays(adjustments), detail: input.detail, names, ramped };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
-    ...envelope(context, { headline: headlineOf(found, week), caveats }),
+    ...envelope(context, { headline: headlineOf(found, week, context.today), caveats }),
     program: programHeader(found),
     position,
     adherence: {

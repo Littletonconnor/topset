@@ -28,7 +28,7 @@ public enum WorkoutReminders {
         for (index, reminder) in due.enumerated() {
             let content = UNMutableNotificationContent()
             content.title = title(reminder)
-            content.body = String(localized: "Tap to start.")
+            content.body = body(reminder)
             let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.at)
             center.add(
                 UNNotificationRequest(
@@ -40,9 +40,17 @@ public enum WorkoutReminders {
     /// Forgets what was set, once iOS has been told to drop every notification.
     public static func forget() { scheduled = nil }
 
-    /// "Push A today", or "Workout today" with no program.
+    /// "Push A today", or "Workout today" with no program. After two weeks away, "An easier Push A".
     static func title(_ reminder: WorkoutReminderPlan.Reminder) -> String {
-        reminder.day.map { String(localized: "\($0) today") } ?? String(localized: "Workout today")
+        if reminder.easyMinutes != nil {
+            return reminder.day.map { String(localized: "An easier \($0)") } ?? String(localized: "An easier workout")
+        }
+        return reminder.day.map { String(localized: "\($0) today") } ?? String(localized: "Workout today")
+    }
+
+    static func body(_ reminder: WorkoutReminderPlan.Reminder) -> String {
+        guard let minutes = reminder.easyMinutes else { return String(localized: "Tap to start.") }
+        return String(localized: "Two sets a lift, about \(minutes) min")
     }
 
     /// The reminders to set, none while the setting is off.
@@ -56,7 +64,8 @@ public enum WorkoutReminders {
         let running = book.activeProgram().flatMap { book.running($0, now: now) }
         let waiting = book.waitingProgram().flatMap { book.running($0, now: now) }
         return WorkoutReminderPlan(
-            program: running, waiting: waiting, trainingDays: athlete.trainingDays, minutes: minutes
+            program: running, waiting: waiting, trainingDays: athlete.trainingDays, minutes: minutes,
+            comeback: book.comeback(for: athlete)
         ).reminders(now: now, trainedToday: trainedToday)
     }
 

@@ -14,7 +14,13 @@ function nextSession(scope: PlanScope, sessions: readonly LoggedSession[], today
 
 /** What a break does, the same for every program. Keep it in step with topset://methodology. */
 export const AWAY =
-  "A break doesn't pause the program: its weeks keep counting from the start date, missed days stay missed, and each slot's target holds. Back within 4 weeks, loads pick up where they were; after longer, the first loads come back lighter, 1% a week away. To restart where it stopped, propose the program again from today.";
+  "After two weeks without a workout the app holds the program, and the next workout picks it up at the week it was left in. Back within 4 weeks: the same loads, with two sets of each lift in the first workout. After longer: an easy week first, two sets of each lift and loads 1% a week lighter (at most 20%), then the program goes on and ends a week later. A break needs no new program.";
+
+/** What an easy week is, for the headline: "Easy week after a break: two sets of each lift, then week 5 of 8". */
+export function easyLine(week: number, weeks: number): string {
+  const then = week < weeks ? `, then week ${week + 1} of ${weeks}` : "";
+  return `Easy week after a break: two sets of each lift${then}`;
+}
 
 /** Today: done when a workout was logged today, planned when today's program day is still to do, else rest. */
 export function todayOf(

@@ -15,6 +15,8 @@ public struct ProgramCalendar: Sendable {
         public let week: Int
         /// The last day it ran, or nil for the run going on now.
         public let until: Date?
+        /// Its first week is an easy one, after a long break.
+        public var isEasy = false
     }
 
     /// Where week 1 would have started had the run going on now run from it:
@@ -34,15 +36,17 @@ public struct ProgramCalendar: Sendable {
         var runs: [Run] = []
         var from = firstDay
         var week = 1
+        var isEasy = false
         for resume in resumes.sorted(by: { $0.resumedOn < $1.resumedOn }) {
             guard let stopped = Self.day(resume.stoppedOn, calendar: calendar),
                 let resumed = Self.day(resume.resumedOn, calendar: calendar)
             else { continue }
-            runs.append(Run(from: from, week: week, until: stopped))
+            runs.append(Run(from: from, week: week, until: stopped, isEasy: isEasy))
             from = resumed
             week = max(1, resume.week)
+            isEasy = resume.easy
         }
-        runs.append(Run(from: from, week: week, until: nil))
+        runs.append(Run(from: from, week: week, until: nil, isEasy: isEasy))
         self.runs = runs
         start = calendar.date(byAdding: .day, value: -7 * (week - 1), to: from) ?? from
         self.weeks = weeks

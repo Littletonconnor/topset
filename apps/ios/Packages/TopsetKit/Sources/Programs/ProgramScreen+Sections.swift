@@ -52,10 +52,12 @@ extension ProgramScreen {
     func weekSection(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             VStack(spacing: 0) {
-                if !startsLater {
+                if isEasyWeek {
+                    easyWeek(plan, calendar: calendar)
+                } else if !startsLater {
                     ProgramStacks(
                         plan: plan, done: doneByWeek, current: currentWeek,
-                        title: String(localized: "Week \(week) of \(plan.weeks)"),
+                        title: calendar.weekText(week),
                         detail: weekDetail(plan, calendar: calendar),
                         selected: $week)
                 }
@@ -63,13 +65,19 @@ extension ProgramScreen {
             }
             .cardSurface()
             .clipShape(.rect(cornerRadius: Radius.xl))
+            if isEasyWeek, week < plan.weeks {
+                Button("See week \(week + 1)") { week += 1 }
+                    .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
+                    .frame(minHeight: HitTarget.min)
+                    .padding(.horizontal, Space.s1)
+            }
             if let currentWeek, week != currentWeek {
                 Button("Back to this week") { week = currentWeek }
                     .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
                     .frame(minHeight: HitTarget.min)
                     .padding(.horizontal, Space.s1)
             }
-            if let note = PlanWeek.note(plan, week: week) {
+            if !isEasyWeek, let note = PlanWeek.note(plan, week: week) {
                 Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
@@ -84,7 +92,7 @@ extension ProgramScreen {
     }
 
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
-        let deload = PlanWeek.deload(in: plan, week: week)
+        let deload = calendar.isEasy(week: week) ? nil : PlanWeek.deload(in: plan, week: week)
         let done = calendar.done(
             week: week, days: plan.days, log: ProgramLog(programID: program.id, workouts: workouts))
         let today = Calendar.current.startOfDay(for: .now)

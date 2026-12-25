@@ -82,9 +82,12 @@ extension OwnSetsReader {
             let window = DateInterval(start: start, end: date)
             var descriptor = WorkoutQuery.completed(in: window)
             descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
-            // A lighter week is light on purpose.
+            // A lighter week is light on purpose, and so is the easy one after a break.
+            let easy = Self.easyDays(in: context)
             let workouts = (Diagnostics.attempt { try context.fetch(descriptor) } ?? []).reversed()
-                .filter { !$0.deload && $0.localDate < monday }
+                .filter { workout in
+                    !workout.deload && workout.localDate < monday && !easy.contains { $0.contains(workout.startedAt) }
+                }
             guard let oldest = workouts.first,
                 LocalDay.daysBetween(oldest.localDate, monday) >= OwnSetsReader.leastDays
             else { return }
@@ -111,6 +114,11 @@ extension OwnSetsReader {
                 }
             }
             weeks = Volume.weekly(sessions.map(Self.unrated), catalog: catalog)
+        }
+
+        private static func easyDays(in context: ModelContext) -> [DateInterval] {
+            let programs = Diagnostics.attempt { try context.fetch(ProgramQuery.all()) } ?? []
+            return programs.filter { !$0.resumes.isEmpty }.flatMap { $0.calendar?.easyWeeks ?? [] }
         }
 
         /// Every working set counts, however it was rated, as in the program's own numbers.

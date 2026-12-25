@@ -57,7 +57,8 @@ extension WorkoutLog {
             nextTimes: nextTimes,
             earlyDeload: earlyDeload(at: date),
             deload: workout.deload,
-            skippedLifts: skipped
+            skippedLifts: skipped,
+            daysAway: daysAway(before: workout)
         )
     }
 
