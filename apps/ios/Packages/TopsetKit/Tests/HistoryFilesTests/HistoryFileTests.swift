@@ -1,11 +1,15 @@
 import Foundation
 import Testing
+import Training
 
 @testable import HistoryFiles
 
 @Suite("History file")
 struct HistoryFileTests {
     static let utc = TimeZone(identifier: "UTC") ?? .current
+
+    /// A kilogram load as Topset keeps it: in full, so it reads back as the lifter wrote it.
+    static func pounds(_ kilograms: Double) -> Double { WeightUnit.kilograms.toPounds(kilograms) }
 
     static let strong = """
         Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
@@ -53,10 +57,10 @@ struct HistoryFileTests {
         #expect(push.endedAt == push.startedAt.addingTimeInterval(3600))
         let bench = try #require(push.exercises.first)
         #expect(bench.sets.map(\.isWarmup) == [true, false])
-        #expect(bench.sets.map(\.loadLb) == [132.3, 220.5])
+        #expect(bench.sets.map(\.loadLb) == [Self.pounds(60), Self.pounds(100)])
         #expect(bench.sets.map(\.rpe) == [nil, 8])
         let legPress = try #require(push.exercises.last)
-        #expect(legPress.sets.first?.loadLb == 264.6)
+        #expect(legPress.sets.first?.loadLb == Self.pounds(120))
         #expect(legPress.sets.first?.rpe == 6)
         #expect(file.workouts.last?.exercises.first?.sets.first?.rpe == 10)
     }
@@ -70,7 +74,7 @@ struct HistoryFileTests {
         let first = try #require(file.workouts.first)
         #expect(first.exercises.map(\.name) == ["Back Squat", "Dumbbell Bench Press"])
         #expect(first.exercises.first?.sets.map(\.isWarmup) == [true, false])
-        #expect(first.exercises.first?.sets.map(\.loadLb) == [88.2, 220.5])
+        #expect(first.exercises.first?.sets.map(\.loadLb) == [Self.pounds(40), Self.pounds(100)])
     }
 
     @Test("a correctly encoded file is left as it is")
@@ -101,7 +105,7 @@ struct HistoryFileTests {
         #expect(file.skippedRows == 1)
         let bench = try #require(file.workouts.first?.exercises.first)
         #expect(bench.sets.map(\.isWarmup) == [true, false])
-        #expect(bench.sets.map(\.loadLb) == [132.3, 220.5])
+        #expect(bench.sets.map(\.loadLb) == [Self.pounds(60), Self.pounds(100)])
         #expect(bench.sets.map(\.rpe) == [nil, 8])
         let first = try #require(file.workouts.first)
         #expect(first.endedAt == first.startedAt.addingTimeInterval(3900))
@@ -137,7 +141,7 @@ struct HistoryFileTests {
         let text = "Date,Exercise Name,Weight (kg),Reps\n2024-03-02 07:41:12,Deadlift (Barbell),100,5\n"
         let file = try HistoryFile.read(text, unit: .pounds, timeZone: Self.utc)
         #expect(!file.needsUnit)
-        #expect(file.workouts.first?.exercises.first?.sets.first?.loadLb == 220.5)
+        #expect(file.workouts.first?.exercises.first?.sets.first?.loadLb == Self.pounds(100))
     }
 
     @Test("an unknown header, and a header with no rows, are refused")

@@ -4,7 +4,8 @@ extension BringUp {
         var days: [Day]
         let muscles: [Muscle]
         let lifter: Lifter
-        /// The fewest sets each group may drop to from its own lifts, and as a helper on others'.
+        /// The fewest sets each group may drop to from its own lifts, and as a helper on others'. Only the groups
+        /// most lifts help (`BringUp.helpers`) may go under their range that way.
         private let floors: [MuscleGroup: (own: Double, helper: Double)]
         /// Each day's sets before anything moved.
         private let counts: [Int]
@@ -22,7 +23,8 @@ extension BringUp {
                 .reduce(into: [:]) { floors, now in
                     let hold = max(ProgramFit.keepSets, now.value * share)
                     let range = PeriodVolume.groupTargets[now.key]?.min ?? 0
-                    floors[now.key] = (own: min(now.value, max(hold, range)), helper: min(now.value, hold))
+                    let own = min(now.value, max(hold, range))
+                    floors[now.key] = (own: own, helper: BringUp.helpers.contains(now.key) ? min(now.value, hold) : own)
                 }
         }
 

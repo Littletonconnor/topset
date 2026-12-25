@@ -59,6 +59,8 @@ public struct BringUp: Hashable, Sendable {
     public static let held = 0.5
     /// Past 60, size goes sooner on fewer sets, so less of it is given up.
     static let heldPast60 = 2.0 / 3
+    /// Muscles that most big lifts help. They get so many half sets that way that they may give some under their range.
+    static let helpers: Set<MuscleGroup> = [.arms, .shoulders, .glutes]
     /// Sets one lift may hold in a day.
     static let liftSets = 2...5
     /// A day this full gets no more lifts.

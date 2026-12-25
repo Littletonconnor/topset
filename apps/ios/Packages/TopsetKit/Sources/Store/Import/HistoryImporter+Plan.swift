@@ -104,9 +104,7 @@ extension HistoryImporter {
         for index in out.exercises.indices {
             guard let exercise = plan.exercise(for: out.exercises[index]), exercise.usesTwoDumbbells else { continue }
             for set in out.exercises[index].sets.indices {
-                out.exercises[index].sets[set].loadLb = out.exercises[index].sets[set].loadLb.map {
-                    ($0 / 2 * 10).rounded() / 10
-                }
+                out.exercises[index].sets[set].loadLb = out.exercises[index].sets[set].loadLb.map { $0 / 2 }
             }
         }
         return out

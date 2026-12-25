@@ -162,3 +162,16 @@ struct PictureReaderTests {
         #expect(read("9:41\nTotal volume 12,450 lb\nDuration 1h 5m").isEmpty)
     }
 }
+
+extension PictureReaderTests {
+    @Test("a split's day is the title even when it reads like a lift, and a note under a lift never is")
+    func titles() {
+        let reader = PictureReader(unit: .pounds, now: Self.day(2026, 12, 25) ?? .now, calendar: Self.calendar) {
+            ["push", "leg day", "bench press"].contains($0.lowercased())
+        }
+        func first(_ picture: String) -> PictureLog.Workout? { reader.read([Self.picture(picture)]).workouts.first }
+        #expect(first("Push\nBench Press\nFelt good\n185 x 8")?.name == "Push")
+        #expect(first("Bench Press\nFelt good\n185 x 8")?.name == nil)
+        #expect(first("Leg day\nMy own squat\n185 x 8")?.lifts.map(\.name) == ["My own squat"])
+    }
+}

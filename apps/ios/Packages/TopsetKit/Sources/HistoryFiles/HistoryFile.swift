@@ -35,7 +35,6 @@ public struct HistoryFile: Sendable {
         func pounds(_ value: Double) -> Double {
             switch self {
             case .pounds: value
-            // In full, so 82.5 kg reads back as 82.5.
             case .kilograms: WeightUnit.kilograms.toPounds(value)
             }
         }
