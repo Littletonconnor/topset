@@ -40,7 +40,7 @@ struct BringUpTests {
             Self.week, muscles: muscles.map { [$0] },
             for: .init(
                 experience: .intermediate, age: age, goal: goal, exercise: Self.exercise,
-                liftsToAdd: { _ in extra }))
+                liftsToAdd: { _ in extra }, setSeconds: { _ in 180 }))
     }
 
     private func sets(_ day: BringUp.Day) -> Int { day.lifts.reduce(0) { $0 + $1.sets } }
@@ -87,9 +87,25 @@ struct BringUpTests {
         let after = BringUp.plan(
             Self.week, muscles: [[.lats, .upperBack]],
             for: .init(
-                experience: .advanced, age: nil, goal: .muscle, exercise: Self.exercise, liftsToAdd: { _ in [] }))
+                experience: .advanced, age: nil, goal: .muscle, exercise: Self.exercise, liftsToAdd: { _ in [] },
+                setSeconds: { _ in 180 }))
         let sets = { (days: [BringUp.Day]) in BringUp.groups(in: days, exercise: Self.exercise)[.back] ?? 0 }
         #expect(sets(after) > sets(Self.week) && sets(after) <= sets(Self.week) + 6)
+    }
+
+    @Test("a workout never runs more than 12 minutes longer, however long the muscle's lifts rest")
+    func time() {
+        let setSeconds = { (lift: BringUp.Lift) in lift.exercise.hasSuffix("raise") ? 345 : 90 }
+        let seconds = { (day: BringUp.Day) in day.lifts.reduce(0) { $0 + $1.sets * setSeconds($1) } }
+        let after = BringUp.plan(
+            Self.week, muscles: [[.sideDelts]],
+            for: .init(
+                experience: .intermediate, age: nil, goal: .muscle, exercise: Self.exercise,
+                liftsToAdd: { _ in ["cable raise"] }, setSeconds: setSeconds))
+        #expect(after != Self.week)
+        for (day, old) in zip(after, Self.week) {
+            #expect(seconds(day) - seconds(old) <= 12 * 60, "\(day.key)")
+        }
     }
 
     @Test("a strength day still opens with its big lift")

@@ -54,7 +54,7 @@ struct DayWeekTests {
         #expect(week.running.map(\.shown) == [squat, curl])
     }
 
-    @Test("a swap shows the new exercise, starting from its own history, and names the planned one")
+    @Test("a swap shows the new exercise, starting from its own history, with no line about the old one")
     func swap() throws {
         let week = DayWeek(
             day: day, deload: nil, changes: [.swapExercise(slotKey: "lower.1", exerciseID: "front-squat")],
@@ -69,7 +69,8 @@ struct DayWeekTests {
         #expect(row.shown.exerciseID == "front-squat")
         #expect(row.shown.target == .load(lb: 185))
         #expect(row.planned.exerciseID == "back-squat")
-        #expect(row.change?.hasPrefix("Instead of ") == true)
+        #expect(row.change == nil)
+        #expect(row.isChanged)
         #expect(!week.isAsPlanned)
     }
 

@@ -54,8 +54,8 @@ public struct BringUpTrade: Hashable, Sendable {
             guard !coming.contains(row.group), row.sets - to >= Self.leastHold else { return nil }
             return Hold(group: row.group, from: row.sets, to: to)
         }
-        let time = zip(now.days, raised.days).map { Self.minutes($0.1) - Self.minutes($0.0) }
-        minutes = max(0, time.max() ?? 0)
+        let time = zip(now.days, raised.days).map { PlanText.seconds($0.1) - PlanText.seconds($0.0) }
+        minutes = Int((Double(max(0, time.max() ?? 0)) / 60).rounded())
         before = even
         self.after = raised
     }
@@ -79,10 +79,6 @@ public struct BringUpTrade: Hashable, Sendable {
         PlanVolume.weekly(days) { Catalog.exercise($0)?.input }
     }
 
-    private static func minutes(_ day: ProgramDay) -> Int {
-        PlanText.minutes(day)
-    }
-
     // MARK: The week
 
     private static func raise(
@@ -93,6 +89,9 @@ public struct BringUpTrade: Hashable, Sendable {
                 key: day.dayKey,
                 lifts: day.prescriptions.map { .init(slotKey: $0.slotKey, exercise: $0.exerciseID, sets: $0.sets) })
         }
+        let rests = Dictionary(
+            plan.days.flatMap(\.prescriptions).map { ($0.slotKey, $0.restSeconds) },
+            uniquingKeysWith: { first, _ in first })
         let week = BringUp.plan(
             days, muscles: muscles.map(\.muscles),
             for: .init(
@@ -101,6 +100,9 @@ public struct BringUpTrade: Hashable, Sendable {
                 liftsToAdd: { muscle in
                     guard let lead = ReadyPrograms.focusLifts[muscle] else { return [] }
                     return ([lead] + (ReadyProgram.library.lifts[lead]?.swaps ?? [])).filter(lifter.canDo)
+                },
+                setSeconds: { lift in
+                    PlanText.setSeconds(lift.exercise, rest: lift.slotKey.flatMap { rests[$0] ?? nil })
                 }))
         var raised = plan
         raised.focus = muscles.compactMap(\.muscles.first?.rawValue)
