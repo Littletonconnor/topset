@@ -286,7 +286,8 @@ How often a beginner trains in the first 28 days was the best predictor of who
 stays in a [study of 389,481 Fitbod
 users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full).
 
-- [ ] 🤖 After the first month, what changed since day one.
+- [x] 🤖 After the first month, what changed since day one: Your first month
+      on Today, then in History's calendar.
 - [ ] 🤖 Reminders at the time the lifter usually trains.
 - [ ] 🤖 After weeks off, the plan and the welcome ease back in, as the
       weights already do.

@@ -48,6 +48,7 @@ extension AppTabs {
         case .ownSets(let find): sheet = .ownSets(find)
         case .maxSteps(let steps): sheet = .maxSteps(steps)
         case .recap(let period): sheet = .recap(period)
+        case .firstMonth: sheet = .firstMonth
         case .newProgram(let start):
             selection = .programs
             switch start {

@@ -74,8 +74,9 @@ private struct SkyLand: View, Animatable {
             let radius = LiftSky.plateRadius
             let painter = LandPainter(
                 size: size, light: light,
-                sun: CGRect(x: plate.x - radius, y: plate.y - radius, width: radius * 2, height: radius * 2))
-            painter.sky(depth: floor * 1.2, bands: light.wordSky, plate: light.wordPlate, in: context)
+                sun: CGRect(x: plate.x - radius, y: plate.y - radius, width: radius * 2, height: radius * 2),
+                plate: light.wordPlate)
+            painter.sky(depth: floor * 1.2, bands: light.wordSky, in: context)
             for hill in [
                 Hill(rise: 17, swell: 9, turns: 5, start: 1, color: light.far.lit),
                 Hill(rise: 6, swell: 7, turns: 7, start: 3.2, color: light.near.lit),

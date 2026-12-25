@@ -2,6 +2,7 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// One month of History: the calendar with its count, and the day sheet a
 /// trained day opens.
@@ -44,6 +45,8 @@ struct MonthView: View {
     @State private var summary: MonthSummary?
     /// This is a December and its year has workouts in another month too, so the year has a recap of its own.
     @State private var hasYear = false
+    /// The lifter's first four weeks ended in this month, so it keeps the page about them.
+    @State private var hasFirstMonth = false
 
     init(
         month: Date, isNew: Bool, hasEarlier: Bool, onMove: @escaping (Int) -> Void,
@@ -73,6 +76,9 @@ struct MonthView: View {
                 RecapRow(period: .month(of: grid.interval.start))
                 if hasYear { RecapRow(period: .year(of: grid.interval.start)) }
             }
+            if hasFirstMonth {
+                RecapRow(title: FirstMonthText.title, route: FirstMonthScreen.Route())
+            }
             if !offDays.rows.isEmpty { OffDaysCard(rows: offDays.rows) }
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
@@ -85,6 +91,7 @@ struct MonthView: View {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
             recount()
             hasYear = findYear()
+            hasFirstMonth = findFirstMonth()
         }
         .onChange(of: thisWeek.map(\.id)) { recount() }
         .onChange(of: overridesKey, initial: true) { findOffDays() }
@@ -120,6 +127,14 @@ struct MonthView: View {
         guard !workouts.isEmpty, Calendar.iso.component(.month, from: month) == 12 else { return false }
         let earlier = DateInterval(start: RecapPeriod.year(of: month).start, end: month)
         return (Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed(in: earlier)) } ?? 0) > 0
+    }
+
+    /// Whether the lifter's first month ended in this one.
+    private func findFirstMonth() -> Bool {
+        guard !workouts.isEmpty, let span = FirstMonth.span(in: context),
+            span.hasOpened(on: LocalDate.string(for: .now)), let last = LocalDate.date(from: span.through)
+        else { return false }
+        return grid.interval.contains(last)
     }
 
     /// The running program's days from today to the month's end; none for a

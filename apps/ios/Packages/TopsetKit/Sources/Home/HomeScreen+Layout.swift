@@ -18,10 +18,13 @@ extension HomeScreen {
         return widget.type == .records && item.isPinned
     }
 
-    /// A recap waiting to be opened, then what Topset noticed.
+    /// A look back waiting to be opened, then what Topset noticed about other lifts.
     func found(size: MonthChallenge.Size? = nil) -> [HomeHighlight] {
-        let recap = HomeHighlight.recap(data.recaps, opened: recapsOpened)
-        return (recap.map { [$0] } ?? []) + HomeHighlight.from(data, size: size ?? monthChallengeSize)
+        let firstMonth = HomeHighlight.firstMonth(data.firstMonth, opened: recapsOpened)
+        let recap = firstMonth ?? HomeHighlight.recap(data.recaps, opened: recapsOpened)
+        let said = firstMonth == nil ? nil : data.firstMonth?.best?.id
+        return [recap].compactMap(\.self)
+            + HomeHighlight.from(data, skipping: Set([said].compactMap(\.self)), size: size ?? monthChallengeSize)
     }
 
     /// Findings show while the AI that writes them is connected.
