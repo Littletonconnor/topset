@@ -101,7 +101,7 @@ extension WorkoutLog {
     private func reading(of lift: WorkoutExercise, offset: RatingOffset) -> Double? {
         guard let first = lift.orderedSets.first(where: { $0.type.isWork && $0.isLogged }),
             let load = first.loadLb, let reps = first.reps, let catalog = Catalog.exercise(lift.exerciseID),
-            catalog.tracking == .weightReps, let calibration = calibration(of: lift, offset: offset),
+            catalog.tracking == .weightReps, let calibration = knownCalibration(of: lift, offset: offset),
             calibration.state != .finding
         else { return nil }
         return TodayReading.liftReading(

@@ -25,11 +25,15 @@ enum QuickActions {
         guard let set = progress.current else { return Outcome(reply: nothingLeft(in: progress), workout: workout) }
         let planned = WorkoutActivity.nextSet(set, in: progress)
         let athlete = Profile(context: context).current()
-        guard SetCheck.log(set, via: .liveActivity, with: log, athlete: athlete) else {
+        let logged = log.asOne { log in
+            guard SetCheck.log(set, via: .liveActivity, with: log, athlete: athlete) else { return false }
+            SetCheck.moveLoads(after: set, with: log)
+            return true
+        }
+        guard logged else {
             let reply = String(localized: "\(planned.heading) needs its numbers. Type them in Topset.")
             return Outcome(reply: reply, workout: workout)
         }
-        SetCheck.moveLoads(after: set, with: log)
         let follows = resting(workout, now: now) ?? upNext(in: workout)
         return Outcome(reply: String(localized: "Logged \(planned.alertBody) \(follows)"), workout: workout)
     }

@@ -14,7 +14,7 @@ extension LiveWorkoutScreen {
     /// Today's reading follows either way: a top set sets its back-offs,
     /// and two light first lifts start the later lifts of the same muscles
     /// lighter, each in a toast with Undo.
-    func adjustLoads(after set: WorkoutSet) {
+    func adjustLoads(after set: WorkoutSet, with log: WorkoutLog) {
         guard let id = set.exercise?.exerciseID else { return }
         let learning = calibrating[id] != nil
         let change = log.adjustLoads(after: set, learning: learning)
@@ -53,7 +53,7 @@ extension LiveWorkoutScreen {
     /// The lighter day on its lift's page, until it's taken or the next set is logged.
     @ViewBuilder
     func lighterDayNotice(for exercise: WorkoutExercise) -> some View {
-        if let day = lighterDay, day.exercise.id == exercise.id, day.isOpen {
+        if let day = lighterDay, day.isOpen, day.exercise.id == exercise.id {
             Notice(
                 .attention, systemImage: "scalemass",
                 title: Text(verbatim: Self.firstSentence(of: day.because).trimmingCharacters(in: ["."])),

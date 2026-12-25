@@ -155,7 +155,8 @@ private struct LiftTile: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: row.entries.map(\.exercise.name).joined(separator: ", ")))
         .accessibilityValue(Text("\(sets.count(where: \.isLogged)) of \(sets.count) sets logged"))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        // Ignoring the children takes the button's own trait with them.
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     @ViewBuilder

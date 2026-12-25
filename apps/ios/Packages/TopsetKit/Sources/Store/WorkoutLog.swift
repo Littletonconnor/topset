@@ -14,6 +14,8 @@ public struct WorkoutLog {
     let context: ModelContext
     /// Where this phone keeps the lifts that hurt.
     let defaults: UserDefaults
+    /// The changes of the tap under way; nil outside `asOne`, where each change saves itself.
+    var gathering: Gathering?
 
     public init(context: ModelContext, defaults: UserDefaults = .standard) {
         self.context = context
@@ -107,9 +109,12 @@ public struct WorkoutLog {
         }
         commit(workout, at: date)
         followStillRunning(workout, from: date)
-        Diagnostics.timing(
-            "set logged", area: "workout", watch.wait(budget: Budget.logSet),
-            ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
+        // Inside `asOne`, the time covers the loads moved by the set too.
+        afterSaving {
+            Diagnostics.timing(
+                "set logged", area: "workout", watch.wait(budget: Budget.logSet),
+                ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
+        }
     }
 
     /// Takes a logged set back to planned, keeping its numbers. The mini set
@@ -201,7 +206,7 @@ extension WorkoutLog {
 
     /// Puts a deleted set back where it was, with its numbers and check.
     public func restore(_ deleted: DeletedSet) {
-        guard let workout = deleted.exercise.workout,
+        guard !deleted.exercise.isGone, let workout = deleted.exercise.workout,
             !deleted.exercise.sets.contains(where: { $0.id == deleted.id })
         else { return }
         insertSet(deleted.remade(), into: deleted.exercise)
@@ -227,23 +232,5 @@ extension WorkoutLog {
     func insertSet(_ set: WorkoutSet, into exercise: WorkoutExercise) {
         set.exercise = exercise
         context.insert(set)
-    }
-
-    /// Marks the workout changed, queues it for sync and saves, in one step.
-    /// A finished workout's slots are judged again from its sets.
-    func commit(_ workout: Workout, at date: Date = .now) {
-        if workout.status == .completed { judgeSlots(of: workout) }
-        workout.touch(at: date)
-        Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: date)
-        save()
-    }
-
-    func save() {
-        do {
-            try context.save()
-        } catch {
-            Self.log.error("Could not save: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "workout-log.save")
-        }
     }
 }

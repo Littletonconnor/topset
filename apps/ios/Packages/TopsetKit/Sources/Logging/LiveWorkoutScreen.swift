@@ -116,6 +116,7 @@ struct LiveWorkoutScreen: View {
     var body: some View {
         let progress = WorkoutProgress(workout)
         lifecycle(haptics(screen(progress)), progress: progress)
+            .onChange(of: place(in: progress)) { _, place in if practice == nil { place.keep() } }
     }
 
     /// The list, dock, toast, toolbar and sheets. The body is split in three so
@@ -132,7 +133,7 @@ struct LiveWorkoutScreen: View {
         // Before the dock, so the toast sits above the rest timer and Log set, never on them.
         .toast($toast)
         .safeAreaBar(edge: .bottom) {
-            if let typing {
+            if let typing = shownTyping {
                 keypad(typing).motionTransition(.slide(.bottom))
             } else {
                 dock(progress)
@@ -170,13 +171,16 @@ struct LiveWorkoutScreen: View {
             // Again on coming on screen: a launch in the background could not start it.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { syncActivity() }
-                if phase == .background { keepTyped() }
+                // Before the background: the app switcher can end the app from here.
+                if phase != .active { keepTyped() }
             }
             .onChange(of: activityKey, initial: true) {
                 syncActivity()
-                if !didOpen || (open != nil && progress.entry(open) == nil) {
+                if shownTyping == nil { typing = nil }
+                if !didOpen {
+                    openWhereLeft(progress)
+                } else if open != nil, progress.entry(open) == nil {
                     open = progress.opening
-                    didOpen = true
                 }
             }
             .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadCalibration() }
@@ -198,7 +202,10 @@ struct LiveWorkoutScreen: View {
                 loadPlan()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
             }
-            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .onDisappear {
+                keepTyped()
+                UIApplication.shared.isIdleTimerDisabled = false
+            }
     }
 
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.

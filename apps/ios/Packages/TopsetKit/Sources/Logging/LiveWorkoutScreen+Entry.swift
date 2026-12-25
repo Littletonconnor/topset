@@ -8,9 +8,13 @@ import Training
 /// The set keypad's side of the live workout: which set it types into, and
 /// what Log and putting it away do with what was typed.
 extension LiveWorkoutScreen {
+    /// The keypad's set while it is in the workout: one deleted under it, here
+    /// or by a change synced from elsewhere, can't be read or written.
+    var shownTyping: SetTyping? { typing.flatMap { $0.set.isGone ? nil : $0 } }
+
     /// Opens the keypad on `field` of `set`, keeping what was typed on another set.
     func type(_ set: WorkoutSet, _ field: SetEntry.Field) {
-        if let typing, typing.set.id == set.id {
+        if let typing = shownTyping, typing.set.id == set.id {
             self.typing?.entry.focus(SetTyping.opening(field, fields: typing.fields, asksRPE: typing.asksRPE))
             return
         }
@@ -22,7 +26,7 @@ extension LiveWorkoutScreen {
     /// Log on the keypad's bar, or the check of the row it types into:
     /// saves what was typed and logs the set, or saves a logged one.
     func logTyped() {
-        guard let typing, typing.canLog else { return }
+        guard let typing = shownTyping, typing.canLog else { return }
         self.typing = nil
         let wasLogged = typing.set.isLogged
         commit(typing.set, typing.values)
@@ -39,23 +43,25 @@ extension LiveWorkoutScreen {
     /// was typed without logging. A number left blank keeps the set's own.
     func putKeypadAway() {
         ratingMissing = false
-        guard let typing else { return }
-        self.typing = nil
-        save(typing.set, typing.values, keepingBlanks: true)
+        let shown = shownTyping
+        typing = nil
+        guard let shown else { return }
+        log.asOne { log in save(shown.set, shown.values, keepingBlanks: true, with: log) }
         leaveAfterTyping()
     }
 
     /// Another lift opened: the keypad goes, unless it types into that lift.
     func putKeypadAwayFromOtherLifts() {
         let here = WorkoutProgress(workout).block(of: open)?.map(\.exercise.id) ?? []
-        guard let lift = typing?.set.exercise?.id, here.contains(lift) else { return putKeypadAway() }
+        guard let lift = shownTyping?.set.exercise?.id, here.contains(lift) else { return putKeypadAway() }
     }
 
-    /// The app went to the background, where iOS can end it: what was typed
-    /// is saved to the set, and the keypad stays up for the way back.
+    /// The app is leaving the screen, where iOS or the lifter can end it, or
+    /// the workout is closing: what was typed is saved to the set, and the
+    /// keypad stays up for the way back.
     func keepTyped() {
-        guard let typing else { return }
-        save(typing.set, typing.values, keepingBlanks: true)
+        guard let typing = shownTyping else { return }
+        log.asOne { log in save(typing.set, typing.values, keepingBlanks: true, with: log) }
     }
 
     /// A tap on an effort key. On a set already logged that is the whole
@@ -68,7 +74,7 @@ extension LiveWorkoutScreen {
     /// A set's check: Log for the set the keypad types into, else logs the
     /// set as planned or takes a logged one back.
     func check(_ set: WorkoutSet) {
-        if typing?.set.id == set.id {
+        if shownTyping?.set.id == set.id {
             logTyped()
             return
         }
@@ -110,20 +116,24 @@ extension LiveWorkoutScreen {
 
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
     func commit(_ set: WorkoutSet, _ values: SetEntry.Values) {
-        let movesNext = save(set, values, keepingBlanks: false)
-        guard !set.isLogged else {
-            // RPE added after the check, or corrected to a harder one, moves the
-            // sets still to come, as logging does.
-            if movesNext { adjustLoads(after: set) }
-            return
+        log.asOne { log in
+            let movesNext = save(set, values, keepingBlanks: false, with: log)
+            guard !set.isLogged else {
+                // RPE added after the check, or corrected to a harder one, moves the
+                // sets still to come, as logging does.
+                if movesNext { adjustLoads(after: set, with: log) }
+                return
+            }
+            if hold?.setID == set.id { hold = nil }
+            toggle(set, via: .row, timing: false, with: log)
         }
-        if hold?.setID == set.id { hold = nil }
-        toggle(set, via: .row, timing: false)
     }
 
     /// Writes the typed numbers to the set; true when its new RPE may move the sets to come.
     @discardableResult
-    private func save(_ set: WorkoutSet, _ values: SetEntry.Values, keepingBlanks: Bool) -> Bool {
+    private func save(_ set: WorkoutSet, _ values: SetEntry.Values, keepingBlanks: Bool, with log: WorkoutLog)
+        -> Bool
+    {
         let values = keepingBlanks ? Self.filled(values, from: set.input) : values
         let planned = set.loadLb
         if values.loadLb != set.loadLb || values.reps != set.reps {

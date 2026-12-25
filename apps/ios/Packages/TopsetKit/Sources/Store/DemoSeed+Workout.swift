@@ -20,6 +20,50 @@ extension DemoSeed {
         }
     }
 
+    /// A lift of every kind, by what its sets record.
+    static let everyKind = [
+        "barbell-bench-press", "barbell-row", "push-up", "assisted-dip", "plank", "weighted-plank",
+        "farmer-s-carry", "rowing-machine",
+    ]
+
+    /// One lift of each kind with two sets filled in, warm-ups on the bench,
+    /// and the row and push-up a superset. Nothing is logged yet.
+    static func startEveryKind(for athlete: Athlete, in context: ModelContext, at now: Date) {
+        // A rest that ends with a sound asks to send notifications, over the workout.
+        athlete.preferences?.notifyRestDone = false
+        let log = WorkoutLog(context: context)
+        let workout = log.start(name: "Every kind", at: now)
+        let lifts = everyKind.compactMap(Catalog.exercise).map { log.add($0, to: workout, for: athlete) }
+        for lift in lifts {
+            for set in lift.orderedSets.filter({ $0.type.isWork }).dropFirst(2) { log.delete(set) }
+            for set in lift.orderedSets { fill(set, of: lift, with: log) }
+        }
+        // Warm-ups on the bench alone, whatever the lifter's history plans.
+        for lift in lifts { log.setWarmUps(lift, on: false) }
+        if let bench = lifts.first {
+            log.addSet(to: bench, warmup: true)
+            log.addSet(to: bench, warmup: true)
+        }
+        log.arrangeSuperset(Array(lifts.dropFirst().prefix(2)), restSeconds: 90)
+    }
+
+    /// The numbers a set needs to log, where it has none yet.
+    private static func fill(_ set: WorkoutSet, of lift: WorkoutExercise, with log: WorkoutLog) {
+        switch Catalog.exercise(lift.exerciseID)?.tracking ?? .weightReps {
+        case .weightReps: log.update(set, loadLb: set.loadLb ?? 135, reps: set.reps ?? 8)
+        case .reps: log.update(set, loadLb: nil, reps: set.reps ?? 12)
+        case .assistedReps: log.update(set, loadLb: set.loadLb ?? 40, reps: set.reps ?? 8)
+        case .time: log.measure(set, durationS: 30, distanceM: nil)
+        case .weightTime:
+            log.update(set, loadLb: set.loadLb ?? 25, reps: nil)
+            log.measure(set, durationS: 30, distanceM: nil)
+        case .weightDistance:
+            log.update(set, loadLb: set.loadLb ?? 70, reps: nil)
+            log.measure(set, durationS: nil, distanceM: 40)
+        case .distanceTime: log.measure(set, durationS: 240, distanceM: 1000)
+        }
+    }
+
     /// Today's day under way: the first lift's warm-ups and two working sets
     /// logged, the rest timer running and the third set filled in.
     static func startStoreDay(for athlete: Athlete, in context: ModelContext, at now: Date) {

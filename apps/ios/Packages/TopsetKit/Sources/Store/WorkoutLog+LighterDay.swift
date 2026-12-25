@@ -13,8 +13,10 @@ public struct LighterDay {
     public let exercise: WorkoutExercise
 
     /// Still worth offering: one working set logged, and sets still waiting at
-    /// the planned load. Logging the next set, or typing a weight, ends it.
+    /// the planned load. Logging the next set, typing a weight, or taking the
+    /// lift out ends it.
     public var isOpen: Bool {
+        guard !exercise.isGone else { return false }
         let sets = exercise.orderedSets.filter { $0.type.isWork }
         return sets.count(where: \.isLogged) == 1 && sets.contains { !$0.isLogged && $0.loadLb == from }
     }
@@ -35,7 +37,7 @@ extension WorkoutLog {
         guard !earlier.contains(where: { $0.type.isWork && $0.isLogged }),
             sets.contains(where: { $0.type.isWork && !$0.isLogged && $0.loadLb == planned }),
             let workout = exercise.workout, case let offset = tapOffset(for: workout),
-            let calibration = calibration(of: exercise, offset: offset), calibration.state != .finding
+            let calibration = knownCalibration(of: exercise, offset: offset), calibration.state != .finding
         else { return nil }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         guard
@@ -53,6 +55,7 @@ extension WorkoutLog {
     /// move to the lighter one. Undo puts them back.
     @discardableResult
     public func take(_ day: LighterDay) -> LoadChange? {
+        guard !day.exercise.isGone else { return nil }
         let moving = day.exercise.orderedSets.filter { $0.type.isWork && !$0.isLogged && $0.loadLb == day.from }
         guard !moving.isEmpty, let workout = day.exercise.workout else { return nil }
         let change = LoadChange(because: day.because, loadLb: day.loadLb, previous: moving.map { ($0, day.from) })
