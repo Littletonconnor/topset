@@ -71,16 +71,16 @@ struct RaceResultTests {
         #expect(RaceResult(goal, past: [goal], colors: [:]) == nil)
     }
 
-    @Test("a climb is told in sets, and reaching the top is the headline")
-    func climb() throws {
+    @Test("a tug of war is told in sets, and both plans done in full is a tie worth saying")
+    func tug() throws {
         var record = record(.week, .won)
         (record.members[0].sets, record.members[0].plannedSets) = (55, 52)
         (record.members[1].sets, record.members[1].plannedSets) = (41, 45)
         let result = try #require(RaceResult(record, past: [record], colors: [:]))
-        #expect(result.title == "You reached the top")
+        #expect(result.title == "You won")
         #expect(result.detail == "You 52 of 52 sets, Jo 41 of 45")
         record.outcome = .tied
-        #expect(RaceResult(record, past: [], colors: [:])?.title == "You both reached the top")
+        #expect(RaceResult(record, past: [], colors: [:])?.title == "You both finished your plans")
     }
 
     @Test("one lift is told in percent, never a weight")
@@ -91,5 +91,20 @@ struct RaceResultTests {
         let result = try #require(RaceResult(record, past: [record], colors: [:]))
         #expect(result.kind == .lift)
         #expect(result.detail == "You +3.2%, Jo +1.9%")
+    }
+
+    @Test("two sides are told by what each did, and go again as they were")
+    func sides() throws {
+        var record = record(.week, .won)
+        record.several = true
+        record.members[0].side = 0
+        record.members[1].side = 1
+        var maya = ResultMemberRecord(athleteID: "maya", displayName: "Maya", me: false, score: 0, outcome: .won)
+        (maya.trained, maya.planned, maya.side) = (2, 2, 0)
+        record.members.append(maya)
+        let result = try #require(RaceResult(record, past: [record], colors: [:]))
+        #expect(result.hasTeams)
+        #expect(result.title == "You and Maya won")
+        #expect(result.detail == "Your side did 100% of its plans, theirs 75%")
     }
 }

@@ -15,10 +15,8 @@ struct RaceCard: View {
         NavigationLink(value: RaceRoute(raceID: race.id)) {
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize {
-                    RacePicture(
-                        kind: race.kind, sides: race.sides, exerciseID: race.exerciseID, faceSize: compact ? 26 : 30
-                    )
-                    .frame(height: compact ? 104 : Self.height(race.kind))
+                    RacePicture(kind: race.kind, sides: race.sides, faceSize: compact ? 26 : 30)
+                        .frame(height: compact ? 104 : Self.height(race.kind))
                 }
                 HStack(spacing: Space.s3) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -45,8 +43,8 @@ struct RaceCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The trail is a strip; a mountain and a pair of lines need height to read.
-    static func height(_ kind: Race.Kind) -> CGFloat { Race.Kind.cardio.contains(kind) ? 112 : 150 }
+    /// The trail is a strip; a rope, a rack and a track need height to read.
+    static func height(_ kind: Race.Kind) -> CGFloat { kind == .distance ? 112 : 150 }
 }
 
 /// A challenge's page, pushed from its card.

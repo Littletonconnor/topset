@@ -47,7 +47,6 @@ public enum ComponentGallery {
             Entry(id: "week-load-bars", view: AnyView(weekLoadBars)),
             Entry(id: "block-stacks", view: AnyView(blockStacks)),
             Entry(id: "trail-strips", view: AnyView(trailStrips)),
-            Entry(id: "mountain-climbs", view: AnyView(mountainClimbs)),
             Entry(id: "trail-valley", view: AnyView(trailValley)),
             Entry(id: "ball-passes", view: AnyView(ballPasses)),
             Entry(id: "strength-racks", view: AnyView(strengthRacks)),

@@ -57,7 +57,8 @@ extension Race.Side {
         switch kind {
         case .workouts: share
         case .lift: gain
-        case .distance, .minutes: along(kind)
+        case .distance: along
+        case .minutes: Double(minutes)
         }
     }
 }

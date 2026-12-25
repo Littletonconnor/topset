@@ -20,11 +20,20 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     /// Working sets done and planned, for a week between two; nil on results stored before races counted sets.
     public var sets: Int?
     public var plannedSets: Int?
+    /// As a running challenge's: the side of the rope, a head start, bingo squares, a relay's leg and letters.
+    public var side: Int?
+    public var headStartM: Double?
+    public var squares: [Int]?
+    public var line: [Int]?
+    public var legM: Double?
+    public var letters: Int?
 
     public var id: String { athleteID }
 
     enum CodingKeys: String, CodingKey {
-        case me, score, outcome, metres, trained, planned, days, sets
+        case me, score, outcome, metres, trained, planned, days, sets, side, squares, line, letters
+        case headStartM = "head_start_m"
+        case legM = "leg_m"
         case plannedSets = "planned_sets"
         case athleteID = "athlete_id"
         case displayName = "display_name"
@@ -40,7 +49,7 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
         case milesGoal = "miles_goal"
         case milesWeek = "miles_week"
         case milesRace = "miles_race"
-        case both, minutes
+        case both, minutes, ball, bingo, sun, relay, match
     }
 
     public var challengeID: String
@@ -48,18 +57,23 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     public var exerciseID: String?
     public var from: String
     public var to: String
-    /// The reader's outcome; for a goal, won means reached.
+    /// The reader's outcome; for a goal, the sun or a relay, won means everyone did it.
     public var outcome: ChallengeOutcome
     public var trophies: [TrophyKind]
     public var members: [ResultMemberRecord]
     /// Started with more than one friend.
     public var several = false
+    /// "Coffee": what it was played for.
+    public var playingFor: String?
+    /// Bingo's nine squares, from the top left.
+    public var card: [BingoSquare]?
 
     /// Unique across results: a league stores one per week and one for the season.
     public var id: String { "\(challengeID):\(kind.rawValue):\(from)" }
 
     enum CodingKeys: String, CodingKey {
-        case kind, from, to, outcome, trophies, members, several
+        case kind, from, to, outcome, trophies, members, several, card
+        case playingFor = "playing_for"
         case challengeID = "challenge_id"
         case exerciseID = "exercise_id"
     }
@@ -78,5 +92,7 @@ extension ChallengeResultRecord {
         trophies = try values.decode([TrophyKind].self, forKey: .trophies)
         members = try values.decode([ResultMemberRecord].self, forKey: .members)
         several = try values.decodeIfPresent(Bool.self, forKey: .several) ?? false
+        playingFor = try values.decodeIfPresent(String.self, forKey: .playingFor)
+        card = try values.decodeIfPresent([BingoSquare].self, forKey: .card)
     }
 }

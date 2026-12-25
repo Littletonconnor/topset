@@ -24,7 +24,7 @@ enum CountsForText {
             .compactMap { row($0, today: today) }
     }
 
-    /// Kinds scored on days trained; a week between two has its climb, and the rest count other things.
+    /// Kinds scored on days trained; a tug of war has its rope, and the rest count other things.
     private static func counts(_ kind: ChallengeKind) -> Bool {
         kind == .both || kind == .league || kind == .goal
     }

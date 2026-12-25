@@ -20,6 +20,7 @@ struct ChallengeRecordTests {
         let record = try WireFormat.decoder().decode(ChallengesRecord.self, from: Data(json.utf8))
         #expect(record.running.first?.kind == .duel)
         #expect(record.running.first?.members.first?.level == "advanced")
+        #expect(record.running.first?.members.first?.baton == false, "a copy saved before relays still reads")
         #expect(record.past.first?.kind == .leagueWeek)
         #expect(record.running.first?.several == false, "a copy saved before several friends still reads")
         #expect(record.past.first?.id == "chl_0:league_week:2026-12-07")
@@ -35,8 +36,8 @@ struct ChallengeRecordTests {
         let sent = try JSONSerialization.jsonObject(with: try WireFormat.encoder().encode(spec)) as? [String: Any]
         #expect(
             sent?.keys.sorted() == [
-                "ends_on", "even", "exercise_id", "friend_ids", "goal_m", "id", "kind", "rematch_of", "starts",
-                "starts_on", "weeks",
+                "ends_on", "even", "exercise_id", "friend_ids", "goal_m", "head_start", "id", "kind", "playing_for",
+                "rematch_of", "starts", "starts_on", "weeks",
             ])
         #expect(sent?["weeks"] is NSNull)
     }

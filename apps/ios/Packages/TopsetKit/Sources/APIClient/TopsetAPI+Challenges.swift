@@ -20,6 +20,13 @@ extension TopsetAPI {
         try WireFormat.decoder().decode(ChallengeRecord.self, from: try await send(.acceptChallenge(challengeId: id)))
     }
 
+    /// Throws a ball, calls a set, matches one or takes the letter. Throws `APIError.rejected(status: 409, …)`
+    /// when it isn't the lifter's turn, or the round has moved on.
+    public func playChallenge(_ id: String, _ play: ChallengePlayRecord) async throws -> ChallengeRecord {
+        let data = try await send(.playChallenge(challengeId: id), body: play)
+        return try WireFormat.decoder().decode(ChallengeRecord.self, from: data)
+    }
+
     /// Says no, silently. A challenge that is gone counts as done.
     public func declineChallenge(_ id: String) async throws {
         try await send(.declineChallenge(challengeId: id), alsoAccepting: [404])

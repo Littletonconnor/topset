@@ -24,6 +24,9 @@ struct RaceFigures: View {
                         Text(verbatim: RaceText.owner(side, kind: kind))
                             .font(.topsetFootnote)
                             .foregroundStyle(Palette.ink2)
+                        if let start = RaceText.headStart(side) {
+                            Text(verbatim: start).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
