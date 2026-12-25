@@ -8,4 +8,6 @@ export const PLAIN_CHALLENGE = {
   rematch_of: null,
   goal_m: null,
   even: false,
+  head_start: false,
+  playing_for: null,
 } satisfies Partial<ChallengeSpec>;

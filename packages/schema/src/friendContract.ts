@@ -3,6 +3,8 @@
 // and trophies, running clubs and runs together, so Swift gets a named type for each.
 import type { z } from "zod";
 import * as challengeParts from "./challengeParts.ts";
+import * as challengeGames from "./challengeGames.ts";
+import * as challengeResults from "./challengeResults.ts";
 import * as challenges from "./challenges.ts";
 import * as clubs from "./clubs.ts";
 import * as friendLifts from "./friendLifts.ts";
@@ -46,6 +48,16 @@ export const FRIEND_SCHEMAS = {
   MonthPerson: friendMonth.MonthPerson,
   MonthAward: friendMonth.MonthAward,
   FriendsMonth: friendMonth.FriendsMonth,
+  BallNow: challengeGames.BallNow,
+  BingoSquare: challengeGames.BingoSquare,
+  SunNow: challengeGames.SunNow,
+  MatchMove: challengeGames.MatchMove,
+  MatchNow: challengeGames.MatchNow,
+  BallThrow: challengeGames.BallThrow,
+  MatchCall: challengeGames.MatchCall,
+  MatchDone: challengeGames.MatchDone,
+  LetterTaken: challengeGames.LetterTaken,
+  ChallengePlay: challengeGames.ChallengePlay,
   ChallengeKind: challenges.ChallengeKind,
   ChallengeSpec: challenges.ChallengeSpec,
   ChallengeMember: challenges.ChallengeMember,
@@ -54,8 +66,8 @@ export const FRIEND_SCHEMAS = {
   TrophyKind: challengeParts.TrophyKind,
   TrophyCount: challengeParts.TrophyCount,
   HeadToHead: challengeParts.HeadToHead,
-  ResultMember: challenges.ResultMember,
-  ChallengeResult: challenges.ChallengeResult,
+  ResultMember: challengeResults.ResultMember,
+  ChallengeResult: challengeResults.ChallengeResult,
   Challenges: challenges.Challenges,
   ClubSpec: clubs.ClubSpec,
   ClubInvite: clubs.ClubInvite,

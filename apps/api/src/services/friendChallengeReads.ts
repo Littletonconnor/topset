@@ -1,24 +1,20 @@
 // The lifter's challenges: invites, running challenges
-// with scores so far, past results for a year and the trophy case. Reading
-// also freezes each week's plan once the week starts and stores any result
-// now due, so scores never wait on a scheduled job.
+// with scores so far, past results for a year and the trophy case.
 import type { Challenge, ChallengeMember, Challenges } from "@topset/schema/challenges.ts";
-import { challengePlans } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
-import { loadChallengeWorld, planKey } from "./friendChallengeLoad.ts";
-import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
+import type { ChallengeRow, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { betweenTwo, nameOf, pastOf } from "./friendChallengePast.ts";
-import { membersOf, shownIn, standing } from "./friendChallengeStanding.ts";
+import { shownIn, standing } from "./friendChallengeStanding.ts";
 import type { View } from "./friendChallengePast.ts";
-import { finishDue, trophyCase } from "./friendChallengeResults.ts";
-import { countsIn, memberScore, plansToFreeze } from "./friendChallengeScores.ts";
+import { gameOf } from "./friendGames.ts";
+import type { Game } from "./friendGameTable.ts";
+import { challengeView } from "./friendChallengeView.ts";
+import { sideOf } from "./friendSides.ts";
+import { trophyCase } from "./friendChallengeResults.ts";
+import { countsIn, memberScore } from "./friendChallengeScores.ts";
 import { daysOf, duelTrail, lastWeekOf, raceTotal, seasonOf } from "./friendChallengeTrail.ts";
 import type { MemberScore } from "./friendChallengeScores.ts";
-import { loadLifters } from "./friendLoad.ts";
-import { localDate } from "./periods.ts";
-import { friendIdsOf } from "./friendships.ts";
-import { writeMeta } from "./rows.ts";
 
 const byStart = (a: Challenge, b: Challenge) => a.starts_on.localeCompare(b.starts_on);
 
@@ -53,12 +49,26 @@ function figuresOf(kind: ChallengeRow["kind"], score: MemberScore | null) {
   };
 }
 
+/** What only games fill in. */
+const NO_GAME = {
+  squares: null,
+  line: null,
+  leg_m: null,
+  baton: false,
+  letters: null,
+  target: null,
+  answer: null,
+  bests: null,
+} satisfies Partial<ChallengeMember>;
+
 function liveMember(
   view: View,
   challenge: ChallengeRow,
-  scope: { member: MemberRow; results: readonly ResultRow[] },
+  scope: { member: MemberRow; results: readonly ResultRow[]; game: Game | null },
 ): ChallengeMember {
-  const { member, results } = scope;
+  const { member, results, game } = scope;
+  const side = game?.sides.get(member.athleteId) ?? null;
+  const score = side === null ? scoreToday(view, challenge, member) : null;
   const trail = duelTrail(view, challenge, member);
   const season = seasonOf(results, challenge, member);
   return {
@@ -67,13 +77,17 @@ function liveMember(
     me: member.athleteId === view.caller.athleteId,
     state: member.state === "declined" ? "invited" : member.state,
     level: member.level,
-    ...figuresOf(challenge.kind, scoreToday(view, challenge, member)),
+    ...figuresOf(challenge.kind, score),
     days: daysOf(view, challenge, member),
     gain_weeks: trail.gainWeeks,
     usual_pct: trail.usualPct,
     weeks_won: season.weeksWon,
     season_points: season.seasonPoints,
     total_m: raceTotal(view, challenge, member),
+    side: sideOf(view.world, challenge, member),
+    head_start_m: score?.headStartM ?? null,
+    ...NO_GAME,
+    ...side,
   };
 }
 
@@ -85,6 +99,9 @@ function challengeOf(
   const { state, results } = placed;
   const members = shownIn(view, challenge);
   const mine = members.find((m) => m.athleteId === view.caller.athleteId);
+  // A game has a picture from its first day; its card can be read before.
+  const isOn = state === "running" && challenge.startsOn <= view.today;
+  const game = isOn ? gameOf(view, challenge) : null;
   return {
     id: challenge.id,
     kind: challenge.kind,
@@ -96,53 +113,23 @@ function challengeOf(
     can_pause: state === "running" && mine?.state === "joined" && !challenge.several,
     goal_m: challenge.goalM,
     even: challenge.even,
+    head_start: challenge.headStart,
+    playing_for: challenge.playingFor,
     several: challenge.several,
-    members: members.map((member) => liveMember(view, challenge, { member, results })),
+    members: members.map((member) => liveMember(view, challenge, { member, results, game })),
     last_week: lastWeekOf(view, challenge, results),
+    ball: null,
+    card: challenge.card,
+    sun: null,
+    match: null,
+    ...game?.now,
   };
-}
-
-/** Freezes this week's plans where a week has started, and returns the plans with them. */
-async function freezePlans(deps: Deps, caller: Caller, view: Omit<View, "today" | "now">): Promise<ChallengeWorld> {
-  const fresh = view.world.challenges
-    .filter((c) => c.pausedBy === null)
-    .flatMap((challenge) => {
-      const pairs = membersOf(view.world, challenge).flatMap((member) => {
-        const lifter = view.lifters.get(member.athleteId);
-        return lifter === undefined ? [] : [{ member, lifter }];
-      });
-      return plansToFreeze(view.world, challenge, pairs).map((plan) =>
-        Object.assign(plan, { challengeId: challenge.id }),
-      );
-    });
-  if (fresh.length === 0) {
-    return view.world;
-  }
-  const meta = writeMeta(caller, deps.now());
-  await deps.db
-    .insert(challengePlans)
-    .values(fresh.map((plan) => ({ ...meta, ...plan })))
-    .onConflictDoNothing();
-  const plans = new Map(view.world.plans);
-  for (const plan of fresh) {
-    plans.set(planKey(plan.athleteId, plan.challengeId, plan.weekOf), { days: plan.planned, sets: plan.plannedSets });
-  }
-  return { ...view.world, plans };
 }
 
 /** Invites, running challenges, past results and the reader's trophies. */
 export async function getChallenges(deps: Deps, caller: Caller): Promise<Challenges> {
-  const [loaded, friendIds] = await Promise.all([loadChallengeWorld(deps, caller), friendIdsOf(deps, caller)]);
-  const others = [...new Set(loaded.members.map((m) => m.athleteId))].filter((id) => id !== caller.athleteId);
-  const lifters = new Map(
-    (await loadLifters(deps, caller, { friendIds: others, appOnly: true })).map((lifter) => [lifter.id, lifter]),
-  );
-  const friends = new Set(friendIds);
-  const world = await freezePlans(deps, caller, { caller, world: loaded, friends, lifters });
-  const results = await finishDue(deps, caller, { world, lifters });
-  const today = lifters.get(caller.athleteId)?.today ?? localDate(deps.now(), "UTC");
-  const view: View = { caller, world, friends, lifters, today, now: deps.now() };
-  const placed = world.challenges.flatMap((challenge) => {
+  const { view, results } = await challengeView(deps, caller);
+  const placed = view.world.challenges.flatMap((challenge) => {
     const state = standing(view, challenge, results);
     return state === null ? [] : [challengeOf(view, challenge, { state, results })];
   });

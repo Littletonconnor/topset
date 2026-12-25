@@ -2,20 +2,32 @@
 // with every member's score, newest first for a year, and how each member is
 // named: friends by name, members of a group who aren't friends by
 // first name and initial, and anyone in a broken-up pair as a former friend.
-import type { ChallengeResult } from "@topset/schema/challenges.ts";
+import type { ChallengeResult } from "@topset/schema/challengeResults.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { trophiesOf } from "@topset/training/challengeScore.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import type { Caller } from "./caller.ts";
 import type { ChallengeRow, ChallengeWorld, ResultRow } from "./friendChallengeLoad.ts";
 import type { Lifter } from "./friendFigures.ts";
+import { isGame } from "./friendGames.ts";
 
 const PAST_DAYS = 365;
 const FORMER_FRIEND = "A former friend";
 
-const RIVAL_KINDS: ReadonlySet<string> = new Set(["week", "duel", "miles", "both", "minutes"]);
+const RIVAL_KINDS: ReadonlySet<string> = new Set([
+  "week",
+  "duel",
+  "miles",
+  "both",
+  "minutes",
+  "ball",
+  "bingo",
+  "sun",
+  "relay",
+  "match",
+]);
 
-/** Whether a kind starts with one yes: against a friend or several, or a week together. */
+/** Whether a kind starts with one yes: against a friend or several, a game, or a week together. */
 export const rivalKind = (challenge: Pick<ChallengeRow, "kind">) => RIVAL_KINDS.has(challenge.kind);
 
 /** Whether a challenge is between just two lifters. */
@@ -60,6 +72,10 @@ const byMeThenName =
 /** What a result is decided on: a duel's gain, or the score. */
 const rankOf = (r: ResultRow) => (r.kind === "duel" ? (r.gainPct ?? 0) : r.score);
 
+/** Winners first in a game, where the score alone may not say who won. */
+const byResult = (a: ResultRow, b: ResultRow) =>
+  (isGame(a.kind) ? Number(b.outcome === "won") - Number(a.outcome === "won") : 0) || rankOf(b) - rankOf(a);
+
 export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResult[] {
   const since = addDays(view.today, -PAST_DAYS);
   const byId = new Map(view.world.challenges.map((c) => [c.id, c]));
@@ -79,9 +95,11 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
       outcome: mine.outcome,
       trophies: trophiesOf(mine),
       several: byId.get(mine.challengeId)?.several ?? false,
+      playing_for: byId.get(mine.challengeId)?.playingFor ?? null,
+      card: byId.get(mine.challengeId)?.card ?? null,
       members: results
         .filter((r) => r.challengeId === mine.challengeId && r.kind === mine.kind && r.fromDate === mine.fromDate)
-        .toSorted(mine.kind === "miles_goal" ? byMeThenName(view) : (a, b) => rankOf(b) - rankOf(a))
+        .toSorted(mine.kind === "miles_goal" ? byMeThenName(view) : byResult)
         .map((r) => ({
           athlete_id: r.athleteId,
           display_name: nameOf(view, { pair: isPair(r.challengeId) }, r.athleteId),
@@ -94,6 +112,12 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
           days: r.days,
           sets: r.sets,
           planned_sets: r.plannedSets,
+          side: r.side,
+          head_start_m: r.headStartM,
+          squares: r.squares,
+          line: r.line,
+          leg_m: r.legM,
+          letters: r.letters,
           outcome: r.outcome,
         })),
     }));

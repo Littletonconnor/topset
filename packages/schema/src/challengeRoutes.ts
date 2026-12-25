@@ -62,6 +62,23 @@ export const CHALLENGE_ROUTES: readonly Route[] = [
     responses: { 204: { description: "Declined." }, ...notMember },
   },
   {
+    operationId: "playChallenge",
+    method: "post",
+    path: "/v1/friends/challenges/{challengeId}/play",
+    summary: "Throws the ball on, calls a set in Match me, or answers a call. Idempotent.",
+    pathParams: { challengeId: "ChallengeID" },
+    body: "ChallengePlay",
+    responses: {
+      200: { description: "The challenge, after the play.", body: "Challenge" },
+      400: { description: "Not a ChallengePlay.", body: "HttpError" },
+      409: {
+        description: "It isn't this lifter's turn, or they haven't trained since the ball came.",
+        body: "HttpError",
+      },
+      ...notMember,
+    },
+  },
+  {
     operationId: "pauseChallenge",
     method: "post",
     path: "/v1/friends/challenges/{challengeId}/pause",

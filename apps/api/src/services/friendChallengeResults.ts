@@ -5,8 +5,9 @@ import type { TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { goalReached, groupOutcomes, outcomes, seasonPoints, trophiesOf } from "@topset/training/challengeScore.ts";
 import { milesGoalReached } from "@topset/training/milesScore.ts";
+import { tugPull } from "@topset/training/tugOfWar.ts";
 import type { Outcome } from "@topset/training/challengeScore.ts";
-import { challengeResults } from "../db/challenges.ts";
+import { challengeResults } from "../db/challengeResults.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { isDue, periodsOf } from "./friendChallengeDates.ts";
 import type { Period } from "./friendChallengeDates.ts";
@@ -14,19 +15,15 @@ import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./frien
 import { countsIn, memberScore } from "./friendChallengeScores.ts";
 import type { MemberScore } from "./friendChallengeScores.ts";
 import type { Lifter } from "./friendFigures.ts";
+import { lostTheFirst } from "./friendRematches.ts";
+import { gameResults } from "./friendGameResults.ts";
+import { gameOf } from "./friendGames.ts";
 import { writeMeta } from "./rows.ts";
 
 type NewResult = typeof challengeResults.$inferInsert;
 
 const resultKey = (row: { challengeId: string; kind: string; fromDate: string }) =>
   `${row.challengeId}:${row.kind}:${row.fromDate}`;
-
-/** Whether the member lost the challenge this one is a rematch of. */
-function lostTheFirst(world: ChallengeWorld, challenge: ChallengeRow, athleteId: AthleteID): boolean {
-  return world.results.some(
-    (r) => r.challengeId === challenge.rematchOf && r.athleteId === athleteId && r.outcome === "lost",
-  );
-}
 
 const NO_SCORE: MemberScore = { score: 0, gainPct: null, trained: 0, planned: 0, metres: null };
 
@@ -53,6 +50,13 @@ function scored(context: PeriodContext, counted: readonly { member: MemberRow; l
   return counted.map(({ member, lifter }) => memberScore(context, member, lifter));
 }
 
+/** A week with several friends goes to the side that pulled harder. */
+function tugOutcomes(scores: readonly MemberScore[]): Outcome[] {
+  const sided = scores.map((s) => ({ side: s.side ?? null, score: s.score }));
+  const [one, other] = outcomes([tugPull(sided, 0), tugPull(sided, 1)]);
+  return scores.map((s) => (s.side === 0 ? one : other) ?? "tied");
+}
+
 /** Who won a period, in the order of the scores. */
 export function outcomesOf(
   challenge: Pick<ChallengeRow, "goalM" | "several">,
@@ -65,6 +69,9 @@ export function outcomesOf(
       challenge.goalM ?? 0,
     );
     return scores.map(() => (reached ? "won" : "lost"));
+  }
+  if (period.kind === "week" && scores.every((s) => typeof s.side === "number")) {
+    return tugOutcomes(scores);
   }
   if (period.kind === "both") {
     // No winner: both made their own plan, or neither gets the week.
@@ -132,6 +139,8 @@ function periodResults(
       score: score.score,
       gainPct: score.gainPct,
       metres: score.metres,
+      side: score.side ?? null,
+      headStartM: score.headStartM ?? null,
       outcome: results[i] ?? "lost",
       rematch: challenge.rematchOf !== null && lostTheFirst(world, challenge, member.athleteId),
     });
@@ -153,10 +162,15 @@ export async function finishDue(
   const fresh: NewResult[] = [];
   const meta = writeMeta(caller, deps.now());
   for (const challenge of world.challenges.filter((c) => c.pausedBy === null)) {
+    const game = gameOf({ world, lifters, now: deps.now() }, challenge);
     const open = periodsOf(challenge).filter(
       (period) => !have.has(resultKey({ challengeId: challenge.id, kind: period.kind, fromDate: period.from })),
     );
     for (const period of open) {
+      if (game !== null) {
+        fresh.push(...gameResults({ world, challenge, period, now: deps.now(), meta }, game));
+        continue;
+      }
       const stored = [...world.results, ...fresh];
       fresh.push(...periodResults(deps, { world, challenge, period, stored, meta }, lifters));
     }

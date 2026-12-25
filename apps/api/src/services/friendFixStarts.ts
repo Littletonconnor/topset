@@ -41,7 +41,11 @@ async function fixDuelStarts(deps: Deps, caller: Caller, starting: Starting): Pr
   return null;
 }
 
-/** Fixes each side's usual week for an evened miles duel: the 4 weeks before it starts. */
+/** Whether everyone's usual week counts: an evened miles duel, a head start, or the legs of a relay. */
+const readsUsualWeek = ({ kind, even, headStart }: ChallengeRow) =>
+  kind === "relay" || (kind === "miles" && (even || headStart));
+
+/** Fixes each side's usual week: the 4 weeks before it starts. */
 async function fixUsualWeeks(deps: Deps, caller: Caller, starting: Starting) {
   const { challenge, startsOn, others } = starting;
   const lifters = await loadLifters(deps, caller, { friendIds: [...others], appOnly: true });
@@ -56,12 +60,12 @@ async function fixUsualWeeks(deps: Deps, caller: Caller, starting: Starting) {
   );
 }
 
-/** Fixes what a duel or an evened miles duel is judged from; the other kinds need nothing. */
+/** Fixes what a duel, a miles duel or a relay is judged from; the other kinds need nothing. */
 export async function fixStarts(deps: Deps, caller: Caller, starting: Starting): Promise<Failure | null> {
   if (starting.challenge.kind === "duel") {
     return fixDuelStarts(deps, caller, starting);
   }
-  if (starting.challenge.kind === "miles" && starting.challenge.even) {
+  if (readsUsualWeek(starting.challenge)) {
     await fixUsualWeeks(deps, caller, starting);
   }
   return null;
