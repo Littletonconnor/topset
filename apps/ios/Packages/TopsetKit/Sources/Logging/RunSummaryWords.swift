@@ -28,11 +28,13 @@ struct RunSummaryWords {
         }
     }
 
-    /// "Your longest run since October".
-    func longestSince(_ localDate: String) -> String {
+    /// "Your longest run since October", with its year once that October is nearly a year back.
+    func longestSince(_ localDate: String, now: Date = .now) -> String {
         let number = Int(localDate.split(separator: "-").dropFirst().first ?? "") ?? 1
         let names = Calendar.current.standaloneMonthSymbols
-        let month = names.indices.contains(number - 1) ? names[number - 1] : localDate
+        let name = names.indices.contains(number - 1) ? names[number - 1] : localDate
+        let isLongAgo = LocalDay.daysBetween(localDate, LocalDate.string(for: now)) > 330
+        let month = isLongAgo ? "\(name) \(localDate.prefix(4))" : name
         return walking
             ? String(localized: "Your longest walk since \(month)")
             : String(localized: "Your longest run since \(month)")

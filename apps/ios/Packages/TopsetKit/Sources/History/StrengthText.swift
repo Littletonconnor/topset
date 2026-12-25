@@ -44,7 +44,7 @@ enum StrengthText {
         case .rate(let set):
             Header(title: String(localized: "One tap to go"), detail: ask(set, now: now))
         case .hardSet:
-            Header(title: String(localized: "One hard set to go"), detail: String(localized: "\(counts())."))
+            Header(title: String(localized: "One set to go"), detail: String(localized: "\(counts())."))
         case .gains: gains(lift.own)
         }
     }

@@ -2,6 +2,7 @@ import DesignSystem
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// One lift, under way: every gain from the same start, and what each has
 /// gained. Percent only, so nobody's weights are shown.
@@ -20,7 +21,9 @@ struct LiftRacePage: View {
             }
             if let theirs { theirLift(theirs) }
             RaceNote(
-                "The gain is in est. max since the start, in percent. A heavier or longer set at the same RPE moves it."
+                EffortScale.current == .rpe
+                    ? "The gain is in est. max since the start, in percent. A heavier or longer set at the same RPE moves it."
+                    : "The gain is in est. max since the start, in percent. A heavier or longer set with the same reps left moves it."
             )
         }
     }

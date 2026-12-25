@@ -2,16 +2,16 @@ import Foundation
 import Store
 import Training
 
-/// A lift's three records: the best estimated 1RM, the heaviest set and the
-/// most reps. A hold, carry or piece of cardio has its own best, its most in
-/// a day or best pace, and how many sessions. A record set in the latest
-/// session is new, and gets a gold dot.
+/// The records of a hold, a carry or a piece of cardio: its own best, its most
+/// in a day or best pace, and how many sessions. A record set in the latest
+/// session is new, and gets a gold dot. A lift in reps has none here: its page
+/// says them its own way.
 struct LiftRecords: Hashable {
     struct Cell: Hashable, Identifiable {
         let title: String
-        /// "127", "100 × 6", "1:05".
+        /// "1:05", "3.1 mi".
         let value: String
-        /// The unit after a load, "lb"; nil when the value has none.
+        /// The unit after the value; nil when it has its own.
         let unit: String?
         /// "Dec 11", or "since Oct 3" for a count.
         let detail: String
@@ -25,60 +25,7 @@ struct LiftRecords: Hashable {
     init(cells: [Cell]) { self.cells = cells }
 
     init(_ history: ExerciseHistory, tracking: Tracking = .weightReps) {
-        let newest = history.sessions.first?.date
-        let day = Self.day
-        func isNew(_ date: Date) -> Bool { date == newest }
-        if let best = history.best {
-            cells = Self.measured(history, best: best, tracking: tracking)
-            return
-        }
-        var cells: [Cell] = []
-        let estimates = history.sessions.compactMap { session in session.e1rmLb.map { (session.date, $0) } }
-        // Ties go to the earliest: the record was set the first time.
-        if let top = estimates.reversed().max(by: { $0.1 < $1.1 }) {
-            cells.append(
-                Cell(
-                    title: String(localized: "Best est. max"), value: loadText(top.1, whole: true),
-                    unit: WeightUnit.current.symbol, detail: day(top.0), isNew: isNew(top.0)))
-        }
-        let sets = history.sessions.reversed().flatMap { session in
-            session.sets.filter { $0.type.isWork && ($0.reps ?? 0) > 0 }.map { (session.date, $0) }
-        }
-        let loaded = sets.filter { ($0.1.loadLb ?? 0) > 0 }
-        if let heaviest = loaded.max(by: { Self.heavier($1.1, than: $0.1) }) {
-            cells.append(
-                Cell(
-                    title: String(localized: "Heaviest set"), value: Self.text(heaviest.1), unit: nil,
-                    detail: day(heaviest.0), isNew: isNew(heaviest.0)))
-        }
-        if let most = (loaded.isEmpty ? sets : loaded).max(by: { Self.moreReps($1.1, than: $0.1) }) {
-            cells.append(
-                Cell(
-                    title: String(localized: "Most reps"), value: Self.text(most.1), unit: nil,
-                    detail: day(most.0), isNew: isNew(most.0)))
-        }
-        self.cells = cells
-    }
-
-    /// "100 × 6", or "12" for a bodyweight set.
-    static func text(_ set: SetInput) -> String {
-        let reps = set.reps.map(String.init) ?? "–"
-        guard let load = set.loadLb, load > 0 else { return reps }
-        return "\(loadText(load)) × \(reps)"
-    }
-
-    /// Heavier wins; at one weight, more reps. Equal sets keep the first.
-    static func heavier(_ set: SetInput, than other: SetInput) -> Bool {
-        let load = set.loadLb ?? 0
-        let otherLoad = other.loadLb ?? 0
-        return load != otherLoad ? load > otherLoad : (set.reps ?? 0) > (other.reps ?? 0)
-    }
-
-    /// More reps wins; at one count, heavier.
-    static func moreReps(_ set: SetInput, than other: SetInput) -> Bool {
-        let reps = set.reps ?? 0
-        let otherReps = other.reps ?? 0
-        return reps != otherReps ? reps > otherReps : (set.loadLb ?? 0) > (other.loadLb ?? 0)
+        cells = history.best.map { Self.measured(history, best: $0, tracking: tracking) } ?? []
     }
 
     /// "Dec 11".

@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// Which lift a challenge is on, from the ones everyone in it trains, and on
 /// which days. Strength shows over weeks, so it opens on four.
@@ -19,6 +20,13 @@ struct RaceLiftPicker: View {
 
     private var several: Bool { friends.count > 1 }
 
+    /// "with a set at RPE 8 or harder", or how few reps it leaves for a lifter who counts those.
+    private var hard: String {
+        EffortScale.current == .rpe
+            ? String(localized: "with a set at RPE 8 or harder")
+            : String(localized: "with a set that left 2 reps or fewer")
+    }
+
     /// The first lift until another is tapped.
     private var lift: String? { picked ?? lifts.first?.exerciseID }
 
@@ -28,8 +36,8 @@ struct RaceLiftPicker: View {
                 if lifts.isEmpty {
                     Text(
                         several
-                            ? "A lift shows here once you have all trained it three times in 8 weeks, with a set at RPE 8 or harder."
-                            : "A lift shows here once you have both trained it three times in 8 weeks, with a set at RPE 8 or harder."
+                            ? "A lift shows here once you have all trained it three times in 8 weeks, \(hard)."
+                            : "A lift shows here once you have both trained it three times in 8 weeks, \(hard)."
                     )
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink2)

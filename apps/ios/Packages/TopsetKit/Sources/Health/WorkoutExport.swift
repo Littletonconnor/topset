@@ -36,7 +36,13 @@ struct WorkoutExport {
         tag: (name: String, id: String), type: HKWorkoutActivityType, span: (start: Date, end: Date),
         distance: (type: HKQuantityType, metres: Double)?
     ) async -> UUID? {
-        if let existing = await written(id: tag.id) { return existing }
+        do {
+            if let existing = try await written(id: tag.id) { return existing }
+        } catch {
+            // Unread isn't unwritten: writing now could save it twice, so the next refresh looks again.
+            Diagnostics.report(error, area: "health.written")
+            return nil
+        }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = type
         configuration.locationType = .indoor
@@ -81,15 +87,10 @@ struct WorkoutExport {
 
     /// A workout this app wrote earlier for the Topset workout `id`. HealthKit
     /// always lets an app read the samples it saved itself.
-    private func written(id: String) async -> UUID? {
+    private func written(id: String) async throws -> UUID? {
         let tagged = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [id])
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(tagged)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
-        do {
-            return try await query.result(for: store).first?.uuid
-        } catch {
-            Diagnostics.report(error, area: "health.written")
-            return nil
-        }
+        return try await query.result(for: store).first?.uuid
     }
 }

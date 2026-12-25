@@ -30,7 +30,7 @@ struct NextTimeCard: View {
                 .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
                 .foregroundStyle(Palette.ink)
             if !next.because.isEmpty {
-                Text(verbatim: next.because)
+                Text(verbatim: EffortScale.current.reworded(next.because))
                     .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }

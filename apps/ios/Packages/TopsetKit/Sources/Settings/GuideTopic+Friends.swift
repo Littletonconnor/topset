@@ -11,21 +11,21 @@ extension GuideTopic {
         [
             GuideTopic(
                 id: "add-friend", symbol: "person.badge.plus", lift: "kettlebell-swing", title: "Add a friend",
-                text: "Send your link. Once they accept, you see each other's week and can challenge each other.",
+                text: "Send your link. Once they accept, you see each other's workouts and can challenge each other.",
                 place: "You › Friends",
                 picture: .rows([
-                    GuideRow(lead: .person("Maya"), title: "Maya", detail: "2 of 4 days this week"),
-                    GuideRow(lead: .person("Ana"), title: "Ana", detail: "3 of 3 days this week"),
+                    GuideRow(lead: .person("Maya"), title: "Maya", detail: "Push, yesterday"),
+                    GuideRow(lead: .person("Ana"), title: "Ana", detail: "Legs, Monday"),
                     GuideRow(lead: .symbol("person.badge.plus"), title: "Invite a friend"),
                 ])),
             GuideTopic(
-                id: "bar-and-trail", symbol: "person.2", lift: "deadlift", title: "See your friends' week",
+                id: "bar-and-trail", symbol: "person.2", lift: "deadlift", title: "See your friends' workouts",
                 text:
-                    "Everyone counts against their own plan, so 3 days against 5 is fair. Walks and runs move you all up one trail. Both start again on Monday.",
+                    "Each friend has a dot for every workout in the last 3 months. Tap a friend to see their lifts. Walks and runs move you all up one trail, which starts again on Monday.",
                 place: "Today › Friends",
                 picture: .rows([
-                    GuideRow(lead: .person("You"), title: "You", trail: .value("2 of 4")),
-                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("3 of 4")),
+                    GuideRow(lead: .person("Maya"), title: "Maya", detail: "Push, yesterday"),
+                    GuideRow(lead: .person("Ana"), title: "Ana", detail: "Legs, Monday"),
                     GuideRow(lead: .symbol("figure.walk"), title: "The trail", trail: .value("23 \(miles)")),
                 ])),
         ]

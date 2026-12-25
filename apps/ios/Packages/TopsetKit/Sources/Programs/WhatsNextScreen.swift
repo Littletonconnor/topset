@@ -123,7 +123,8 @@ public struct WhatsNextScreen: View {
         ) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: change.line).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
-                Text(verbatim: change.reason).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                Text(verbatim: EffortScale.current.reworded(change.reason)).font(.topsetFootnote).foregroundStyle(
+                    Palette.ink2)
             }
         }
         .padding(.horizontal, Space.s4)

@@ -110,7 +110,7 @@ struct MonthView: View {
             return
         }
         let isThisMonth = grid.interval.contains(.now)
-        let week = HistoryCounts(thisWeek.map(\.startedAt), now: .now).week
+        let week = HistoryCounts.week(thisWeek.map(\.startedAt), now: .now)
         summary = MonthSummary(days: trained.count, week: isThisMonth ? week : nil, month: grid.interval.start)
     }
 

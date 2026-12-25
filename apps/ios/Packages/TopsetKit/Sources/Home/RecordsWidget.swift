@@ -73,7 +73,7 @@ struct VolumeWidget: View {
         .contentShape(.rect)
         .onTapGesture { explaining = true }
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint(Text("Explains what counts as a hard set"))
+        .accessibilityHint(Text("Explains which sets count"))
         .sheet(isPresented: $explaining) { InfoSheet(.weeklySets) }
     }
 
@@ -150,7 +150,7 @@ struct VolumeBar: View {
     }
 
     private var label: Text {
-        Text("\(volume.group), hard sets: \(Self.amount(volume))")
+        Text("\(volume.group), sets: \(Self.amount(volume))")
     }
 
     private var bar: some View {

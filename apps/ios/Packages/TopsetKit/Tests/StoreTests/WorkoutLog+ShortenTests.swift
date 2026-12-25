@@ -72,7 +72,7 @@ struct WorkoutLogShortenTests {
 
     @Test("a workout done again in less time comes back whole the next time")
     func againIsWhole() throws {
-        func log(all workout: Workout, at date: Date) {
+        func finishAll(_ workout: Workout, at date: Date) {
             for set in workout.exercises.flatMap(\.orderedSets) {
                 log.update(set, loadLb: 100, reps: 8)
                 log.log(set, via: .row, restSeconds: 0, at: date)
@@ -80,10 +80,10 @@ struct WorkoutLogShortenTests {
             _ = log.finish(workout, at: date)
         }
         let first = log.start(ShortWorkoutTests.upper, for: nil, at: .now.addingTimeInterval(-7 * 86_400))
-        log(all: first, at: .now.addingTimeInterval(-7 * 86_400))
+        finishAll(first, at: .now.addingTimeInterval(-7 * 86_400))
         let short = try #require(log.again(first, for: nil, at: .now.addingTimeInterval(-86_400), minutes: 20))
         #expect(short.exercises.count < 5)
-        log(all: short, at: .now.addingTimeInterval(-86_400))
+        finishAll(short, at: .now.addingTimeInterval(-86_400))
         let next = try #require(log.nextAgain(from: [short, first], for: nil))
         #expect(next.workoutID == first.id)
         #expect(next.day.prescriptions.count == 5)

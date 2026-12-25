@@ -73,7 +73,7 @@ struct RunScreen: View {
     }
 
     private var subtitle: String {
-        let day = run.startedAt.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute())
+        let day = run.startedAt.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute())
         guard let source = run.source else { return day }
         return "\(day) · \(source)"
     }

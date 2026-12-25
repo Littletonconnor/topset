@@ -24,7 +24,6 @@ public final class HealthService {
     /// Days read on each refresh: readiness's 30-day baseline, today, and a margin.
     static let days = 35
 
-    public private(set) var lastRead: Date?
     /// True once the lifter has seen Health's own permission sheet.
     public private(set) var hasAsked: Bool
     let store = HKHealthStore()
@@ -119,7 +118,6 @@ public final class HealthService {
         let runs = await importRuns(since: now.addingTimeInterval(-Double(Self.days) * 86_400), now: now)
         await exportWorkouts(since: now.addingTimeInterval(-7 * 86_400))
         await exportBody()
-        lastRead = now
         return changed + runs
     }
 

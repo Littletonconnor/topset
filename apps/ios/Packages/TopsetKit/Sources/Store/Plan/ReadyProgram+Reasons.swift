@@ -72,7 +72,7 @@ extension ReadyProgram {
         let isNew = input.experience == .new
         return ReadyPrograms.Reason(
             title: isNew
-                ? String(localized: "8 or more hard sets a week") : String(localized: "10 or more hard sets a week"),
+                ? String(localized: "8 or more sets a week") : String(localized: "10 or more sets a week"),
             text: isNew
                 ? String(localized: "For every big muscle. Plenty for a first program.")
                 : String(localized: "For every big muscle. Enough to grow all of them at once."))
