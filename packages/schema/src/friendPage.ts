@@ -1,0 +1,53 @@
+// A friend's page: them beside the reader, every lift they do and their
+// workouts, each filtered by the friend's sharing switches.
+import { z } from "zod";
+import { HeadToHead, TrophyCount } from "./challengeParts.ts";
+import { Friend, FriendWorkout, LiftLevelName } from "./friends.ts";
+import { Lb, LocalDate } from "./primitives.ts";
+
+export const SharedLift = z.object({
+  exercise_id: z.string(),
+  mine: LiftLevelName.nullable(),
+  theirs: LiftLevelName.nullable(),
+  /** Percent each one's est. max rose in 12 weeks; null with no set 12 weeks ago. */
+  my_gain_pct: z.number().nullable().default(null),
+  their_gain_pct: z.number().nullable().default(null),
+  /** Both train it often and hard enough to race on it. */
+  can_race: z.boolean().default(false),
+});
+
+/** One of a friend's lifts, as a row of the list on their page. */
+export const TrainedLift = z.object({
+  exercise_id: z.string(),
+  /** The day they last trained it, only when the friend shares days. */
+  last_date: LocalDate.nullable(),
+  /** The latest est. max, only when the friend shares weights. */
+  e1rm_lb: Lb.nullable(),
+  /** Percent the est. max rose in 12 weeks; null with no set 12 weeks ago. */
+  gain_pct: z.number().nullable(),
+});
+
+export const FriendPage = z.object({
+  friend: Friend,
+  /** Weeks and duels between the reader and this friend. */
+  record: HeadToHead,
+  /** This friend's trophy case. */
+  trophies: z.array(TrophyCount),
+  /** Days trained last calendar month; null when they don't share days. */
+  last_month_days: z.number().int().nullable(),
+  lifts: z.array(SharedLift),
+  /**
+   * Every weighted lift this friend trained in the last 12 weeks; empty while they keep their strength
+   * private. The last one trained comes first, or A to Z while they keep their days private.
+   */
+  trained: z.array(TrainedLift).default([]),
+  workouts: z.array(FriendWorkout),
+  /** Runs the reader and this friend ran together this month, and their distance; null before any. */
+  runs_together: z
+    .object({ runs: z.number().int().min(1), metres: z.number() })
+    .nullable()
+    .default(null),
+});
+
+export type TrainedLift = z.infer<typeof TrainedLift>;
+export type FriendPage = z.infer<typeof FriendPage>;

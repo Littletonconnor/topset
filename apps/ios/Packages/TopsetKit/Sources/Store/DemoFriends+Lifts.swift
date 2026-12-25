@@ -6,7 +6,20 @@ extension DemoFriends {
     static let bench = "barbell-bench-press"
 
     /// The lifts each friend shows.
-    static let lifts = [riley.id: [bench, "back-squat"], maya.id: [bench], jo.id: [bench]]
+    static let lifts = [
+        riley.id: [bench, "back-squat", "barbell-row", "overhead-press", "romanian-deadlift", "lat-pulldown"],
+        maya.id: [bench], jo.id: [bench],
+    ]
+
+    /// Riley's lifts as rows of the list on their page, in percent.
+    var rileyLifts: [JSON] {
+        let figures: [(ago: Int, gain: Double?)] = [(0, 2.6), (2, 3.1), (3, 4.5), (4, 0), (6, nil), (9, -1.2)]
+        return zip(Self.lifts[Self.riley.id] ?? [], figures).map { id, figure in
+            var json: JSON = ["exercise_id": id, "last_date": ago(figure.ago)]
+            if let gain = figure.gain { json["gain_pct"] = gain }
+            return json
+        }
+    }
 
     var benchLifts: FriendLiftsRecord? {
         read([

@@ -4,42 +4,39 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What a friend's lift shows under its picture: their dots in their colour with the
-/// lifter's own in grey behind, then their last time and level. In percent
-/// while the friend keeps weights private.
+/// A friend's lift, laid out as the lifter's own page is: the level, the
+/// chart, last time, how to do it and every workout, all of it the friend's.
+/// In percent while they keep weights private.
 struct FriendLiftPage: View {
     let exerciseID: String
     let friend: FriendRecord
-    /// The friend's own colour.
-    let color: PlateColor
+    /// "Justin’s Back Squat".
+    let title: String
     /// How asking the server went, for when the phone has nothing to draw.
     let outcome: FriendLiftsRead
     let onRetry: () -> Void
-    /// The lifter's own workouts with the lift.
-    let history: ExerciseHistory
 
     @Query private var stored: [FriendLiftsState]
     @State private var period: ExerciseScreen.Period = .sixMonths
     @State private var lift: FriendLift?
     /// The phone has none of this friend's workouts on the lift.
     @State private var isMissing = false
-    @State private var sharesWeights = true
     @State private var selected: LiftDots.Dot?
+    @State private var showsWorkouts = false
 
     init(
-        exerciseID: String, friend: FriendRecord, color: PlateColor, history: ExerciseHistory,
-        outcome: FriendLiftsRead, onRetry: @escaping () -> Void
+        exerciseID: String, friend: FriendRecord, title: String, outcome: FriendLiftsRead,
+        onRetry: @escaping () -> Void
     ) {
         self.exerciseID = exerciseID
         self.friend = friend
-        self.color = color
-        self.history = history
+        self.title = title
         self.outcome = outcome
         self.onRetry = onRetry
         _stored = Query(filter: #Predicate<FriendLiftsState> { $0.id == exerciseID })
     }
 
-    /// What the charts are worked out from.
+    /// What the chart is worked out from.
     private struct Asked: Equatable {
         let friendID: String
         let period: ExerciseScreen.Period
@@ -48,20 +45,24 @@ struct FriendLiftPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
+            FriendLiftHeader(
+                exerciseID: exerciseID, title: title, level: lift?.level, isRead: lift != nil || isMissing)
             if let lift {
                 LiftDotsCard(
                     // A friend's workouts go back 6 months.
-                    period: $period, periods: [.threeMonths, .sixMonths], lift: lift.theirs, behind: lift.own,
-                    color: color.line, selected: $selected)
-                facts(lift)
-                if let note = Self.note(friend.firstName, weights: sharesWeights, own: lift.own != nil) {
-                    Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                        .padding(.horizontal, Space.s1)
-                }
+                    period: $period, periods: [.threeMonths, .sixMonths], lift: lift.theirs,
+                    selected: $selected)
+                if let last = lift.workouts.first { FriendLastTime(last: last) }
+                GuideRow(exerciseID: exerciseID)
+                AllRow(label: SessionNoun.workout.all(lift.workouts.count)) { showsWorkouts = true }
+                    .cardSurface()
             } else if isMissing {
                 FriendLiftMissing(
                     name: friend.firstName, lift: Catalog.name(exerciseID), outcome: outcome, onRetry: onRetry)
             }
+        }
+        .navigationDestination(isPresented: $showsWorkouts) {
+            FriendLiftWorkouts(exerciseID: exerciseID, title: title, workouts: lift?.workouts ?? [])
         }
         .task(id: Asked(friendID: friend.athleteID, period: period, readAt: stored.first?.updatedAt)) { await load() }
     }
@@ -72,45 +73,11 @@ struct FriendLiftPage: View {
             isMissing = true
             return
         }
-        let fresh = await FriendLift.make(record, own: history, since: period.start())
-        // Cancelled when another face is tapped, so a slow one never lands late.
+        let fresh = await FriendLift.make(record, since: period.start())
+        // Cancelled when the range changes, so a slow one never lands late.
         guard !Task.isCancelled else { return }
-        sharesWeights = record.weights
         selected = nil
         isMissing = false
         lift = fresh
-    }
-
-    @ViewBuilder
-    private func facts(_ lift: FriendLift) -> some View {
-        let rows = [
-            (title: String(localized: "Last time"), value: lift.lastTime),
-            (title: String(localized: "Level"), value: lift.level),
-        ].filter { $0.value != nil }
-        if !rows.isEmpty {
-            VStack(spacing: 0) {
-                ForEach(rows, id: \.title) { row in
-                    if row.title != rows.first?.title { Divider().padding(.leading, Space.s4) }
-                    LabeledContent {
-                        Text(verbatim: row.value ?? "").font(.topsetHeadline).monospacedDigit()
-                            .foregroundStyle(Palette.ink)
-                    } label: {
-                        Text(verbatim: row.title).font(.topsetBody).foregroundStyle(Palette.ink)
-                    }
-                    .padding(.horizontal, Space.s4)
-                    .frame(minHeight: 52)
-                }
-            }
-            .cardSurface()
-        }
-    }
-
-    /// "Your own dots are grey. Riley keeps weights private, so this is in percent."
-    static func note(_ name: String, weights: Bool, own: Bool) -> String? {
-        let lines = [
-            own ? String(localized: "Your own dots are grey.") : nil,
-            weights ? nil : String(localized: "\(name) keeps weights private, so this is in percent."),
-        ].compactMap { $0 }
-        return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 }

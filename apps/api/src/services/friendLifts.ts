@@ -3,6 +3,7 @@
 // days and strength; their weights only while they share those too.
 import type { FriendLiftHistory, FriendLifts } from "@topset/schema/friendLifts.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
+import type { TrainedLift } from "@topset/schema/friendPage.ts";
 import type { FriendSharing } from "@topset/schema/friends.ts";
 import type { CatalogExerciseID } from "@topset/schema/ids.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
@@ -33,6 +34,25 @@ export function liftsToCompare(lifter: Lifter): string[] {
   return [...lifter.history]
     .filter(([id, exposures]) => showsLoad(id) && exposures.some((e) => e.e1rm_lb !== null && e.local_date >= from))
     .map(([id]) => id);
+}
+
+/** Every lift the friend shows as a row of the list on their page: whichever they trained last first, or A to Z when that would tell their days. */
+export function trainedLifts(lifter: Lifter, shares: FriendSharing): TrainedLift[] {
+  if (!shares.strength) {
+    return [];
+  }
+  const rows = liftsToCompare(lifter).map((id): TrainedLift => {
+    const exposures = lifter.history.get(id) ?? [];
+    return {
+      exercise_id: id,
+      last_date: shares.days ? (exposures.at(-1)?.local_date ?? null) : null,
+      e1rm_lb: shares.weights ? (exposures.findLast((e) => e.e1rm_lb !== null)?.e1rm_lb ?? null) : null,
+      gain_pct: gainOf(lifter, id),
+    };
+  });
+  return rows.toSorted(
+    (a, b) => (b.last_date ?? "").localeCompare(a.last_date ?? "") || a.exercise_id.localeCompare(b.exercise_id),
+  );
 }
 
 const gainFrom = (start: number | null, e1rm: number | null): number | null =>

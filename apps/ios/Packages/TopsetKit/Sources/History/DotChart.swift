@@ -11,8 +11,6 @@ import Training
 struct DotChart: View {
     let lift: LiftDots
     var color = Palette.statusUp
-    /// A second lifter's dots, drawn small and grey behind these.
-    var behind: LiftDots?
     @Binding var selected: LiftDots.Dot?
 
     static let height: CGFloat = 200
@@ -20,13 +18,12 @@ struct DotChart: View {
     @State private var touched: Date?
 
     var body: some View {
-        let range = Self.union(lift.dates, behind?.dates) ?? Date.now...Date.now
+        let range = lift.dates ?? Date.now...Date.now
         let isFewDays = ChartTicks.isFewDays(range)
         let dates = isFewDays ? ChartTicks.wholeDays(range) : range
         let isLong = range.upperBound.timeIntervalSince(range.lowerBound) > 60 * 86_400
         return Chart {
-            if let behind { marks(behind, name: "behind", color: Palette.ink3, size: 12) }
-            marks(lift, name: "own", color: color, size: Self.dotSize(lift.dots.count))
+            marks
             ForEach(lift.labelled) { dot in
                 PointMark(x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value))
                     .symbolSize(0)
@@ -43,7 +40,7 @@ struct DotChart: View {
             }
         }
         .chartXSelection(value: $touched)
-        .chartYScale(domain: TrendChart.domain(Self.union(lift.values, behind?.values) ?? 0...1))
+        .chartYScale(domain: TrendChart.domain(lift.values ?? 0...1))
         .modifier(DateScale(dates: dates))
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
@@ -68,26 +65,19 @@ struct DotChart: View {
     }
 
     @ChartContentBuilder
-    private func marks(_ lift: LiftDots, name: String, color: Color, size: CGFloat) -> some ChartContent {
+    private var marks: some ChartContent {
+        let size = Self.dotSize(lift.dots.count)
         ForEach(lift.line) { dot in
-            LineMark(
-                x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value), series: .value("Lifter", name)
-            )
-            .interpolationMethod(lift.measure.isSteady ? .stepEnd : .linear)
-            .foregroundStyle(color.opacity(0.45))
-            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            LineMark(x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value))
+                .interpolationMethod(lift.measure.isSteady ? .stepEnd : .linear)
+                .foregroundStyle(color.opacity(0.45))
+                .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
         ForEach(lift.dots) { dot in
             PointMark(x: .value("Date", dot.date), y: .value(lift.measure.title, dot.value))
                 .foregroundStyle(color.opacity(dot.isLight ? 0.4 : 1))
                 .symbolSize(size)
         }
-    }
-
-    /// The range both fit in; the one there is when the other has none.
-    static func union<Bound>(_ first: ClosedRange<Bound>?, _ second: ClosedRange<Bound>?) -> ClosedRange<Bound>? {
-        guard let first, let second else { return first ?? second }
-        return min(first.lowerBound, second.lowerBound)...max(first.upperBound, second.upperBound)
     }
 
     /// Big dots for a few workouts, small ones for years of them, so they stay apart.

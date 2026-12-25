@@ -36256,6 +36256,66 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/TrainedLift`.
+        package struct TrainedLift: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TrainedLift/exercise_id`.
+            package var exerciseId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/TrainedLift/last_date`.
+            package var lastDate: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TrainedLift/e1rm_lb`.
+            package var e1rmLb: Components.Schemas.Lb?
+            /// - Remark: Generated from `#/components/schemas/TrainedLift/gain_pct`.
+            package var gainPct: Swift.Double?
+            /// Creates a new `TrainedLift`.
+            ///
+            /// - Parameters:
+            ///   - exerciseId:
+            ///   - lastDate:
+            ///   - e1rmLb:
+            ///   - gainPct:
+            package init(
+                exerciseId: Swift.String,
+                lastDate: Swift.String? = nil,
+                e1rmLb: Components.Schemas.Lb? = nil,
+                gainPct: Swift.Double? = nil
+            ) {
+                self.exerciseId = exerciseId
+                self.lastDate = lastDate
+                self.e1rmLb = e1rmLb
+                self.gainPct = gainPct
+            }
+            package enum CodingKeys: String, CodingKey {
+                case exerciseId = "exercise_id"
+                case lastDate = "last_date"
+                case e1rmLb = "e1rm_lb"
+                case gainPct = "gain_pct"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.exerciseId = try container.decode(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.lastDate = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .lastDate
+                )
+                self.e1rmLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .e1rmLb
+                )
+                self.gainPct = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .gainPct
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "exercise_id",
+                    "last_date",
+                    "e1rm_lb",
+                    "gain_pct"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/FriendPage`.
         package struct FriendPage: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/FriendPage/friend`.
@@ -36268,6 +36328,8 @@ extension Components {
             package var lastMonthDays: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/FriendPage/lifts`.
             package var lifts: [Components.Schemas.SharedLift]
+            /// - Remark: Generated from `#/components/schemas/FriendPage/trained`.
+            package var trained: [Components.Schemas.TrainedLift]
             /// - Remark: Generated from `#/components/schemas/FriendPage/workouts`.
             package var workouts: [Components.Schemas.FriendWorkout]
             /// - Remark: Generated from `#/components/schemas/FriendPage/runs_together`.
@@ -36318,6 +36380,7 @@ extension Components {
             ///   - trophies:
             ///   - lastMonthDays:
             ///   - lifts:
+            ///   - trained:
             ///   - workouts:
             ///   - runsTogether:
             package init(
@@ -36326,6 +36389,7 @@ extension Components {
                 trophies: [Components.Schemas.TrophyCount],
                 lastMonthDays: Swift.Int? = nil,
                 lifts: [Components.Schemas.SharedLift],
+                trained: [Components.Schemas.TrainedLift],
                 workouts: [Components.Schemas.FriendWorkout],
                 runsTogether: Components.Schemas.FriendPage.RunsTogetherPayload? = nil
             ) {
@@ -36334,6 +36398,7 @@ extension Components {
                 self.trophies = trophies
                 self.lastMonthDays = lastMonthDays
                 self.lifts = lifts
+                self.trained = trained
                 self.workouts = workouts
                 self.runsTogether = runsTogether
             }
@@ -36343,6 +36408,7 @@ extension Components {
                 case trophies
                 case lastMonthDays = "last_month_days"
                 case lifts
+                case trained
                 case workouts
                 case runsTogether = "runs_together"
             }
@@ -36368,6 +36434,10 @@ extension Components {
                     [Components.Schemas.SharedLift].self,
                     forKey: .lifts
                 )
+                self.trained = try container.decode(
+                    [Components.Schemas.TrainedLift].self,
+                    forKey: .trained
+                )
                 self.workouts = try container.decode(
                     [Components.Schemas.FriendWorkout].self,
                     forKey: .workouts
@@ -36382,6 +36452,7 @@ extension Components {
                     "trophies",
                     "last_month_days",
                     "lifts",
+                    "trained",
                     "workouts",
                     "runs_together"
                 ])

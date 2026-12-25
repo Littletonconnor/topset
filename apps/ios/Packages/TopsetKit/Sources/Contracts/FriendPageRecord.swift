@@ -36,11 +36,31 @@ extension SharedLiftRecord {
     }
 }
 
+/// One of a friend's lifts, as a row of the list on their page.
+public struct TrainedLiftRecord: Codable, Hashable, Sendable {
+    public var exerciseID: String
+    /// "2026-12-18", only when the friend shares days.
+    public var lastDate: String?
+    /// The latest est. max, only when the friend shares weights.
+    public var e1rmLb: Double?
+    /// Percent the est. max rose in 12 weeks; nil with no set 12 weeks ago.
+    public var gainPct: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case exerciseID = "exercise_id"
+        case lastDate = "last_date"
+        case e1rmLb = "e1rm_lb"
+        case gainPct = "gain_pct"
+    }
+}
+
 /// GET /v1/friends/{id}.
 public struct FriendPageRecord: Codable, Hashable, Sendable {
     public var friend: FriendRecord
     public var lastMonthDays: Int?
     public var lifts: [SharedLiftRecord]
+    /// Every lift the friend shows, the last trained first; nil in a copy saved before the list.
+    public var trained: [TrainedLiftRecord]?
     public var workouts: [FriendWorkoutRecord]
     /// Weeks and duels between the reader and this friend; nil in a copy saved before challenges.
     public var record: HeadToHeadRecord?
@@ -50,7 +70,7 @@ public struct FriendPageRecord: Codable, Hashable, Sendable {
     public var runsTogether: RunsTogetherCount?
 
     enum CodingKeys: String, CodingKey {
-        case friend, lifts, workouts, record, trophies
+        case friend, lifts, trained, workouts, record, trophies
         case lastMonthDays = "last_month_days"
         case runsTogether = "runs_together"
     }

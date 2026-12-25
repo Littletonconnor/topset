@@ -80,7 +80,7 @@ struct LiftDotsTests {
         let lift = dots([(0, 225), (7, 225), (35, 205)])
         #expect(lift.now == 205)
         let date = day(0).formatted(.dateTime.month(.abbreviated).day())
-        #expect(lift.change == .note("Your best is 225 lb, from \(date)"))
+        #expect(lift.change == .note("Best: 225 lb, from \(date)"))
         #expect(dots([(0, 225), (28, 230)]).change == .better("5 lb", since: since(0)))
     }
 

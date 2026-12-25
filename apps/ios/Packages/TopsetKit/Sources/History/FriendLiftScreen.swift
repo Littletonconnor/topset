@@ -11,16 +11,12 @@ public struct FriendLiftScreen: View {
     let exerciseID: String
     let friendID: String
 
-    @Environment(\.modelContext) private var context
     @Environment(SyncService.self) private var sync: SyncService?
     @Query private var states: [FriendsState]
     /// The friend, while they show this lift.
     @State private var friend: FriendRecord?
-    @State private var color = PlateColor.red
     /// Whether the phone's friends have been read, so nobody is called gone before that.
     @State private var hasRead = false
-    /// The lifter's own workouts with the lift, drawn behind.
-    @State private var history: ExerciseHistory?
     @State private var outcome = FriendLiftsRead.reading
     /// Goes up to ask the server again.
     @State private var attempt = 0
@@ -53,7 +49,6 @@ public struct FriendLiftScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.bg)
         .onChange(of: states.first?.version, initial: true) { read() }
-        .task(id: exerciseID) { history = await ExerciseHistoryQuery.load(exerciseID, from: context.container) }
         .task(id: attempt) {
             outcome = .reading
             let answer = await sync?.refreshFriendLifts(exerciseID) ?? .needsAccount
@@ -66,14 +61,9 @@ public struct FriendLiftScreen: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                SceneCard(
-                    exerciseID, title: Text(verbatim: title),
-                    detail: Catalog.exercise(exerciseID).map { Text(verbatim: $0.detail) }, size: .strip
-                )
-                .padding(.top, Space.s2)
-                if let friend, let history {
+                if let friend {
                     FriendLiftPage(
-                        exerciseID: exerciseID, friend: friend, color: color, history: history, outcome: outcome
+                        exerciseID: exerciseID, friend: friend, title: title, outcome: outcome
                     ) {
                         attempt += 1
                     }
@@ -81,6 +71,7 @@ public struct FriendLiftScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Space.s4)
+            .padding(.top, Space.s2)
             .padding(.bottom, Space.s6)
         }
         .titleOnScroll(title, after: 64)
@@ -97,7 +88,6 @@ public struct FriendLiftScreen: View {
     private func read() {
         let tab = states.first?.tab ?? .empty
         friend = Self.friend(friendID, showing: exerciseID, in: tab)
-        color = FriendRecord.places(tab.people)[friendID].map(PlateColor.init(place:)) ?? .red
         hasRead = true
     }
 

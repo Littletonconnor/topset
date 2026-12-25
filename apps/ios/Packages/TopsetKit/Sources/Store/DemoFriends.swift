@@ -113,7 +113,7 @@ extension DemoFriends {
                 ],
                 ["exercise_id": "barbell-row", "mine": "novice", "theirs": "intermediate", "can_race": false],
             ],
-            "workouts": [rileyWorkout] + rileyEarlier,
+            "trained": rileyLifts, "workouts": [rileyWorkout] + rileyEarlier,
             "record": ["won": 3, "lost": 2, "tied": 1],
             "trophies": trophies,
             "runs_together": ["runs": 2, "metres": 12_400],

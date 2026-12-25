@@ -22,7 +22,7 @@ nonisolated extension LiftDots {
         if measure == .gain { return .note(ExerciseScreen.since(first.date)) }
         if let best = bestBeforeBreak(dots, now: now, measure) {
             let day = best.date.formatted(.dateTime.month(.abbreviated).day())
-            return .note(String(localized: "Your best is \(text(best.value, measure)), from \(day)"))
+            return .note(String(localized: "Best: \(text(best.value, measure)), from \(day)"))
         }
         // Three weeks or more at one weight, and at least half the range: the news is that it holds.
         let sinceBetter = dots[((dots.lastIndex { beats($0.value, now, measure) } ?? -1) + 1)...]

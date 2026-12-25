@@ -3,28 +3,35 @@ import Foundation
 import Store
 import Training
 
-/// A friend's lift beside the lifter's own, both measured the same way: in
-/// weight when the friend shares it, and otherwise in percent of each one's
-/// first workout in the range. Plain values, tested without a screen.
+/// A friend's lift: in weight when they share it, and otherwise in percent of
+/// their first workout in the range. Plain values, tested without a screen.
 nonisolated struct FriendLift: Hashable, Sendable {
     let theirs: LiftDots
-    /// The lifter's own, drawn behind; nil with no workouts in the range.
-    let own: LiftDots?
-    /// "205 lb × 6"; nil while the friend keeps weights private.
-    let lastTime: String?
-    /// "Intermediate"; nil before a set heavy enough to tell.
-    let level: String?
+    /// Every workout of the last 6 months, newest first.
+    let workouts: [Workout]
+    /// Nil before a set heavy enough to tell.
+    let level: LiftLevel.Level?
+
+    /// One workout with the lift.
+    nonisolated struct Workout: Hashable, Sendable, Identifiable {
+        /// The day, "2026-12-18".
+        let id: String
+        let date: Date
+        /// Its heaviest set; nil while the friend keeps weights private.
+        let topSet: SetLine?
+        /// "+4.5%" on the first of them; nil when weights show, or the day gave no estimate.
+        let gain: String?
+    }
 
     private typealias Day = (id: String, date: Date, value: Double)
 
-    /// How each is turned into dots: a weight and reps, so an easy day reads as one for both.
+    /// How each is turned into dots: a weight and reps, so an easy day reads as one here too.
     private static let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
 
-    init(_ record: FriendLiftHistoryRecord, own history: ExerciseHistory, since start: Date, now: Date = .now) {
+    init(_ record: FriendLiftHistoryRecord, since start: Date, now: Date = .now) {
         let days = record.days.compactMap { day in
             LocalDate.date(from: day.localDate).map { (date: $0, day: day) }
         }
-        let mine: LiftDots
         if record.weights {
             theirs = LiftDots(
                 Self.history(
@@ -33,22 +40,19 @@ nonisolated struct FriendLift: Hashable, Sendable {
                     }.map { set, date, id in
                         (id: id, date: date, set: Self.set(set.loadLb, reps: set.reps, rpe: set.rpe))
                     }), since: start, now: now)
-            mine = LiftDots(history, since: start, now: now)
         } else {
             // 100 for the friend's first day here, so each day keeps its distance from the others.
             theirs = Self.gain(
                 days.compactMap { date, day in day.gainPct.map { (id: day.localDate, date: date, value: 100 + $0) } },
                 since: start, now: now)
-            mine = Self.gain(
-                history.sessions.reversed().compactMap { session in
-                    session.e1rmLb.map { (id: session.id, date: session.date, value: $0) }
-                }, since: start, now: now)
         }
-        own = mine.dots.isEmpty || mine.measure != theirs.measure ? nil : mine
-        lastTime = record.days.last?.topSet.map {
-            SetLine([Self.set($0.loadLb, reps: $0.reps, rpe: $0.rpe)]).text
+        workouts = days.reversed().map { date, day in
+            Workout(
+                id: day.localDate, date: date,
+                topSet: day.topSet.map { SetLine([Self.set($0.loadLb, reps: $0.reps, rpe: $0.rpe)]) },
+                gain: record.weights ? nil : day.gainPct.map(LiftDots.Measure.gain.number))
         }
-        level = record.level.flatMap(LiftLevel.Level.init(rawValue:)).map(StrengthText.levelName)
+        level = record.level.flatMap(LiftLevel.Level.init(rawValue:))
     }
 
     private static func set(_ load: Double, reps: Int, rpe: Int?) -> SetInput {
@@ -75,11 +79,9 @@ nonisolated struct FriendLift: Hashable, Sendable {
 }
 
 nonisolated extension FriendLift {
-    /// Builds both charts off the main actor.
+    /// Builds the chart off the main actor.
     @concurrent
-    static func make(
-        _ record: FriendLiftHistoryRecord, own history: ExerciseHistory, since start: Date
-    ) async -> FriendLift {
-        FriendLift(record, own: history, since: start)
+    static func make(_ record: FriendLiftHistoryRecord, since start: Date) async -> FriendLift {
+        FriendLift(record, since: start)
     }
 }

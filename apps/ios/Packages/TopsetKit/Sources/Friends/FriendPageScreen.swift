@@ -4,9 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: their last three months over yours, the workouts they did,
-/// then you and them side by side and the lifts you both do. Opens from the last copy on the
-/// phone and reads a fresh one behind it. The ⋯ menu holds Remove friend,
+/// A friend's page: their last three months over yours, the lifts and workouts they did,
+/// then you and them side by side. Opens from the last copy on the phone and reads a fresh one behind it. The ⋯ menu holds Remove friend,
 /// Block and Report; Challenge starts one with them.
 struct FriendPageScreen: View {
     let friendID: String
@@ -43,6 +42,9 @@ struct FriendPageScreen: View {
                             FriendMonthsCard(
                                 name: friend.firstName, color: week.colors[friendID] ?? .red, weeks: months)
                         }
+                    }
+                    FriendLiftsSection(friend: friend, lifts: page?.trained ?? [])
+                    if friend.week != nil {
                         FriendWorkoutsSection(friendID: friendID, workouts: page?.workouts ?? [])
                     }
                     YouAndFriend(
@@ -50,10 +52,7 @@ struct FriendPageScreen: View {
                         sharesDays: friend.week != nil, record: page?.record,
                         lines: [FriendsText.since(friend.friendsSince), RanWithText.together(page?.runsTogether)]
                             .compactMap { $0 })
-                    if let page {
-                        SharedLiftsCard(lifts: page.lifts, friend: friend)
-                        TrophyCase(trophies: page.trophies ?? [])
-                    }
+                    TrophyCase(trophies: page?.trophies ?? [])
                 }
             }
             .padding(.horizontal, Space.s4)

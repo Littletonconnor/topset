@@ -30,11 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **How a friend's lifts look from Friends** (since 25 Dec; thread
-      "Match friends' lift pages to yours"; foot of the
-      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends)):
-      A · Every lift they do, like your own History (recommended), or B · The
-      lifts you both do, on the rack.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
@@ -119,7 +114,7 @@ On the next TestFlight build.
       a dot for every workout. Tap one for their workouts, then a workout for
       its lifts. Weights show only when they share them.
 - [ ] 🙋 **A friend's lift, from Friends** (since 25 Dec): on Friends, open a
-      friend, then a lift under Lifts you both do. Lifts in History are now
+      friend, then one of their Lifts, and check it loads. Lifts in History are now
       yours alone, with no faces to switch to.
 - [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
       and mileage challenges"): in Strava, go to Settings › Manage Apps and

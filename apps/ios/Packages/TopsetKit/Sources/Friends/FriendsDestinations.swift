@@ -14,6 +14,23 @@ public struct FriendLiftRoute: Hashable {
     public let friendID: String
 }
 
+/// How Friends opens a friend's lift, a page another feature draws. The app sets it once,
+/// over its tabs and every sheet a friend's page can open in.
+public struct FriendLiftLink {
+    let page: (FriendLiftRoute) -> AnyView
+
+    public init(page: @escaping (FriendLiftRoute) -> AnyView) { self.page = page }
+}
+
+extension EnvironmentValues {
+    @Entry public var friendLiftLink: FriendLiftLink?
+}
+
+/// Every lift a friend does, pushed from their page.
+struct FriendLiftsRoute: Hashable {
+    let friendID: String
+}
+
 /// One of a friend's workouts, pushed from their page.
 struct FriendWorkoutRoute: Hashable {
     let workout: FriendWorkoutRecord
@@ -24,12 +41,16 @@ struct FriendWorkoutsRoute: Hashable {
     let friendID: String
 }
 
-/// What a friend's page pushes about their workouts, for every stack that shows the page.
-struct FriendWorkoutDestinations: ViewModifier {
+/// What a friend's page pushes about their lifts and workouts, for every stack that shows the page.
+struct FriendPageDestinations: ViewModifier {
+    @Environment(\.friendLiftLink) private var lift
+
     func body(content: Content) -> some View {
         content
             .navigationDestination(for: FriendWorkoutRoute.self) { FriendWorkoutScreen(workout: $0.workout) }
             .navigationDestination(for: FriendWorkoutsRoute.self) { FriendWorkoutsScreen(friendID: $0.friendID) }
+            .navigationDestination(for: FriendLiftsRoute.self) { FriendLiftsScreen(friendID: $0.friendID) }
+            .navigationDestination(for: FriendLiftRoute.self) { lift?.page($0) }
     }
 }
 
@@ -40,7 +61,6 @@ struct FriendsDestinations: ViewModifier {
     let onSignIn: () -> Void
     let onTrackRun: () -> Void
     let onStartWorkout: () -> Void
-    let lift: (FriendLiftRoute) -> AnyView
 
     func body(content: Content) -> some View {
         content
@@ -49,8 +69,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }
-            .modifier(FriendWorkoutDestinations())
-            .navigationDestination(for: FriendLiftRoute.self) { lift($0) }
+            .modifier(FriendPageDestinations())
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(
                     raceID: route.raceID, sync: sync, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout)

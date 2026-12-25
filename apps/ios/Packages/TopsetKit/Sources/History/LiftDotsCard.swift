@@ -10,8 +10,7 @@ struct LiftDotsCard: View {
     /// The ranges to offer; the control goes when there is nothing to choose.
     let periods: [ExerciseScreen.Period]
     let lift: LiftDots
-    /// The lifter's own dots behind a friend's, and the friend's colour.
-    var behind: LiftDots?
+    /// Green for the lifter's own; a friend's or a kind of cardio's otherwise.
     var color = Palette.statusUp
     /// The fewest dots worth a chart.
     var fewest = 1
@@ -32,8 +31,7 @@ struct LiftDotsCard: View {
                     if let selected { day(selected) }
                 }
                 if lift.dots.count >= fewest {
-                    DotChart(
-                        lift: lift, color: color, behind: behind, selected: $selected)
+                    DotChart(lift: lift, color: color, selected: $selected)
                 }
             }
         }

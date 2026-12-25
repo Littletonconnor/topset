@@ -1,6 +1,6 @@
 // How far back a friend's workouts go: a dot a day for 13 weeks, their page
 // for three months, the tab for two weeks, and no days from someone who hides them.
-import { FriendPage } from "@topset/schema/friends.ts";
+import { FriendPage } from "@topset/schema/friendPage.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
