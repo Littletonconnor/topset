@@ -14,18 +14,30 @@ struct BodyScreen: View {
 
     @Query(BodyQuery.entries()) private var rows: [BodyMetric]
     @State private var logging: MetricKind?
+    @State private var goal: WeightGoal?
+    @State private var held: [HeldLift] = []
+    @State private var opened: WeightFlow.Page?
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         let weight = BodyQuery.days(.bodyweightLb, in: rows)
         Form {
-            SceneSection(
-                SceneCard(
-                    "bodyweight-squat",
-                    title: weight.isEmpty
-                        ? Text("Weigh in, then watch the trend") : Text("Watch the trend, not the day"),
-                    detail: weight.isEmpty ? nil : Text("Weighed on ^[\(weight.count) day](inflect: true)")))
+            // The trail is the picture once there is a goal.
+            if goal == nil || weight.isEmpty {
+                SceneSection(
+                    SceneCard(
+                        "bodyweight-squat",
+                        title: weight.isEmpty
+                            ? Text("Weigh in, then watch the trend") : Text("Watch the trend, not the day"),
+                        detail: weight.isEmpty ? nil : Text("Weighed on ^[\(weight.count) day](inflect: true)")))
+            }
             if weight.isEmpty {
                 firstWeighIn
+            } else if let goal, let trend = BodyQuery.trend(weight), let newest = weight.first {
+                WeightGoalSections(
+                    read: WeightTrailRead(goal, days: weight), trend: trend, lastLogged: newest.measuredAt,
+                    held: held
+                ) { opened = $0 }
             } else {
                 weightSections(weight)
             }
@@ -43,6 +55,17 @@ struct BodyScreen: View {
         .sheet(item: $logging) { kind in
             LogBodySheet(primary: kind, permissions: permissions)
         }
+        .sheet(item: $opened, onDismiss: { goal = WeightGoal.read() }) { page in
+            WeightFlow(page) { opened = nil }
+        }
+        .onAppear { goal = WeightGoal.read() }
+        .task(id: goal) {
+            held = []
+            guard let goal, goal.direction == .lose,
+                let plan = ProgramBook(context: context).activeProgram()?.current?.plan
+            else { return }
+            held = await HeldLift.read(goal, in: plan, container: context.container)
+        }
     }
 
     /// One card: the 7-day average, its chart once there are two days, then
@@ -56,6 +79,12 @@ struct BodyScreen: View {
                     if days.count > 1 { BodyChart(kind: .bodyweightLb, days: days) }
                 }
                 .padding(.vertical, Space.s2)
+            }
+            Button {
+                opened = .pick
+            } label: {
+                SettingsLabel(
+                    "Gain, hold or lose", detail: "Pick one, and see if you’re on pace", symbol: "flag")
             }
             NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
                 Text("Every weigh-in")

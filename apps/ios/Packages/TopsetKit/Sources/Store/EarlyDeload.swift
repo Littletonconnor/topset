@@ -53,9 +53,11 @@ public struct EarlyDeload: Hashable, Sendable {
 extension WorkoutLog {
     /// The early deload to offer today, or nil: fewer than two lifts stalled
     /// this week, the lifter already answered, or the program has a deload
-    /// this week or next.
-    public func earlyDeload(at date: Date = .now) -> EarlyDeload? {
-        guard let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date) else { return nil }
+    /// this week or next. While losing weight a flat lift is the win, not a stall.
+    public func earlyDeload(at date: Date = .now, defaults: UserDefaults = .standard) -> EarlyDeload? {
+        guard WeightGoal.running(defaults, at: date)?.direction != .lose,
+            let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date)
+        else { return nil }
         let descriptor = FetchDescriptor<ExerciseStats>(
             predicate: #Predicate { $0.stalledAt != nil }, sortBy: [SortDescriptor(\.exerciseID)])
         let stalled = (Diagnostics.attempt { try context.fetch(descriptor) } ?? []).filter { stats in

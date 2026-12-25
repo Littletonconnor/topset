@@ -244,7 +244,10 @@ included, without finding anything he wants fixed.** In this order:
       program that leaves one out gets an offer after a week.
 - [x] 🤖 Bring up a muscle: six weeks with more sets for one or two, while the
       rest hold on fewer.
-- [ ] 🤖 A plan for gaining, holding or losing weight.
+- [x] 🤖 **Gaining, holding or losing weight**: twelve weeks on a trail from
+      the lifter's own weigh-ins, with one change to eating when the pace is off
+      (Connor picked A · Your weight on a trail, 24 Dec). Try it with
+      `pnpm ios:run --seed gaining`.
 - [ ] 🤖 Each lifter's own number of sets for each muscle.
 - [ ] 🤖 "This hurts" on a lift mid-workout: swap it, ease back in over the
       next weeks, and remember it.

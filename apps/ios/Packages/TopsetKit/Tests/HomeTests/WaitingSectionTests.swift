@@ -51,4 +51,15 @@ struct WaitingSectionTests {
         #expect(item.title == "Your chest needs more sets")
         #expect(item.detail == "Barbell Bench Press stuck 3 weeks")
     }
+
+    @Test("body weight is offered to be picked, and read once its goal is over")
+    func weight() {
+        let offer = WaitingItem.weight(.offer) {}
+        #expect(offer.title == "What should your weight do?")
+        #expect(offer.button == "Pick")
+        let goal = WeightGoal(.hold, startLb: 180, advanced: false, at: .now.addingTimeInterval(-90 * 86_400))
+        let done = WaitingItem.weight(.done(WeightTrailRead(goal, days: []))) {}
+        #expect(done.title == "You held your weight")
+        #expect(done.detail == "12 weeks done. Pick what’s next")
+    }
 }

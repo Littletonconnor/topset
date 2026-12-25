@@ -36,6 +36,7 @@ extension HomeScreen {
         key.combine(insights.isEmpty)
         key.combine(checkInAnsweredAt)
         key.combine(checkInOpenedAt)
+        key.combine(weightChangedAt)
         return key.finalize()
     }
 

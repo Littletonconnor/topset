@@ -28,7 +28,8 @@ extension CheckInBuilder {
         input.gaps = CoachFixer.gaps(in: read.plan, for: ReadyProgram.Input(athlete: athlete).experience)
         input.focus = read.plan.focus.compactMap { Muscle(rawValue: $0)?.group }
         input.weight = weight(before: read.end)
-        input.losingOnPurpose = memory.isLosingOnPurpose(at: date)
+        let weightGoal = WeightGoal.running(defaults, at: date)
+        input.losingOnPurpose = weightGoal.map { $0.direction == .lose } ?? memory.isLosingOnPurpose(at: date)
         input.lifts = lifts(read, slots: slots)
         input.muscles = signals.muscles
         input.ratingShifts = signals.ratingShifts
@@ -37,6 +38,8 @@ extension CheckInBuilder {
         let bringUp = BringUpRun.current(for: read.program, defaults: defaults)
         input.waiting = memory.waiting(at: date) + (bringUp?.moved ?? [])
         input.declined = memory.declined(programID: read.program.id, at: date)
+        // A weight goal speaks up about eating itself.
+        if weightGoal != nil { input.declined.append("losing_weight") }
         let lighter = read.plan.deload?.weeks ?? []
         let fixer = CoachFixer(
             plan: read.plan, fit: .init(athlete: athlete), slots: slots,

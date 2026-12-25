@@ -57,7 +57,7 @@ Loads go in and come out in pounds. Text meant for a lifter is written in their 
 | Effort ratings   | `ratingOffset.ts`, `rpeCheck.ts`                                  | Do this lifter's ratings run easy or hard?                          |
 | Programs         | `programFit.ts`, `rampPlan.ts`, `blockReview.ts`, `blockGoals.ts` | Does a program fit the week, and what should the next block change? |
 | Reports          | `summary.ts`, `checkInHighlights.ts`, `flags.ts`, `adherence.ts`  | What happened in this period, and what needs a decision?            |
-| Body             | `readiness.ts`, `bodyTrend.ts`                                    | How recovered is the lifter, and where is body weight heading?      |
+| Body             | `readiness.ts`, `bodyTrend.ts`, `bodyPace.ts`                     | How recovered is the lifter, and where is body weight heading?      |
 | Comparisons      | `liftLevel.ts`, `wilks.ts`, `challengeScore.ts`, `milesScore.ts`  | How does a lifter compare with others, or do in a challenge?        |
 | Runs and carries | `measures.ts`, `runRecords.ts`                                    | How are time and distance read, and what are the best runs?         |
 | Exercise names   | `exerciseNameIndex.ts`                                            | Which catalog exercise does another app's name mean?                |

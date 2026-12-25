@@ -12,6 +12,8 @@ public struct BringUpResult: Hashable, Sendable {
         public let start: GoalSet
         public let now: GoalSet
         public var id: String { exerciseID }
+        /// At or above where it started, within a day's swing.
+        public var isHeld: Bool { BringUpResult.isHeld(now, from: start) }
     }
 
     /// One lift for each muscle that came up; none before it has sets on both ends.
@@ -39,11 +41,13 @@ public struct BringUpResult: Hashable, Sendable {
         self.lifts = lifts
         let others = run.starts.filter { id, _ in !run.muscles.contains { $0.isTrained(by: id) } }
         let read = others.compactMap { id, start in
-            now[id].map { (id: id, held: Self.size($0) >= Self.size(start) * Self.steady) }
+            now[id].map { (id: id, held: Self.isHeld($0, from: start)) }
         }
         held = read.count(where: \.held)
         slipped = read.filter { !$0.held }.map(\.id).sorted()
     }
+
+    private static func isHeld(_ now: GoalSet, from start: GoalSet) -> Bool { size(now) >= size(start) * steady }
 
     /// A set's worth: its estimated max, or its reps with no weight added.
     private static func size(_ set: GoalSet) -> Double { set.loadLb > 0 ? set.e1rm : Double(set.reps) }

@@ -23,6 +23,8 @@ public enum DemoSeed {
         case lastWeek = "last-week"
         /// Three weeks into a muscle program with a bench that won't move: Today asks to fix one thing.
         case stuck
+        /// week3 with four weeks of a weight goal behind them, gaining too fast: Today and Body say what to eat.
+        case gaining
         /// Setup just finished: a program that starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
@@ -66,7 +68,7 @@ public enum DemoSeed {
         // Health's page comes after a first workout, and these lifters are past theirs.
         profile.preferences(of: athlete).askedForHealth = true
         switch scenario {
-        case .week3, .kilograms, .midWorkout, .friends, .fullBar:
+        case .week3, .kilograms, .midWorkout, .friends, .fullBar, .gaining:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
         case .lastWeek:
@@ -91,6 +93,7 @@ public enum DemoSeed {
             logRuns(in: context, at: now)
         }
         addFriends(for: scenario, in: context, at: now)
+        if scenario == .gaining { gainTooFast(in: context, at: now) }
         if scenario == .kilograms {
             profile.setUnits(.kilograms, for: athlete)
         }

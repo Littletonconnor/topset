@@ -1,0 +1,550 @@
+{
+ "about": "bodyTarget and bodyPace: the pace to aim for as a share of body weight (gain 0.25% a week, fine from 0.1% to 0.5%, or 0.35% when advanced; hold 0, fine within 0.2%; lose 0.6%, fine from 0.3% to 1%), and the pace found by a least-squares line through the weigh-ins of the last 28 days, leaving out the first 7 days after the choice. It needs 5 weigh-ins over 14 days. Off pace only when the line is outside the fine range by more than its standard error. Calories are 500 a day for each lb a week off the aim, to the nearest 50, from 100 to 500, or at most 300 off while losing. Worked by hand.",
+ "targets": [
+  {
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": false,
+   "expected": {
+    "aim_lb_week": 0.5,
+    "low_lb_week": 0.2,
+    "high_lb_week": 1
+   }
+  },
+  {
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": true,
+   "expected": {
+    "aim_lb_week": 0.5,
+    "low_lb_week": 0.2,
+    "high_lb_week": 0.7
+   }
+  },
+  {
+   "direction": "hold",
+   "weight_lb": 150,
+   "advanced": false,
+   "expected": {
+    "aim_lb_week": 0,
+    "low_lb_week": -0.3,
+    "high_lb_week": 0.3
+   }
+  },
+  {
+   "direction": "lose",
+   "weight_lb": 200,
+   "advanced": true,
+   "expected": {
+    "aim_lb_week": -1.2,
+    "low_lb_week": -2,
+    "high_lb_week": -0.6
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "four weigh-ins are too few",
+   "why": "Weekly weigh-ins from Nov 9 to Dec 7: the last 28 days start Nov 10, which leaves four. Five are needed.",
+   "since": "2026-11-02",
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-16",
+     "value": 200.5
+    },
+    {
+     "local_date": "2026-11-23",
+     "value": 201
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 201.5
+    },
+    {
+     "local_date": "2026-12-07",
+     "value": 202
+    }
+   ],
+   "expected": null
+  },
+  {
+   "name": "gaining too fast",
+   "why": "Every 3 days, up 0.6 each: 1.4 a week, past 1. The aim is 0.5: 0.9 over is 450 calories a day.",
+   "since": "2026-11-02",
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200.0
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 200.6
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 201.2
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 201.8
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 202.4
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 203.0
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 203.6
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 204.2
+    }
+   ],
+   "expected": {
+    "lb_week": 1.4,
+    "verdict": "above",
+    "calories_day": -450
+   }
+  },
+  {
+   "name": "losing weight while wanting to gain",
+   "why": "Every 3 days, down 0.3 each: −0.7 a week, under 0.2. 1.2 short of the aim is 600 calories, held at 500.",
+   "since": "2026-11-02",
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200.0
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 199.7
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 199.4
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 199.1
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 198.8
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 198.5
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 198.2
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 197.9
+    }
+   ],
+   "expected": {
+    "lb_week": -0.7,
+    "verdict": "below",
+    "calories_day": 500
+   }
+  },
+  {
+   "name": "losing too fast",
+   "why": "Every 3 days, down 1.2 each: −2.8 a week, past −2. The aim is −1.2: 1.6 over is 800 calories, held at 500.",
+   "since": "2026-11-02",
+   "direction": "lose",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200.0
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 198.8
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 197.6
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 196.4
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 195.2
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 194.0
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 192.8
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 191.6
+    }
+   ],
+   "expected": {
+    "lb_week": -2.8,
+    "verdict": "below",
+    "calories_day": 500
+   }
+  },
+  {
+   "name": "losing nothing on a cut",
+   "why": "Every 3 days, level: 0, over −0.6. The aim is −1.2, 600 calories, held at 300: a lifter already eating less never takes off more.",
+   "since": "2026-11-02",
+   "direction": "lose",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 200
+    }
+   ],
+   "expected": {
+    "lb_week": 0,
+    "verdict": "above",
+    "calories_day": -300
+   }
+  },
+  {
+   "name": "the first week's drop is water",
+   "why": "Nov 2 to 8 falls 4 lb and is left out. From Nov 9, down 0.6 every 3 days: −1.4, inside −2 to −0.6.",
+   "since": "2026-11-02",
+   "direction": "lose",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-02",
+     "value": 204
+    },
+    {
+     "local_date": "2026-11-05",
+     "value": 202
+    },
+    {
+     "local_date": "2026-11-09",
+     "value": 200.0
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 199.4
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 198.8
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 198.2
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 197.6
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 197.0
+    }
+   ],
+   "expected": {
+    "lb_week": -1.4,
+    "verdict": "on",
+    "calories_day": 0
+   }
+  },
+  {
+   "name": "swings bigger than the drift",
+   "why": "Holding at 200, fine within 0.4. Up and down 2 lb between weigh-ins: the swings leave the pace unsure by more than it is off, so it stays on.",
+   "since": "2026-11-02",
+   "direction": "hold",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 202
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 202
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 202
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 202
+    }
+   ],
+   "expected": {
+    "lb_week": 0.2,
+    "verdict": "on",
+    "calories_day": 0
+   }
+  },
+  {
+   "name": "holding, drifting up",
+   "why": "Every 3 days, up 0.3 each: 0.7 a week, over 0.4. 0.7 over the aim of 0 is 350 calories.",
+   "since": "2026-11-02",
+   "direction": "hold",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200.0
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 200.3
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 200.6
+    },
+    {
+     "local_date": "2026-11-18",
+     "value": 200.9
+    },
+    {
+     "local_date": "2026-11-21",
+     "value": 201.2
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 201.5
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 201.8
+    },
+    {
+     "local_date": "2026-11-30",
+     "value": 202.1
+    }
+   ],
+   "expected": {
+    "lb_week": 0.7,
+    "verdict": "above",
+    "calories_day": -350
+   }
+  },
+  {
+   "name": "an advanced lifter's gain is judged sooner",
+   "why": "0.84 a week is fine for most at 200 (up to 1) and too fast when advanced (up to 0.7). 0.34 over the aim is 170 calories, 150 to the nearest 50.",
+   "since": "2026-11-02",
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": true,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-14",
+     "value": 200.6
+    },
+    {
+     "local_date": "2026-11-19",
+     "value": 201.2
+    },
+    {
+     "local_date": "2026-11-24",
+     "value": 201.8
+    },
+    {
+     "local_date": "2026-11-29",
+     "value": 202.4
+    }
+   ],
+   "expected": {
+    "lb_week": 0.8,
+    "verdict": "above",
+    "calories_day": -150
+   }
+  },
+  {
+   "name": "only the last 4 weeks count",
+   "why": "Up 2 a week in September, level since: Nov 10 to Dec 7 is 0, holding.",
+   "since": "2026-09-01",
+   "direction": "hold",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-09-08",
+     "value": 190
+    },
+    {
+     "local_date": "2026-09-15",
+     "value": 192
+    },
+    {
+     "local_date": "2026-09-22",
+     "value": 194
+    },
+    {
+     "local_date": "2026-09-29",
+     "value": 196
+    },
+    {
+     "local_date": "2026-10-06",
+     "value": 198
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-17",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-22",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-27",
+     "value": 200
+    },
+    {
+     "local_date": "2026-12-02",
+     "value": 200
+    },
+    {
+     "local_date": "2026-12-07",
+     "value": 200
+    }
+   ],
+   "expected": {
+    "lb_week": 0,
+    "verdict": "on",
+    "calories_day": 0
+   }
+  },
+  {
+   "name": "two weeks in, too soon",
+   "why": "Nov 9 to 15 is 6 days after the first week, under 14.",
+   "since": "2026-11-02",
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [
+    {
+     "local_date": "2026-11-09",
+     "value": 200
+    },
+    {
+     "local_date": "2026-11-10",
+     "value": 200.1
+    },
+    {
+     "local_date": "2026-11-11",
+     "value": 200.2
+    },
+    {
+     "local_date": "2026-11-12",
+     "value": 200.3
+    },
+    {
+     "local_date": "2026-11-13",
+     "value": 200.4
+    },
+    {
+     "local_date": "2026-11-14",
+     "value": 200.5
+    },
+    {
+     "local_date": "2026-11-15",
+     "value": 200.6
+    }
+   ],
+   "expected": null
+  },
+  {
+   "name": "no weigh-ins",
+   "why": "Nothing to read.",
+   "since": "2026-11-02",
+   "direction": "gain",
+   "weight_lb": 200,
+   "advanced": false,
+   "entries": [],
+   "expected": null
+  }
+ ]
+}

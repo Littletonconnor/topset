@@ -100,6 +100,7 @@ extension HomeScreen {
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
         bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
+        weight = WeightAsk.read(context, at: now)
         opening = today.opens(now: now).map { next in
             activeProgram.map { ProgramBook(context: context).opening(next.day, in: $0, on: next.date) }
                 ?? OpeningDay(day: next.day)
@@ -138,6 +139,7 @@ extension HomeScreen {
         // One thing to change at a time: the coach's answer already weighed a lighter week.
         if let deload, checkIn?.advice == nil { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
         if let bringUp { items.append(.bringUp(bringUp) { onRoute(.bringUp(programID: bringUp.programID)) }) }
+        if let weight { items.append(.weight(weight) { onRoute(.weight(isOff: weight.isOff)) }) }
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }

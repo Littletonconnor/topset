@@ -278,6 +278,23 @@ A lift is _stuck_ when three or more sessions over three or more weeks have not 
 
 Effort and rest need 4 readings each before they are judged. What was looked at and is fine is listed beside the answer; what was never logged is left out.
 
+## Body weight goals
+
+A lifter can choose to gain, hold or lose weight for 12 weeks. The pace is a share of the body weight they start at:
+
+| Way  | Aim a week | Fine from | To                                 |
+| ---- | ---------- | --------- | ---------------------------------- |
+| Gain | 0.25% up   | 0.1% up   | 0.5% up, or 0.35% up when advanced |
+| Hold | level      | 0.2% down | 0.2% up                            |
+| Lose | 0.6% down  | 0.3% down | 1% down                            |
+
+1. Leave out the first 7 days, when food and water move weight more than fat or muscle do.
+2. Draw a straight line through the weigh-ins of the last 28 days. It needs 5 of them over 14 days.
+3. The pace is off when the line is outside the fine range by more than its standard error, so day-to-day swings never set it off.
+4. The change to eating is 500 calories a day for each pound a week off the aim, to the nearest 50, from 100 to 500. A lifter losing weight is never told to take off more than 300.
+
+An answer holds for 14 days. While losing, sets stay as they are, a lift that holds is the win, and flat lifts never bring up a lighter week. Losing is never offered to a lifter whose birth year says they may be under 18.
+
 ## Readiness
 
 Readiness compares today's heart rate variability (HRV), resting heart rate and sleep with the lifter's own last 30 days.

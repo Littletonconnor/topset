@@ -129,6 +129,21 @@ extension ProgramBookTests {
         // Losing on purpose, holding the lift is the win: nothing left to fix.
         let builder = CheckInBuilder(context: container.mainContext, defaults: defaults)
         #expect(try #require(builder.checkIn(for: program, week: 3, at: Self.day(0))).advice == nil)
+        // It starts the trail down, which holds the lifts trained on both sides of it.
+        let goal = try #require(WeightGoal.read(defaults))
+        #expect(goal.direction == .lose)
+        #expect(goal.startLb == 180)
+        let plan = try #require(program.current?.plan)
+        let earlier = WeightGoal(.lose, startLb: 184, advanced: false, at: Self.day(-15))
+        let held = HeldLift.lifts(in: plan, goal: earlier, context: container.mainContext, at: Self.day(0))
+        #expect(held.map(\.id) == ["barbell-bench-press"])
+        #expect(held.first?.isHeld == true)
+        #expect(held.first?.detail == "195 × 6, same as when you started")
+        let sooner = WeightGoal(.gain, startLb: 180, advanced: false, at: Self.day(0))
+        sooner.save(defaults)
+        // Gaining now, more sets are back on the table and eating is the trail's to say.
+        #expect(
+            try #require(builder.checkIn(for: program, week: 3, at: Self.day(0))).advice?.answer.kind != .losingWeight)
     }
 
     @Test("an answer turned down twice stays away, and a week too early has none")
