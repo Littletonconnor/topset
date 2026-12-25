@@ -133,6 +133,8 @@ jobs:
 
       - name: Tap the live workout through
         if: ${{ !cancelled() }}
+        env:
+          SIMULATOR: 'iphone \d+ pro$'
         run: apps/ios/scripts/xcode.sh journey LiveWorkoutJourneyTests
 
       # Saved as soon as the tests have resolved the packages, even when they

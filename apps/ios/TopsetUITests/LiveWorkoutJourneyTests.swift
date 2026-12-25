@@ -118,7 +118,7 @@ final class LiveWorkoutJourneyTests: XCTestCase {
     @MainActor private func check(_ app: XCUIApplication, _ met: Bool, _ failure: String) {
         guard !met else { return }
         keep(app, "live-workout-missing")
-        XCTFail(failure)
+        XCTFail(failure + app.debugDescription.prefix(9000))
     }
 
     @MainActor private func keep(_ app: XCUIApplication, _ name: String) {
