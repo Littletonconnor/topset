@@ -50,6 +50,23 @@ struct FirstMonthTests {
         #expect(month.weeks == [3, 3, 1, 0, 0, 1])
     }
 
+    @Test("outside its week the days at hand rule it out, and never inside it")
+    func rulesOut() {
+        let steady = days(60)
+        let slow = days(3) + (0..<8).map { LocalDay.adding($0 * 9, to: "2027-04-01") }
+        for (first, lifted) in [("2026-11-30", steady), ("2026-11-01", steady), ("2026-11-30", slow)] {
+            for offset in 0..<200 {
+                let today = LocalDay.adding(offset, to: "2026-11-30")
+                let done = lifted.filter { $0 <= today }
+                let recent = done.filter { LocalDay.daysBetween($0, today) <= 84 }
+                let may = FirstMonth.mayBeOffered(on: today, first: first, liftingDays: recent)
+                #expect(may || FirstMonth.Span(done)?.isOffered(on: today) != true)
+            }
+        }
+        #expect(!FirstMonth.mayBeOffered(on: "2026-12-27", first: "2026-11-30", liftingDays: days(12)))
+        #expect(!FirstMonth.mayBeOffered(on: "2027-01-04", first: "2026-11-30", liftingDays: days(15)))
+    }
+
     @Test("weight for the same reps is the gain")
     func weight() {
         let press = lift(

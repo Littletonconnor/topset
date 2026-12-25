@@ -48,11 +48,6 @@ public struct FirstMonthScreen: View {
     private func load() async {
         RecapOffer.markOpened(FirstMonth.openedKey)
         let read = await FirstMonth.load(from: context.container)
-        let book = ProgramBook(context: context)
-        for lift in read?.others ?? [] where !lift.isUp {
-            guard let stats = ExerciseStatsQuery.stats(for: lift.id, in: context) else { continue }
-            next[lift.id] = NextTimeCard.target(stats, opening: book.nextOpening(of: lift.id))
-        }
         month = read
         guard let read else { return }
         Diagnostics.note(
@@ -61,6 +56,14 @@ public struct FirstMonthScreen: View {
                 "workouts": .int(read.workouts),
                 "went_up": .int((read.best == nil ? 0 : 1) + read.others.count(where: \.isUp)),
             ])
+        // The program's weights are read on the main actor: one lift a turn, with the page already up.
+        let book = ProgramBook(context: context)
+        for lift in read.others where !lift.isUp {
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            guard let stats = ExerciseStatsQuery.stats(for: lift.id, in: context) else { continue }
+            next[lift.id] = NextTimeCard.target(stats, opening: book.nextOpening(of: lift.id))
+        }
     }
 
     /// Two stacks, and the one thing to remember under them.

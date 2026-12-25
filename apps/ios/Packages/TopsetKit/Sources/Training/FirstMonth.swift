@@ -214,3 +214,19 @@ public struct FirstMonth: Hashable, Sendable {
         return (top(latest, isAssisted: isAssisted) ?? from, .down)
     }
 }
+
+extension FirstMonth {
+    /// Whether today could be in the week Today offers it, from days already at
+    /// hand, so any other day reads nothing more.
+    /// - Parameters:
+    ///   - first: the first workout of any kind.
+    ///   - liftingDays: the days lifted in the last months, in any order.
+    public static func mayBeOffered(on today: String, first: String, liftingDays: [String]) -> Bool {
+        guard LocalDay.daysBetween(first, today) >= days else { return false }
+        guard let since = liftingDays.min(), LocalDay.daysBetween(since, today) >= days + offeredDays else {
+            return true
+        }
+        let weekAgo = LocalDay.adding(-offeredDays, to: today)
+        return liftingDays.count { $0 <= weekAgo } < fewestWorkouts
+    }
+}
