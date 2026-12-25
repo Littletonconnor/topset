@@ -126,7 +126,8 @@ struct SupersetCard: View {
 
     /// "rest 1:30 after each round".
     static func restLine(_ lifts: [WorkoutExercise]) -> String {
-        let seconds = lifts.first?.supersetRestSeconds ?? lifts.last.map { Catalog.defaultRest($0.exerciseID) } ?? 90
+        let usual = lifts.last.map { $0.restSeconds ?? Catalog.defaultRest($0.exerciseID) }
+        let seconds = lifts.first?.supersetRestSeconds ?? usual ?? RestSetting.current.accessory
         return String(localized: "rest \(PlanText.rest(seconds)) after each round")
     }
 }

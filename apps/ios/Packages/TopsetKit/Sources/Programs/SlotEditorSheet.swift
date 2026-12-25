@@ -92,9 +92,10 @@ struct SlotEditorSheet: View {
     /// Rest, target effort and an optional starting weight.
     private var effortSection: some View {
         Section {
-            Picker("Rest", selection: rest) {
-                ForEach(Self.rests(including: rest.wrappedValue), id: \.self) {
-                    Text(verbatim: PlanText.rest($0)).tag($0)
+            Picker("Rest", selection: $draft.restSeconds) {
+                Text("Your setting, \(PlanText.rest(Catalog.defaultRest(draft.exerciseID)))").tag(Int?.none)
+                ForEach(Self.rests(including: draft.restSeconds), id: \.self) {
+                    Text(verbatim: PlanText.rest($0)).tag(Int?.some($0))
                 }
             }
             .tint(Palette.ink2)
@@ -135,15 +136,8 @@ struct SlotEditorSheet: View {
     }
 
     /// Common rests, plus the current one if it is not among them.
-    static func rests(including current: Int) -> [Int] {
-        Set([30, 45, 60, 90, 120, 150, 180, 240, 300, current]).sorted()
-    }
-
-    private var rest: Binding<Int> {
-        Binding(
-            get: { draft.restSeconds ?? Catalog.defaultRest(draft.exerciseID, reps: draft.reps?.max) },
-            set: { draft.restSeconds = $0 }
-        )
+    static func rests(including current: Int?) -> [Int] {
+        Set([30, 45, 60, 90, 120, 150, 180, 240, 300] + [current].compactMap(\.self)).sorted()
     }
 
     private var rpe: Binding<Double?> {

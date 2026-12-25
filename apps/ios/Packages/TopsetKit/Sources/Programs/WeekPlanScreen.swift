@@ -137,6 +137,6 @@ struct DayRow: View {
     }
 
     private var summary: String {
-        day.prescriptions.isEmpty ? "No exercises yet" : PlanText.summary(day, defaultRest: { Catalog.defaultRest($0) })
+        day.prescriptions.isEmpty ? "No exercises yet" : PlanText.summary(day)
     }
 }

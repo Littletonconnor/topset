@@ -75,11 +75,13 @@ extension ReadyPrograms {
             for day in days.indices.sorted(by: { days[$0].lifts.count < days[$1].lifts.count }) {
                 let taken = Set(days[day].lifts.map(\.exercise))
                 let free = extra.first { id in
-                    let lift = Lift(exercise: id, sets: sets, reps: Bounds(min: 10, max: 15), rest: 75)
+                    let lift = Lift(exercise: id, sets: sets, reps: Bounds(min: 10, max: 15))
                     return !taken.contains(id) && lifter.trains(muscle, with: lift) && hasRoom(for: id, sets: sets)
                 }
                 guard let free else { continue }
-                days[day].lifts.append(Lift(exercise: free, sets: sets, reps: Bounds(min: 10, max: 15), rest: 75))
+                // As short as the day's other small lifts rest, in a program with rests of its own.
+                let rest = days[day].lifts.compactMap(\.rest).min()
+                days[day].lifts.append(Lift(exercise: free, sets: sets, reps: Bounds(min: 10, max: 15), rest: rest))
                 return true
             }
             return false

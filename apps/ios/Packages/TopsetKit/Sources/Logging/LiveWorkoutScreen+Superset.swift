@@ -4,6 +4,7 @@ import Foundation
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// Supersets on the live workout: make one from a lift's ⋯, edit it, add or
 /// take off rounds, move it as one, ungroup it with Undo, and drag lifts in
@@ -58,13 +59,15 @@ extension LiveWorkoutScreen {
             lifts: lifts.map(Self.sheetLift),
             isEditing: editing,
             candidates: supersetCandidates(for: lifts).map(Self.sheetLift),
-            restSeconds: rest ?? 90,
+            restSeconds: rest ?? RestSetting.current.accessory,
             canReachProgram: plan != nil && lift.slotKey.map { plan?.slotKeys.contains($0) ?? false } == true,
             restText: { PlanText.rest($0) },
             allExercises: { add in
                 ExercisePicker { exercise in add(Self.sheetLift(log.add(exercise, to: workout, for: athlete))) }
             },
-            onDone: { choice in arrange(choice, was: editing ? lift.supersetLifts : []) },
+            onDone: { choice in
+                arrange(choice, was: editing ? lift.supersetLifts : [], ownRest: lift.supersetRestSeconds)
+            },
             onUngroup: { fromNowOn in ungroup(lift, fromNowOn: fromNowOn) }
         )
     }
@@ -75,15 +78,19 @@ extension LiveWorkoutScreen {
     }
 
     /// Done on the sheet: today's superset, and the program's from now on.
-    private func arrange(_ choice: SupersetSheet<ExercisePicker>.Choice, was previous: [WorkoutExercise]) {
+    private func arrange(
+        _ choice: SupersetSheet<ExercisePicker>.Choice, was previous: [WorkoutExercise], ownRest: Int?
+    ) {
         let chosen = choice.lifts.compactMap { picked in workout.exercises.first { $0.id == picked.id } }
         let openHere = open == nil || chosen.contains { $0.id == open } || previous.contains { $0.id == open }
+        let usual = chosen.last.map { RestPolicy.usualSeconds(after: $0, athlete: athlete) }
+        let rest = RestSetting.own(choice.restSeconds, was: ownRest, usual: usual ?? choice.restSeconds)
         Motion.animate(.layout) {
-            _ = log.arrangeSuperset(chosen, restSeconds: choice.restSeconds)
+            _ = log.arrangeSuperset(chosen, restSeconds: rest)
         }
         if openHere { open = WorkoutProgress(workout).opening ?? chosen.first?.id }
         guard choice.fromNowOn, let plan,
-            let changes = supersetChanges(chosen, previous: previous, rest: choice.restSeconds, plan: plan),
+            let changes = supersetChanges(chosen, previous: previous, rest: rest, plan: plan),
             let entry = ProgramBook(context: context).saveFromNowOn(changes, plan: plan)
         else { return }
         savedFromNowOn(entry)

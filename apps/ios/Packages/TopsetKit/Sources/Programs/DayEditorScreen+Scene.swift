@@ -14,7 +14,7 @@ extension DayEditorScreen {
                 detail: day.prescriptions.isEmpty
                     ? Text("Add the first one below")
                     : Text(
-                        "^[\(PlanText.sets(in: day)) set](inflect: true) · ~\(PlanText.minutes(day, defaultRest: rest)) min"
+                        "^[\(PlanText.sets(in: day)) set](inflect: true) · ~\(PlanText.minutes(day)) min"
                     ),
                 size: .strip))
     }

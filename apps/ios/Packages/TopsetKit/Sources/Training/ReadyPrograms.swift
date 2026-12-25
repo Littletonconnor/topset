@@ -7,12 +7,13 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
         public var exercise: String
         public var sets: Int
         public var reps: Bounds
-        /// Seconds between sets.
-        public var rest: Int
+        /// Seconds between sets, only in a program that short rests keep to 30
+        /// minutes; nil everywhere else, where the lifter's own setting counts down.
+        public var rest: Int?
         /// Of the lifter's max, in the heaviest week; nil for a lift done by reps and effort.
         public var percent: Double?
 
-        public init(exercise: String, sets: Int, reps: Bounds, rest: Int) {
+        public init(exercise: String, sets: Int, reps: Bounds, rest: Int? = nil) {
             self.exercise = exercise
             self.sets = sets
             self.reps = reps

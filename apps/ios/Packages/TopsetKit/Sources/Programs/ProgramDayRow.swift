@@ -102,7 +102,7 @@ struct ProgramDayRow: View {
         if !done, let mainLift { return changed + "\(mainLift) · \(exercises)" }
         var lasting = day
         lasting.prescriptions = running.map(\.shown)
-        return changed + "\(exercises) · ~\(PlanText.minutes(lasting, defaultRest: { Catalog.defaultRest($0) })) min"
+        return changed + "\(exercises) · ~\(PlanText.minutes(lasting)) min"
     }
 
     /// "Back squat 235 × 6", for a day still to come whose first lift has a weight.

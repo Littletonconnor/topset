@@ -84,6 +84,10 @@ struct RootView: View {
         .onChange(of: athletes.first?.experience, initial: true) { _, experience in
             EffortScaleSetting.shared.scale = EffortScale(experience)
         }
+        // And every planned rest and workout length.
+        .onChange(of: athletes.first?.preferences?.rest, initial: true) { _, rest in
+            RestSettingStore.shared.setting = rest ?? RestSetting()
+        }
         // System blue as text is under 4.5:1 in light mode, so tinted controls use
         // the accent-text token, which deepens there.
         .tint(Palette.accentText)

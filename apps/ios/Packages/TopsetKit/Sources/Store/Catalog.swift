@@ -54,16 +54,9 @@ public enum Catalog {
         exercise(id)?.name ?? id
     }
 
-    /// Heavy compound work: a rep target that tops out at this many reps or fewer.
-    public static let heavyReps = 6.0
-    /// Heavy compound work rests at least this long, in seconds.
-    public static let heavyRestSeconds = 180
-
-    /// Default rest in seconds for an exercise, from its mechanic and rep
-    /// target: heavy compound work rests at least `heavyRestSeconds`.
-    public static func defaultRest(_ id: String, reps: Double? = nil, compound: Int = 150, isolation: Int = 90) -> Int {
-        if exercise(id)?.mechanic == .isolation { return isolation }
-        return (reps ?? .infinity) <= heavyReps ? max(compound, heavyRestSeconds) : compound
+    /// The lifter's rest for an exercise with none of its own, in seconds, from its mechanic.
+    public static func defaultRest(_ id: String, _ setting: RestSetting = .current) -> Int {
+        exercise(id)?.mechanic == .isolation ? setting.accessory : setting.compound
     }
 
     /// Reads the catalog and its search words now, on a background task, so

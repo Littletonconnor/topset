@@ -41,12 +41,12 @@ public enum ProgramFromHistory {
 
     /// The program, or nil with too few workouts to go on.
     public static func build(
-        _ sessions: [Session], goal: Goal, experience: Experience, rest: (compound: Int, isolation: Int) = (150, 90)
+        _ sessions: [Session], goal: Goal, experience: Experience
     ) -> ProgramSpec? {
         let recent = window(sessions)
         guard recent.count >= minSessions else { return nil }
         let groups = Array(group(recent).prefix(perWeek(recent)))
-        var days = groups.map { day($0, rest: rest) }.filter { !$0.prescriptions.isEmpty }
+        var days = groups.map { day($0) }.filter { !$0.prescriptions.isEmpty }
         guard !days.isEmpty else { return nil }
         let weekdays = days.compactMap(\.weekday)
         let setDays = Set(weekdays).count == days.count
@@ -101,7 +101,7 @@ public enum ProgramFromHistory {
 
     /// One day from its workouts (newest first): the lifts in at least half of
     /// them, on the weekday done most.
-    static func day(_ sessions: [Session], rest: (compound: Int, isolation: Int)) -> ProgramDay {
+    static func day(_ sessions: [Session]) -> ProgramDay {
         var order: [String] = []
         var byLift: [String: [[SetInput]]] = [:]
         for session in sessions {
@@ -113,7 +113,7 @@ public enum ProgramFromHistory {
         let needed = (sessions.count + 1) / 2
         let prescriptions = order.compactMap { id -> Prescription? in
             guard let done = byLift[id], done.count >= needed else { return nil }
-            return prescription(id, done: done, rest: rest)
+            return prescription(id, done: done)
         }
         let counts = Dictionary(grouping: sessions, by: \.weekday).mapValues(\.count)
         let weekday = counts.max { ($0.value, -$0.key.number) < ($1.value, -$1.key.number) }?.key
@@ -122,7 +122,7 @@ public enum ProgramFromHistory {
 
     /// The usual number of working sets, reps from the usual to 2 more, and
     /// the usual RPE (8 when none was logged). Nil for a lift logged without reps.
-    static func prescription(_ id: String, done: [[SetInput]], rest: (compound: Int, isolation: Int)) -> Prescription? {
+    static func prescription(_ id: String, done: [[SetInput]]) -> Prescription? {
         let reps = done.flatMap { $0.compactMap(\.reps) }.filter { $0 > 0 }
         guard !reps.isEmpty else { return nil }
         let sets = min(6, max(1, median(done.map(\.count))))
@@ -131,8 +131,7 @@ public enum ProgramFromHistory {
         let rpe = rpes.isEmpty ? 8 : min(9, max(6, Double(median(rpes.map { Int($0.rounded()) }))))
         return Prescription(
             slotKey: "", exerciseID: id, sets: sets, reps: WireRange(min: low, max: low + 2), target: .rpe,
-            rpe: WireRange(min: rpe, max: rpe),
-            restSeconds: Catalog.defaultRest(id, reps: low + 2, compound: rest.compound, isolation: rest.isolation))
+            rpe: WireRange(min: rpe, max: rpe))
     }
 
     static func median(_ values: [Int]) -> Int {

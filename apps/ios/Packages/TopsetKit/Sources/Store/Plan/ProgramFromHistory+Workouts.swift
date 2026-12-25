@@ -23,11 +23,10 @@ extension ProgramFromHistory {
     /// read and built on a context of its own, off the main actor, so no tap
     /// ever waits on it.
     public static func plan(
-        in container: ModelContainer, goal: Goal, experience: Experience,
-        rest: (compound: Int, isolation: Int) = (150, 90)
+        in container: ModelContainer, goal: Goal, experience: Experience
     ) async -> ProgramSpec? {
         await Task.detached(priority: .userInitiated) {
-            build(sessions(in: ModelContext(container)), goal: goal, experience: experience, rest: rest)
+            build(sessions(in: ModelContext(container)), goal: goal, experience: experience)
         }.value
     }
 

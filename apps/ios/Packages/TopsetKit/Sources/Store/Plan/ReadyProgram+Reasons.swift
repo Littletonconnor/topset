@@ -62,7 +62,7 @@ extension ReadyProgram {
             ReadyPrograms.Day(
                 name: day.name,
                 lifts: day.prescriptions.map {
-                    ReadyPrograms.Lift(exercise: $0.exerciseID, sets: $0.sets, reps: Bounds(min: 0, max: 0), rest: 0)
+                    ReadyPrograms.Lift(exercise: $0.exerciseID, sets: $0.sets, reps: Bounds(min: 0, max: 0))
                 })
         }
         guard
