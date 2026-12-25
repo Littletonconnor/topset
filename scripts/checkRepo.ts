@@ -47,6 +47,7 @@ import { parsePackageSwift } from "./src/swiftPackage.ts";
 import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
+import { APP_PROJECT, checkProjectIds } from "./src/swiftProject.ts";
 import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
 
@@ -83,6 +84,7 @@ process.exitCode = report("check:repo", [
   ...checkPlacement(repo.files),
   ...checkSwiftLayers(targets),
   ...(repo.exists(APP_SCHEME) ? checkSchemeTests(repo.read(APP_SCHEME), targets) : []),
+  ...(repo.exists(APP_PROJECT) ? checkProjectIds(repo.read(APP_PROJECT)) : []),
   ...checkSwiftFiles(repo.files, targets),
   ...checkSwiftFileNames(repo.files),
   ...checkTypeScriptImports(repo.files, repo.read),
