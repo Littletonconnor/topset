@@ -119,8 +119,6 @@ struct TrailPin<Face: View>: View {
     let faceSize: CGFloat
     /// The lifter's own pin has a blue ring.
     var mine = false
-    /// How far the point is to the right of the face's middle, when the picture's edge keeps the face in.
-    var lean: CGFloat = 0
     @ViewBuilder let face: Face
 
     /// Where the pin's middle goes for its point to touch `tip`.
@@ -128,15 +126,8 @@ struct TrailPin<Face: View>: View {
         CGPoint(x: tip.x, y: tip.y - PinOutline.height(face: faceSize) / 2)
     }
 
-    /// How far across the face's middle goes so that the whole pin is in a picture this wide.
-    static func across(_ tip: CGFloat, faceSize: CGFloat, width: CGFloat) -> CGFloat {
-        let edge = PinOutline.radius(face: faceSize) + 3
-        return max(edge, min(tip, width - edge))
-    }
-
     var body: some View {
-        let outline = PinOutline(
-            tip: CGPoint(x: lean, y: 0), first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
+        let outline = PinOutline(tip: .zero, first: 0, last: 0, radius: PinOutline.radius(face: faceSize))
         PinBody(outline: outline, light: light)
             .overlay(alignment: .top) { face.pinRing(mine: mine).fixedSize().padding(.top, PinOutline.ring) }
     }

@@ -20,7 +20,7 @@ struct CardioTimeCard: View {
                 figures
                 if !typeSize.isAccessibilitySize, page.chart.contains(where: { $0.seconds > 0 }) {
                     CardioWeekBars(weeks: page.chart, onTap: onTap)
-                    if page.families.count > 1 { legend }
+                    if page.families.count > 1 { CardioLegend(families: page.families, words: words) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,18 +38,6 @@ struct CardioTimeCard: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var legend: some View {
-        HStack(spacing: Space.s4) {
-            ForEach(page.families, id: \.self) { family in
-                HStack(spacing: Space.s1) {
-                    Circle().fill(family.color).frame(width: 8, height: 8)
-                    Text(verbatim: words.family(family)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 

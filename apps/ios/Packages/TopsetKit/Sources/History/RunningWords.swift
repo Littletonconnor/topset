@@ -78,6 +78,46 @@ nonisolated struct RunningWords {
         return week.seconds >= 60 ? "\(text) · \(lengthText(week.seconds))" : text
     }
 
+    /// "34 runs, 11 walks", or "45 sessions" once there is anything else.
+    func total(_ outings: [RunSummary]) -> String {
+        guard outings.allSatisfy(\.isOnFoot) else {
+            return outings.count == 1 ? String(localized: "1 session") : String(localized: "\(outings.count) sessions")
+        }
+        let walks = outings.count(where: \.isWalk)
+        return counts(runs: outings.count - walks, walks: walks)
+    }
+
+    /// "4.3" and "mi", for a figure whose unit is set smaller.
+    func distance(_ metres: Double) -> (value: String, unit: String) {
+        (scale.value(ofMetres: metres).formatted(), scale.symbol().rawValue)
+    }
+
+    /// What this week is measured against: last week's distance, or, in the
+    /// first week with any, how long it took.
+    func besideThisWeek(_ weeks: [RunWeek]) -> String {
+        let before = weeks.dropLast()
+        guard let week = weeks.last, week.metres > 0, before.allSatisfy({ $0.metres <= 0 }) else {
+            return String(localized: "Last week \(scale.text(before.last?.metres ?? 0))")
+        }
+        return week.seconds >= 60 ? lengthText(week.seconds) : counts(week)
+    }
+
+    /// "Mon, Dec 21", with its year before this one.
+    func date(_ date: Date, now: Date = .now) -> String {
+        let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+        let style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        return date.formatted(thisYear ? style : style.year())
+    }
+
+    /// "2 walks · 25:08", or the only one's name and time.
+    func what(_ day: RunDay) -> String {
+        if let run = day.only { return detail(exerciseID: run.exerciseID, seconds: day.seconds, pace: nil) }
+        return line(counts(runs: day.runs, walks: day.walks), seconds: day.seconds, pace: nil)
+    }
+
+    /// "18:35 /mi".
+    func pace(_ seconds: Double) -> String { "\(timeText(seconds)) /\(unit.rawValue)" }
+
     /// "2 walks · 25:08 · 22:26 /mi", "1 run, 1 walk · 48:10", or the only
     /// one's own line. A run and a walk share no mile time.
     func day(_ day: RunDay) -> String {
@@ -86,7 +126,10 @@ nonisolated struct RunningWords {
     }
 
     /// "3 runs, 2 walks", with only what there is.
-    private func counts(runs: Int, walks: Int) -> String {
+    func counts(_ week: RunWeek?) -> String { counts(runs: week?.runs ?? 0, walks: week?.walks ?? 0) }
+
+    /// "3 runs, 2 walks", with only what there is.
+    func counts(runs: Int, walks: Int) -> String {
         var counts: [String] = []
         if runs > 0 { counts.append(count(runs, walks: false)) }
         if walks > 0 { counts.append(count(walks, walks: true)) }
@@ -111,7 +154,7 @@ nonisolated struct RunningWords {
     private func line(_ what: String, seconds: Double?, pace: Double?) -> String {
         var parts = [what]
         if let seconds { parts.append(timeText(seconds)) }
-        if let pace { parts.append("\(timeText(pace)) /\(unit.rawValue)") }
+        if let pace { parts.append(self.pace(pace)) }
         return parts.joined(separator: " · ")
     }
 

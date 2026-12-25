@@ -7,8 +7,7 @@ import Training
 
 /// Cardio, the page every run, ride, class and swim is on: the time each week
 /// as bars, then each day's total under its week. A lifter who only runs and
-/// walks has it in miles instead: the distance each week as a ridge, and a
-/// stretch of land as long as each day's. A day leads to its one piece, or to
+/// walks has it in miles instead: this week's, over a dot for each day out. A day leads to its one piece, or to
 /// all of them when it has more. The filter shows only runs or only walks, in
 /// miles, and adds what each has of its own: the mile time one by one and the
 /// records. They load off the main thread; the page draws at once.
@@ -33,8 +32,7 @@ struct CardioScreen: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    Text("Cardio").font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
+                    header
                     if kind == .all, let inTime {
                         CardioTimeCard(page: inTime, words: words) { monday in
                             guard let week = inTime.week(tapped: monday) else { return }
@@ -49,14 +47,12 @@ struct CardioScreen: View {
                         if page.weeks.isEmpty {
                             empty
                         } else {
-                            MilesCard(page: page, words: words) { monday in
-                                guard let week = page.week(tapped: monday) else { return }
-                                Motion.animate(.scroll) { proxy.scrollTo(week, anchor: .top) }
-                            }
+                            // A new filter starts with no day touched.
+                            MilesDotsCard(page: page, words: words).id(kind)
                             if kind != .all { own(page) }
                             LazyVStack(alignment: .leading, spacing: Space.s5) {
                                 ForEach(page.weeks) { week in
-                                    section(week, longest: page.longest, isThisWeek: week.id == page.thisWeek?.id)
+                                    section(week, isThisWeek: week.id == page.thisWeek?.id)
                                 }
                             }
                         }
@@ -66,7 +62,7 @@ struct CardioScreen: View {
                 .padding(.bottom, Space.s6)
             }
         }
-        .titleOnScroll(String(localized: "Cardio"), after: 48)
+        .titleOnScroll(String(localized: "Cardio"), after: 64)
         // A hard edge under the bar, so the big number never reads through the title.
         .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
@@ -82,6 +78,21 @@ struct CardioScreen: View {
             RunDayScreen(day: day) { page($0) }
         }
         .task { await load() }
+    }
+
+    /// Whoever did the last one in its scene, with how many there are. Before
+    /// the first, `empty` has the picture and this is the name alone.
+    @ViewBuilder private var header: some View {
+        if let pages, inTime == nil, pages[.all]?.weeks.isEmpty != false {
+            Text("Cardio").font(.topsetLargeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        } else {
+            let shown = kind == .all ? cardio : cardio.filter { $0.isOnFoot && kind.includes(walk: $0.isWalk) }
+            SceneCard(
+                shown.first?.exerciseID ?? RunExercises.outdoor, title: Text("Cardio"),
+                detail: Text(verbatim: shown.isEmpty ? " " : words.total(shown)), size: .strip
+            )
+            .padding(.top, Space.s2)
+        }
     }
 
     private func load() async {
@@ -136,11 +147,11 @@ struct CardioScreen: View {
                 }))
     }
 
-    private func section(_ week: RunsAndWalksPage.Week, longest: Double, isThisWeek: Bool) -> some View {
+    private func section(_ week: RunsAndWalksPage.Week, isThisWeek: Bool) -> some View {
         CardioWeekSection(
             id: week.id, start: week.start, isThisWeek: isThisWeek, total: scale.text(week.metres), days: week.days,
             onOpen: open
-        ) { RunListRow(day: $0, longest: longest, words: words) }
+        ) { RunListRow(day: $0, words: words) }
     }
 
     private func section(_ week: CardioPage.Week, longest: Double, isThisWeek: Bool) -> some View {
@@ -156,6 +167,7 @@ struct CardioScreen: View {
 }
 
 /// One week of Cardio: its name and total, then a row for each day in one card.
+/// This week's total is the page's first number, so it isn't said again.
 private struct CardioWeekSection<Row: View>: View {
     let id: String
     let start: Date
@@ -171,8 +183,10 @@ private struct CardioWeekSection<Row: View>: View {
                 Text(verbatim: isThisWeek ? String(localized: "This week") : WeekSets.weekText(start))
                     .font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.s2)
-                Text(verbatim: total)
-                    .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
+                if !isThisWeek {
+                    Text(verbatim: total)
+                        .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
+                }
             }
             .padding(.horizontal, Space.s1)
             .accessibilityElement(children: .combine)

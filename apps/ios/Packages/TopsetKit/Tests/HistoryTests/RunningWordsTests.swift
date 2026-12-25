@@ -44,4 +44,14 @@ struct RunningWordsTests {
                 == "Outdoor run · 49:47 · 9:13 /mi")
         #expect(words.detail(exerciseID: "incline-treadmill-walk", seconds: nil, pace: nil) == "Treadmill walk")
     }
+
+    @Test("this week reads against last week, or by its time when there was none")
+    func besideThisWeek() {
+        let walk = RunWeek.Outing(localDate: "2026-12-24", metres: 1223, seconds: 850, isWalk: true)
+        let before = RunWeek.Outing(localDate: "2026-12-20", metres: 1126.54, seconds: nil, isWalk: true)
+        #expect(words.besideThisWeek(RunWeek.last(12, of: [walk], through: "2026-12-24")) == "14 min")
+        let last = "Last week " + DistanceUnit.long.text(1126.54)
+        #expect(words.besideThisWeek(RunWeek.last(12, of: [walk, before], through: "2026-12-24")) == last)
+        #expect(words.besideThisWeek(RunWeek.last(12, of: [walk], through: "2027-01-02")).hasPrefix("Last week "))
+    }
 }
