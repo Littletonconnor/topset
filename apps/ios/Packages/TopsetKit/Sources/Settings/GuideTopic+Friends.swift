@@ -37,7 +37,7 @@ extension GuideTopic {
                 id: "race-workouts", symbol: "flag.checkered", lift: "back-squat",
                 title: "Climb the week with friends",
                 text:
-                    "You start at the foot of one mountain, and the top is your own full plan. Every set takes you higher, and sets past your plan don't count. The highest on Sunday wins.",
+                    "You start at the foot of one mountain, and the top is your own full plan. Every set takes you higher, and sets past your plan don't count. The highest at the end wins.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("38 of 52 sets")),
@@ -47,7 +47,7 @@ extension GuideTopic {
                 id: "race-lift", symbol: "chart.line.uptrend.xyaxis", lift: "barbell-bench-press",
                 title: "Take on one lift",
                 text:
-                    "Pick a lift you both train, for 4 or 8 weeks. You both start at zero, and the biggest gain in est. max wins. It counts in percent, so your weights stay yours.",
+                    "Pick a lift you both train, for two weeks or more. You both start at zero, and the biggest gain in est. max wins. It counts in percent, so your weights stay yours.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("+3.2%")),
@@ -55,7 +55,7 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "race-distance", symbol: "figure.walk", lift: "walk", title: "See who goes furthest",
-                text: "Walking counts the same as running. Whoever has gone furthest on Sunday wins.",
+                text: "Walking counts the same as running. Whoever has gone furthest at the end wins.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("Ana"), title: "Ana", trail: .value("9.2 \(miles)")),

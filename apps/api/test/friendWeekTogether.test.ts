@@ -153,7 +153,15 @@ describe("a race over this week", () => {
     await train(ben, MONDAY, { exercise: "walk", metres: 3000 });
     await train(ana, TUESDAY, { exercise: "outdoor-run", metres: 2000 });
     const id = newId("chl", ChallengeID);
-    const spec = { exercise_id: null, weeks: null, rematch_of: null, goal_m: null, even: false };
+    const spec = {
+      exercise_id: null,
+      weeks: null,
+      starts_on: null,
+      ends_on: null,
+      rematch_of: null,
+      goal_m: null,
+      even: false,
+    };
     const started = { ...spec, id, kind: "miles" as const, friend_ids: [ben.athleteId], starts: "this_week" as const };
     expect(await startChallenge(deps(), ana, started)).toBeNull();
     expect(await acceptChallenge(deps(), ben, id)).toBeNull();
@@ -166,7 +174,15 @@ describe("a race over this week", () => {
   it("counts a walk in a race that was already on, whenever it started", async () => {
     const { ana, ben } = await pair();
     const id = newId("chl", ChallengeID);
-    const spec = { exercise_id: null, weeks: null, rematch_of: null, goal_m: null, even: false };
+    const spec = {
+      exercise_id: null,
+      weeks: null,
+      starts_on: null,
+      ends_on: null,
+      rematch_of: null,
+      goal_m: null,
+      even: false,
+    };
     const started = { ...spec, id, kind: "miles" as const, friend_ids: [ben.athleteId], starts: "now" as const };
     expect(await startChallenge(deps(), ana, started)).toBeNull();
     expect(await acceptChallenge(deps(), ben, id)).toBeNull();

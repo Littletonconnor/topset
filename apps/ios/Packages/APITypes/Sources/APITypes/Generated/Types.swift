@@ -36735,9 +36735,14 @@ extension Components {
                 case thisWeek = "this_week"
                 case now = "now"
                 case monday = "monday"
+                case dates = "dates"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/starts`.
             package var starts: Components.Schemas.ChallengeSpec.StartsPayload
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/starts_on`.
+            package var startsOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/ends_on`.
+            package var endsOn: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/rematch_of`.
             package var rematchOf: Components.Schemas.ChallengeID?
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/goal_m`.
@@ -36752,6 +36757,8 @@ extension Components {
             ///   - friendIds:
             ///   - exerciseId:
             ///   - starts:
+            ///   - startsOn:
+            ///   - endsOn:
             ///   - rematchOf:
             ///   - goalM:
             ///   - even:
@@ -36761,6 +36768,8 @@ extension Components {
                 friendIds: [Components.Schemas.AthleteID],
                 exerciseId: Swift.String? = nil,
                 starts: Components.Schemas.ChallengeSpec.StartsPayload,
+                startsOn: Swift.String? = nil,
+                endsOn: Swift.String? = nil,
                 rematchOf: Components.Schemas.ChallengeID? = nil,
                 goalM: Swift.Double? = nil,
                 even: Swift.Bool
@@ -36770,6 +36779,8 @@ extension Components {
                 self.friendIds = friendIds
                 self.exerciseId = exerciseId
                 self.starts = starts
+                self.startsOn = startsOn
+                self.endsOn = endsOn
                 self.rematchOf = rematchOf
                 self.goalM = goalM
                 self.even = even
@@ -36780,6 +36791,8 @@ extension Components {
                 case friendIds = "friend_ids"
                 case exerciseId = "exercise_id"
                 case starts
+                case startsOn = "starts_on"
+                case endsOn = "ends_on"
                 case rematchOf = "rematch_of"
                 case goalM = "goal_m"
                 case even
@@ -36806,6 +36819,14 @@ extension Components {
                     Components.Schemas.ChallengeSpec.StartsPayload.self,
                     forKey: .starts
                 )
+                self.startsOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .startsOn
+                )
+                self.endsOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .endsOn
+                )
                 self.rematchOf = try container.decodeIfPresent(
                     Components.Schemas.ChallengeID.self,
                     forKey: .rematchOf
@@ -36824,6 +36845,8 @@ extension Components {
                     "friend_ids",
                     "exercise_id",
                     "starts",
+                    "starts_on",
+                    "ends_on",
                     "rematch_of",
                     "goal_m",
                     "even"

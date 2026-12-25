@@ -1,7 +1,7 @@
 // Answering a challenge: accept, decline silently, pause once for illness or
 // injury (which ends it with no result), and leave a league, a goal or one
 // with several friends. The first yes to one that starts now moves its start to
-// the day it was accepted, and fixes a duel's starts.
+// the day it was accepted, unless the lifter picked its dates, and fixes a duel's starts.
 import { and, eq, ne } from "drizzle-orm";
 import type { ChallengeID } from "@topset/schema/ids.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
@@ -46,9 +46,14 @@ async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today:
   if (challenge.invitedUntil <= deps.now() || challenge.pausedBy !== null || challenge.endsOn < today) {
     return refused("This invite ran out.", "Start a new challenge with them.");
   }
-  const asked = { friends: others.map((m) => m.athleteId), kind: challenge.kind, except: challenge.id };
+  const asked = {
+    friends: others.map((m) => m.athleteId),
+    kind: challenge.kind,
+    except: challenge.id,
+    span: { from: challenge.startsOn, to: challenge.endsOn },
+  };
   if (rivalKind(challenge) && (await alreadyRunning(deps, caller, asked))) {
-    return refused("You already have one of these going.", "Finish it first.");
+    return refused("You already have one of these on those days.", "Finish it first.");
   }
   if (challenge.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
     return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to join this one.");
@@ -62,14 +67,15 @@ function startOf({ challenge, others }: Found, today: string): Starting {
   if (joined.length > 1) {
     return { challenge, startsOn: challenge.startsOn, others: [] };
   }
+  const { starts } = challenge;
   const late = rivalKind(challenge) && challenge.startsOn < today;
-  const startsOn = late ? firstDay(challenge.kind, challenge.starts, today) : challenge.startsOn;
+  const startsOn = late && starts !== "dates" ? firstDay(challenge.kind, starts, today) : challenge.startsOn;
   return { challenge, startsOn, others: joined };
 }
 
 /**
  * Joins. Accepting twice changes nothing. The first yes starts it: a late
- * start moves to today, or to the next Monday. Whoever says yes to several
+ * start moves to today, or to the next Monday, but picked dates stay. Whoever says yes to several
  * friends after that joins what is already under way.
  */
 export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeID): Promise<Failure | null> {

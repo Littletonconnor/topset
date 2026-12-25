@@ -17,7 +17,8 @@ struct ClimbStep: Equatable {
         var start = race
         if let sets = race.me.sets {
             // From the phone's count, so sets past the plan don't pull the start down.
-            let earlier = max(sets.done, own.sets) - own.newestSets
+            let counted = week.ownTotal(from: race.from, to: race.to)?.sets ?? 0
+            let earlier = max(sets.done, counted) - own.newestSets
             start.me.sets = Race.Side.Sets(done: min(sets.done, max(0, earlier)), planned: sets.planned)
         } else {
             start.me.done = max(0, race.me.done - 1)

@@ -12522,8 +12522,25 @@
             "enum": [
               "this_week",
               "now",
-              "monday"
+              "monday",
+              "dates"
             ]
+          },
+          "starts_on": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "ends_on": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
           },
           "rematch_of": {
             "$ref": "#/components/schemas/ChallengeID"
@@ -12549,6 +12566,8 @@
           "exercise_id",
           "weeks",
           "starts",
+          "starts_on",
+          "ends_on",
           "goal_m",
           "even"
         ],

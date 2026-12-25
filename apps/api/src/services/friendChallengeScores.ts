@@ -7,10 +7,11 @@ import { duelScore, planPoints } from "@topset/training/challengeScore.ts";
 import { metresIn, milesScore } from "@topset/training/milesScore.ts";
 import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import type { Period } from "./friendChallengeDates.ts";
-import { weeksIn } from "./friendChallengeDates.ts";
+import { planWeeks } from "./friendChallengeDates.ts";
 import { planKey } from "./friendChallengeLoad.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow } from "./friendChallengeLoad.ts";
 import type { Lifter } from "./friendFigures.ts";
+import { duelSide } from "./friendDuelStarts.ts";
 import { plannedIn, programmedIn, programmedSetsIn } from "./friendPlan.ts";
 
 /** Kinds scored by distance run, challenges and results alike. */
@@ -37,7 +38,7 @@ export interface MemberScore {
   readonly days?: readonly string[];
 }
 
-type Week = ReturnType<typeof weeksIn>[number];
+type Week = ReturnType<typeof planWeeks>[number];
 
 /** The plan for one week of a challenge, cut to the days it covers. */
 export function planFor(lifter: Lifter, week: Pick<Week, "from" | "to">): number {
@@ -82,7 +83,7 @@ interface Context {
 
 function plannedOver(context: Context, lifter: Lifter, plan: typeof plannedFor = plannedFor): number {
   const { challenge, period } = context;
-  return weeksIn({ from: challenge.startsOn, to: challenge.endsOn })
+  return planWeeks(challenge)
     .filter((week) => week.to >= period.from && week.from <= period.to)
     .reduce((sum, week) => sum + plan(context, lifter, week), 0);
 }
@@ -99,7 +100,7 @@ function duelOf(context: Context, member: MemberRow, scope: { lifter: Lifter; sp
   const exposures = (lifter.history.get(challenge.exerciseId ?? "") ?? []).filter((e) => inSpan(e.local_date, span));
   const last = span.to < span.from ? period.from : span.to;
   const weeks = Math.max(1, Math.ceil((daysBetween(period.from, last) + 1) / 7));
-  const side = { startLb: member.startLb ?? 0, level: member.level, monthsLogged: member.monthsLogged ?? 0 };
+  const side = duelSide(challenge, member, lifter);
   return duelScore(side, exposures, weeks);
 }
 
@@ -183,7 +184,7 @@ export function plansToFreeze(
     return [];
   }
   return lifters.flatMap(({ member, lifter }) =>
-    weeksIn({ from: challenge.startsOn, to: challenge.endsOn })
+    planWeeks(challenge)
       .filter((week) => week.from <= lifter.today && member.state === "joined")
       .filter((week) => !world.plans.has(planKey(lifter.id, challenge.id, week.weekOf)))
       .map((week) => ({

@@ -12,8 +12,8 @@ struct RaceStart: Identifiable {
 }
 
 /// Start a challenge on one screen: tap a face or several, tap what it is on, lifting
-/// or cardio, send. Each picture shows where everyone picked stands now, which is where one over this
-/// week begins. One lift starts everyone at zero, and asks which on a second page.
+/// or cardio, then the first and last day, and send. Each picture shows where everyone picked stands
+/// this week. One lift starts everyone at zero, and asks which on a second page.
 struct RaceStartSheet: View {
     let sync: SyncService
     let onSignIn: (() -> Void)?
@@ -27,7 +27,7 @@ struct RaceStartSheet: View {
     /// The first friend is in it until the lifter picks for themselves.
     @State private var hasOpened = false
     @State private var kind: Race.Kind
-    @State private var starts: ChallengeSpecRecord.Starts = .thisWeek
+    @State private var dates = ChallengeDates()
     @State private var week = FriendsWeek.empty
     @State private var sending = false
     @State private var refusal: String?
@@ -61,7 +61,7 @@ struct RaceStartSheet: View {
                 .navigationDestination(isPresented: $pickingLift) {
                     RaceLiftPicker(
                         friends: names(friends), lifts: lifts, sending: sending, refusal: refusal
-                    ) { lift, weeks in send(lift: lift, weeks: weeks) }
+                    ) { lift, dates in send(lift: lift, on: dates) }
                 }
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
@@ -85,7 +85,7 @@ struct RaceStartSheet: View {
                     }
                     TitledSection("Lifting") { choices(Race.Kind.lifting) }.padding(.horizontal, Space.s4)
                     TitledSection("Cardio") { choices(Race.Kind.cardio) }.padding(.horizontal, Space.s4)
-                    if kind != .lift { when }
+                    if kind != .lift { ChallengeDatesCard(dates: $dates).padding(.horizontal, Space.s4) }
                     if let refusal {
                         Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
                     }
@@ -97,7 +97,7 @@ struct RaceStartSheet: View {
             .scrollEdgeEffectStyle(.hard, for: .top)
             .safeAreaBar(edge: .bottom) {
                 PrimaryButton(sendTitle(friends), detail: nil) {
-                    if kind == .lift { pickingLift = true } else { send() }
+                    if kind == .lift { pickingLift = true } else { send(on: dates) }
                 }
                 .working(sending)
                 .disabled(picked.isEmpty)
@@ -150,24 +150,8 @@ struct RaceStartSheet: View {
         }
     }
 
-    private var when: some View {
-        Card {
-            SideBySide {
-                Text("When").font(.topsetBody).foregroundStyle(Palette.ink)
-            } trailing: {
-                Picker("When", selection: $starts) {
-                    Text("This week").tag(ChallengeSpecRecord.Starts.thisWeek)
-                    Text("Next week").tag(ChallengeSpecRecord.Starts.monday)
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-            }
-        }
-        .padding(.horizontal, Space.s4)
-    }
-
-    /// - Parameter lift: which lift, for how many weeks; nil for the kinds that run to Sunday.
-    private func send(lift: String? = nil, weeks: Int? = nil) {
+    /// - Parameter lift: which lift; nil for the other kinds.
+    private func send(lift: String? = nil, on dates: ChallengeDates) {
         guard !picked.isEmpty else { return }
         guard practice == nil else { return dismiss() }
         sending = true
@@ -175,8 +159,7 @@ struct RaceStartSheet: View {
             let answer = await sync.startChallenge(
                 ChallengeSpecRecord(
                     id: "chl_\(ULID.make())", kind: kind.challenge, friendIDs: picked, exerciseID: lift,
-                    weeks: weeks,
-                    starts: lift == nil ? starts : .now))
+                    starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn))
             sending = false
             refusal = RaceText.refusal(answer)
             if refusal == nil { dismiss() }

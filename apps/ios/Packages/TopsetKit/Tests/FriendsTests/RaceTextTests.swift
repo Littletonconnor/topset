@@ -48,7 +48,6 @@ struct RaceTextTests {
         #expect(RaceText.figure(lift(3.2, 1.9).me, kind: .lift) == "+3.2%")
         #expect(RaceText.gain(0) == "0%")
         #expect(RaceText.gain(-1.4) == "−1.4%")
-        #expect(RaceText.weeks(lift(0, 0)) == 4)
     }
 
     @Test("all cardio is said in minutes, and by how many")
@@ -107,6 +106,8 @@ struct RaceTextTests {
             RaceText.invite(race((20, 52), (29, 45)), today: "2026-12-24")
                 == "Highest climb by Sunday, each on your own plan. Riley is ahead.")
         #expect(RaceText.terms(race((20, 52), (29, 45)), today: "2026-12-24") == "Workouts, by Sunday")
-        #expect(RaceText.terms(lift(0, 0), today: "2026-12-24").hasSuffix(", for 4 weeks"))
+        #expect(RaceText.terms(lift(0, 0), today: "2026-12-24").hasSuffix(", by Jan 17"))
+        #expect(RaceText.when(race((0, 52), (0, 45)), today: "2026-12-20") == "from Dec 21 to Dec 27")
+        #expect(RaceText.when(race((0, 52), (0, 45)), today: "2026-12-27") == "today")
     }
 }

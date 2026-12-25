@@ -21,10 +21,8 @@ struct FriendsWeek: Equatable {
     let plans: [String: Int]
     /// The lifter's plan as this phone has it, which a race counts against.
     let ownPlan: Int?
-    /// Working sets the lifter has finished this week, as this phone has them.
-    let ownSets: Int
-    /// Whole minutes of cardio the lifter has done this week, as this phone has them.
-    let ownCardio: Int
+    /// The lifter's own training as this phone has it.
+    let own: OwnWeek
     let walkers: [TrailWalker]
     /// A group that only walks and runs has no bars.
     let showsBar: Bool
@@ -48,8 +46,7 @@ struct FriendsWeek: Equatable {
         self.colors = colors
         self.monday = monday
         ownPlan = own.planned
-        ownSets = own.sets
-        ownCardio = own.cardioMinutes
+        self.own = own
 
         var week = tab.week?.current(monday: monday)
         if let me, sharesDays {
@@ -93,6 +90,18 @@ struct FriendsWeek: Equatable {
 
     /// Someone's own bar; nil when they hide their days.
     func bar(of id: String) -> PersonBar? { bars.first { $0.id == id } }
+
+    /// Whether a challenge runs on just this week's days.
+    func isWhole(from: String, to: String) -> Bool {
+        from == monday && ChallengeText.days(from: from, to: to) == 6
+    }
+
+    /// What this phone has the lifter doing on a challenge's days; nil when it hasn't read back that far.
+    func ownTotal(from: String, to: String) -> OwnWeek.Total? {
+        isWhole(from: from, to: to)
+            ? OwnWeek.Total(days: own.days.count, sets: own.sets, metres: own.metres, minutes: own.cardioMinutes)
+            : own.total(from: from, to: to)
+    }
 
     /// This week's Monday, "2026-12-21".
     static func monday(of now: Date = .now) -> String {

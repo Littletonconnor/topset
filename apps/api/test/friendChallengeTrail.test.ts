@@ -45,6 +45,8 @@ const spec = (over: Partial<ChallengeSpec> & Pick<ChallengeSpec, "friend_ids">):
   exercise_id: null,
   weeks: null,
   starts: "now",
+  starts_on: null,
+  ends_on: null,
   rematch_of: null,
   goal_m: null,
   even: false,

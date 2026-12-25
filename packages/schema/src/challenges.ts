@@ -28,13 +28,17 @@ export const ChallengeSpec = z.object({
   friend_ids: z.array(AthleteID).min(1).max(29),
   /** The duel's lift; null otherwise. */
   exercise_id: z.string().nullable(),
-  /** A duel runs 4 or 8 weeks; other kinds ignore it. */
+  /** A duel runs 4 or 8 weeks unless it has dates; other kinds ignore it. */
   weeks: z.union([z.literal(4), z.literal(8)]).nullable(),
   /**
    * This week, counting everything since Monday; now, with each plan cut to
-   * the days left; or the next Monday (the 1st for a goal).
+   * the days left; the next Monday (the 1st for a goal); or on `dates` the
+   * lifter picked, which an answer never moves.
    */
-  starts: z.enum(["this_week", "now", "monday"]),
+  starts: z.enum(["this_week", "now", "monday", "dates"]),
+  /** The first and last day, for a week, duel, miles duel or cardio minutes that starts on dates; null otherwise. */
+  starts_on: LocalDate.nullable().default(null),
+  ends_on: LocalDate.nullable().default(null),
   /** The challenge this is a rematch of. */
   rematch_of: ChallengeID.nullable(),
   /** A miles goal's distance in metres; null suggests last month's plus 5%. Other kinds ignore it. */

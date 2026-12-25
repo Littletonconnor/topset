@@ -96,8 +96,11 @@ struct RaceResult: Equatable, Identifiable {
     var others: [Race.Side] { [friend] + more }
     var sides: [Race.Side] { [me] + others }
 
-    /// How many weeks it ran, for going again on the same lift.
-    var weeks: Int { max(1, (ChallengeText.days(from: from, to: to) + 1) / 7) }
+    /// The same length again, from today.
+    var again: ChallengeDates {
+        let days = ChallengeText.days(from: from, to: to) + 1
+        return kind == .lift ? .lift(days: days) : ChallengeDates(days: days)
+    }
 
     private static func title(
         _ outcome: ChallengeOutcome, kind: Race.Kind, me: Race.Side, friend: Race.Side

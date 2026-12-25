@@ -22,7 +22,8 @@ struct RaceTests {
     }
 
     private func race(
-        _ kind: ChallengeKind = .week, from: String = "2026-12-21", own: OwnWeek = OwnWeek(),
+        _ kind: ChallengeKind = .week, on days: (first: String, last: String) = ("2026-12-21", "2026-12-27"),
+        own: OwnWeek = OwnWeek(),
         _ members: [ChallengeMemberRecord]
     ) -> Race? {
         let waiting = members.contains { $0.state == .invited }
@@ -40,7 +41,7 @@ struct RaceTests {
                 distances: []),
             strength: [])
         let challenge = ChallengeRecord(
-            id: "chl_1", kind: kind, exerciseID: nil, startsOn: from, endsOn: "2026-12-27",
+            id: "chl_1", kind: kind, exerciseID: nil, startsOn: days.first, endsOn: days.last,
             state: waiting ? .invited : .running,
             invitedBy: "r", canPause: true, members: members)
         return Race(challenge, week: FriendsWeek(tab: tab, own: own, monday: monday))
@@ -83,8 +84,28 @@ struct RaceTests {
 
     @Test("next week's starts at the foot")
     func nextWeek() {
-        let race = race(from: "2026-12-28", [member("me"), member("r")])
+        let race = race(on: ("2026-12-28", "2027-01-03"), [member("me"), member("r")])
         #expect(race?.friend.done == 0)
+    }
+
+    @Test("on picked days the lifter's newest training shows before the server has it, and only from those days")
+    func pickedDays() throws {
+        let own = OwnWeek(
+            days: ["2026-12-21", "2026-12-23"], sets: 30, metres: 9000,
+            log: [
+                "2026-12-21": .init(sets: 14, metres: 5000, lifted: true),
+                "2026-12-23": .init(sets: 16, metres: 4000, cardioSeconds: 1800, lifted: true),
+            ], since: monday)
+        var (me, friend) = (member("me", days: (0, 3)), member("r", days: (0, 4)))
+        (me.sets, me.plannedSets, friend.sets, friend.plannedSets) = (0, 40, 0, 40)
+        let climb = try #require(race(on: ("2026-12-22", "2026-12-28"), own: own, [me, friend]))
+        #expect(climb.me.done == 1 && climb.me.sets?.done == 16)
+        #expect(climb.friend.done == 0, "this week's plates aren't in it")
+        let walk = race(.miles, on: ("2026-12-22", "2026-12-28"), own: own, [member("me"), member("r")])
+        #expect(walk?.me.metres == 4000)
+        let earlier = race(
+            .miles, on: ("2026-12-20", "2026-12-26"), own: own, [member("me", metres: 700), member("r")])
+        #expect(earlier?.me.metres == 700, "the phone hasn't read back that far")
     }
 
     @Test("walks and runs come from the server, and kinds that aren't between two are left out")
@@ -104,7 +125,7 @@ struct RaceTests {
         #expect(race.gap == 0.25)
         #expect(self.race(.minutes, own: OwnWeek(cardioMinutes: 70), [me, friend])?.me.minutes == 70)
         let next = self.race(
-            .minutes, from: "2026-12-28", own: OwnWeek(cardioMinutes: 70), [member("me"), member("r")])
+            .minutes, on: ("2026-12-28", "2027-01-03"), own: OwnWeek(cardioMinutes: 70), [member("me"), member("r")])
         #expect(next?.me.minutes == 0, "next week starts at none")
     }
 
@@ -129,18 +150,18 @@ struct RaceTests {
     func startOfLift() throws {
         var race = try #require(race(.duel, [member("me"), member("r")]))
         #expect(race.sides.allSatisfy { !$0.hasGained })
-        race.friend.gains = Race.Side.gains([0, -1], weeks: 4, through: 0.4)
+        race.friend.gains = Race.Side.gains([0, -1], days: 28, through: 0.4)
         #expect(!race.friend.hasGained, "a slip stays on the start line")
-        race.me.gains = Race.Side.gains([0, 1.5], weeks: 4, through: 0.4)
+        race.me.gains = Race.Side.gains([0, 1.5], days: 28, through: 0.4)
         #expect(race.me.hasGained)
     }
 
     @Test("one lift runs from the same start to each week's gain, the last point today")
     func gains() {
-        let points = Race.Side.gains([1, 2, 3], weeks: 4, through: 0.6)
+        let points = Race.Side.gains([1, 2, 3], days: 28, through: 0.6)
         #expect(points.map(\.along) == [0, 0.25, 0.5, 0.6])
         #expect(points.map(\.gain) == [0, 1, 2, 3])
-        #expect(Race.Side.gains(nil, weeks: 4, through: 0.6) == [.start])
-        #expect(Race.Side.gains([1], weeks: 4, through: 3).last?.along == 1)
+        #expect(Race.Side.gains(nil, days: 28, through: 0.6) == [.start])
+        #expect(Race.Side.gains([1], days: 28, through: 3).last?.along == 1)
     }
 }

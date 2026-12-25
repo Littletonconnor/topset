@@ -39,7 +39,7 @@ struct ClimbPage: View {
 
     /// What is left, and how it is won.
     private var note: String {
-        let rule = String(localized: "The top is your own full plan. Highest on Sunday wins.")
+        let rule = String(localized: "The top is your own full plan. Highest at the end wins.")
         return [RaceText.left(race.me).map { "\($0)." }, rule].compactMap { $0 }.joined(separator: " ")
     }
 }

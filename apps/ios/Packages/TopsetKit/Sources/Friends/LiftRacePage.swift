@@ -54,17 +54,12 @@ struct LiftRaceChart: View {
     let to: String
 
     var body: some View {
-        GainLines(lines: sides.map(\.line), dates: (Self.day(from), Self.day(to))) { line in
+        GainLines(lines: sides.map(\.line), dates: (ChallengeText.day(from), ChallengeText.day(to))) { line in
             if let side = sides.first(where: { $0.id == line.id }) { RaceFace(side: side, size: 34) }
         }
         .frame(height: 280)
         .padding(.vertical, Space.s2)
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
-    }
-
-    /// "Dec 7".
-    static func day(_ localDate: String) -> String {
-        LocalDate.date(from: localDate).map { $0.formatted(.dateTime.month(.abbreviated).day()) } ?? ""
     }
 }

@@ -121,17 +121,18 @@ extension Race {
         from = challenge.startsOn
         to = challenge.endsOn
         // Only a challenge over this week starts with what is on this week's mountain and trail.
-        let live = challenge.startsOn == week.monday
+        let live = week.isWhole(from: challenge.startsOn, to: challenge.endsOn)
+        let own = week.ownTotal(from: challenge.startsOn, to: challenge.endsOn)
         let days = ChallengeText.days(from: challenge.startsOn, to: challenge.endsOn) + 1
         let through = Double(ChallengeText.days(from: challenge.startsOn, to: today) + 1) / Double(max(days, 1))
         let colors = several ? Self.colors(challenge.members, known: week.colors) : [:]
         let side = { (member: ChallengeMemberRecord) in
             var side = Side(member.athleteID, name: member.displayName, me: member.me, week: week, live: live)
-                .scored(member, week: week, live: live)
+                .scored(member, own: own, ownPlan: live ? week.ownPlan : nil)
             if kind == .minutes, let score = member.score {
-                side.minutes = member.me ? max(side.minutes, Int(score)) : Int(score)
+                side.minutes = max(side.minutes, Int(score))
             }
-            side.gains = Side.gains(member.gainWeeks, weeks: max(1, days / 7), through: through)
+            side.gains = Side.gains(member.gainWeeks, days: days, through: through)
             side.isIn = member.state == .joined
             if let color = colors[member.athleteID] { side.color = color }
             return side
@@ -174,7 +175,7 @@ extension Race.Side {
             id: id, name: name, me: me, color: week.colors[id] ?? (me ? .blue : .red), done: plates?.done ?? 0,
             planned: max(1, week.plans[id] ?? 3),
             metres: live ? week.walkers.first { $0.id == id }?.metres ?? 0 : 0,
-            minutes: live && me ? week.ownCardio : 0)
+            minutes: live && me ? week.own.cardioMinutes : 0)
     }
 
     /// At the start until `ready`, so a page can open and then move them to where they are.
@@ -189,12 +190,12 @@ extension Race.Side {
     ///
     /// - Parameters:
     ///   - gains: percent at the end of each week so far, the running one last.
-    ///   - weeks: how many it runs for.
+    ///   - days: how many it runs for.
     ///   - through: how much of it has passed, 0 to 1.
-    static func gains(_ gains: [Double]?, weeks: Int, through: Double) -> [GainLine.Point] {
+    static func gains(_ gains: [Double]?, days: Int, through: Double) -> [GainLine.Point] {
         guard let gains, !gains.isEmpty else { return [.start] }
         let ended = gains.dropLast().enumerated().map { index, gain in
-            GainLine.Point(along: Double(index + 1) / Double(weeks), gain: gain)
+            GainLine.Point(along: min(1, Double((index + 1) * 7) / Double(max(days, 1))), gain: gain)
         }
         let now = GainLine.Point(along: min(1, max(through, ended.last?.along ?? 0)), gain: gains.last ?? 0)
         return [.start] + ended + [now]
@@ -204,14 +205,22 @@ extension Race.Side {
     /// workout or walk may not have reached the server yet, so theirs never goes
     /// down, and nor may a day added to their program: a challenge counts out of
     /// the number their program shows.
-    fileprivate func scored(_ member: ChallengeMemberRecord, week: FriendsWeek, live: Bool) -> Race.Side {
+    ///
+    /// - Parameters:
+    ///   - own: what the phone has the lifter doing on the challenge's days.
+    ///   - ownPlan: the week's plan their program shows, for a challenge over just this week.
+    fileprivate func scored(_ member: ChallengeMemberRecord, own: OwnWeek.Total?, ownPlan: Int?) -> Race.Side {
         var side = self
-        if let trained = member.trained { side.done = me ? max(done, trained) : trained }
-        if let plan = member.planned { side.planned = max(1, plan, me ? week.ownPlan ?? 0 : 0) }
-        if let ran = member.metres { side.metres = me ? max(metres, ran) : ran }
+        let own = me ? own ?? OwnWeek.Total() : OwnWeek.Total()
+        side.done = max(done, own.days)
+        side.metres = max(metres, own.metres)
+        side.minutes = max(minutes, own.minutes)
+        if let trained = member.trained { side.done = me ? max(side.done, trained) : trained }
+        if let plan = member.planned { side.planned = max(1, plan, me ? ownPlan ?? 0 : 0) }
+        if let ran = member.metres { side.metres = me ? max(side.metres, ran) : ran }
         if let sets = member.sets, let planned = member.plannedSets, planned > 0 {
             // Sets past the plan never count.
-            side.sets = Sets(done: min(planned, me && live ? max(sets, week.ownSets) : sets), planned: planned)
+            side.sets = Sets(done: min(planned, max(sets, own.sets)), planned: planned)
         }
         side.done = min(side.done, side.planned)
         return side

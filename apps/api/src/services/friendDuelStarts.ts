@@ -8,6 +8,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { GAIN_DAYS } from "@topset/training/liftStrength.ts";
+import type { ChallengeRow, MemberRow } from "./friendChallengeLoad.ts";
 import { levelOf } from "./friendFigures.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
@@ -17,13 +18,29 @@ const DUEL_MIN_SESSIONS = 3;
 const DUEL_RECENT_DAYS = 56;
 const DUEL_START_RPE = 8;
 
+/** The best est. max from hard sets in the 12 weeks before a day. */
+function bestBefore(lifter: Lifter, exerciseId: string, startsOn: string): number | null {
+  const from = addDays(startsOn, -GAIN_DAYS);
+  const before = (lifter.history.get(exerciseId) ?? []).filter((e) => e.local_date < startsOn && e.local_date >= from);
+  return qualifyingBest(before, DUEL_START_RPE);
+}
+
 /** The best est. max a lifter starts from on a day; null when they haven't trained the lift hard enough lately. */
 export function duelStartLb(lifter: Lifter, exerciseId: string, startsOn: string): number | null {
   const exposures = lifter.history.get(exerciseId) ?? [];
   const recent = exposures.filter((e) => e.local_date >= addDays(lifter.today, -DUEL_RECENT_DAYS));
-  const from = addDays(startsOn, -GAIN_DAYS);
-  const before = exposures.filter((e) => e.local_date < startsOn && e.local_date >= from);
-  return recent.length >= DUEL_MIN_SESSIONS ? qualifyingBest(before, DUEL_START_RPE) : null;
+  return recent.length >= DUEL_MIN_SESSIONS ? bestBefore(lifter, exerciseId, startsOn) : null;
+}
+
+/**
+ * What a member's gain counts from. A duel that starts days after the yes can
+ * see its lifter get stronger first, and that is their start, not a gain in it.
+ */
+export function duelSide(challenge: ChallengeRow, member: MemberRow, lifter: Lifter) {
+  const fixed = member.startLb ?? 0;
+  const before =
+    challenge.starts === "dates" ? bestBefore(lifter, challenge.exerciseId ?? "", challenge.startsOn) : null;
+  return { startLb: Math.max(fixed, before ?? 0), level: member.level, monthsLogged: member.monthsLogged ?? 0 };
 }
 
 /** Each side's start, level and months of logging the lift. */

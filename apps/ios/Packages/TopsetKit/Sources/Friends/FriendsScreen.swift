@@ -59,12 +59,15 @@ public struct FriendsScreen: View {
             }
         }
         .refreshable { await sync.syncNow() }
-        .onAppear { own = OwnWeek.read(in: context) }
+        .onAppear { readOwn() }
+        .onChange(of: states.first?.version) { readOwn() }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
         .sheet(item: $starting) { start in RaceStartSheet(start: start, sync: sync, onSignIn: onSignIn) }
         .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
         .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
     }
+
+    private func readOwn() { own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty) }
 
     @ViewBuilder
     private func content(_ state: FriendsState) -> some View {

@@ -12,6 +12,7 @@ import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
 import type { ChallengeRow, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { nameOf } from "./friendChallengePast.ts";
 import type { View } from "./friendChallengePast.ts";
+import { duelSide } from "./friendDuelStarts.ts";
 import type { Lifter } from "./friendFigures.ts";
 
 const PODIUM = 3;
@@ -45,7 +46,7 @@ export function duelTrail(
   if (challenge.kind !== "duel" || lifter === undefined || member.state === "invited") {
     return { gainWeeks: null, usualPct: null };
   }
-  const side = { startLb: member.startLb ?? 0, level: member.level, monthsLogged: member.monthsLogged ?? 0 };
+  const side = duelSide(challenge, member, lifter);
   const totalWeeks = Math.round((daysBetween(challenge.startsOn, challenge.endsOn) + 1) / 7);
   const usualPct = usualGainPct(side.level, side.monthsLogged, totalWeeks);
   const last = lastCounted(challenge.endsOn, lifter, member);

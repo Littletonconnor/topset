@@ -20,6 +20,7 @@ import { listSessions } from "../src/services/sessions.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { SEED_NOW, createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
+import { PLAIN_CHALLENGE } from "./plainChallenge.ts";
 
 let database: TestDatabase;
 
@@ -48,9 +49,7 @@ const spec = (over: Partial<ChallengeSpec> & Pick<ChallengeSpec, "friend_ids">):
   exercise_id: null,
   weeks: null,
   starts: "now",
-  rematch_of: null,
-  goal_m: null,
-  even: false,
+  ...PLAIN_CHALLENGE,
   ...over,
 });
 

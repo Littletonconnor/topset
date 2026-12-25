@@ -27,18 +27,31 @@ enum ChallengeText {
         }
     }
 
-    /// "Starts Monday", "Ends today", "1 day left", "5 days left".
+    /// "Starts Monday", "Starts Jan 4" a week or more off, "Ends today", "1 day left", "5 days left", then "Ended" until its result is in.
     static func timing(startsOn: String, endsOn: String, today: String) -> String {
         if startsOn > today {
-            guard let start = LocalDate.date(from: startsOn, calendar: .current) else { return "Starts soon" }
-            return "Starts \(start.formatted(.dateTime.weekday(.wide)))"
+            return "Starts \(day(startsOn, from: today))"
         }
         let left = days(from: today, to: endsOn)
         switch left {
-        case ..<1: return "Ends today"
+        case ..<0: return "Ended"
+        case 0: return "Ends today"
         case 1: return "1 day left"
         default: return "\(left) days left"
         }
+    }
+
+    /// "Sunday" within a week of `today`, or "Jan 4".
+    static func day(_ localDate: String, from today: String) -> String {
+        guard (0..<7).contains(days(from: today, to: localDate)), let date = LocalDate.date(from: localDate) else {
+            return day(localDate)
+        }
+        return date.formatted(.dateTime.weekday(.wide))
+    }
+
+    /// "Dec 7".
+    static func day(_ localDate: String) -> String {
+        LocalDate.date(from: localDate).map { $0.formatted(.dateTime.month(.abbreviated).day()) } ?? ""
     }
 
     /// Days between two dates, 0 for the same one.
