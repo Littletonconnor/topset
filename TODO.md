@@ -30,6 +30,11 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **How a friend's lifts look from Friends** (since 25 Dec; thread
+      "Match friends' lift pages to yours"; foot of the
+      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends)):
+      A · Every lift they do, like your own History (recommended), or B · The
+      lifts you both do, on the rack.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
