@@ -47,4 +47,13 @@ extension SyncEngine {
         save()
         return joined
     }
+
+    /// Makes a play in a game, then reads challenges so everyone's turn shows at once.
+    func playChallenge(_ id: String, _ play: ChallengePlayRecord, using api: TopsetAPI) async throws -> ChallengeRecord
+    {
+        let played = try await api.playChallenge(id, play)
+        try await pullChallenges(into: friendsState(), using: api)
+        save()
+        return played
+    }
 }

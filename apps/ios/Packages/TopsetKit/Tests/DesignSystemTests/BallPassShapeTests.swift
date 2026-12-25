@@ -19,7 +19,7 @@ struct BallPassShapeTests {
                 let round = PinOutline.radius(face: shape.faceSize)
                 #expect(head.x - round > 0 && head.x + round < shape.size.width)
                 #expect(head.y - PinOutline.height(face: shape.faceSize) > 0)
-                #expect(abs(shape.figure(side).x - shape.size.width / 2) + 58 * shape.unit < shape.size.width / 2)
+                #expect(abs(shape.across(side) - shape.size.width / 2) + 58 * shape.unit < shape.size.width / 2)
             }
             #expect(shape.ground < shape.size.height)
         }

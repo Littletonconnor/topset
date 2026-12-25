@@ -12,8 +12,8 @@ struct RaceStart: Identifiable {
 }
 
 /// Start a challenge on one screen: tap a face or several, tap what it is on, lifting
-/// or cardio, then the first and last day, and send. Each picture shows where everyone picked stands
-/// this week. One lift starts everyone at zero, and asks which on a second page.
+/// or cardio, then the first and last day, what it is for, and send. Each picture shows where everyone picked stands
+/// this week. Raise the bar starts everyone at zero, and asks which lift on a second page.
 struct RaceStartSheet: View {
     let sync: SyncService
     let onSignIn: (() -> Void)?
@@ -28,13 +28,17 @@ struct RaceStartSheet: View {
     @State private var hasOpened = false
     @State private var kind: Race.Kind
     @State private var dates = ChallengeDates()
+    /// On walks and runs, whoever covers less in a usual week starts further along.
+    @State private var headStart = false
+    /// What it is played for, when it is for something.
+    @State private var prize = ""
     @State private var week = FriendsWeek.empty
     @State private var sending = false
     @State private var refusal: String?
     @State private var inviting = false
     /// Friends whose lifts were read since the sheet opened.
     @State private var fresh: Set<String> = []
-    /// Which lift, after One lift is picked.
+    /// Which lift, after Raise the bar is picked.
     @State private var pickingLift = false
     @Query private var pages: [FriendPageState]
 
@@ -69,8 +73,12 @@ struct RaceStartSheet: View {
             if !hasOpened, picked.isEmpty { picked = tab.people.first { !$0.me }.map { [$0.athleteID] } ?? [] }
             hasOpened = hasOpened || !picked.isEmpty
         }
-        // The lifts you all train, for One lift's picture and its page.
+        // The lifts you all train, for Raise the bar's page.
         .task(id: picked) { await readLifts() }
+        .onChange(of: kind) { was, now in
+            dates = dates.changing(from: was, to: now)
+            refusal = nil
+        }
         .cue(.selection, trigger: kind)
         .cue(.selection, trigger: picked)
     }
@@ -83,9 +91,14 @@ struct RaceStartSheet: View {
                         TitledSection("Who’s in?") {}.padding(.horizontal, Space.s4)
                         RaceFriendPicker(friends: friends, colors: week.colors, picked: $picked) { inviting = true }
                     }
-                    TitledSection("Lifting") { choices(Race.Kind.lifting) }.padding(.horizontal, Space.s4)
-                    TitledSection("Cardio") { choices(Race.Kind.cardio) }.padding(.horizontal, Space.s4)
+                    RaceShelf(title: "Lifting", kinds: Race.Kind.lifting, sides: sides, picked: $kind)
+                    RaceShelf(title: "Cardio", kinds: Race.Kind.cardio, sides: sides, picked: $kind)
+                    RaceShelf(title: "Lifting or cardio", kinds: Race.Kind.either, sides: sides, picked: $kind)
+                    if kind == .distance, !picked.isEmpty {
+                        HeadStartCard(isOn: $headStart, people: people, days: dates.days).padding(.horizontal, Space.s4)
+                    }
                     if kind != .lift { ChallengeDatesCard(dates: $dates).padding(.horizontal, Space.s4) }
+                    PlayingForRow(prize: $prize).padding(.horizontal, Space.s4)
                     if let refusal {
                         Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
                     }
@@ -107,15 +120,6 @@ struct RaceStartSheet: View {
             }
             .practiceScroll(to: .race) { proxy.scrollTo(Race.Kind.distance) }
             .practiceSpot(.racePicked, when: kind == .distance)
-        }
-    }
-
-    private func choices(_ kinds: [Race.Kind]) -> some View {
-        ForEach(kinds, id: \.self) { option in
-            RaceChoice(kind: option, sides: sides, exerciseID: lifts.first?.exerciseID, picked: kind == option) {
-                Motion.animate(.tap) { kind = option }
-                refusal = nil
-            }
         }
     }
 
@@ -144,9 +148,17 @@ struct RaceStartSheet: View {
         }
     }
 
+    /// Everyone in it, the lifter first.
+    private var people: [FriendRecord] {
+        tab.people.filter { $0.me || picked.contains($0.athleteID) }.sorted { $0.me && !$1.me }
+    }
+
     private var sides: [Race.Side] {
-        tab.people.filter { $0.me || picked.contains($0.athleteID) }.sorted { $0.me && !$1.me }.map { person in
-            Race.Side(person.athleteID, name: person.displayName, me: person.me, week: week)
+        let starts = headStart ? RaceText.headStarts(people, days: dates.days) : [:]
+        return people.map { person in
+            var side = Race.Side(person.athleteID, name: person.displayName, me: person.me, week: week)
+            side.headStart = starts[person.athleteID] ?? 0
+            return side
         }
     }
 
@@ -159,7 +171,8 @@ struct RaceStartSheet: View {
             let answer = await sync.startChallenge(
                 ChallengeSpecRecord(
                     id: "chl_\(ULID.make())", kind: kind.challenge, friendIDs: picked, exerciseID: lift,
-                    starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn))
+                    starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn,
+                    headStart: kind == .distance && headStart, playingFor: PlayingForRow.sent(prize)))
             sending = false
             refusal = RaceText.refusal(answer)
             if refusal == nil { dismiss() }

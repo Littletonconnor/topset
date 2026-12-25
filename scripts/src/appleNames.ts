@@ -26,6 +26,7 @@ export const APPLE_NAMES: ReadonlySet<string> = new Set([
   "hard",
   "headline",
   "heartRate",
+  "height",
   "hidden",
   "index",
   "info",

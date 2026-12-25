@@ -34,9 +34,9 @@ struct ChallengeTextTests {
 
     @Test("a result is named by what it was, then who it was with")
     func what() {
-        #expect(ChallengeText.what(result(.week, .won)) == "Challenge with Ben")
-        #expect(ChallengeText.what(result(.miles, .won)) == "Challenge with Ben")
-        #expect(ChallengeText.what(result(.duel, .won)) == "One lift challenge with Ben")
+        #expect(ChallengeText.what(result(.week, .won)) == "Tug of war with Ben")
+        #expect(ChallengeText.what(result(.miles, .won)) == "Walks and runs with Ben")
+        #expect(ChallengeText.what(result(.duel, .won)) == "Raise the bar with Ben")
     }
 
     @Test("a result says who won what")

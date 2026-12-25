@@ -59,10 +59,11 @@ public struct LiftSky: View {
 }
 
 /// The sky, the plate and the ground, with the plate part of the way there while it moves.
-private struct SkyLand: View, Animatable {
+struct SkyLand: View, Animatable {
     let light: TrailLight
     let floor: CGFloat
     var plate: CGPoint
+    var radius = LiftSky.plateRadius
 
     var animatableData: CGPoint.AnimatableData {
         get { plate.animatableData }
@@ -71,7 +72,6 @@ private struct SkyLand: View, Animatable {
 
     var body: some View {
         Canvas { context, size in
-            let radius = LiftSky.plateRadius
             let painter = LandPainter(
                 size: size, light: light,
                 sun: CGRect(x: plate.x - radius, y: plate.y - radius, width: radius * 2, height: radius * 2),

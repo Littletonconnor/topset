@@ -9,7 +9,7 @@ extension FlowTourTests {
         let name = "flow-friends-walk"
         walk(to: 0)
         let app = Launch.app(Launch.Options(screen: "home", seed: "friends"))
-        for (step, label) in ["Friends", "1.3 mi ahead of Jo", "Start", "Outdoor walk"].enumerated() {
+        for (step, label) in ["Friends", "You’re 1.3 mi ahead", "Start", "Outdoor walk"].enumerated() {
             guard let button = find(label, in: app) else {
                 return camera.keep(app, "\(name)__missing-\(TourCamera.slug(label))")
             }

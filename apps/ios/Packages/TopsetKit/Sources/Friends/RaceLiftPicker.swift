@@ -51,11 +51,14 @@ struct RaceLiftPicker: View {
                     }
                     .cardSurface()
                     ChallengeDatesCard(dates: $dates)
-                    RaceNote(
+                    Text(
                         several
                             ? "You all start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
                             : "You both start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
                     )
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
                     if let refusal {
                         Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
                     }
@@ -65,7 +68,7 @@ struct RaceLiftPicker: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .navigationTitle("One lift with \(RaceText.who(friends))")
+        .navigationTitle("Raise the bar with \(RaceText.who(friends))")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
             PrimaryButton(friends.isEmpty ? "" : RaceText.challenge(friends), detail: nil) {

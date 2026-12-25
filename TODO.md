@@ -101,9 +101,9 @@ On the next TestFlight build.
       rate), check that a run your watch or running app saved shows on
       History › Outdoor Run with its mile time and splits.
 - [ ] 🙋 **Challenges** (since 24 Dec): with a friend on Topset, tap + on
-      Friends and start one of each: the week's workouts, one lift, and walks
-      and runs. Finish a workout and check your face climbs the mountain on
-      Workout complete. On a run's page tap Add who you ran with; they see
+      Friends and start one of each: Tug of war, Raise the bar, Walks and
+      runs with Head start on, and All cardio. Finish a workout and check it
+      pulls the rope your way on Workout complete. On a run's page tap Add who you ran with; they see
       the "ran with you?" ask on Friends.
       With two friends, tap both faces: it starts when one says yes, everyone
       has a place, and ⋯ Leave goes without ending it for them.
@@ -279,20 +279,6 @@ progression, calibration and warm-ups.
 - [ ] 🤖 The Watch app: every step is under Close the gaps with big workout
       apps › Apple Watch app.
 - [ ] 🤖 After it: runs and other cardio with the phone left at home.
-
-**The first 28 days**
-
-How often a beginner trains in the first 28 days was the best predictor of who
-stays in a [study of 389,481 Fitbod
-users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full).
-
-- [x] 🤖 After the first month, what changed since day one: Your first month
-      on Today, then in History's calendar.
-- [ ] 🤖 Reminders at the time the lifter usually trains.
-- [x] 🤖 After weeks off, the plan and the welcome ease back in, as the
-      weights already do.
-
-Also here: Notifications, the rest of the redesign.
 
 **Your AI, deeper than theirs**
 
@@ -1691,6 +1677,18 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## The first 28 days
+
+How often a beginner trains in the first 28 days was the best predictor of who
+stays in a [study of 389,481 Fitbod
+users](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2026.1855668/full).
+
+- [x] 🤖 After the first month, what changed since day one: Your first month
+      on Today, then in History's calendar.
+- [x] 🤖 Reminders at the time the lifter usually trains.
+- [x] 🤖 After weeks off, the plan and the welcome ease back in, as the
+      weights already do.
 
 ## All cardio, not only runs and walks
 

@@ -1,56 +1,74 @@
 import DesignSystem
 import SwiftUI
 
-/// A challenge in one picture: everyone on a mountain, a line each from
-/// the same start, or everyone on the trail. Until someone gains on a lift there are
-/// no lines to tell apart, so it shows that lift with the faces under it.
+/// A challenge in one picture: two ends of a rope, everyone's bar on one rack,
+/// their faces on the trail, a lane each on a track, or a game's own. Across a card, or the
+/// whole screen behind its page.
 struct RacePicture: View {
     let kind: Race.Kind
     let sides: [Race.Side]
-    /// The lift a challenge on one lift is on.
-    var exerciseID: String?
-    var faceSize: CGFloat = 40
+    /// Where a game stands beside its people.
+    var game = RaceGame()
+    /// False holds everyone at the start, so a page can open and then move them to where they are.
+    var ready = true
+    var place = PicturePlace.card
+    var light = TrailLight(at: .now)
+    /// On a card's trail; the other pictures size their own.
+    var faceSize: CGFloat = 32
 
     var body: some View {
+        // The picture is laid out for where everyone ends up, so only they move.
+        let now = sides.map { $0.arriving(ready) }
         switch kind {
         case .workouts:
-            MountainClimb(
-                climbers: sides.map { Climber(id: $0.id, share: $0.share) }, me: me, light: TrailLight(at: .now),
-                faceSize: faceSize
-            ) { climber, size in face(climber.id, size: size) }
+            let ends = RaceRope(sides)
+            TugOfWar(
+                left: ends.mine.sides.map(\.id), right: ends.theirs.sides.map(\.id), pull: RaceRope(now).pull, me: me,
+                light: light, place: place
+            ) { face($0, $1) }
         case .lift:
-            if sides.contains(where: \.hasGained) {
-                GainLines(lines: sides.map(\.line), faceSize: faceSize) { line in face(line.id, size: faceSize) }
-            } else {
-                LiftScene(exerciseID ?? "barbell-bench-press", light: TrailLight(at: .now), across: 0.76)
-                    .overlay(alignment: .bottomLeading) { faces.padding(Space.s4) }
-            }
-        case .distance, .minutes:
-            TrailStrip(
-                walkers: sides.map { TrailWalker(id: $0.id, metres: $0.along(kind)) }, me: me,
-                light: TrailLight(at: .now),
-                faceSize: faceSize
-            ) { walker in face(walker.id, size: faceSize) }
+            RaisedBars(
+                bars: now.map { RaisedBar(id: $0.id, color: $0.color, gain: $0.gain) },
+                highest: sides.map(\.gain).max() ?? 0, me: me, light: light, place: place
+            ) { face($0, $1) }
+        case .distance: trail(now)
+        case .minutes:
+            LaneTrack(
+                runners: now.map { LaneRunner(id: $0.id, minutes: Double($0.minutes)) },
+                most: Double(sides.map(\.minutes).max() ?? 0), me: me, light: light, place: place
+            ) { face($0, $1) }
+        case .ball, .bingo, .sun, .relay, .match:
+            GamePicture(kind: kind, sides: now, game: game, place: place, light: light, faceSize: faceSize)
         }
     }
 
-    private var faces: some View {
-        // Everyone's shows, closer together the more there are.
-        HStack(spacing: sides.count > 6 ? -faceSize / 5 : Space.s2) {
-            ForEach(sides) { RaceFace(side: $0, size: faceSize) }
+    @ViewBuilder
+    private func trail(_ now: [Race.Side]) -> some View {
+        let walkers = now.map { TrailWalker(id: $0.id, metres: $0.along) }
+        switch place {
+        case .card:
+            TrailStrip(walkers: walkers, me: me, light: light, faceSize: faceSize) { face($0.id, faceSize) }
+        case .screen(let covered, let words):
+            TrailValley(walkers: walkers, me: me, light: light, covered: covered, words: words, way: way) {
+                face($0.id, $1)
+            }
         }
+    }
+
+    /// Where each head start began, named when only one person had one.
+    private var way: TrailWay {
+        let ahead = sides.filter { RaceText.headStart($0) != nil }
+        return TrailWay(
+            marks: ahead.map(\.headStart), note: ahead.count == 1 ? ahead.first.map(RaceText.startedHere) : nil,
+            mineFrom: sides.first(where: \.me)?.headStart ?? 0)
     }
 
     private var me: String? { sides.first(where: \.me)?.id }
 
     @ViewBuilder
-    private func face(_ id: String, size: CGFloat) -> some View {
+    private func face(_ id: String, _ size: CGFloat) -> some View {
         if let side = sides.first(where: { $0.id == id }) { RaceFace(side: side, size: size) }
     }
-}
-
-extension Race.Side {
-    var line: GainLine { GainLine(id: id, color: color, points: gains) }
 }
 
 /// Someone in a challenge, ringed in their colour.

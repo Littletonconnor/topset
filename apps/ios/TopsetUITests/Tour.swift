@@ -111,15 +111,15 @@ enum Tour {
             friend("friends", ["Friends"]), friend("friends-lifts", ["Friends", "Riley, Push", "All 6 lifts"]),
             friend("friends-page", ["Friends", "Riley, Push"]), friend("races-past", ["Friends", "Past challenges"]),
             friend("friends-lift-percent", ["Friends", "Riley, Push", "Barbell Bench Press"]),
-            friend("friends-lift-weights", ["Friends", "You’re ahead of Maya", "Maya’s Barbell Bench Press"]),
+            friend("friends-lift-weights", ["Friends", "Your bar’s higher", "Maya’s Barbell Bench Press"]),
             friend("friends-workout", ["Friends", "Riley, Push", "Push, today"]),
             friend("friends-add", ["Friends", "Add", "Add friends"]),
             friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),
             friend("races-start", ["Friends", "Add", "New challenge"]),
-            friend("races-pick-lift", ["Friends", "Add", "New challenge", "One lift", "Pick a lift"]),
-            friend("races-workouts", ["Friends", "Riley is ahead of you"]),
-            friend("races-lift", ["Friends", "You’re ahead of Maya"]), friend("races-invite", ["Friends", "Answer"]),
-            friend("races-distance", ["Friends", "1.3 mi ahead of Jo"]),
+            friend("races-pick-lift", ["Friends", "Add", "New challenge", "Raise the bar", "Pick a lift"]),
+            friend("races-workouts", ["Friends", "Riley’s pulling ahead"]),
+            friend("races-lift", ["Friends", "Your bar’s higher"]), friend("races-invite", ["Friends", "Answer"]),
+            friend("races-distance", ["Friends", "You’re 1.3 mi ahead"]),
             friend("races-several", ["Friends", "You’re 2nd of 3"]),
             friend("races-together", ["Friends", "Week together with Jo"]),
             friend("races-together-waiting", ["Friends", "Week together with Theo"]),
@@ -146,7 +146,7 @@ enum Tour {
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),
             Start(name: "friends-none", screen: "home", taps: false, path: ["Train with a friend"]),
             Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
-        ]
+        ] + games
 
     /// A look at each main screen on a wide display, for the `duo` set.
     static let wide: [Start] = {

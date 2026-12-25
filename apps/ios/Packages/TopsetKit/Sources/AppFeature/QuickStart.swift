@@ -2,6 +2,7 @@ import Activities
 import Contracts
 import Foundation
 import Home
+import Settings
 import Store
 import SwiftData
 import WatchSync
@@ -17,6 +18,7 @@ enum QuickStart {
             start(in: container.mainContext)
             router.link = .workout
         }
+        router.moveToTomorrow = { WorkoutReminders.moveToTomorrow($0, in: container.mainContext) }
     }
 
     /// Today's workout, started, or the one already running. Nil when there is

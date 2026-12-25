@@ -106,6 +106,7 @@ extension HomeScreen {
         bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
         weight = WeightAsk.read(context, at: now)
         sore = SoreLift.due(at: now)
+        reminderAsk = practice == nil && restoredSoFar == nil ? await ReminderNotes.ask(in: context, now: now) : nil
         openToday()
         grow()
         // The numbers may have moved with the same news and the same charts.
@@ -146,6 +147,9 @@ extension HomeScreen {
         // Only once nothing else asks to change the program.
         if let ownSets, maxSteps == nil, checkIn?.advice == nil, deload == nil, bringUp == nil {
             items.append(.ownSets(ownSets) { onRoute(.ownSets(ownSets)) })
+        }
+        if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {
+            items.append(.reminder(reminderAsk) { onRoute(.remindMe) })
         }
         if let weight { items.append(.weight(weight) { onRoute(.weight(isOff: weight.isOff)) }) }
         for draft in proposals where draft.isPending(now: now) {

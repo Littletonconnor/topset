@@ -20,4 +20,10 @@ struct TrailShapeTests {
         let height = TrailShape(size: size, furthest: 5000).path(at: across)
         #expect(height > size.height * 0.5 && height < size.height)
     }
+
+    @Test("a relay's flag is on the card")
+    func flag() {
+        let trail = TrailShape(size: CGSize(width: 370, height: 112), furthest: 4000, faceSize: 30, finish: 9000)
+        #expect(trail.across(9000) < 340 && trail.across(4000) < trail.across(9000))
+    }
 }

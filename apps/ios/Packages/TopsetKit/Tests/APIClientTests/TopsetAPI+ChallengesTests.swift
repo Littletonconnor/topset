@@ -26,8 +26,22 @@ extension TopsetAPITests {
         #expect(request.httpMethod == "PUT")
         #expect(request.url?.path() == "/v1/friends/challenges/chl_1")
         #expect(
-            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several",
+            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several,games",
             "or the server leaves out all cardio and challenges with several friends")
+    }
+
+    @Test("a play is POSTed to its challenge")
+    func playChallenge() async throws {
+        let body = """
+            {"id":"chl_1","kind":"ball","exercise_id":null,"starts_on":"2026-12-21","ends_on":"2026-12-27",
+            "state":"running","invited_by":"ath_1","can_pause":true,"members":[]}
+            """
+        let transport = StubTransport(status: 200, body: body)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        #expect(try await api.playChallenge("chl_1", .toss(to: "ath_2")).kind == .ball)
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path() == "/v1/friends/challenges/chl_1/play")
     }
 
     @Test("pausing a challenge that already ended counts as done")

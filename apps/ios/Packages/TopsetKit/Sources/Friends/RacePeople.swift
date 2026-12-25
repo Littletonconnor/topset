@@ -1,17 +1,31 @@
 import DesignSystem
 import SwiftUI
 
-/// What everyone has done: two side by side, or several from first place down
-/// with whoever hasn't answered yet under them.
+/// What everyone has done: two side by side, both ends of a rope, or several from
+/// first place down with whoever hasn't answered yet under them.
 struct RaceStandings: View {
     let kind: Race.Kind
     let sides: [Race.Side]
     var waiting: [Race.Side] = []
     /// In a card over a picture, so a long list scrolls inside it.
     var inPanel = false
+    /// Several friends pull on two sides, which are what is compared.
+    var hasTeams = false
 
     var body: some View {
-        if sides.count + waiting.count > 2 {
+        if kind == .match {
+            LetterRows(sides: sides)
+        } else if kind.isGame {
+            RacePeople(rows: Self.rows(sides, waiting: waiting, kind: kind), inPanel: inPanel)
+        } else if hasTeams {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                RaceEndRow(end: RaceRope(sides).mine)
+                RaceEndRow(end: RaceRope(sides).theirs)
+                if !waiting.isEmpty {
+                    RacePeople(rows: Self.rows([], waiting: waiting, kind: kind), inPanel: inPanel)
+                }
+            }
+        } else if sides.count + waiting.count > 2 {
             RacePeople(rows: Self.rows(sides, waiting: waiting, kind: kind), inPanel: inPanel)
         } else {
             RaceFigures(kind: kind, sides: sides)
@@ -19,10 +33,36 @@ struct RaceStandings: View {
     }
 
     static func rows(_ sides: [Race.Side], waiting: [Race.Side], kind: Race.Kind) -> [RacePeople.Row] {
-        Race.placed(sides, kind: kind).map { placed in
-            RacePeople.Row(side: placed.side, place: placed.place, detail: RaceText.counted(placed.side, kind: kind))
+        // Nobody is ahead in a game won together, and a ball has only whoever is left with it.
+        let isRanked = !kind.isTogether && kind != .ball
+        let people =
+            isRanked ? Race.placed(sides, kind: kind) : sides.map { Race.Placed(place: 0, side: $0) }
+        return people.map { placed in
+            RacePeople.Row(
+                side: placed.side, place: isRanked ? placed.place : nil,
+                detail: RaceText.counted(placed.side, kind: kind))
         }
             + waiting.map { RacePeople.Row(side: $0, detail: String(localized: "Hasn’t answered")) }
+    }
+}
+
+/// One end of the rope: its faces, who they are and how much of their plans they have done.
+private struct RaceEndRow: View {
+    let end: RaceRope.End
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            HStack(spacing: -Space.s3) { ForEach(end.sides) { RaceFace(side: $0, size: 32) } }
+            SideBySide {
+                Text(verbatim: RaceText.who(end)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+            } trailing: {
+                Text(verbatim: RaceText.done(end))
+                    .font(.topsetBody)
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -33,8 +73,11 @@ struct RacePagePeople: View {
     var inPanel = false
 
     var body: some View {
-        if race.stage == .on || race.more.isEmpty {
-            RaceStandings(kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel)
+        if race.kind.isGame, race.kind != .match || !race.hasStarted {
+            RacePeople(rows: GameText.rows(race), inPanel: inPanel)
+        } else if race.stage == .on || race.more.isEmpty {
+            RaceStandings(
+                kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel, hasTeams: race.hasTeams)
         } else {
             RacePeople(rows: RaceText.answers(race), inPanel: inPanel)
         }

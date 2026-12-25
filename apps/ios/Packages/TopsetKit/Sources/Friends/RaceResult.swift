@@ -20,23 +20,24 @@ struct RaceResult: Equatable, Identifiable {
     let friend: Race.Side
     /// Everyone else, when it was with several friends.
     let more: [Race.Side]
-    /// "You reached the top", "You won", "Jo won", "Maya and Jo won", "It’s a tie".
+    /// "You won", "Jo won", "Maya and Jo won", "It’s a tie".
     let title: String
     /// "by 2.3 mi", "You 52 of 52 sets, Riley 41 of 45", "You +3.2%, Jo +1.9%", "You came 3rd of 4".
     let detail: String
     /// The winner's challenges won against the other, this one with them, and whose
     /// they are: "Your first win against Jo", "Jo has won 3 against you".
     let wins: String?
+    /// "Coffee": what it was played for.
+    let playingFor: String?
+    /// How a game ended, for its picture.
+    let game: RaceGame
 
     /// Nil for a result that nobody raced for.
     ///
     /// - Parameter past: every result on the phone, for how often the winner has won.
     init?(_ result: ChallengeResultRecord, past: [ChallengeResultRecord], colors: [String: PlateColor]) {
-        let kinds: [ChallengeResultRecord.Kind: Race.Kind] = [
-            .week: .workouts, .duel: .lift, .miles: .distance, .minutes: .minutes,
-        ]
         let others = result.members.filter { !$0.me }
-        guard let kind = kinds[result.kind], let mine = result.members.first(where: \.me), let theirs = others.first
+        guard let kind = Race.Kind(result.kind), let mine = result.members.first(where: \.me), let theirs = others.first
         else { return nil }
         let several = result.several
         let colors = several ? Race.colors(others.map(\.athleteID), known: colors) : colors
@@ -57,66 +58,85 @@ struct RaceResult: Equatable, Identifiable {
                 side.sets = Race.Side.Sets(done: min(sets, plan), planned: plan)
             }
             if kind == .minutes { side.minutes = Int(member.score) }
-            side.gains = [.start, .init(along: 0.9, gain: member.gainPct ?? 0)]
+            side.gain = member.gainPct ?? 0
+            (side.team, side.headStart) = (member.side, member.headStartM ?? 0)
+            side.play = RacePlay(member)
             return side
         }
         me = side(mine)
         friend = side(theirs)
         more = others.dropFirst().map(side)
+        playingFor = result.playingFor
+        game = kind.isGame ? RaceGame(result) : RaceGame()
+        guard !kind.isGame else {
+            title = GameText.title(result)
+            detail = ChallengeText.what(result)
+            wins = nil
+            return
+        }
         guard more.isEmpty else {
             let winners = result.members.filter { $0.outcome == .won }
-            title = Self.title(result.outcome, winners: winners, reachedTop: kind == .workouts && me.share == 1)
+            title = Self.title(result.outcome, winners: winners)
             detail = Self.place(result.outcome, kind: kind, sides: [me, friend] + more)
             wins = nil
             return
         }
         title = Self.title(result.outcome, kind: kind, me: me, friend: friend)
         detail = Self.detail(result.outcome, kind: kind, me: me, friend: friend)
+        // One with several friends that only two finished is nobody's record.
+        wins = several || result.outcome == .tied ? nil : Self.wins(result, over: friend, past: past)
+    }
+
+    /// "You've won 3 against Jo", counting up to this one.
+    private static func wins(
+        _ result: ChallengeResultRecord, over friend: Race.Side, past: [ChallengeResultRecord]
+    ) -> String {
         let count = past.count { other in
-            kinds[other.kind] != nil && !other.several && other.to <= result.to
-                && other.outcome == result.outcome
-                && other.members.contains { $0.athleteID == theirs.athleteID }
+            // One won together is nobody's win over the other.
+            Race.Kind(other.kind).map { !$0.isTogether } == true && !other.several && other.to <= result.to
+                && other.outcome == result.outcome && other.members.contains { $0.athleteID == friend.id }
         }
         let name = friend.firstName
-        // One with several friends that only two finished is nobody's record.
-        wins =
-            switch several ? ChallengeOutcome.tied : result.outcome {
-            case .tied: nil
-            case .won:
-                count <= 1
-                    ? String(localized: "Your first win against \(name)")
-                    : String(localized: "You’ve won \(count) against \(name)")
-            case .lost:
-                count <= 1
-                    ? String(localized: "\(name)’s first win against you")
-                    : String(localized: "\(name) has won \(count) against you")
-            }
+        guard result.outcome == .won else {
+            return count <= 1
+                ? String(localized: "\(name)’s first win against you")
+                : String(localized: "\(name) has won \(count) against you")
+        }
+        return count <= 1
+            ? String(localized: "Your first win against \(name)")
+            : String(localized: "You’ve won \(count) against \(name)")
     }
 
     var others: [Race.Side] { [friend] + more }
     var sides: [Race.Side] { [me] + others }
 
+    /// The lifter's side pulled against another.
+    var hasTeams: Bool { kind == .workouts && !more.isEmpty }
+    /// Someone started ahead, so it goes again the same way.
+    var hadHeadStart: Bool { sides.contains { $0.headStart > 0 } }
+
     /// The same length again, from today.
     var again: ChallengeDates {
         let days = ChallengeText.days(from: from, to: to) + 1
-        return kind == .lift ? .lift(days: days) : ChallengeDates(days: days)
+        return ChallengeDates(days: days, fewest: kind.fewestDays)
     }
 
     private static func title(
         _ outcome: ChallengeOutcome, kind: Race.Kind, me: Race.Side, friend: Race.Side
     ) -> String {
-        let top = kind == .workouts && me.share == 1
-        return switch outcome {
-        case .won: top ? String(localized: "You reached the top") : String(localized: "You won")
+        switch outcome {
+        case .won: String(localized: "You won")
         case .lost: String(localized: "\(friend.firstName) won")
-        case .tied: top ? String(localized: "You both reached the top") : String(localized: "It’s a tie")
+        case .tied:
+            kind == .workouts && me.share == 1
+                ? String(localized: "You both finished your plans") : String(localized: "It’s a tie")
         }
     }
 
     private static func detail(
         _ outcome: ChallengeOutcome, kind: Race.Kind, me: Race.Side, friend: Race.Side
     ) -> String {
-        guard Race.Kind.cardio.contains(kind) else {
+        guard kind == .distance || kind == .minutes else {
             let mine = RaceText.figure(me, kind: kind)
             let theirs = RaceText.figure(friend, kind: kind)
             return kind == .workouts && me.sets != nil
@@ -124,7 +144,7 @@ struct RaceResult: Equatable, Identifiable {
                 : String(localized: "You \(mine), \(friend.firstName) \(theirs)")
         }
         // Won by less than either distance is written to.
-        if outcome != .tied, kind == .distance, FriendsText.gap(me.metres, past: friend.metres) == 0 {
+        if outcome != .tied, kind == .distance, FriendsText.gap(me.along, past: friend.along) == 0 {
             return String(localized: "by less than 0.1 \(DistanceUnit.long.symbol().rawValue)")
         }
         return outcome == .tied

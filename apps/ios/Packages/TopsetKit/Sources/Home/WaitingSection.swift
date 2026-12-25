@@ -136,6 +136,13 @@ extension WaitingItem {
             open: open)
     }
 
+    /// Whether to remind before the usual start, asked once.
+    static func reminder(_ usual: UsualStart, turnOn: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "reminder", title: ReminderText.question(usual), detail: ReminderText.usual(usual),
+            button: String(localized: "Remind me"), mark: symbol("bell"), open: turnOn)
+    }
+
     /// A lift on hold, once its days are up: better, or not yet.
     static func sore(_ lift: SoreLift, notYet: @escaping () -> Void, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

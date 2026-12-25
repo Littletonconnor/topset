@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// The one card at the foot of a picture that fills the screen, such as the
-/// trail or the climb. With a workout or cardio under way, its bar floats
+/// trail or a challenge. With a workout or cardio under way, its bar floats
 /// under the card: the card then stands clear of it and lines up with its sides.
 struct PicturePanel<Panel: View>: ViewModifier {
     /// How much of the bottom of the screen the card and the bar cover.

@@ -77,7 +77,7 @@ struct PastRacesScreen: View {
             revealing = RaceResultRoute(id: result.id)
         } label: {
             VStack(spacing: 0) {
-                if !typeSize.isAccessibilitySize { picture(result).frame(height: 118).accessibilityHidden(true) }
+                if !typeSize.isAccessibilitySize { picture(result).accessibilityHidden(true) }
                 rowLabel(result)
             }
             .cardSurface()
@@ -90,9 +90,9 @@ struct PastRacesScreen: View {
     @ViewBuilder
     private func picture(_ result: ChallengeResultRecord) -> some View {
         if let race = races[result.id] {
-            RacePicture(kind: race.kind, sides: race.sides, exerciseID: race.exerciseID, faceSize: 32)
+            RacePicture(kind: race.kind, sides: race.sides, game: race.game).frame(height: RaceCard.height(race.kind))
         } else {
-            LiftScene(result.exerciseID ?? "back-squat", light: TrailLight(at: .now))
+            LiftScene(result.exerciseID ?? "back-squat", light: TrailLight(at: .now)).frame(height: 118)
         }
     }
 

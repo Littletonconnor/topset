@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import Training
 
-/// The lifter's own training this week as the phone knows it, so their face
-/// has moved up the mountain or the trail the moment a workout is saved.
+/// The lifter's own training this week as the phone knows it, so they have
+/// pulled the rope or moved up the trail the moment a workout is saved.
 struct OwnWeek: Equatable {
     /// The days they lifted, oldest first.
     var days: [String] = []

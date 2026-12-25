@@ -18,13 +18,21 @@ extension RaceText {
             : String(localized: "from \(ChallengeText.day(race.from)) to \(ChallengeText.day(race.to))")
     }
 
-    /// In the invite itself: "Highest climb by Sunday, each on your own plan. You’re level."
+    /// In the invite itself: "Whoever does more of their own plan by Sunday wins. You’re level."
     static func invite(_ race: Race, today: String) -> String {
+        guard !race.kind.isGame else {
+            return race.more.isEmpty ? GameText.how(race) : "\(GameText.how(race)) \(joining(race))"
+        }
         let days = when(race, today: today)
         let what: String
         switch race.kind {
-        case .workouts: what = String(localized: "Highest climb \(days), each on your own plan.")
+        case .workouts:
+            what =
+                race.hasTeams
+                ? String(localized: "Two sides. The one that does more of its plans \(days) wins.")
+                : String(localized: "Whoever does more of their own plan \(days) wins.")
         case .distance: what = String(localized: "Furthest \(days), walks and runs.")
+        case .ball, .bingo, .sun, .relay, .match: what = GameText.how(race)
         case .minutes: what = String(localized: "Most minutes of cardio \(days), any kind.")
         case .lift:
             return String(

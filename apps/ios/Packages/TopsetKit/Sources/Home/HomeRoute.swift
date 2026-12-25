@@ -58,6 +58,8 @@ public enum HomeRoute: Equatable, Sendable {
     case recap(RecapPeriod)
     /// A new lifter's first month: day 1 beside now.
     case firstMonth
+    /// Yes to a reminder before the usual start on workout days.
+    case remindMe
     /// A new program: found for the lifter, or asked of their AI.
     case newProgram(NewProgram)
 

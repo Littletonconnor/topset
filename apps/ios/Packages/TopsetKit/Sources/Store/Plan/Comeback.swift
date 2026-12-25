@@ -17,19 +17,15 @@ public struct Comeback: Sendable {
     }
 
     /// The one reminder, on the first training day from then on; nil once it has been and gone.
-    func reminder(
-        minutes: Int, trainingDays: [Weekday], now: Date, calendar: Calendar
-    ) -> WorkoutReminderPlan.Reminder? {
+    func reminder(for plan: WorkoutReminderPlan, now: Date, calendar: Calendar) -> WorkoutReminderPlan.Reminder? {
         let set = days.compactMap(\.weekday)
-        let weekdays = set.isEmpty ? trainingDays : set
+        let weekdays = set.isEmpty ? plan.trainingDays : set
         for offset in 0..<7 {
             guard let date = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)),
                 weekdays.contains(WorkoutReminderPlan.weekday(of: date, calendar: calendar)),
                 let day = ProgramCalendar.comeback(days, on: date, calendar: calendar)
             else { continue }
-            guard let at = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: date),
-                at > now
-            else { return nil }
+            guard let at = plan.time(on: date, calendar: calendar), at > now else { return nil }
             return WorkoutReminderPlan.Reminder(
                 at: at, day: day.name == WorkoutLog.unnamed ? nil : day.name,
                 easyMinutes: ShortWorkout.wholeMinutes(day.eased))
