@@ -26,8 +26,9 @@ struct RaceScreen: View {
         Group {
             if let race {
                 RacePage(
-                    race: race, ready: ready, theirs: theirLift(race), onStartWorkout: onStartWorkout,
-                    onTrackRun: onTrackRun)
+                    race: race, ready: ready, theirs: theirLift(race),
+                    start: RaceStarts(workout: onStartWorkout, cardio: onTrackRun)
+                ) { RaceText.refusal(await sync.playChallenge(raceID, $0)) }
             } else {
                 Color.clear
             }

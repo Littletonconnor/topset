@@ -114,7 +114,7 @@ extension DemoFriends {
     /// - Parameters:
     ///   - run: its first and last days, counted from this Monday, and who started it.
     ///   - members: everyone in it.
-    private func challenge(
+    func challenge(
         _ id: String, _ kind: String, _ run: (from: Int, to: Int, by: Person), _ members: [JSON]
     ) -> JSON {
         let waiting = members.contains { $0["state"] as? String == "invited" }
@@ -130,7 +130,7 @@ extension DemoFriends {
     }
 
     /// - Parameter run: its first and last days, counted from this Monday, and how it went for the reader.
-    private func result(
+    func result(
         _ id: String, _ kind: String, _ run: (from: Int, to: Int, outcome: String),
         _ members: [JSON]
     ) -> JSON {
@@ -140,7 +140,7 @@ extension DemoFriends {
         ]
     }
 
-    private func line(_ person: Person, _ outcome: String, score: Double, _ more: JSON) -> JSON {
+    func line(_ person: Person, _ outcome: String, score: Double, _ more: JSON) -> JSON {
         Self.named(person).merging(["outcome": outcome, "score": score]) { $1 }.merging(more) { $1 }
     }
 }

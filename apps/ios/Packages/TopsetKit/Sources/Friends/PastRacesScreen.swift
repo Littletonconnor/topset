@@ -90,7 +90,7 @@ struct PastRacesScreen: View {
     @ViewBuilder
     private func picture(_ result: ChallengeResultRecord) -> some View {
         if let race = races[result.id] {
-            RacePicture(kind: race.kind, sides: race.sides).frame(height: RaceCard.height(race.kind))
+            RacePicture(kind: race.kind, sides: race.sides, game: race.game).frame(height: RaceCard.height(race.kind))
         } else {
             LiftScene(result.exerciseID ?? "back-squat", light: TrailLight(at: .now)).frame(height: 118)
         }

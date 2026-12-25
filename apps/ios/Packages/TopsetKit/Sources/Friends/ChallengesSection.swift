@@ -51,9 +51,11 @@ struct ChallengesSection: View {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Challenge your friends").font(.topsetTitle3).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Pull a rope with every set you finish, take on one lift, or see who goes furthest.")
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
+                    Text(
+                        "Pull a rope with every set you finish, pass a ball on with each workout, or see who goes furthest."
+                    )
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
                 }
                 CardButton("New challenge", action: onStart)
             }

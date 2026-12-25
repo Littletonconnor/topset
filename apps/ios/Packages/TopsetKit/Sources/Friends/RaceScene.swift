@@ -6,6 +6,7 @@ import SwiftUI
 struct RaceScene<Words: View>: View {
     let kind: Race.Kind
     let sides: [Race.Side]
+    var game = RaceGame()
     /// Whether everyone has set off from the start.
     var ready = true
     let light: TrailLight
@@ -20,8 +21,8 @@ struct RaceScene<Words: View>: View {
     var body: some View {
         ZStack(alignment: .top) {
             RacePicture(
-                kind: kind, sides: sides, ready: ready, place: .screen(covered: covered, words: max(0, bottom - top)),
-                light: light
+                kind: kind, sides: sides, game: game, ready: ready,
+                place: .screen(covered: covered, words: max(0, bottom - top)), light: light
             )
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .global).minY

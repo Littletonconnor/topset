@@ -5,16 +5,20 @@ import SwiftData
 import SwiftUI
 
 /// The running challenges a finished workout moved, on Workout complete: the
-/// sets just done pull the lifter's rope, and older kinds have a line
+/// sets just done pull the lifter's rope or let them throw the ball, and older kinds have a line
 /// each. Read from the phone's copy with no network call. It takes no space
 /// for a lifter with no challenge that counts workouts.
 public struct CountsForCard: View {
     @Query private var states: [FriendsState]
     private let today: String
+    private let sync: SyncService
 
-    /// - Parameter localDate: the finished workout's day, "2026-12-18".
-    public init(localDate: String) {
+    /// - Parameters:
+    ///   - localDate: the finished workout's day, "2026-12-18".
+    ///   - sync: throws a ball the workout has earned.
+    public init(localDate: String, sync: SyncService) {
         today = localDate
+        self.sync = sync
     }
 
     public var body: some View {
@@ -24,8 +28,10 @@ public struct CountsForCard: View {
                 $0.kind == .week && $0.startsOn <= today && today <= $0.endsOn
             }
             let rows = CountsForText.rows(challenges, today: today)
-            if pulls || !rows.isEmpty {
+            let canThrow = challenges.running.contains { $0.ball?.canThrow == true && $0.endsOn >= today }
+            if pulls || canThrow || !rows.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s4) {
+                    if canThrow { BallAfterWorkout(state: state, sync: sync) }
                     if pulls { TugAfterWorkout(state: state, today: today) }
                     if !rows.isEmpty { CountsForRows(rows: rows, challenges: challenges) }
                 }

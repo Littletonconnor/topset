@@ -10,6 +10,8 @@ struct TrailShape: Equatable {
     var faceSize: CGFloat = 0
     /// Two lines of words are over the picture's top, so everything stays lower.
     var underWords = false
+    /// The flag at the end of a relay; nil for a trail that goes on.
+    var finish: Double?
 
     /// Room at the start for a whole face.
     private var start: CGFloat { max(26, faceSize / 2 + PinOutline.ring + TrailCrowd.margin) }
@@ -23,7 +25,7 @@ struct TrailShape: Equatable {
 
     /// Everyone fits with path left ahead of them, and a short week doesn't
     /// put the first mile at the far edge.
-    var span: Double { max(furthest * 1.22, 5000) }
+    var span: Double { finish.map { max($0, 1) } ?? max(furthest * 1.22, 5000) }
 
     /// How far along the picture a distance is.
     func across(_ metres: Double) -> CGFloat { start + CGFloat(metres / span) * (size.width - 38 - start) }

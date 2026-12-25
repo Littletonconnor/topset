@@ -16,7 +16,7 @@ struct RaceInviteCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RacePicture(kind: race.kind, sides: race.sides)
+            RacePicture(kind: race.kind, sides: race.sides, game: race.game)
                 .frame(height: 150)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s3) {
@@ -25,6 +25,7 @@ struct RaceInviteCard: View {
                     Text(verbatim: refusal ?? RaceText.invite(race, today: LocalDate.string(for: .now)))
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
+                    if let prize = race.playingFor { PlayedFor(prize) }
                 }
                 .accessibilityElement(children: .combine)
                 if !race.more.isEmpty { RacePeople(rows: RaceText.answers(race)) }

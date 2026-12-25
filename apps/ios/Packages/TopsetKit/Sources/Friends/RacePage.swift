@@ -12,22 +12,32 @@ struct RacePage: View {
     let ready: Bool
     /// The friend's page of the lift; nil for other kinds, and when they don't show it.
     let theirs: FriendLiftRoute?
-    /// Starts today's workout.
-    let onStartWorkout: () -> Void
-    /// Opens Cardio.
-    let onTrackRun: () -> Void
+    let start: RaceStarts
+    /// Makes a play in a game.
+    let play: MakePlay
 
     @Environment(\.liveBarShown) private var liveBarShown
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var covered: CGFloat = 220
+    /// Whom the lifter throws the ball to; the first friend who can catch it until they pick.
+    @State private var catcher: String?
 
     var body: some View {
-        if typeSize.isAccessibilitySize { scrolled } else { scene }
+        if race.kind == .bingo, race.hasStarted {
+            BingoPage(race: race, start: start, play: play)
+        } else if typeSize.isAccessibilitySize {
+            scrolled
+        } else {
+            scene
+        }
     }
 
     private var scene: some View {
         let light = TrailLight(at: .now)
-        return RaceScene(kind: race.kind, sides: race.sides, ready: ready, light: light, covered: covered) {
+        return RaceScene(
+            kind: race.kind, sides: race.sides, game: race.throwing(to: catcher), ready: ready, light: light,
+            covered: covered
+        ) {
             RaceTitle(race: race, alignment: .center)
                 .trailInk(light)
                 .padding(.horizontal, Space.s4)
@@ -40,7 +50,7 @@ struct RacePage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
                 RaceTitle(race: race)
-                RacePicture(kind: race.kind, sides: race.sides, ready: ready)
+                RacePicture(kind: race.kind, sides: race.sides, game: race.throwing(to: catcher), ready: ready)
                     .frame(height: 200)
                     .cardSurface()
                     .clipShape(.rect(cornerRadius: Radius.xl))
@@ -52,25 +62,32 @@ struct RacePage: View {
     }
 
     /// - Parameter scrolls: whether a long list scrolls inside the panel.
+    @ViewBuilder
     private func panel(scrolls: Bool) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            RacePagePeople(race: race, inPanel: scrolls)
-            Text(verbatim: Self.note(race)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            if let theirs { TheirLiftRow(route: theirs, name: race.friend.firstName) }
-            if !liveBarShown { start }
+        if race.kind.isGame {
+            GamePanel(race: race, catcher: $catcher, play: play, start: start, inPanel: scrolls)
+        } else {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                RacePagePeople(race: race, inPanel: scrolls)
+                Text(verbatim: Self.note(race)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if let prize = race.playingFor { PlayedFor(prize) }
+                if let theirs { TheirLiftRow(route: theirs, name: race.friend.firstName) }
+                if !liveBarShown { button }
+            }
         }
     }
 
     @ViewBuilder
-    private var start: some View {
+    private var button: some View {
         switch race.kind {
         case .workouts:
             if race.me.share < 1 {
-                CardButton("Start workout", systemImage: "play.fill", action: onStartWorkout)
+                CardButton("Start workout", systemImage: "play.fill", action: start.workout)
             }
-        case .lift: CardButton("Start workout", systemImage: "play.fill", action: onStartWorkout)
-        case .distance: CardButton("Start a walk or run", systemImage: "figure.walk", action: onTrackRun)
-        case .minutes: CardButton("Start cardio", systemImage: "figure.mixed.cardio", action: onTrackRun)
+        case .lift: CardButton("Start workout", systemImage: "play.fill", action: start.workout)
+        case .distance: CardButton("Start a walk or run", systemImage: "figure.walk", action: start.cardio)
+        case .minutes: CardButton("Start cardio", systemImage: "figure.mixed.cardio", action: start.cardio)
+        case .ball, .bingo, .sun, .relay, .match: EmptyView()
         }
     }
 
@@ -86,6 +103,7 @@ struct RacePage: View {
         case .lift: return String(localized: "Your bar goes up a hole for each half percent your est. max gains.")
         case .distance: return String(localized: "Walks and runs count the same.")
         case .minutes: return String(localized: "Every kind of cardio counts.")
+        case .ball, .bingo, .sun, .relay, .match: return GameText.note(race)
         }
     }
 }

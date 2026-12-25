@@ -13,7 +13,11 @@ struct RaceStandings: View {
     var hasTeams = false
 
     var body: some View {
-        if hasTeams {
+        if kind == .match {
+            LetterRows(sides: sides)
+        } else if kind.isGame {
+            RacePeople(rows: Self.rows(sides, waiting: waiting, kind: kind), inPanel: inPanel)
+        } else if hasTeams {
             VStack(alignment: .leading, spacing: Space.s3) {
                 RaceEndRow(end: RaceRope(sides).mine)
                 RaceEndRow(end: RaceRope(sides).theirs)
@@ -29,8 +33,14 @@ struct RaceStandings: View {
     }
 
     static func rows(_ sides: [Race.Side], waiting: [Race.Side], kind: Race.Kind) -> [RacePeople.Row] {
-        Race.placed(sides, kind: kind).map { placed in
-            RacePeople.Row(side: placed.side, place: placed.place, detail: RaceText.counted(placed.side, kind: kind))
+        // Nobody is ahead in a game won together, and a ball has only whoever is left with it.
+        let isRanked = !kind.isTogether && kind != .ball
+        let people =
+            isRanked ? Race.placed(sides, kind: kind) : sides.map { Race.Placed(place: 0, side: $0) }
+        return people.map { placed in
+            RacePeople.Row(
+                side: placed.side, place: isRanked ? placed.place : nil,
+                detail: RaceText.counted(placed.side, kind: kind))
         }
             + waiting.map { RacePeople.Row(side: $0, detail: String(localized: "Hasn’t answered")) }
     }
@@ -63,7 +73,9 @@ struct RacePagePeople: View {
     var inPanel = false
 
     var body: some View {
-        if race.stage == .on || race.more.isEmpty {
+        if race.kind.isGame, race.kind != .match || !race.hasStarted {
+            RacePeople(rows: GameText.rows(race), inPanel: inPanel)
+        } else if race.stage == .on || race.more.isEmpty {
             RaceStandings(
                 kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel, hasTeams: race.hasTeams)
         } else {
