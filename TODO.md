@@ -260,7 +260,7 @@ included, without finding anything he wants fixed.** In this order:
       stronger, seven that put one area first and four short on time. Tests hold
       each to its weekly sets, every muscle's jobs and its own equipment. A home
       with one kind of weight gets the program written for it, and Train has them
-      all on shelves
+      all on shelves (Connor picked A · Shelves, 24 Dec)
 - [ ] 🤖 Programs written as a percent of the lifter's max.
 - [ ] 🤖 Peaking for a meet or a day of testing maxes.
 - [ ] 🤖 A lifting plan that takes the week's runs into account.
