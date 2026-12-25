@@ -41,20 +41,27 @@ extension WorkoutLog {
         for workout in lifted where workout.startedAt >= since && latest[workout.name] == nil {
             latest[workout.name] = workout
         }
-        guard let past = latest.values.min(by: { $0.startedAt < $1.startedAt }) else { return nil }
-        let prescriptions = opening(past, for: athlete)
-        guard !prescriptions.isEmpty else { return nil }
-        return NextAgain(
-            workoutID: past.id,
-            day: ProgramDay(dayKey: past.id, name: past.name, weekday: nil, prescriptions: prescriptions),
-            last: past.startedAt, isNamed: past.name != Self.unnamed)
+        guard let last = latest.values.min(by: { $0.startedAt < $1.startedAt }) else { return nil }
+        // One cut short comes back whole: the workout it was cut from.
+        let whole = ShortMemory(defaults).whole(last.id)
+        let past = whole == last.id ? last : workout(whole) ?? last
+        let day = planned(past, for: athlete)
+        guard !day.prescriptions.isEmpty else { return nil }
+        return NextAgain(workoutID: past.id, day: day, last: last.startedAt, isNamed: past.name != Self.unnamed)
+    }
+
+    /// A past workout as a day: its lifts as `again` would start them, each one's id as its slot.
+    func planned(_ past: Workout, for athlete: Athlete?) -> ProgramDay {
+        ProgramDay(dayKey: past.id, name: past.name, weekday: nil, prescriptions: opening(past, for: athlete))
     }
 
     /// Starts the workout with this id again, or returns the one already running.
     @discardableResult
-    public func again(_ workoutID: String, for athlete: Athlete?, at date: Date = .now) -> Workout? {
+    public func again(_ workoutID: String, for athlete: Athlete?, at date: Date = .now, minutes: Int? = nil)
+        -> Workout?
+    {
         guard let past = workout(workoutID) else { return activeWorkout() }
-        return again(past, for: athlete, at: date) ?? activeWorkout()
+        return again(past, for: athlete, at: date, minutes: minutes) ?? activeWorkout()
     }
 
     /// The lifts `again` would start with, at the sets, reps and load each opens at.

@@ -71,6 +71,6 @@ public enum WidgetSnapshotBuilder {
         let detail = "\(count) exercise\(count == 1 ? "" : "s") · \(PlanText.sets(in: day)) sets"
         return WidgetSnapshot.Session(
             name: day.name, localDate: localDate, detail: detail, week: week, exercises: exercises,
-            minutes: PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) }))
+            minutes: ShortWorkout.wholeMinutes(day))
     }
 }

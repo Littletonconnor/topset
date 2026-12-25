@@ -228,8 +228,8 @@ included, without finding anything he wants fixed.** In this order:
 
 - [ ] 🤖 Hold the live workout, then Today, History and Programs, to the
       feature-ready bar (Outcomes 1, 4, 5 and 6).
-- [ ] 🤖 "I have 25 minutes": today's workout shortened by the rules, keeping
-      the lifts that matter most.
+- [x] 🤖 "I have 25 minutes": Short on time under Start cuts today's workout,
+      and the clock cuts a running one, to two sets of the lifts that matter most.
 - [ ] 🤖 A missed day can be moved, merged into another day or dropped, in one
       tap.
 - [x] 🤖 Two phones in the same workout keep both sets of changes: a set logged

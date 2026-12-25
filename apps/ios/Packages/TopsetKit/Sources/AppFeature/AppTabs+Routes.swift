@@ -13,8 +13,8 @@ extension AppTabs {
         switch route {
         case .startWorkout: workout = log.start()
         case .programs: selection = .programs
-        case .startDay(let day): workout = log.start(day, for: athlete)
-        case .doAgain(let id): workout = log.again(id, for: athlete)
+        case .startDay(let day, let minutes): workout = log.start(day, for: athlete, minutes: minutes)
+        case .doAgain(let id, let minutes): workout = log.again(id, for: athlete, minutes: minutes)
         case .pickUp:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.pickUp(program) }

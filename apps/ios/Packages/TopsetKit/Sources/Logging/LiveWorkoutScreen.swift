@@ -38,6 +38,10 @@ struct LiveWorkoutScreen: View {
     @State var hasAI = false
     /// The way back from the last change: "Saved as version 4", loads Topset moved.
     @State var toast: ToastMessage?
+    /// What the last cut to the time left took, so All of it puts it back.
+    @State var cut: WorkoutCut?
+    /// The times the clock offers, worked out when the workout changes, never in `body`.
+    @State var minutesLeft: [Int] = []
     /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.
     @State var lighterDay: LighterDay?
     @State var sheet: Sheet?
@@ -176,6 +180,7 @@ struct LiveWorkoutScreen: View {
                 }
             }
             .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadCalibration() }
+            .onChange(of: workout.rev, initial: true) { minutesLeft = WorkoutLog.minutesLeft(in: workout) }
             .task(id: workout.id) {
                 await log.learnRatingOffset(for: workout)
                 loadCalibration()

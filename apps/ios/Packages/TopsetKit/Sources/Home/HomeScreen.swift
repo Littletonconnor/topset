@@ -67,6 +67,8 @@ public struct HomeScreen: View {
     @State var highlights: [HomeHighlight] = []
     /// The workout to come as it would open: this week's sets and each lift's starting load.
     @State var opening: OpeningDay?
+    /// The times today's workout can be cut to, the one picked, and the workout it leaves.
+    @State var short = ShortState()
     /// This week's plates, for the bar on Today's card.
     @State var bar: FinishWeek?
     /// The set to beat today, under its lift in Today's lineup.
@@ -204,14 +206,6 @@ public struct HomeScreen: View {
                 Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
             }
         }
-    }
-
-    private var todayCard: some View {
-        TodayCard(
-            today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, opening: opening, beat: beat, bar: bar, onRoute: onRoute
-        )
-        .zoomSource(HomeRoute.startWorkout.zoomID)
     }
 
     var activeProgram: Store.Program? { programs.first { $0.status == .active } }

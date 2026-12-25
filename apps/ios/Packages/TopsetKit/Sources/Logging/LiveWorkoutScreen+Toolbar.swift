@@ -21,15 +21,7 @@ extension LiveWorkoutScreen {
             .disabled(practice != nil)
         }
         ToolbarItem(placement: .principal) {
-            // Only the clock, centred in one line: the lift is the page's title, and the
-            // workout's name is on the finish question and the Live Activity.
-            Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false)
-                .font(.topsetHeadline).monospacedDigit()
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-                .frame(minWidth: 72)
-                .accessibilityLabel(Text(verbatim: workout.name))
-                .accessibilityValue(Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false))
+            clockMenu
         }
         if let plan, hasAI {
             ToolbarItem(placement: .topBarTrailing) {

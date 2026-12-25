@@ -6,6 +6,15 @@ import Training
 /// What stands around Today's card: its Start at the largest text sizes, what a
 /// new lifter can do next, and the quiet line while workouts come back.
 extension HomeScreen {
+    var todayCard: some View {
+        TodayCard(
+            today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
+            hasAI: !connections.isEmpty, opening: opening, short: short.workout, time: shortTime, beat: beat, bar: bar,
+            onRoute: onRoute
+        )
+        .zoomSource(HomeRoute.startWorkout.zoomID)
+    }
+
     /// Practice, old workouts, the gym and an AI, until a new lifter has settled in.
     @ViewBuilder var starter: some View {
         let rows = StarterRow.shown(
@@ -23,7 +32,7 @@ extension HomeScreen {
     @ViewBuilder
     var pinnedStart: some View {
         if built, running.isEmpty, TodayCard.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: !connections.isEmpty, onRoute: onRoute)
+            TodayActions(today: today, hasAI: !connections.isEmpty, time: shortTime, onRoute: onRoute)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
