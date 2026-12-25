@@ -9,23 +9,28 @@ extension ExerciseScreen {
     /// The lift's picture with its level, and how sure Topset is of the lift.
     var header: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            LiftHeader(exerciseID: exerciseID, subtitle: subtitle)
-            VStack(alignment: .leading, spacing: 2) {
-                if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
-                    Badge(verbatim: words).padding(.top, Space.s1)
-                }
-                if let pinned {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                        Image(systemName: "pin").foregroundStyle(Palette.ink3)
-                        Text(verbatim: pinned)
-                    }
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .padding(.top, Space.s1)
-                }
-            }
-            .accessibilityElement(children: .combine)
+            LiftHeader(exerciseID: exerciseID, subtitle: subtitle, friendTitle: friendTitle)
+            // Both are about the lifter, so a friend's page has neither.
+            if friendID == nil { ownNotes }
         }
         .padding(.top, Space.s2)
+    }
+
+    private var ownNotes: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
+                Badge(verbatim: words).padding(.top, Space.s1)
+            }
+            if let pinned {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                    Image(systemName: "pin").foregroundStyle(Palette.ink3)
+                    Text(verbatim: pinned)
+                }
+                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                .padding(.top, Space.s1)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// A hold's or carry's own best, then Sets a week.

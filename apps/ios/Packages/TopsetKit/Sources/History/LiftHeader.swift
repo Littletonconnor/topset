@@ -11,6 +11,8 @@ struct LiftHeader: View {
     let exerciseID: String
     /// "Quads · Machine · 8 workouts", until there is a gain to say.
     let subtitle: String
+    /// "Justin’s Back Squat" while the page is on a friend: the lifter's own level goes.
+    var friendTitle: String?
 
     @Environment(\.modelContext) private var context
     @Query private var athletes: [Athlete]
@@ -23,7 +25,11 @@ struct LiftHeader: View {
         let inputs = StandingInputs(own: own, athlete: athletes.first)
         let lift = standing ?? makeStanding(inputs)
         Group {
-            if !lift.bars.isEmpty {
+            if let friendTitle {
+                SceneCard(
+                    exerciseID, title: Text(verbatim: friendTitle),
+                    detail: Catalog.exercise(exerciseID).map { Text(verbatim: $0.detail) }, size: .strip)
+            } else if !lift.bars.isEmpty {
                 level(lift)
             } else {
                 SceneCard(
