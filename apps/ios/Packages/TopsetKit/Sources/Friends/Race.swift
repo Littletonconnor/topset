@@ -2,10 +2,9 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
-import Training
 
-/// A challenge between the lifter and a friend, or several: who climbs higher up their
-/// own week of sets, who gains most on one lift, who walks and runs furthest,
+/// A challenge between the lifter and a friend, or several: a tug of war each side pulls with
+/// how much of its own plan is done, who gains most on one lift, who walks and runs furthest,
 /// or who does the most minutes of any cardio. To the server they are a
 /// "week", a "duel", a "miles" and a "minutes" challenge, and it scores all four.
 struct Race: Identifiable, Equatable {
@@ -31,7 +30,7 @@ struct Race: Identifiable, Equatable {
             case .duel: self = .lift
             case .miles: self = .distance
             case .minutes: self = .minutes
-            case .league, .goal, .milesGoal, .milesRace, .both: return nil
+            case .league, .goal, .milesGoal, .milesRace, .both, .ball, .bingo, .sun, .relay, .match: return nil
             }
         }
     }
@@ -53,8 +52,12 @@ struct Race: Identifiable, Equatable {
         var minutes = 0
         /// Working sets done and planned; nil until the server has counted everyone's.
         var sets: Sets?
-        /// A lift's gain since the start, week by week, in percent.
-        var gains: [GainLine.Point] = []
+        /// A lift's gain since the start, in percent.
+        var gain: Double = 0
+        /// Which side of the rope they are on, when several friends pull; nil until it starts.
+        var team: Int?
+        /// Metres they began ahead on the trail.
+        var headStart: Double = 0
         /// They have said yes.
         var isIn = true
 
@@ -63,20 +66,15 @@ struct Race: Identifiable, Equatable {
             var planned: Int
         }
 
-        /// How far along the trail they stand: as far as they went, or for all
-        /// cardio 100 metres a minute, since a class covers no ground.
-        func along(_ kind: Kind) -> Double { kind == .minutes ? Double(minutes) * 100 : metres }
+        /// Where they stand on the trail: how far they went, past any head start.
+        var along: Double { metres + headStart }
 
         var firstName: String { FriendsText.firstName(name) }
-        /// How far up their own week they are, 0 to 1.
+        /// How much of their own plan is done, 0 to 1.
         var share: Double {
             let (done, planned) = sets.map { ($0.done, $0.planned) } ?? (self.done, self.planned)
             return planned > 0 ? min(1, Double(done) / Double(planned)) : 0
         }
-        /// The gain so far, in percent.
-        var gain: Double { gains.last?.gain ?? 0 }
-        /// Whether their line on a lift ever leaves the start.
-        var hasGained: Bool { gains.contains { $0.gain > 0 } }
     }
 
     let id: String
@@ -103,9 +101,7 @@ struct Race: Identifiable, Equatable {
 
 extension Race {
     /// Nil for the kinds of challenge that nobody races in.
-    ///
-    /// - Parameter today: "2026-12-24", which says how far through its weeks a lift is.
-    init?(_ challenge: ChallengeRecord, week: FriendsWeek, today: String = LocalDate.string(for: .now)) {
+    init?(_ challenge: ChallengeRecord, week: FriendsWeek) {
         let several = challenge.several
         let isOn = challenge.state == .running
         // One with several friends starts with the first yes, so some may still owe an answer.
@@ -120,11 +116,9 @@ extension Race {
         stage = isOn ? .on : mine.state == .invited ? .asked : .sent
         from = challenge.startsOn
         to = challenge.endsOn
-        // Only a challenge over this week starts with what is on this week's mountain and trail.
+        // Only a challenge over this week starts with what is on this week's bar and trail.
         let live = week.isWhole(from: challenge.startsOn, to: challenge.endsOn)
         let own = week.ownTotal(from: challenge.startsOn, to: challenge.endsOn)
-        let days = ChallengeText.days(from: challenge.startsOn, to: challenge.endsOn) + 1
-        let through = Double(ChallengeText.days(from: challenge.startsOn, to: today) + 1) / Double(max(days, 1))
         let colors = several ? Self.colors(challenge.members, known: week.colors) : [:]
         let side = { (member: ChallengeMemberRecord) in
             var side = Side(member.athleteID, name: member.displayName, me: member.me, week: week, live: live)
@@ -132,7 +126,8 @@ extension Race {
             if kind == .minutes, let score = member.score {
                 side.minutes = max(side.minutes, Int(score))
             }
-            side.gains = Side.gains(member.gainWeeks, days: days, through: through)
+            side.gain = member.gainWeeks?.last ?? member.gainPct ?? 0
+            (side.team, side.headStart) = (member.side, member.headStartM ?? 0)
             side.isIn = member.state == .joined
             if let color = colors[member.athleteID] { side.color = color }
             return side
@@ -152,17 +147,13 @@ extension Race {
     }
 
     /// How far the lifter is from whoever is closest, 0 for level: a share of
-    /// the climb, of the bigger gain, or of the most walked or done.
-    var gap: Double { others.map { gap(to: $0) }.min() ?? 0 }
-
-    private func gap(to other: Side) -> Double {
-        switch kind {
-        case .workouts: abs(me.share - other.share)
-        case .lift: abs(me.gain - other.gain) / max(me.gain, other.gain, 1)
-        case .distance, .minutes:
-            abs(me.along(kind) - other.along(kind)) / max(me.along(kind), other.along(kind), 1)
-        }
+    /// a plan, of the bigger gain, or of the most walked or done.
+    var gap: Double {
+        if kind == .workouts { return abs(rope.mine.share - rope.theirs.share) }
+        return others.map { gap(me.score(kind), $0.score(kind)) }.min() ?? 0
     }
+
+    private func gap(_ mine: Double, _ theirs: Double) -> Double { abs(mine - theirs) / max(mine, theirs, 1) }
 }
 
 extension Race.Side {
@@ -182,23 +173,8 @@ extension Race.Side {
     func arriving(_ ready: Bool) -> Race.Side {
         guard !ready else { return self }
         var side = self
-        (side.done, side.metres, side.minutes, side.sets, side.gains) = (0, 0, 0, nil, [.start])
+        (side.done, side.metres, side.minutes, side.sets, side.gain) = (0, 0, 0, nil, 0)
         return side
-    }
-
-    /// A lift's gain at the end of each week as points along the whole challenge, the last one today.
-    ///
-    /// - Parameters:
-    ///   - gains: percent at the end of each week so far, the running one last.
-    ///   - days: how many it runs for.
-    ///   - through: how much of it has passed, 0 to 1.
-    static func gains(_ gains: [Double]?, days: Int, through: Double) -> [GainLine.Point] {
-        guard let gains, !gains.isEmpty else { return [.start] }
-        let ended = gains.dropLast().enumerated().map { index, gain in
-            GainLine.Point(along: min(1, Double((index + 1) * 7) / Double(max(days, 1))), gain: gain)
-        }
-        let now = GainLine.Point(along: min(1, max(through, ended.last?.along ?? 0)), gain: gains.last ?? 0)
-        return [.start] + ended + [now]
     }
 
     /// With the server's score where it has one. The lifter's own newest

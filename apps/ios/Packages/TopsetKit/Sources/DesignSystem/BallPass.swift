@@ -48,12 +48,7 @@ public struct BallPass<Face: View>: View {
 
     @ViewBuilder
     private func lifter(_ side: PartnerSide, in shape: BallPassShape) -> some View {
-        light.picture(side == .me ? "me" : "friend")
-            .resizable()
-            .frame(
-                width: BallPassShape.figure.width * shape.unit, height: BallPassShape.figure.height * shape.unit
-            )
-            .position(shape.figure(side))
+        Partner(side: side, light: light, unit: shape.unit, ground: CGPoint(x: shape.across(side), y: shape.ground))
         TrailPin(light: light, faceSize: shape.faceSize) { face(side, shape.faceSize) }
             .position(TrailPin<Face>.middle(tip: shape.head(side), faceSize: shape.faceSize))
     }
@@ -87,7 +82,7 @@ private struct ThrownBall: View, Animatable {
         ForEach(Array(shape.trail(thrown: thrown).enumerated()), id: \.offset) { _, dot in
             Circle().fill(.white).frame(width: 2.6 * shape.unit, height: 2.6 * shape.unit).position(dot)
         }
-        light.picture("ball")
+        light.pass("ball")
             .resizable()
             .frame(width: BallPassShape.ball * shape.unit, height: BallPassShape.ball * shape.unit)
             .position(shape.ball(thrown: thrown))
@@ -107,19 +102,6 @@ private struct OpenFace: View {
             .overlay {
                 Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2.6, dash: [5.5, 4.5]))
             }
-    }
-}
-
-extension TrailLight {
-    /// One part of the picture in this light.
-    fileprivate func picture(_ part: String) -> Image {
-        let time =
-            switch self {
-            case .day: "day"
-            case .dusk: "dusk"
-            case .night: "night"
-            }
-        return Image("pass-\(part)-\(time)", bundle: .module).interpolation(.high)
     }
 }
 

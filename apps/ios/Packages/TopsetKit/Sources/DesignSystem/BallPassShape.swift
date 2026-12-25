@@ -16,9 +16,8 @@ public enum PartnerSide: CaseIterable, Sendable {
 struct BallPassShape: Equatable {
     let size: CGSize
 
-    /// A lifter's picture, in units: they stand `figureGround` below its top.
+    /// A lifter's picture, in units.
     static let figure = CGSize(width: 122, height: 130)
-    private static let figureGround: CGFloat = 120
     /// The ball's picture is a little larger than the ball.
     static let ball: CGFloat = 28
 
@@ -35,11 +34,6 @@ struct BallPassShape: Equatable {
     var openFaceSize: CGFloat { 46 * unit }
 
     func across(_ side: PartnerSide) -> CGFloat { size.width / 2 + side.sign * 86 * unit }
-
-    /// The middle of a lifter's picture.
-    func figure(_ side: PartnerSide) -> CGPoint {
-        CGPoint(x: across(side), y: ground + (Self.figure.height / 2 - Self.figureGround) * unit)
-    }
 
     /// Where a person's pin points: just above their head, which is behind their feet's middle.
     func head(_ side: PartnerSide) -> CGPoint {

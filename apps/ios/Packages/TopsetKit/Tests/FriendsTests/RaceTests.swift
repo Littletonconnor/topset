@@ -47,7 +47,7 @@ struct RaceTests {
         return Race(challenge, week: FriendsWeek(tab: tab, own: own, monday: monday))
     }
 
-    @Test("the gap is a share of the climb, or of the longer way walked, and 0 when level")
+    @Test("the gap is a share of a plan, or of the longer way walked, and 0 when level")
     func gap() throws {
         let bars = try #require(race(.week, [member("me", days: (0, 3)), member("r", days: (1, 4))]))
         #expect(bars.gap == 0.25)
@@ -57,7 +57,9 @@ struct RaceTests {
         #expect(start.gap == 0)
     }
 
-    @Test("each climb is that person's own plan, and the lifter's newest workout shows before the server has it")
+    @Test(
+        "each side of the rope is that person's own plan, and the lifter's newest workout shows before the server has it"
+    )
     func bars() throws {
         let race = try #require(
             race(
@@ -82,7 +84,7 @@ struct RaceTests {
         #expect(race(.week, [member("me"), member("r", .invited)])?.stage == .sent)
     }
 
-    @Test("next week's starts at the foot")
+    @Test("next week's starts at nothing")
     func nextWeek() {
         let race = race(on: ("2026-12-28", "2027-01-03"), [member("me"), member("r")])
         #expect(race?.friend.done == 0)
@@ -98,9 +100,9 @@ struct RaceTests {
             ], since: monday)
         var (me, friend) = (member("me", days: (0, 3)), member("r", days: (0, 4)))
         (me.sets, me.plannedSets, friend.sets, friend.plannedSets) = (0, 40, 0, 40)
-        let climb = try #require(race(on: ("2026-12-22", "2026-12-28"), own: own, [me, friend]))
-        #expect(climb.me.done == 1 && climb.me.sets?.done == 16)
-        #expect(climb.friend.done == 0, "this week's plates aren't in it")
+        let tug = try #require(race(on: ("2026-12-22", "2026-12-28"), own: own, [me, friend]))
+        #expect(tug.me.done == 1 && tug.me.sets?.done == 16)
+        #expect(tug.friend.done == 0, "this week's plates aren't in it")
         let walk = race(.miles, on: ("2026-12-22", "2026-12-28"), own: own, [member("me"), member("r")])
         #expect(walk?.me.metres == 4000)
         let earlier = race(
@@ -134,7 +136,7 @@ struct RaceTests {
         #expect(Race.Kind.lifting + Race.Kind.cardio == Race.Kind.allCases)
     }
 
-    @Test("the climb counts sets of each person's own plan, never past it, and only when both are counted")
+    @Test("a tug of war counts sets of each person's own plan, never past it, and only when both are counted")
     func sets() throws {
         var (me, friend) = (member("me", days: (2, 3)), member("r", days: (1, 4)))
         (me.sets, me.plannedSets) = (20, 40)
@@ -146,22 +148,21 @@ struct RaceTests {
         #expect(self.race(own: OwnWeek(sets: 60), [me, friend])?.me.sets?.done == 40)
     }
 
-    @Test("a lift nobody has gained on yet has no lines to draw")
-    func startOfLift() throws {
-        var race = try #require(race(.duel, [member("me"), member("r")]))
-        #expect(race.sides.allSatisfy { !$0.hasGained })
-        race.friend.gains = Race.Side.gains([0, -1], days: 28, through: 0.4)
-        #expect(!race.friend.hasGained, "a slip stays on the start line")
-        race.me.gains = Race.Side.gains([0, 1.5], days: 28, through: 0.4)
-        #expect(race.me.hasGained)
+    @Test("one lift is the newest week's gain, and nothing before the first")
+    func gains() throws {
+        var (me, friend) = (member("me"), member("r"))
+        (me.gainWeeks, me.gainPct) = ([1.1, 1.9], 1.9)
+        friend.gainWeeks = []
+        let race = try #require(race(.duel, [me, friend]))
+        #expect(race.me.gain == 1.9 && race.friend.gain == 0)
     }
 
-    @Test("one lift runs from the same start to each week's gain, the last point today")
-    func gains() {
-        let points = Race.Side.gains([1, 2, 3], days: 28, through: 0.6)
-        #expect(points.map(\.along) == [0, 0.25, 0.5, 0.6])
-        #expect(points.map(\.gain) == [0, 1, 2, 3])
-        #expect(Race.Side.gains(nil, days: 28, through: 0.6) == [.start])
-        #expect(Race.Side.gains([1], days: 28, through: 3).last?.along == 1)
+    @Test("a head start counts toward who is ahead, and is there before anyone sets off")
+    func headStart() throws {
+        var (me, friend) = (member("me", metres: 5000), member("r", metres: 3000))
+        (me.headStartM, friend.headStartM) = (0, 4000)
+        let race = try #require(race(.miles, [me, friend]))
+        #expect(race.friend.along == 7000 && race.friend.arriving(false).along == 4000)
+        #expect(RaceText.standing(race).hasSuffix("behind"))
     }
 }

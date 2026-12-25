@@ -1,33 +1,36 @@
 import DesignSystem
 import SwiftUI
 
-/// The valley at dusk behind a challenge's result, with the result's words at the
-/// top and the sun under them, so white words are never on it.
-struct RaceValley<Face: View>: View {
-    var walkers: [TrailWalker] = []
-    var me: String?
-    /// Points at the bottom under the page's panel.
+/// A challenge's picture over a whole screen, with its words at the top, however
+/// tall they are, and whatever the picture is about between them and the panel.
+struct RaceScene<Words: View>: View {
+    let kind: Race.Kind
+    let sides: [Race.Side]
+    /// Whether everyone has set off from the start.
+    var ready = true
+    let light: TrailLight
+    /// How much of the bottom a panel covers.
     var covered: CGFloat = 0
-    let title: String
-    let detail: String
-    @ViewBuilder let face: (TrailWalker, CGFloat) -> Face
+    @ViewBuilder let words: () -> Words
 
-    /// Where the land starts and the words end, on the screen.
+    /// Where the sky starts and the words end, on the screen.
     @State private var top: CGFloat = 0
     @State private var bottom: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .top) {
-            TrailValley(
-                walkers: walkers, me: me, light: .dusk, covered: covered, words: max(0, bottom - top), face: face
+            RacePicture(
+                kind: kind, sides: sides, ready: ready, place: .screen(covered: covered, words: max(0, bottom - top)),
+                light: light
             )
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .global).minY
             } action: {
                 top = $0
             }
+            .clearStatusBar(on: light)
             .ignoresSafeArea()
-            RaceWords(title: title, detail: detail)
+            words()
                 .padding(.bottom, Space.s2)
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).maxY
@@ -35,6 +38,7 @@ struct RaceValley<Face: View>: View {
                     bottom = $0
                 }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 

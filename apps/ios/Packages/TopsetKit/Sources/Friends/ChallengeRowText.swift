@@ -9,7 +9,7 @@ enum ChallengeRowText {
         challenge.members.filter { !$0.me && $0.state != .left }
     }
 
-    /// "Challenge with Riley", "Back Squat challenge with Riley", "12-week race with Maya and 4 more",
+    /// "Tug of war with Riley", "Back Squat challenge with Riley", "12-week race with Maya and 4 more",
     /// "Workouts together in December": what it is, then who or when.
     static func title(_ challenge: ChallengeRecord) -> String {
         let names = others(challenge).map { FriendsText.firstName($0.displayName) }
@@ -20,7 +20,14 @@ enum ChallengeRowText {
             default: " with \(names[0]) and \(names.count - 1) more"
             }
         switch challenge.kind {
-        case .week, .miles, .minutes: return "Challenge\(with)"
+        case .week: return "\(RaceText.name(.workouts))\(with)"
+        case .miles: return "\(RaceText.name(.distance))\(with)"
+        case .minutes: return "\(RaceText.name(.minutes))\(with)"
+        case .ball: return "\(ChallengeText.game(.ball))\(with)"
+        case .bingo: return "\(ChallengeText.game(.bingo))\(with)"
+        case .sun: return "\(ChallengeText.game(.sun))\(with)"
+        case .relay: return "\(ChallengeText.game(.relay))\(with)"
+        case .match: return "\(ChallengeText.game(.match))\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.duel(challenge.exerciseID))\(with)"
         case .league: return "12-week race\(with)"
@@ -97,6 +104,11 @@ enum ChallengeRowText {
         case .duel: RaceText.rule(.lift)
         case .miles: RaceText.rule(.distance)
         case .minutes: RaceText.rule(.minutes)
+        case .ball: String(localized: "Whoever holds the ball at the end loses")
+        case .bingo: String(localized: "Three in a row wins")
+        case .sun: String(localized: "Everyone wins, or no one")
+        case .relay: String(localized: "Finish it together")
+        case .match: String(localized: "Copy it, or take a letter")
         }
     }
 

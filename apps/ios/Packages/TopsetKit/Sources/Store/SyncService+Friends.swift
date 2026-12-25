@@ -110,6 +110,13 @@ extension SyncService {
         }
     }
 
+    /// Makes the lifter's play in a game: a throw, a call, a match or a letter.
+    public func playChallenge(_ id: String, _ play: ChallengePlayRecord) async -> ChallengeAnswer {
+        await challengeRequest(area: "challenges.play") { api in
+            try await self.engine.playChallenge(id, play, using: api)
+        }
+    }
+
     private func challengeRequest(
         area: StaticString, _ call: (TopsetAPI) async throws -> ChallengeRecord
     ) async -> ChallengeAnswer {

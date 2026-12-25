@@ -30,7 +30,7 @@ extension DemoFriends {
 
     // MARK: Running
 
-    /// Riley is a little higher up the mountain, both with sets left.
+    /// Riley has pulled a little further, both with sets left.
     private var workoutsRace: JSON {
         challenge(
             "week", "week", (0, 6, Self.riley),
