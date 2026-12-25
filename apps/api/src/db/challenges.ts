@@ -32,8 +32,8 @@ export const challenges = topset
       exerciseId: text("exercise_id"),
       startsOn: date("starts_on", { mode: "string" }).notNull(),
       endsOn: date("ends_on", { mode: "string" }).notNull(),
-      /** "this_week", "now" or "monday", so accepting can move a waiting start. */
-      starts: text("starts", { enum: ["this_week", "now", "monday"] }).notNull(),
+      /** How the start was picked, so accepting can move a waiting one; "dates" never move. */
+      starts: text("starts", { enum: ["this_week", "now", "monday", "dates"] }).notNull(),
       invitedUntil: instant("invited_until").notNull(),
       rematchOf: text("rematch_of").$type<ChallengeID>(),
       /** Ended with no result, for illness or injury, by this member. */

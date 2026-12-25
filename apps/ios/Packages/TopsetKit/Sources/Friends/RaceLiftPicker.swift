@@ -3,19 +3,19 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Which lift a challenge is on, from the ones everyone in it trains, and for how
-/// long. Strength shows over weeks, so it runs for four or eight.
+/// Which lift a challenge is on, from the ones everyone in it trains, and on
+/// which days. Strength shows over weeks, so it opens on four.
 struct RaceLiftPicker: View {
     /// Each friend's first name.
     let friends: [String]
     let lifts: [SharedLiftRecord]
     let sending: Bool
     let refusal: String?
-    /// The lift's id and how many weeks.
-    let onSend: (String, Int) -> Void
+    /// The lift's id, and its first and last day.
+    let onSend: (String, ChallengeDates) -> Void
 
     @State private var picked: String?
-    @State private var weeks = 4
+    @State private var dates = ChallengeDates.lift()
 
     private var several: Bool { friends.count > 1 }
 
@@ -42,7 +42,7 @@ struct RaceLiftPicker: View {
                         }
                     }
                     .cardSurface()
-                    length
+                    ChallengeDatesCard(dates: $dates)
                     RaceNote(
                         several
                             ? "You all start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
@@ -61,7 +61,7 @@ struct RaceLiftPicker: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
             PrimaryButton(friends.isEmpty ? "" : RaceText.challenge(friends), detail: nil) {
-                if let lift { onSend(lift, weeks) }
+                if let lift { onSend(lift, dates) }
             }
             .working(sending)
             .disabled(lift == nil)
@@ -69,20 +69,6 @@ struct RaceLiftPicker: View {
             .padding(.bottom, Space.s2)
         }
         .cue(.selection, trigger: picked)
-    }
-
-    private var length: some View {
-        Card {
-            SideBySide {
-                Text("How long").font(.topsetBody).foregroundStyle(Palette.ink)
-            } trailing: {
-                Picker("How long", selection: $weeks) {
-                    ForEach([4, 8], id: \.self) { Text("\($0) weeks").tag($0) }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-            }
-        }
     }
 
     private func row(_ shared: SharedLiftRecord) -> some View {

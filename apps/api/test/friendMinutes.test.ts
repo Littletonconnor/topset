@@ -49,6 +49,8 @@ async function racing(): Promise<{ ana: Caller; ben: Caller }> {
     exercise_id: null,
     weeks: null,
     starts: "this_week",
+    starts_on: null,
+    ends_on: null,
     rematch_of: null,
     goal_m: null,
     even: false,

@@ -1,9 +1,9 @@
-import Contracts
 import Foundation
 import SwiftData
 import Testing
 import Training
 
+@testable import Contracts
 @testable import Friends
 @testable import Store
 
@@ -60,6 +60,23 @@ struct OwnWeekTests {
         try lift(daysAgo: [8], sets: 4)
         let week = OwnWeek.read(in: container.mainContext, now: now)
         #expect(week.sets == 8 && week.newestSets == 3)
+    }
+
+    @Test("reads back to the first day of a challenge that is on, and keeps the week's own count")
+    func sinceChallenge() throws {
+        try lift(daysAgo: [1], sets: 3)
+        try lift(daysAgo: [6], sets: 4)
+        walk(daysAgo: 6, metres: 2000)
+        let day = { LocalDate.string(for: now.addingTimeInterval($0 * 86_400)) }
+        let challenge = ChallengeRecord(
+            id: "chl_1", kind: .week, exerciseID: nil, startsOn: day(-6), endsOn: day(0), state: .running,
+            invitedBy: "r", canPause: true, members: [])
+        let own = OwnWeek.read(
+            in: container.mainContext,
+            for: ChallengesRecord(invites: [], running: [challenge], past: [], trophies: []), now: now)
+        #expect(own.sets == 3 && own.metres == 0)
+        #expect(own.total(from: day(-6), to: day(0)) == .init(days: 2, sets: 7, metres: 2000, minutes: 33))
+        #expect(own.total(from: day(-7), to: day(0)) == nil)
     }
 
     @Test("a full week reads inside its budget with 80 workouts on the phone")

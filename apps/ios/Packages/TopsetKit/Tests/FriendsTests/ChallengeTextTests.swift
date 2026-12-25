@@ -58,6 +58,15 @@ struct ChallengeTextTests {
         #expect(ChallengeKind.milesGoal.friends == 1...29)
     }
 
+    @Test("a start within the week is its weekday, a later one its date, and one over waits as ended")
+    func timing() {
+        let timing = { ChallengeText.timing(startsOn: $0, endsOn: $1, today: "2026-12-24") }
+        #expect(timing("2026-12-28", "2027-01-03") == "Starts Monday")
+        #expect(timing("2027-01-04", "2027-01-10") == "Starts Jan 4")
+        #expect(timing("2026-12-18", "2026-12-24") == "Ends today")
+        #expect(timing("2026-12-17", "2026-12-23") == "Ended")
+    }
+
     @Test("points and tenths drop what isn't needed")
     func numbers() {
         #expect(ChallengeText.points(1) == "1 point")

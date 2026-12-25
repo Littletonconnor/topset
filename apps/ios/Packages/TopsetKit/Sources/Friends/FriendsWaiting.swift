@@ -32,7 +32,7 @@ public struct FriendsWaiting: View {
         // Opening a result takes its row away, so the page it opened keeps the stack here until it closes.
         if !items.isEmpty || answering != nil || asked != nil || revealing != nil {
             VStack(spacing: 0) { list(items) }
-                .onAppear { own = OwnWeek.read(in: context) }
+                .onAppear { own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty) }
                 .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
                 .sheet(item: $asked) { ask in RanWithAskSheet(ask: ask, sync: sync) }
                 .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }

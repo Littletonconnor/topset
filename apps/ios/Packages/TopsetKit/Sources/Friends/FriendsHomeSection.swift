@@ -70,14 +70,17 @@ public struct FriendsHomeSection: View {
             )
             .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .onChange(of: home, initial: true) { _, now in kept = now }
-            .onChange(of: finished.first?.updatedAt, initial: true) { own = OwnWeek.read(in: context) }
-            .onChange(of: today) { own = OwnWeek.read(in: context) }
+            .onChange(of: finished.first?.updatedAt, initial: true) { readOwn() }
+            .onChange(of: today) { readOwn() }
+            .onChange(of: state?.version) { readOwn() }
             .task {
                 for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
                     today = LocalDate.string(for: .now)
                 }
             }
     }
+
+    private func readOwn() { own = OwnWeek.read(in: context, for: state?.challenges ?? .empty) }
 
     @ViewBuilder
     private func content(_ home: FriendsHome) -> some View {

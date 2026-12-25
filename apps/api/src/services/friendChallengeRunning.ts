@@ -1,6 +1,6 @@
 // What a lifter already has going: whether the same people have a challenge of
 // a kind on, so nobody is asked twice, and how many leagues they are in. A challenge with one friend never stops one with several.
-import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import type { ChallengeKind } from "@topset/schema/challenges.ts";
 import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
@@ -19,9 +19,11 @@ interface Asked {
   readonly friends: readonly AthleteID[];
   readonly kind: ChallengeKind;
   readonly except: ChallengeID;
+  /** The days it would run. */
+  readonly span: { readonly from: string; readonly to: string };
 }
 
-/** A running challenge, or an invite not yet run out, of this kind between just these people, other than `except`. */
+/** A running challenge, or an invite not yet run out, of this kind between just these people on any of the same days, other than `except`. */
 export async function alreadyRunning(deps: Deps, caller: Caller, asked: Asked): Promise<boolean> {
   const today = await todayOf(deps, caller);
   const mine = await deps.db
@@ -35,7 +37,8 @@ export async function alreadyRunning(deps: Deps, caller: Caller, asked: Asked): 
         eq(challenges.kind, asked.kind),
         ne(challenges.id, asked.except),
         isNull(challenges.pausedBy),
-        gte(challenges.endsOn, today),
+        gte(challenges.endsOn, asked.span.from > today ? asked.span.from : today),
+        lte(challenges.startsOn, asked.span.to),
       ),
     );
   if (mine.length === 0) {
