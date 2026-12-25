@@ -25,7 +25,7 @@ extension HistoryImporter {
 
     /// Brings checked pictures in like a file, with the same Undo.
     public func bringIn(_ log: PictureLog) async -> Arrival {
-        let file = log.file()
+        let file = log.historyFile()
         guard !file.workouts.isEmpty else { return .noSetsInPictures }
         guard let batch = await importInBackground(file, fileName: "") else {
             return .alreadyHere(workouts: file.workouts.count, from: .pictures)

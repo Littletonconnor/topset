@@ -20,7 +20,6 @@ export const APPLE_NAMES: ReadonlySet<string> = new Set([
   "end",
   "environment",
   "error",
-  "file",
   "first",
   "fixed",
   "general",
@@ -85,10 +84,7 @@ export const APPLE_NAMES: ReadonlySet<string> = new Set([
   "warning",
   "weekday",
   "widget",
-  "width",
   "word",
-  "x",
-  "y",
 ]);
 
 const SHOWS_VIEWS = ["SwiftUI", "UIKit", "WidgetKit", "Charts"];

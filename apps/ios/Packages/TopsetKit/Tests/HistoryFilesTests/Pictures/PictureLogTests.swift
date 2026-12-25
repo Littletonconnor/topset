@@ -18,7 +18,7 @@ struct PictureLogTests {
             .init(name: nil, day: PictureReaderTests.day(2026, 12, 19), lifts: [.init(name: "Squat", sets: [set])]),
             .init(name: nil, day: nil, lifts: [.init(name: "Row", sets: [])]),
         ])
-        let file = log.file(calendar: calendar)
+        let file = log.historyFile(calendar: calendar)
         #expect(file.source == .pictures)
         #expect(!file.needsUnit)
         #expect(file.workouts.map(\.name) == ["Workout", "Push"])

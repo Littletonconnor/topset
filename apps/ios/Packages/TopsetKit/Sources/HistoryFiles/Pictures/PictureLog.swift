@@ -61,7 +61,7 @@ public struct PictureLog: Sendable, Hashable {
     public var unsureSets: Int { workouts.flatMap(\.lifts).flatMap(\.sets).count(where: \.isUnsure) }
 
     /// The log as a file like any other, once the lifter has checked it. Lifts left with no sets stay out.
-    public func file(calendar: Calendar = .current, now: Date = .now) -> HistoryFile {
+    public func historyFile(calendar: Calendar = .current, now: Date = .now) -> HistoryFile {
         let read = workouts.map { workout in
             HistoryFile.Workout(
                 name: workout.name ?? "Workout",

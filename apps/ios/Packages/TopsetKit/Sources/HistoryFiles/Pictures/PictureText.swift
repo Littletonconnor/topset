@@ -1,13 +1,13 @@
 /// One piece of text the phone read in a picture, and where it stood. Places
 /// run from 0 to 1, from the picture's top left.
 public struct PictureText: Sendable, Equatable {
-    public let text: String
-    public let x: Double
-    public let y: Double
-    public let width: Double
-    public let height: Double
+    let text: String
+    let x: Double
+    let y: Double
+    let width: Double
+    let height: Double
     /// How sure the phone is of the letters, 0 to 1.
-    public let confidence: Double
+    let confidence: Double
 
     public init(_ text: String, x: Double, y: Double, width: Double, height: Double, confidence: Double = 1) {
         self.text = text
