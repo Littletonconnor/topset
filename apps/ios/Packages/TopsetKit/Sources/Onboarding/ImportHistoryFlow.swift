@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Bring your old workouts in, as a sheet from Today, History and You › Your
 /// data: tap the app you use now, then its steps. The export comes back
-/// through the share sheet, or as a file picked here.
+/// through the share sheet, or as a file picked here. Any other app comes in
+/// from screenshots.
 public struct ImportHistoryFlow: View {
     private let onAdded: (HistoryImporter.Added) -> Void
 
@@ -37,7 +38,7 @@ public struct ImportHistoryFlow: View {
                 if let app = ImportApp.all.first(where: { $0.source == source }) {
                     ImportAppScreen(app: app, onAdded: onAdded)
                 } else {
-                    ImportFileScreen(onAdded: onAdded)
+                    PicturesScreen(onAdded: onAdded)
                 }
             }
         }
@@ -59,12 +60,12 @@ public struct ImportHistoryFlow: View {
 
     private var another: some View {
         Section {
-            NavigationLink(value: HistoryFile.Source.csv) {
+            NavigationLink(value: HistoryFile.Source.pictures) {
                 HStack(spacing: Space.s3) {
-                    RowIcon("tablecells").frame(width: ImportSourceTile.side)
+                    RowIcon("photo.on.rectangle").frame(width: ImportSourceTile.side)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Another app").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                        Text("From a file").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text("From screenshots or a file").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
                 .padding(.vertical, 2)

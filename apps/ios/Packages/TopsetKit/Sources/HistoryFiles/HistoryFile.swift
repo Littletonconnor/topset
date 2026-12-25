@@ -1,4 +1,5 @@
 import Foundation
+import Training
 
 /// Workouts read from another app's export: MacroFactor (an Excel workbook
 /// or CSV), Strong, Hevy, Fitbod, or a CSV with one row per set (Topset's own export reads back in). Reading is pure, so it
@@ -10,6 +11,8 @@ public struct HistoryFile: Sendable {
         case hevy
         case fitbod
         case csv
+        /// Screenshots or photos, read on the phone (`PictureReader`).
+        case pictures
 
         public var title: String {
             switch self {
@@ -18,6 +21,7 @@ public struct HistoryFile: Sendable {
             case .hevy: "Hevy"
             case .fitbod: "Fitbod"
             case .csv: "CSV"
+            case .pictures: String(localized: "Screenshots")
             }
         }
     }
@@ -28,12 +32,11 @@ public struct HistoryFile: Sendable {
         case pounds
         case kilograms
 
-        static let poundsPerKilogram = 2.204_622_621_8
-
         func pounds(_ value: Double) -> Double {
             switch self {
             case .pounds: value
-            case .kilograms: (value * Self.poundsPerKilogram * 10).rounded() / 10
+            // In full, so 82.5 kg reads back as 82.5.
+            case .kilograms: WeightUnit.kilograms.toPounds(value)
             }
         }
     }

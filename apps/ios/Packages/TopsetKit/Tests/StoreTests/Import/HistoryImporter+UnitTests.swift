@@ -48,7 +48,7 @@ struct HistoryImporterUnitTests {
             return file.workouts.first?.exercises.first?.sets.first?.loadLb
         }
         #expect(try load(Self.strong("100"), .pounds) == 100)
-        #expect(try load(Self.strong("100"), .kilograms) == 220.5)
+        #expect(try load(Self.strong("100"), .kilograms) == WeightUnit.kilograms.toPounds(100))
         #expect(try load("Date,Exercise,Weight (lbs),Reps\n2024-04-02,Squat,100,5", .kilograms) == 100)
     }
 }
