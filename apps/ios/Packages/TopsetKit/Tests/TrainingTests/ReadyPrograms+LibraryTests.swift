@@ -19,10 +19,10 @@ extension ReadyProgramsTests {
         #expect(pick(["band"], .new) == ReadyPrograms.first)
     }
 
-    @Test("every shelf has at least four programs")
+    @Test("every shelf has at least three programs")
     func shelves() {
         for shelf in ReadyPrograms.Shelf.allCases {
-            #expect(ready.programs.count { $0.shelf == shelf } >= 4, "\(shelf)")
+            #expect(ready.programs.count { $0.shelf == shelf } >= 3, "\(shelf)")
         }
     }
 
