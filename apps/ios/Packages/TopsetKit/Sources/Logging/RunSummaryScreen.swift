@@ -6,7 +6,7 @@ import Training
 
 /// What Topset tracked, once a run, class or other cardio ends, in the live screen's order:
 /// time largest, then distance, then the smaller figures in one quiet row.
-/// Under it, what was special about it (a record keeps a new best's gold
+/// Under it, the way it went on a map when it was outdoors, what was special about it (a record keeps a new best's gold
 /// star), how it went against your last few of the same kind, and the splits.
 /// Anything but a run or a walk asks how hard it was, and shows the time in each heart rate zone.
 /// It is already saved.
@@ -22,6 +22,8 @@ public struct RunSummaryScreen: View {
     /// Friends' trail, drawn by the caller; it takes no space without friends.
     private let trail: AnyView?
     private let unit = RunUnit(.current)
+    /// The way it went; nil for a treadmill or a class.
+    @State private var route: RouteOnMap?
 
     public init(
         entry: RunEntry, review: RunReview?, cardioReview: CardioReview? = nil,
@@ -47,6 +49,7 @@ public struct RunSummaryScreen: View {
                         format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
                     light: TrailLight(at: entry.startedAt))
                 figures
+                if let route { RouteMapCard(lines: route.lines, region: route.region) }
                 if let onEffort {
                     Card {
                         EffortChoice(selected: entry.detail?.effort) {
@@ -76,6 +79,7 @@ public struct RunSummaryScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
+        .onAppear { if route == nil { route = entry.route.map(RouteOnMap.init) } }
         .cueOnAppear(review?.bests.isEmpty == false ? .newBest : .workoutDone)
     }
 

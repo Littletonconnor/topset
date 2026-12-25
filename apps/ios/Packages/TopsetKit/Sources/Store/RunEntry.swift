@@ -11,18 +11,21 @@ public struct RunEntry: Sendable {
     public var metres: Double
     public var seconds: Double
     public var detail: RunDetailRecord?
+    /// Where it went, for one tracked outdoors. Kept on this phone.
+    public var route: RunRoute?
     /// Apple Health's id for the run, and the app that recorded it; nil when typed.
     public var health: (id: String, source: String?)?
 
     public init(
         exerciseID: String, startedAt: Date, metres: Double, seconds: Double, detail: RunDetailRecord? = nil,
-        health: (id: String, source: String?)? = nil
+        route: RunRoute? = nil, health: (id: String, source: String?)? = nil
     ) {
         self.exerciseID = exerciseID
         self.startedAt = startedAt
         self.metres = metres
         self.seconds = seconds
         self.detail = detail
+        self.route = route
         self.health = health
     }
 

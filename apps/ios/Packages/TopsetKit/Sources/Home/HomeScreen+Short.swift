@@ -12,6 +12,24 @@ struct ShortTime {
     let pick: (Int?) -> Void
 }
 
+/// Short on time in Today's ⋯: a native menu of times. The card shows what stays as soon as one is picked.
+struct ShortTimeMenu: View {
+    let time: ShortTime
+
+    var body: some View {
+        Menu("Short on time", systemImage: "clock") {
+            Picker(
+                "How long do you have?",
+                selection: Binding(get: { time.minutes }, set: { minutes in time.pick(minutes) })
+            ) {
+                Text("Full workout").tag(Int?.none)
+                ForEach(time.choices, id: \.self) { Text("\($0) min").tag(Int?.some($0)) }
+            }
+            .pickerStyle(.inline)
+        }
+    }
+}
+
 /// What Today knows of a short day: the times on offer, the one picked and the workout it leaves.
 struct ShortState {
     /// A time picked for one workout on one day, so tomorrow is whole again.

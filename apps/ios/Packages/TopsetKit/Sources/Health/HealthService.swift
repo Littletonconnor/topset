@@ -49,7 +49,7 @@ public final class HealthService {
     public var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     static var readTypes: Set<HKObjectType> {
-        runReadTypes.union(WorkoutExport.distanceTypes.map { $0 as HKObjectType })
+        runReadTypes.union(WorkoutExport.distanceTypes.map { $0 as HKObjectType }).union([HKSeriesType.workoutRoute()])
     }
 
     /// What Topset asked for when it read only runs and walks. A lifter who
