@@ -41,7 +41,7 @@ struct RunDayScreen: View {
                             opened = run
                         } label: {
                             if day.isOnFoot {
-                                RunListRow(run: run, longest: day.outings.map(\.metres).max() ?? 0, words: words)
+                                RunListRow(run: run, words: words)
                             } else {
                                 CardioListRow(
                                     run: run, longest: day.outings.compactMap(\.seconds).max() ?? 0, words: words)
