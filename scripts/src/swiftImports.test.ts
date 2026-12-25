@@ -59,18 +59,6 @@ describe("checkSwiftImports", () => {
     ]);
   });
 
-  it("finds Apple members used without their framework", () => {
-    expect(
-      check("Sources/Friends/Races.swift", "import SwiftUI\n@Environment(\\.modelContext) private var context"),
-    ).toEqual(["Sources/Friends/Races.swift: Import SwiftData: the file uses .modelContext"]);
-    expect(
-      check("Tests/SettingsTests/NoteTests.swift", "import Testing\n#expect(note.categoryIdentifier == nil)"),
-    ).toEqual(["Tests/SettingsTests/NoteTests.swift: Import UserNotifications: the file uses .categoryIdentifier"]);
-    expect(check("Sources/DesignSystem/Plate.swift", "import CoreGraphics\nlet a = weight.formatted(.number)")).toEqual(
-      ["Sources/DesignSystem/Plate.swift: Import Foundation: the file uses .formatted("],
-    );
-  });
-
   it("leaves alone a name in a comment or string, one the file's own module declares, and Apple's names", () => {
     const text = `import Store
       // .warmup sets come first
@@ -83,5 +71,32 @@ describe("checkSwiftImports", () => {
 
   it("never asks for a module the file's layer may not import", () => {
     expect(check("Sources/Training/Plan.swift", "let a = day.lifted")).toEqual([]);
+  });
+});
+
+describe("Apple's members used without their framework", () => {
+  it.each([
+    {
+      file: "Sources/Friends/Races.swift",
+      text: "import SwiftUI\n@Environment(\\.modelContext) private var context",
+      problem: "Import SwiftData: the file uses .modelContext",
+    },
+    {
+      file: "Tests/SettingsTests/NoteTests.swift",
+      text: "import Testing\n#expect(note.categoryIdentifier == nil)",
+      problem: "Import UserNotifications: the file uses .categoryIdentifier",
+    },
+    {
+      file: "Sources/DesignSystem/Plate.swift",
+      text: "import CoreGraphics\nlet a = weight.formatted(.number)",
+      problem: "Import Foundation: the file uses .formatted(",
+    },
+    {
+      file: "Tests/DesignSystemTests/LinkTests.swift",
+      text: "import Testing\nlet a = link.host()",
+      problem: "Import Foundation: the file uses .host(",
+    },
+  ])("$problem", ({ file, text, problem }) => {
+    expect(check(file, text)).toEqual([`${file}: ${problem}`]);
   });
 });
