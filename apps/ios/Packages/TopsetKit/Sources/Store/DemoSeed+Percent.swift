@@ -46,6 +46,6 @@ extension DemoSeed {
             if isHeaviest, lift.exerciseID == "overhead-press" { sets.last?.reps = 2 }
             for set in lift.orderedSets { log.log(set, via: .row, restSeconds: 0, at: date) }
         }
-        log.finish(workout, at: date.addingTimeInterval(55 * 60))
+        _ = log.finish(workout, at: date.addingTimeInterval(55 * 60))
     }
 }
