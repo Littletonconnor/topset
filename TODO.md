@@ -1147,7 +1147,7 @@ opens.**
 - [x] 🤖 The share card reads the file and shows the lifter's own numbers.
 - [x] 🤖 No review: workouts go straight into History with Undo, and unsure
       names wait there under Names to check.
-- [ ] 🤖 Screenshots or photos for any app with no export, read on the phone.
+- [x] 🤖 Screenshots or photos for any app with no export, read on the phone.
 - [x] 🤖 Write the import on a background model actor.
 - [ ] 🤖 Perf budget for importing a multi-year file (main-thread time, no hang of
       250 ms or more), measured by `pnpm ios:perf`.

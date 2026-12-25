@@ -34,6 +34,7 @@ struct ImportSourceTile: View {
         case .hevy: "H"
         case .fitbod: "F"
         case .csv: "CSV"
+        case .pictures: "SS"
         }
     }
 }

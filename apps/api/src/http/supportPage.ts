@@ -25,7 +25,7 @@ const QUESTIONS = [
   ["How do I change the weight unit?", "You › Units and equipment."],
   [
     "How do I bring my history from another app?",
-    "Open You › Your data › Import history and tap the app you use now: it shows where the export is. Share it to Topset, and your workouts are in History next time you open Topset.",
+    "Open You › Your data › Import history and tap the app you use now: it shows where the export is. Share it to Topset, and your workouts are in History next time you open Topset. For any other app, choose Another app and pick screenshots of your last workouts.",
   ],
   ["How do I take my data out?", "You › Your data › Export saves everything as a CSV or JSON file."],
   [

@@ -34,6 +34,7 @@ public struct ImportStoppedScreen: View {
         case .alreadyHere: "Already in Topset"
         case .notWorkouts(.noWorkoutSheet): "Export your workout log"
         case .notWorkouts(.empty), .notWorkouts(.unknownFormat): "Choose a workout export"
+        case .noSetsInPictures: "Show every set"
         case .unopened: "Export it once more"
         }
     }
@@ -42,6 +43,7 @@ public struct ImportStoppedScreen: View {
     static func detail(_ arrival: HistoryImporter.Arrival) -> LocalizedStringResource {
         switch arrival {
         case .added: "They're in History."
+        case .alreadyHere(_, .pictures): "The workouts in these screenshots are in your History."
         case .alreadyHere(let workouts, let source):
             "All \(workouts) workouts in this \(source.title) file are in your History."
         case .notWorkouts(.noWorkoutSheet):
@@ -49,6 +51,8 @@ public struct ImportStoppedScreen: View {
         case .notWorkouts(.empty): "Export again once your old app has a workout logged in it."
         case .notWorkouts(.unknownFormat):
             "Topset reads workout exports from MacroFactor, Strong, Hevy and Fitbod, and any CSV or Excel file with a row for each set."
+        case .noSetsInPictures:
+            "Open each workout so its weights and reps show, then take the screenshot."
         case .unopened: "Then share it to Topset from your old app."
         }
     }

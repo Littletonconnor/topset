@@ -17,6 +17,8 @@ extension HistoryImporter {
         case alreadyHere(workouts: Int, from: HistoryFile.Source)
         /// It holds no workouts Topset can read, and why.
         case notWorkouts(HistoryFile.Problem)
+        /// Screenshots or photos with no sets to read in them.
+        case noSetsInPictures
         /// It couldn't be opened at all.
         case unopened
     }
