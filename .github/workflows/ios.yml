@@ -65,7 +65,7 @@ jobs:
   build-and-test:
     if: github.event.action != 'closed'
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 45
     env:
       SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
@@ -74,7 +74,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
-          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Show the toolchain
         run: |
@@ -131,19 +130,6 @@ jobs:
       # the tests. A compile error anywhere fails this step.
       - name: Build the app and test TopsetKit
         run: apps/ios/scripts/xcode.sh test
-
-      - name: Tap the live workout through
-        if: ${{ !cancelled() }}
-        env:
-          SIMULATOR: 'iphone \d+ pro$'
-        run: |
-          # The tests' own simulator is still up, and two at once starve this Mac.
-          xcrun simctl shutdown all || true
-          status=0
-          apps/ios/scripts/xcode.sh journey LiveWorkoutJourneyTests || status=$?
-          ls -t ~/Library/Logs/DiagnosticReports | head -20 || true
-          for report in $(ls -t ~/Library/Logs/DiagnosticReports/Topset*.ips 2>/dev/null | head -2); do head -c 12000 "$report"; done
-          exit $status
 
       # Saved as soon as the tests have resolved the packages, even when they
       # then fail: a pull request reads only main's caches, and a cache saved

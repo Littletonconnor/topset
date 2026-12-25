@@ -58,7 +58,9 @@ struct SetCheckTests {
         #expect(before.count { $0.loggedAt != nil } == before.count - 1)
         #expect(next != nil)
         #expect(WorkoutProgress(workout).current?.id == next)
-        #expect(try phone.mainContext.fetchCount(FetchDescriptor<OutboxEntry>()) == 1)
+        // The new lifter's own details wait beside it.
+        let waiting = try phone.mainContext.fetch(FetchDescriptor<OutboxEntry>())
+        #expect(waiting.count { $0.recordID == workout.id } == 1)
     }
 
     /// Logs every set of a workout of every kind but the last, in the order the
