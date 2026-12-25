@@ -22,7 +22,15 @@ struct LiftSkyPage<Rest: View>: View {
 
     /// The lift's name has gone up under the bar, which takes over saying it.
     @State private var isScrolled = false
+    /// The sky for `lift` at the page's width, kept so touching a dot never works it out again.
+    @State private var picture: SkyPicture?
     private static var nameHeight: CGFloat { 40 }
+
+    /// What the picture is worked out from.
+    private struct Asked: Equatable {
+        let lift: LiftDots?
+        let width: CGFloat
+    }
 
     var body: some View {
         let light = TrailLight(at: .now)
@@ -31,7 +39,7 @@ struct LiftSkyPage<Rest: View>: View {
             ScrollView {
                 VStack(spacing: 0) {
                     LiftSkyScene(
-                        exerciseID: exerciseID, title: title, lift: lift, isEmpty: isEmpty,
+                        exerciseID: exerciseID, title: title, picture: picture, isEmpty: isEmpty,
                         emptyNote: emptyNote,
                         place: .init(top: bars.top, margin: bars.leading, width: proxy.size.width), light: light,
                         selected: $selected)
@@ -49,6 +57,7 @@ struct LiftSkyPage<Rest: View>: View {
             // The sky runs up behind the bar, so the system's own edge would sit over it from the start.
             .scrollEdgeEffectHidden(true, for: .top)
             .ignoresSafeArea(edges: .top)
+            .task(id: Asked(lift: lift, width: proxy.size.width)) { await draw(width: proxy.size.width) }
         }
         .background(Palette.bg)
         .toolbar {
@@ -56,6 +65,17 @@ struct LiftSkyPage<Rest: View>: View {
                 ToolbarItem(placement: .topBarTrailing) { range }
             }
         }
+    }
+
+    private func draw(width: CGFloat) async {
+        guard let lift else {
+            picture = nil
+            return
+        }
+        let fresh = await SkyPicture.make(lift, width: width)
+        // Cancelled when the range changes, so a slow one never lands late.
+        guard !Task.isCancelled else { return }
+        picture = fresh
     }
 
     private var page: some View {
