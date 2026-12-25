@@ -39,12 +39,6 @@ extension ReadyPrograms {
         return week
     }
 
-    /// Whether a program leaves the lifter a real workout on each day. One split into a back day and a chest
-    /// day has nothing for the back in a gym with nothing to pull on.
-    public func suits(_ program: Program, lifter: Lifter) -> Bool {
-        program.version(days: 0).days.allSatisfy { swapped($0, for: lifter).lifts.count >= Self.dayLifts }
-    }
-
     /// The version's days with each lift the lifter can't do swapped for its
     /// best stand-in, then sets moved by ones until each muscle is in range.
     /// With everything in the gym the days come back as written.
@@ -55,7 +49,7 @@ extension ReadyPrograms {
 
     /// Each lift, or the first swap the lifter can do that the day doesn't
     /// already hold. When every stand-in is taken, its sets go onto one of them.
-    private func swapped(_ day: Day, for lifter: Lifter) -> Day {
+    func swapped(_ day: Day, for lifter: Lifter) -> Day {
         let kept = Set(day.lifts.map(\.exercise).filter(lifter.canDo))
         var lifts: [Lift] = []
         for lift in day.lifts {

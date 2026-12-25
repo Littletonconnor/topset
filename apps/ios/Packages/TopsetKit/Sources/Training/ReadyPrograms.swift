@@ -66,23 +66,6 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
             versions.last { $0.days.count <= days } ?? versions.first ?? Version(days: [])
         }
 
-        /// Whether it uses every kind of weight in `owned` and asks for nothing more: Just Bands for a lifter
-        /// with only bands. A home with more gets a program swapped to use all of it.
-        func isWritten(for owned: Set<String>) -> Bool {
-            guard shelf == .atHome, let kit, owned.isSuperset(of: kit) else { return false }
-            return owned.intersection(ReadyPrograms.weights).isSubset(of: kit)
-        }
-    }
-
-    /// Where the library lists a program.
-    public enum Shelf: String, Codable, CaseIterable, Hashable, Sendable, Identifiable {
-        case allOver = "all_over"
-        case stronger
-        case oneArea = "one_area"
-        case short
-        case atHome = "at_home"
-
-        public var id: String { rawValue }
     }
 
     /// What a lift is there for, and what takes its place, best first.
@@ -110,10 +93,6 @@ public struct ReadyPrograms: Codable, Hashable, Sendable {
         }
     }
 
-    /// Everything that loads a lift.
-    static let weights: Set<String> = [
-        "barbell", "dumbbell", "kettlebell", "band", "cable", "machine", "plate_loaded_machine", "smith_machine",
-    ]
     static let twoDays = "two-days-a-week"
     static let first = "first-full-body"
 
