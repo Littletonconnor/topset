@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import SwiftData
+import Synchronization
 import os
 
 private let modelLog = Logger(subsystem: "app.topset.Topset", category: "programs")
@@ -55,10 +56,11 @@ public final class ProgramVersion {
         planData = Self.encode(plan)
     }
 
-    /// The whole plan: name, weeks, deload, progression and days.
+    /// The whole plan: name, weeks, deload, progression and days. Decoded once
+    /// per change: screens and the widgets read it dozens of times a render.
     public var plan: ProgramSpec {
         do {
-            return try WireFormat.decoder().decode(ProgramSpec.self, from: planData)
+            return try PlanCache.plan(of: id, from: planData)
         } catch {
             modelLog.fault("A program version did not decode: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "program-version.decode")
@@ -68,5 +70,28 @@ public final class ProgramVersion {
 
     static func encode(_ plan: ProgramSpec) -> Data {
         Diagnostics.attempt { try WireFormat.encoder().encode(plan) } ?? Data()
+    }
+}
+
+/// Plans decoded by their version, so the same JSON is decoded once however
+/// often a screen reads it. Kept with its JSON, so a version whose plan was
+/// replaced is decoded again. Held behind a lock, so any thread may read it.
+private enum PlanCache {
+    private struct Entry {
+        let data: Data
+        let plan: ProgramSpec
+    }
+
+    private static let decoded = Mutex<[String: Entry]>([:])
+
+    static func plan(of id: String, from data: Data) throws -> ProgramSpec {
+        if let known = decoded.withLock({ $0[id] }), known.data == data { return known.plan }
+        let plan = try WireFormat.decoder().decode(ProgramSpec.self, from: data)
+        decoded.withLock { cache in
+            // A lifter has a handful of programs; the cap only keeps a long session's edits from piling up.
+            if cache.count >= 64 { cache.removeAll() }
+            cache[id] = Entry(data: data, plan: plan)
+        }
+        return plan
     }
 }

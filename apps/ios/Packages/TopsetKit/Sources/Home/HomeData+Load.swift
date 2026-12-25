@@ -27,7 +27,7 @@ nonisolated extension HomeData {
         let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let inputs = Inputs(
             workouts: workouts,
-            loggedSets: Self.logged(sets),
+            loggedSets: WorkoutQuery.logged(sets),
             totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
             firstWorkoutAt: read { try context.fetch(oldest) }?.first?.startedAt,
             stats: read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? [],
@@ -36,16 +36,6 @@ nonisolated extension HomeData {
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [],
             monthsLiftedOn: Set(monthsLiftedOn))
         return HomeData(inputs, now: now)
-    }
-
-    /// Logged sets by the exercise they belong to, in planned order.
-    static func logged(_ sets: [WorkoutSet]) -> [PersistentIdentifier: [WorkoutSet]] {
-        var grouped: [PersistentIdentifier: [WorkoutSet]] = [:]
-        for set in sets where set.isLogged {
-            guard let exercise = set.exercise?.persistentModelID else { continue }
-            grouped[exercise, default: []].append(set)
-        }
-        return grouped
     }
 
     /// The first of the month two months before now: where Consistency's

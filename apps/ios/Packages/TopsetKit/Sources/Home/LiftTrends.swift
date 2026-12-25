@@ -26,7 +26,7 @@ nonisolated enum LiftTrends {
         let sets = HomeData.read { try context.fetch(WorkoutQuery.sets(in: window)) } ?? []
         let gyms = HomeData.read { try context.fetch(FetchDescriptor<Gym>()) } ?? []
         let gym = gyms.first(where: \.isDefault)?.input ?? WeightUnit.current.standardGym
-        return lifts(from: workouts, sets: HomeData.logged(sets), now: now, gym: gym)
+        return lifts(from: workouts, sets: WorkoutQuery.logged(sets), now: now, gym: gym)
     }
 
     /// - Parameters:

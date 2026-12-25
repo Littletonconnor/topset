@@ -27,6 +27,9 @@ struct LiftsList: View {
     @State private var bars: [String: [Double]] = [:]
     /// The Cardio card's words; nil until they load.
     @State private var cardio: CardioCard.Figures?
+    /// What the lifts' figures and the Cardio card were last worked out from.
+    @State private var liftsMark: PhoneMark?
+    @State private var cardioMark: PhoneMark?
     /// The lists, worked out only when the search or the lifts change, never on each redraw.
     @State private var lists = Lists(recent: [], all: [])
 
@@ -75,6 +78,9 @@ struct LiftsList: View {
                 }
             }
             .task(id: stats.map(\.lastPerformedAt)) {
+                // Coming back to History with nothing saved since keeps what it shows.
+                let mark = PhoneMark(LocalDate.string(for: .now))
+                guard mark != liftsMark else { return }
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
                 strength = StrengthAnswer(Array(trends.values), now: .now)
@@ -83,9 +89,13 @@ struct LiftsList: View {
                 }
                 let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
                 bars = await LiftLoad.bars(best, gym: gym)
+                if !Task.isCancelled { liftsMark = mark }
             }
             .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {
+                let mark = PhoneMark(LocalDate.string(for: .now))
+                guard mark != cardioMark else { return }
                 cardio = await CardioCard.Figures.of(await RunQuery.loadCardio(from: context.container), now: .now)
+                if !Task.isCancelled { cardioMark = mark }
             }
             .onChange(of: Arrangement(search: search, ids: stats.map(\.exerciseID)), initial: true) {
                 lists = Self.lists(stats, search: search)
