@@ -77,6 +77,15 @@ extension WaitingItem {
             }, open: open)
     }
 
+    /// A workout missed this week: the pill does the best thing about it, the row opens every choice.
+    static func missed(_ missed: MissedDay, fix: @escaping () -> Void, choices: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "missed-day", title: MissedText.title(missed), detail: MissedText.detail(missed),
+            button: MissedText.button(missed.best),
+            mark: ExerciseIcon(missed.day.prescriptions.first?.exerciseID ?? "other", size: WaitingRow.mark),
+            more: choices, open: fix)
+    }
+
     /// A lighter week to take after two lifts stalled.
     static func lighterWeek(_ offer: EarlyDeload, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

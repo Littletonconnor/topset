@@ -26,7 +26,10 @@ extension DayEditorScreen {
     /// "Skipped Lateral Raise" for each change this week, oldest first.
     var weekChanges: [String]? {
         guard let thisWeek, let day = programDay, let week = thisWeek.calendar?.week(of: .now) else { return nil }
-        return thisWeek.overrides(week: week, dayKey: dayKey).map { ProgramBook.summary(of: $0.changes, in: day) }
+        let days = thisWeek.current?.plan.days ?? []
+        return thisWeek.overrides(week: week, dayKey: dayKey).map {
+            ProgramBook.summary(of: $0.changes, in: day, days: days)
+        }
     }
 
     /// A swap from the plan on, or in this week's session only.

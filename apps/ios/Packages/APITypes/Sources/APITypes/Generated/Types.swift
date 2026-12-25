@@ -30039,8 +30039,78 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/AddFromDayOp`.
+        package struct AddFromDayOp: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AddFromDayOp/op`.
+            @frozen package enum OpPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case addFromDay = "add_from_day"
+            }
+            /// - Remark: Generated from `#/components/schemas/AddFromDayOp/op`.
+            package var op: Components.Schemas.AddFromDayOp.OpPayload
+            /// The day the lift comes from, such as one the lifter missed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AddFromDayOp/from_day`.
+            package var fromDay: Components.Schemas.DayKey
+            /// The lift on that day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AddFromDayOp/slot_key`.
+            package var slotKey: Components.Schemas.SlotKey
+            /// - Remark: Generated from `#/components/schemas/AddFromDayOp/sets`.
+            package var sets: Swift.Int
+            /// Creates a new `AddFromDayOp`.
+            ///
+            /// - Parameters:
+            ///   - op:
+            ///   - fromDay: The day the lift comes from, such as one the lifter missed.
+            ///   - slotKey: The lift on that day.
+            ///   - sets:
+            package init(
+                op: Components.Schemas.AddFromDayOp.OpPayload,
+                fromDay: Components.Schemas.DayKey,
+                slotKey: Components.Schemas.SlotKey,
+                sets: Swift.Int
+            ) {
+                self.op = op
+                self.fromDay = fromDay
+                self.slotKey = slotKey
+                self.sets = sets
+            }
+            package enum CodingKeys: String, CodingKey {
+                case op
+                case fromDay = "from_day"
+                case slotKey = "slot_key"
+                case sets
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.op = try container.decode(
+                    Components.Schemas.AddFromDayOp.OpPayload.self,
+                    forKey: .op
+                )
+                self.fromDay = try container.decode(
+                    Components.Schemas.DayKey.self,
+                    forKey: .fromDay
+                )
+                self.slotKey = try container.decode(
+                    Components.Schemas.SlotKey.self,
+                    forKey: .slotKey
+                )
+                self.sets = try container.decode(
+                    Swift.Int.self,
+                    forKey: .sets
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "op",
+                    "from_day",
+                    "slot_key",
+                    "sets"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/AdjustOp`.
         @frozen package enum AdjustOp: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AdjustOp/AddFromDayOp`.
+            case addFromDay(Components.Schemas.AddFromDayOp)
             /// - Remark: Generated from `#/components/schemas/AdjustOp/ChangeSetsOp`.
             case changeSets(Components.Schemas.ChangeSetsOp)
             /// - Remark: Generated from `#/components/schemas/AdjustOp/MoveDayOp`.
@@ -30065,6 +30135,8 @@ extension Components {
                     forKey: .op
                 )
                 switch discriminator {
+                case "add_from_day":
+                    self = .addFromDay(try .init(from: decoder))
                 case "change_sets":
                     self = .changeSets(try .init(from: decoder))
                 case "move_day":
@@ -30089,6 +30161,8 @@ extension Components {
             }
             package func encode(to encoder: any Swift.Encoder) throws {
                 switch self {
+                case let .addFromDay(value):
+                    try value.encode(to: encoder)
                 case let .changeSets(value):
                     try value.encode(to: encoder)
                 case let .moveDay(value):
@@ -30116,7 +30190,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SessionAdjustment/day_key`.
             package var dayKey: Components.Schemas.DayKey?
-            /// Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day.
+            /// Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day. A lift from another day of the program: add_from_day.
             ///
             /// - Remark: Generated from `#/components/schemas/SessionAdjustment/changes`.
             package var changes: [Components.Schemas.AdjustOp]
@@ -30125,7 +30199,7 @@ extension Components {
             /// - Parameters:
             ///   - date: The planned session's date, today or later, YYYY-MM-DD in the lifter's time zone. get_program's position.next_session gives the next one.
             ///   - dayKey: Left out, the day planned on that date.
-            ///   - changes: Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day.
+            ///   - changes: Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day. A lift from another day of the program: add_from_day.
             package init(
                 date: Swift.String,
                 dayKey: Components.Schemas.DayKey? = nil,

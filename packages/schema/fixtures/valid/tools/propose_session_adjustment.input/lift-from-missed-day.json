@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-15",
+  "changes": [{ "op": "add_from_day", "from_day": "upper-a", "slot_key": "upper-a.1", "sets": 2 }],
+  "reason": "Missed Upper A. Its bench joins today.",
+  "idempotency_key": "adj-add-2026-12-15"
+}

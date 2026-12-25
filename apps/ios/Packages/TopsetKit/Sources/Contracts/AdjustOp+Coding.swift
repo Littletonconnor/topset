@@ -2,7 +2,8 @@ import Foundation
 
 extension AdjustOp: Codable {
     enum CodingKeys: String, CodingKey {
-        case op, pct, delta, to
+        case op, pct, delta, to, sets
+        case fromDay = "from_day"
         case slotKey = "slot_key"
         case loadLb = "load_lb"
         case exerciseID = "exercise_id"
@@ -16,6 +17,7 @@ extension AdjustOp: Codable {
         case skipExercise = "skip_exercise"
         case skipDay = "skip_day"
         case moveDay = "move_day"
+        case addFromDay = "add_from_day"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -43,6 +45,11 @@ extension AdjustOp: Codable {
             self = .skipDay
         case .moveDay:
             self = .moveDay(to: try container.decode(String.self, forKey: .to))
+        case .addFromDay:
+            self = .addFromDay(
+                dayKey: try container.decode(String.self, forKey: .fromDay),
+                slotKey: try container.decode(String.self, forKey: .slotKey),
+                sets: try container.decode(Int.self, forKey: .sets))
         }
     }
 
@@ -74,6 +81,11 @@ extension AdjustOp: Codable {
         case .moveDay(let to):
             try container.encode(Op.moveDay, forKey: .op)
             try container.encode(to, forKey: .to)
+        case .addFromDay(let dayKey, let slotKey, let sets):
+            try container.encode(Op.addFromDay, forKey: .op)
+            try container.encode(dayKey, forKey: .fromDay)
+            try container.encode(slotKey, forKey: .slotKey)
+            try container.encode(sets, forKey: .sets)
         }
     }
 }

@@ -10,6 +10,8 @@ import SwiftUI
 struct ProgramDayRow: View {
     let day: ProgramDay
     let date: Date?
+    /// The date it was planned on, when this week moved it.
+    var movedFrom: Date?
     /// On any days, the day's place in the week, in place of the date.
     var place: Int?
     let done: Bool
@@ -74,6 +76,7 @@ struct ProgramDayRow: View {
     /// the week changed it.
     private var detail: String {
         if done, let result { return result }
+        if let movedFrom { return String(localized: "Moved from \(movedFrom.formatted(.dateTime.weekday(.wide)))") }
         if let whole = thisWeek.whole { return DayScreen.wholeText(whole) }
         if missed { return String(localized: "Not trained") }
         let running = thisWeek.running

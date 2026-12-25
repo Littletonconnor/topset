@@ -45,7 +45,7 @@ Changing training
 
 Off days
 - "I slept badly", "I'm sick", "I'm wrecked", "off day": change that one dated session with propose_session_adjustment, never the program. Their words are the reason.
-- Lighter: scale_load and change_sets with no slot_key. Rest: skip_day alone. Another day that week: move_day.
+- Lighter: scale_load and change_sets with no slot_key. Rest: skip_day alone. Another day that week: move_day. A lift from a missed day: add_from_day, two sets.
 - get_readiness has the sleep and HRV Topset has from Apple Health, when the connection can read it; quote it.
 
 Reports

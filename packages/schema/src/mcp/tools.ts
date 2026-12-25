@@ -117,7 +117,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Propose a session tweak",
     scope: "program:propose",
     description:
-      "A one-off change to one planned session, today or later: lighter (scale_load and change_sets with no slot_key), a rest day (skip_day), moved to another date that week (move_day), or one exercise changed. Use it when the lifter says they slept badly, are sick, sore or short on time: one dated day, their words as the reason, never a program change. No new version; next targets are unaffected.",
+      "A one-off change to one planned session, today or later: lighter (scale_load and change_sets with no slot_key), a rest day (skip_day), moved to another date that week (move_day), one exercise changed, or a lift from a missed day joining it (add_from_day). Use it when the lifter says they slept badly, are sick, sore or short on time: one dated day, their words as the reason, never a program change. No new version; next targets are unaffected.",
     input: program.ProposeSessionAdjustmentInput,
     output: program.ProposeSessionAdjustmentOutput,
   }),

@@ -43,7 +43,7 @@ extension WorkoutLog {
             swap(exercise, for: replacement, athlete: Profile(context: context).current())
         case .skipExercise, .skipDay:
             skip(exercise)
-        case .moveDay:
+        case .moveDay, .addFromDay:
             return
         }
     }

@@ -16,6 +16,8 @@ struct TodayLineup: View {
     /// The day as its workout would open.
     let day: ProgramDay
     var beat: Beat?
+    /// Lifts that joined from a missed day, by slot key.
+    var joined: [String: ProgramDay.Source] = [:]
     @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -30,7 +32,7 @@ struct TodayLineup: View {
                         Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
                             .foregroundStyle(Palette.ink)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                        Text(verbatim: PlanText.work(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Text(verbatim: work(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         if let beat, beat.exerciseID == prescription.exerciseID {
                             Text(verbatim: beat.text).font(.topsetFootnote.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(Palette.ink)
@@ -49,6 +51,13 @@ struct TodayLineup: View {
                     .foregroundStyle(Palette.ink2)
             }
         }
+    }
+
+    /// "2 × 6–8", and "From Tuesday, 2 × 6–8" for a lift that joined from a missed day.
+    private func work(_ prescription: Prescription) -> String {
+        let work = PlanText.work(prescription)
+        guard let weekday = joined[prescription.slotKey]?.weekday else { return work }
+        return String(localized: "From \(weekday.name), \(work)")
     }
 
     @ViewBuilder

@@ -65,13 +65,14 @@ extension DayScreen {
         let ahead = isActive && self.week >= (currentWeek ?? 1)
         let week = DayWeek(
             day: book.ramped(day, in: program, week: self.week), deload: deload, changes: overrides.flatMap(\.changes),
-            opening: ahead ? book.opening([day], in: program, week: self.week)[day.dayKey]?.day : nil)
+            opening: ahead ? book.opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
+            days: program.current?.plan.days ?? [])
         let lines = overrides.map { override in
             let proposal = override.proposalID.flatMap(proposal(id:))
             return DayChangesCard.Line(
                 id: override.id,
                 author: proposal?.authorName,
-                summary: Self.summary(of: override.changes, in: day),
+                summary: Self.summary(of: override.changes, in: day, days: program.current?.plan.days ?? []),
                 reason: proposal?.reason)
         }
         resolved = Resolved(week: week, lines: lines)
@@ -79,8 +80,8 @@ extension DayScreen {
 
     /// "Lighter day" for a whole-day change, "Rest day", "Moved to Fri, Dec
     /// 11"; else the change log's words, "Pull-Up → Lat Pulldown".
-    static func summary(of changes: [AdjustOp], in day: ProgramDay) -> String {
-        DatedChange.summary(of: changes, in: day)
+    static func summary(of changes: [AdjustOp], in day: ProgramDay, days: [ProgramDay] = []) -> String {
+        DatedChange.summary(of: changes, in: day, days: days)
     }
 
     /// "Weeks 4–8 · every Wednesday": what a change from now on touches.

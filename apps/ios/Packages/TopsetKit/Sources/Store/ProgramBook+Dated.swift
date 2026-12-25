@@ -25,8 +25,8 @@ extension ProgramBook {
                 return DatedChange(
                     week: week, dayKey: day.dayKey, name: day.name,
                     plannedOn: day.weekday.map { calendar.date(week: week, weekday: $0) },
-                    kind: DatedChange.kind(of: changes), summary: DatedChange.summary(of: changes, in: day),
-                    reason: source?.reason, author: source?.authorName)
+                    kind: DatedChange.kind(of: changes), summary: DatedChange.summary(of: changes, in: day, days: days),
+                    onlyAdds: DatedChange.onlyAdds(changes), reason: source?.reason, author: source?.authorName)
             }
         }
     }

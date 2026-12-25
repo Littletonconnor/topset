@@ -24,6 +24,8 @@ public struct DatedChange: Equatable, Identifiable, Sendable {
     public let kind: Kind
     /// "Rest day", "Moved to Sat, Dec 19", "Lighter day", or each change: "Back Squat: load −10%".
     public let summary: String
+    /// Lifts joined from a missed day and nothing else changed: each says so itself where it is listed.
+    public let onlyAdds: Bool
     /// The lifter's words, as their AI sent them; nil for the lifter's own change.
     public let reason: String?
     /// The AI that proposed it, or nil for the lifter's own.
@@ -31,7 +33,7 @@ public struct DatedChange: Equatable, Identifiable, Sendable {
 
     public init(
         week: Int, dayKey: String, name: String, plannedOn: Date?, kind: Kind, summary: String,
-        reason: String? = nil, author: String? = nil
+        onlyAdds: Bool = false, reason: String? = nil, author: String? = nil
     ) {
         self.week = week
         self.dayKey = dayKey
@@ -39,6 +41,7 @@ public struct DatedChange: Equatable, Identifiable, Sendable {
         self.plannedOn = plannedOn
         self.kind = kind
         self.summary = summary
+        self.onlyAdds = onlyAdds
         self.reason = reason
         self.author = author
     }
@@ -74,25 +77,34 @@ public struct DatedChange: Equatable, Identifiable, Sendable {
         return kind
     }
 
+    static func onlyAdds(_ changes: [AdjustOp]) -> Bool {
+        !changes.isEmpty
+            && changes.allSatisfy {
+                if case .addFromDay = $0 { return true }
+                return false
+            }
+    }
+
     /// "Rest day", "Moved to Fri, Dec 18", "Lighter day", "Heavier day"; else
     /// each change in words, "Pull-Up → Lat Pulldown".
+    /// - Parameter days: the program's days, which name a lift added from another day.
     @MainActor
-    public static func summary(of changes: [AdjustOp], in day: ProgramDay) -> String {
+    public static func summary(of changes: [AdjustOp], in day: ProgramDay, days: [ProgramDay] = []) -> String {
+        if case .moved(let date) = kind(of: changes) {
+            let text = date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            return String(localized: "Moved to \(text)")
+        }
         var lighter = 0
         for change in changes {
             switch change {
             case .skipDay: return String(localized: "Rest day")
-            case .moveDay(let to):
-                let date = ProgramBook.date(from: to)
-                let text = date?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) ?? to
-                return String(localized: "Moved to \(text)")
             case .scaleLoad(nil, let pct): lighter += pct < 0 ? 1 : -1
             case .changeSets(nil, let delta): lighter += delta < 0 ? 1 : -1
-            default: return ProgramBook.summary(of: changes, in: day)
+            default: return ProgramBook.summary(of: changes, in: day, days: days)
             }
         }
         if lighter == changes.count { return String(localized: "Lighter day") }
         if -lighter == changes.count { return String(localized: "Heavier day") }
-        return ProgramBook.summary(of: changes, in: day)
+        return ProgramBook.summary(of: changes, in: day, days: days)
     }
 }

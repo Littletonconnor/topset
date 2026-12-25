@@ -13,6 +13,8 @@ public struct WaitingItem: Identifiable {
     /// A plain no beside a question's pill.
     let decline: Decline?
     let open: () -> Void
+    /// What a tap on the row opens, when its pill does the thing at once.
+    let more: (() -> Void)?
 
     /// A no that is worth a tap of its own: "No", and what it does.
     public struct Decline {
@@ -28,20 +30,22 @@ public struct WaitingItem: Identifiable {
     /// - Parameter mark: who or what it is from, drawn at `WaitingRow.mark` points square.
     public init(
         id: String, title: String, detail: String, button: String, mark: some View, decline: Decline? = nil,
-        open: @escaping () -> Void
+        more: (() -> Void)? = nil, open: @escaping () -> Void
     ) {
         self.id = id
         self.title = title
         self.detail = detail
         self.button = button
         self.open = open
+        self.more = more
         self.mark = AnyView(mark)
         self.decline = decline
     }
 }
 
 /// A `WaitingItem` as a row: its mark, what it is, one line under it and one
-/// pill. Tapping anywhere on the row does what the pill does.
+/// pill. Tapping anywhere on the row does what the pill does, or opens every
+/// choice when the pill answers at once.
 public struct WaitingRow: View {
     /// The mark's side, so every row's words line up.
     public static let mark: CGFloat = 36
@@ -81,9 +85,12 @@ public struct WaitingRow: View {
         .padding(.trailing, Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
-        .onTapGesture(perform: item.open)
+        .onTapGesture(perform: item.more ?? item.open)
         // One element: the row reads as its text, and its buttons are its actions.
         .accessibilityElement(children: .combine)
+        .accessibilityActions {
+            if let more = item.more { Button("All choices", action: more) }
+        }
     }
 }
 

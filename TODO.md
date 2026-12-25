@@ -230,8 +230,8 @@ included, without finding anything he wants fixed.** In this order:
       feature-ready bar (Outcomes 1, 4, 5 and 6).
 - [x] 🤖 "I have 25 minutes": Short on time under Start cuts today's workout,
       and the clock cuts a running one, to two sets of the lifts that matter most.
-- [ ] 🤖 A missed day can be moved, merged into another day or dropped, in one
-      tap.
+- [x] 🤖 A missed day can be moved, joined to another day or skipped, in one
+      tap on Today, or by holding any day of this week in the program.
 - [x] 🤖 Two phones in the same workout keep both sets of changes: a set logged
       on either stays, and finishing on one finishes both.
 

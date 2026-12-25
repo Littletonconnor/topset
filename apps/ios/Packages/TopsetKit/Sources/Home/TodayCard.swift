@@ -138,7 +138,10 @@ struct TodayCard: View {
                     .padding(.top, Space.s1)
             }
             if let lineupDay = today.lineupDay {
-                TodayLineup(day: short?.day ?? opening?.day ?? lineupDay, beat: beat).padding(.top, Space.s3)
+                TodayLineup(
+                    day: short?.day ?? opening?.day ?? lineupDay, beat: beat, joined: opening?.joined ?? [:]
+                )
+                .padding(.top, Space.s3)
                 if let line = short?.leftOutLine {
                     Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .fixedSize(horizontal: false, vertical: true)
