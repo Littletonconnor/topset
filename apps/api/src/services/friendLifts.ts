@@ -1,4 +1,4 @@
-// Friends on one lift, for switching between your lift and theirs in History.
+// Friends on one lift, for a friend's page of it, opened from Friends.
 // The dates are days trained, so a friend shows only while they share both
 // days and strength; their weights only while they share those too.
 import type { FriendLiftHistory, FriendLifts } from "@topset/schema/friendLifts.ts";

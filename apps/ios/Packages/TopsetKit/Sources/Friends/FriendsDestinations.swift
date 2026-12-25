@@ -8,7 +8,7 @@ struct FriendPageRoute: Hashable {
     let friendID: String
 }
 
-/// A friend's lift in History, pushed from their page.
+/// A friend's lift, pushed from their page or a challenge.
 public struct FriendLiftRoute: Hashable {
     public let exerciseID: String
     public let friendID: String

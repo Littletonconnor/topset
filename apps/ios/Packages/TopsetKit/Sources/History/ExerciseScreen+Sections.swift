@@ -9,14 +9,13 @@ extension ExerciseScreen {
     /// The lift's picture with its level, and how sure Topset is of the lift.
     var header: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            LiftHeader(exerciseID: exerciseID, subtitle: subtitle, friendTitle: friendTitle)
-            // Both are about the lifter, so a friend's page has neither.
-            if friendID == nil { ownNotes }
+            LiftHeader(exerciseID: exerciseID, subtitle: subtitle)
+            notes
         }
         .padding(.top, Space.s2)
     }
 
-    private var ownNotes: some View {
+    private var notes: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
                 Badge(verbatim: words).padding(.top, Space.s1)

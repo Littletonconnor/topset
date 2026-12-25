@@ -113,9 +113,9 @@ On the next TestFlight build.
 - [ ] 🙋 **Friends' last 3 months** (since 25 Dec): on Friends, each friend has
       a dot for every workout. Tap one for their workouts, then a workout for
       its lifts. Weights show only when they share them.
-- [ ] 🙋 **A friend's lift in History** (since 24 Dec): open a lift you both
-      train and tap their face at the top. Their dots show in their colour with
-      yours in grey behind, in percent unless they share weights.
+- [ ] 🙋 **A friend's lift, from Friends** (since 25 Dec): on Friends, open a
+      friend, then a lift under Lifts you both do. Lifts in History are now
+      yours alone, with no faces to switch to.
 - [ ] 🙋 **Strava runs with friends** (since 20 Dec; thread "Design running clubs
       and mileage challenges"): in Strava, go to Settings › Manage Apps and
       Devices › Health › Send to Health. Record a run with Strava while Topset is closed; it

@@ -1,11 +1,11 @@
 import Contracts
 import Foundation
 
-/// Friends on the bench press, for the switch in History: Maya shares weights, Riley doesn't, and Jo just started.
+/// Friends on the bench press: Maya shares weights, Riley doesn't, and Jo just started.
 extension DemoFriends {
     static let bench = "barbell-bench-press"
 
-    /// The lifts each friend shows in History.
+    /// The lifts each friend shows.
     static let lifts = [riley.id: [bench, "back-squat"], maya.id: [bench], jo.id: [bench]]
 
     var benchLifts: FriendLiftsRecord? {

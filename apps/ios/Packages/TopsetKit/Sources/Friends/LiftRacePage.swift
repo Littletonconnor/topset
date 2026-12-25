@@ -9,7 +9,7 @@ struct LiftRacePage: View {
     let race: Race
     /// Whether the lines have left the start.
     let ready: Bool
-    /// The friend's lift in History; nil when they don't show it.
+    /// The friend's page of the lift; nil when they don't show it.
     let theirs: FriendLiftRoute?
 
     var body: some View {
@@ -32,7 +32,7 @@ struct LiftRacePage: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(race.friend.firstName)’s \(Catalog.name(route.exerciseID))").font(.topsetHeadline)
                         .foregroundStyle(Palette.ink)
-                    Text("In History, beside yours").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text("Last 6 months").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
                 Chevron()

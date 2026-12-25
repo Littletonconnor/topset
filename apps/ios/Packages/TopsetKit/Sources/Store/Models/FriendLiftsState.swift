@@ -2,8 +2,8 @@ import Contracts
 import Foundation
 import SwiftData
 
-/// Friends on one lift as the server last sent them, kept so switching to a
-/// friend in History draws at once.
+/// Friends on one lift as the server last sent them, kept so a friend's page
+/// of it draws at once.
 @Model
 public final class FriendLiftsState {
     /// The exercise's id.

@@ -32,7 +32,7 @@ public struct FriendsHomeSection: View {
     ///   - onSignIn: opens sign-in, for adding friends without an account.
     ///   - onTrackRun: opens Cardio, from the trail.
     ///   - onStartWorkout: starts today's workout, from a challenge.
-    ///   - lift: a friend's lift in History, which another feature builds.
+    ///   - lift: a friend's lift, which another feature builds.
     public init(
         sync: SyncService, onSignIn: @escaping () -> Void, onTrackRun: @escaping () -> Void,
         onStartWorkout: @escaping () -> Void, lift: @escaping (FriendLiftRoute) -> AnyView

@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A lift's page switched to a friend: their dots in their colour with the
+/// What a friend's lift shows under its picture: their dots in their colour with the
 /// lifter's own in grey behind, then their last time and level. In percent
 /// while the friend keeps weights private.
 struct FriendLiftPage: View {

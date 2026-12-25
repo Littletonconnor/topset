@@ -3,9 +3,9 @@ import Contracts
 import Foundation
 import SwiftData
 
-/// Friends on one lift, read when its page opens in History.
+/// Friends on one lift, read when a friend's page of it opens.
 extension SyncEngine {
-    /// Reads friends' last 6 months on the lift into the phone, so the switch draws from it.
+    /// Reads friends' last 6 months on the lift into the phone, so the page draws from it.
     func pullFriendLifts(_ exerciseID: String, using api: TopsetAPI, now: Date) async throws {
         let lifts = try await api.friendLifts(exerciseID)
         var descriptor = FetchDescriptor<FriendLiftsState>(predicate: #Predicate { $0.id == exerciseID })
