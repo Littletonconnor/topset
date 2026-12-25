@@ -20,7 +20,8 @@ extension ProgramBook {
         context.insert(override)
         let entry = ChangeEntry(
             action: .overrideAdded, actorName: Actor.you.name, title: "You: \(day.name), week \(week) only",
-            detail: Self.summary(of: changes, in: day), programID: program.id, at: date)
+            detail: Self.summary(of: changes, in: day, days: program.current?.plan.days ?? []), programID: program.id,
+            at: date)
         entry.overrideID = override.id
         context.insert(entry)
         upload(program, at: date)
@@ -39,11 +40,17 @@ extension ProgramBook {
     func sessionPlan(_ day: ProgramDay, in program: Program, week: Int) -> SessionPlan {
         // A planned deload week runs lighter and shorter before the week's own changes.
         let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
+        let changes = program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes)
+        let sources = Set(
+            changes.compactMap { change -> String? in
+                guard case .addFromDay(let dayKey, _, _) = change else { return nil }
+                return dayKey
+            })
+        let days = sources.isEmpty ? [] : program.current?.plan.days.filter { sources.contains($0.dayKey) } ?? []
         return SessionPlan(
             day: ramped(day, in: program, week: week),
-            changes: (deload.map(SessionPlan.deloadChanges) ?? [])
-                + program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
-            deload: deload != nil)
+            changes: (deload.map(SessionPlan.deloadChanges) ?? []) + changes,
+            deload: deload != nil, days: days.map { ramped($0, in: program, week: week) })
     }
 
     /// The change-log line that added an override, for undoing it from the day.
@@ -56,9 +63,10 @@ extension ProgramBook {
     }
 
     /// "Skipped Lateral Raise", "Back Squat: 2 sets fewer", joined.
-    public static func summary(of changes: [AdjustOp], in day: ProgramDay) -> String {
-        let names = Dictionary(day.prescriptions.map { ($0.slotKey, Catalog.name($0.exerciseID)) }) { first, _ in first
-        }
+    /// - Parameter days: the program's days, which name a lift added from another day.
+    public static func summary(of changes: [AdjustOp], in day: ProgramDay, days: [ProgramDay] = []) -> String {
+        let slots = day.prescriptions + days.flatMap(\.prescriptions)
+        let names = Dictionary(slots.map { ($0.slotKey, Catalog.name($0.exerciseID)) }) { first, _ in first }
         return changes.map { describe($0, names: names) }.joined(separator: "; ")
     }
 
@@ -76,6 +84,8 @@ extension ProgramBook {
             return "\(name) → \(Catalog.name(exerciseID))"
         case .skipExercise:
             return "Skipped \(name)"
+        case .addFromDay(_, _, let sets):
+            return "Added \(name): \(sets) \(sets == 1 ? "set" : "sets")"
         case .skipDay:
             return "Rest day"
         case .moveDay(let to):

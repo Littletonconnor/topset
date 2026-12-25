@@ -122,6 +122,14 @@ export const MoveDayOp = z.object({
   to: LocalDate.describe("The new date, today or later, in the same program week."),
 });
 
+/** One lift from another day of the program joins this session for that week, at the weight it would open at anyway. */
+export const AddFromDayOp = z.object({
+  op: z.literal("add_from_day"),
+  from_day: DayKey.describe("The day the lift comes from, such as one the lifter missed."),
+  slot_key: SlotKey.describe("The lift on that day."),
+  sets: z.number().int().min(1).max(6),
+});
+
 export const AdjustOp = z.discriminatedUnion("op", [
   ScaleLoadOp,
   ChangeSetsOp,
@@ -130,6 +138,7 @@ export const AdjustOp = z.discriminatedUnion("op", [
   SkipExerciseOp,
   SkipDayOp,
   MoveDayOp,
+  AddFromDayOp,
 ]);
 
 /** A one-off tweak to one planned session. No new version; next targets are unaffected. */
@@ -143,7 +152,7 @@ export const SessionAdjustment = z.object({
     .min(1)
     .max(10)
     .describe(
-      "Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day.",
+      "Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day. A lift from another day of the program: add_from_day.",
     ),
 });
 

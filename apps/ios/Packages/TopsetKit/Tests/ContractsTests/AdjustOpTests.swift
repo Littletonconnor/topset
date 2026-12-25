@@ -15,6 +15,7 @@ struct AdjustOpTests {
             .skipExercise(slotKey: "push-a.4"),
             .skipDay,
             .moveDay(to: "2026-12-17"),
+            .addFromDay(dayKey: "push-b", slotKey: "push-b.1", sets: 2),
         ]
         let again = try WireFormat.decoder().decode([AdjustOp].self, from: WireFormat.encoder().encode(ops))
         #expect(again == ops)
@@ -32,6 +33,10 @@ struct AdjustOpTests {
         #expect(String(decoding: rest, as: UTF8.self) == #"{"op":"skip_day"}"#)
         let moved = try WireFormat.encoder().encode(AdjustOp.moveDay(to: "2026-12-17"))
         #expect(String(decoding: moved, as: UTF8.self) == #"{"op":"move_day","to":"2026-12-17"}"#)
+        let added = try WireFormat.encoder().encode(AdjustOp.addFromDay(dayKey: "a", slotKey: "a.1", sets: 2))
+        #expect(
+            String(decoding: added, as: UTF8.self) == #"{"from_day":"a","op":"add_from_day","sets":2,"slot_key":"a.1"}"#
+        )
     }
 
     @Test("a session adjustment carries its changes")

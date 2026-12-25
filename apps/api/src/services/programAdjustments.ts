@@ -49,12 +49,20 @@ function describe(op: AdjustOp, names: ReadonlyMap<string, string>, slots: Reado
     case "move_day": {
       return `Moved to ${dayDate(op.to)}`;
     }
+    case "add_from_day": {
+      return `Added ${slotName(op.slot_key)}: ${op.sets} ${op.sets === 1 ? "set" : "sets"}`;
+    }
   }
 }
 
 /** Every op of one week's day in words, joined: what the lifter's phone shows for it. */
-export function adjustmentLine(ops: readonly AdjustOp[], day: ProgramDay, names: ReadonlyMap<string, string>): string {
-  const slots = new Map(day.prescriptions.map((slot) => [slot.slot_key, slot.exercise_id]));
+function adjustmentLine(
+  ops: readonly AdjustOp[],
+  days: readonly ProgramDay[],
+  names: ReadonlyMap<string, string>,
+): string {
+  // Every day's slots, because a lift can join from another day.
+  const slots = new Map(days.flatMap((day) => day.prescriptions.map((slot) => [slot.slot_key, slot.exercise_id])));
   return ops.map((op) => describe(op, names, slots)).join("; ");
 }
 
@@ -90,7 +98,7 @@ export function adjustedDays(
       name: day.name,
       planned_on: planned,
       runs_on: runsOn(ops, planned),
-      display: adjustmentLine(ops, day, names),
+      display: adjustmentLine(ops, scope.version.days, names),
       reason: mine.findLast((a) => a.reason !== null)?.reason ?? null,
       by: mine.at(-1)?.by ?? adjustment.by,
     });

@@ -130,6 +130,8 @@ extension HomeScreen {
                     self.sheet = nil
                     onRoute(.connectAI)
                 })
+        case .missed(let missed):
+            MissedDaySheet(missed: missed) { fix(missed, $0) }
         case .lighterWeek(let offer):
             LighterWeekSheet(offer: offer) { take in answer(offer, take: take) }
         case .insight(let insight):

@@ -9086,6 +9086,35 @@
         ],
         "additionalProperties": false
       },
+      "AddFromDayOp": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "add_from_day"
+          },
+          "from_day": {
+            "description": "The day the lift comes from, such as one the lifter missed.",
+            "$ref": "#/components/schemas/DayKey"
+          },
+          "slot_key": {
+            "description": "The lift on that day.",
+            "$ref": "#/components/schemas/SlotKey"
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": [
+          "op",
+          "from_day",
+          "slot_key",
+          "sets"
+        ],
+        "additionalProperties": false
+      },
       "AdjustOp": {
         "oneOf": [
           {
@@ -9108,6 +9137,9 @@
           },
           {
             "$ref": "#/components/schemas/MoveDayOp"
+          },
+          {
+            "$ref": "#/components/schemas/AddFromDayOp"
           }
         ],
         "discriminator": {
@@ -9119,7 +9151,8 @@
             "swap_exercise": "#/components/schemas/AdjustSwapExerciseOp",
             "skip_exercise": "#/components/schemas/SkipExerciseOp",
             "skip_day": "#/components/schemas/SkipDayOp",
-            "move_day": "#/components/schemas/MoveDayOp"
+            "move_day": "#/components/schemas/MoveDayOp",
+            "add_from_day": "#/components/schemas/AddFromDayOp"
           }
         }
       },
@@ -9142,7 +9175,7 @@
             "items": {
               "$ref": "#/components/schemas/AdjustOp"
             },
-            "description": "Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day."
+            "description": "Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day. A lift from another day of the program: add_from_day."
           }
         },
         "required": [

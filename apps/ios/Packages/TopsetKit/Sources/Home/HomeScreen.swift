@@ -75,6 +75,8 @@ public struct HomeScreen: View {
     @State var beat: TodayLineup.Beat?
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
+    /// A workout missed this week, and what to do about it.
+    @State var missed: MissedDay?
     /// Last week's check-in until it is opened, or the block's last week's, which holds the next block.
     @State var checkIn: WeeklyCheckIn?
     /// A muscle whose six weeks of extra sets are over, until the lifter says what comes next.

@@ -43,6 +43,11 @@ export function endOfLocalDay(date: string, tz: string): Date {
   return new Date(guess.getTime() + (utc.getTime() - local.getTime()));
 }
 
+/** "185 lb → 165 lb", "add Barbell Bench Press, 2 sets". */
+function oneLine({ kind, from, to }: DiffLine): string {
+  return kind === "added" ? `add ${to ?? "a lift"}` : `${from ?? ""} → ${to ?? "skipped"}`;
+}
+
 /** "rest day", "185 lb → 165 lb", "loads −10%", "3 changes": one per change asked for. */
 function headOf(items: readonly DiffLine[], ops: readonly AdjustOp[]): string {
   const first = items[0];
@@ -50,7 +55,7 @@ function headOf(items: readonly DiffLine[], ops: readonly AdjustOp[]): string {
     return "rest day";
   }
   if (first !== undefined && items.length === 1) {
-    return `${first.from ?? ""} → ${first.to ?? "skipped"}`;
+    return oneLine(first);
   }
   return scaledHead(ops) ?? `${ops.length} changes`;
 }
@@ -120,7 +125,7 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
   // Only a load op reads the planned loads, which cost a history read.
   const needsLoads = changes.some((op) => op.op === "scale_load" || op.op === "set_load");
   const loads = needsLoads ? await plannedLoads(deps, caller, plan) : new Map<string, number>();
-  const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date, loads });
+  const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date, loads, days: found.version.days });
   return isFailure(items) ? items : { found, context, day, items, changes };
 }
 

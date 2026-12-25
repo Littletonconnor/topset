@@ -1,6 +1,7 @@
 // The checks a session adjustment passes before it becomes a draft: the day it
 // names, a date that hasn't passed inside the program, and where a moved
 // session may land.
+import type { AdjustOp } from "@topset/schema/changes.ts";
 import type { ProposeSessionAdjustmentInput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProgramDay } from "@topset/schema/program.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
@@ -81,6 +82,20 @@ function moveProblem(found: ActiveProgram, input: Input, today: string): Failure
       message: `${move.to} is in another program week.`,
       fix: "Move it within the same program week, or skip it with skip_day.",
     });
+  }
+  return null;
+}
+
+/** skip_day stands alone, and a day moves once. */
+export function wholeDayProblem(ops: readonly AdjustOp[]): Failure | null {
+  if (ops.some((op) => op.op === "skip_day") && ops.length > 1) {
+    return failure("invalid_input", {
+      message: "skip_day makes it a rest day, so nothing else can change that session.",
+      fix: "Send skip_day alone, or leave it out and make the day lighter with scale_load and change_sets.",
+    });
+  }
+  if (ops.filter((op) => op.op === "move_day").length > 1) {
+    return failure("invalid_input", { message: "A session moves once.", fix: "Send one move_day." });
   }
   return null;
 }

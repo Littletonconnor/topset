@@ -48,6 +48,9 @@ struct ProgramScreen: View {
     @State var nextDay: ProgramDay?
     /// The workouts done in each week, for the stacks.
     @State var doneByWeek: [Int] = []
+    /// Where this week's days can go, for the menu a press and hold opens; nil for another week.
+    @State var moves: WeekMoves?
+    @State var toast: ToastMessage?
     @State private var editing = false
     @State private var confirmingDelete = false
     @State private var asking: AskTopic?
@@ -123,6 +126,8 @@ struct ProgramScreen: View {
         }
         .titleOnScroll(program.name)
         .background(Palette.bg)
+        // Before the dock, so the toast sits above Start and never on it.
+        .toast($toast)
         .toolbar {
             if program.isInUse {
                 Button("Edit") { editing = true }

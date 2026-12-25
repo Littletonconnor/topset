@@ -8,6 +8,8 @@ import type { GymInput } from "@topset/training/types.ts";
 import type { z } from "zod";
 import { exerciseById, unknownExercise } from "./catalog.ts";
 import { loadText, plural, shortDate } from "./display.ts";
+import { addFromDay } from "./addFromDay.ts";
+import { wholeDayProblem } from "./adjustmentChecks.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { exerciseName } from "./programDisplay.ts";
@@ -108,7 +110,7 @@ function swap(op: OpOf<"swap_exercise">, target: Target): Item | Failure {
   return { kind: "swapped", ...base(target), from, to: exerciseName(op.exercise_id) };
 }
 
-function itemFor(op: AdjustOp, target: Target): Item | Item[] | Failure {
+function itemFor(op: Exclude<AdjustOp, { op: "add_from_day" }>, target: Target): Item | Item[] | Failure {
   switch (op.op) {
     case "change_sets": {
       return changeSets(op, target);
@@ -141,20 +143,6 @@ function itemFor(op: AdjustOp, target: Target): Item | Item[] | Failure {
   }
 }
 
-/** skip_day stands alone, and a day moves once. */
-function wholeDayProblem(ops: readonly AdjustOp[]): Failure | null {
-  if (ops.some((op) => op.op === "skip_day") && ops.length > 1) {
-    return failure("invalid_input", {
-      message: "skip_day makes it a rest day, so nothing else can change that session.",
-      fix: "Send skip_day alone, or leave it out and make the day lighter with scale_load and change_sets.",
-    });
-  }
-  if (ops.filter((op) => op.op === "move_day").length > 1) {
-    return failure("invalid_input", { message: "A session moves once.", fix: "Send one move_day." });
-  }
-  return null;
-}
-
 /**
  * The ops with every set_load rounded to what the gym can load, so a load an AI
  * worked out in either unit lands on the lifter's plates.
@@ -174,7 +162,7 @@ export function snappedOps(day: ProgramDay, ops: readonly AdjustOp[], gym: GymIn
 export function adjustmentItems(
   day: ProgramDay,
   ops: readonly AdjustOp[],
-  plan: { gym: GymInput; date: string; loads: ReadonlyMap<string, number> },
+  plan: { gym: GymInput; date: string; loads: ReadonlyMap<string, number>; days: readonly ProgramDay[] },
 ): Item[] | Failure {
   const problem = wholeDayProblem(ops);
   if (problem !== null) {
@@ -182,6 +170,14 @@ export function adjustmentItems(
   }
   const items: Item[] = [];
   for (const [index, op] of ops.entries()) {
+    if (op.op === "add_from_day") {
+      const added = addFromDay(op, day, plan.days);
+      if ("error" in added) {
+        return added;
+      }
+      items.push(added);
+      continue;
+    }
     const slots = slotsFor(day, "slot_key" in op ? op.slot_key : undefined, index);
     if (!Array.isArray(slots)) {
       return slots;

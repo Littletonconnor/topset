@@ -16,12 +16,16 @@ public enum AdjustOp: Hashable, Sendable {
     case skipDay
     /// The session runs on another date that week, "2026-12-17".
     case moveDay(to: String)
+    /// A lift from another day of the program joins the session that week, at
+    /// these sets: what a missed day leaves behind.
+    case addFromDay(dayKey: String, slotKey: String, sets: Int)
 
     /// The slot it touches, or nil when it touches every exercise in the session.
     public var slotKey: String? {
         switch self {
         case .scaleLoad(let slotKey, _), .changeSets(let slotKey, _): slotKey
         case .setLoad(let slotKey, _), .swapExercise(let slotKey, _), .skipExercise(let slotKey): slotKey
+        case .addFromDay(_, let slotKey, _): slotKey
         case .skipDay, .moveDay: nil
         }
     }

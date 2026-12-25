@@ -90,24 +90,51 @@ extension ProgramScreen {
         let today = Calendar.current.startOfDay(for: .now)
         // A stopped program's days after the stop were never due.
         let until = program.endedAt.map { min($0, today) } ?? today
+        let days = week(plan, calendar: calendar, deload: deload)
         return VStack(spacing: 0) {
-            ForEach(Array(calendar.inWeekOrder(plan.days).enumerated()), id: \.element.id) { index, day in
+            ForEach(Array(days.enumerated()), id: \.element.day.id) { index, item in
                 if index > 0 { Divider().padding(.leading, Space.s4 + ProgramDayRow.drawing + Space.s3) }
-                let date = day.weekday.map { calendar.date(week: week, weekday: $0) }
+                let (day, date) = (item.day, item.date)
                 ProgramDayRow(
                     day: day,
                     date: date,
+                    movedFrom: item.movedFrom,
                     place: day.weekday == nil ? index + 1 : nil,
                     done: done[day.dayKey] != nil,
                     result: results[day.dayKey],
                     missed: (date ?? calendar.lastDate(week: week)) < until,
-                    thisWeek: DayWeek(
-                        day: day, deload: deload,
-                        changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
-                        opening: openings[day.dayKey]?.day)
+                    thisWeek: item.thisWeek
                 ) { openDay = day }
+                .contextMenu { if done[day.dayKey] == nil { dayMenu(day, whole: item.thisWeek.whole) } }
             }
         }
+    }
+
+    /// A day of the selected week, on the date it runs.
+    private struct WeekDay {
+        let day: ProgramDay
+        let date: Date?
+        /// The date it was planned on, once moved.
+        let movedFrom: Date?
+        let thisWeek: DayWeek
+    }
+
+    /// The week's days in the order they run, a moved one on its new date.
+    private func week(_ plan: ProgramSpec, calendar: ProgramCalendar, deload: PlanDeload?) -> [WeekDay] {
+        let days = calendar.inWeekOrder(plan.days).map { day in
+            let planned = day.weekday.map { calendar.date(week: week, weekday: $0) }
+            let thisWeek = DayWeek(
+                day: day, deload: deload,
+                changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
+                opening: openings[day.dayKey]?.day, days: plan.days)
+            guard case .moved(let to) = thisWeek.whole else {
+                return WeekDay(day: day, date: planned, movedFrom: nil, thisWeek: thisWeek)
+            }
+            return WeekDay(day: day, date: to, movedFrom: planned, thisWeek: thisWeek)
+        }
+        // Days with no date keep the program's order.
+        guard days.allSatisfy({ $0.date != nil }) else { return days }
+        return days.sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
     }
 
     /// Every week of the program is over, rather than stopped part of the way.
@@ -132,8 +159,10 @@ extension ProgramScreen {
         nextDay = dayUpNext()
         guard isActive, week >= (currentWeek ?? 1), let days = program.current?.plan.days else {
             openings = [:]
+            moves = nil
             return
         }
+        moves = week == currentWeek ? ProgramBook(context: context).weekMoves(in: program) : nil
         openings = ProgramBook(context: context).opening(days, in: program, week: week)
     }
 

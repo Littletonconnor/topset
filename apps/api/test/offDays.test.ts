@@ -94,6 +94,35 @@ describe("an off day", () => {
 
 const mcp = () => mcpAs(database.deps, ai);
 
+describe("a lift from a missed day", () => {
+  it("adds a lift from another day, by its name", async () => {
+    const days = (await program()).days;
+    const slot = days.find((day) => day.day_key === "lower-b")?.slots[0];
+    const out = await proposeAndAccept(
+      {
+        date: "2026-12-21",
+        changes: [{ op: "add_from_day", from_day: "lower-b", slot_key: slot?.slot_key, sets: 2 }],
+      },
+      "Missing Friday, its first lift Monday",
+    );
+    expect(out.proposal.title).toMatch(/^Upper A on Mon 21 Dec: add .+, 2 sets$/);
+    expect(out.diff.items).toMatchObject([{ kind: "added", where: "Upper A · from Lower B" }]);
+    expect(out.diff.items[0]?.to).toMatch(/, 2 sets$/);
+    const joined = (await program()).adjusted.find((day) => day.day_key === "upper-a");
+    expect(joined?.display).toMatch(/Added .+: 2 sets$/);
+  });
+
+  it("won't add a lift no other day has", async () => {
+    const change = { op: "add_from_day", from_day: "upper-a", slot_key: "upper-a.1", sets: 2 };
+    const result = await mcp().call("propose_session_adjustment", {
+      date: "2026-12-21",
+      changes: [change],
+      ...write("Its own lift again"),
+    });
+    expect(errorOf(result, "invalid_input").message).toContain("not on another day");
+  });
+});
+
 describe("off-day checks", () => {
   it("keeps a rest day on its own", async () => {
     const changes = [{ op: "skip_day" }, { op: "scale_load", pct: -10 }];

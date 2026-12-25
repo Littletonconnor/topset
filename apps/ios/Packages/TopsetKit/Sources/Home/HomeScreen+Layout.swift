@@ -95,6 +95,7 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
+        missed = restoredSoFar == nil ? ProgramBook(context: context).missedDay(at: now) : nil
         // How the week went reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
         // Back from a break, an empty last week can wait.
@@ -132,6 +133,10 @@ extension HomeScreen {
     /// stalls, and any AI's drafts. What friends ask comes after them.
     var waiting: [WaitingItem] {
         var items: [WaitingItem] = []
+        // First: it is about today, and gone once its day has passed.
+        if let missed, running.isEmpty {
+            items.append(.missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) }))
+        }
         if let checkIn, let advice = checkIn.advice {
             items.append(.coach(advice) { onRoute(.coach(checkIn)) })
         } else if let checkIn {
@@ -219,25 +224,6 @@ extension HomeScreen {
     static func isAIStack(_ item: HomeItemRecord) -> Bool {
         if case .aiStack = item { return true }
         return false
-    }
-}
-
-/// The sheets Home opens itself.
-enum HomeSheet: Identifiable {
-    case editPinned
-    case goal
-    case aiSettings
-    case lighterWeek(EarlyDeload)
-    case insight(HomeInsight)
-
-    var id: String {
-        switch self {
-        case .editPinned: "edit-pinned"
-        case .goal: "goal"
-        case .aiSettings: "ai"
-        case .lighterWeek: "lighter-week"
-        case .insight(let insight): insight.id
-        }
     }
 }
 

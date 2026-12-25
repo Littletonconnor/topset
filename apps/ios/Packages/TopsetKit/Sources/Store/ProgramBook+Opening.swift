@@ -11,11 +11,16 @@ public struct OpeningDay: Equatable, Sendable {
     public var isDeload: Bool
     /// The program's planned deload, when the week is one.
     public var planned: PlanDeload?
+    /// Where each lift that joined from a missed day came from, by slot key.
+    public var joined: [String: ProgramDay.Source]
 
-    public init(day: ProgramDay, isDeload: Bool = false, planned: PlanDeload? = nil) {
+    public init(
+        day: ProgramDay, isDeload: Bool = false, planned: PlanDeload? = nil, joined: [String: ProgramDay.Source] = [:]
+    ) {
         self.day = day
         self.isDeload = isDeload
         self.planned = planned
+        self.joined = joined
     }
 }
 
@@ -48,7 +53,13 @@ extension ProgramBook {
                     shown.target = shown.target.opening(at: load.loadLb, measure: known?.nextMeasure)
                     return shown
                 }
-                return (day.dayKey, OpeningDay(day: opened, isDeload: plan.deload, planned: deload))
+                let joined = plan.slots.compactMap { slot in slot.from.map { (slot.prescription.slotKey, $0) } }
+                return (
+                    day.dayKey,
+                    OpeningDay(
+                        day: opened, isDeload: plan.deload, planned: deload,
+                        joined: Dictionary(joined) { first, _ in first })
+                )
             },
             uniquingKeysWith: { first, _ in first })
     }

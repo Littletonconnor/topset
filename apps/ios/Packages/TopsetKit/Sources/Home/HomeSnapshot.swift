@@ -69,6 +69,8 @@ struct HomeSnapshot {
         case .moved:
             guard let planned = change.plannedOn else { return change.reasonLine }
             what = String(localized: "Moved from \(planned.formatted(.dateTime.weekday(.wide)))")
+        // Lifts that joined from a missed day each say so in the list.
+        case .changed where change.onlyAdds: return change.reasonLine
         case .changed: what = change.summary
         }
         return [what, change.reasonLine].compactMap { $0 }.joined(separator: " · ")

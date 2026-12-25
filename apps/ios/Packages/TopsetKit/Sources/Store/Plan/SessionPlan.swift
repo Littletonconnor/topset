@@ -12,6 +12,8 @@ public struct SessionPlan: Hashable, Sendable {
         public var loadLb: Double?
         /// Percent change to the load the session would otherwise pick: −10 is 10% lighter.
         public var loadPct: Int
+        /// The day a missed workout's lift was planned on, for a lift that joined this one.
+        public var from: ProgramDay.Source?
 
         /// The working load for the session, from the one it would otherwise use.
         public func load(from base: Double?) -> Double? {
@@ -26,9 +28,13 @@ public struct SessionPlan: Hashable, Sendable {
     /// day scaled lighter for the week. Progression skips it.
     public var deload: Bool
 
-    public init(day: ProgramDay, changes: [AdjustOp], deload: Bool = false) {
+    /// - Parameter days: the program's days, which a lift from another day is read from.
+    public init(day: ProgramDay, changes: [AdjustOp], deload: Bool = false, days: [ProgramDay] = []) {
         var slots = day.prescriptions.map { Slot(prescription: $0, loadLb: nil, loadPct: 0) }
         for change in changes {
+            if case .addFromDay(let dayKey, let slotKey, let sets) = change {
+                Self.add(slotKey, sets: sets, from: days.first { $0.dayKey == dayKey }, to: &slots)
+            }
             Self.apply(change, to: &slots)
         }
         let lighter = deload || changes.contains { Self.lighterDay($0) }
@@ -54,6 +60,28 @@ public struct SessionPlan: Hashable, Sendable {
         return false
     }
 
+    /// A lift from a missed day goes in after the day's first two, ahead of its smaller lifts.
+    private static func add(_ slotKey: String, sets: Int, from day: ProgramDay?, to slots: inout [Slot]) {
+        guard let day, var lift = day.prescriptions.first(where: { $0.slotKey == slotKey }),
+            !slots.contains(where: { $0.prescription.slotKey == slotKey })
+        else { return }
+        lift.sets = sets
+        lift.superset = nil
+        var index = slots.lastIndex { $0.from != nil }.map { $0 + 1 } ?? min(leadingLifts, slots.count)
+        // Never between two lifts done as a superset.
+        while index > 0, index < slots.count, let pair = slots[index].prescription.superset,
+            slots[index - 1].prescription.superset == pair
+        {
+            index += 1
+        }
+        slots.insert(
+            Slot(prescription: lift, loadLb: nil, loadPct: 0, from: .init(dayKey: day.dayKey, weekday: day.weekday)),
+            at: index)
+    }
+
+    /// The lifts a day keeps ahead of any that join it.
+    static let leadingLifts = 2
+
     private static func apply(_ change: AdjustOp, to slots: inout [Slot]) {
         switch change {
         case .skipExercise(let slotKey):
@@ -62,7 +90,7 @@ public struct SessionPlan: Hashable, Sendable {
         case .skipDay:
             slots.removeAll()
             return
-        case .moveDay:
+        case .moveDay, .addFromDay:
             return
         default:
             break
@@ -89,8 +117,21 @@ public struct SessionPlan: Hashable, Sendable {
             case .load, .percentOfE1RM: slot.prescription.target = .rpe
             case .rpe, .bodyweight, .time, .distance, .assisted: break
             }
-        case .skipExercise, .skipDay, .moveDay:
+        case .skipExercise, .skipDay, .moveDay, .addFromDay:
             break
+        }
+    }
+}
+
+extension ProgramDay {
+    /// The day a lift came from, when it joined another day's workout.
+    public struct Source: Hashable, Sendable {
+        public let dayKey: String
+        public let weekday: Weekday?
+
+        public init(dayKey: String, weekday: Weekday?) {
+            self.dayKey = dayKey
+            self.weekday = weekday
         }
     }
 }

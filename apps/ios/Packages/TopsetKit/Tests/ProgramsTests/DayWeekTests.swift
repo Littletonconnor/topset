@@ -15,6 +15,24 @@ struct DayWeekTests {
         ProgramDay(dayKey: "lower", name: "Lower", weekday: .wed, prescriptions: [squat, curl])
     }
 
+    @Test("a lift from a missed day joins as a row that says where it came from")
+    func joined() throws {
+        let missed = ProgramDay(
+            dayKey: "upper", name: "Upper", weekday: .tue,
+            prescriptions: [
+                Prescription(
+                    slotKey: "upper.1", exerciseID: "barbell-bench-press", sets: 4, reps: WireRange(min: 5, max: 5),
+                    target: .rpe)
+            ])
+        let week = DayWeek(
+            day: day, deload: nil, changes: [.addFromDay(dayKey: "upper", slotKey: "upper.1", sets: 2)], days: [missed])
+        let row = try #require(week.rows.last)
+        #expect(row.id == "upper.1")
+        #expect(row.shown.sets == 2)
+        #expect(row.change == "From Tuesday")
+        #expect(week.running.count == day.prescriptions.count + 1)
+    }
+
     @Test("a row's line carries sets, effort and rest, and the weight stands apart only when the plan sets one")
     func rowText() {
         var squat = squat

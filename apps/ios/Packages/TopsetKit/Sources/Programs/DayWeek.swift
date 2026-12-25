@@ -15,6 +15,8 @@ struct DayWeek: Equatable {
         /// What the session will start from this week.
         var shown: Prescription
         var skipped = false
+        /// It joined this week from another day of the program.
+        var joined = false
         /// "Instead of Back Squat · 1 set fewer", or nil when unchanged.
         var change: String?
 
@@ -36,11 +38,13 @@ struct DayWeek: Equatable {
     ///   - changes: that week's overrides for the day, oldest first.
     ///   - opening: the day as its workout would open, which gives each lift's
     ///     sets and load; nil shows the plan as written, for a week gone by.
+    ///   - days: the program's days, which a lift from another day is read from.
     init(
         day: ProgramDay,
         deload: PlanDeload?,
         changes: [AdjustOp],
-        opening: ProgramDay? = nil
+        opening: ProgramDay? = nil,
+        days: [ProgramDay] = []
     ) {
         var rows = day.prescriptions.map { prescription in
             let planned = PlanWeek.prescription(prescription, deload: deload)
@@ -49,6 +53,11 @@ struct DayWeek: Equatable {
         var whole: Whole?
         for change in changes {
             switch change {
+            case .addFromDay(let dayKey, let slotKey, let sets):
+                let from = days.first { $0.dayKey == dayKey }
+                if let row = Self.joined(slotKey, sets: sets, from: from), !rows.contains(where: { $0.id == slotKey }) {
+                    rows.append(row)
+                }
             case .skipDay:
                 whole = .rest
             case .moveDay(let to):
@@ -63,6 +72,10 @@ struct DayWeek: Equatable {
             guard let index = rows.firstIndex(where: { $0.id == prescription.slotKey }) else { continue }
             rows[index].shown = prescription
         }
+        // As the workout runs them, a joined lift stands where it opens.
+        if let order = opening?.prescriptions.map(\.slotKey), rows.contains(where: \.joined) {
+            rows = order.compactMap { key in rows.first { $0.id == key } } + rows.filter { !order.contains($0.id) }
+        }
         self.rows = rows
         self.whole = whole
     }
@@ -72,6 +85,14 @@ struct DayWeek: Equatable {
 
     /// The exercises the session will run, skipped ones left out.
     var running: [Row] { whole == .rest ? [] : rows.filter { !$0.skipped } }
+
+    private static func joined(_ slotKey: String, sets: Int, from day: ProgramDay?) -> Row? {
+        guard let day, var lift = day.prescriptions.first(where: { $0.slotKey == slotKey }) else { return nil }
+        lift.sets = sets
+        lift.superset = nil
+        let from = day.weekday?.name ?? day.name
+        return Row(planned: lift, shown: lift, joined: true, change: String(localized: "From \(from)"))
+    }
 
     private static func apply(_ change: AdjustOp, to row: inout Row) {
         var notes: [String] = []
@@ -97,7 +118,7 @@ struct DayWeek: Equatable {
         case .setLoad(_, let loadLb):
             row.shown.target = .load(lb: loadLb)
             notes.append("\(loadLabel(loadLb))")
-        case .skipDay, .moveDay:
+        case .skipDay, .moveDay, .addFromDay:
             break
         }
         guard !notes.isEmpty else { return }
