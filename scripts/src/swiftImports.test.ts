@@ -63,6 +63,9 @@ describe("checkSwiftImports", () => {
     expect(
       check("Sources/Friends/Races.swift", "import SwiftUI\n@Environment(\\.modelContext) private var context"),
     ).toEqual(["Sources/Friends/Races.swift: Import SwiftData: the file uses .modelContext"]);
+    expect(
+      check("Tests/SettingsTests/NoteTests.swift", "import Testing\n#expect(note.categoryIdentifier == nil)"),
+    ).toEqual(["Tests/SettingsTests/NoteTests.swift: Import UserNotifications: the file uses .categoryIdentifier"]);
     expect(check("Sources/DesignSystem/Plate.swift", "import CoreGraphics\nlet a = weight.formatted(.number)")).toEqual(
       ["Sources/DesignSystem/Plate.swift: Import Foundation: the file uses .formatted("],
     );
