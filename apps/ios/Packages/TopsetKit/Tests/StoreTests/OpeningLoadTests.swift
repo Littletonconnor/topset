@@ -50,6 +50,22 @@ extension ProgramBookTests {
         #expect(lift.orderedSets.allSatisfy { $0.loadLb == 25 && $0.reps == 10 })
     }
 
+    @Test("a lift that went past the same range last time fills in the top of it, on every set")
+    func stopsAtTheTop() throws {
+        curled(at: Bounds(min: 4, max: 6))
+        var plan = Self.plan
+        plan.days[0].prescriptions[0].exerciseID = Self.curl
+        plan.days[0].prescriptions[0].reps = WireRange(min: 4, max: 6)
+        plan.days[0].prescriptions[0].target = .rpe
+        let program = book.start(plan, startOn: Self.thisMonday)
+        let day = try #require(program.current?.plan.days.first)
+        let log = WorkoutLog(context: container.mainContext)
+        let lift = try #require(log.start(day, for: nil).orderedExercises.first)
+        #expect(lift.orderedSets.allSatisfy { $0.loadLb == 25 && $0.reps == 6 })
+        log.addSet(to: lift)
+        #expect(lift.orderedSets.last?.reps == 6)
+    }
+
     @Test("a lift swapped in today keeps the program's reps and effort, at a weight that fits them")
     func swapKeepsTheRange() throws {
         curled(at: Bounds(min: 6, max: 8))

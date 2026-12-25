@@ -100,7 +100,7 @@ struct OpeningLoad {
     }
 
     /// The rows the lift opens with: last time's reps at last time's load,
-    /// or, at another range than last time's, reps that fit today's.
+    /// kept inside today's range, or the reps its load was worked out for.
     func rows(_ plan: PrescriptionInput, stats: ExerciseStats?) -> [Prefill.Row] {
         let rows = Prefill.workingSets(
             sets: plan.sets, reps: plan.reps, loadLb: loadLb, last: stats?.lastSets ?? [])
@@ -115,10 +115,10 @@ struct OpeningLoad {
                 return asked
             }
         }
-        guard let reps = plan.reps, let stats, stats.nextReps != reps else { return rows }
+        guard let aim else { return rows }
         return rows.map { row in
             var fitted = row
-            fitted.reps = aim ?? row.reps.map { min($0, Int(reps.max)) }
+            fitted.reps = aim
             return fitted
         }
     }
