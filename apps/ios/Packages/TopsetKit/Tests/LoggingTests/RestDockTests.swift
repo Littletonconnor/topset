@@ -33,6 +33,15 @@ struct RestDockTests {
         #expect(RestDock.label(hasNext: false) == "Rest")
     }
 
+    @Test("the big timer names the next lift only when it changes, then the plates")
+    func nextDetails() {
+        let next = UpNext(lift: "Back Squat", set: "Set 2 · 240 × 4 @ 8", figure: "240 × 4 @ 8")
+        #expect(next.details(after: "Back Squat", plates: nil).isEmpty)
+        #expect(next.details(after: "Back Squat", plates: "45 + 25") == ["45 + 25"])
+        #expect(next.details(after: "Bench Press", plates: "45 + 25") == ["Back Squat", "45 + 25"])
+        #expect(next.details(after: nil, plates: nil) == ["Back Squat"])
+    }
+
     @Test("the bar is blue for a moment, then settles")
     func blueMoment() {
         #expect(RestDock.blueSeconds == 3)

@@ -89,9 +89,7 @@ extension LiveWorkoutScreen {
         if !warmUp, let rpe = set.rpe {
             figure += effort.after(rpe)
         }
-        return UpNext(
-            exerciseID: set.exercise?.exerciseID ?? "other", lift: set.exercise?.name ?? "",
-            set: "\(which) · \(figure)", figure: figure)
+        return UpNext(lift: set.exercise?.name ?? "", set: "\(which) · \(figure)", figure: figure)
     }
 
     /// "Back Squat · Set 2 · 240 × 4 @ 8", for VoiceOver when rest is over.
