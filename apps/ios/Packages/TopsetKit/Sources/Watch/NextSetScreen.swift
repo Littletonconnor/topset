@@ -59,12 +59,11 @@ struct NextSetScreen: View {
             ForEach(Array(lift.columns.columns.enumerated()), id: \.offset) { index, column in
                 number(column, isFirst: index == 0)
             }
-            if let last = lift.lastTime {
-                Text("Last \(last)")
-                    .font(.footnote)
+            if row.figure.type == .working, let target = lift.rpe {
+                Text(EffortScale.current.range(target))
+                    .font(.headline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 6)
             }
         }
     }

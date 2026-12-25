@@ -170,6 +170,7 @@ struct AppTabs: View {
             if workout != nil { minimized = nil } else { freshenNow() }
             openPendingImport()
         }
+        .onChange(of: minimized?.status) { dropFinishedElsewhere() }
         .onChange(of: sheet) { openPendingImport() }
         .onChange(of: runs.cameBack, initial: true) { openReturnedRun() }
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }

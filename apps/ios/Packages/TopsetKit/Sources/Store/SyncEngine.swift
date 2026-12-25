@@ -26,6 +26,8 @@ public actor SyncEngine {
     var pulledFriendDetailsAt: Date?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
+    /// Workouts this pass sent, which it needn't read back.
+    var sentWorkouts: Set<String> = []
     /// Workouts missing their program day were looked for this launch.
     var linkedProgramDays = false
 
@@ -40,11 +42,12 @@ public actor SyncEngine {
         let due = queued.enumerated().sorted { ($0.element.kind.order, $0.offset) < ($1.element.kind.order, $1.offset) }
             .map(\.element)
         var sent = 0
+        sentWorkouts = []
         for entry in due where entry.notBefore <= now {
             let key = entry.key
             let revision = entry.revision
             do {
-                try await send(entry, using: api, athleteID: athleteID)
+                try await send(entry, using: api, athleteID: athleteID, now: now)
                 acknowledge(key: key, revision: revision)
                 sent += 1
             } catch APIError.unauthorized {
@@ -78,22 +81,14 @@ public actor SyncEngine {
         return .sent(count: sent, remaining: waitingCount())
     }
 
-    private func send(_ entry: OutboxEntry, using api: TopsetAPI, athleteID: AthleteID) async throws {
+    private func send(_ entry: OutboxEntry, using api: TopsetAPI, athleteID: AthleteID, now: Date) async throws {
         switch entry.kind {
         case .putSession:
-            let id = entry.recordID
-            var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == id })
-            descriptor.fetchLimit = 1
-            // A workout deleted since it was queued has nothing left to send.
-            guard let workout = try modelContext.fetch(descriptor).first,
-                let record = SessionRecord(
-                    workout: workout, athleteID: athleteID,
-                    program: workout.programID.flatMap(program(id:)))
-            else { return }
-            try await api.putSession(record)
+            try await sendWorkout(entry.recordID, using: api, athleteID: athleteID, now: now)
         case .deleteSession:
             guard let id = SessionID(rawValue: entry.recordID) else { return }
             try await api.deleteSession(id)
+            forgetAgreed(entry.recordID)
         case .acceptProposal, .rejectProposal:
             try await sendDecision(entry, using: api)
         case .undoChange:

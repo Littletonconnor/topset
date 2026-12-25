@@ -25,6 +25,20 @@ export const HttpError = z.object({ error: z.string(), message: z.string().optio
  * pages back through history without asking for empty windows.
  */
 export const SessionList = z.object({ sessions: z.array(Session), earlier: LocalDate.nullable() });
+/**
+ * What the phone last knew the server to hold, so two phones on one workout
+ * never save over each other: the stored `rev` it last saw, "none" when it
+ * believes the workout isn't stored yet, or "any" to replace whatever is there.
+ * Left out by apps from before 26 Dec 2026, which replace and get a bare 204.
+ */
+export const SessionBase = z.object({
+  base_rev: z
+    .string()
+    .regex(/^(?:any|none|\d{1,9})$/)
+    .optional(),
+});
+/** The workout's `rev` as stored, to send as `base_rev` with the next change. */
+export const SessionSaved = z.object({ rev: z.number().int().min(0) });
 export const ProposalList = z.object({ proposals: z.array(Proposal) });
 
 /** Accepting or rejecting fails the way a tool call does, with a ToolError saying what to do next. */
@@ -78,11 +92,17 @@ export const ROUTES: readonly Route[] = [
     path: "/v1/sessions/{id}",
     summary: "Creates or replaces a whole session. Idempotent, so the outbox can resend.",
     pathParams: { id: "SessionID" },
+    query: SessionBase,
     body: "Session",
     responses: {
+      200: { description: "Stored, for a request that named base_rev.", body: "SessionSaved" },
       204: { description: "Stored." },
       400: { description: "Not a whole Session, or its id differs from the path.", body: "HttpError" },
       409: { description: "An exercise or set id already belongs to another session.", body: "HttpError" },
+      412: {
+        description: "Changed since base_rev: read it, put both sets of changes together and send again.",
+        body: "HttpError",
+      },
       ...signedOut,
     },
   },

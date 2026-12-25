@@ -75,6 +75,13 @@ extension AppTabs {
         minimized = nil
     }
 
+    /// Finished on the lifter's other phone while it was in the bar: it leaves the bar and the Lock Screen.
+    func dropFinishedElsewhere() {
+        guard let finished = minimized, finished.status == .completed else { return }
+        WorkoutActivity.end(workoutID: finished.id)
+        minimized = nil
+    }
+
     /// A route from Today: what it opens zooms out of the card that was tapped.
     /// Set before the open, in the same update, and only while nothing is
     /// open, so a screen already showing keeps its transition.

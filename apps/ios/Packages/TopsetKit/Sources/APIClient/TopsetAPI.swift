@@ -37,17 +37,6 @@ public struct TopsetAPI: Sendable {
         return try await fetch(.listSessions, query: query, as: SessionPage.self)
     }
 
-    /// Creates or replaces a whole session. Idempotent: the same body twice is
-    /// the same as once, so the outbox can resend after a timeout.
-    public func putSession(_ session: SessionRecord) async throws {
-        try await send(.putSession(id: session.id.rawValue), body: session)
-    }
-
-    /// Deletes a session. A session the server never saw counts as deleted.
-    public func deleteSession(_ id: SessionID) async throws {
-        try await send(.deleteSession(id: id.rawValue), alsoAccepting: [404])
-    }
-
     /// Adds or replaces days of Apple Health metrics. Idempotent: each day is
     /// matched by its external id, so a resend replaces instead of adding.
     public func saveMetrics(_ batch: MetricBatchRecord) async throws {
@@ -75,8 +64,10 @@ public struct TopsetAPI: Sendable {
 
     /// Sends a route with a JSON body. Throws `APIError` unless it answers a success code.
     @discardableResult
-    func send(_ route: Route, body: some Encodable, alsoAccepting: Set<Int> = []) async throws -> Data {
-        var request = request(route, query: [])
+    func send(
+        _ route: Route, query: [URLQueryItem] = [], body: some Encodable, alsoAccepting: Set<Int> = []
+    ) async throws -> Data {
+        var request = request(route, query: query)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try WireFormat.encoder().encode(body)
         return try await send(request, as: route, accepting: route.success.union(alsoAccepting))

@@ -30,7 +30,6 @@ public enum WatchWorkout {
             loadMode: exercise.loadMode, scale: catalog?.scale ?? .short,
             loadingType: catalog?.loadingType ?? .barbell)
         lift.place = exercise.supersetPlace
-        lift.lastTime = exercise.lastTime
         lift.rpe = exercise.rpeRange
         return lift
     }

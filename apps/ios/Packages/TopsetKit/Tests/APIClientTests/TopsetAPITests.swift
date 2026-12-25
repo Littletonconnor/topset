@@ -107,12 +107,6 @@ struct TopsetAPITests {
         await #expect(throws: CancellationError.self) { try await api.putSession(try session()) }
     }
 
-    @Test("deleting a session the server never saw still counts")
-    func deleteMissing() async throws {
-        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
-        try await api.deleteSession(SessionID())
-    }
-
     @Test("lists pending proposals")
     func listsProposals() async throws {
         let root = URL(filePath: #filePath).resolvingSymlinksInPath()

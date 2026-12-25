@@ -80,14 +80,6 @@ extension WorkoutSet {
             row: Prefill.Row(
                 type: type, loadLb: record.loadLb, reps: record.reps, durationS: record.durationS,
                 distanceM: record.distanceM))
-        id = record.id.rawValue
-        rpe = record.rpe
-        completedAt = record.completedAt
-        via = Via(rawValue: record.loggedVia.rawValue) ?? .row
-        plannedLoadLb = record.planned?.loadLb
-        plannedReps = record.planned?.reps
-        editCount = record.editCount
-        createdAt = record.meta.createdAt
-        updatedAt = record.meta.updatedAt
+        fill(from: record)
     }
 }

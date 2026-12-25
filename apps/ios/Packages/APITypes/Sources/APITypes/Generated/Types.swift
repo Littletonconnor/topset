@@ -446,11 +446,13 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/sessions/{id}/put(putSession)`.
     package func putSession(
         path: Operations.PutSession.Input.Path,
+        query: Operations.PutSession.Input.Query = .init(),
         headers: Operations.PutSession.Input.Headers = .init(),
         body: Operations.PutSession.Input.Body
     ) async throws -> Operations.PutSession.Output {
         try await putSession(Operations.PutSession.Input(
             path: path,
+            query: query,
             headers: headers,
             body: body
         ))
@@ -2518,6 +2520,19 @@ package enum Operations {
                 }
             }
             package var path: Operations.PutSession.Input.Path
+            /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/query/base_rev`.
+                package var baseRev: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - baseRev:
+                package init(baseRev: Swift.String? = nil) {
+                    self.baseRev = baseRev
+                }
+            }
+            package var query: Operations.PutSession.Input.Query
             /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/header`.
             package struct Headers: Sendable, Hashable {
                 package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutSession.AcceptableContentType>]
@@ -2540,19 +2555,73 @@ package enum Operations {
             ///
             /// - Parameters:
             ///   - path:
+            ///   - query:
             ///   - headers:
             ///   - body:
             package init(
                 path: Operations.PutSession.Input.Path,
+                query: Operations.PutSession.Input.Query = .init(),
                 headers: Operations.PutSession.Input.Headers = .init(),
                 body: Operations.PutSession.Input.Body
             ) {
                 self.path = path
+                self.query = query
                 self.headers = headers
                 self.body = body
             }
         }
         @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SessionSaved)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.SessionSaved {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutSession.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutSession.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Stored, for a request that named base_rev.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sessions/{id}/put(putSession)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.PutSession.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.PutSession.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
             package struct NoContent: Sendable, Hashable {
                 /// Creates a new `NoContent`.
                 package init() {}
@@ -2736,6 +2805,57 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct PreconditionFailed: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/responses/412/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sessions/{id}/PUT/responses/412/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutSession.Output.PreconditionFailed.Body
+                /// Creates a new `PreconditionFailed`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutSession.Output.PreconditionFailed.Body) {
+                    self.body = body
+                }
+            }
+            /// Changed since base_rev: read it, put both sets of changes together and send again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sessions/{id}/put(putSession)/responses/412`.
+            ///
+            /// HTTP response code: `412 preconditionFailed`.
+            case preconditionFailed(Operations.PutSession.Output.PreconditionFailed)
+            /// The associated value of the enum case if `self` is `.preconditionFailed`.
+            ///
+            /// - Throws: An error if `self` is not `.preconditionFailed`.
+            /// - SeeAlso: `.preconditionFailed`.
+            package var preconditionFailed: Operations.PutSession.Output.PreconditionFailed {
+                get throws {
+                    switch self {
+                    case let .preconditionFailed(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "preconditionFailed",
                             response: self
                         )
                     }
@@ -34229,6 +34349,31 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "sessions",
                     "earlier"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SessionSaved`.
+        package struct SessionSaved: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SessionSaved/rev`.
+            package var rev: Swift.Int
+            /// Creates a new `SessionSaved`.
+            ///
+            /// - Parameters:
+            ///   - rev:
+            package init(rev: Swift.Int) {
+                self.rev = rev
+            }
+            package enum CodingKeys: String, CodingKey {
+                case rev
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.rev = try container.decode(
+                    Swift.Int.self,
+                    forKey: .rev
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "rev"
                 ])
             }
         }

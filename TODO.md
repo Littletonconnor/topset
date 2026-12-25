@@ -232,8 +232,8 @@ included, without finding anything he wants fixed.** In this order:
       the lifts that matter most.
 - [ ] 🤖 A missed day can be moved, merged into another day or dropped, in one
       tap.
-- [ ] 🤖 Two phones in the same workout keep both sets of changes; today the
-      last save wins.
+- [x] 🤖 Two phones in the same workout keep both sets of changes: a set logged
+      on either stays, and finishing on one finishes both.
 
 **Coaching nobody else matches**
 

@@ -15,8 +15,6 @@ public struct WorkoutCopy: Codable, Hashable, Sendable, Identifiable {
         public var loadingType: LoadingType
         /// "A", "B": its place in its superset; nil on its own.
         public var place: String?
-        /// "225 × 5 · 5 · 5": last time's sets; nil the first time.
-        public var lastTime: String?
         public var rpe: Bounds?
 
         public init(
