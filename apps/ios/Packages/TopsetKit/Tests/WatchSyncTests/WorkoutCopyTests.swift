@@ -64,3 +64,14 @@ struct WorkoutCopyTests {
         #expect(copy.hasWorkingSet)
     }
 }
+
+/// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+func budgetMilliseconds(_ id: String, file: String = #filePath) throws -> Int {
+    var root = URL(filePath: file)
+    // Tests/WatchSyncTests/WorkoutCopyTests.swift is seven levels below the root.
+    for _ in 0..<7 { root.deleteLastPathComponent() }
+    let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+    let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    let budgets = object?["budgets"] as? [[String: Any]] ?? []
+    return try #require(budgets.first { $0["id"] as? String == id }?["limit"] as? Int)
+}

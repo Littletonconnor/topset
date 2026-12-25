@@ -15,6 +15,8 @@
 		A10000000000000000000311 /* TopsetShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000320 /* TopsetShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A10000000000000000000410 /* Watch in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000441 /* Watch */; };
 		A10000000000000000000411 /* TopsetWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A10000000000000000000420 /* TopsetWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000510 /* WatchFace in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000541 /* WatchFace */; };
+		A10000000000000000000511 /* TopsetWatchFace.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000520 /* TopsetWatchFace.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +48,13 @@
 			remoteGlobalIDString = A10000000000000000000470;
 			remoteInfo = TopsetWatch;
 		};
+		A10000000000000000000512 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000080 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000570;
+			remoteInfo = TopsetWatchFace;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -72,6 +81,17 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000513 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000000000000000000511 /* TopsetWatchFace.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -80,6 +100,7 @@
 		A10000000000000000000320 /* TopsetShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TopsetShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000220 /* TopsetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TopsetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000420 /* TopsetWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TopsetWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000520 /* TopsetWatchFace.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TopsetWatchFace.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -110,6 +131,13 @@
 				Info.plist,
 			);
 			target = A10000000000000000000470 /* TopsetWatch */;
+		};
+		A10000000000000000000531 /* Exceptions for "TopsetWatchFace" folder in "TopsetWatchFace" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A10000000000000000000570 /* TopsetWatchFace */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -149,6 +177,14 @@
 				A10000000000000000000431 /* Exceptions for "TopsetWatch" folder in "TopsetWatch" target */,
 			);
 			path = TopsetWatch;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000530 /* TopsetWatchFace */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A10000000000000000000531 /* Exceptions for "TopsetWatchFace" folder in "TopsetWatchFace" target */,
+			);
+			path = TopsetWatchFace;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -194,6 +230,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000550 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000510 /* WatchFace in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -204,6 +248,7 @@
 				A10000000000000000000130 /* TopsetWidgets */,
 				A10000000000000000000330 /* TopsetShare */,
 				A10000000000000000000430 /* TopsetWatch */,
+				A10000000000000000000530 /* TopsetWatchFace */,
 				A10000000000000000000230 /* TopsetUITests */,
 				A10000000000000000000061 /* Products */,
 			);
@@ -216,6 +261,7 @@
 				A10000000000000000000120 /* TopsetWidgets.appex */,
 				A10000000000000000000320 /* TopsetShare.appex */,
 				A10000000000000000000420 /* TopsetWatch.app */,
+				A10000000000000000000520 /* TopsetWatchFace.appex */,
 				A10000000000000000000220 /* TopsetUITests.xctest */,
 			);
 			name = Products;
@@ -306,10 +352,12 @@
 				A10000000000000000000471 /* Sources */,
 				A10000000000000000000450 /* Frameworks */,
 				A10000000000000000000472 /* Resources */,
+				A10000000000000000000513 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A10000000000000000000514 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000430 /* TopsetWatch */,
@@ -343,6 +391,29 @@
 			productReference = A10000000000000000000220 /* TopsetUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A10000000000000000000570 /* TopsetWatchFace */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000590 /* Build configuration list for PBXNativeTarget "TopsetWatchFace" */;
+			buildPhases = (
+				A10000000000000000000571 /* Sources */,
+				A10000000000000000000550 /* Frameworks */,
+				A10000000000000000000572 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000530 /* TopsetWatchFace */,
+			);
+			name = TopsetWatchFace;
+			packageProductDependencies = (
+				A10000000000000000000541 /* WatchFace */,
+			);
+			productName = TopsetWatchFace;
+			productReference = A10000000000000000000520 /* TopsetWatchFace.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -363,6 +434,9 @@
 						CreatedOnToolsVersion = 26.3;
 					};
 					A10000000000000000000470 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A10000000000000000000570 = {
 						CreatedOnToolsVersion = 27.2;
 					};
 					A10000000000000000000270 = {
@@ -392,6 +466,7 @@
 				A10000000000000000000170 /* TopsetWidgets */,
 				A10000000000000000000370 /* TopsetShare */,
 				A10000000000000000000470 /* TopsetWatch */,
+				A10000000000000000000570 /* TopsetWatchFace */,
 				A10000000000000000000270 /* TopsetUITests */,
 			);
 		};
@@ -427,6 +502,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000472 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000572 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -471,6 +553,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000571 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -493,6 +582,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000470 /* TopsetWatch */;
 			targetProxy = A10000000000000000000412 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000514 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000570 /* TopsetWatchFace */;
+			targetProxy = A10000000000000000000512 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -834,6 +928,56 @@
 			};
 			name = Release;
 		};
+		A10000000000000000000591 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TopsetWatchFace/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Topset;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.topset.Topset.watchkitapp.Face;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000592 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TopsetWatchFace/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Topset;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.topset.Topset.watchkitapp.Face;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -891,6 +1035,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A10000000000000000000590 /* Build configuration list for PBXNativeTarget "TopsetWatchFace" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000591 /* Debug */,
+				A10000000000000000000592 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -920,6 +1073,10 @@
 		A10000000000000000000441 /* Watch */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Watch;
+		};
+		A10000000000000000000541 /* WatchFace */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WatchFace;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

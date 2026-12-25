@@ -12,6 +12,8 @@ import { isRecord } from "./ratchets.ts";
 export const APP_PATHS = [
   "apps/ios/Topset/",
   "apps/ios/TopsetShare/",
+  "apps/ios/TopsetWatch/",
+  "apps/ios/TopsetWatchFace/",
   "apps/ios/TopsetWidgets/",
   "apps/ios/Topset.xcodeproj/project.pbxproj",
   "apps/ios/Packages/TopsetKit/Sources/",

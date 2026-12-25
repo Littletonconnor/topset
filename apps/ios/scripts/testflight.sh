@@ -91,7 +91,9 @@ done
 shopt -u nullglob
 adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" "$app_group"
 adhoc_sign "$app/PlugIns/TopsetShare.appex" "$bundle_id.Share" "$app_group"
-adhoc_sign "$watch" "$bundle_id.watchkitapp" "$healthkit"
+adhoc_sign "$watch/PlugIns/TopsetWatchFace.appex" "$bundle_id.watchkitapp.Face" ""
+sign_watch() { adhoc_sign "$watch" "$bundle_id.watchkitapp" "$healthkit"; }
+sign_watch
 sign_app() {
   adhoc_sign "$app" "$bundle_id" \
   "$app_group $healthkit
@@ -126,13 +128,20 @@ upload() {
     -exportPath "$out/export" \
     "${auth[@]}"
 }
+# The complication and the Watch app each have their own App ID and profile. A
+# problem with one must not keep the rest from testers, so the build goes up
+# without the complication, then without the Watch app, and says so.
 if ! upload; then
-  # The Watch app has its own App ID and profile. A problem with those must
-  # not keep the iPhone app from testers, so it goes up alone, and says so.
-  echo "::warning::Build $build_number did not upload with the Watch app in it. Trying the iPhone app alone."
-  rm -rf "$app/Watch"
+  echo "::warning::Build $build_number did not upload with the Watch complication in it. Trying without it."
+  rm -rf "$watch/PlugIns/TopsetWatchFace.appex"
+  sign_watch
   sign_app
-  upload
+  if ! upload; then
+    echo "::warning::Build $build_number did not upload with the Watch app in it. Trying the iPhone app alone."
+    rm -rf "$app/Watch"
+    sign_app
+    upload
+  fi
 fi
 
 echo "testflight: uploaded build $build_number"
