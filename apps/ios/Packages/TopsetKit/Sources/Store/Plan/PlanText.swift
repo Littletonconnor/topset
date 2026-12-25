@@ -96,11 +96,17 @@ public enum PlanText {
 
     /// About how long a day takes: 45 s a set plus its rest, to the nearest 5 minutes.
     public static func minutes(_ day: ProgramDay) -> Int {
-        let seconds = day.prescriptions.reduce(0) { total, prescription in
-            total + prescription.sets
-                * (45 + (prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID)))
-        }
-        return max(5, Int((Double(seconds) / 300).rounded()) * 5)
+        max(5, Int((Double(seconds(day)) / 300).rounded()) * 5)
+    }
+
+    /// About how long a day takes in seconds, before rounding, to compare two days by.
+    static func seconds(_ day: ProgramDay) -> Int {
+        day.prescriptions.reduce(0) { $0 + $1.sets * setSeconds($1.exerciseID, rest: $1.restSeconds) }
+    }
+
+    /// One set and the rest after it: the lift's own, or the lifter's setting.
+    static func setSeconds(_ exerciseID: String, rest: Int?) -> Int {
+        45 + (rest ?? Catalog.defaultRest(exerciseID))
     }
 
     /// "5 exercises · 15 sets · ~55 min".
