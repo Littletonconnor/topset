@@ -30,8 +30,8 @@ extension AppTabs {
             } else {
                 ConnectAIFlow()
             }
-        case .importHistory: ImportHistoryFlow()
-        case .importFile(let url): ImportHistoryFlow(file: url)
+        case .importHistory: ImportHistoryFlow(onAdded: show)
+        case .importStopped(let arrival): closable(ImportStoppedScreen(arrival) { self.sheet = nil })
         case .report(let id): closable(ReportLookupScreen(id: id))
         case .whatsNext(let review):
             WhatsNextScreen(
@@ -91,39 +91,13 @@ extension AppTabs {
     }
 
     /// A `topset://` link, or a file shared to Topset (an export from another
-    /// app), which opens the import.
+    /// app), whose workouts go straight in.
     func openURL(_ url: URL) {
         if url.isFileURL {
-            sheet = .importFile(url)
+            Task { await bringIn(url) }
         } else if let link = DeepLink(url: url) {
             open(link)
         }
-    }
-
-    /// An export the share extension saved while Topset was closed opens the
-    /// import once Topset is in front and nothing else is open. The file
-    /// stays in the App Group while a sheet or the workout is up, and is
-    /// moved off the main thread.
-    func openSharedImport() async {
-        guard sheet == nil, workout == nil else { return }
-        let taken = await Task.detached(priority: .userInitiated) { () -> Result<URL?, any Error> in
-            Result { try SharedImport.take() }
-        }.value
-        switch taken {
-        case .success(let url?):
-            Diagnostics.note("shared export opened", area: "import")
-            if sheet == nil, workout == nil { sheet = .importFile(url) } else { pendingImport = url }
-        case .success(nil): break
-        case .failure(let error):
-            Diagnostics.report(error, area: "import")
-        }
-    }
-
-    /// A shared export taken while something opened meanwhile waits for it to close.
-    func openPendingImport() {
-        guard sheet == nil, workout == nil, let url = pendingImport else { return }
-        pendingImport = nil
-        sheet = .importFile(url)
     }
 
     /// The Cardio sheet asked for the live screen, or for Add past cardio:
@@ -181,8 +155,8 @@ enum AppSheet: Identifiable, Hashable {
     /// Connect your AI, opened on one app's steps.
     case connectApp(AIClient)
     case importHistory
-    /// An export shared to Topset from another app.
-    case importFile(URL)
+    /// A shared export that brought nothing in, and why.
+    case importStopped(HistoryImporter.Arrival)
     case changeLog
     case report(String)
     /// Body weight, measurements and photos.

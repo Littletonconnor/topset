@@ -35,7 +35,7 @@ its build to TestFlight (`.github/workflows/testflight.yml`); add it only when C
 - `TopsetWidgets/`: the extension's `@main` widget bundle, Info.plist and entitlements. Widget code lives in the
   `Widgets` target.
 - `TopsetShare/`: the share extension's view controller, Info.plist and entitlements. It saves a shared export to the
-  App Group through `SharedImport` in `Activities`; the app opens the import on its next foreground.
+  App Group through `SharedImport` and shows what `HistoryFiles` reads in it; the app imports it on its next foreground.
 - `TopsetWatch/`: the Watch app's `@main`, assets, Info.plist and entitlements. `TopsetWatchFace/` is its extension for
   the complication in `WatchFace`.
 - `Packages/TopsetKit/`: all app code, one target per layer and feature.
@@ -45,6 +45,7 @@ Targets, bottom up. Imports only point down.
 - `Training`, `Contracts`, `APIClient`: plain Swift with no Apple-only frameworks, so they build and test on Linux too.
   `Training` is the math from `packages/training` and runs its JSON fixtures; `Contracts` is the wire format from
   `packages/schema`; `APIClient` makes the HTTP calls.
+- `HistoryFiles`: reads other apps' exports, apart from `Store` so the share extension can without the database.
 - `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number styles), shared components (`Card`,
   `CardButton`, `PrimaryButton`) and the exercise drawings. Imports nothing in the package. For the largest text use
   `SideBySide` (stacks), `FigureRow`, `maxLines` (drops the limit) and `inFixedShape` (caps growth).

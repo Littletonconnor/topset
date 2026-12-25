@@ -1,4 +1,5 @@
 import Foundation
+import HistoryFiles
 
 /// The lifter's answers to "Which exercise is this?", kept per source app so a
 /// second file from the same app never asks about the same name again. An

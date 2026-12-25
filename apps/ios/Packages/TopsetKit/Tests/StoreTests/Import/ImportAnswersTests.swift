@@ -1,4 +1,5 @@
 import Foundation
+import HistoryFiles
 import Testing
 
 @testable import Store

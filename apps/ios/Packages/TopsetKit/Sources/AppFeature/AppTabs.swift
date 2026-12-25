@@ -44,6 +44,8 @@ struct AppTabs: View {
     @State var sheet: AppSheet?
     /// A shared export that arrived while a sheet or the workout was open.
     @State var pendingImport: URL?
+    /// Workouts that just came in from another app, for History to show with Undo.
+    @State var added: HistoryImporter.Added?
     @State var programStart: ProgramStart?
     /// The week Programs opens the running program on, from Today or a notification.
     @State var programWeek: Int?
@@ -142,7 +144,7 @@ struct AppTabs: View {
                 runs.reopen()
                 // After the first frame: it reads the database, and launch must not wait for it.
                 Task { await catchUpProgram() }
-                Task { await openSharedImport() }
+                Task { await bringInShared() }
                 Task { await refreshHealth() }
             case .background:
                 WidgetRefresh.start(in: context)
@@ -176,10 +178,10 @@ struct AppTabs: View {
             } else {
                 freshenNow()
             }
-            openPendingImport()
+            bringInPending()
         }
         .onChange(of: minimized?.status) { dropFinishedElsewhere() }
-        .onChange(of: sheet) { openPendingImport() }
+        .onChange(of: sheet) { bringInPending() }
         .onChange(of: runs.cameBack, initial: true) { openReturnedRun() }
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
         .onChange(of: watch?.finishes) { putWorkoutAway() }

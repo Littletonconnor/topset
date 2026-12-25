@@ -1,4 +1,5 @@
 import Foundation
+import HistoryFiles
 import SwiftData
 import Testing
 import Training
@@ -38,7 +39,6 @@ struct HistoryImporterTests {
     @Test("an import adds finished workouts, queues them, makes unknown exercises and sets bests")
     func apply() throws {
         let file = try HistoryFile.read(Self.text, unit: .pounds)
-        #expect(importer.preview(file).newExercises == ["Hangboard Repeaters"])
         let batch = try #require(importer.apply(file, fileName: "strong.csv"))
         #expect(batch.workoutCount == 2)
         let saved = try workouts()
@@ -56,7 +56,6 @@ struct HistoryImporterTests {
     func duplicates() throws {
         let file = try HistoryFile.read(Self.text, unit: .pounds)
         try #require(importer.apply(file, fileName: "strong.csv") != nil)
-        #expect(importer.preview(file).duplicates == 2)
         #expect(importer.apply(file, fileName: "again.csv") == nil)
     }
 
@@ -108,9 +107,9 @@ struct HistoryImporterTests {
             2024-03-02,Push,Hangboard Repeaters,135,20
             2024-03-05,Push,Bench Press (Barbell),185,8
             """
-        let preview = importer.preview(try HistoryFile.read(other))
-        #expect(preview.duplicates == 1)
-        #expect(preview.summary.workouts == 1)
+        let batch = try #require(importer.apply(try HistoryFile.read(other), fileName: "other.csv"))
+        #expect(batch.workoutCount == 1)
+        #expect(batch.firstDate == "2024-03-05")
     }
 
     @Test("MacroFactor's two-dumbbell loads are halved to one dumbbell's weight")
@@ -128,42 +127,5 @@ struct HistoryImporterTests {
         let barbell = try #require(exercises.first { $0.exerciseID == "barbell-bench-press" })
         #expect(dumbbell.orderedSets.first?.loadLb == 50)
         #expect(barbell.orderedSets.first?.loadLb == 185)
-    }
-
-    @Test("the preview shows each main lift's starting e1RM and the set behind it")
-    func starting() throws {
-        let preview = importer.preview(try HistoryFile.read(Self.text, unit: .pounds))
-        let bench = try #require(preview.starting.first)
-        #expect(preview.starting.count == 1)
-        #expect(bench.exerciseID == "barbell-bench-press")
-        #expect(bench.e1rmLb == 247)
-        #expect(bench.loadLb == 185)
-        #expect(bench.reps == 8)
-    }
-
-    @Test("an answer on Check names is used and saved, so the next file doesn't ask")
-    func answered() throws {
-        let saved = ImportAnswers(source: .strong, defaults: defaults)
-        let file = try HistoryFile.read(Self.text, unit: .pounds)
-        try #require(
-            importer.apply(file, fileName: "a.csv", resolutions: ["Hangboard Repeaters": "good-morning"])
-                != nil)
-        #expect(try workouts().flatMap(\.exercises).contains { $0.exerciseID == "good-morning" })
-        #expect(saved.answer(for: "Hangboard Repeaters") == "good-morning")
-        #expect(importer.preview(file).newExercises.isEmpty)
-    }
-
-    @Test("a file with no unit reads as kilograms when its loads are about 1/2.2 of the phone's")
-    func unitFromHistory() throws {
-        try #require(importer.apply(try HistoryFile.read(Self.text, unit: .pounds), fileName: "strong.csv") != nil)
-        let metric = """
-            Date,Workout Name,Exercise Name,Set Order,Weight,Reps
-            2024-04-02 07:00:00,Push,Bench Press (Barbell),1,85,8
-            """
-        let file = try HistoryFile.read(metric)
-        #expect(file.needsUnit)
-        #expect(importer.unitFromHistory(file) == .kilograms)
-        let same = try HistoryFile.read(metric.replacing(",85,", with: ",190,"))
-        #expect(importer.unitFromHistory(same) == .pounds)
     }
 }

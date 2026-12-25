@@ -39,6 +39,14 @@ struct SharedImportTests {
         #expect(try SharedImport.take(from: shared)?.lastPathComponent == "new.csv")
     }
 
+    @Test("a file the card found no workouts in is dropped")
+    func cleared() throws {
+        let shared = folder()
+        try SharedImport.save(Data("a,b\n".utf8), named: "old.csv", in: shared)
+        SharedImport.clear(shared)
+        #expect(try SharedImport.take(from: shared) == nil)
+    }
+
     @Test("names are a file's last part, and text without a name is a CSV")
     func fileName() {
         #expect(SharedImport.fileName("workouts.csv") == "workouts.csv")

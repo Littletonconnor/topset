@@ -9,7 +9,7 @@ import type { SwiftTarget } from "./swiftPackage.ts";
 export const PACKAGE_SWIFT = "apps/ios/Packages/TopsetKit/Package.swift";
 const KIT = "apps/ios/Packages/TopsetKit/";
 
-const BELOW_FEATURES = ["Store", "DesignSystem", "Training", "Contracts", "Activities"];
+const BELOW_FEATURES = ["Store", "DesignSystem", "Training", "Contracts", "Activities", "HistoryFiles"];
 const FEATURES = ["Home", "Logging", "Programs", "History", "Proposals", "Settings", "Onboarding", "Friends"];
 
 /** Each TopsetKit target and the targets it may import. A new target gets a row here. */
@@ -18,7 +18,8 @@ export const SWIFT_LAYERS: Readonly<Record<string, readonly string[]>> = {
   Training: ["Contracts"],
   DesignSystem: [],
   APIClient: ["Contracts"],
-  Store: ["Contracts", "Training", "APIClient"],
+  HistoryFiles: ["Training"],
+  Store: ["Contracts", "Training", "APIClient", "HistoryFiles"],
   WatchSync: ["Training", "Contracts"],
   Watch: ["WatchSync", "Training"],
   WatchFace: [],

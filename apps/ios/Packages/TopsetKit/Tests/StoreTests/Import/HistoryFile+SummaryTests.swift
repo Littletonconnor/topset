@@ -1,9 +1,10 @@
+import HistoryFiles
 import Testing
 
 @testable import Store
 
-@Suite("Import date spans")
-struct HistoryFileSpanTests {
+@Suite("History file summary")
+struct HistoryFileSummaryTests {
     @Test("a file's dates read as months, once when they share one")
     func span() {
         #expect(HistoryFile.monthSpan(first: "2024-01-08", last: "2026-12-11") == "Jan 2024 to Dec 2026")

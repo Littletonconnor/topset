@@ -56,7 +56,7 @@ A target may import only from the layers below it. The repository's checks enfor
 | System     | `Health`, `Widgets`, `Activities`                                                          | Apple Health, widgets and controls, and what the app shares with them. |
 | Data       | `Store`                                                                                    | The SwiftData database, every write a screen makes, and sync.          |
 | Design     | `DesignSystem`                                                                             | Design tokens, shared components and the exercise drawings.            |
-| Foundation | `Training`, `Contracts`, `APIClient`                                                       | The training math, the server's data types and the HTTP client.        |
+| Foundation | `Training`, `Contracts`, `APIClient`, `HistoryFiles`                                       | Training math, server types, the HTTP client, other apps' exports.     |
 
 Only `Store` may import `APIClient`, so no screen can wait on a request.
 

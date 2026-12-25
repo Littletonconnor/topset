@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import HistoryFiles
 import SwiftData
 import Training
 

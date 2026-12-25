@@ -1129,17 +1129,21 @@ Claude reads the same rules over MCP.**
 
 ## Import from other apps
 
-Bring history in from MacroFactor, Strong, Hevy and Fitbod with no questions
-the file can answer ([RFC 0017](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0017-history-import.md)). **Done when a
-MacroFactor export shared from the Files app opens Topset's import and lands
-with its starting numbers.**
+Bring history in from MacroFactor, Strong, Hevy and Fitbod with nothing to
+answer: share the export once and it's in (Connor picked this on 25 Dec, with
+screenshots for apps that have no export) ([RFC 0017](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0017-history-import.md)). **Done when a
+MacroFactor export shared from MacroFactor is in History the next time Topset
+opens.**
 
 - [x] 🤖 Topset opens CSV files from the share sheet, from anywhere in the app.
 - [x] 🤖 MacroFactor and Fitbod readers, with fixtures for every source.
 - [x] 🤖 Unit read from kilogram-only loads or the lifter's own history.
 - [x] 🤖 Exercise names matched in three bands, answers saved per app.
 - [x] 🤖 Duplicates by date and sets, across apps.
-- [x] 🤖 Preview with starting e1RMs, Check names, Done.
+- [x] 🤖 The share card reads the file and shows the lifter's own numbers.
+- [x] 🤖 No review: workouts go straight into History with Undo, and unsure
+      names wait there under Names to check.
+- [ ] 🤖 Screenshots or photos for any app with no export, read on the phone.
 - [x] 🤖 Write the import on a background model actor.
 - [ ] 🤖 Perf budget for importing a multi-year file (main-thread time, no hang of
       250 ms or more), measured by `pnpm ios:perf`.

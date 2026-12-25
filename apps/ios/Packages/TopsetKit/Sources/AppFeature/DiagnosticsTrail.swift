@@ -58,7 +58,7 @@ extension AppSheet {
         case .connectApp: "connectApp"
         case .signIn: "signIn"
         case .importHistory: "importHistory"
-        case .importFile: "importFile"
+        case .importStopped: "importStopped"
         case .changeLog: "changeLog"
         case .report: "report"
         case .body: "body"

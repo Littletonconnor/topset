@@ -51,9 +51,11 @@ extension AppTabs {
         var inputs = inputs
         inputs.bottomTaken = accessoryBar.isShown
         inputs.calendarAsked = calendarAsked
+        inputs.added = added?.batchID
         return SteadyTab(inputs: inputs) { [inputs] in
             HistoryScreen(
                 onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
+                added: $added,
                 calendarAsked: $calendarAsked, bottomTaken: inputs.bottomTaken,
                 onAgain: startAgain,
                 links: PastWorkoutLinks(

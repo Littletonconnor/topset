@@ -33,6 +33,8 @@ let package = Package(
         .library(name: "Widgets", targets: ["Widgets"]),
         // The share extension's hand-off to the app through the App Group.
         .library(name: "Activities", targets: ["Activities"]),
+        // The reader of other apps' exports, for the share extension's card.
+        .library(name: "HistoryFiles", targets: ["HistoryFiles"]),
         // The Apple Watch app's screens, for the watch target only.
         .library(name: "Watch", targets: ["Watch"]),
         // Topset on the watch face, for the Watch app's widget extension only.
@@ -67,6 +69,10 @@ let package = Package(
         // Linux leaves out, so its rules are proven there.
         .target(name: "WatchSync", dependencies: ["Training", "Contracts"]),
 
+        // Workouts read from another app's export. Apart from Store so the share
+        // extension can read a file without linking the database.
+        .target(name: "HistoryFiles", dependencies: ["Training"]),
+
         // Tokens, shared components and the exercise drawings.
         .target(
             name: "DesignSystem",
@@ -84,7 +90,7 @@ let package = Package(
         // drive screens are marked @MainActor one by one.
         .target(
             name: "Store",
-            dependencies: ["Contracts", "Training", "APIClient"],
+            dependencies: ["Contracts", "Training", "APIClient", "HistoryFiles"],
             resources: [
                 .copy("Catalog/exercises.json"), .copy("Catalog/equipment.json"), .copy("Catalog/programs.json"),
             ]
@@ -112,7 +118,7 @@ let package = Package(
             dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities", "WatchSync"],
             swiftSettings: uiSettings),
         .target(
-            name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
+            name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "HistoryFiles"],
             swiftSettings: uiSettings),
         .target(
             name: "Programs", dependencies: ["DesignSystem", "Store", "Contracts", "Training"],
@@ -122,14 +128,14 @@ let package = Package(
             name: "Proposals", dependencies: ["DesignSystem", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .target(
-            name: "History", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings
-        ),
+            name: "History", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "HistoryFiles"],
+            swiftSettings: uiSettings),
         // The Friends tab, a friend's page, adding a friend and what friends see.
         .target(
             name: "Friends", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
         .target(
-            name: "Settings", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
+            name: "Settings", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "HistoryFiles"],
             swiftSettings: uiSettings),
 
         // The Apple Watch app: its screens, its Health session and its end of
@@ -160,7 +166,8 @@ let package = Package(
         .testTarget(
             name: "DesignSystemTests", dependencies: ["DesignSystem"], exclude: ["Baselines"], swiftSettings: uiSettings
         ),
-        .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
+        .testTarget(name: "HistoryFilesTests", dependencies: ["HistoryFiles", "Training"]),
+        .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient", "HistoryFiles"]),
         .testTarget(name: "ActivitiesTests", dependencies: ["Activities"], swiftSettings: uiSettings),
         .testTarget(name: "HealthTests", dependencies: ["Health", "Store", "Training"], swiftSettings: uiSettings),
         .testTarget(
@@ -173,7 +180,7 @@ let package = Package(
             swiftSettings: uiSettings
         ),
         .testTarget(
-            name: "OnboardingTests", dependencies: ["Onboarding", "Store", "Training", "Contracts"],
+            name: "OnboardingTests", dependencies: ["Onboarding", "Store", "Training", "Contracts", "HistoryFiles"],
             swiftSettings: uiSettings),
         .testTarget(
             name: "HistoryTests", dependencies: ["History", "DesignSystem", "Store", "Contracts", "Training"],
@@ -188,7 +195,8 @@ let package = Package(
             name: "SettingsTests", dependencies: ["Settings", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
         .testTarget(
-            name: "FriendsTests", dependencies: ["Friends", "DesignSystem", "Store", "Contracts", "Training"],
+            name: "FriendsTests",
+            dependencies: ["Friends", "DesignSystem", "Store", "Contracts", "Training", "HistoryFiles"],
             swiftSettings: uiSettings),
         .testTarget(
             name: "AppFeatureTests",
