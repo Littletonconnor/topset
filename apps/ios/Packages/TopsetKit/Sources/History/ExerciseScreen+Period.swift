@@ -29,6 +29,9 @@ extension ExerciseScreen {
             }
         }
 
+        /// "6 months" or "All time", on its row in the menu.
+        var menuTitle: String { self == .all ? String(localized: "All time") : words }
+
         /// The ranges that show something different for a lift first done on
         /// `first`: each one shorter than its history, then All. None while All is the only one.
         static func available(since first: Date?, now: Date = .now) -> [Period] {

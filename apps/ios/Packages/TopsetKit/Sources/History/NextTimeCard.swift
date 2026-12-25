@@ -6,10 +6,12 @@ import Training
 
 /// What the progression rule has you do next time, the same target the
 /// workout shows ("100 × 7" and its one line of why), over what you did last
-/// time, every working set, heaviest first.
+/// time, every working set, heaviest first. Before the first time it says what to start with.
 struct NextTimeCard: View {
     let next: (target: String, because: String)?
     let last: LastTime?
+    /// The lift has never been done.
+    var isFirst = false
 
     var body: some View {
         if next != nil || last != nil {
@@ -25,7 +27,7 @@ struct NextTimeCard: View {
 
     private func target(_ next: (target: String, because: String)) -> some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            SectionLabel("Next time")
+            SectionLabel(isFirst ? "Start with" : "Next time")
             Text(verbatim: next.target)
                 .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
                 .foregroundStyle(Palette.ink)
@@ -58,10 +60,26 @@ struct NextTimeCard: View {
     ///   Its reps win when the rule's were worked out on a day with another range or load.
     static func target(_ stats: ExerciseStats, opening: NextOpening? = nil) -> String? {
         guard let reps = reps(stats, opening: opening) else { return nil }
-        let text =
-            reps.min == reps.max ? decimalText(reps.min) : "\(decimalText(reps.min))\u{2013}\(decimalText(reps.max))"
+        let text = range(reps)
         guard let load = opening?.loadLb ?? stats.nextLoadLb, load > 0 else { return "\(text) reps" }
         return "\(loadText(load)) × \(text)"
+    }
+
+    /// What to do the first time: the program's weight and reps when it has the
+    /// lift, else how to find a weight.
+    static func first(_ opening: NextOpening?) -> (target: String, because: String) {
+        let how = String(localized: "Your first sets find your weight.")
+        guard let reps = opening?.reps else { return (String(localized: "A light weight"), how) }
+        let text = range(reps)
+        guard let load = opening?.loadLb, load > 0 else {
+            return (String(localized: "\(text) reps"), String(localized: "Start light. \(how)"))
+        }
+        return ("\(loadText(load)) × \(text)", opening?.because ?? "")
+    }
+
+    /// "8" or "8–10".
+    private static func range(_ reps: Bounds) -> String {
+        reps.min == reps.max ? decimalText(reps.min) : "\(decimalText(reps.min))\u{2013}\(decimalText(reps.max))"
     }
 
     private static func reps(_ stats: ExerciseStats, opening: NextOpening?) -> Bounds? {

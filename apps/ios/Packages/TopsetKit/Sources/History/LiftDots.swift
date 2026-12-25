@@ -70,6 +70,8 @@ nonisolated struct LiftDots: Hashable, Sendable {
         let value: Double
         /// "215 lb × 8, 8, 7", shown while the dot is touched.
         let sets: String
+        /// "8, 8, 7 reps" for a day at one weight, which the number over the chart already says.
+        var reps: String?
         /// Far lighter than the workouts around it, such as warm-ups alone: a faint dot off the line.
         let isLight: Bool
     }
@@ -112,8 +114,9 @@ nonisolated struct LiftDots: Hashable, Sendable {
         let light = history.lightIDs
         let all = history.sessions.reversed().compactMap { session in
             Self.value(session.sets, measure).map { value in
-                Dot(
-                    id: session.id, date: session.date, value: value, sets: SetLine(session.sets).text,
+                let sets = SetLine(session.sets)
+                return Dot(
+                    id: session.id, date: session.date, value: value, sets: sets.text, reps: Self.reps(sets),
                     isLight: light.contains(session.id))
             }
         }
@@ -167,6 +170,16 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case .gain, .speed, .splitTime: return nil
         }
     }
+
+    /// "8, 8, 7 reps"; nil for a day at more than one weight.
+    private static func reps(_ sets: SetLine) -> String? {
+        guard sets.groups.count == 1, let figures = sets.groups.first?.figures else { return nil }
+        return figures == "1" ? String(localized: "1 rep") : String(localized: "\(figures) reps")
+    }
+
+    /// The workout `now` was read from, the latest at that weight, so the dot that
+    /// stands out is the number the page shows.
+    var mark: Dot? { line.last { $0.value == now } }
 
     private static func shown(_ pounds: Double) -> Double {
         // As the app writes the weight, so 80 kg entered in pounds isn't 79.83.

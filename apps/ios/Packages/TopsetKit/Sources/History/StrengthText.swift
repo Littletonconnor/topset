@@ -21,17 +21,9 @@ enum StrengthText {
         return String(localized: "\(Int(percent.rounded()))% in 12 weeks")
     }
 
-    /// "9% stronger in 12 weeks"; nil for a gain too small to say.
-    static func stronger(_ percent: Double?) -> String? {
-        guard let percent, percent >= 0.5 else { return nil }
-        return String(localized: "\(Int(percent.rounded()))% stronger in 12 weeks")
-    }
-
-    /// The words on the card at the top of a lift's page, where a tap leads to the rest.
-    static func card(_ lift: LiftStanding, now: Date = .now) -> Header {
-        let header = header(lift, now: now)
-        guard lift.reading == .details else { return header }
-        return Header(title: header.title, detail: String(localized: "Add your details"))
+    /// The level on a lift's page, or what gives one, where a tap leads to the rest.
+    static func row(_ lift: LiftStanding, now: Date = .now) -> String {
+        lift.reading == .details ? String(localized: "Add your details") : header(lift, now: now).title
     }
 
     static func header(_ lift: LiftStanding, now: Date = .now) -> Header {

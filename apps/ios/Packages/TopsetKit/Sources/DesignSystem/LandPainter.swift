@@ -25,7 +25,10 @@ struct LandPainter {
     /// - Parameters:
     ///   - depth: how far down the sky goes, when land covers the rest.
     ///   - bands: its four colours, when they aren't the hour's own.
-    func sky(depth: CGFloat? = nil, bands: [Color]? = nil, in context: GraphicsContext) {
+    ///   - plate: the plate's inks, when they aren't the hour's own.
+    func sky(
+        depth: CGFloat? = nil, bands: [Color]? = nil, plate: PlateInks? = nil, in context: GraphicsContext
+    ) {
         let height = depth ?? size.height
         let colors = bands ?? light.sky
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(colors[0]))
@@ -36,7 +39,7 @@ struct LandPainter {
             let upper = colors[band].mix(with: colors[band + 1], by: 0.62)
             context.fill(edge, with: self.band(from: height * top, in: upper, colors[band + 1]))
         }
-        SunPlate(frame: sun, inks: light.plate, line: light.line).paint(in: context)
+        SunPlate(frame: sun, inks: plate ?? light.plate, line: light.line).paint(in: context)
     }
 
     /// A band of sky is a little darker along its top, so it has depth and no hard step.
