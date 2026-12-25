@@ -23,7 +23,7 @@ struct RunScreen: View {
     @State private var effort: String?
     @State private var showsAll = false
     /// The way it went; nil for a treadmill or a class, and until it is read.
-    @State private var route: RunRoute?
+    @State private var route: RouteOnMap?
     @Environment(\.recordedRoute) private var recorded
     private let words = RunningWords()
 
@@ -34,7 +34,7 @@ struct RunScreen: View {
                     run.exerciseID, title: Text(verbatim: words.title(run.exerciseID)),
                     detail: Text(verbatim: subtitle), light: TrailLight(at: run.startedAt))
                 figures
-                if let route { RouteMapCard(lines: route.coordinates, region: route.mapFrame.region) }
+                if let route { RouteMapCard(lines: route.lines, region: route.region) }
                 if !records.isEmpty {
                     HighlightRows(records.map { .init(title: $0.title, detail: $0.value, isRecord: true) })
                 }
@@ -67,8 +67,9 @@ struct RunScreen: View {
     /// The route Topset tracked, or else the one a watch or another app recorded.
     private func loadRoute() async {
         guard route == nil else { return }
-        let kept = await RunRouteFiles().load(workoutID: run.workoutID, exerciseID: run.exerciseID)
-        if let kept { route = kept } else { route = await recorded?.read(run) }
+        var found = await RunRouteFiles().load(workoutID: run.workoutID, exerciseID: run.exerciseID)
+        if found == nil { found = await recorded?.read(run) }
+        route = found.map(RouteOnMap.init)
     }
 
     private func keep(_ answer: String?) {

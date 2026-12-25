@@ -22,6 +22,8 @@ public struct RunSummaryScreen: View {
     /// Friends' trail, drawn by the caller; it takes no space without friends.
     private let trail: AnyView?
     private let unit = RunUnit(.current)
+    /// The way it went; nil for a treadmill or a class.
+    @State private var route: RouteOnMap?
 
     public init(
         entry: RunEntry, review: RunReview?, cardioReview: CardioReview? = nil,
@@ -47,7 +49,7 @@ public struct RunSummaryScreen: View {
                         format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
                     light: TrailLight(at: entry.startedAt))
                 figures
-                if let route = entry.route { RouteMapCard(lines: route.coordinates, region: route.mapFrame.region) }
+                if let route { RouteMapCard(lines: route.lines, region: route.region) }
                 if let onEffort {
                     Card {
                         EffortChoice(selected: entry.detail?.effort) {
@@ -77,6 +79,7 @@ public struct RunSummaryScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
+        .onAppear { if route == nil { route = entry.route.map(RouteOnMap.init) } }
         .cueOnAppear(review?.bests.isEmpty == false ? .newBest : .workoutDone)
     }
 
