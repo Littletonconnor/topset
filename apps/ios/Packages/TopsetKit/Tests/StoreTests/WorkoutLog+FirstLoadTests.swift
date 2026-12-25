@@ -88,7 +88,8 @@ struct WorkoutLogFirstLoadTests {
         for day in days {
             let load = together[day.dayKey]?.day.prescriptions.first?.target.loadLb
             #expect(load != nil)
-            #expect(load == book.opening([day], in: program, week: 1)[day.dayKey]?.day.prescriptions.first?.target.loadLb)
+            #expect(
+                load == book.opening([day], in: program, week: 1)[day.dayKey]?.day.prescriptions.first?.target.loadLb)
         }
     }
 
