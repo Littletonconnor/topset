@@ -2,53 +2,60 @@ import Foundation
 import Store
 import Training
 
-/// The days out on the miles chart: a dot for the runs and a dot for the walks
-/// of each, over dates that start at the first one, so a lifter who has just
-/// started never sees months of nothing. Worked out once per load off the main actor.
-nonisolated struct MilesDots: Sendable {
-    struct Dot: Identifiable, Hashable, Sendable {
+/// The days out on the miles chart: a bar for each, its walks stacked on its
+/// runs. The dates start at the first one, so a lifter who has just started
+/// never sees weeks of nothing, and go back four weeks at most, so a day's bar
+/// stays wide enough to see and touch. Worked out once per load off the main actor.
+nonisolated struct MilesDays: Sendable {
+    struct Bar: Identifiable, Hashable, Sendable {
         let id: String
         /// Noon of its day, over the day's label.
         let date: Date
         /// In miles or kilometres.
         let distance: Double
         let isWalk: Bool
+        /// The day's whole distance, on the bar at the top of its stack.
+        let total: Double?
     }
 
-    /// The fewest days across, so a first week's dots don't crowd one edge.
+    /// The fewest days across, so a first week's bars don't crowd one edge.
     static let fewestDays = 5
-    /// Up to this many days across, each one is named.
+    /// The most days across.
+    static let mostDays = 28
+    /// Up to this many days across, each one is named and has its distance over it.
     static let named = 7
 
     /// Each day out, oldest first.
     let days: [RunDay]
-    let dots: [Dot]
+    let bars: [Bar]
     /// Whole days: the start of the first to the end of today.
     let dates: ClosedRange<Date>
     let axis: MilesAxis
 
-    /// Few enough to write each distance over its dot.
-    var isFew: Bool { dots.count <= 8 && dayCount <= 14 }
-    var hasBoth: Bool { dots.contains(where: \.isWalk) && dots.contains { !$0.isWalk } }
+    var isNamed: Bool { dayCount <= Self.named }
+    var hasBoth: Bool { bars.contains(where: \.isWalk) && bars.contains { !$0.isWalk } }
     var dayCount: Int { Int((dates.upperBound.timeIntervalSince(dates.lowerBound) / 86_400).rounded()) }
 
     /// - Parameters:
     ///   - days: every day out, in any order.
-    ///   - first: the oldest day the chart may show, "2026-10-05".
-    init(_ days: [RunDay], unit: RunUnit, first: String, today: String, calendar: Calendar = .current) {
+    ///   - today: "2026-12-24", the last day across.
+    init(_ days: [RunDay], unit: RunUnit, today: String, calendar: Calendar = .current) {
+        let end = LocalDate.date(from: today) ?? .now
+        let first = LocalDate.string(for: calendar.date(byAdding: .day, value: 1 - Self.mostDays, to: end) ?? end)
         self.days = days.filter { $0.id >= first && $0.id <= today && $0.metres > 0 }.sorted { $0.id < $1.id }
-        dots = self.days.flatMap { day in
-            [(day.runMetres, false), (day.walkMetres, true)].compactMap { metres, isWalk in
+        bars = self.days.flatMap { day in
+            let total = (day.runMetres + day.walkMetres) / unit.metres
+            return [(day.runMetres, false), (day.walkMetres, true)].compactMap { metres, isWalk -> Bar? in
                 guard metres > 0 else { return nil }
-                return Dot(
+                return Bar(
                     id: day.id + (isWalk ? " walk" : " run"), date: Self.noon(day.date, calendar),
-                    distance: metres / unit.metres, isWalk: isWalk)
+                    distance: metres / unit.metres, isWalk: isWalk,
+                    total: isWalk || day.walkMetres <= 0 ? total : nil)
             }
         }
-        let end = LocalDate.date(from: today) ?? .now
         let earliest = calendar.date(byAdding: .day, value: 1 - Self.fewestDays, to: end) ?? end
         dates = ChartTicks.wholeDays(min(self.days.first?.date ?? end, earliest)...end, calendar: calendar)
-        axis = MilesAxis(longest: dots.map(\.distance).max() ?? 0)
+        axis = MilesAxis(longest: bars.compactMap(\.total).max() ?? 0)
     }
 
     /// The day out closest to where the chart is touched.
@@ -61,7 +68,7 @@ nonisolated struct MilesDots: Sendable {
 
     /// Where the dates go: under every day of a week, else at most four of them.
     func ticks(calendar: Calendar = .current) -> [Date] {
-        guard dayCount > Self.named else {
+        guard !isNamed else {
             return (0..<dayCount).compactMap {
                 calendar.date(byAdding: .day, value: $0, to: dates.lowerBound).map { Self.noon($0, calendar) }
             }
@@ -81,7 +88,7 @@ nonisolated struct MilesAxis: Equatable, Sendable {
     let lines: [Double]
     var top: Double { lines.last ?? 1 }
 
-    /// - Parameter longest: the longest dot, in miles or kilometres.
+    /// - Parameter longest: the longest day, in miles or kilometres.
     init(longest: Double) {
         let steps: [Double] = [0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 20, 50]
         let step = steps.first { longest <= $0 * 3 } ?? (longest / 300).rounded(.up) * 100
