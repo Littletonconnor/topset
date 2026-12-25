@@ -45,7 +45,7 @@ struct OwnWeek: Equatable {
         guard !since.isEmpty, from >= since else { return nil }
         let days = log.filter { $0.key >= from && $0.key <= to }.values
         return Total(
-            days: days.count(where: \.lifted), sets: Int(days.reduce(0) { $0 + $1.sets }.rounded()),
+            days: days.count { $0.lifted }, sets: Int(days.reduce(0) { $0 + $1.sets }.rounded()),
             metres: days.reduce(0) { $0 + $1.metres },
             minutes: Int((days.reduce(0) { $0 + $1.cardioSeconds } / 60).rounded()))
     }

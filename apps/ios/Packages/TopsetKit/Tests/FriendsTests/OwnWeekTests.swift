@@ -1,9 +1,9 @@
-import Contracts
 import Foundation
 import SwiftData
 import Testing
 import Training
 
+@testable import Contracts
 @testable import Friends
 @testable import Store
 
