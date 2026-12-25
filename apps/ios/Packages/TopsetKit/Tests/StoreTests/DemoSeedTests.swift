@@ -10,15 +10,18 @@ import Training
 @Suite("Demo seed")
 struct DemoSeedTests {
     let container: ModelContainer
+    /// What a seed keeps on the phone goes here, away from the other tests.
+    private let defaults: UserDefaults
 
     init() throws {
         container = try TopsetStore.makeContainer(inMemory: true)
+        defaults = try #require(UserDefaults(suiteName: "demo-seed-\(UUID().uuidString)"))
     }
 
     private var context: ModelContext { container.mainContext }
 
     private func seed(_ scenario: DemoSeed.Scenario) {
-        DemoSeed.apply(scenario.rawValue, to: context)
+        DemoSeed.apply(scenario.rawValue, to: context, defaults: defaults)
     }
 
     private func workouts() throws -> [Workout] {

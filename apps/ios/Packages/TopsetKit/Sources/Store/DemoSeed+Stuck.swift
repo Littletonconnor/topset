@@ -26,10 +26,23 @@ extension DemoSeed {
     }
 
     /// Four weeks into gaining, at close to three times the pace to aim for.
-    static func gainTooFast(in context: ModelContext, at now: Date) {
+    static func gainTooFast(in context: ModelContext, at now: Date, defaults: UserDefaults) {
         weighIns(from: now, days: 28, weekly: 1.4, in: context)
         guard let began = Calendar.iso.date(byAdding: .day, value: -28, to: now) else { return }
-        WeightGoal(.gain, startLb: 177.4, advanced: false, at: began).save(.standard)
+        WeightGoal(.gain, startLb: 177.4, advanced: false, at: began).save(defaults)
+    }
+
+    /// The bench hurt a shoulder a week ago, so an easier press stands in: Today asks whether it's better.
+    static func hurtShoulder(in context: ModelContext, at now: Date, defaults: UserDefaults) {
+        guard let hurtAt = Calendar.iso.date(byAdding: .day, value: -WayBack.days, to: now) else { return }
+        var lift = SoreLift(
+            id: "barbell-bench-press", spot: .shoulder, insteadID: "neutral-grip-dumbbell-bench-press", askAt: now)
+        let book = ProgramBook(context: context)
+        if let program = book.activeProgram() {
+            book.standIn(for: &lift, in: program, at: hurtAt)
+        }
+        lift.loadLb = 195
+        lift.save(defaults, at: now)
     }
 
     /// Every morning for `days` up to `end`, `weekly` pounds up each week.

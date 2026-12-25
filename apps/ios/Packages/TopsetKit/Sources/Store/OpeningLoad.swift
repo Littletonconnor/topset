@@ -15,6 +15,8 @@ struct OpeningLoad {
     var because: String?
     /// The reps to aim for when the load was worked out for a new range.
     private var aim: Int?
+    /// Fewer reps on the way back from something that hurt, on a lift with no weight to take off.
+    private var repShare = 1.0
 
     init(
         _ slot: SessionPlan.Slot, exercise: CatalogExercise, stats: ExerciseStats?, gym: GymInput, on date: Date,
@@ -39,6 +41,15 @@ struct OpeningLoad {
         let isRule = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil
         because = isRule ? fit?.because ?? stats?.because : first
         aim = loadLb == fit?.loadLb ? fit?.reps : nil
+        // On the way back from something that hurt, its own steps set the weight.
+        if let back = SoreLift.step(exercise, gym: gym, in: log, on: date) {
+            let lighter = [back.loadLb, slot.loadPct < 0 ? loadLb : nil].compactMap { $0 }.min()
+            loadLb = lighter ?? loadLb
+            because = back.because
+            repShare = back.share
+            aim = nil
+            return
+        }
         // Weeks away: the first load back is lighter, and says why.
         guard let base = loadLb, let last = stats?.lastPerformedAt else { return }
         let back = SessionStart.afterLayoff(
@@ -50,11 +61,23 @@ struct OpeningLoad {
         aim = nil
     }
 
+    /// The same sets with a share of their reps.
+    static func fewer(_ rows: [Prefill.Row], share: Double) -> [Prefill.Row] {
+        rows.map { row in
+            var fewer = row
+            fewer.reps = row.reps.map { WayBack.reps(from: $0, share: share) }
+            return fewer
+        }
+    }
+
     /// The rows the lift opens with: last time's reps at last time's load,
     /// or, at another range than last time's, reps that fit today's.
     func rows(_ plan: PrescriptionInput, stats: ExerciseStats?) -> [Prefill.Row] {
         let rows = Prefill.workingSets(
             sets: plan.sets, reps: plan.reps, loadLb: loadLb, last: stats?.lastSets ?? [])
+        if repShare < 1 {
+            return Self.fewer(rows, share: repShare)
+        }
         guard let reps = plan.reps, let stats, stats.nextReps != reps else { return rows }
         return rows.map { row in
             var fitted = row

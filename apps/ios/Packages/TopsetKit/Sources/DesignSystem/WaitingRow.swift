@@ -10,11 +10,24 @@ public struct WaitingItem: Identifiable {
     /// The pill's one word: "See", "Review", "Answer".
     public let button: String
     let mark: AnyView
+    /// A plain no beside a question's pill.
+    let decline: Decline?
     let open: () -> Void
+
+    /// A no that is worth a tap of its own: "No", and what it does.
+    public struct Decline {
+        let title: String
+        let action: () -> Void
+
+        public init(_ title: String, action: @escaping () -> Void) {
+            self.title = title
+            self.action = action
+        }
+    }
 
     /// - Parameter mark: who or what it is from, drawn at `WaitingRow.mark` points square.
     public init(
-        id: String, title: String, detail: String, button: String, mark: some View,
+        id: String, title: String, detail: String, button: String, mark: some View, decline: Decline? = nil,
         open: @escaping () -> Void
     ) {
         self.id = id
@@ -23,6 +36,7 @@ public struct WaitingItem: Identifiable {
         self.button = button
         self.open = open
         self.mark = AnyView(mark)
+        self.decline = decline
     }
 }
 
@@ -57,7 +71,10 @@ public struct WaitingRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             if !stacked { Spacer(minLength: Space.s2) }
-            Button(item.button, action: item.open).buttonStyle(.pillProminent)
+            HStack(spacing: Space.s2) {
+                Button(item.button, action: item.open).buttonStyle(.pillProminent)
+                if let decline = item.decline { Button(decline.title, action: decline.action).buttonStyle(.pill) }
+            }
         }
         .padding(.vertical, stacked ? Space.s4 : Space.s2)
         .padding(.leading, Space.s4)
@@ -65,7 +82,7 @@ public struct WaitingRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .onTapGesture(perform: item.open)
-        // One element: the row reads as its text, and its one action is the button.
+        // One element: the row reads as its text, and its buttons are its actions.
         .accessibilityElement(children: .combine)
     }
 }

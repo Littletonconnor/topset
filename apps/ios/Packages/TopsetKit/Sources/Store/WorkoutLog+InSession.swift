@@ -24,8 +24,8 @@ extension WorkoutLog {
         guard !coming.isEmpty, !later.contains(where: \.isLogged) else { return nil }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         var progress = Self.progress(before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout))
-        // A lighter session stays light: an easy set there is the plan.
-        progress.learning = learning && !workout.deload
+        // A lighter session, or a lift coming back from something that hurt, stays light: an easy set is the plan.
+        progress.learning = learning && !workout.deload && !SoreLift.resting(defaults).contains(exercise.exerciseID)
         let next = InSession.nextSetLoad(
             after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
             progress: progress,

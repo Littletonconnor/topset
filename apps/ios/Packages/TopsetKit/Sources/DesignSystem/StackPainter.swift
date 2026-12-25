@@ -9,6 +9,8 @@ struct StackPainter {
     let easy: Set<Int>
     /// The block hasn't started: every plate to come shows faintly.
     let isAhead: Bool
+    /// Stacks still to come, whose plates show faintly.
+    var ahead: Set<Int> = []
     let light: TrailLight
 
     private var size: CGSize { shape.size }
@@ -74,14 +76,16 @@ struct StackPainter {
                 Gradient(colors: isFull ? inks : inks.map { $0.mix(with: light.line, by: 0.4) }),
                 startPoint: CGPoint(x: middle - 2, y: 0), endPoint: CGPoint(x: middle + 2, y: 0)))
         for place in 0..<(isAhead ? shape.planned : count) {
-            plate(shape.plate(week: week, place: place, easy: easy.contains(week)), in: context)
+            plate(
+                shape.plate(week: week, place: place, easy: easy.contains(week)),
+                isFaint: isAhead || ahead.contains(week), in: context)
         }
     }
 
     /// A plate on its side, with light along its top edge and shade along its bottom one.
-    private func plate(_ rect: CGRect, in context: GraphicsContext) {
+    private func plate(_ rect: CGRect, isFaint: Bool, in context: GraphicsContext) {
         let outline = Path(roundedRect: rect, cornerRadius: min(4.5, rect.height * 0.36))
-        guard !isAhead else {
+        guard !isFaint else {
             context.fill(outline, with: .color(light.rim.opacity(0.45)))
             return
         }

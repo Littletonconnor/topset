@@ -25,6 +25,8 @@ public enum DemoSeed {
         case stuck
         /// week3 with four weeks of a weight goal behind them, gaining too fast: Today and Body say what to eat.
         case gaining
+        /// The same lifter a week after the bench hurt their shoulder, with an easier lift standing in.
+        case sore
         /// Setup just finished: a program that starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
@@ -57,7 +59,9 @@ public enum DemoSeed {
 
     /// Seeds an empty phone. A phone with a lifter on it is left alone, and
     /// a name that isn't a scenario does nothing.
-    public static func apply(_ name: String, to context: ModelContext, now: Date = .now) {
+    public static func apply(
+        _ name: String, to context: ModelContext, now: Date = .now, defaults: UserDefaults = .standard
+    ) {
         guard let scenario = Scenario(rawValue: name), Profile(context: context).current() == nil else { return }
         let began = Date.now
         let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
@@ -68,7 +72,7 @@ public enum DemoSeed {
         // Health's page comes after a first workout, and these lifters are past theirs.
         profile.preferences(of: athlete).askedForHealth = true
         switch scenario {
-        case .week3, .kilograms, .midWorkout, .friends, .fullBar, .gaining:
+        case .week3, .kilograms, .midWorkout, .friends, .fullBar, .gaining, .sore:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
         case .lastWeek:
@@ -93,7 +97,8 @@ public enum DemoSeed {
             logRuns(in: context, at: now)
         }
         addFriends(for: scenario, in: context, at: now)
-        if scenario == .gaining { gainTooFast(in: context, at: now) }
+        if scenario == .gaining { gainTooFast(in: context, at: now, defaults: defaults) }
+        if scenario == .sore { hurtShoulder(in: context, at: now, defaults: defaults) }
         if scenario == .kilograms {
             profile.setUnits(.kilograms, for: athlete)
         }

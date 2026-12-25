@@ -6,7 +6,7 @@ import Training
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
 /// and its long press, kept short and flat, with no menu inside it and no
 /// label long enough to wrap: History, Note and Swap in a labelled row on
-/// top; How to do it, on every lift but the lifter's own, and Why
+/// top; This hurts; How to do it, on every lift but the lifter's own, and Why
 /// this weight, when Topset has a reason for today's load; Sets…, which
 /// names today's set style and opens the Sets sheet (style, warm-up,
 /// superset, added weight), and Edit in program; then Remove, whose question also offers to skip the rest when
@@ -21,6 +21,8 @@ struct ExerciseMenu: View {
         /// Opens why today's load is what it is.
         let why: () -> Void
         let swap: () -> Void
+        /// Opens where it hurts, and the lift to do instead.
+        let hurts: () -> Void
         let note: () -> Void
         /// Opens the Sets sheet: style, warm-up, superset and added weight.
         let sets: () -> Void
@@ -49,6 +51,7 @@ struct ExerciseMenu: View {
                 .disabled(!canSwap)
         }
         Section {
+            Button("This hurts", systemImage: "bandage", action: actions.hurts)
             if hasCues {
                 Button("How to do it", systemImage: "list.bullet", action: actions.howTo)
             }
