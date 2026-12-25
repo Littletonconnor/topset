@@ -11,10 +11,16 @@ public enum LiftTrendQuery {
     public static func load(since start: Date, from container: ModelContainer) async -> [String: LiftTrend] {
         let context = ModelContext(container)
         let interval = DateInterval(start: start, end: .distantFuture)
-        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
+        // Three reads however many workouts there are: walking each workout's lifts and sets reads the store
+        // once for every one of them, hundreds of times over six months.
+        var finished = WorkoutQuery.completed(in: interval)
+        finished.relationshipKeyPathsForPrefetching = [\.exercises]
+        let workouts = Diagnostics.attempt { try context.fetch(finished) } ?? []
+        let logged = WorkoutQuery.logged(
+            Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? [])
         let rows = workouts.flatMap { workout in
             workout.orderedExercises.compactMap { exercise -> LiftTrend.Entry? in
-                let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+                let sets = (logged[exercise.persistentModelID] ?? []).map(\.input)
                 guard !sets.isEmpty else { return nil }
                 return LiftTrend.Entry(
                     exerciseID: exercise.exerciseID, workoutID: workout.id, date: workout.startedAt, sets: sets)

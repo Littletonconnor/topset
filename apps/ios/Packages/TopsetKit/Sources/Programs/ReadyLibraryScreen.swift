@@ -63,6 +63,7 @@ extension ReadyPrograms.Shelf {
         case .allOver: "Muscle all over"
         case .stronger: "Get stronger"
         case .oneArea: "One area first"
+        case .sport: "For your sport"
         case .short: "Short on time"
         case .atHome: "At home"
         }

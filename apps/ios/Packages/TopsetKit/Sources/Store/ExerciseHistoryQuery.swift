@@ -9,15 +9,19 @@ public enum ExerciseHistoryQuery {
     @concurrent
     public static func load(_ exerciseID: String, from container: ModelContainer) async -> ExerciseHistory {
         let context = ModelContext(container)
-        let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
+        // Three reads however long the history is: walking each row's workout and sets reads the store twice a session.
+        var descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
+        descriptor.relationshipKeyPathsForPrefetching = [\.workout]
         let rows = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
+        let logged = WorkoutQuery.logged(
+            Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(of: exerciseID)) } ?? [])
         let exercise = Catalog.exercise(exerciseID)
         let traits =
             exercise?.traits
             ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
         let workouts: [(id: String, date: Date, sets: [SetInput])] = rows.compactMap { row in
             guard let workout = row.workout, workout.status == .completed else { return nil }
-            let sets = row.orderedSets.filter(\.isLogged).map(\.input)
+            let sets = (logged[row.persistentModelID] ?? []).map(\.input)
             return sets.isEmpty ? nil : (workout.id, workout.startedAt, sets)
         }
         return ExerciseHistory(

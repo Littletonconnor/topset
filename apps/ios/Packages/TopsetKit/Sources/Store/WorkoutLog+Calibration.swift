@@ -91,13 +91,15 @@ extension WorkoutLog {
                 histories[id] = Array(own.prefix(known.ownLimit))
                 continue
             }
-            histories[id] = ExerciseStatsQuery.exposures(of: id, before: started, in: context).map(\.exposure)
+            let read = { ExerciseStatsQuery.exposures(of: id, before: started, in: context).map(\.exposure) }
+            histories[id] = firstReads?.exposures(of: id, read) ?? read()
         }
         let athlete = Profile(context: context).current()
         let lifter = CalibrationLifter(
             experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
             bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
-            nearFailureSessions: known.nearFailure ?? nearFailureSessions(),
+            nearFailureSessions: known.nearFailure ?? firstReads?.nearFailure { nearFailureSessions() }
+                ?? nearFailureSessions(),
             ratingOffset: known.offset ?? knownOffset(before: started))
         return Calibrate.many(
             [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,
@@ -133,6 +135,7 @@ extension WorkoutLog {
             predicate: #Predicate { $0.completedAt != nil && ($0.rpe ?? 0) >= 9 },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
         descriptor.fetchLimit = Self.nearFailureScan
+        descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
         let sets = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return min(Set(sets.compactMap { $0.exercise?.workout?.id }).count, Self.nearFailureCap)
     }

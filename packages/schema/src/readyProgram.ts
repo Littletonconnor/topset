@@ -32,7 +32,7 @@ const Program = z.strictObject({
   /** General trains every muscle on fewer sets, for a short week or short workouts. */
   goal: z.enum(["strength", "muscle", "general"]),
   /** Where the library lists it. */
-  shelf: z.enum(["all_over", "stronger", "one_area", "short", "at_home"]),
+  shelf: z.enum(["all_over", "stronger", "one_area", "sport", "short", "at_home"]),
   /** The exercise whose drawing stands for it. */
   picture: z.string().min(1),
   summary: z.string().min(1).max(140),

@@ -33,6 +33,8 @@ public struct ProgramsScreen: View {
     /// The program the last 4 weeks make, built off the main actor as the tab
     /// opens, so From your last 4 weeks shows only when there is one and opens at once.
     @State var historyPlan: ProgramSpec?
+    /// What that program was last made from.
+    @State var historyPlanMark: PhoneMark?
     @Environment(\.modelContext) var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`

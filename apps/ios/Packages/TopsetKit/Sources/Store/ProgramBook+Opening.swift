@@ -29,6 +29,14 @@ public struct OpeningDay: Equatable, Sendable {
 }
 
 extension ProgramBook {
+    /// The same book, for opening several days or weeks at one moment: what
+    /// their first loads share is read once.
+    public func readingOnce() -> ProgramBook {
+        var book = self
+        book.firstReads = FirstLoadReads()
+        return book
+    }
+
     /// One day as its workout would open in the week `date` falls in.
     /// - Parameter allSets: in an easy week, the lifter wants the whole workout, not two sets of each lift.
     public func opening(
@@ -70,7 +78,7 @@ extension ProgramBook {
         let lifts = Set(plans.flatMap { $0.1.slots.map(\.prescription.exerciseID) })
         let stats = ExerciseStatsQuery.stats(for: lifts, in: context)
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
-        let log = WorkoutLog(context: context)
+        let log = WorkoutLog(context: context).readingOnce(firstReads ?? FirstLoadReads())
         return Dictionary(
             plans.map { day, plan in
                 var opened = day

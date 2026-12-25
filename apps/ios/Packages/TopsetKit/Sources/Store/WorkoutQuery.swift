@@ -51,6 +51,25 @@ public enum WorkoutQuery {
         )
     }
 
+    /// Every set ever done of one exercise, in one read.
+    public static func sets(of exerciseID: String) -> FetchDescriptor<WorkoutSet> {
+        FetchDescriptor<WorkoutSet>(
+            predicate: #Predicate { set in set.exercise.flatMap { $0.exerciseID == exerciseID } == true },
+            sortBy: [SortDescriptor(\.position)]
+        )
+    }
+
+    /// Logged sets by the exercise they belong to, in planned order: what
+    /// `sets(in:)` and `sets(of:)` read, ready to look up.
+    public static func logged(_ sets: [WorkoutSet]) -> [PersistentIdentifier: [WorkoutSet]] {
+        var grouped: [PersistentIdentifier: [WorkoutSet]] = [:]
+        for set in sets where set.isLogged {
+            guard let exercise = set.exercise?.persistentModelID else { continue }
+            grouped[exercise, default: []].append(set)
+        }
+        return grouped
+    }
+
     /// Finished workouts on one local day ("2026-12-12"), earliest first, for
     /// History's day sheet.
     public static func completed(onDay localDate: String) -> FetchDescriptor<Workout> {

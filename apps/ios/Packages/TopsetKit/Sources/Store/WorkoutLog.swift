@@ -18,6 +18,8 @@ public struct WorkoutLog {
     let routes: RunRouteFiles
     /// The changes of the tap under way; nil outside `asOne`, where each change saves itself.
     var gathering: Gathering?
+    /// What the lifts of one day read alike for their first loads; nil when each reads for itself.
+    var firstReads: FirstLoadReads?
 
     public init(
         context: ModelContext, defaults: UserDefaults = .standard, routes: RunRouteFiles = RunRouteFiles()

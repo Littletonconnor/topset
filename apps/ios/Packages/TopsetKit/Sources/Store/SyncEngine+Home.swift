@@ -31,6 +31,7 @@ extension SyncEngine {
     /// Copies the server's insights and blocks to the phone, and on a phone
     /// with no layout yet (a new install) takes the one another phone sent.
     func pullHome(using api: TopsetAPI, now: Date) async throws {
+        async let goals = api.goals()
         let list = try await api.insights()
         let unsent = Set(
             (Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<HomeInsightEvent>()) } ?? []).map(\.insightID)
@@ -50,7 +51,8 @@ extension SyncEngine {
             modelContext.delete(insight)
         }
         takeBlocks(list.suppressions)
-        try await pullLayoutAndGoals(using: api, now: now)
+        try await pullLayout(using: api, now: now)
+        takeGoals(try await goals, now: now)
         save()
     }
 
@@ -69,12 +71,15 @@ extension SyncEngine {
         for block in local where !live.contains(block.id) { modelContext.delete(block) }
     }
 
-    private func pullLayoutAndGoals(using api: TopsetAPI, now: Date) async throws {
+    private func pullLayout(using api: TopsetAPI, now: Date) async throws {
         if fetchOne(HomeLayoutState.self, id: HomeLayoutState.rowID) == nil, let record = try await api.homeLayout() {
             modelContext.insert(HomeLayoutState(record: record, at: now))
         }
+    }
+
+    private func takeGoals(_ records: [LifterGoalRecord], now: Date) {
         let known = Set((Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<LifterGoal>()) } ?? []).map(\.id))
-        for record in try await api.goals() where !known.contains(record.id.rawValue) {
+        for record in records where !known.contains(record.id.rawValue) {
             modelContext.insert(LifterGoal(record, at: now))
         }
     }

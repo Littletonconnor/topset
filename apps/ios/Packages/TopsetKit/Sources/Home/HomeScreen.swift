@@ -46,6 +46,8 @@ public struct HomeScreen: View {
     @AppStorage("home.monthChallenge.size") var monthSize = MonthChallenge.Size.challenging.rawValue
     @State var data = HomeData()
     @State var built = false
+    /// What each of Today's reads was last worked out from.
+    @State var marks = HomeMarks()
     @State var sheet: HomeSheet?
     /// Your progress on Today, and What changed behind See all: worked out when
     /// what they draw changes, never in `body`.
@@ -194,9 +196,9 @@ public struct HomeScreen: View {
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
-            .task(id: rebuildKey) { await rebuild() }
-            .task(id: ownSetsKey) { ownSets = await OwnSetsReader.due(in: context.container, at: now) }
-            .task(id: maxStepsKey) { maxSteps = await MaxSteps.due(in: context.container, at: now) }
+            .task(id: rebuildKey) { await once(\.rebuild, for: rebuildKey) { await rebuild() } }
+            .task(id: ownSetsKey) { await once(\.ownSets, for: ownSetsKey) { await readOwnSets() } }
+            .task(id: maxStepsKey) { await once(\.maxSteps, for: maxStepsKey) { await readMaxSteps() } }
             .onChange(of: recapsOpened) { highlights = found() }
             .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
@@ -207,8 +209,6 @@ public struct HomeScreen: View {
         // On the stack, so Your progress opens the same sheets Today does.
         .sheet(item: $sheet) { content(for: $0) }
     }
-
-    var activeProgram: Store.Program? { programs.first { $0.status == .active } }
 }
 
 #Preview {
