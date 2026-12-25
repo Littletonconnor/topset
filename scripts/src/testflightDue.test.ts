@@ -44,11 +44,24 @@ describe("decideUpload", () => {
     expect(decideUpload(main({ changesBetween: () => [] })).kind).toBe("wait");
   });
 
-  test("waits two hours after the last upload started, even one that failed", () => {
+  test("waits two hours after the last upload started, even one that failed, while more is coming", () => {
     const failed: Upload = { commit: "broken", startedAt: hoursAgo(1.9), state: "failed" };
-    expect(decideUpload(main({ uploads: [failed, uploaded] })).kind).toBe("wait");
+    expect(decideUpload(main({ tested: "middle", uploads: [failed, uploaded] })).kind).toBe("wait");
     const earlier: Upload = { ...failed, startedAt: hoursAgo(2) };
-    expect(decideUpload(main({ uploads: [earlier, uploaded] })).kind).toBe("upload");
+    expect(decideUpload(main({ tested: "middle", uploads: [earlier, uploaded] })).kind).toBe("upload");
+  });
+});
+
+describe("decideUpload, when it looks again", () => {
+  test("uploads a tested commit with every change at once, however recent the last upload", () => {
+    const recent: Upload = { ...uploaded, startedAt: hoursAgo(0.5) };
+    expect(decideUpload(main({ uploads: [recent] }))).toMatchObject({ kind: "upload", commit: "new" });
+  });
+
+  test("keeps an untested commit two hours from the last upload", () => {
+    const recent: Upload = { ...uploaded, startedAt: hoursAgo(1) };
+    const waited = untested(9);
+    expect(decideUpload({ ...waited, uploads: [recent, { ...uploaded, startedAt: hoursAgo(10) }] }).kind).toBe("wait");
   });
 
   test("waits for an upload that is still running, however old", () => {
