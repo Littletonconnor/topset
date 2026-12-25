@@ -168,7 +168,12 @@ struct AppTabs: View {
             open(link)
         }
         .onChange(of: workout?.id) {
-            if workout != nil { minimized = nil } else { freshenNow() }
+            if workout != nil {
+                minimized = nil
+                WorkoutReminders.dropLater()
+            } else {
+                freshenNow()
+            }
             openPendingImport()
         }
         .onChange(of: minimized?.status) { dropFinishedElsewhere() }

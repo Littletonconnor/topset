@@ -5,6 +5,7 @@ import Proposals
 import Settings
 import Store
 import SwiftUI
+import UIKit
 
 /// Where each feature's routes lead: a tab, a sheet or the live workout.
 extension AppTabs {
@@ -43,12 +44,23 @@ extension AppTabs {
         case .maxSteps(let steps): sheet = .maxSteps(steps)
         case .recap(let period): sheet = .recap(period)
         case .firstMonth: sheet = .firstMonth
+        case .remindMe: remindMe()
         case .newProgram(let start):
             selection = .programs
             switch start {
             case .forMe: programStart = .forMe
             case .ask: programStart = .ask
             }
+        }
+    }
+
+    /// Reminders on, once iOS allows them; after an earlier no, only the Settings app can.
+    private func remindMe() {
+        Task {
+            guard await !WorkoutReminders.turnOn(in: context, permissions: permissions),
+                let url = URL(string: UIApplication.openNotificationSettingsURLString)
+            else { return }
+            await UIApplication.shared.open(url)
         }
     }
 

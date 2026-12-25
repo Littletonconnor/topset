@@ -87,6 +87,8 @@ public struct HomeScreen: View {
     @State var weight: WeightAsk?
     /// A lift that hurt a week ago, until the lifter says whether it's better.
     @State var sore: SoreLift?
+    /// When the lifter usually starts, while Today asks whether to remind them.
+    @State var reminderAsk: UsualStart?
     /// The number of sets a muscle did best on, when the program is on another.
     @State var ownSets: OwnSetsFind?
     /// When the lifter last answered that, so its row leaves Today.
