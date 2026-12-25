@@ -1,8 +1,9 @@
 import Contracts
 import Foundation
-import Store
 import SwiftData
 import Testing
+
+@testable import Store
 
 extension ProgramBookTests {
     /// The day opens at the loads a workout started now fills in.
@@ -36,6 +37,12 @@ extension ProgramBookTests {
         let start = try #require(Calendar.current.date(byAdding: .day, value: -35, to: Self.thisMonday))
         let program = book.start(Self.plan, startOn: start)
         let day = try #require(program.current?.plan.days.first)
+        // Trained last week: two weeks without a workout would be a break, which starts easy instead.
+        let last = Workout(name: day.name, startedAt: .now.addingTimeInterval(-7 * 86_400))
+        last.programID = program.id
+        last.dayKey = day.dayKey
+        last.status = .completed
+        container.mainContext.insert(last)
         nextLoad(200, for: "barbell-bench-press")
         let opened = book.opening(day, in: program)
         #expect(opened.isDeload)

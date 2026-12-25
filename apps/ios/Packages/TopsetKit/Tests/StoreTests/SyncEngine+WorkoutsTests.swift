@@ -116,8 +116,8 @@ struct SyncEngineWorkoutsTests {
 
     private var api: TopsetAPI { TopsetAPI(baseURL: URL(filePath: "/"), token: "dev", transport: account) }
 
-    private func sync(_ phone: Phone) async {
-        _ = await phone.engine.drain(using: api, athleteID: athlete)
+    private func sync(_ phone: Phone, at now: Date = .now) async {
+        _ = await phone.engine.drain(using: api, athleteID: athlete, now: now)
     }
 
     /// The first phone starts bench, logs one set and sends it; the second signs in and picks it up running.
@@ -205,10 +205,10 @@ struct SyncEngineWorkoutsTests {
         overwritten.exercises[0].sets.removeLast()
         account.store(overwritten)
         await first.engine.forgetAgreed(id)
-        try await first.engine.pullRecent(using: api, now: .now.addingTimeInterval(16 * 60))
-        #expect(first.reps == [[8, 7]])
-        #expect(first.queued == 1)
-        await sync(first)
+        let later = Date.now.addingTimeInterval(16 * 60)
+        try await first.engine.pullRecent(using: api, now: later)
+        #expect(first.reps == [[8, 7]] && first.queued == 1)
+        await sync(first, at: later)
         #expect(account.session(id)?.exercises.flatMap(\.sets).count == 2)
     }
 
