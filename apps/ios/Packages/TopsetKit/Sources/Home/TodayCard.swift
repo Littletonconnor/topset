@@ -26,8 +26,6 @@ struct TodayCard: View {
     var opening: OpeningDay?
     /// The workout cut to the time the lifter picked, in place of the whole one.
     var short: ShortWorkout?
-    /// The times to pick from, under Start.
-    var time: ShortTime?
     /// Two sets of each lift or all of them, under Start after time away.
     var easy: EasySets?
     /// The set to beat, under its lift in the lineup.
@@ -158,7 +156,8 @@ struct TodayCard: View {
     @ViewBuilder
     private var buttons: some View {
         if !Self.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: hasAI, time: time, easy: easy, onRoute: onRoute).padding(.top, Space.s4)
+            TodayActions(today: today, hasAI: hasAI, minutes: short?.minutes, easy: easy, onRoute: onRoute)
+                .padding(.top, Space.s4)
         }
     }
 
