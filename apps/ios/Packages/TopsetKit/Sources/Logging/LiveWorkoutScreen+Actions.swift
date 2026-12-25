@@ -68,6 +68,8 @@ extension LiveWorkoutScreen {
     func askToFinish() {
         // The guide's next page is Workout complete.
         if let practice { return practice.onNext() }
+        // A number typed and not yet logged is still the set's.
+        putKeypadAway()
         let progress = WorkoutProgress(workout)
         if !WorkoutLog.hasWorkingSet(in: workout) {
             confirmingDiscard = true

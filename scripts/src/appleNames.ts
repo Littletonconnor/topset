@@ -95,6 +95,7 @@ export const APPLE_TYPES: Readonly<Record<string, readonly string[]>> = {
 /** Apple's members that a file has used without their module. The first module named is the one to import. */
 export const APPLE_MEMBERS: readonly { readonly use: RegExp; readonly modules: readonly string[] }[] = [
   { use: /\.modelContext\b/, modules: ["SwiftData"] },
+  { use: /\.categoryIdentifier\b/, modules: ["UserNotifications"] },
   { use: /\.(?:formatted|precision|fractionLength)\(/, modules: ["Foundation", "SwiftUI"] },
   { use: /\.boundingRect\b|\bPath\s*[({]/, modules: SHOWS_VIEWS },
 ];

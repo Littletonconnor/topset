@@ -391,9 +391,10 @@ MacroFactor).
      takes at most three. Log a set within 50 ms, resume within 150 ms.
    - Log the next set from the Lock Screen Live Activity without unlocking.
    - A UI test logs every exercise type (weight, bodyweight, timed, carry,
-     cardio, assisted), a superset and warm-ups.
+     cardio, assisted), a superset and warm-ups (`LiveWorkoutJourneyTests`,
+     in `pnpm ios:journey`).
    - Kill the app mid-set in airplane mode: it reopens on the same lift and
-     set, with nothing lost.
+     set, with nothing lost (the same tests).
    - Swiping between lifts, rest timer, ⋯ menu, keypad and summary each meet
      the bar.
    - Needs Connor: OK each canvas change; log three real workouts on

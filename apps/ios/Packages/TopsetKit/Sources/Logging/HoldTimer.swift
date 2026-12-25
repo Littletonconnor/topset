@@ -3,9 +3,11 @@ import Foundation
 /// The hold timer in a set row: tap the check on a plank and a 3-2-1
 /// lead-in runs in the time cell, then the cell counts up, filling toward
 /// the planned time; a tap on the stop square logs what was held.
-struct HoldTimer: Equatable {
+struct HoldTimer: Codable, Equatable {
     /// Seconds of lead-in before the hold counts, to get into position.
     static let leadIn: TimeInterval = 3
+    /// The longest a hold is taken as real when the workout opens again on it.
+    static let longest: TimeInterval = 10 * 60
 
     /// The set being held (its id).
     let setID: String

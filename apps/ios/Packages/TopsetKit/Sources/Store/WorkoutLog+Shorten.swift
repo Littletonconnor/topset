@@ -106,7 +106,9 @@ extension WorkoutLog {
             order.insert(lift, at: index)
         }
         for deleted in cut.sets
-        where deleted.exercise.workout != nil && !deleted.exercise.sets.contains(where: { $0.id == deleted.id }) {
+        where !deleted.exercise.isGone && deleted.exercise.workout != nil
+            && !deleted.exercise.sets.contains(where: { $0.id == deleted.id })
+        {
             insertSet(deleted.remade(), into: deleted.exercise)
         }
         for lift in order {
