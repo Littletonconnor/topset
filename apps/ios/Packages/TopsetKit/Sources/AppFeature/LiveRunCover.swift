@@ -27,6 +27,8 @@ final class LiveRun {
     /// Nil while the 3-2-1 counts down.
     var tracker: RunTracker?
     var saved: RunEntry?
+    /// The way it went, made once as it ends so the summary opens with its map.
+    var route: RouteOnMap?
     var review: RunReview?
     /// How a row or a ride compares with the last few, which have no mile time or records.
     var cardioReview: CardioReview?
@@ -72,7 +74,7 @@ private struct LiveRunFlow: View {
         Group {
             if let saved = run.saved {
                 RunSummaryScreen(
-                    entry: saved, review: run.review, cardioReview: run.cardioReview,
+                    entry: saved, route: run.route, review: run.review, cardioReview: run.cardioReview,
                     onFix: run.takesDistance ? { fix(to: $0) } : nil,
                     onEffort: run.activity.isOnFoot ? nil : { setEffort($0) },
                     trail: run.activity.isOnFoot ? AnyView(TrailAfterRun(metres: saved.metres)) : nil,
@@ -112,6 +114,7 @@ private struct LiveRunFlow: View {
             return
         }
         run.workout = workout
+        run.route = entry.route.map(RouteOnMap.init)
         compare(entry, in: workout)
         run.saved = entry
     }
