@@ -208,17 +208,6 @@ public struct HomeScreen: View {
         .sheet(item: $sheet) { content(for: $0) }
     }
 
-    @ViewBuilder
-    private var headerButtons: some View {
-        MoreMenu {
-            Button("Cardio", systemImage: "figure.mixed.cardio") { onRoute(.trackRun) }
-            Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
-            if !connections.isEmpty {
-                Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
-            }
-        }
-    }
-
     var activeProgram: Store.Program? { programs.first { $0.status == .active } }
 }
 

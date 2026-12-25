@@ -228,7 +228,7 @@ included, without finding anything he wants fixed.** In this order:
 
 - [ ] 🤖 Hold the live workout, then Today, History and Programs, to the
       feature-ready bar (Outcomes 1, 4, 5 and 6).
-- [x] 🤖 "I have 25 minutes": Short on time under Start cuts today's workout,
+- [x] 🤖 "I have 25 minutes": Short on time in Today's ⋯ cuts today's workout,
       and the clock cuts a running one, to two sets of the lifts that matter most.
 - [x] 🤖 A missed day can be moved, joined to another day or skipped, in one
       tap on Today, or by holding any day of this week in the program.

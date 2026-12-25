@@ -3,14 +3,26 @@ import Store
 import SwiftUI
 import Training
 
-/// What stands around Today's card: its Start at the largest text sizes, what a
+/// What stands around Today's card: its ⋯, its Start at the largest text sizes, what a
 /// new lifter can do next, and the quiet line while workouts come back.
 extension HomeScreen {
+    /// Today's ⋯. Short on time waits here, so the card ends at its one Start.
+    var headerButtons: some View {
+        MoreMenu {
+            if running.isEmpty, let shortTime { ShortTimeMenu(time: shortTime) }
+            Button("Cardio", systemImage: "figure.mixed.cardio") { onRoute(.trackRun) }
+            Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
+            if !connections.isEmpty {
+                Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
+            }
+        }
+    }
+
     var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
             isEasyWeek: data.program?.isEasy == true, hasAI: !connections.isEmpty, opening: opening,
-            short: short.workout, time: shortTime, easy: easySets, beat: beat, bar: bar, onRoute: onRoute
+            short: short.workout, easy: easySets, beat: beat, bar: bar, onRoute: onRoute
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
@@ -32,9 +44,12 @@ extension HomeScreen {
     @ViewBuilder
     var pinnedStart: some View {
         if built, running.isEmpty, TodayCard.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: !connections.isEmpty, time: shortTime, easy: easySets, onRoute: onRoute)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
+            TodayActions(
+                today: today, hasAI: !connections.isEmpty, minutes: short.workout?.minutes, easy: easySets,
+                onRoute: onRoute
+            )
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
         }
     }
 

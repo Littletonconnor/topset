@@ -9,20 +9,19 @@ import SwiftUI
 struct TodayActions: View {
     let today: HomeToday
     let hasAI: Bool
-    /// Short on time, under Start on a day with a workout to do.
-    var time: ShortTime?
+    /// The time picked for today's workout, or nil for all of it.
+    var minutes: Int?
     /// Two sets of each lift or all of them, under Start after time away.
     var easy: EasySets?
     let onRoute: (HomeRoute) -> Void
 
     var body: some View {
-        let main = Self.main(today, minutes: time?.minutes, easy: easy)
+        let main = Self.main(today, minutes: minutes, easy: easy)
         let links = Self.links(today, hasAI: hasAI)
         VStack(spacing: Space.s1) {
             CardButton(verbatim: main.title, main.isPlanned ? .filled : .tinted, systemImage: main.systemImage) {
                 onRoute(main.route)
             }
-            if let time { timeMenu(time) }
             if let easy { allSets(easy) }
             if !links.isEmpty {
                 HStack(spacing: Space.s5) {
@@ -55,37 +54,6 @@ struct TodayActions: View {
         }
         .buttonStyle(.plain)
         .padding(.top, Space.s1)
-    }
-
-    /// A native menu of times; the card shows what stays as soon as one is picked.
-    private func timeMenu(_ time: ShortTime) -> some View {
-        Menu {
-            Picker(
-                "How long do you have?",
-                selection: Binding(get: { time.minutes }, set: { minutes in time.pick(minutes) })
-            ) {
-                Text("Full workout").tag(Int?.none)
-                ForEach(time.choices, id: \.self) { Text("\($0) min").tag(Int?.some($0)) }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            HStack(spacing: Space.s2) {
-                Image(systemName: "clock")
-                if let minutes = time.minutes {
-                    Text("\(minutes) min")
-                    Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
-                } else {
-                    Text("Short on time")
-                }
-            }
-            .font(.topsetCallout.weight(.semibold))
-            .foregroundStyle(Palette.accentText)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-            .contentShape(.rect)
-        }
-        .padding(.top, Space.s1)
-        .accessibilityLabel(Text("Short on time"))
-        .accessibilityValue(Text(verbatim: time.minutes.map { "\($0) min" } ?? String(localized: "Full workout")))
     }
 }
 
