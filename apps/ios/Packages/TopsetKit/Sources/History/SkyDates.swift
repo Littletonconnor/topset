@@ -2,7 +2,7 @@ import Foundation
 
 /// The dates under a lift's dots: the first and the last while there are few,
 /// then the months, so each label has something over it.
-nonisolated struct SkyDates: Equatable {
+nonisolated struct SkyDates: Equatable, Sendable {
     /// "Nov 9" under the first dot; nil when one day is all there is, or the months say it.
     let first: String?
     /// "Dec 21" under the last dot.
@@ -10,7 +10,7 @@ nonisolated struct SkyDates: Equatable {
     /// "Mar", "May" where each month starts.
     let months: [Month]
 
-    nonisolated struct Month: Equatable, Identifiable {
+    nonisolated struct Month: Equatable, Identifiable, Sendable {
         let date: Date
         let label: String
         var id: Date { date }

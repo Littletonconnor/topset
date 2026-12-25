@@ -3,7 +3,7 @@ import Training
 
 /// What the sky over a lift's page says: the weight now and how it moved, or
 /// the touched workout's weight, day and reps.
-nonisolated struct SkyWords: Equatable {
+nonisolated struct SkyWords: Equatable, Sendable {
     /// "215", or an en dash while the range has no workouts.
     let number: String
     /// "lb", "reps", or "kg added" where the number alone could be the whole weight.
