@@ -69,6 +69,12 @@ extension AppTabs {
         afterWorkout()
     }
 
+    /// Finished on the Watch: its screen and the bar above the tabs go.
+    func putWorkoutAway() {
+        workout = nil
+        minimized = nil
+    }
+
     /// Finished on the lifter's other phone while it was in the bar: it leaves the bar and the Lock Screen.
     func dropFinishedElsewhere() {
         guard let finished = minimized, finished.status == .completed else { return }

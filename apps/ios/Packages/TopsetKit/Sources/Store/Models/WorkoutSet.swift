@@ -15,6 +15,8 @@ public final class WorkoutSet {
         /// Logged with the app closed: the Lock Screen, the Dynamic Island, Siri,
         /// Shortcuts, Control Center or the Action button.
         case liveActivity = "live_activity"
+        /// Logged on the Apple Watch.
+        case watch
     }
 
     /// "set_" and a ULID.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds and tests the TopsetKit targets that need no Apple framework
-# (Training, Contracts, APIClient) with the Linux Swift toolchain, so a Swift
+# (Training, Contracts, APIClient, WatchSync) with the Linux Swift toolchain, so a Swift
 # change to them is proven on Linux CI and by cloud agents, not only on a Mac.
 # And APITypes, the types generated from openapi.json: a schema they can't
 # decode fails here. The app doesn't use them, so no Mac build compiles them.
@@ -30,7 +30,7 @@ scratch="$ios/build/linux"
 # Keeps .build, so a second run (or CI's cached copy) compiles only what changed.
 rm -rf "$scratch/Sources" "$scratch/Tests" "$scratch/Package.swift"
 mkdir -p "$scratch/Sources" "$scratch/Tests"
-for target in Training Contracts APIClient; do
+for target in Training Contracts APIClient WatchSync; do
   ln -s "$kit/Sources/$target" "$scratch/Sources/$target"
   ln -s "$kit/Tests/${target}Tests" "$scratch/Tests/${target}Tests"
 done
@@ -55,10 +55,12 @@ let package = Package(
         .target(name: "Training"),
         .target(name: "Contracts"),
         .target(name: "APIClient", dependencies: ["Contracts"]),
+        .target(name: "WatchSync", dependencies: ["Training", "Contracts"]),
         .target(name: "APITypes", dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
+        .testTarget(name: "WatchSyncTests", dependencies: ["WatchSync", "Training"]),
         .testTarget(name: "APITypesTests", dependencies: ["APITypes", "Contracts"]),
     ]
 )

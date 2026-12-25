@@ -22,6 +22,16 @@
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {
+      "id": "watch_apply_command",
+      "path": "Apply one command from the Watch to its copy of the workout",
+      "limit": 1,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty commands on a workout with warm-ups and a superset",
+      "test": "apps/ios/Packages/TopsetKit/Tests/WatchSyncTests/WorkoutCopy+ApplyTests.swift",
+      "reason": "Every tap on the Watch applies its own command before the screen redraws, inside one frame."
+    },
+    {
       "id": "log_set_tap",
       "path": "Log a set on screen: the check, the rest bar and the next set's plates",
       "limit": 50,

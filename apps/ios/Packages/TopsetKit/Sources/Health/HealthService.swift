@@ -30,7 +30,7 @@ public final class HealthService {
     let store = HKHealthStore()
     let container: ModelContainer
     private let metrics: MetricLog
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
     private var reading = false
     /// Wakes Topset when another app saves a run to Health, even when it's closed.
     @ObservationIgnored var runObserver: HKObserverQuery?
@@ -131,6 +131,8 @@ public final class HealthService {
         let log = WorkoutLog(context: container.mainContext)
         let export = WorkoutExport(store: store)
         for workout in log.workoutsAwaitingHealth(since: since) {
+            // The Watch saves this one itself, with its heart rate and calories.
+            if WatchRecordings(defaults: defaults).holds(workout.id, endedAt: workout.endedAt) { continue }
             // A run on its own goes to Health as a run only, not inside a strength workout.
             let cardio = CardioSession.of(workout)
             if cardio.count == workout.exercises.count, cardio.count == 1, let run = cardio.first {

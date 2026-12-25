@@ -28,46 +28,44 @@ its build to TestFlight (`.github/workflows/testflight.yml`); add it only when C
 ## Layout
 
 - `Topset.xcworkspace`: the project and `TopsetKit`; open and build this.
-- `Topset.xcodeproj`: the app, the widget extension and the share
-  extension. Their `Topset/`, `TopsetWidgets/` and `TopsetShare/` folders are
-  synchronized groups, so adding a file there never edits `project.pbxproj`.
+- `Topset.xcodeproj`: the app, the widget extension, the share extension and the Watch app. Their `Topset/`,
+  `TopsetWidgets/`, `TopsetShare/` and `TopsetWatch/` folders are synchronized groups, so adding a file there never
+  edits `project.pbxproj`.
 - `Topset/`: `@main`, assets, entitlements and Siri's phrases (`TopsetShortcuts`). Nothing else goes here.
-- `TopsetWidgets/`: the extension's `@main` widget bundle, Info.plist and
-  entitlements. Widget code lives in the `Widgets` target.
-- `TopsetShare/`: the share extension's view controller, Info.plist and
-  entitlements. It saves a shared export to the App Group through
-  `SharedImport` in `Activities`; the app opens the import on its next
-  foreground.
+- `TopsetWidgets/`: the extension's `@main` widget bundle, Info.plist and entitlements. Widget code lives in the
+  `Widgets` target.
+- `TopsetShare/`: the share extension's view controller, Info.plist and entitlements. It saves a shared export to the
+  App Group through `SharedImport` in `Activities`; the app opens the import on its next foreground.
+- `TopsetWatch/`: the Watch app's `@main`, assets, Info.plist and entitlements.
 - `Packages/TopsetKit/`: all app code, one target per layer and feature.
 
 Targets, bottom up. Imports only point down.
 
-- `Training`, `Contracts`, `APIClient`: plain Swift with no Apple-only
-  frameworks, so they build and test on Linux too. `Training` is the math from
-  `packages/training` and runs its JSON fixtures; `Contracts` is the wire
-  format from `packages/schema`; `APIClient` makes the HTTP calls.
-- `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number
-  styles), shared components (`Card`, `CardButton`, `PrimaryButton`) and the
-  exercise drawings. Imports nothing in the package. For the largest text use `SideBySide` (stacks), `FigureRow`, `maxLines` (drops the limit) and `inFixedShape` (caps growth).
-- `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a
-  screen makes), the outbox and sync. The only target that may import
-  `APIClient`. It is nonisolated by default so the sync actor can use the
-  models; types that screens call are marked `@MainActor`.
-- `Home`, `Logging`, `Onboarding`, `Programs`, `History`, `Settings`: one
-  target per feature. Features never import each other. To open another
-  feature's screen, a feature calls its route closure (see `HomeRoute`) and
-  `AppFeature` decides what opens.
-- `Activities`: the Live Activity's state and button, the intents Siri and the controls run, the widgets' JSON
-  snapshot in the App Group, exports waiting from the share extension, and
-  `topset://` deep links. Shared by the app and both extensions, which never
-  open the database.
-- `Health`: the only target that imports HealthKit. Only `AppFeature`
-  imports it.
-- `Widgets`: the widgets, the Control Center controls and the Live Activity's views. Only the widget
-  extension imports it.
-- `AppFeature`: onboarding gate, tab bar, the live workout cover, and
-  `AppScene`, which opens the database, starts sync and Health. The app
-  target imports only this.
+- `Training`, `Contracts`, `APIClient`: plain Swift with no Apple-only frameworks, so they build and test on Linux too.
+  `Training` is the math from `packages/training` and runs its JSON fixtures; `Contracts` is the wire format from
+  `packages/schema`; `APIClient` makes the HTTP calls.
+- `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number styles), shared components (`Card`,
+  `CardButton`, `PrimaryButton`) and the exercise drawings. Imports nothing in the package. For the largest text use
+  `SideBySide` (stacks), `FigureRow`, `maxLines` (drops the limit) and `inFixedShape` (caps growth).
+- `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a screen makes), the outbox and sync. The
+  only target that may import `APIClient`. It is nonisolated by default so the sync actor can use the models; types
+  that screens call are marked `@MainActor`.
+- `Home`, `Logging`, `Onboarding`, `Programs`, `History`, `Settings`: one target per feature. Features never import
+  each other. To open another feature's screen, a feature calls its route closure (see `HomeRoute`) and `AppFeature`
+  decides what opens.
+- `Activities`: the Live Activity's state and button, the intents Siri and the controls run, the widgets' JSON snapshot
+  in the App Group, exports waiting from the share extension, and `topset://` deep links. Shared by the app and both
+  extensions, which never open the database.
+- `Health`: the only target that imports HealthKit. Only `AppFeature` imports it.
+- `Widgets`: the widgets, the Control Center controls and the Live Activity's views. Only the widget extension imports
+  it.
+- `WatchSync`: what the phone and the Watch say to each other: the copy of the workout and the numbered commands that
+  change it. Plain Swift, tested on Linux. The phone keeps the workout; the Watch keeps its commands until the phone
+  has them, so a set logged out of range is never lost.
+- `Watch`: the Watch app's screens and heart rate. Only `TopsetWatch/` imports it, and it builds for watchOS alone, so
+  put logic worth a test in `WatchSync`.
+- `AppFeature`: onboarding gate, tab bar, the live workout cover, and `AppScene`, which opens the database, starts sync
+  and Health. The app target imports only this.
 
 The `Generated` folders hold code `pnpm gen` writes: the route table in
 `APIClient` (from `packages/schema/src/routes.ts`) and `Tokens.swift` in `DesignSystem` (from

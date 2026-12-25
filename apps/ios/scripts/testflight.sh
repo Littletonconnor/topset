@@ -60,10 +60,12 @@ xcodebuild archive -quiet \
 # Export reads each bundle's identity from its existing signature. An ad hoc
 # signature with the App ID, team and capabilities gives it one without any
 # certificate; export then replaces it with the real distribution signature
-# and a profile carrying the same capabilities. The widget and share
-# extensions are signed first, because the app's signature covers them.
+# and a profile carrying the same capabilities. The Watch app and the widget
+# and share extensions are signed first, because the app's signature covers them.
 app="$archive/Products/Applications/Topset.app"
-group="group.$bundle_id"
+watch="$app/Watch/TopsetWatch.app"
+app_group="<key>com.apple.security.application-groups</key><array><string>group.$bundle_id</string></array>"
+healthkit="<key>com.apple.developer.healthkit</key><true/><key>com.apple.developer.healthkit.access</key><array/>"
 adhoc_sign() { # <bundle> <bundle id> <extra entitlements>
   cat >"$out/adhoc.entitlements" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -73,7 +75,6 @@ adhoc_sign() { # <bundle> <bundle id> <extra entitlements>
   <key>application-identifier</key><string>$APPLE_TEAM_ID.$2</string>
   <key>com.apple.developer.team-identifier</key><string>$APPLE_TEAM_ID</string>
   <key>get-task-allow</key><false/>
-  <key>com.apple.security.application-groups</key><array><string>$group</string></array>
   $3
 </dict>
 </plist>
@@ -88,13 +89,17 @@ for framework in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
   codesign --force --sign - --timestamp=none "$framework"
 done
 shopt -u nullglob
-adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" ""
-adhoc_sign "$app/PlugIns/TopsetShare.appex" "$bundle_id.Share" ""
-adhoc_sign "$app" "$bundle_id" \
-  "<key>com.apple.developer.associated-domains</key><array><string>applinks:mcp.gettopset.app</string></array>
+adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" "$app_group"
+adhoc_sign "$app/PlugIns/TopsetShare.appex" "$bundle_id.Share" "$app_group"
+adhoc_sign "$watch" "$bundle_id.watchkitapp" "$healthkit"
+sign_app() {
+  adhoc_sign "$app" "$bundle_id" \
+  "$app_group $healthkit
+  <key>com.apple.developer.associated-domains</key><array><string>applinks:mcp.gettopset.app</string></array>
   <key>com.apple.developer.applesignin</key><array><string>Default</string></array>
-  <key>com.apple.developer.healthkit</key><true/><key>com.apple.developer.healthkit.access</key><array/>
   <key>com.apple.developer.usernotifications.time-sensitive</key><true/>"
+}
+sign_app
 
 # destination=upload sends the signed build straight to App Store Connect,
 # where it appears in TestFlight once Apple finishes processing it.
@@ -114,11 +119,21 @@ cat >"$out/ExportOptions.plist" <<EOF
 EOF
 
 echo "testflight: signing and uploading build $build_number"
-xcodebuild -exportArchive \
-  -archivePath "$archive" \
-  -exportOptionsPlist "$out/ExportOptions.plist" \
-  -exportPath "$out/export" \
-  "${auth[@]}"
+upload() {
+  xcodebuild -exportArchive \
+    -archivePath "$archive" \
+    -exportOptionsPlist "$out/ExportOptions.plist" \
+    -exportPath "$out/export" \
+    "${auth[@]}"
+}
+if ! upload; then
+  # The Watch app has its own App ID and profile. A problem with those must
+  # not keep the iPhone app from testers, so it goes up alone, and says so.
+  echo "::warning::Build $build_number did not upload with the Watch app in it. Trying the iPhone app alone."
+  rm -rf "$app/Watch"
+  sign_app
+  upload
+fi
 
 echo "testflight: uploaded build $build_number"
 
