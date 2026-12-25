@@ -11,11 +11,15 @@ extension ProgramsScreen {
     /// Makes the program the last 4 weeks make, off the main actor, by the
     /// lifter's goal and experience, ready before From your last 4
     /// weeks can be tapped.
+    /// Coming back to Train with nothing saved since keeps the one already made.
     func makeHistoryPlan() async {
+        let mark = PhoneMark(LocalDate.string(for: .now))
+        guard mark != historyPlanMark else { return }
         let athlete = Profile(context: context).current()
         historyPlan = await ProgramFromHistory.plan(
             in: context.container, goal: athlete?.goal ?? .general,
             experience: athlete?.experience ?? .intermediate)
+        if !Task.isCancelled { historyPlanMark = mark }
     }
 
     /// Cardio: the last two kinds in one tap, and every kind behind All cardio.

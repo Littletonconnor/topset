@@ -8,7 +8,11 @@ import SwiftData
 /// go up keeps that challenge off the phone's copy.
 extension SyncEngine {
     func pullChallenges(into state: FriendsState, using api: TopsetAPI) async throws {
-        var challenges = try await api.challenges()
+        takeChallenges(try await api.challenges(), into: state)
+    }
+
+    func takeChallenges(_ latest: ChallengesRecord, into state: FriendsState) {
+        var challenges = latest
         let kinds: [OutboxEntry.Kind] = [.declineChallenge, .pauseChallenge, .leaveChallenge]
         let rawKinds = kinds.map(\.rawValue)
         let entries = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<OutboxEntry>()) } ?? []

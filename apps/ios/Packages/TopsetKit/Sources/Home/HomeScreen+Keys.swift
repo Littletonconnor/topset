@@ -1,10 +1,37 @@
 import Contracts
 import Foundation
 import Store
+import SwiftData
 import Training
+
+/// What each of Today's reads was last worked out from; nil until it has run.
+struct HomeMarks {
+    var rebuild: PhoneMark?
+    var ownSets: PhoneMark?
+    var maxSteps: PhoneMark?
+}
 
 /// What Home watches to know when to work its cards out again.
 extension HomeScreen {
+    var activeProgram: Store.Program? { programs.first { $0.status == .active } }
+
+    /// Runs `work` unless nothing was saved since it last finished for the same
+    /// `key`: coming back to Today with nothing changed reads nothing again.
+    func once(
+        _ mark: WritableKeyPath<HomeMarks, PhoneMark?>, for key: some Hashable, work: () async -> Void
+    ) async {
+        let next = PhoneMark([AnyHashable(key), AnyHashable(now), AnyHashable(restoredSoFar)])
+        guard marks[keyPath: mark] != next else { return }
+        await work()
+        // Left for another tab halfway: the next visit does it again.
+        guard !Task.isCancelled else { return }
+        marks[keyPath: mark] = next
+    }
+
+    func readOwnSets() async { ownSets = await OwnSetsReader.due(in: context.container, at: now) }
+
+    func readMaxSteps() async { maxSteps = await MaxSteps.due(in: context.container, at: now) }
+
     /// Changes whenever anything a widget draws does. A hash, because Home
     /// works this out every time it draws, over twelve weeks of workouts.
     var rebuildKey: Int {

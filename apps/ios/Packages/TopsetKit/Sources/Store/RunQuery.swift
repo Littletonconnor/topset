@@ -97,10 +97,12 @@ public enum RunQuery {
     }
 
     private static func fetch(_ ids: [String], in context: ModelContext, since: Date) -> [RunSummary] {
-        let descriptor = FetchDescriptor<WorkoutExercise>(
+        var descriptor = FetchDescriptor<WorkoutExercise>(
             predicate: #Predicate { row in
                 ids.contains(row.exerciseID) && row.workout.flatMap { $0.startedAt >= since } == true
             })
+        // Read together: one at a time is two more reads for every piece of cardio.
+        descriptor.relationshipKeyPathsForPrefetching = [\.workout, \.sets]
         let rows = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return rows.compactMap(summary).sorted { $0.startedAt > $1.startedAt }
     }

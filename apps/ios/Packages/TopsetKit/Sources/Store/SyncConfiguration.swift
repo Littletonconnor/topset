@@ -16,9 +16,16 @@ public struct SyncConfiguration: Sendable {
         self.athleteID = athleteID
     }
 
+    /// One set of connections for every sync pass. Each pass used to open its
+    /// own, and on a phone the first reads then took 140 ms for an answer the
+    /// server had in 10; a connection still open from the last pass skips that.
+    private static let transport = URLSessionTransport()
+
     /// The API, signed in with a token good for at least another minute.
     func api() async throws(AuthError) -> TopsetAPI {
-        TopsetAPI(baseURL: baseURL, token: try await account.accessToken(), onAnswer: Diagnostics.request)
+        TopsetAPI(
+            baseURL: baseURL, token: try await account.accessToken(), transport: Self.transport,
+            onAnswer: Diagnostics.request)
     }
 
     /// The API for the few taps that wait on the server (starting or
