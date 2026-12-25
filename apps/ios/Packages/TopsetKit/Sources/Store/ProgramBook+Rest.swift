@@ -4,7 +4,7 @@ import SwiftData
 
 /// Programs made before a lift without its own rest followed the lifter's setting.
 extension ProgramBook {
-    static let followsRestKey = "programs.follow-rest-setting"
+    public static let followsRestKey = "programs.follow-rest-setting"
 
     /// Once per phone: Topset used to write a rest on every lift of the
     /// programs made in it, so the lifter's setting never counted down. Takes
@@ -13,7 +13,6 @@ extension ProgramBook {
         guard !defaults.bool(forKey: Self.followsRestKey),
             let programs = Diagnostics.attempt({ try context.fetch(FetchDescriptor<Program>()) })
         else { return }
-        defaults.set(true, forKey: Self.followsRestKey)
         var changed = 0
         for program in programs {
             guard let plan = Self.followingSetting(program) else { continue }
@@ -21,6 +20,9 @@ extension ProgramBook {
                 plan: plan, fromWeek: nil, summary: String(localized: "Rest follows your setting"))
             if writeVersion(draft, to: program, by: .you, at: date) != nil { changed += 1 }
         }
+        // A write that didn't save stays pending: the next time Topset opens tries again.
+        guard !context.hasChanges else { return }
+        defaults.set(true, forKey: Self.followsRestKey)
         Diagnostics.note("programs follow the rest setting", area: "programs", ["count": .int(changed)])
     }
 

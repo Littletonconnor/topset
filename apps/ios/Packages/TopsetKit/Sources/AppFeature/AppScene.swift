@@ -77,11 +77,12 @@ public struct AppScene: Scene {
         let catalogMs = watch.lap()
         Self.prepareSounds()
         let soundsMs = watch.lap()
-        ProgramBook(context: container.mainContext).followRestSetting()
         #if DEBUG
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
             if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
                 DemoSeed.apply(seed, to: container.mainContext)
+                // A demo program's rests are part of the demo.
+                UserDefaults.standard.set(true, forKey: ProgramBook.followsRestKey)
             }
             // Screenshots launch with -TopsetScreen to open one screen.
             ScreenTour.prepare(container.mainContext)

@@ -75,12 +75,14 @@ extension AppTabs {
     /// A program waiting for its first day takes over on it. One that ended
     /// starts again, as What's next? said: the review is worked out off
     /// the main actor, the start written here. Then a program day logged before
-    /// its start moves the start.
+    /// its start moves the start, and
+    /// programs from before the rest setting counted down follow it, once.
     func catchUpProgram() async {
         ProgramBook(context: context).startWaiting()
         let ended = await BlockReviewer.ended(in: context.container, at: .now)
         let book = ProgramBook(context: context)
         if let ended { book.startNextBlock(ended) }
         book.catchUpEarlyStart()
+        book.followRestSetting()
     }
 }
