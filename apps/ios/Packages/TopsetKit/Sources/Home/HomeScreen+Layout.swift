@@ -95,7 +95,7 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
-        missed = restoredSoFar == nil ? ProgramBook(context: context).missedDay(at: now) : nil
+        missed = restoredSoFar == nil ? await ProgramBook(context: context).missedDay(at: now) : nil
         // How the week went reads every lift's sessions: worked out off the main actor.
         checkIn = await CheckInBuilder.due(in: context.container, at: now)
         // Back from a break, an empty last week can wait.

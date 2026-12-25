@@ -67,23 +67,48 @@ public struct MissedDay: Equatable, Sendable, Identifiable {
 
     public var id: String { day.dayKey }
     public var best: Fix { choices.first?.fix ?? .skip }
+
+    /// The day the best answer happens, after which it is no longer worth offering.
+    var until: Date {
+        switch best {
+        case .move(let date): date
+        case .join(let join): join.date
+        case .skip: today
+        }
+    }
+
+    /// Every workout missed this week that something can be done about, the
+    /// earliest first, worked out off the main actor from what `ProgramBook` read.
+    @concurrent
+    static func all(in running: WorkoutReminderPlan.Running, now: Date, limit: Int?) async -> [MissedDay] {
+        guard let moves = WeekMoves(running, now: now, limit: limit) else { return [] }
+        return moves.missed.compactMap { missed in
+            guard moves.best(for: missed.day) != nil else { return nil }
+            return MissedDay(
+                day: missed.day, date: missed.date, today: moves.today, choices: moves.choices(for: missed.day),
+                week: moves.pegs)
+        }
+    }
 }
 
-/// What Today suggested for each missed workout this week and until when, on
+/// Until when Today's suggestion for each missed workout this week holds, on
 /// this phone: once that day has passed the suggestion is gone, answered or not.
 struct MissedMemory {
     static let key = "missedDays.until"
 
     let defaults: UserDefaults
 
-    /// True while the first suggestion still stands, which it notes the first time.
+    /// True until the day the last suggestion was for has passed. While it stands, the
+    /// day follows the best answer: a free day taken since moves it on.
     func stands(_ day: String, in week: String, until date: Date, today: Date) -> Bool {
         var all = (defaults.dictionary(forKey: Self.key) as? [String: String]) ?? [:]
         let key = "\(week)/\(day)"
-        if let until = all[key] { return until >= LocalDate.string(for: today) }
+        let until = LocalDate.string(for: date)
+        guard all[key] != until else { return true }
+        if let last = all[key], last < LocalDate.string(for: today) { return false }
         // Only this week's: a week gone by has nothing left to suggest.
         all = all.filter { $0.key.hasPrefix(week + "/") }
-        all[key] = LocalDate.string(for: date)
+        all[key] = until
         defaults.set(all, forKey: Self.key)
         return true
     }
@@ -91,29 +116,19 @@ struct MissedMemory {
 
 extension ProgramBook {
     /// The earliest workout missed this week that something can be done about.
-    /// Nothing in a lighter week, after two weeks away, or on any days.
-    public func missedDay(at now: Date = .now, defaults: UserDefaults = .standard) -> MissedDay? {
+    /// Nothing in a lighter week, after two weeks away, or on any days. Only the
+    /// reads run on the main actor.
+    public func missedDay(at now: Date = .now, defaults: UserDefaults = .standard) async -> MissedDay? {
         guard let program = activeProgram(), let calendar = program.calendar,
             program.current?.plan.deload?.weeks.contains(calendar.week(of: now)) != true,
-            let moves = weekMoves(in: program, at: now), !moves.missed.isEmpty, layoff(of: program, at: now) == nil
+            let running = running(program, now: now), layoff(of: program, at: now) == nil
         else { return nil }
+        let week = "\(program.id)/\(calendar.week(of: now))"
+        let limit = Profile(context: context).current()?.sessionMinutes
         let memory = MissedMemory(defaults: defaults)
-        return moves.missed.lazy.compactMap { missed -> MissedDay? in
-            guard let best = moves.best(for: missed.day) else { return nil }
-            let until =
-                switch best {
-                case .move(let date): date
-                case .join(let join): join.date
-                case .skip: moves.today
-                }
-            guard
-                memory.stands(
-                    missed.day.dayKey, in: "\(program.id)/\(moves.week)", until: until, today: moves.today)
-            else { return nil }
-            return MissedDay(
-                day: missed.day, date: missed.date, today: moves.today, choices: moves.choices(for: missed.day),
-                week: moves.pegs)
-        }.first
+        return await MissedDay.all(in: running, now: now, limit: limit).first {
+            memory.stands($0.day.dayKey, in: week, until: $0.until, today: $0.today)
+        }
     }
 
     /// Where this week's days can go, for the running program.

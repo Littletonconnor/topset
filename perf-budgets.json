@@ -242,6 +242,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/FinishWeekTests.swift"
     },
     {
+      "id": "missed_day",
+      "path": "Today: this week's missed workout and the best thing to do about it",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty finds with a year of workouts in the store and one missed this week, the reads and the working out together, after one untimed find",
+      "reason": "It runs on each Home refresh. Only its reads are on the main actor, the same ones the coming-back check makes; the muscles, the choices and the picture are worked out off it. 50 ms in a Debug simulator build is the log-set budget, below Apple's noticeable-hang range.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+MissedTests.swift"
+    },
+    {
       "id": "own_week",
       "path": "Today and Friends: the lifter's own plates and distance this week",
       "limit": 8,
