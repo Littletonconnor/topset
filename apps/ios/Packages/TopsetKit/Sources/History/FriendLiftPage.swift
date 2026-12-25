@@ -8,22 +8,34 @@ import SwiftUI
 /// lifter's own in grey behind, then their last time and level. In percent
 /// while the friend keeps weights private.
 struct FriendLiftPage: View {
-    let friendID: String
+    let exerciseID: String
+    let friend: FriendRecord
+    /// The friend's own colour.
+    let color: PlateColor
+    /// How asking the server went, for when the phone has nothing to draw.
+    let outcome: FriendLiftsRead
+    let onRetry: () -> Void
     /// The lifter's own workouts with the lift.
     let history: ExerciseHistory
 
     @Query private var stored: [FriendLiftsState]
-    @Query private var states: [FriendsState]
     @State private var period: ExerciseScreen.Period = .sixMonths
     @State private var lift: FriendLift?
-    @State private var friend: FriendRecord?
-    @State private var color = PlateColor.red
+    /// The phone has none of this friend's workouts on the lift.
+    @State private var isMissing = false
     @State private var sharesWeights = true
     @State private var selected: LiftDots.Dot?
 
-    init(exerciseID: String, friendID: String, history: ExerciseHistory) {
-        self.friendID = friendID
+    init(
+        exerciseID: String, friend: FriendRecord, color: PlateColor, history: ExerciseHistory,
+        outcome: FriendLiftsRead, onRetry: @escaping () -> Void
+    ) {
+        self.exerciseID = exerciseID
+        self.friend = friend
+        self.color = color
         self.history = history
+        self.outcome = outcome
+        self.onRetry = onRetry
         _stored = Query(filter: #Predicate<FriendLiftsState> { $0.id == exerciseID })
     }
 
@@ -42,24 +54,22 @@ struct FriendLiftPage: View {
                     period: $period, periods: [.threeMonths, .sixMonths], lift: lift.theirs, behind: lift.own,
                     color: color.line, selected: $selected)
                 facts(lift)
-                if let note = Self.note(friend?.firstName ?? "", weights: sharesWeights, own: lift.own != nil) {
+                if let note = Self.note(friend.firstName, weights: sharesWeights, own: lift.own != nil) {
                     Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)
                 }
-            } else if stored.isEmpty, let friend {
-                Text("\(friend.firstName)’s workouts show here once you’re online.")
-                    .font(.topsetBody).foregroundStyle(Palette.ink2)
+            } else if isMissing {
+                FriendLiftMissing(
+                    name: friend.firstName, lift: Catalog.name(exerciseID), outcome: outcome, onRetry: onRetry)
             }
         }
-        .task(id: Asked(friendID: friendID, period: period, readAt: stored.first?.updatedAt)) { await load() }
+        .task(id: Asked(friendID: friend.athleteID, period: period, readAt: stored.first?.updatedAt)) { await load() }
     }
 
     private func load() async {
-        let people = states.first?.tab.people ?? []
-        friend = people.first { $0.athleteID == friendID }
-        color = PlateColor(place: FriendRecord.places(people)[friendID] ?? 1)
-        guard let record = stored.first?.lifts?.friends.first(where: { $0.athleteID == friendID }) else {
+        guard let record = stored.first?.lifts?.friends.first(where: { $0.athleteID == friend.athleteID }) else {
             lift = nil
+            isMissing = true
             return
         }
         let fresh = await FriendLift.make(record, own: history, since: period.start())
@@ -67,6 +77,7 @@ struct FriendLiftPage: View {
         guard !Task.isCancelled else { return }
         sharesWeights = record.weights
         selected = nil
+        isMissing = false
         lift = fresh
     }
 

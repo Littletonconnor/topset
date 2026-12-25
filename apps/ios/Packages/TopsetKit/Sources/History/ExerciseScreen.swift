@@ -35,6 +35,11 @@ public struct ExerciseScreen: View {
     @Environment(\.modelContext) var context
     /// The friend whose lift is shown in place of the lifter's own.
     @State var friendID: String?
+    /// The lifter and the friends who train this lift.
+    @State var people = LiftPeople()
+    /// How reading friends' workouts from the server went.
+    @State var friendsOutcome = FriendLiftsRead.reading
+    @State var friendsAttempt = 0
     @State var history: ExerciseHistory?
     /// The lift's chart for the range, built off the main actor.
     @State var dots: LiftDots?
@@ -84,10 +89,10 @@ public struct ExerciseScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header
-                LiftPeopleRow(exerciseID: exerciseID, friendID: $friendID)
+                LiftPeopleRow(people: people, friendID: $friendID)
                 if let history {
-                    if let friendID {
-                        FriendLiftPage(exerciseID: exerciseID, friendID: friendID, history: history)
+                    if friendID != nil {
+                        if let friend { friendPage(friend, history: history) }
                     } else if history.sessions.isEmpty {
                         NextTimeCard(next: nextTime, last: nil)
                         firstTime
@@ -109,7 +114,7 @@ public struct ExerciseScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
-        .titleOnScroll(Catalog.name(exerciseID), after: 64)
+        .titleOnScroll(friendTitle ?? Catalog.name(exerciseID), after: 64)
         // A hard edge under the bar, so a section title never reads through the back button.
         .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
@@ -119,6 +124,11 @@ public struct ExerciseScreen: View {
         .navigationDestination(isPresented: $showsWeeks) {
             WeeksScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
         }
+        .modifier(
+            ReadsLiftPeople(
+                exerciseID: exerciseID, people: $people, friendID: $friendID, outcome: $friendsOutcome,
+                attempt: friendsAttempt)
+        )
         .onChange(of: tab) { selected = nil }
         .task(id: exerciseID) { await load() }
         .task(id: period) {

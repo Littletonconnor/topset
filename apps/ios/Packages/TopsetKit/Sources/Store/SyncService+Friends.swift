@@ -23,7 +23,9 @@ extension SyncService {
         /// 404: no such link, or no longer friends.
         case gone
         case needsAccount
-        /// Offline, or a failure that crash reporting now has.
+        /// No connection.
+        case offline
+        /// The server answered with a fault of its own, or crash reporting now has the failure.
         case failed
     }
 
@@ -34,7 +36,7 @@ extension SyncService {
         case .done(let invite): .found(invite)
         case .gone: .dead
         case .needsAccount: .needsAccount
-        case .failed: .offline
+        case .offline, .failed: .offline
         }
     }
 
@@ -59,9 +61,15 @@ extension SyncService {
     }
 
     /// Reads friends' last 6 months on a lift into the phone, when there is a friend to show.
-    public func refreshFriendLifts(_ exerciseID: String, now: Date = .now) async {
-        _ = await friendsRequest(area: "friends.lifts") { api in
+    public func refreshFriendLifts(_ exerciseID: String, now: Date = .now) async -> FriendLiftsRead {
+        let outcome = await friendsRequest(area: "friends.lifts") { api in
             try await self.engine.pullFriendLifts(exerciseID, using: api, now: now)
+        }
+        return switch outcome {
+        case .done: .done
+        case .needsAccount: .needsAccount
+        case .offline: .offline
+        case .gone, .failed: .failed
         }
     }
 
@@ -122,6 +130,14 @@ extension SyncService {
         }
     }
 
+    /// Whether the phone never reached the server, which a server that answered with a fault is not.
+    nonisolated static func isOffline(_ error: any Error) -> Bool {
+        switch error {
+        case AuthError.offline, APIError.unavailable(status: nil): true
+        default: false
+        }
+    }
+
     private func friendsRequest<Value: Sendable>(
         area: StaticString, _ call: (TopsetAPI) async throws -> Value
     ) async -> FriendsOutcome<Value> {
@@ -133,7 +149,9 @@ extension SyncService {
         } catch AuthError.signedOut, APIError.unauthorized {
             status = .needsSignIn
             return .needsAccount
-        } catch AuthError.offline, APIError.unavailable(_), APIError.notHTTP {
+        } catch let error where Self.isOffline(error) {
+            return .offline
+        } catch APIError.unavailable(_), APIError.notHTTP {
             return .failed
         } catch {
             SyncEngine.log.error("Friends request failed: \(String(describing: error), privacy: .public)")
