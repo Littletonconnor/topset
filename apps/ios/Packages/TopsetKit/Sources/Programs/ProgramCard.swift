@@ -68,7 +68,7 @@ struct ProgramCard: View {
 
     private func nextRow(_ next: Next) -> some View {
         let count = next.day.prescriptions.count
-        let minutes = PlanText.minutes(next.day, defaultRest: { Catalog.defaultRest($0) })
+        let minutes = PlanText.minutes(next.day)
         return HStack(spacing: Space.s3) {
             if let first = next.day.prescriptions.first { ExerciseIcon(first.exerciseID, size: 64) }
             VStack(alignment: .leading, spacing: 1) {

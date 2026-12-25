@@ -2,8 +2,8 @@ import Foundation
 import Store
 import Training
 
-/// How long to rest after a set: the program's own rest for the lift, or one
-/// picked today, else the lifter's setting for compound or accessory work.
+/// How long to rest after a set: the lifter's setting for compound or accessory
+/// work, unless the lift has a rest of its own: one the lifter or their AI set, or one picked today.
 /// Warm-ups start no rest, except the last one before the working sets, which
 /// gets a short breather; no timer starts when the lifter turned that off. In
 /// a superset there's no rest until the round is done, then its own rest. Rest runs only between sets:
@@ -78,14 +78,10 @@ enum RestPolicy {
         return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, athlete?.preferences)
     }
 
-    /// The rest the program or the lifter gave this lift; otherwise by
-    /// mechanic and rep target, from the lifter's settings, where heavy
-    /// compound sets rest at least as long as `Catalog.defaultRest` says.
+    /// The rest set on this lift, else exactly the lifter's setting for its mechanic.
     private static func usual(after lift: WorkoutExercise?, _ preferences: Preferences?) -> Int {
         lift?.restSeconds
-            ?? Catalog.defaultRest(
-                lift?.exerciseID ?? "", reps: lift?.repRange?.max,
-                compound: preferences?.restCompoundSeconds ?? 150, isolation: preferences?.restAccessorySeconds ?? 90)
+            ?? Catalog.defaultRest(lift?.exerciseID ?? "", preferences?.rest ?? RestSetting())
     }
 
     /// The seconds-left marks to wait for, in order: 3, 2 and 1 for a light

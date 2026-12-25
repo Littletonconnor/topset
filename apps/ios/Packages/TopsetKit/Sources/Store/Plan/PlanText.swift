@@ -95,16 +95,17 @@ public enum PlanText {
     }
 
     /// About how long a day takes: 45 s a set plus its rest, to the nearest 5 minutes.
-    public static func minutes(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> Int {
+    public static func minutes(_ day: ProgramDay) -> Int {
         let seconds = day.prescriptions.reduce(0) { total, prescription in
-            total + prescription.sets * (45 + (prescription.restSeconds ?? defaultRest(prescription.exerciseID)))
+            total + prescription.sets
+                * (45 + (prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID)))
         }
         return max(5, Int((Double(seconds) / 300).rounded()) * 5)
     }
 
     /// "5 exercises · 15 sets · ~55 min".
-    public static func summary(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> String {
-        "\(contents(day)) · \(duration(day, defaultRest: defaultRest))"
+    public static func summary(_ day: ProgramDay) -> String {
+        "\(contents(day)) · \(duration(day))"
     }
 
     /// "5 exercises · 15 sets".
@@ -115,8 +116,8 @@ public enum PlanText {
     }
 
     /// "~55 min".
-    public static func duration(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> String {
-        "~\(minutes(day, defaultRest: defaultRest)) min"
+    public static func duration(_ day: ProgramDay) -> String {
+        "~\(minutes(day)) min"
     }
 
     /// "Weeks 3–8", or "Week 8" for one week.

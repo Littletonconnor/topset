@@ -7,8 +7,8 @@ const Lift = z
     exercise: z.string().min(1),
     sets: z.int().min(2).max(5),
     reps: z.strictObject({ min: z.int().min(1), max: z.int().max(30) }),
-    /** Seconds between sets. */
-    rest: z.int().min(60).max(240),
+    /** Seconds between sets, only where short rests keep a workout to 30 minutes; elsewhere the lifter's setting. */
+    rest: z.int().min(60).max(240).optional(),
     /** Of the lifter's max, in the heaviest week; left out for a lift done by reps and effort. */
     percent: z.int().min(60).max(95).optional(),
   })

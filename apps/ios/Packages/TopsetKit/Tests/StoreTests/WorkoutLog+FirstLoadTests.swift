@@ -58,6 +58,40 @@ struct WorkoutLogFirstLoadTests {
         #expect(bench.targetReason == nil)
     }
 
+    @Test("lifts opened together, whose guesses share their reads, open at the weights each has alone")
+    func readTogether() throws {
+        lifter(.intermediate, bodyweightLb: 170)
+        let squat = try #require(Catalog.exercise("back-squat"))
+        let past = log.start(name: "Legs", at: .now.addingTimeInterval(-3 * 86_400))
+        let entry = log.add(squat, to: past, for: nil)
+        for set in entry.orderedSets {
+            log.update(set, loadLb: 225, reps: 5)
+            log.log(set, via: .row, restSeconds: 0)
+            log.rate(set, rpe: 9)
+        }
+        past.status = .completed
+        let lifts = ["barbell-bench-press", "incline-barbell-bench-press", "deadlift"]
+        let days = lifts.map { id in
+            ProgramDay(
+                dayKey: id, name: id, weekday: .mon,
+                prescriptions: [
+                    Prescription(
+                        slotKey: id, exerciseID: id, sets: 3, reps: WireRange(min: 6, max: 10), target: .rpe,
+                        rpe: WireRange(min: 7, max: 7))
+                ])
+        }
+        let book = ProgramBook(context: container.mainContext)
+        let program = book.start(
+            ProgramSpec(name: "Starter", goal: "muscle", weeks: 6, days: days),
+            startOn: ProgramBookTests.thisMonday)
+        let together = book.readingOnce().opening(days, in: program, week: 1)
+        for day in days {
+            let load = together[day.dayKey]?.day.prescriptions.first?.target.loadLb
+            #expect(load != nil)
+            #expect(load == book.opening([day], in: program, week: 1)[day.dayKey]?.day.prescriptions.first?.target.loadLb)
+        }
+    }
+
     @Test("Today, the program and the workout open a first lift at the same weight")
     func sameEverywhere() throws {
         lifter(.new, bodyweightLb: 170)

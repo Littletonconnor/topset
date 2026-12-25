@@ -67,6 +67,7 @@ extension WorkoutLog {
         workout.status = .discarded
         workout.restEndsAt = nil
         Outbox.enqueue(.deleteSession, recordID: workout.id, in: context)
+        routes.remove(workoutID: workout.id)
         context.delete(workout)
         save()
         followStillRunning(from: nil)

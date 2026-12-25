@@ -30,7 +30,7 @@ struct TrainingScreen: View {
             } header: {
                 SectionLabel("Rest timer")
             } footer: {
-                Text("Compound lifts are squats, hinges, presses, pulls and rows. Programs can set their own rest.")
+                Text("Compound lifts are squats, hinges, presses, pulls and rows. A rest set on one lift comes first.")
             }
             rpeSection
             Section(label: "Workouts") {
@@ -45,8 +45,7 @@ struct TrainingScreen: View {
         .navigationTitle("Weights, rest and effort")
         .navigationBarTitleDisplayMode(.inline)
         .cue(.selection, trigger: preferences.progression)
-        .onChange(of: preferences.restCompoundSeconds) { save() }
-        .onChange(of: preferences.restAccessorySeconds) { save() }
+        .onChange(of: preferences.rest) { save() }
         .onChange(of: preferences.restAutostart) { save() }
         .onChange(of: preferences.notifyRestDone) { save() }
         .onChange(of: preferences.steps) { save() }

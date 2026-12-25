@@ -33,9 +33,10 @@ extension WorkoutLog {
             program.map { book.thisWeek(day, in: $0, at: date, allSets: allSets) } ?? SessionPlan(day: day, changes: [])
         if layoff != nil && !allSets || size.sets == .two { plan.ease() }
         let slots = Self.slots(of: plan, minutes: size.minutes, focus: program?.current?.plan.focus ?? [])
+        let opening = readingOnce()
         for (index, slot) in slots.enumerated() {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
-            add(exercise, to: workout, slot: slot, position: index + 1)
+            opening.add(exercise, to: workout, slot: slot, position: index + 1)
         }
         markDeload(workout, plan: plan, program: program)
         tidySupersets(workout.orderedExercises)

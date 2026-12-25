@@ -84,6 +84,10 @@ struct RootView: View {
         .onChange(of: athletes.first?.experience, initial: true) { _, experience in
             EffortScaleSetting.shared.scale = EffortScale(experience)
         }
+        // And every planned rest and workout length.
+        .onChange(of: athletes.first?.preferences?.rest, initial: true) { _, rest in
+            RestSettingStore.shared.setting = rest ?? RestSetting()
+        }
         // System blue as text is under 4.5:1 in light mode, so tinted controls use
         // the accent-text token, which deepens there.
         .tint(Palette.accentText)
@@ -100,7 +104,7 @@ struct RootView: View {
 
     /// Closes the tabs without animation, then deletes everything, scheduled
     /// reminders, rest alerts, the Live Activity, the widgets' data,
-    /// progress photos and the profile photo included; Welcome opens.
+    /// progress photos, the profile photo and routes included; Welcome opens.
     private func deleteAccount() {
         signIn.signOut()
         closeTabs { deleteThisPhonesCopy() }
@@ -122,6 +126,7 @@ struct RootView: View {
         Profile(context: context).deleteEverything()
         ProgressPhotos().deleteAll()
         ProfilePhoto.shared.remove()
+        RunRouteFiles().removeAll()
         StarterRow.forget()
         TakenLifts.forget()
     }
@@ -130,7 +135,10 @@ struct RootView: View {
     /// phone with the Live Activity, rest alerts and widgets' data, and opens
     /// the tabs again on an empty Home. The account and settings stay.
     private func deleteAllData() {
-        closeTabs { Profile(context: context).deleteTrainingData() }
+        closeTabs {
+            Profile(context: context).deleteTrainingData()
+            RunRouteFiles().removeAll()
+        }
     }
 
     /// Takes the tabs down without animation, so no screen holds a row about

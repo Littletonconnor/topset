@@ -23,6 +23,8 @@ public enum ProgramBookError: Error, Equatable, Sendable {
 public struct ProgramBook {
     static let log = Logger(subsystem: "app.topset.Topset", category: "program-book")
     let context: ModelContext
+    /// What days opened together read alike; nil when each opening reads for itself.
+    var firstReads: FirstLoadReads?
 
     public init(context: ModelContext) {
         self.context = context

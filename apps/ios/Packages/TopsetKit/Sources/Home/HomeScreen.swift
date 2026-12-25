@@ -209,17 +209,6 @@ public struct HomeScreen: View {
         // On the stack, so Your progress opens the same sheets Today does.
         .sheet(item: $sheet) { content(for: $0) }
     }
-
-    @ViewBuilder
-    private var headerButtons: some View {
-        MoreMenu {
-            Button("Cardio", systemImage: "figure.mixed.cardio") { onRoute(.trackRun) }
-            Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
-            if !connections.isEmpty {
-                Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
-            }
-        }
-    }
 }
 
 #Preview {

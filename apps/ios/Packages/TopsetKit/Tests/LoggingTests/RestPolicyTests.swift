@@ -43,22 +43,20 @@ struct RestPolicyTests {
         #expect(RestPolicy.seconds(after: try firstSet(of: "barbell-bench-press"), athlete: athlete) == 0)
     }
 
-    @Test("heavy compound sets (6 reps or fewer) rest at least 3 minutes; lighter ones by the setting")
+    @Test("heavy compound sets rest exactly the setting too")
     func heavySets() throws {
         let athlete = Athlete(
             displayName: "", email: nil, appleUserID: nil, signIn: .email, goal: .strength, experience: .new)
-        athlete.preferences = Preferences()
+        let preferences = Preferences()
+        preferences.restCompoundSeconds = 120
+        athlete.preferences = preferences
         let heavy = try firstSet(of: "back-squat")
         heavy.exercise?.repsMin = 3
         heavy.exercise?.repsMax = 5
-        #expect(RestPolicy.seconds(after: heavy, athlete: athlete) == 180)
-        let light = try firstSet(of: "barbell-bench-press")
-        light.exercise?.repsMin = 8
-        light.exercise?.repsMax = 10
-        #expect(RestPolicy.seconds(after: light, athlete: athlete) == 150)
-        #expect(Catalog.defaultRest("back-squat", reps: 5) == 180)
-        #expect(Catalog.defaultRest("back-squat", reps: 10) == 150)
-        #expect(Catalog.defaultRest("dumbbell-lateral-raise", reps: 5) == 90)
+        #expect(RestPolicy.seconds(after: heavy, athlete: athlete) == 120)
+        let setting = RestSetting(compound: 200, accessory: 45)
+        #expect(Catalog.defaultRest("back-squat", setting) == 200)
+        #expect(Catalog.defaultRest("dumbbell-lateral-raise", setting) == 45)
     }
 
     @Test("RPE is asked on working sets, on drop sets only when asked every set, and never when off")
@@ -193,7 +191,7 @@ extension RestPolicyTests {
 }
 
 extension RestPolicyTests {
-    @Test("the program's rest wins over the setting, and a skipped warm-up never keeps a finished lift resting")
+    @Test("a rest set on the lift wins over the setting, and a skipped warm-up never keeps a finished lift resting")
     func programRest() throws {
         let entry = log.add(try #require(Catalog.exercise("back-squat")), to: log.start(), for: nil)
         log.addSet(to: entry, warmup: true)

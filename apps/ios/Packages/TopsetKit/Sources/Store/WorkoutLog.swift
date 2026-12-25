@@ -14,12 +14,19 @@ public struct WorkoutLog {
     let context: ModelContext
     /// Where this phone keeps the lifts that hurt.
     let defaults: UserDefaults
+    /// Where this phone keeps the way each run went.
+    let routes: RunRouteFiles
     /// The changes of the tap under way; nil outside `asOne`, where each change saves itself.
     var gathering: Gathering?
+    /// What the lifts of one day read alike for their first loads; nil when each reads for itself.
+    var firstReads: FirstLoadReads?
 
-    public init(context: ModelContext, defaults: UserDefaults = .standard) {
+    public init(
+        context: ModelContext, defaults: UserDefaults = .standard, routes: RunRouteFiles = RunRouteFiles()
+    ) {
         self.context = context
         self.defaults = defaults
+        self.routes = routes
     }
 
     /// The workout in progress, if the lifter has one: what "Resume" opens.

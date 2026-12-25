@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// Supersets in a program day, made and edited with the same sheet as the
 /// live workout: the lifts in order, more lifts for a giant set, and the
@@ -25,12 +26,12 @@ extension DayEditorScreen {
         let after = day.prescriptions.dropFirst(index + 1).first { $0.superset == nil }
         let partner = after ?? others.first
         let slots = editing ? previous : [prescription] + (partner.map { [$0] } ?? [])
-        let rest = slots.last.map { $0.restSeconds ?? Catalog.defaultRest($0.exerciseID) } ?? 90
+        let rest = slots.last.map { $0.restSeconds ?? Catalog.defaultRest($0.exerciseID) }
         return SupersetForm(
             lifts: slots.map(Self.sheetLift),
             isEditing: editing,
             candidates: candidates(in: day, besides: slots).map(Self.sheetLift),
-            restSeconds: rest,
+            restSeconds: rest ?? RestSetting.current.accessory,
             canReachProgram: false,
             restText: { PlanText.rest($0) },
             allExercises: { add in
@@ -39,9 +40,12 @@ extension DayEditorScreen {
                 }
             },
             onDone: { choice in
+                let last = day.prescriptions.first { $0.slotKey == choice.lifts.last?.id }
+                let usual = last.map { Catalog.defaultRest($0.exerciseID) } ?? choice.restSeconds
+                let own = RestSetting.own(choice.restSeconds, was: slots.last?.restSeconds, usual: usual)
                 Motion.animate(.layout) {
                     draft.arrangeSuperset(
-                        choice.lifts.map(\.id), previous: previous.map(\.slotKey), restSeconds: choice.restSeconds)
+                        choice.lifts.map(\.id), previous: previous.map(\.slotKey), restSeconds: own)
                 }
             },
             onUngroup: { _ in Motion.animate(.layout) { draft.ungroup(prescription.slotKey) } }

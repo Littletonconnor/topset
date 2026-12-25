@@ -70,7 +70,7 @@ struct CoachFixer {
             if smaller {
                 patch.scheme = .straight
                 patch.reps = .some(Self.smallReps)
-                patch.restSeconds = .some(Catalog.defaultRest(new.id))
+                patch.restSeconds = .some(nil)
             }
             return .swapExercise(slotKey: slot.slotKey, exerciseID: new.id, with: patch)
         }
@@ -131,7 +131,7 @@ struct CoachFixer {
         let isBig = Catalog.exercise(id)?.mechanic == .compound
         let lift = Prescription(
             slotKey: "", exerciseID: id, sets: sets, reps: isBig ? Self.bigReps : Self.smallReps, target: .rpe,
-            rpe: Self.effort, restSeconds: Catalog.defaultRest(id))
+            rpe: Self.effort)
         let days = home(for: group).prefix(dayCount)
         guard let first = days.first else { return nil }
         var fix = CoachFix(.addLift(lift))
@@ -180,7 +180,7 @@ struct CoachFixer {
     /// The program's own rest goes up where it is shorter; where it isn't, the answer is advice.
     private func restLonger(_ id: String) -> CoachFix? {
         let short = held { slot in
-            let rest = slot.restSeconds ?? Catalog.defaultRest(id, reps: slot.reps?.max)
+            let rest = slot.restSeconds ?? Catalog.defaultRest(id)
             return slot.exerciseID == id && slot.superset == nil && rest < Self.fullRest
         }
         var fix = CoachFix(.restLonger(Self.fullRest))
@@ -210,6 +210,6 @@ extension CoachFixer {
     }
 
     private static func minutes(_ day: ProgramDay) -> Int {
-        PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) })
+        PlanText.minutes(day)
     }
 }

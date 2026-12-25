@@ -2,7 +2,35 @@ import Contracts
 import Foundation
 import Training
 
+/// What every first guess reads the same: how well the lifter knows near
+/// failure, and the sessions of the lifts the guesses come from. One is made
+/// for the lifts opened together and let go with them, so nothing in it goes stale.
+@MainActor
+final class FirstLoadReads {
+    private var hardSessions: Int?
+    private var histories: [String: [Exposure]] = [:]
+
+    func nearFailure(_ read: () -> Int) -> Int {
+        let sessions = hardSessions ?? read()
+        hardSessions = sessions
+        return sessions
+    }
+
+    func exposures(of id: String, _ read: () -> [Exposure]) -> [Exposure] {
+        let sessions = histories[id] ?? read()
+        histories[id] = sessions
+        return sessions
+    }
+}
+
 extension WorkoutLog {
+    /// The same log, for opening several lifts at one moment: what their first loads share is read once.
+    func readingOnce(_ reads: FirstLoadReads = FirstLoadReads()) -> WorkoutLog {
+        var log = self
+        log.firstReads = reads
+        return log
+    }
+
     /// The load a lift opens at before its first set: Topset's first guess at
     /// the lifter's strength, on the light side, for the top of the reps at
     /// the planned effort. It comes from a lift already logged, or from body

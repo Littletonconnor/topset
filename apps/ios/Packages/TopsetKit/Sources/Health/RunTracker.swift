@@ -161,7 +161,7 @@ public final class RunTracker {
             ["seconds": .int(Int(seconds)), "splits": .int(splits.count), "with_bpm": .bool(track.avgBpm != nil)])
         return RunEntry(
             exerciseID: activity.exerciseID, startedAt: track.startedAt, metres: metres, seconds: seconds.rounded(),
-            detail: detail)
+            detail: detail, route: outside ? RunRoute(track) : nil)
     }
 
     /// Stops tracking and keeps nothing.

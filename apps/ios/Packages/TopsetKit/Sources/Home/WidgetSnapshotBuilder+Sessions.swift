@@ -29,6 +29,7 @@ extension WidgetSnapshotBuilder {
             .flatMap { ahead(in: $0, book: book, logged: logged, now: now) }
             .filter { $0.next.date < handover || $0.program.id == waiting?.id }
         // One read of the lifts' numbers for each week, not each day.
+        let book = book.readingOnce()
         let opened = Dictionary(grouping: planned) { "\($0.program.id) \($0.week)" }.mapValues { days in
             book.opening(days.map(\.next.day), in: days[0].program, week: days[0].week)
         }

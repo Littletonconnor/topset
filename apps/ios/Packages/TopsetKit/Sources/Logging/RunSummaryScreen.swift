@@ -6,12 +6,14 @@ import Training
 
 /// What Topset tracked, once a run, class or other cardio ends, in the live screen's order:
 /// time largest, then distance, then the smaller figures in one quiet row.
-/// Under it, what was special about it (a record keeps a new best's gold
+/// Under it, the way it went on a map when it was outdoors, what was special about it (a record keeps a new best's gold
 /// star), how it went against your last few of the same kind, and the splits.
 /// Anything but a run or a walk asks how hard it was, and shows the time in each heart rate zone.
 /// It is already saved.
 public struct RunSummaryScreen: View {
     let entry: RunEntry
+    /// The way it went; nil for a treadmill or a class.
+    let route: RouteOnMap?
     let review: RunReview?
     let cardioReview: CardioReview?
     /// Takes the display's own distance, in place of a treadmill's from steps or where there is none.
@@ -24,12 +26,13 @@ public struct RunSummaryScreen: View {
     private let unit = RunUnit(.current)
 
     public init(
-        entry: RunEntry, review: RunReview?, cardioReview: CardioReview? = nil,
+        entry: RunEntry, route: RouteOnMap? = nil, review: RunReview?, cardioReview: CardioReview? = nil,
         onFix: ((Double) -> Void)? = nil, onEffort: ((CardioEffort?) -> Void)? = nil, trail: AnyView? = nil,
         onDone: @escaping () -> Void
     ) {
         self.trail = trail
         self.entry = entry
+        self.route = route
         self.review = review
         self.cardioReview = cardioReview
         self.onEffort = onEffort
@@ -47,6 +50,7 @@ public struct RunSummaryScreen: View {
                         format: .dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()),
                     light: TrailLight(at: entry.startedAt))
                 figures
+                if let route { RouteMapCard(lines: route.lines, region: route.region) }
                 if let onEffort {
                     Card {
                         EffortChoice(selected: entry.detail?.effort) {

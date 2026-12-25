@@ -159,3 +159,22 @@ struct WatchWorkoutTests {
         #expect(copy.lifts.map(\.place) == ["A", "B"])
     }
 }
+
+extension WatchWorkoutTests {
+    @Test("a superset with no rest of its own rests by the setting, on the phone and the Watch")
+    func supersetBySetting() throws {
+        let athlete = Athlete(
+            displayName: "", email: nil, appleUserID: nil, signIn: .email, goal: .strength, experience: .new)
+        let preferences = Preferences()
+        preferences.restAccessorySeconds = 45
+        athlete.preferences = preferences
+        let running = log.start()
+        let press = log.add(try #require(Catalog.exercise("leg-press")), to: running, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: running, for: nil)
+        log.arrangeSuperset([press, curl], restSeconds: nil)
+        let copy = WatchWorkout.copy(of: running, athlete: athlete)
+        #expect(copy.blocks.first?.prefix(2).map(\.restSeconds) == [0, 45])
+        log.log(try #require(press.orderedSets.first), via: .row, restSeconds: 0)
+        #expect(RestPolicy.seconds(after: try #require(curl.orderedSets.first), athlete: athlete) == 45)
+    }
+}

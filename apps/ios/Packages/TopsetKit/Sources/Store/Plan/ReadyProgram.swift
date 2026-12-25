@@ -157,6 +157,14 @@ public struct ReadyProgram: Hashable, Sendable {
     /// Every ready-made program, in the order the list shows them.
     public static var all: [ReadyPrograms.Program] { library.programs }
 
+    /// Whether the ready-made program of that name is built on short rests, which it keeps.
+    static func restsAreItsOwn(_ name: String) -> Bool {
+        all.contains { program in
+            program.name == name
+                && program.versions.contains { $0.days.contains { $0.lifts.contains { $0.rest != nil } } }
+        }
+    }
+
     /// What a lift is there for; nil for one no program uses.
     public static func why(_ exerciseID: String) -> String? { library.lifts[exerciseID]?.why }
 

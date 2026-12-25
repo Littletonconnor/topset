@@ -4,10 +4,10 @@ import Store
 import SwiftUI
 import Training
 
-/// How far this week and on how many days, over a dot for each day out in the
-/// last 12 weeks. Touching a dot swaps the figures for that day's. One day out
+/// How far this week and on how many days, over a bar for each day out in the
+/// last four weeks. Touching a bar swaps the figures for that day's. One day out
 /// is told by the figures alone, as is every day at the largest text sizes.
-struct MilesDotsCard: View {
+struct MilesCard: View {
     let page: RunsAndWalksPage
     let words: RunningWords
 
@@ -17,13 +17,13 @@ struct MilesDotsCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Space.s4) {
-                // Both stay in place, so touching a dot never moves the chart.
+                // Both stay in place, so touching a bar never moves the chart.
                 ZStack(alignment: .topLeading) {
                     figures.opacity(selected == nil ? 1 : 0).accessibilityHidden(selected != nil)
                     if let selected { day(selected) }
                 }
                 if !typeSize.isAccessibilitySize, page.miles.days.count > 1 {
-                    MilesDotChart(miles: page.miles, unit: words.unit.rawValue, selected: $selected)
+                    MilesDayBars(miles: page.miles, unit: words.unit.rawValue, selected: $selected)
                     if page.miles.hasBoth { CardioLegend(families: [.run, .walk], words: words) }
                 }
             }

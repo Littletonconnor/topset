@@ -80,7 +80,7 @@ public struct BringUpTrade: Hashable, Sendable {
     }
 
     private static func minutes(_ day: ProgramDay) -> Int {
-        PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) })
+        PlanText.minutes(day)
     }
 
     // MARK: The week
@@ -130,7 +130,7 @@ public struct BringUpTrade: Hashable, Sendable {
         let isBig = Catalog.exercise(lift.exercise)?.mechanic == .compound
         return Prescription(
             slotKey: "", exerciseID: lift.exercise, sets: lift.sets, reps: isBig ? bigReps : smallReps, target: .rpe,
-            rpe: CoachFixer.effort, restSeconds: Catalog.defaultRest(lift.exercise))
+            rpe: CoachFixer.effort)
     }
 }
 

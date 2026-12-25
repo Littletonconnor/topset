@@ -128,7 +128,7 @@ extension WorkoutLog {
             let rest = lift.superset == nil ? lift.restSeconds : lift.supersetRestSeconds
             return ShortDay.Lift(
                 lift.exerciseID, focus: focus, sets: working.count, logged: working.count(where: \.isLogged),
-                restSeconds: rest ?? Catalog.defaultRest(lift.exerciseID))
+                restSeconds: rest ?? lift.restSeconds ?? Catalog.defaultRest(lift.exerciseID))
         }
     }
 }

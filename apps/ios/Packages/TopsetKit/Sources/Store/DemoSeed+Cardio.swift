@@ -30,7 +30,8 @@ extension DemoSeed {
                     RunEntry(
                         exerciseID: outing.id, startedAt: start, metres: outing.miles * RunUnit.mi.metres,
                         seconds: (outing.miles * outing.mile).rounded(),
-                        detail: detail(miles: outing.miles, mile: outing.mile, bpm: outing.mile > 900 ? 104 : 148)))
+                        detail: detail(miles: outing.miles, mile: outing.mile, bpm: outing.mile > 900 ? 104 : 148),
+                        route: outing.id == RunExercises.outdoor ? loop(miles: outing.miles) : nil))
             }
             // Mondays: 40 minutes on the bike, a little faster most weeks.
             let ride = DateComponents(day: (week - 11) * 7, hour: 7, minute: week)
@@ -55,6 +56,18 @@ extension DemoSeed {
                         effort: week.isMultiple(of: 2) ? "hard" : "moderate",
                         zoneSeconds: [120, 360, 1020, 960, 240], splits: [])))
         }
+    }
+
+    /// A bent loop of about this length in Golden Gate Park.
+    private static func loop(miles: Double) -> RunRoute? {
+        let around = miles * RunUnit.mi.metres / 111_195 / (2 * Double.pi)
+        let line = (0...240).map { step in
+            let angle = Double(step) / 240 * 2 * Double.pi
+            let reach = around * (1 + 0.18 * sin(3 * angle) + 0.07 * cos(7 * angle))
+            return RunTrack.Point(
+                latitude: 37.7694 + reach * 0.6 * sin(angle), longitude: -122.4762 - reach * 1.6 * cos(angle))
+        }
+        return RunRoute(lines: [line])
     }
 
     /// One of runner's runs or walks: the exercise, the day after Monday, how

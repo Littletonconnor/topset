@@ -55,10 +55,11 @@ public struct AppScene: Scene {
         UNUserNotificationCenter.current().delegate = router
         _notifications = State(initialValue: router)
         // The Live Activity's button, Siri, Shortcuts and the controls run in this process, even in
-        // the background, where no screen has set the lifter's unit and effort scale.
+        // the background, where no screen has set the lifter's unit, effort scale and rest.
         let lifter = Profile(context: container.mainContext).current()
         WeightUnitSetting.shared.unit = lifter?.preferences?.units ?? .pounds
         EffortScaleSetting.shared.scale = EffortScale(lifter?.experience)
+        RestSettingStore.shared.setting = lifter?.preferences?.rest ?? RestSetting()
         WorkoutActivity.install(container: container)
         QuickStart.install(container: container, router: router)
         // A message from the Watch starts Topset with no screen, so the link opens here.
@@ -80,6 +81,8 @@ public struct AppScene: Scene {
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
             if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
                 DemoSeed.apply(seed, to: container.mainContext)
+                // A demo program's rests are part of the demo.
+                UserDefaults.standard.set(true, forKey: ProgramBook.followsRestKey)
             }
             // Screenshots launch with -TopsetScreen to open one screen.
             ScreenTour.prepare(container.mainContext)
