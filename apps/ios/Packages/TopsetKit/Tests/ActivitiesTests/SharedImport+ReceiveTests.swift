@@ -23,7 +23,11 @@ struct SharedImportReceiveTests {
         let shared = folder()
         let outcome = await SharedImport.receive(
             [provider("Date,Exercise Name,Reps\n", .commaSeparatedText, name: "strong.csv")], in: shared)
-        #expect(outcome == .saved)
+        guard case .saved(let url) = outcome else {
+            Issue.record("not saved")
+            return
+        }
+        #expect(url.deletingLastPathComponent().lastPathComponent == shared.lastPathComponent)
         #expect(try SharedImport.take(from: shared)?.lastPathComponent == "strong.csv")
     }
 
@@ -31,7 +35,11 @@ struct SharedImportReceiveTests {
     func savesText() async throws {
         let shared = folder()
         let outcome = await SharedImport.receive([provider("Date,Exercise,Reps\n", .plainText)], in: shared)
-        #expect(outcome == .saved)
+        guard case .saved(let url) = outcome else {
+            Issue.record("not saved")
+            return
+        }
+        #expect(url.deletingLastPathComponent().lastPathComponent == shared.lastPathComponent)
         #expect(try SharedImport.take(from: shared) != nil)
     }
 

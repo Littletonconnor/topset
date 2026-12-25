@@ -5,8 +5,8 @@ import os
 extension SharedImport {
     /// What the share extension did with what it was given.
     public enum Outcome: Sendable, Equatable {
-        /// Saved; the import opens when Topset does.
-        case saved
+        /// Saved here; the import runs when Topset next opens.
+        case saved(URL)
         /// Text or a file with no header row, and not a workbook: not an export.
         case notExport
         /// An export larger than `maxBytes`.
@@ -40,8 +40,7 @@ extension SharedImport {
             guard looksLikeExport(data) else { continue }
             guard data.count <= maxBytes else { return .tooLarge }
             do {
-                try save(data, named: provider.suggestedName, in: folder)
-                return .saved
+                return .saved(try save(data, named: provider.suggestedName, in: folder))
             } catch {
                 log.error("Could not save the shared export to the App Group")
                 return .failed

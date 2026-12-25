@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Store
+@testable import HistoryFiles
 
 @Suite("History file")
 struct HistoryFileTests {
@@ -105,7 +105,7 @@ struct HistoryFileTests {
         #expect(bench.sets.map(\.rpe) == [nil, 8])
         let first = try #require(file.workouts.first)
         #expect(first.endedAt == first.startedAt.addingTimeInterval(3900))
-        #expect(file.summary(calendar: Calendar(identifier: .gregorian)).sets == 3)
+        #expect(file.workouts.flatMap(\.exercises).flatMap(\.sets).count == 3)
     }
 
     @Test("Hevy: pounds from the header, its date format, RPE snapped to the scale")

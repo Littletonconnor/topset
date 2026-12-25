@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Store
+@testable import HistoryFiles
 
 @Suite("Load evidence")
 struct LoadEvidenceTests {

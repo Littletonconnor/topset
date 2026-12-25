@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import HistoryFiles
 import Store
 import SwiftData
 import Testing

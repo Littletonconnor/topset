@@ -11,8 +11,12 @@ import SwiftUI
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
     @State private var search = ""
+    @State private var toast: ToastMessage?
+    /// Workouts that just came in from another app: shown here with Undo, then cleared.
+    @Binding private var added: HistoryImporter.Added?
     /// Set when another tab asks for the calendar; cleared once it opens.
     @Binding private var calendarAsked: Bool
+    @Environment(\.modelContext) private var context
     /// Starts a workout and opens it.
     private let onStart: () -> Void
     /// Brings workouts in from another app.
@@ -28,11 +32,13 @@ public struct HistoryScreen: View {
 
     public init(
         onStart: @escaping () -> Void = {}, onImport: @escaping () -> Void = {},
+        added: Binding<HistoryImporter.Added?> = .constant(nil),
         calendarAsked: Binding<Bool> = .constant(false), bottomTaken: Bool = false,
         onAgain: @escaping (Workout) -> Void = { _ in },
         links: PastWorkoutLinks = .none,
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
+        _added = added
         _calendarAsked = calendarAsked
         self.onStart = onStart
         self.onImport = onImport
@@ -69,6 +75,7 @@ public struct HistoryScreen: View {
                     .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
+            .toast($toast)
             .navigationTitle("History")
             // Large beside the calendar button: a title under the bar opens shrunk when search sits under it.
             .toolbarTitleDisplayMode(.inlineLarge)
@@ -84,6 +91,7 @@ public struct HistoryScreen: View {
             .navigationDestination(for: HistoryCalendar.Route.self) { route in
                 HistoryCalendar(onAgain: onAgain, links: links).id(route.asked)
             }
+            .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in ImportedNamesScreen() }
             .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen() }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
@@ -92,10 +100,24 @@ public struct HistoryScreen: View {
             .navigationDestination(for: FirstMonthScreen.Route.self) { _ in FirstMonthScreen() }
         }
         .onChange(of: calendarAsked, initial: true) { openCalendar() }
+        .onChange(of: added, initial: true) { showAdded() }
     }
 }
 
 extension HistoryScreen {
+    /// The import on History's first page, with the way back on the bar.
+    private func showAdded() {
+        guard let landed = added else { return }
+        added = nil
+        path = NavigationPath()
+        search = ""
+        let count = landed.workouts
+        toast = .undo(count == 1 ? String(localized: "1 workout added") : String(localized: "\(count) workouts added"))
+        {
+            HistoryImporter(context: context).undo(landed)
+        }
+    }
+
     /// The calendar alone on the tab, on this month, whatever page History was left on.
     private func openCalendar() {
         guard calendarAsked else { return }

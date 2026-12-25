@@ -62,15 +62,6 @@ public struct HistoryFile: Sendable {
         public var exercises: [Exercise]
     }
 
-    public struct Summary: Sendable, Hashable {
-        public var workouts: Int
-        public var sets: Int
-        /// Rows left out: timed or distance sets, and rows with no reps.
-        public var skippedRows: Int
-        public var firstDate: String
-        public var lastDate: String
-    }
-
     public enum Problem: Error, Equatable {
         /// The file has no rows after its header.
         case empty
@@ -86,9 +77,11 @@ public struct HistoryFile: Sendable {
     /// Rows left out because they hold no rep-based set.
     public let skippedRows: Int
 
-    /// True when the file does not say its unit (Strong's export doesn't), so
-    /// the lifter is asked which their app used.
-    public let needsUnit: Bool
+    /// The unit the file's header names. Nil when it doesn't say (Strong's
+    /// export doesn't): its loads are then read in the unit `read` was given.
+    public let unit: Unit?
+
+    public var needsUnit: Bool { unit == nil }
 
     /// The unit the file's own loads give away when its header doesn't say:
     /// kilograms when enough loads exist only in kilograms (61.25, a 14 kg
@@ -96,30 +89,18 @@ public struct HistoryFile: Sendable {
     /// so they settle nothing and a file of them gets nil.
     public let unitFromLoads: Unit?
 
-    init(source: Source, workouts: [Workout], skippedRows: Int, needsUnit: Bool, unitFromLoads: Unit? = nil) {
+    init(source: Source, workouts: [Workout], skippedRows: Int, unit: Unit?, unitFromLoads: Unit? = nil) {
         self.source = source
         self.workouts = workouts
         self.skippedRows = skippedRows
-        self.needsUnit = needsUnit
+        self.unit = unit
         self.unitFromLoads = unitFromLoads
     }
 
     /// The same file with only some of its workouts.
-    func keeping(_ kept: [Workout]) -> HistoryFile {
+    public func keeping(_ kept: [Workout]) -> HistoryFile {
         HistoryFile(
-            source: source, workouts: kept, skippedRows: skippedRows, needsUnit: needsUnit,
-            unitFromLoads: unitFromLoads)
-    }
-
-    public func summary(calendar: Calendar = .current) -> Summary {
-        let dates = workouts.map(\.startedAt).sorted()
-        return Summary(
-            workouts: workouts.count,
-            sets: workouts.reduce(0) { total, workout in total + workout.exercises.reduce(0) { $0 + $1.sets.count } },
-            skippedRows: skippedRows,
-            firstDate: dates.first.map { LocalDate.string(for: $0, calendar: calendar) } ?? "",
-            lastDate: dates.last.map { LocalDate.string(for: $0, calendar: calendar) } ?? ""
-        )
+            source: source, workouts: kept, skippedRows: skippedRows, unit: unit, unitFromLoads: unitFromLoads)
     }
 
     /// Reads an export. Dates without a zone are read in `timeZone`, the zone
@@ -139,7 +120,7 @@ public struct HistoryFile: Sendable {
         let workouts = columns.source == .fitbod ? Self.merged(builder.workouts()) : builder.workouts()
         return HistoryFile(
             source: columns.source, workouts: workouts, skippedRows: builder.skipped,
-            needsUnit: columns.unit == nil, unitFromLoads: columns.unit == nil ? builder.loads.unit : nil)
+            unit: columns.unit, unitFromLoads: columns.unit == nil ? builder.loads.unit : nil)
     }
 
     /// Undoes UTF-8 read as Latin-1 and written out again, which MacroFactor's

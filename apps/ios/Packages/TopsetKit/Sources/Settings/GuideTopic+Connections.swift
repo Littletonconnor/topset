@@ -42,7 +42,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "import", symbol: "square.and.arrow.down", lift: "front-rack-carry", title: "Bring your history",
                 text:
-                    "Import from Strong, Hevy, MacroFactor or Fitbod, and your weights start from what you've lifted.",
+                    "Share your export from MacroFactor, Strong, Hevy or Fitbod to Topset, and your weights start from what you've lifted.",
                 place: "You › Your data › Import history",
                 picture: .rows([
                     GuideRow(lead: .symbol("doc.text"), title: "Strong"),

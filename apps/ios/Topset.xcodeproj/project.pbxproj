@@ -12,6 +12,7 @@
 		A10000000000000000000111 /* TopsetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000120 /* TopsetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A10000000000000000000011 /* Activities in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000042 /* Activities */; };
 		A10000000000000000000310 /* Activities in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000341 /* Activities */; };
+		A10000000000000000000312 /* HistoryFiles in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000342 /* HistoryFiles */; };
 		A10000000000000000000311 /* TopsetShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000320 /* TopsetShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A10000000000000000000410 /* Watch in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000441 /* Watch */; };
 		A10000000000000000000411 /* TopsetWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A10000000000000000000420 /* TopsetWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -219,6 +220,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000310 /* Activities in Frameworks */,
+				A10000000000000000000312 /* HistoryFiles in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -340,6 +342,7 @@
 			name = TopsetShare;
 			packageProductDependencies = (
 				A10000000000000000000341 /* Activities */,
+				A10000000000000000000342 /* HistoryFiles */,
 			);
 			productName = TopsetShare;
 			productReference = A10000000000000000000320 /* TopsetShare.appex */;
@@ -1069,6 +1072,10 @@
 		A10000000000000000000341 /* Activities */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Activities;
+		};
+		A10000000000000000000342 /* HistoryFiles */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HistoryFiles;
 		};
 		A10000000000000000000441 /* Watch */ = {
 			isa = XCSwiftPackageProductDependency;

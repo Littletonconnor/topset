@@ -15,6 +15,8 @@ nonisolated struct TabInputs: Equatable, Sendable {
     var bottomTaken = false
     /// Today asked History for its calendar; History sets it back once it is open.
     var calendarAsked = false
+    /// The import that just landed, for History to show with Undo; it sets this back.
+    var added: String?
 }
 
 /// One tab, left alone while `AppTabs` changes around it. `AppTabs` holds which

@@ -18,7 +18,7 @@ describe("checkSwiftLayers", () => {
   test("rejects an import up a layer, across features, or to the network", () => {
     const targets = [target("Store", ["Home"]), target("Home", ["Programs"]), target("Home", ["APIClient"])];
     expect(checkSwiftLayers(targets).map((problem) => problem.message)).toEqual([
-      "Store may not import Home; it may import Contracts, Training, APIClient. (RFC 0002)",
+      "Store may not import Home; it may import Contracts, Training, APIClient, HistoryFiles. (RFC 0002)",
       expect.stringContaining("Home may not import Programs"),
       expect.stringContaining("Home may not import APIClient"),
     ]);

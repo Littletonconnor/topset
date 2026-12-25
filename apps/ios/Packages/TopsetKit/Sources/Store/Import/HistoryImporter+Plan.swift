@@ -1,15 +1,18 @@
 import Foundation
+import HistoryFiles
 import SwiftData
 import Training
 
 extension HistoryImporter {
     /// Where one imported name goes.
     enum NameChoice: Equatable, Sendable {
-        /// A known exercise, matched for sure or answered by the lifter.
+        /// A known exercise, matched for sure or answered by the lifter before.
         case exercise(CatalogExercise)
-        /// A likely exercise to confirm; imported as the guess if left alone.
+        /// A likely exercise: imported as the guess, and listed under Names to check.
         case check(CatalogExercise?)
-        /// Nothing close, or the lifter said so: a new exercise of their own.
+        /// Nothing close: a new exercise of their own, listed too.
+        case new
+        /// The lifter said before that it's one of their own: made without asking.
         case own
     }
 
@@ -46,20 +49,25 @@ extension HistoryImporter {
             switch names[ExerciseMatch.normalized(item.name)] {
             case .exercise(let known): known
             case .check(let guess): guess
-            case .own, nil: nil
+            case .new, .own, nil: nil
+            }
+        }
+
+        /// Whether a name goes under Names to check: the lifter has never settled it.
+        func isUnsure(_ item: HistoryFile.Exercise) -> Bool {
+            switch names[ExerciseMatch.normalized(item.name)] {
+            case .check, .new: true
+            case .exercise, .own, nil: false
             }
         }
     }
 
-    /// Resolves names (the lifter's answers this time, then saved ones, then
-    /// the matcher), halves two-dumbbell loads, and drops duplicates.
+    /// Resolves names (the lifter's saved answers, then the matcher), halves two-dumbbell loads, and drops duplicates.
     /// Pure, so it runs off the main actor.
-    nonisolated static func makePlan(_ file: HistoryFile, resolutions: [String: String], snapshot: Snapshot) -> Plan {
+    nonisolated static func makePlan(_ file: HistoryFile, snapshot: Snapshot) -> Plan {
         let known = snapshot.known
         let byID = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let saved = snapshot.saved[file.source] ?? [:]
-        let given = Dictionary(
-            resolutions.map { (ExerciseMatch.normalized($0.key), $0.value) }, uniquingKeysWith: { _, last in last })
         let match = ExerciseMatch(known)
         var names: [String: NameChoice] = [:]
         for item in file.workouts.flatMap(\.exercises) {
@@ -67,14 +75,14 @@ extension HistoryImporter {
             guard names[key] == nil else { continue }
             if let id = item.exerciseID, let exercise = byID[id] ?? Catalog.exercise(id) {
                 names[key] = .exercise(exercise)
-            } else if let answer = given[key] ?? saved[key] {
+            } else if let answer = saved[key] {
                 names[key] = byID[answer].map(NameChoice.exercise) ?? .own
             } else {
                 let result = match.classify(item.name)
                 switch result.band {
-                case .sure: names[key] = result.exercise.map(NameChoice.exercise) ?? .own
+                case .sure: names[key] = result.exercise.map(NameChoice.exercise) ?? .new
                 case .possible: names[key] = .check(result.exercise)
-                case .none: names[key] = .own
+                case .none: names[key] = .new
                 }
             }
         }
@@ -94,9 +102,7 @@ extension HistoryImporter {
     nonisolated static func halved(_ workout: HistoryFile.Workout, plan: Plan) -> HistoryFile.Workout {
         var out = workout
         for index in out.exercises.indices {
-            guard let exercise = plan.exercise(for: out.exercises[index]),
-                exercise.equipment.contains("dumbbell"), exercise.laterality == .bilateral
-            else { continue }
+            guard let exercise = plan.exercise(for: out.exercises[index]), exercise.usesTwoDumbbells else { continue }
             for set in out.exercises[index].sets.indices {
                 out.exercises[index].sets[set].loadLb = out.exercises[index].sets[set].loadLb.map {
                     ($0 / 2 * 10).rounded() / 10
@@ -115,4 +121,9 @@ extension HistoryImporter {
 
     /// The catalog and the lifter's own exercises, to search when changing a guess.
     public var exercises: [CatalogExercise] { knownExercises }
+}
+
+extension CatalogExercise {
+    /// A lift with a dumbbell in each hand, which MacroFactor logs as one weight.
+    var usesTwoDumbbells: Bool { equipment.contains("dumbbell") && laterality == .bilateral }
 }

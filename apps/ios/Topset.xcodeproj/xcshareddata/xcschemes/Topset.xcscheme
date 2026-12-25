@@ -82,6 +82,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "HistoryFilesTests"
+               BuildableName = "HistoryFilesTests"
+               BlueprintName = "HistoryFilesTests"
+               ReferencedContainer = "container:Packages/TopsetKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "StoreTests"
                BuildableName = "StoreTests"
                BlueprintName = "StoreTests"

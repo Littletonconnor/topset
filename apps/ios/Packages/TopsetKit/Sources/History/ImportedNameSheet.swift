@@ -1,17 +1,17 @@
 import DesignSystem
+import HistoryFiles
 import Store
 import SwiftUI
 
 /// Which exercise?: the closest catalog exercises to an imported name, ranked
 /// by the same score as the guess, a search of the whole catalog, or keep it
 /// as the lifter's own exercise.
-struct ImportPickSheet: View {
-    let name: String
+struct ImportedNameSheet: View {
+    let name: ImportedName
     let source: HistoryFile.Source
     let candidates: [CatalogExercise]
     let all: [CatalogExercise]
-    /// The current answer: an exercise id, `ImportAnswers.ownExercise`, or nil for the guess.
-    let selected: String?
+    /// Hands back an exercise id, or `ImportAnswers.ownExercise`.
     let onPick: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -23,23 +23,26 @@ struct ImportPickSheet: View {
                 if query.isEmpty {
                     SceneSection(
                         SceneCard(
-                            selected.flatMap { Catalog.exercise($0)?.id } ?? candidates.first?.id ?? "barbell-row",
-                            title: Text(verbatim: "“\(name)”"), detail: Text("From \(source.title)"), size: .strip))
+                            name.exerciseID,
+                            title: Text(verbatim: "“\(name.name)”"), detail: Text("From \(source.title)"), size: .strip)
+                    )
                 }
                 Section {
                     ForEach(query.isEmpty ? candidates : Array(Catalog.search(query, in: all).prefix(40))) { exercise in
                         row(exercise, best: query.isEmpty && exercise.id == candidates.first?.id)
                     }
                 }
-                Section {
-                    Button {
-                        pick(ImportAnswers.ownExercise)
-                    } label: {
-                        Label("Keep as my own exercise", systemImage: "plus")
-                            .foregroundStyle(Palette.accentText)
+                if !name.isOwn {
+                    Section {
+                        Button {
+                            pick(ImportAnswers.ownExercise)
+                        } label: {
+                            Label("Keep as my own exercise", systemImage: "plus")
+                                .foregroundStyle(Palette.accentText)
+                        }
                     }
+                    .listRowBackground(Palette.surface1)
                 }
-                .listRowBackground(Palette.surface1)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -73,7 +76,7 @@ struct ImportPickSheet: View {
                     }
                 }
                 Spacer()
-                if selected == exercise.id || (selected == nil && best) {
+                if name.exerciseID == exercise.id {
                     Image(systemName: "checkmark").foregroundStyle(Palette.accentText)
                 }
             }

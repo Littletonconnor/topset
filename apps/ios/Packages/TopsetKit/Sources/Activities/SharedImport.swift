@@ -42,6 +42,13 @@ public nonisolated enum SharedImport {
         return url
     }
 
+    /// Drops the waiting export: the share card read it and found no workouts.
+    public static func clear(_ folder: URL? = defaultFolder) {
+        guard let folder else { return }
+        // Nothing waiting is fine too.
+        try? FileManager.default.removeItem(at: folder)
+    }
+
     /// Moves the waiting export out of the App Group into a temporary folder
     /// the import can read at its own pace. Nil when nothing waits; throws
     /// when one waits but can't be moved, after clearing it so it can't

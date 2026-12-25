@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// Your lifts, the way History opens: whether you are stronger than two months
-/// ago, once there is enough to say; a row into Cardio for someone
+/// ago, once there is enough to say; names to check after an import; a row into Cardio for someone
 /// who has some, then Recent, what you did in the two weeks
 /// up to your last workout, newest first with the day you did it; then All
 /// lifts, A to Z. Each row names the lift and its est. max (or a hold's,
@@ -21,6 +21,7 @@ struct LiftsList: View {
     @Environment(\.modelContext) private var context
     @Query(sort: [SortDescriptor(\ExerciseStats.lastPerformedAt, order: .reverse), SortDescriptor(\.name)])
     private var stats: [ExerciseStats]
+    @Query(HistoryImporter.unchecked) private var unchecked: [ImportBatch]
     @State private var trends: [String: LiftTrend] = [:]
     /// "Stronger than in October"; nil until two lifts go back far enough.
     @State private var strength: StrengthAnswer?
@@ -53,6 +54,10 @@ struct LiftsList: View {
                         rows(lists.all, showsDay: true)
                     }
                 } else {
+                    if !unchecked.isEmpty {
+                        NamesToCheckRow(count: unchecked.reduce(0) { $0 + $1.namesToCheck })
+                            .padding(.bottom, Space.s4)
+                    }
                     if let strength {
                         NavigationLink(value: ExerciseScreen.Route(strength.exerciseID)) {
                             StrengthAnswerCard(answer: strength)

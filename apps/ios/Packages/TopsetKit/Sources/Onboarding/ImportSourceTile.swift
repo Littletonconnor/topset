@@ -1,14 +1,18 @@
 import DesignSystem
+import HistoryFiles
 import Store
 import SwiftUI
 
 /// The letters of the app a file came from on a plain tile: "MF" for
 /// MacroFactor. Letters, never the other app's logo.
 struct ImportSourceTile: View {
-    let letters: String
-    var size: CGFloat = 36
+    /// A row's tile.
+    static let side: CGFloat = 36
 
-    init(_ source: HistoryFile.Source, size: CGFloat = 36) {
+    let letters: String
+    var size: CGFloat
+
+    init(_ source: HistoryFile.Source, size: CGFloat = Self.side) {
         letters = Self.letters(source)
         self.size = size
     }

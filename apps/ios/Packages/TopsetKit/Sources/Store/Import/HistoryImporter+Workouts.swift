@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import HistoryFiles
 import SwiftData
 import Training
 
@@ -21,11 +22,21 @@ extension HistoryImporter {
     nonisolated static func write(_ plan: Plan, into batch: ImportBatch, in context: ModelContext) -> Written {
         var plan = plan
         var touched: Set<String> = []
+        var unsure: [String: ImportedName] = [:]
         for imported in plan.fresh {
             let workout = insert(imported, batch: batch, plan: &plan, in: context)
             touched.formUnion(workout.exercises.map(\.exerciseID))
+            for (item, entry) in zip(imported.exercises, workout.orderedExercises) where plan.isUnsure(item) {
+                let empty = ImportedName(
+                    name: item.name, exerciseID: entry.exerciseID, isOwn: plan.exercise(for: item) == nil, sets: 0,
+                    entries: [])
+                // Two spellings of one name are one question.
+                unsure[ExerciseMatch.normalized(item.name), default: empty].sets += item.sets.count
+                unsure[ExerciseMatch.normalized(item.name)]?.entries.append(entry.id)
+            }
             Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: batch.importedAt)
         }
+        batch.names = unsure.values.sorted { $0.sets > $1.sets || ($0.sets == $1.sets && $0.name < $1.name) }
         return Written(batchID: batch.id, touched: touched, made: Array(plan.made.values))
     }
 

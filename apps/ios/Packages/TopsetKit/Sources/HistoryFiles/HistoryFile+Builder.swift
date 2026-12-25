@@ -57,12 +57,14 @@ extension HistoryFile {
             return date
         }
 
+        private static let supersetLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".map(String.init)
+
         /// The letter for a file's superset mark: "A" for the workout's first
         /// superset, "B" for its second, whatever the file calls them.
         private mutating func supersetLetter(_ mark: String, workout key: String) -> String {
             var marks = letters[key, default: [:]]
             if let letter = marks[mark] { return letter }
-            let letter = SupersetOrder.letters[min(marks.count, SupersetOrder.letters.count - 1)]
+            let letter = Self.supersetLetters[min(marks.count, Self.supersetLetters.count - 1)]
             marks[mark] = letter
             letters[key] = marks
             return letter

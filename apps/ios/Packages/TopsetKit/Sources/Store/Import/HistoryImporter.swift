@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import HistoryFiles
 import SwiftData
 import Training
 import os
@@ -19,75 +20,13 @@ public struct HistoryImporter {
         self.defaults = defaults
     }
 
-    /// What an import would bring in, shown before the lifter confirms.
-    public struct Preview: Sendable, Equatable {
-        public var summary: HistoryFile.Summary
-        /// Workouts already on the phone (same day, mostly the same sets), left out.
-        public var duplicates: Int
-        /// Distinct names that matched an exercise with no question.
-        public var matched: Int
-        /// Names that probably mean an exercise, with the best guess, for the
-        /// lifter to confirm or change. Imported with the guess if left alone.
-        public var checks: [NameCheck]
-        /// Names nothing is close to; each becomes the lifter's own exercise.
-        public var newExercises: [String]
-        /// The e1RM each main lift starts from, and the set behind it.
-        public var starting: [StartingNumber]
-    }
-
-    /// An imported name to confirm: "DB Incline Press" → Incline Dumbbell Press?
-    public struct NameCheck: Sendable, Hashable, Identifiable {
-        public var name: String
-        /// Sets the file logs under this name, so the lifter sees what's at stake.
-        public var sets: Int
-        public var guess: CatalogExercise?
-        public var id: String { name }
-    }
-
-    public func preview(_ file: HistoryFile, resolutions: [String: String] = [:]) -> Preview {
-        Self.preview(file, resolutions: resolutions, snapshot: snapshot())
-    }
-
-    /// The preview from a snapshot, off the main actor: matching every name
-    /// and comparing every workout takes too long for a tap on a big file.
-    public nonisolated static func preview(
-        _ file: HistoryFile, resolutions: [String: String], snapshot: Snapshot
-    ) -> Preview {
-        let plan = makePlan(file, resolutions: resolutions, snapshot: snapshot)
-        let kept = file.keeping(plan.fresh)
-        var checks: [String: NameCheck] = [:]
-        var new: Set<String> = []
-        var matched: Set<String> = []
-        for item in plan.fresh.flatMap(\.exercises) {
-            switch plan.names[ExerciseMatch.normalized(item.name)] {
-            case .check(let guess):
-                checks[item.name, default: NameCheck(name: item.name, sets: 0, guess: guess)].sets += item.sets.count
-            case .own: new.insert(item.name)
-            case .exercise, nil: matched.insert(item.name)
-            }
-        }
-        return Preview(
-            summary: kept.summary(),
-            duplicates: plan.duplicates,
-            matched: matched.count,
-            checks: checks.values.sorted { $0.sets > $1.sets || ($0.sets == $1.sets && $0.name < $1.name) },
-            newExercises: new.sorted(),
-            starting: Self.startingNumbers(plan)
-        )
-    }
-
     /// Adds the file's workouts, skipping ones already here, and queues each
     /// for sync, on the main actor. The app uses `importInBackground`; this
-    /// one is for tests and the demo seed. `resolutions` are the lifter's
-    /// answers on Check names, by the file's name: an exercise id, or
-    /// `ImportAnswers.ownExercise`; they are saved for the next file from the
-    /// same app. Returns the batch, or nil when every workout was a duplicate.
+    /// one is for tests and the demo seed. Returns the batch, or nil when
+    /// every workout was a duplicate.
     @discardableResult
-    public func apply(
-        _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
-    ) -> ImportBatch? {
-        ImportAnswers(source: file.source, defaults: defaults).save(resolutions)
-        let plan = Self.makePlan(file, resolutions: resolutions, snapshot: snapshot())
+    public func apply(_ file: HistoryFile, fileName: String, at date: Date = .now) -> ImportBatch? {
+        let plan = Self.makePlan(file, snapshot: snapshot())
         guard !plan.fresh.isEmpty else { return nil }
         let batch = ImportBatch(
             source: file.source, fileName: fileName, summary: file.keeping(plan.fresh).summary(), at: date)
@@ -102,13 +41,10 @@ public struct HistoryImporter {
     /// background model actor writes the batch, then the main actor registers
     /// the new exercises and works out the touched lifts' figures again, one
     /// lift at a time with a yield between, so the screen keeps drawing.
-    public func importInBackground(
-        _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
-    ) async -> ImportBatch? {
-        ImportAnswers(source: file.source, defaults: defaults).save(resolutions)
+    func importInBackground(_ file: HistoryFile, fileName: String, at date: Date = .now) async -> ImportBatch? {
         let taken = snapshot()
         let plan = await Task.detached(priority: .userInitiated) {
-            Self.makePlan(file, resolutions: resolutions, snapshot: taken)
+            Self.makePlan(file, snapshot: taken)
         }.value
         guard !plan.fresh.isEmpty else { return nil }
         let writer = ImportWriter(modelContainer: context.container)
@@ -130,10 +66,19 @@ public struct HistoryImporter {
                 "source": .name(source.rawValue), "workouts": .int(plan.fresh.count),
                 "duplicates": .int(plan.duplicates),
             ])
-        let id = written.batchID
+        return batch(written.batchID)
+    }
+
+    /// The import with this id, or nil once it's undone.
+    func batch(_ id: String) -> ImportBatch? {
         var descriptor = FetchDescriptor<ImportBatch>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return Diagnostics.attempt { try context.fetch(descriptor) }?.first
+    }
+
+    /// Undo on the bar right after an import.
+    public func undo(_ added: Added) {
+        if let batch = batch(added.batchID) { undo(batch) }
     }
 
     /// Removes every workout an import brought in, here and on the server,
@@ -157,7 +102,7 @@ public struct HistoryImporter {
 
     /// Deletes the lifter's own exercises made at `date`, the import's time,
     /// when no workout or program names them any more.
-    private func removeUnused(madeAt date: Date) {
+    func removeUnused(madeAt date: Date) {
         let made = Diagnostics.attempt {
             try context.fetch(FetchDescriptor<CustomExercise>(predicate: #Predicate { $0.createdAt == date }))
         }
