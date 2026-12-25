@@ -1,8 +1,8 @@
-import DesignSystem
 import Foundation
 import Testing
 import Training
 
+@testable import DesignSystem
 @testable import Home
 @testable import Store
 

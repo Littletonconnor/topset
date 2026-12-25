@@ -9,5 +9,6 @@ struct DiagnosticsTrailTests {
         #expect(AppSheet.review("proposal-1234").trailName == "review")
         #expect(AppSheet.exercise("bench-press").trailName == "exercise")
         #expect(AppSheet.connectAI.trailName == "connectAI")
+        #expect(AppSheet.wayBack("bench-press").trailName == "wayBack")
     }
 }
