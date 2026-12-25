@@ -51,7 +51,8 @@ Three rules make that safe:
 
 - **Ids are made on the phone.** Every record gets its id when it is created on the device, so a set logged offline has its final id immediately and nothing needs renaming when it reaches the server.
 - **Every write is idempotent.** Each outbox entry carries an idempotency key, so sending it twice, after a timeout or a crash, has the same effect as sending it once.
-- **The user's own sets are never overwritten by an AI.** AI changes arrive as proposals the user accepts, never as direct edits. That keeps conflicts rare enough that a simple rule resolves them; the detailed conflict policy is a separate decision.
+- **The user's own sets are never overwritten by an AI.** AI changes arrive as proposals the user accepts, never as direct edits.
+- **No phone saves over another.** Each save of a workout names the revision it was made on, and the server refuses one made on an older copy. The phone then reads the stored workout, puts both sets of changes together and sends the result: a set logged on either phone stays, a change only one phone made stays, a set deleted on one goes unless the other changed it, and a workout finished on one is finished on both. Where both changed the numbers of the same set, the change that syncs last stays.
 
 Production apps built this way keep a local copy of the user's data and apply changes to it immediately, syncing in the background [[8]](#sources).
 

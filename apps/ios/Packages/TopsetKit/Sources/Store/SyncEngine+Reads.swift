@@ -36,7 +36,9 @@ extension SyncEngine {
             case .reports: try await pullReports(using: api)
             case .home: try await pullHome(using: api, now: now)
             case .programs: try await pullLibrary(using: api, now: now)
-            case .workouts: try await pullRecent(using: api, now: now)
+            case .workouts:
+                try await pullRecent(using: api, now: now)
+                try await pullRunning(using: api, now: now)
             case .friends: try await pullFriends(using: api, now: now)
             }
             return true

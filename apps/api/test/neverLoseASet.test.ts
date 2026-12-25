@@ -139,3 +139,61 @@ describe("workouts the phone can make", () => {
     expect(setCount(await stored(workout.id))).toBe(2);
   });
 });
+
+const save = async (workout: Session, base: string) =>
+  call("PUT", `/v1/sessions/${workout.id}?base_rev=${base}`, workout);
+
+/** The workout with only its first `count` sets. */
+const cut = (workout: Session, count: number): Session => ({
+  ...workout,
+  exercises: workout.exercises.map((entry) => ({ ...entry, sets: entry.sets.slice(0, count) })),
+});
+
+describe("two phones changing one workout", () => {
+  const Rev = z.object({ rev: z.number() });
+
+  /** A stored workout of `sets` sets and the revision it is stored under. */
+  async function storedWorkout(sets: number): Promise<{ workout: Session; rev: number }> {
+    const workout = await newWorkout(sets);
+    const { rev } = Rev.parse(await (await save(workout, "none")).json());
+    return { workout, rev };
+  }
+
+  it("refuses a save made on an older copy, and keeps every set already stored", async () => {
+    const { workout, rev } = await storedWorkout(3);
+    const first = await save(workout, String(rev));
+    expect(first.status).toBe(200);
+    const second = await save(cut(workout, 1), String(rev));
+    expect(second.status).toBe(412);
+    expect(await second.json()).toMatchObject({ error: "stale_base" });
+    expect(setCount(await stored(workout.id))).toBe(3);
+    // Read again, it saves on the revision the read named.
+    const now = await stored(workout.id);
+    expect((await save(cut(workout, 2), String(now?.rev))).status).toBe(200);
+    expect(setCount(await stored(workout.id))).toBe(2);
+  });
+
+  it("lets only one of two saves sent at once on the same copy through", async () => {
+    const { workout, rev } = await storedWorkout(3);
+    const answers = await Promise.all([save(workout, String(rev)), save(cut(workout, 2), String(rev))]);
+    expect(answers.map((answer) => answer.status).toSorted((one, other) => one - other)).toEqual([200, 412]);
+  });
+
+  it("refuses a first save of a workout that is already stored", async () => {
+    const { workout } = await storedWorkout(2);
+    expect((await save(cut(workout, 1), "none")).status).toBe(412);
+    expect((await save(cut(workout, 1), "any")).status).toBe(200);
+  });
+
+  it("brings back a workout the other phone deleted, whatever copy it was changed on", async () => {
+    const { workout, rev } = await storedWorkout(2);
+    await call("DELETE", `/v1/sessions/${workout.id}`);
+    expect((await save(workout, String(rev))).status).toBe(200);
+    expect(setCount(await stored(workout.id))).toBe(2);
+  });
+
+  it("answers 400 for a base that is no revision", async () => {
+    const { workout } = await storedWorkout(1);
+    expect((await save(workout, "latest")).status).toBe(400);
+  });
+});

@@ -325,7 +325,7 @@ enum Route: Sendable {
         case .getMe: [200]
         case .listSessions: [200]
         case .getSession: [200]
-        case .putSession: [204]
+        case .putSession: [200, 204]
         case .deleteSession: [204]
         case .saveMetrics: [204]
         case .listProposals: [200]

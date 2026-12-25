@@ -69,6 +69,7 @@ extension SyncEngine {
             case .discarded:
                 continue
             }
+            agree(on: record, rev: record.meta.rev)
             touched.formUnion(record.exercises.map(\.exerciseId))
             count += 1
         }
@@ -81,8 +82,9 @@ extension SyncEngine {
     static let recentDays = 14
 
     /// Brings finished workouts logged elsewhere onto the phone: on another
-    /// phone signed in to the same account, or logged by the lifter's AI.
-    /// The phone stays the source of truth for the workouts it holds.
+    /// phone signed in to the same account, or logged by the lifter's AI. One
+    /// this phone already holds takes in what changed elsewhere, and keeps
+    /// what changed here.
     func pullRecent(using api: TopsetAPI, now: Date) async throws {
         if let pulledRecentAt, now.timeIntervalSince(pulledRecentAt) < Self.recentInterval { return }
         // A day ahead, so a workout logged today in a time zone ahead of this phone's comes too.
@@ -92,6 +94,7 @@ extension SyncEngine {
         Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
         let written = write(page.sessions, resuming: false, now: now)
         pulledLifts.formUnion(written.touched)
+        await takeInHeld(page.sessions, now: now)
         pulledRecentAt = now
         if written.restored > 0 {
             Diagnostics.note("workouts arrived", area: "sync", ["count": .int(written.restored)])

@@ -17,7 +17,7 @@ import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions, prsBySession } from "./history.ts";
 import type { LoggedSession } from "./history.ts";
-import { writeSession } from "./logSession.ts";
+import { writeSession } from "./writeSession.ts";
 import { blockOf } from "./periods.ts";
 import { getActiveProgram } from "./programs.ts";
 import { weekdayOf } from "./adjustmentChecks.ts";
