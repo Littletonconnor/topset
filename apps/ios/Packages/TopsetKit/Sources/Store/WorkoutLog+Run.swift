@@ -6,7 +6,7 @@ import Training
 extension WorkoutLog {
     /// Saves a run, walk or other cardio as a finished workout of one exercise
     /// with one set, worked out like any other workout: its bests, and the
-    /// outbox for sync. Returns nil when the entry has no time, or is on foot with no distance.
+    /// outbox for sync. Its route goes in a file on this phone, never in the outbox. Returns nil when the entry has no time, or is on foot with no distance.
     @discardableResult
     public func logRun(_ entry: RunEntry) -> Workout? {
         guard entry.isComplete, let exercise = Catalog.exercise(entry.exerciseID) else { return nil }
@@ -30,6 +30,7 @@ extension WorkoutLog {
         set.updatedAt = end
         insertSet(set, into: row)
         _ = finish(workout, at: end)
+        if let route = entry.route { routes.save(route, workoutID: workout.id, exerciseID: exercise.id) }
         Diagnostics.note("run saved", area: "workout", ["from": .name(entry.health == nil ? "phone" : "health")])
         return workout
     }

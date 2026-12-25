@@ -89,6 +89,10 @@ On the next TestFlight build.
       map"): start an outdoor walk and swipe to the Map. A blue line should
       show from the first steps, and the map should move out as you go, with
       the whole path above the bar.
+- [ ] 🙋 **Where you walked** (since 25 Dec; thread "Show where I walked"):
+      start an Outdoor walk, allowing the routes Apple Health asks about, and
+      save it. The map shows on the finished screen and on the walk's page in
+      History › Cardio, and a tap opens it to zoom in.
 - [ ] 🙋 **A run that survives** (since 22 Dec; thread "Never lose a run in
       progress"): start an outdoor walk with music playing and lock the phone.
       The Lock Screen should show time, distance and mile time moving, and

@@ -667,7 +667,7 @@
 				INFOPLIST_FILE = Topset/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Topset;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads sleep, HRV and resting heart rate to show how recovered you are, and body weight, waist and body fat for your Body page. An AI you connect sees them only if you allow it.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads sleep, HRV and resting heart rate to show how recovered you are, body weight, waist and body fat for your Body page, and the cardio your watch and other apps recorded, with its route. An AI you connect sees them only if you allow it, and never a route.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Topset uses your location during a run, walk or ride you start, to measure its distance, mile time and route. It stays on your phone and in Apple Health.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Topset listens for the heart rate a strap or a Whoop broadcasts during cardio you start. It stays on your phone and in Apple Health.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Topset counts your steps during a run or walk you start, to measure a treadmill's distance and learn your stride. It stays on your phone.";
@@ -706,7 +706,7 @@
 				INFOPLIST_FILE = Topset/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Topset;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads sleep, HRV and resting heart rate to show how recovered you are, and body weight, waist and body fat for your Body page. An AI you connect sees them only if you allow it.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads sleep, HRV and resting heart rate to show how recovered you are, body weight, waist and body fat for your Body page, and the cardio your watch and other apps recorded, with its route. An AI you connect sees them only if you allow it, and never a route.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Topset uses your location during a run, walk or ride you start, to measure its distance, mile time and route. It stays on your phone and in Apple Health.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Topset listens for the heart rate a strap or a Whoop broadcasts during cardio you start. It stays on your phone and in Apple Health.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Topset counts your steps during a run or walk you start, to measure a treadmill's distance and learn your stride. It stays on your phone.";

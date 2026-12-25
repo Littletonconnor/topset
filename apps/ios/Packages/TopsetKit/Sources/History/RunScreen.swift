@@ -8,7 +8,7 @@ import Training
 
 /// One run, class or other cardio, read as it was when it finished: time largest, then
 /// distance, then mile (or km) time, speed, heart rate, steps and climb small.
-/// Under it, the records it still holds, each split when it brought them, then
+/// Under it, a map of the way it went when there is a route, the records it still holds, each split when it brought them, then
 /// who the lifter ran it with. Anything but a run or a walk has how hard it was,
 /// which can still be said here, and the time in each heart rate zone. One from Apple Health names the app that recorded it.
 /// Opened from a week or a day, a ride leads on to every ride of its kind.
@@ -22,6 +22,9 @@ struct RunScreen: View {
     /// How hard it was, a `CardioEffort`'s raw value.
     @State private var effort: String?
     @State private var showsAll = false
+    /// The way it went; nil for a treadmill or a class, and until it is read.
+    @State private var route: RunRoute?
+    @Environment(\.recordedRoute) private var recorded
     private let words = RunningWords()
 
     var body: some View {
@@ -31,6 +34,7 @@ struct RunScreen: View {
                     run.exerciseID, title: Text(verbatim: words.title(run.exerciseID)),
                     detail: Text(verbatim: subtitle), light: TrailLight(at: run.startedAt))
                 figures
+                if let route { RouteMapCard(lines: route.coordinates, region: route.mapFrame.region) }
                 if !records.isEmpty {
                     HighlightRows(records.map { .init(title: $0.title, detail: $0.value, isRecord: true) })
                 }
@@ -57,6 +61,14 @@ struct RunScreen: View {
         .navigationDestination(isPresented: $showsAll) { CardioKindScreen(exerciseID: run.exerciseID) }
         // The list behind can still hold it as it was before an answer given here.
         .onAppear { effort = RunQuery.effort(of: run, in: context) }
+        .task { await loadRoute() }
+    }
+
+    /// The route Topset tracked, or else the one a watch or another app recorded.
+    private func loadRoute() async {
+        guard route == nil else { return }
+        let kept = await RunRouteFiles().load(workoutID: run.workoutID, exerciseID: run.exerciseID)
+        if let kept { route = kept } else { route = await recorded?.read(run) }
     }
 
     private func keep(_ answer: String?) {
