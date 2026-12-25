@@ -50,6 +50,8 @@ const spec = (over: Partial<ChallengeSpec> & Pick<ChallengeSpec, "friend_ids">):
   rematch_of: null,
   goal_m: null,
   even: false,
+  head_start: false,
+  playing_for: null,
   ...over,
 });
 

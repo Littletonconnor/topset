@@ -14,6 +14,7 @@ struct TypesTests {
     static let types: [String: any (Decodable & Sendable).Type] = [
         "Athlete": Components.Schemas.Athlete.self,
         "AthleteProfile": Components.Schemas.AthleteProfile.self,
+        "ChallengePlay": Components.Schemas.ChallengePlay.self,
         "ConnectionPreferences": Components.Schemas.ConnectionPreferences.self,
         "ConsentDecision": Components.Schemas.ConsentDecision.self,
         "CustomExerciseSpec": Components.Schemas.CustomExerciseSpec.self,

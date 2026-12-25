@@ -84,6 +84,8 @@ enum Route: Sendable {
     case acceptChallenge(challengeId: String)
     /// Says no to an invite, silently. Idempotent.
     case declineChallenge(challengeId: String)
+    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    case playChallenge(challengeId: String)
     /// Ends a running challenge with no result, for illness or injury. Once per member.
     case pauseChallenge(challengeId: String)
     /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
@@ -199,6 +201,7 @@ enum Route: Sendable {
         case .startChallenge: "PUT"
         case .acceptChallenge: "POST"
         case .declineChallenge: "POST"
+        case .playChallenge: "POST"
         case .pauseChallenge: "POST"
         case .leaveChallenge: "POST"
         case .getClubs: "GET"
@@ -281,6 +284,7 @@ enum Route: Sendable {
         case .startChallenge(let challengeId): "v1/friends/challenges/\(challengeId)"
         case .acceptChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/accept"
         case .declineChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/decline"
+        case .playChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/play"
         case .pauseChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/pause"
         case .leaveChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/leave"
         case .getClubs: "v1/friends/clubs"
@@ -363,6 +367,7 @@ enum Route: Sendable {
         case .startChallenge: [200]
         case .acceptChallenge: [200]
         case .declineChallenge: [204]
+        case .playChallenge: [200]
         case .pauseChallenge: [204]
         case .leaveChallenge: [204]
         case .getClubs: [200]

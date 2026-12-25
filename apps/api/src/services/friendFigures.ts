@@ -5,6 +5,8 @@
 import type { RunDay } from "@topset/training/milesScore.ts";
 import type { FriendTopSet, FriendWeek, LiftLevelName } from "@topset/schema/friends.ts";
 import type { AthleteID, SessionID } from "@topset/schema/ids.ts";
+import type { Effort } from "@topset/training/gameEfforts.ts";
+import type { MatchMove } from "@topset/training/matchMe.ts";
 import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
 import { LEVEL_LIFTS, liftLevel } from "@topset/training/liftLevel.ts";
 import { GAIN_DAYS, gainPct, levelSet } from "@topset/training/liftStrength.ts";
@@ -22,6 +24,7 @@ export interface WorkoutHead {
   readonly minutes: number | null;
   /** When it started, to order workouts across lifters; null when only its day is known. */
   readonly startedAt: Date | null;
+  readonly endedAt: Date | null;
   /** Metres covered in a workout of only runs and walks; null for any other. */
   readonly outingMetres: number | null;
   /** A lift was in it, so it fills a plate: a workout of only cardio never does. */
@@ -56,6 +59,10 @@ export interface Lifter {
   readonly runs: readonly RunDay[];
   /** Each finished piece of cardio's day and time, of any kind, oldest first. */
   readonly cardio: readonly CardioDay[];
+  /** Each finished workout as the games between friends read it, oldest first. */
+  readonly efforts: () => readonly Effort[];
+  /** The best they have done of each bodyweight move Match me can call. */
+  readonly bests: () => ReadonlyMap<MatchMove, number>;
   readonly planned: number | null;
   /** What planned days come from: the active program, or the usual days a week. */
   readonly plan: PlanSource;

@@ -45,6 +45,8 @@ const spec = (friend: Caller): ChallengeSpec => ({
   rematch_of: null,
   goal_m: null,
   even: false,
+  head_start: false,
+  playing_for: null,
 });
 
 beforeAll(async () => {

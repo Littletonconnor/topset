@@ -14,6 +14,10 @@ export function localDate(at: Date, tz: string): string {
   );
 }
 
+/** The hour of the day where they live, 0 to 23. */
+export const localHour = (at: Date, tz: string): number =>
+  Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }).format(at));
+
 /** A started program's run, or null for a draft or no program. */
 export function blockOf(found: ActiveProgram | null): BlockInput | null {
   const start = found?.program.started_on ?? null;

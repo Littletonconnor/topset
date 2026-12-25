@@ -11,8 +11,20 @@ const DAYS_MAX = 84;
 const AHEAD_MAX = 56;
 /** Strength shows over weeks, so one lift takes two at least. */
 const DUEL_DAYS_MIN = 14;
-/** Kinds won by one person, which can run on any days. */
-const DATED_KINDS: ReadonlySet<ChallengeSpec["kind"]> = new Set(["week", "duel", "miles", "minutes"]);
+/** The fewest days other kinds take: a card needs a weekend and a sun a few nights. */
+const DAYS_MIN: Partial<Record<ChallengeSpec["kind"], number>> = { ball: 2, bingo: 7, sun: 5, relay: 2, match: 7 };
+/** Kinds a friend or several can be asked to, which can run on any days. */
+const DATED_KINDS: ReadonlySet<ChallengeSpec["kind"]> = new Set([
+  "week",
+  "duel",
+  "miles",
+  "minutes",
+  "ball",
+  "bingo",
+  "sun",
+  "relay",
+  "match",
+]);
 
 const refused = (message: string, fix: string): Failure => failure("not_allowed", { message, fix });
 
@@ -29,6 +41,10 @@ function spanProblem(kind: ChallengeSpec["kind"], span: { from: string; to: stri
   if (days > DAYS_MAX) {
     return refused("A challenge can run for up to 12 weeks.", "Pick an earlier end date.");
   }
+  const least = DAYS_MIN[kind] ?? 1;
+  if (days < least) {
+    return refused(`This challenge needs at least ${least} days.`, "Pick a later end date.");
+  }
   return kind === "duel" && days < DUEL_DAYS_MIN
     ? refused("A challenge on one lift needs at least 2 weeks.", "Pick a later end date.")
     : null;
@@ -36,13 +52,14 @@ function spanProblem(kind: ChallengeSpec["kind"], span: { from: string; to: stri
 
 /** What is wrong with the dates picked, or null for good ones and for a challenge that starts another way. */
 export function datesProblem(spec: ChallengeSpec, today: string): Failure | null {
-  if (spec.starts !== "dates") {
+  const { kind, starts, starts_on: from, ends_on: to } = spec;
+  // The games have no week to fall back on.
+  if (starts !== "dates" && DAYS_MIN[kind] === undefined) {
     return null;
   }
-  const { kind, starts_on: from, ends_on: to } = spec;
-  if (from === null || to === null || !DATED_KINDS.has(kind)) {
+  if (starts !== "dates" || from === null || to === null || !DATED_KINDS.has(kind)) {
     return failure("invalid_input", {
-      message: "Only a week, a lift, miles or cardio minutes starts on dates, and it needs both.",
+      message: "Only a week, a lift, miles, cardio minutes or a game starts on dates, and it needs both.",
       fix: "Send starts_on and ends_on.",
     });
   }
