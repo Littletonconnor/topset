@@ -3,6 +3,7 @@ import Foundation
 import Health
 import Logging
 import Observation
+import Settings
 import Store
 import SwiftData
 import Training

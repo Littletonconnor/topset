@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// One of a friend's lifts, set out as a lift in History is: its drawing and
 /// name with the day they last did it, and its figure on the right. It opens

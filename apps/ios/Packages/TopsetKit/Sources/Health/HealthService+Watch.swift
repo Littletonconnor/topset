@@ -1,6 +1,7 @@
 import Foundation
 import HealthKit
 import Store
+import SwiftData
 
 /// Workouts the Apple Watch measures: its heart rate and calories are in the
 /// entry it saves, so that one is kept and the phone writes none of its own.
