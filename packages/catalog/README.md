@@ -1,6 +1,6 @@
 # @topset/catalog
 
-Topset's exercise library: 1,752 exercises, how to do each one, the equipment a gym can have, and 25 ready-made programs.
+Topset's exercise library: 1,752 exercises, how to do each one, the equipment a gym can have, and 34 ready-made programs.
 
 It is plain JSON. The API imports it, and the iPhone app ships with a copy so search works offline.
 
