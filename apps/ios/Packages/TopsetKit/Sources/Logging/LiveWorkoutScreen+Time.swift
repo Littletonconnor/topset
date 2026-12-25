@@ -8,7 +8,7 @@ extension LiveWorkoutScreen {
     /// Only the clock, centred in one line: the lift is the page's title, and the
     /// workout's name is on the finish question and the Live Activity.
     @ViewBuilder var clockMenu: some View {
-        let choices = practice == nil ? WorkoutLog.minutesLeft(in: workout) : []
+        let choices = practice == nil ? minutesLeft : []
         if choices.isEmpty, cut == nil {
             clock
         } else {
