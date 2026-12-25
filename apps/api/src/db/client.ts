@@ -48,7 +48,8 @@ export function openDatabase(options: DatabaseOptions) {
   return { db, close: async () => client.end({ timeout: 5 }) };
 }
 
-export type Database = ReturnType<typeof openDatabase>["db"];
+/** What reads and writes go through: the pool, or a transaction, so a service can run inside one another opened. */
+export type Database = Omit<ReturnType<typeof openDatabase>["db"], "$client">;
 
 /** A transaction handle: what services write through when several rows change together. */
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];

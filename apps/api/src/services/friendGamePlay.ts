@@ -4,7 +4,9 @@
 import type { Challenge, ChallengeMember } from "@topset/schema/challenges.ts";
 import type { ChallengePlay, MatchNow } from "@topset/schema/challengeGames.ts";
 import type { ChallengeID } from "@topset/schema/ids.ts";
+import { eq } from "drizzle-orm";
 import { challengePlays } from "../db/challengePlays.ts";
+import { challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -70,8 +72,8 @@ function turnOf({ match, members }: Challenge, play: Turn): NewPlay | Failure | 
   return play.kind === "call" ? callOf(match, me, play) : answerOf(match, me, play.kind);
 }
 
-/** Makes a play, or says why it can't be made. */
-export async function playChallenge(
+/** Makes a play in a transaction that holds the game, or says why it can't be made. */
+async function playHeld(
   deps: Deps,
   caller: Caller,
   { id, play }: { readonly id: ChallengeID; readonly play: ChallengePlay },
@@ -93,4 +95,19 @@ export async function playChallenge(
     ...made,
   });
   return null;
+}
+
+/**
+ * Makes a play, or says why it can't be made. One play at a time in a game, so
+ * a second tap finds the turn already taken instead of taking it twice.
+ */
+export async function playChallenge(
+  deps: Deps,
+  caller: Caller,
+  play: { readonly id: ChallengeID; readonly play: ChallengePlay },
+): Promise<Failure | null> {
+  return deps.db.transaction(async (tx) => {
+    await tx.select({ id: challenges.id }).from(challenges).where(eq(challenges.id, play.id)).for("update");
+    return playHeld({ ...deps, db: tx }, caller, play);
+  });
 }

@@ -46,6 +46,19 @@ describe("pass the ball", () => {
     expect((await result(database, { who: ana, id })).won).toEqual(["Ana Hart", "Cy Moss"]);
   });
 
+  it("goes to one friend when two throws arrive at once", async () => {
+    const { ana, ben, cy, id } = await game(database, "ball");
+    await lift(database, ana, "2026-12-15T16:00:00.000Z");
+    const throws = [ben, cy].map(async (friend, second) =>
+      playChallenge(at(database, `2026-12-15T18:00:0${second}Z`), ana, {
+        id,
+        play: { kind: "throw", to: friend.athleteId },
+      }),
+    );
+    const codes = (await Promise.all(throws)).map((failure) => failure?.error.code ?? "made");
+    expect(codes.toSorted()).toEqual(["made", "not_allowed"]);
+  });
+
   it("is played over the API by an app that knows it, and hidden from one that doesn't", async () => {
     const { ana, ben, id } = await game(database, "ball");
     await lift(database, ana, "2026-12-15T16:00:00.000Z");
