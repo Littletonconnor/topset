@@ -35,6 +35,7 @@ struct AppTabs: View {
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(NotificationRouter.self) private var notifications: NotificationRouter?
+    @Environment(WatchLink.self) private var watch: WatchLink?
     @State var selection: AppTab = .home
     @State var workout: Workout?
     /// The running workout while it's closed; it rides above the tab bar.
@@ -172,6 +173,7 @@ struct AppTabs: View {
         .onChange(of: sheet) { openPendingImport() }
         .onChange(of: runs.cameBack, initial: true) { openReturnedRun() }
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
+        .onChange(of: watch?.finishes) { putWorkoutAway() }
         .onDisappear { liveSession.end() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }

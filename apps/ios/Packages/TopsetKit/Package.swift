@@ -26,13 +26,15 @@ let uiSettings: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
 let package = Package(
     name: "TopsetKit",
-    platforms: [.iOS(.v26)],
+    platforms: [.iOS(.v26), .watchOS(.v26)],
     products: [
         .library(name: "AppFeature", targets: ["AppFeature"]),
         // The widget extension's views; it links nothing that opens the database.
         .library(name: "Widgets", targets: ["Widgets"]),
         // The share extension's hand-off to the app through the App Group.
         .library(name: "Activities", targets: ["Activities"]),
+        // The Apple Watch app's screens, for the watch target only.
+        .library(name: "Watch", targets: ["Watch"]),
     ],
     targets: [
         // Sentry: crash, hang and out-of-memory reports from release builds. AppFeature links it for the app,
@@ -57,6 +59,11 @@ let package = Package(
         // HTTP calls to the Topset API, along the generated route table. Only
         // Store may import it, so no screen can wait on the network (RFC 0008).
         .target(name: "APIClient", dependencies: ["Contracts"]),
+
+        // The workout as the Apple Watch holds it, and what the Watch and the
+        // phone tell each other. Plain Swift but for the link itself, which
+        // Linux leaves out, so its rules are proven there.
+        .target(name: "WatchSync", dependencies: ["Training", "Contracts"]),
 
         // Tokens, shared components and the exercise drawings.
         .target(
@@ -99,7 +106,8 @@ let package = Package(
             name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities"],
             swiftSettings: uiSettings),
         .target(
-            name: "Logging", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities"],
+            name: "Logging",
+            dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities", "WatchSync"],
             swiftSettings: uiSettings),
         .target(
             name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
@@ -122,13 +130,17 @@ let package = Package(
             name: "Settings", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
 
+        // The Apple Watch app: its screens, its Health session and its end of
+        // the link. Built for watchOS alone, so its rules live in WatchSync, where tests reach them.
+        .target(name: "Watch", dependencies: ["WatchSync", "Training"], swiftSettings: uiSettings),
+
         // Tabs and navigation. The only target that knows every feature.
         .target(
             name: "AppFeature",
             dependencies: [
                 "DesignSystem", "Store", "Training", "Contracts", "Activities", "Health", "Home", "Logging",
                 "Onboarding",
-                "Programs", "Proposals", "History", "Settings", "Friends", "Sentry",
+                "Programs", "Proposals", "History", "Settings", "Friends", "WatchSync", "Sentry",
             ],
             swiftSettings: uiSettings,
             // The framework is static and written partly in C++, so the app links the C++ runtime it needs.
@@ -138,6 +150,7 @@ let package = Package(
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
+        .testTarget(name: "WatchSyncTests", dependencies: ["WatchSync", "Training"]),
         // Baselines holds the reviewed component images the gallery test compares with.
         .testTarget(
             name: "DesignSystemTests", dependencies: ["DesignSystem"], exclude: ["Baselines"], swiftSettings: uiSettings
@@ -151,7 +164,7 @@ let package = Package(
             name: "HomeTests", dependencies: ["Home", "Store", "Training", "Activities"], swiftSettings: uiSettings),
         .testTarget(
             name: "LoggingTests",
-            dependencies: ["Logging", "Store", "Training", "Activities"],
+            dependencies: ["Logging", "Store", "Training", "Activities", "WatchSync"],
             swiftSettings: uiSettings
         ),
         .testTarget(
@@ -173,7 +186,8 @@ let package = Package(
             name: "FriendsTests", dependencies: ["Friends", "DesignSystem", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .testTarget(
-            name: "AppFeatureTests", dependencies: ["AppFeature", "Health", "Store", "Training", "Sentry"],
+            name: "AppFeatureTests",
+            dependencies: ["AppFeature", "Health", "Store", "Training", "WatchSync", "Sentry"],
             swiftSettings: uiSettings),
     ]
 )

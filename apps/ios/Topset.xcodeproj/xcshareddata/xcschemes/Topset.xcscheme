@@ -62,6 +62,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "WatchSyncTests"
+               BuildableName = "WatchSyncTests"
+               BlueprintName = "WatchSyncTests"
+               ReferencedContainer = "container:Packages/TopsetKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "DesignSystemTests"
                BuildableName = "DesignSystemTests"
                BlueprintName = "DesignSystemTests"

@@ -69,6 +69,12 @@ extension AppTabs {
         afterWorkout()
     }
 
+    /// Finished on the Watch: its screen and the bar above the tabs go.
+    func putWorkoutAway() {
+        workout = nil
+        minimized = nil
+    }
+
     /// A route from Today: what it opens zooms out of the card that was tapped.
     /// Set before the open, in the same update, and only while nothing is
     /// open, so a screen already showing keeps its transition.

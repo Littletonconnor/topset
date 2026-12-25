@@ -1598,21 +1598,25 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
       13 Dec; "we can always improve later"). The canvas keeps only A.
 - [x] 🤖 RFC for the Watch app: [RFC 0021](https://github.com/Littletonconnor/topset/blob/5a1d0a121b755a3e208379ebe262e48cc9374e5d/rfc/0021-apple-watch-app.md),
       accepted by Connor 13 Dec.
-- [ ] 🤖 `WatchSync` target (RFC 0021, parts 2 and 4): the copy, the
+- [x] 🤖 `WatchSync` target (RFC 0021, parts 2 and 4): the copy, the
       commands and `apply`, tested on Linux, including commands delivered
       twice, out of order and missing.
-- [ ] 🤖 Phone side in `AppFeature`: send a copy after every workout write,
+- [x] 🤖 Phone side in `AppFeature`: send a copy after every workout write,
       apply commands through `WorkoutLog` by the rule in RFC 0021, part 2.
-- [ ] 🤖 `Watch` target and the watch app: the next-set screen (Crown,
-      double tap), RPE, rest ring, Pause / Skip lift / Finish, summary.
-      Start asks the phone; logging keeps working with the phone out of
-      range.
-- [ ] 🤖 Heart rate and calories from the Watch's workout session,
-      mirrored to the phone, saved to Apple Health once (RFC 0021, part 3).
-- [ ] 🤖 The five watch budgets in `perf-budgets.json` with their tests
-      (RFC 0021, part 5).
+- [x] 🤖 `Watch` target and the watch app: the next-set screen (Crown,
+      double tap), effort, rest ring, Add set / Skip lift / Undo last set /
+      Finish, summary. Start asks the phone; logging keeps working with the
+      phone out of range. No Pause: the rest timer is the only clock.
+- [x] 🤖 Heart rate and calories from the Watch's workout session, saved to
+      Apple Health once: the Watch saves the workout and the phone holds its
+      own copy back for up to 30 minutes. Not mirrored to the phone live.
+- [ ] 🤖 The other four watch budgets in `perf-budgets.json` with their tests
+      (RFC 0021, part 5); applying a command has its own.
 - [ ] 🤖 A complication that opens today's workout.
-- [ ] 🙋 Log a workout from the Watch and check it on the phone.
+- [ ] 🤖 Watch screenshots for the App Store, which asks for them once a
+      build has a Watch app.
+- [ ] 🙋 Log a workout from the Watch, then check it on the phone and in
+      Apple Health.
 
 ## Later
 

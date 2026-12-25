@@ -19,6 +19,7 @@ public struct AppScene: Scene {
     @State private var health: HealthService
     @State private var notifications: NotificationRouter
     @State private var runs: RunKeeper
+    @State private var watch: WatchLink
     private let signIn: any SignInService
 
     /// - Parameter bundle: where the version shown in Settings comes from.
@@ -60,6 +61,9 @@ public struct AppScene: Scene {
         EffortScaleSetting.shared.scale = EffortScale(lifter?.experience)
         WorkoutActivity.install(container: container)
         QuickStart.install(container: container, router: router)
+        // A message from the Watch starts Topset with no screen, so the link opens here.
+        _watch = State(
+            initialValue: .opened(WatchLink(container: container, sync: sync, health: health, router: router)))
         // A run the app closed on goes on tracking, also when iOS relaunches Topset with no screen.
         let runs = RunKeeper(container: container)
         _runs = State(initialValue: runs)
@@ -70,17 +74,7 @@ public struct AppScene: Scene {
         LiftGuide.warm()
         ExerciseIcon.warm()
         let catalogMs = watch.lap()
-        // The three sounds render off the main thread, and rest notifications
-        // play the app's own chime from Library/Sounds; both off the launch path.
-        CuePlayer.shared.onFailure = { error, area in Diagnostics.report(error, area: area) }
-        CuePlayer.shared.prepare()
-        Task.detached(priority: .utility) {
-            do {
-                try CuePlayer.installNotificationSound()
-            } catch {
-                Diagnostics.report(error, area: "cue.notification-sound")
-            }
-        }
+        Self.prepareSounds()
         let soundsMs = watch.lap()
         #if DEBUG
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
@@ -98,6 +92,20 @@ public struct AppScene: Scene {
                 "activity_ms": .double(activityMs), "catalog_ms": .double(catalogMs), "sounds_ms": .double(soundsMs),
                 "custom_exercises_ms": .double(watch.lap()), "total_ms": .double(watch.total),
             ])
+    }
+
+    /// The three sounds render off the main thread, and rest notifications
+    /// play the app's own chime from Library/Sounds; both off the launch path.
+    private static func prepareSounds() {
+        CuePlayer.shared.onFailure = { error, area in Diagnostics.report(error, area: area) }
+        CuePlayer.shared.prepare()
+        Task.detached(priority: .utility) {
+            do {
+                try CuePlayer.installNotificationSound()
+            } catch {
+                Diagnostics.report(error, area: "cue.notification-sound")
+            }
+        }
     }
 
     /// Supabase Auth, picking up the session kept from the last launch. Only
@@ -123,6 +131,7 @@ public struct AppScene: Scene {
                 // Screens that wait on the server, such as Connect your AI, ask sync to look sooner.
                 .environment(sync)
                 .environment(notifications)
+                .environment(watch)
         }
         .modelContainer(container)
     }

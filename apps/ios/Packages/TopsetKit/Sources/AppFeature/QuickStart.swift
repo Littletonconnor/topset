@@ -1,8 +1,10 @@
 import Activities
+import Contracts
 import Foundation
 import Home
 import Store
 import SwiftData
+import WatchSync
 
 /// Start workout from Siri, Shortcuts, Control Center or the Action button.
 /// iOS brings the app forward and runs it, sometimes before the tabs are on
@@ -29,6 +31,22 @@ enum QuickStart {
         case .again(let next): log.again(next.workoutID, for: athlete, at: now)
         case .empty: log.start(at: now)
         case .choose: nil
+        }
+    }
+
+    /// What `start` would start, for the Watch to name. Nil when the lifter
+    /// chooses on the phone first, or the workout has no lifts yet to log.
+    static func today(in context: ModelContext, now: Date = .now) -> PhoneState.Today? {
+        guard let athlete = Profile(context: context).current(), athlete.setupStep == nil else { return nil }
+        let day: ProgramDay? =
+            switch TodayStart.resolve(in: context, now: now) {
+            case .day(let day): day
+            case .again(let next): next.day
+            case .empty, .choose: nil
+            }
+        return day.map { day in
+            let lifts = day.prescriptions.map { Catalog.exercise($0.exerciseID)?.name ?? $0.exerciseID }
+            return PhoneState.Today(name: day.name, lifts: lifts)
         }
     }
 }

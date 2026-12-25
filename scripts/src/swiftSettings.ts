@@ -15,7 +15,7 @@ export const STRICT_SETTINGS = [
 ] as const;
 
 /** Targets that are plain Swift (they build on Linux) or that a background actor uses; all others default to the main actor. */
-export const NONISOLATED_TARGETS = new Set(["Training", "Contracts", "APIClient", "Store"]);
+export const NONISOLATED_TARGETS = new Set(["Training", "Contracts", "APIClient", "Store", "WatchSync"]);
 
 // A binary target takes no settings, so the loop skips it.
 const LOOP =

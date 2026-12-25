@@ -55,6 +55,7 @@ export const APPLE_NAMES: ReadonlySet<string> = new Set([
   "round",
   "row",
   "run",
+  "secondary",
   "seconds",
   "sound",
   "span",
