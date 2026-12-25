@@ -24,6 +24,8 @@ struct RaceFriendPicker: View {
                             id: friend.athleteID, name: friend.displayName, size: 56,
                             color: colors[friend.athleteID]
                         )
+                        .overlay { if isPicked { ring } }
+                        // Over the ring, which would otherwise paint across the tick.
                         .overlay(alignment: .bottomTrailing) { check(isPicked) }
                     }
                     .disabled(!isPicked && picked.count == Race.mostFriends)
@@ -49,6 +51,11 @@ struct RaceFriendPicker: View {
         if let place = picked.firstIndex(of: id) { picked.remove(at: place) } else { picked.append(id) }
     }
 
+    /// Just outside the face, in the space `face` leaves around it.
+    private var ring: some View {
+        Circle().strokeBorder(Palette.accent, lineWidth: 3).padding(-Space.s1)
+    }
+
     private func check(_ isPicked: Bool) -> some View {
         Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
             .font(.topsetTitle3)
@@ -64,9 +71,7 @@ struct RaceFriendPicker: View {
     ) -> some View {
         Button(action: action) {
             VStack(spacing: Space.s2) {
-                picture()
-                    .padding(Space.s1)
-                    .overlay { if picked { Circle().strokeBorder(Palette.accent, lineWidth: 3) } }
+                picture().padding(Space.s1)
                 Text(verbatim: name)
                     .font(.topsetFootnote)
                     .foregroundStyle(picked ? Palette.ink : Palette.ink2)

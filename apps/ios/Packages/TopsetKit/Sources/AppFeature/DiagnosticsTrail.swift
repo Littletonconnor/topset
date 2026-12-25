@@ -69,6 +69,7 @@ extension AppSheet {
         case .whatsNext: "whatsNext"
         case .coach: "coach"
         case .bringUp: "bringUp"
+        case .wayBack: "wayBack"
         case .weight: "weight"
         case .recap: "recap"
         case .addFriends: "addFriends"
