@@ -48,7 +48,7 @@ The evidence:
 
 - Rep ranges: barbell compounds 6–10, other compounds 8–12, isolation 10–15; lateral raises, rear delts and calves 12–20. Weak for the bands, strong for 5–30: growth is alike from about 30% to 85% of a max when sets end near failure (Schoenfeld 2017, PubMed 28834797; Lopez 2021, PubMed 33433148).
 - Stopping 1–2 reps short grows muscle as well as failure at less fatigue (Refalo 2024, PubMed 38393985; Robinson 2024). Moderate.
-- Rest: the app rests compound sets by the lifter's setting (2:30 unless changed) and at least 3 minutes when the rep target tops out at 6 or fewer; accessories rest 90 s by default.
+- Rest: leave rest_s null and the app counts down the lifter's own setting (compound lifts 2:30 and accessories 1:30 unless they changed it). A rest_s you send beats that setting, so set one only when the lift needs it, such as 180 for heavy sets of 6 or fewer.
 - RPE climbs about one point over a block: 7 to 8 on barbell compounds, 7 to 9 on other compounds, 8 to 9 on isolation. RPE 10 only on the last set of isolation and machine work late in a block. Weak.
 - Exercise order: the lifter's priority muscle first, otherwise compounds before isolation. Prefer exercises that load the muscle long: seated leg curls grew the hamstrings 14% against 9% for lying (Maeo 2021, PMC7969179), and overhead extensions grew the triceps about 1.4 times pushdowns (Maeo 2022). Keep exercises fixed within a block; rotate 1–2 accessories per muscle between blocks. Moderate.
 

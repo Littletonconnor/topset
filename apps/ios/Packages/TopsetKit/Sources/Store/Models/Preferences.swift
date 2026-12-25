@@ -92,6 +92,11 @@ extension Preferences {
         LoadSteps(barbell: stepBarbellLb, dumbbell: stepDumbbellLb, machine: stepMachineLb, cable: stepCableLb)
     }
 
+    /// How long the rest timer runs after a lift with no rest of its own.
+    public var rest: RestSetting {
+        RestSetting(compound: restCompoundSeconds, accessory: restAccessorySeconds)
+    }
+
     /// The rule the math runs for workouts outside a program.
     public var progressionRule: ProgressionRule {
         switch progression {

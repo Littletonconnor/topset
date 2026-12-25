@@ -171,10 +171,8 @@ struct DayEditorScreen: View {
     }
 }
 
-/// An exercise's usual rest, its ⋯, and the sheet a press and hold opens.
+/// An exercise's ⋯ and the sheet a press and hold opens.
 extension DayEditorScreen {
-    func rest(_ exerciseID: String) -> Int { Catalog.defaultRest(exerciseID) }
-
     fileprivate func menu(_ prescription: Prescription, in day: ProgramDay) -> some View {
         let joins = prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty
         let superset = prescription.superset != nil ? "Edit superset" : "Superset with…"

@@ -9,14 +9,13 @@ import Training
 /// The Train tab's rows under Lifting, its cardio, and its + menu.
 extension ProgramsScreen {
     /// Makes the program the last 4 weeks make, off the main actor, by the
-    /// lifter's goal, experience and rest, ready before From your last 4
+    /// lifter's goal and experience, ready before From your last 4
     /// weeks can be tapped.
     func makeHistoryPlan() async {
         let athlete = Profile(context: context).current()
-        let rest = (athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90)
         historyPlan = await ProgramFromHistory.plan(
             in: context.container, goal: athlete?.goal ?? .general,
-            experience: athlete?.experience ?? .intermediate, rest: rest)
+            experience: athlete?.experience ?? .intermediate)
     }
 
     /// Cardio: the last two kinds in one tap, and every kind behind All cardio.

@@ -75,10 +75,11 @@ extension PlanDraft {
 
     /// Makes or edits a superset in one day, as the superset sheet left it:
     /// the slots in the order they're done, moved together to where the first
-    /// of them stood, under one letter, the last one resting for the round.
+    /// of them stood, under one letter, the last one resting for the round:
+    /// as set, or by the lifter's setting for nil.
     /// Slots that were in it and aren't any more go back on their own; fewer
     /// than two slots ungroups.
-    func arrangeSuperset(_ slotKeys: [String], previous: [String] = [], restSeconds: Int) {
+    func arrangeSuperset(_ slotKeys: [String], previous: [String] = [], restSeconds: Int?) {
         guard let anchor = (slotKeys + previous).first, let at = plan.locate(anchor) else { return }
         var slots = plan.days[at.day].prescriptions
         let chosen = slotKeys.filter { key in slots.contains { $0.slotKey == key } }
@@ -129,8 +130,7 @@ extension PlanDraft {
     }
 
     /// A new exercise's plan: three sets in the goal's rep range at RPE 8
-    /// (or a hold's seconds, a carry's or cardio's distance), the default
-    /// rest, and a load from history when there is one.
+    /// (or a hold's seconds, a carry's or cardio's distance), and a load from history when there is one.
     private func prescription(for exercise: CatalogExercise, dayKey: String, taken: Set<String>) -> Prescription {
         let start = SlotStart(exercise, reps: nil, fallback: startingReps(exercise), loadLb: startingLoad(exercise.id))
         return Prescription(
@@ -139,8 +139,7 @@ extension PlanDraft {
             sets: StartingPlan.sets,
             reps: start.reps,
             target: start.target,
-            rpe: WireRange(min: 8, max: 8),
-            restSeconds: Catalog.defaultRest(exercise.id, reps: start.reps?.max)
+            rpe: WireRange(min: 8, max: 8)
         )
     }
 

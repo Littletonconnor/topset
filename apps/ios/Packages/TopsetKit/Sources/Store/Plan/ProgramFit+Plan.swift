@@ -36,7 +36,7 @@ extension ProgramFit {
         let days = plan.days.map { day in
             Day(
                 name: day.name, weekday: day.weekday?.rawValue,
-                minutes: PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) }),
+                minutes: PlanText.minutes(day),
                 exercises: day.prescriptions.compactMap { item in
                     Catalog.exercise(item.exerciseID).map { exercise in
                         Exercise(

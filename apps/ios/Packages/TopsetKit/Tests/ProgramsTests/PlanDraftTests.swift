@@ -63,7 +63,7 @@ struct PlanDraftTests {
         #expect(draft.plan.days.contains { $0.dayKey == lower && $0.weekday == .fri })
     }
 
-    @Test("an added exercise gets the goal's range, the default rest and its last load")
+    @Test("an added exercise gets the goal's range, no rest of its own and its last load")
     func adds() throws {
         let draft = blank()
         let bench = try #require(Catalog.exercise("barbell-bench-press"))
@@ -73,7 +73,7 @@ struct PlanDraftTests {
         #expect(added.slotKey == "\(day).1")
         #expect(added.reps == WireRange(min: 6, max: 10))
         #expect(added.target == .load(lb: 185))
-        #expect(added.restSeconds == 150)
+        #expect(added.restSeconds == nil)
     }
 
     @Test("edits to a saved plan are counted, and undone edits are not")

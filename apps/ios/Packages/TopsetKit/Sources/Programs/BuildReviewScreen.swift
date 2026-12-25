@@ -142,7 +142,7 @@ struct BuildReviewScreen: View {
     private var averageMinutes: Int {
         let days = draft.plan.days
         guard !days.isEmpty else { return 0 }
-        let total = days.reduce(0) { $0 + PlanText.minutes($1, defaultRest: { Catalog.defaultRest($0) }) }
+        let total = days.reduce(0) { $0 + PlanText.minutes($1) }
         return total / days.count
     }
 
