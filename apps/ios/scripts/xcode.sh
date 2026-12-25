@@ -26,13 +26,17 @@
 #                                  warnings or errors in the app's log; in CI,
 #                                  print each screenshot and audit into the
 #                                  job log for `pnpm ios:shots`
-#   scripts/xcode.sh journey       tap a new lifter's first day through, from
+#   scripts/xcode.sh journey [Tests...]
+#                                  tap a new lifter's first day through, from
 #                                  About you to History, with no AI
 #                                  (FirstWeekJourneyTests), open every ⋯
 #                                  menu (MenuPlacementTests), check Today's
 #                                  Start is in view (TodayStartTests) and
 #                                  History's search trades places with the tab
-#                                  bar (HistorySearchTests), into build/journey
+#                                  bar (HistorySearchTests), log every kind of
+#                                  lift and end the app mid-set
+#                                  (LiveWorkoutJourneyTests), into build/journey;
+#                                  name classes to run those alone
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -45,7 +49,7 @@
 #                                  build, install and open the app on the
 #                                  simulator, optionally with a seeded lifter:
 #                                  week3, first-day, kilograms, mid-workout,
-#                                  layoff, no-program or year (DemoSeed.swift)
+#                                  every-kind, layoff, no-program or year (DemoSeed.swift)
 #   scripts/xcode.sh logs          stream the app's log (subsystem
 #                                  app.topset.Topset) from the simulator
 #   scripts/xcode.sh slowest       build TopsetKit from clean with the
@@ -657,7 +661,9 @@ PY
     ;;
   journey)
     status=0
-    ui_tests "FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests FindProgramTests" journey || status=$?
+    tests="FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests FindProgramTests LiveWorkoutJourneyTests"
+    if (($# > 1)); then tests="${*:2}"; fi
+    ui_tests "$tests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
     exit $status
     ;;

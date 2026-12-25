@@ -36,8 +36,10 @@ enum SetCheck {
     /// Moves the loads still to come off the app's screen, as the workout
     /// page does with a toast: a set off its target, a top set's back-offs.
     static func moveLoads(after set: WorkoutSet, with log: WorkoutLog) {
-        guard let exercise = set.exercise, let workout = exercise.workout else { return }
-        log.adjustLoads(after: set, learning: log.unsureLifts(in: workout)[exercise.exerciseID] != nil)
-        log.todayLoads(after: set)
+        guard let exercise = set.exercise else { return }
+        log.asOne { log in
+            log.adjustLoads(after: set, learning: log.isUnsure(of: exercise))
+            log.todayLoads(after: set)
+        }
     }
 }

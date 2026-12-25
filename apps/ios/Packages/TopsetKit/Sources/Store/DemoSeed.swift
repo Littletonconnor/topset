@@ -38,6 +38,9 @@ public enum DemoSeed {
         /// week3 with the workout in progress: two bench sets logged, the
         /// rest planned. The app reopens it on launch.
         case midWorkout = "mid-workout"
+        /// no-program with a workout just started that holds one lift of each
+        /// kind Topset logs, a superset and warm-ups, every set filled in and none logged.
+        case everyKind = "every-kind"
         /// week3's history, but the last workout was five weeks ago and the
         /// program kept running: the comeback after a layoff.
         case layoff
@@ -94,7 +97,7 @@ public enum DemoSeed {
         case .layoff:
             importHistory(csv(now: now, weeksAgo: 5), into: context, at: now)
             runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
-        case .noProgram, .runner, .firstFriend:
+        case .noProgram, .runner, .firstFriend, .everyKind:
             importHistory(csv(now: now), into: context, at: now)
         case .year:
             importHistory(csv(now: now, weeks: 52, lighterEvery: 4), into: context, at: now)
@@ -112,6 +115,9 @@ public enum DemoSeed {
         }
         if scenario == .midWorkout {
             startUpperDay(for: athlete, in: context, at: now)
+        }
+        if scenario == .everyKind {
+            startEveryKind(for: athlete, in: context, at: now)
         }
         if scenario == .storeWorkout {
             // Logging 13 weeks takes minutes on a slow Mac: today starts from when that is done.

@@ -50,10 +50,10 @@ extension WorkoutLog {
         return change
     }
 
-    /// Puts the loads and reps `adjustLoads` moved back, on sets not yet logged.
+    /// Puts the loads and reps `adjustLoads` moved back, on sets not yet logged and still there.
     public func undo(_ change: LoadChange) {
-        let loads = change.previous.filter { !$0.set.isLogged }
-        let reps = change.previousReps.filter { !$0.set.isLogged }
+        let loads = change.previous.filter { !$0.set.isGone && !$0.set.isLogged }
+        let reps = change.previousReps.filter { !$0.set.isGone && !$0.set.isLogged }
         guard let workout = (loads.first?.set ?? reps.first?.set)?.exercise?.workout else { return }
         for (set, loadLb) in loads { set.loadLb = loadLb }
         for (set, count) in reps { set.reps = count }

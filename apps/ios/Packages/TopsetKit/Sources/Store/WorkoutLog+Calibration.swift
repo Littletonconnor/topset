@@ -23,18 +23,23 @@ extension WorkoutLog {
     }
 
     /// The same lifts with their whole calibration: how far along, and where
-    /// the first guess came from, for Why this weight.
+    /// the first guess came from, for Why this weight. Remembers every lift's,
+    /// so logging its sets reads no history (`knownCalibration`).
     public func unsureLifts(in workout: Workout) -> [String: Calibration] {
         let nearFailure = nearFailureSessions()
         let offset = knownOffset(before: workout.startedAt)
         var unsure: [String: Calibration] = [:]
+        var known: [String: Calibration] = [:]
         var seen: Set<String> = []
         for exercise in workout.exercises where seen.insert(exercise.exerciseID).inserted {
-            guard let calibration = calibration(of: exercise, nearFailure: nearFailure, offset: offset),
-                calibration.state != .calibrated
-            else { continue }
-            unsure[exercise.exerciseID] = calibration
+            guard let calibration = calibration(of: exercise, nearFailure: nearFailure, offset: offset) else {
+                continue
+            }
+            known[exercise.exerciseID] = calibration
+            if calibration.state != .calibrated { unsure[exercise.exerciseID] = calibration }
         }
+        CalibrationMemo.last = .init(
+            context: context, before: workout.startedAt, offset: (offset ?? .unlearned).applied, lifts: known)
         return unsure
     }
 

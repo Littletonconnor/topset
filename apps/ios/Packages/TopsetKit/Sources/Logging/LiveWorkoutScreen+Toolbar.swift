@@ -14,7 +14,7 @@ extension LiveWorkoutScreen {
     func toolbar(_ progress: WorkoutProgress) -> some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             // The system's collapse sign, as Music and Maps use for a sheet that shrinks.
-            Button(action: onMinimize) {
+            Button(action: minimize) {
                 Image(systemName: "chevron.down")
             }
             .accessibilityLabel("Minimize")

@@ -11,8 +11,9 @@ extension LiveWorkoutScreen {
     /// A set missing a number it needs (a weight, a time) opens the keypad
     /// instead, so nothing is logged as "–". On a hold, the row's check runs
     /// the hold timer and its stop square logs what was held; `timing`
-    /// false logs as shown, as the keypad's Log does.
-    func toggle(_ set: WorkoutSet, via: WorkoutSet.Via, timing: Bool = true) {
+    /// false logs as shown, as the keypad's Log does, `with` the log that
+    /// already holds what was typed.
+    func toggle(_ set: WorkoutSet, via: WorkoutSet.Via, timing: Bool = true, with typed: WorkoutLog? = nil) {
         if timing, via == .row, !set.isLogged, set.exercise?.isHold == true {
             runHold(set)
             return
@@ -24,17 +25,19 @@ extension LiveWorkoutScreen {
         goNext = false
         leaving = nil
         guard !set.isLogged else {
-            log.unlog(set)
+            (typed ?? log).unlog(set)
             return
         }
         restExercise = set.exercise?.name
         restOverAt = nil
         let roundContinues = SupersetOrder.roundContinues(after: set)
-        SetCheck.log(set, via: via, with: log, athlete: athlete)
-        goNext = roundContinues
-        logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
-        logTick += 1
-        adjustLoads(after: set)
+        (typed ?? log).asOne { log in
+            SetCheck.log(set, via: via, with: log, athlete: athlete)
+            goNext = roundContinues
+            logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
+            logTick += 1
+            adjustLoads(after: set, with: log)
+        }
         leave(after: set)
     }
 
@@ -56,15 +59,30 @@ extension LiveWorkoutScreen {
     /// the seconds held. Stopped during the 3-2-1, nothing is logged.
     func runHold(_ set: WorkoutSet) {
         let now = Date.now
-        guard let running = hold, running.setID == set.id else {
-            hold = HoldTimer(setID: set.id, tappedAt: now, targetS: set.input.durationS ?? plannedSeconds(set))
-            return
+        let running = hold
+        let here = open
+        if let running { stop(running, at: now) }
+        guard running?.setID != set.id else { return }
+        if running != nil {
+            leaving = nil
+            open = here
         }
+        hold = HoldTimer(setID: set.id, tappedAt: now, targetS: set.input.durationS ?? plannedSeconds(set))
+    }
+
+    /// Logs the seconds held on the hold's own set. Another hold started over
+    /// it stops it the same way, and the page stays where that one was tapped.
+    private func stop(_ running: HoldTimer, at now: Date) {
         hold = nil
         let held = running.held(at: now)
-        guard running.countdown(at: now) == nil, held > 0 else { return }
-        log.measure(set, durationS: held, distanceM: set.distanceM)
-        toggle(set, via: .row, timing: false)
+        let sets = workout.orderedExercises.flatMap(\.orderedSets)
+        guard running.countdown(at: now) == nil, held > 0,
+            let set = sets.first(where: { $0.id == running.setID && !$0.isLogged })
+        else { return }
+        log.asOne { log in
+            log.measure(set, durationS: held, distanceM: set.distanceM)
+            toggle(set, via: .row, timing: false, with: log)
+        }
     }
 
     /// Taps each second of the lead-in and once at the planned time, so a
@@ -78,7 +96,9 @@ extension LiveWorkoutScreen {
         }
         guard let reaches = hold.reachesTargetAt else { return }
         let wait = reaches.timeIntervalSinceNow
-        if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+        // Picked up again past its time: the tap for it is long over.
+        guard wait > 0 else { return }
+        try? await Task.sleep(for: .seconds(wait))
         guard !Task.isCancelled, self.hold == hold else { return }
         holdDoneTick += 1
     }

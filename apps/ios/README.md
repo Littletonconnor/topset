@@ -22,6 +22,7 @@ Leave out `--seed` to start from onboarding, or choose another lifter:
 | `week3`       | Three weeks into a program, with an AI's draft to review |
 | `first-day`   | Setup just finished, nothing logged                      |
 | `mid-workout` | A workout in progress                                    |
+| `every-kind`  | A workout holding every kind of lift, nothing logged     |
 | `kilograms`   | `week3`, read in kilograms                               |
 | `layoff`      | Back after five weeks away                               |
 | `no-program`  | Three weeks logged without a program or an AI            |

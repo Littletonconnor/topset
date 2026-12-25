@@ -19,9 +19,10 @@ extension LiveWorkoutScreen {
         )
     }
 
-    /// The row on screen; see `ExerciseRow.shown`.
+    /// The row on screen; see `ExerciseRow.shown`. The first look is already
+    /// at the lift it opens on, so no page slides by.
     func shownRow(_ rows: [ExerciseRow], _ progress: WorkoutProgress) -> ExerciseRow? {
-        ExerciseRow.shown(open: open, opening: progress.opening, in: rows)
+        ExerciseRow.shown(open: didOpen ? open : firstLift(progress), opening: progress.opening, in: rows)
     }
 
     /// One page of the pager: your AI's waiting change, then the lift or
@@ -157,7 +158,7 @@ extension LiveWorkoutScreen {
                 drop: { items, onto in dropSets(items, onto: onto) }
             ),
             addSet: addSet,
-            typing: typing,
+            typing: shownTyping,
             takesRPE: { set in RestPolicy.asksForRPE(after: set, athlete: athlete) },
             hold: hold,
             newBestBand: newBestBand,
