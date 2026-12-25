@@ -94,6 +94,11 @@ custom_rules:
     regex: "#(expect|require)\\([^\\n]*\\.(allSatisfy\\(|contains\\(where: )\\\\\\."
     message: "Swift can't compile a key path here inside #expect, and only a Mac says so. Write a closure: .allSatisfy { $0.isLogged }."
     severity: error
+  container_kept:
+    name: "Context without its container"
+    regex: "makeContainer\\([^\\n]*\\)\\.mainContext"
+    message: "Nothing keeps this container, so SwiftData crashes on the context's first use. Hold it: let container = try TopsetStore.makeContainer(...), then container.mainContext."
+    severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
     regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("
