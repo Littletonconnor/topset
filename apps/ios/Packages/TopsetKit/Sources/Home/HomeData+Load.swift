@@ -3,6 +3,7 @@ import Foundation
 import OSLog
 import Store
 import SwiftData
+import Training
 
 /// Reads what Home's widgets draw on a context of its own, off the main
 /// actor, so opening Home and every tap stay within their budgets while the
@@ -34,8 +35,14 @@ nonisolated extension HomeData {
             program: programs.first { $0.status == .active },
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [],
-            monthsLiftedOn: Set(monthsLiftedOn))
+            monthsLiftedOn: Set(monthsLiftedOn), firstMonth: firstMonth(in: context, now: now))
         return HomeData(inputs, now: now)
+    }
+
+    /// Only in its own week, so every other day reads no more than the days trained.
+    private static func firstMonth(in context: ModelContext, now: Date) -> FirstMonth? {
+        guard FirstMonth.span(in: context)?.isOffered(on: LocalDate.string(for: now)) == true else { return nil }
+        return FirstMonth.read(context)
     }
 
     /// Logged sets by the exercise they belong to, in planned order.

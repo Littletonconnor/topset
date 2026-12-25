@@ -49,12 +49,21 @@ public struct RecapOffer: Hashable, Sendable {
 
     /// Whether `opened`, the text kept under `openedKey`, holds this recap.
     public func isOpened(in opened: String) -> Bool {
-        opened.split(separator: ",").contains { $0 == period.key() }
+        Self.isOpened(period.key(), in: opened)
     }
 
     /// The recap was read: its row leaves Today.
     public static func markOpened(_ period: RecapPeriod, defaults: UserDefaults = .standard) {
-        let key = period.key()
+        markOpened(period.key(), defaults: defaults)
+    }
+
+    /// Whether the recap named `key` was opened, by the text kept under `openedKey`.
+    public static func isOpened(_ key: String, in opened: String) -> Bool {
+        opened.split(separator: ",").contains { $0 == key }
+    }
+
+    /// The same for a recap with a name of its own, such as the first month's.
+    public static func markOpened(_ key: String, defaults: UserDefaults = .standard) {
         let opened = (defaults.string(forKey: openedKey) ?? "").split(separator: ",").map(String.init)
         guard !opened.contains(key) else { return }
         defaults.set((opened + [key]).joined(separator: ","), forKey: openedKey)

@@ -21,6 +21,8 @@ nonisolated extension HomeData {
         /// months back, which can reach past the 12 weeks above, and since last
         /// January 1 while the year's recap is offered.
         var monthsLiftedOn: Set<String> = []
+        /// A new lifter's first month, while Today offers it.
+        var firstMonth: FirstMonth?
     }
 
     init(_ inputs: Inputs, now: Date) {
@@ -30,7 +32,9 @@ nonisolated extension HomeData {
         liftedOn = Set(inputs.workouts.map(\.localDate))
         months = (0..<3).reversed().map { MonthDays(back: $0, now: now, trainedOn: inputs.monthsLiftedOn) }
         monthsBefore = Self.monthsBefore(now: now, first: inputs.firstWorkoutAt, liftedOn: inputs.monthsLiftedOn)
-        recaps = RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn)
+        firstMonth = inputs.firstMonth
+        // One look back at a time.
+        recaps = firstMonth == nil ? RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn) : []
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count
