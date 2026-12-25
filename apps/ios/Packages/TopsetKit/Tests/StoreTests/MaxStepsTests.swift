@@ -107,7 +107,7 @@ struct MaxStepsTests {
     @Test("kept as it is, it isn't asked about again")
     func kept() throws {
         let program = book.start(Self.plan(), startOn: Self.monday, at: week(1))
-        try train(program, week: 3)
+        for number in 1...3 { try train(program, week: number) }
         let steps = try #require(due(at: week(5)))
         steps.keepAsIs(defaults)
         #expect(due(at: week(5)) == nil)
@@ -116,8 +116,10 @@ struct MaxStepsTests {
     @Test("a miss keeps the max, and a second miss at it takes 5% off")
     func misses() throws {
         let program = book.start(Self.plan(), startOn: Self.monday, at: week(1))
+        for number in 1...2 { try train(program, week: number) }
         try train(program, week: 3, last: 2)
         #expect(due(at: week(5)) == nil)
+        for number in 4...6 { try train(program, week: number) }
         try train(program, week: 7, last: 1)
         try train(program, week: 8)
         let steps = try #require(due(at: week(8).addingTimeInterval(7200)))
@@ -157,7 +159,7 @@ struct MaxStepsTests {
     @Test("a program that starts with history takes its maxes from the last 90 days")
     func fromHistory() throws {
         let program = book.start(Self.plan(), startOn: Self.monday, at: week(1))
-        try train(program, week: 3)
+        for number in 1...3 { try train(program, week: number) }
         let next = book.fillingMaxes(Self.plan(maxLb: nil), at: week(4))
         #expect(next.maxLb(of: "back-squat") == 290)
         #expect(book.fillingMaxes(Self.plan(maxLb: nil), at: week(20)).maxLb(of: "back-squat") == nil)

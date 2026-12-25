@@ -77,6 +77,6 @@ extension ProgramBook {
             let running = running(program, now: now), running.calendar.week(of: date) == running.calendar.week(of: now),
             running.toDo(week: running.calendar.week(of: now)).contains(where: { $0.dayKey == day.dayKey })
         else { return }
-        _ = fix(day, .move(date), in: program, at: now)
+        _ = fix(day, .move(to: date), in: program, at: now)
     }
 }
