@@ -65,7 +65,7 @@ jobs:
   build-and-test:
     if: github.event.action != 'closed'
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
@@ -130,6 +130,10 @@ jobs:
       # the tests. A compile error anywhere fails this step.
       - name: Build the app and test TopsetKit
         run: apps/ios/scripts/xcode.sh test
+
+      - name: Tap the live workout through
+        if: ${{ !cancelled() }}
+        run: apps/ios/scripts/xcode.sh journey LiveWorkoutJourneyTests
 
       # Saved as soon as the tests have resolved the packages, even when they
       # then fail: a pull request reads only main's caches, and a cache saved
