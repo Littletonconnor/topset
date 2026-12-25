@@ -32,6 +32,8 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
         /// Counting everything since Monday.
         case thisWeek = "this_week"
         case now, monday
+        /// From `startsOn` to `endsOn`, as the lifter picked them.
+        case dates
     }
 
     /// "chl_" and a ULID, made on the phone so a resend starts nothing new.
@@ -41,6 +43,9 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
     public var exerciseID: String?
     public var weeks: Int?
     public var starts: Starts
+    /// "2026-12-25" and "2026-12-31", for one that starts on dates.
+    public var startsOn: String?
+    public var endsOn: String?
     public var rematchOf: String?
     /// A miles goal's distance in metres; nil lets the server suggest one.
     public var goalM: Double?
@@ -49,7 +54,8 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
 
     public init(
         id: String, kind: ChallengeKind, friendIDs: [String], exerciseID: String? = nil, weeks: Int? = nil,
-        starts: Starts, rematchOf: String? = nil, goalM: Double? = nil, even: Bool = false
+        starts: Starts, startsOn: String? = nil, endsOn: String? = nil, rematchOf: String? = nil,
+        goalM: Double? = nil, even: Bool = false
     ) {
         self.id = id
         self.kind = kind
@@ -57,6 +63,8 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
         self.exerciseID = exerciseID
         self.weeks = weeks
         self.starts = starts
+        self.startsOn = startsOn
+        self.endsOn = endsOn
         self.rematchOf = rematchOf
         self.goalM = goalM
         self.even = even
@@ -64,6 +72,8 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, kind, weeks, starts, even
+        case startsOn = "starts_on"
+        case endsOn = "ends_on"
         case goalM = "goal_m"
         case friendIDs = "friend_ids"
         case exerciseID = "exercise_id"
@@ -79,6 +89,8 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
         try container.encode(exerciseID, forKey: .exerciseID)
         try container.encode(weeks, forKey: .weeks)
         try container.encode(starts, forKey: .starts)
+        try container.encode(startsOn, forKey: .startsOn)
+        try container.encode(endsOn, forKey: .endsOn)
         try container.encode(rematchOf, forKey: .rematchOf)
         try container.encode(goalM, forKey: .goalM)
         try container.encode(even, forKey: .even)

@@ -142,16 +142,16 @@ public struct RaceResultScreen: View {
         friends = result?.others.filter { people.contains($0.id) } ?? []
     }
 
-    /// The same again from this week, one tap.
+    /// The same again from today, one tap.
     private func race(_ result: RaceResult) {
         again = .sending
+        let dates = result.again
         Task {
             let answer = await sync.startChallenge(
                 ChallengeSpecRecord(
                     id: "chl_\(ULID.make())", kind: result.kind.challenge, friendIDs: friends.map(\.id),
                     exerciseID: result.kind == .lift ? result.exerciseID : nil,
-                    weeks: result.kind == .lift ? result.weeks : nil,
-                    starts: result.kind == .lift ? .now : .thisWeek,
+                    starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn,
                     // A rematch is the same people; without someone it is a new challenge.
                     rematchOf: friends.count == result.others.count ? result.challengeID : nil))
             refusal = RaceText.refusal(answer)

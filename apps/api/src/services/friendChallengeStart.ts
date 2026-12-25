@@ -7,9 +7,10 @@ import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { INVITE_DAYS, firstDay, lastDay } from "./friendChallengeDates.ts";
+import { INVITE_DAYS, spanOf } from "./friendChallengeDates.ts";
 import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
 import { groupGoal } from "./friendMilesGoal.ts";
+import { datesProblem } from "./friendChallengePicked.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
 import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeRunning.ts";
 import { friendIdsOf } from "./friendships.ts";
@@ -32,15 +33,16 @@ function shapeProblem(spec: ChallengeSpec): Failure | null {
   if (spec.friend_ids.length < min || spec.friend_ids.length > max) {
     return invalid(max === 1 ? "This kind is with one friend." : `This kind takes ${min} to ${max} friends.`);
   }
-  if (spec.kind === "duel" && (spec.exercise_id === null || spec.weeks === null)) {
-    return invalid("A challenge on one lift needs the lift and 4 or 8 weeks.");
+  if (spec.kind === "duel" && (spec.exercise_id === null || (spec.weeks === null && spec.starts !== "dates"))) {
+    return invalid("A challenge on one lift needs the lift, and 4 or 8 weeks or its dates.");
   }
   return null;
 }
 
 /** Why the spec can't start, or null. */
 async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Promise<Failure | null> {
-  const problem = shapeProblem(spec);
+  const today = await todayOf(deps, caller);
+  const problem = shapeProblem(spec) ?? datesProblem(spec, today);
   if (problem !== null) {
     return problem;
   }
@@ -54,9 +56,9 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
       fix: "Add them with their friend link first.",
     });
   }
-  const asked = { friends: spec.friend_ids, kind: spec.kind, except: spec.id };
+  const asked = { friends: spec.friend_ids, kind: spec.kind, except: spec.id, span: spanOf(spec, today) };
   if ((spec.friend_ids.length === 1 || spec.kind in RACES) && (await alreadyRunning(deps, caller, asked))) {
-    return refused("You already have one of these going.", "Finish it, or pick another kind.");
+    return refused("You already have one of these on those days.", "Pick other dates, or another kind.");
   }
   return (await kindProblem(deps, caller, spec)) ?? rematchProblem(deps, caller, spec);
 }
@@ -74,7 +76,7 @@ async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pro
   }
   if (spec.kind === "duel") {
     // Checked before anyone is asked, not only when they say yes.
-    const startsOn = firstDay(spec.kind, spec.starts, await todayOf(deps, caller));
+    const startsOn = spanOf(spec, await todayOf(deps, caller)).from;
     const duel = { exerciseId: spec.exercise_id ?? "", startsOn, others: spec.friend_ids };
     return duelRefusal(await duelStarts(deps, caller, duel));
   }
@@ -92,7 +94,7 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
     return problem;
   }
   const today = await todayOf(deps, caller);
-  const startsOn = firstDay(spec.kind, spec.starts, today);
+  const { from: startsOn, to: endsOn } = spanOf(spec, today);
   const meta = writeMeta(caller, deps.now());
   await deps.db.transaction(async (tx) => {
     await tx.insert(challenges).values({
@@ -101,7 +103,7 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       kind: spec.kind,
       exerciseId: spec.kind === "duel" ? spec.exercise_id : null,
       startsOn,
-      endsOn: lastDay(spec.kind, startsOn, spec.weeks),
+      endsOn,
       starts: spec.starts,
       invitedUntil: new Date(deps.now().getTime() + INVITE_DAYS * 86_400_000),
       rematchOf: spec.rematch_of,

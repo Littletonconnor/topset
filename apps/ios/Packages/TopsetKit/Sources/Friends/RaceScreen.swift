@@ -77,7 +77,8 @@ struct RaceScreen: View {
 
     private func read() {
         guard let state = states.first else { return }
-        let week = FriendsWeek(tab: state.tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
+        let week = FriendsWeek(
+            tab: state.tab, own: OwnWeek.read(in: context, for: state.challenges), monday: FriendsWeek.monday())
         race = (state.challenges.running + state.challenges.invites).first { $0.id == raceID }
             .flatMap { Race($0, week: week) }
     }
@@ -127,9 +128,9 @@ struct RaceScreen: View {
             .cardSurface()
             .clipShape(.rect(cornerRadius: Radius.xl))
             if race.kind == .minutes {
-                RaceNote("Every kind of cardio counts. Most minutes by Sunday wins.")
+                RaceNote("Every kind of cardio counts. Most minutes at the end wins.")
             } else {
-                RaceNote("Walks and runs count the same. Furthest on Sunday wins.")
+                RaceNote("Walks and runs count the same. Furthest at the end wins.")
             }
         }
     }

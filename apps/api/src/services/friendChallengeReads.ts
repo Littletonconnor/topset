@@ -22,10 +22,10 @@ import { writeMeta } from "./rows.ts";
 
 const byStart = (a: Challenge, b: Challenge) => a.starts_on.localeCompare(b.starts_on);
 
-/** The member's score in the period running today; null before they start or before it does. */
+/** The member's score in the period running today, or the last one until its result is in; null before they start or before it does. */
 function scoreToday(view: View, challenge: ChallengeRow, member: MemberRow): MemberScore | null {
   const lifter = view.lifters.get(member.athleteId);
-  const period = periodsOf(challenge).find((p) => !isWholeSpan(p) && p.from <= view.today && p.to >= view.today);
+  const period = periodsOf(challenge).findLast((p) => !isWholeSpan(p) && p.from <= view.today);
   if (member.state === "invited" || lifter === undefined || period === undefined || !countsIn(member, period)) {
     return null;
   }

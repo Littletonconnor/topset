@@ -23,7 +23,8 @@ struct ClimbAfterWorkout: View {
         }
         .onChange(of: state.version, initial: true) {
             step = ClimbStep(
-                state.challenges, tab: state.tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday(),
+                state.challenges, tab: state.tab, own: OwnWeek.read(in: context, for: state.challenges),
+                monday: FriendsWeek.monday(),
                 today: today)
         }
         .task {

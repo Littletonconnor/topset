@@ -24,6 +24,7 @@ import { saveSession } from "../src/services/logSession.ts";
 import { listSessions } from "../src/services/sessions.ts";
 import { SEED_NOW, createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
+import { PLAIN_CHALLENGE } from "./plainChallenge.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
 
@@ -59,9 +60,7 @@ const spec = (friends: readonly Caller[], over: Partial<ChallengeSpec> = {}): Ch
   exercise_id: null,
   weeks: null,
   starts: "now",
-  rematch_of: null,
-  goal_m: null,
-  even: false,
+  ...PLAIN_CHALLENGE,
   ...over,
 });
 

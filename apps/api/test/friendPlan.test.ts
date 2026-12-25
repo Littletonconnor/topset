@@ -40,6 +40,8 @@ const spec = (friend: Caller): ChallengeSpec => ({
   exercise_id: null,
   weeks: null,
   starts: "now",
+  starts_on: null,
+  ends_on: null,
   rematch_of: null,
   goal_m: null,
   even: false,
