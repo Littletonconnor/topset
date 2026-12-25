@@ -35,6 +35,7 @@ struct FriendsLinks: View {
                             Image(systemName: link.symbol)
                                 .font(.topsetBody)
                                 .foregroundStyle(Palette.ink2)
+                                .inFixedShape()
                                 .frame(width: 28)
                                 .accessibilityHidden(true)
                             Text(verbatim: link.title).font(.topsetBody).foregroundStyle(Palette.ink)

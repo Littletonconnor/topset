@@ -48,7 +48,7 @@ public struct HealthPrimerScreen: View {
                     systemImage: "scalemass")
                 PrimerRow(
                     "Resting heart rate", detail: "Latest reading, in You › Apple Health", systemImage: "heart")
-                PrimerRow("HRV", detail: "On the larger Sleep card", systemImage: "waveform.path.ecg")
+                PrimerRow("HRV", detail: "Against your usual, in Your progress", systemImage: "waveform.path.ecg")
                 PrimerRow("Sleep", detail: "Against your usual, on Today", systemImage: "bed.double")
             } header: {
                 SectionLabel("Topset reads")

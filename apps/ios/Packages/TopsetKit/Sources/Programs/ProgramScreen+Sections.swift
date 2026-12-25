@@ -175,9 +175,16 @@ extension ProgramScreen {
     private func topSets() -> [String: String] {
         guard let days = program.current?.plan.days, let calendar = program.calendar else { return [:] }
         let done = calendar.done(week: week, days: days, log: ProgramLog(programID: program.id, workouts: workouts))
-        return done.compactMapValues { date in
-            workouts.first { $0.programID == program.id && Calendar.current.isDate($0.startedAt, inSameDayAs: date) }
-                .flatMap { WorkoutShare.lead($0) }
+        return days.reduce(into: [:]) { results, day in
+            guard let date = done[day.dayKey] else { return }
+            // The same workouts `done` counts: the day's own, and one that names no program but has its name.
+            let workout = workouts.first { workout in
+                Calendar.current.isDate(workout.startedAt, inSameDayAs: date)
+                    && (workout.programID ?? program.id) == program.id
+                    && (workout.dayKey ?? day.dayKey) == day.dayKey
+                    && (workout.dayKey != nil || workout.name == day.name)
+            }
+            results[day.dayKey] = workout.flatMap { WorkoutShare.lead($0) }
         }
     }
 

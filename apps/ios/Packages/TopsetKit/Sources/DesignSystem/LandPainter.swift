@@ -25,7 +25,10 @@ struct LandPainter {
     /// - Parameters:
     ///   - depth: how far down the sky goes, when land covers the rest.
     ///   - bands: its four colours, when they aren't the hour's own.
-    func sky(depth: CGFloat? = nil, bands: [Color]? = nil, in context: GraphicsContext) {
+    ///   - hasWords: words stand on the leading side, so it stays dark enough for them.
+    func sky(
+        depth: CGFloat? = nil, bands: [Color]? = nil, hasWords: Bool = false, in context: GraphicsContext
+    ) {
         let height = depth ?? size.height
         let colors = bands ?? light.sky
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(colors[0]))
@@ -36,7 +39,21 @@ struct LandPainter {
             let upper = colors[band].mix(with: colors[band + 1], by: 0.62)
             context.fill(edge, with: self.band(from: height * top, in: upper, colors[band + 1]))
         }
+        if hasWords, light == .dusk { dusk(in: context) }
         SunPlate(frame: sun, inks: light.plate, line: light.line).paint(in: context)
+    }
+
+    /// How much of the evening's darkest colour is over the sky behind words: white reads at 4.5:1 even on its orange.
+    static let duskShade = 0.45
+
+    /// The side of an evening sky away from the plate is already darker, back to clear behind the plate.
+    private func dusk(in context: GraphicsContext) {
+        let dark = light.sky[0]
+        context.fill(
+            Path(CGRect(origin: .zero, size: size)),
+            with: .linearGradient(
+                Gradient(colors: [dark.opacity(Self.duskShade), dark.opacity(0)]),
+                startPoint: CGPoint(x: sun.minX, y: 0), endPoint: CGPoint(x: sun.maxX, y: 0)))
     }
 
     /// A band of sky is a little darker along its top, so it has depth and no hard step.

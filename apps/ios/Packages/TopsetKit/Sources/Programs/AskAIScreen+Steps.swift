@@ -21,6 +21,8 @@ extension AskAIScreen {
             }
             if let label { SectionLabel(label) }
         }
+        // The list's own gap is for a line of text: a card needs the same room as between cards.
+        .padding(.bottom, label == nil ? Space.s3 : 0)
         .listRowInsets(EdgeInsets())
     }
 

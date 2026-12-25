@@ -117,7 +117,7 @@ struct NewProgramSheet: View {
         if let draft {
             BuildReviewScreen(
                 draft: draft,
-                label: String(localized: "From your last 4 weeks · Review"),
+                label: String(localized: "Review"),
                 choosesSchedule: true, onSave: save
             )
             .toolbar {

@@ -27,7 +27,7 @@ struct SyncScreen: View {
                     "farmer-s-carry", title: Text(verbatim: summary.title),
                     detail: summary.message.isEmpty ? nil : Text(verbatim: summary.message)))
             if !items.isEmpty {
-                Section(label: "Waiting") {
+                Section(label: Self.canSend(status) ? "Waiting" : "Sends once you sign in") {
                     ForEach(items) { row($0) }
                 }
             }
@@ -69,7 +69,7 @@ struct SyncScreen: View {
                     .foregroundStyle(item.state == .refused ? Palette.alert : Palette.ink2)
             }
         } trailing: {
-            if let value = Self.value(for: item.state) {
+            if Self.canSend(status), let value = Self.value(for: item.state) {
                 Text(verbatim: value).foregroundStyle(Palette.ink2)
             }
         }
@@ -150,6 +150,14 @@ struct SyncScreen: View {
             : String(localized: "changed \(item.changedAt.formatted(date: .omitted, time: .shortened))")
         guard let kind = item.kind else { return what.prefix(1).uppercased() + what.dropFirst() }
         return "\(kind) · \(what)"
+    }
+
+    /// Whether changes can leave the phone: without a sign-in none is sending, so no row says it is.
+    static func canSend(_ status: SyncService.Status) -> Bool {
+        switch status {
+        case .waitingForAccount, .needsSignIn: false
+        case .upToDate, .pending: true
+        }
     }
 
     /// What the change is doing now, beside it.
