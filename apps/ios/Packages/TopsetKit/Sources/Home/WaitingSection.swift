@@ -92,6 +92,14 @@ extension WaitingItem {
             mark: ExerciseIcon(run.muscles.first?.liftID ?? "", size: WaitingRow.mark), open: open)
     }
 
+    /// The number of sets a muscle did best on.
+    static func ownSets(_ find: OwnSetsFind, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "own-sets", title: OwnSetsText.title(find), detail: OwnSetsText.detail(find),
+            button: String(localized: "See"), mark: ExerciseIcon(find.own.exerciseID, size: WaitingRow.mark),
+            open: open)
+    }
+
     /// Body weight off its pace, a goal that is over, or the offer of one.
     static func weight(_ ask: WeightAsk, open: @escaping () -> Void) -> WaitingItem {
         let words: (title: String, detail: String) =

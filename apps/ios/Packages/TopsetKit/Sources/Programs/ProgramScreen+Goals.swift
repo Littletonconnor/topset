@@ -43,9 +43,24 @@ extension ProgramScreen {
         }
     }
 
+    /// What going back to a muscle's best number changed, with Undo.
+    func ownSetsNotice(_ taken: OwnSetsMemory.Taken) -> some View {
+        let words = OwnSetsText.done(taken)
+        return Notice(
+            .info, systemImage: "checkmark.circle", title: Text(verbatim: words.title),
+            detail: Text(verbatim: words.detail)
+        ) {
+            Button("Undo") {
+                ProgramBook(context: context).undo(taken)
+                ownSetsTaken = nil
+            }
+            .buttonStyle(.pill)
+        }
+    }
+
     private var showsBringUp: Bool { isActive && !startsLater && bringUp != .none }
 
-    /// Changes when a goal is set or removed, the program's dates move, a workout is logged, or
+    /// Changes when a goal is set or removed, the program changes or its dates move, a workout is logged, or
     /// the lifter answers what's next.
     var goalsKey: [String] {
         blockGoals.compactMap(\.exerciseID) + [
@@ -64,6 +79,7 @@ extension ProgramScreen {
     func loadGoals() async {
         bringUp = BringUpRow(
             BringUpRun.current(for: program), experience: Profile(context: context).current()?.experience)
+        ownSetsTaken = isActive ? ProgramBook(context: context).ownSetsTaken(in: program) : nil
         let end = program.calendar.map { $0.lastDate(week: program.current?.plan.lastFullWeek ?? $0.weeks) }
         let names = blockGoals.compactMap { $0.exerciseID.map(Catalog.name) }
         // The pace takes a moment: the lifts stand in for it only until the first one is here.

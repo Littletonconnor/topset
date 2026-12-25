@@ -198,12 +198,14 @@ enum Tour {
 }
 
 extension Tour {
-    /// Gaining, holding or losing weight: the choice, the fix and the trail on Body. Then a sore lift coming back.
+    /// Gaining, holding or losing weight: the choice, the fix and the trail on Body. Then a sore lift coming back, and a
+    /// muscle's own number of sets.
     private static let weight = [
         Start(name: "weight-goal", screen: "weight-goal"),
         Start(name: "weight-off", screen: "weight-off", seed: "gaining"),
         Start(name: "weight-trail", screen: "settings-body", seed: "gaining"),
         Start(name: "way-back", screen: "way-back", seed: "sore"),
+        Start(name: "own-sets", screen: "own-sets", seed: "own-sets"),
     ]
 
     private static func friend(_ name: String, _ path: [String]) -> Start {

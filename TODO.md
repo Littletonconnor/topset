@@ -248,7 +248,9 @@ included, without finding anything he wants fixed.** In this order:
       the lifter's own weigh-ins, with one change to eating when the pace is off
       (Connor picked A · Your weight on a trail, 24 Dec). Try it with
       `pnpm ios:run --seed gaining`.
-- [ ] 🤖 Each lifter's own number of sets for each muscle.
+- [x] 🤖 **Each lifter's own number of sets** for each muscle: what a lift gained
+      on each number, and one tap back to the best (Connor picked A · The number,
+      with the proof, 24 Dec). Try it with `pnpm ios:run --seed own-sets`.
 - [x] 🤖 **"This hurts"** on a lift mid-workout: an easier lift takes its place,
       Today asks a week later, and it comes back lighter over four workouts
       (Connor picked A · Swap it now, build back later, 24 Dec). Try it with

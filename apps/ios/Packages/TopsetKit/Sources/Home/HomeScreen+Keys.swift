@@ -41,6 +41,14 @@ extension HomeScreen {
         return key.finalize()
     }
 
+    /// A year of workouts is read once a day, and again when the program changes or the lifter answers.
+    var ownSetsKey: [String] {
+        [
+            LocalDate.string(for: now), activeProgram?.id ?? "", "\(activeProgram?.current?.number ?? 0)",
+            "\(ownSetsChangedAt)", "\(weightChangedAt)", "\(soreChangedAt)", "\(checkInAnsweredAt)",
+        ]
+    }
+
     /// A lift's best and its stall, so a new record or a stalled lift rebuilds Home.
     private static func add(_ stats: ExerciseStats, to key: inout Hasher) {
         key.combine(stats.exerciseID)

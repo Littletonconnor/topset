@@ -45,6 +45,7 @@ extension AppTabs {
         case .bringUp(let id): sheet = .bringUp(id)
         case .weight(let isOff): sheet = .weight(isOff ? .fix : .pick)
         case .wayBack(let id): sheet = .wayBack(id)
+        case .ownSets(let find): sheet = .ownSets(find)
         case .recap(let period): sheet = .recap(period)
         case .newProgram(let start):
             selection = .programs

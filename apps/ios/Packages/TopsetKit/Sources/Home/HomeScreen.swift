@@ -81,6 +81,10 @@ public struct HomeScreen: View {
     @State var weight: WeightAsk?
     /// A lift that hurt a week ago, until the lifter says whether it's better.
     @State var sore: SoreLift?
+    /// The number of sets a muscle did best on, when the program is on another.
+    @State var ownSets: OwnSetsFind?
+    /// When the lifter last answered that, so its row leaves Today.
+    @AppStorage(OwnSetsMemory.changedAtKey) var ownSetsChangedAt = 0.0
     /// Set when a what’s-next answer is saved, so its row leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
@@ -179,6 +183,7 @@ public struct HomeScreen: View {
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await rebuild() }
+            .task(id: ownSetsKey) { ownSets = await OwnSetsReader.due(in: context.container, at: now) }
             .onChange(of: recapsOpened) { highlights = found() }
             .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }

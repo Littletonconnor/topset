@@ -48,6 +48,11 @@ extension AppTabs {
                     if taken { openWeek(review.week) } else { self.sheet = nil }
                 }, onConnect: { self.sheet = .connectAI })
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
+        case .ownSets(let find):
+            OwnSetsScreen(find: find) { taken in
+                // The change shows on this week of the program, with its Undo.
+                if taken { openThisWeek() } else { self.sheet = nil }
+            }
         case .weight(let page): WeightFlow(page) { self.sheet = nil }
         case .wayBack(let id): WayBackScreen(exerciseID: id) { self.sheet = nil }
         case .recap(let period): closable(RecapScreen(period: period))
@@ -194,6 +199,8 @@ enum AppSheet: Identifiable, Hashable {
     case coach(WeeklyCheckIn)
     /// Bring up a muscle, from the program or Today.
     case bringUp(String)
+    /// The number of sets a muscle did best on, from Today.
+    case ownSets(OwnSetsFind)
     /// Which way body weight should go, or the fix once its pace is off, from Today.
     case weight(WeightFlow.Page)
     /// A lift that hurt, on its way back, from Today.

@@ -44,6 +44,8 @@ public enum HomeRoute: Equatable, Sendable {
     case weight(isOff: Bool)
     /// A lift that hurt, on its way back.
     case wayBack(exerciseID: String)
+    /// The number of sets a muscle did best on, with how to go back to it.
+    case ownSets(OwnSetsFind)
     /// The finished program again, from next Monday.
     case startAgain
     /// How a finished week of the running program went, on its page.
