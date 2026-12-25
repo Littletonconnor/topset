@@ -72,11 +72,11 @@ extension GuideTopic {
                     GuideRow(lead: .person("Ana"), title: "3rd · Ana", trail: .value("60 min")),
                 ])),
             GuideTopic(
-                id: "call-off", symbol: "xmark", lift: "plank", title: "Call off a challenge",
+                id: "end-challenge", symbol: "xmark", lift: "plank", title: "End a challenge",
                 text:
                     "Hurt or sick? End it for both of you with no winner, and start again when you're back. One with several friends goes on when you leave.",
                 place: "The challenge › ⋯",
-                picture: .rows([GuideRow(lead: .symbol("xmark"), title: "Call it off")])),
+                picture: .rows([GuideRow(lead: .symbol("xmark"), title: "End challenge")])),
             GuideTopic(
                 id: "trophies", symbol: "trophy", lift: "snatch", title: "See your trophies",
                 text: "Every challenge you win is kept with its result.",

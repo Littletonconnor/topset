@@ -107,7 +107,7 @@ struct TrailScreen: View {
         let outing = tab.latest.first { $0.athleteID == passed.id && $0.metres != nil }
         return VStack(alignment: .leading, spacing: Space.s1) {
             Text("\(passed.name) just passed you").font(.topsetTitle3).foregroundStyle(Palette.ink)
-            let gap = String(localized: "You’re \(FriendsText.distance(passed.ahead)) behind.")
+            let gap = String(localized: "You’re \(passed.ahead) behind.")
             Text(verbatim: [outing.map { "\(FriendNews.title($0))." }, gap].compactMap { $0 }.joined(separator: " "))
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)

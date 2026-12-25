@@ -39,11 +39,10 @@ enum RaceText {
             case .workouts: (race.me.share, race.friend.share)
             // To the tenth, as both are written.
             case .lift: ((race.me.gain * 10).rounded(), (race.friend.gain * 10).rounded())
-            case .distance, .minutes: (race.me.along(race.kind), race.friend.along(race.kind))
+            case .distance: (FriendsText.gap(race.me.metres, past: race.friend.metres), 0)
+            case .minutes: (race.me.along(race.kind), race.friend.along(race.kind))
             }
-        let isLevel =
-            race.kind == .distance ? apart(race) == FriendsText.distance(0) : abs(mine - theirs) < 0.001
-        return isLevel ? .level : mine > theirs ? .me : .friend
+        return abs(mine - theirs) < 0.001 ? .level : mine > theirs ? .me : .friend
     }
 
     private static func apart(_ race: Race) -> String { apart(race.me, race.friend, kind: race.kind) }
@@ -52,7 +51,7 @@ enum RaceText {
     static func apart(_ me: Race.Side, _ friend: Race.Side, kind: Race.Kind) -> String {
         kind == .minutes
             ? FriendsText.minutes(abs(me.minutes - friend.minutes))
-            : FriendsText.distance(abs(me.metres - friend.metres))
+            : FriendsText.distance(abs(FriendsText.gap(me.metres, past: friend.metres)), tenths: true)
     }
 
     /// Cardio is said by how much; a climb or a gain only by who is ahead.
@@ -135,7 +134,7 @@ enum RaceText {
             side.sets.map { String(localized: "\($0.done) of \($0.planned)") }
                 ?? String(localized: "\(side.done) of \(side.planned)")
         case .lift: gain(side.gain)
-        case .distance: FriendsText.distance(side.metres)
+        case .distance: FriendsText.distance(side.metres, tenths: true)
         case .minutes: FriendsText.minutes(side.minutes)
         }
     }

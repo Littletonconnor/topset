@@ -31,6 +31,13 @@ struct RaceResultTests {
         #expect(result.wins == "Your first win against Jo")
     }
 
+    @Test("a win too close to show in tenths never says by 0")
+    func close() throws {
+        let won = record(.miles, .won, mine: 5010)
+        let result = try #require(RaceResult(won, past: [won], colors: [:]))
+        #expect(result.detail.hasPrefix("by less than 0.1 "))
+    }
+
     @Test("all cardio is won by minutes")
     func minutes() throws {
         var won = record(.minutes, .won)
