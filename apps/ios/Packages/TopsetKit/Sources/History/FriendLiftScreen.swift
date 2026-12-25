@@ -58,24 +58,10 @@ public struct FriendLiftScreen: View {
         }
     }
 
-    private var page: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                if let friend {
-                    FriendLiftPage(
-                        exerciseID: exerciseID, friend: friend, title: title, outcome: outcome
-                    ) {
-                        attempt += 1
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.s4)
-            .padding(.top, Space.s2)
-            .padding(.bottom, Space.s6)
+    @ViewBuilder private var page: some View {
+        if let friend {
+            FriendLiftPage(exerciseID: exerciseID, friend: friend, title: title, outcome: outcome) { attempt += 1 }
         }
-        .titleOnScroll(title, after: 64)
-        .scrollEdgeEffectStyle(.hard, for: .top)
     }
 
     /// "Justin’s Back Squat".

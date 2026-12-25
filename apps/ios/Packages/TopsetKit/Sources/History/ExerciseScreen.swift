@@ -7,8 +7,8 @@ import Training
 
 /// One lift's page, the one every way into a lift lands on: the History
 /// tab's Lifts list, a lift on a day, or a lift's History pill in a workout.
-/// A lift opens on one chart that answers how its weight has moved and how
-/// often it is done, then next time and every session.
+/// A lift opens on a sky with a dot for every workout, which answers how its
+/// weight has moved and how often it is done, then next time and every session.
 /// A hold or carry charts its own best over two tabs instead, and a bike,
 /// rower, class or swim has a page of its own, `CardioKindScreen`. The figures load off the main thread; the screen
 /// draws at once.
@@ -78,35 +78,9 @@ public struct ExerciseScreen: View {
     }
 
     private var liftBody: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                header
-                if let history {
-                    if history.sessions.isEmpty {
-                        NextTimeCard(next: nextTime, last: nil)
-                        firstTime
-                    } else if measureBest == nil {
-                        liftPage
-                    } else {
-                        GuideRow(exerciseID: exerciseID)
-                        NextTimeCard(next: nextTime, last: lastTime)
-                        Picker("Chart", selection: $tab) {
-                            ForEach(tabs, id: \.self) { Text(verbatim: title(of: $0)).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        page(history)
-                    }
-                }
-            }
-            // Full width from the first frame, before the history is read.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+        Group {
+            if measureBest == nil { liftPage } else { measured }
         }
-        .titleOnScroll(Catalog.name(exerciseID), after: 64)
-        // A hard edge under the bar, so a section title never reads through the back button.
-        .scrollEdgeEffectStyle(.hard, for: .top)
-        .background(Palette.bg)
         .navigationDestination(isPresented: $showsSessions) {
             SessionsScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), rows: rows)
         }
@@ -127,12 +101,43 @@ public struct ExerciseScreen: View {
         }
     }
 
+    /// A hold's or carry's page: its own best over two tabs.
+    private var measured: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                header
+                if let history {
+                    if history.sessions.isEmpty {
+                        NextTimeCard(next: nextTime, last: nil, isFirst: true)
+                        firstTime
+                    } else {
+                        GuideRow(exerciseID: exerciseID).cardSurface()
+                        NextTimeCard(next: nextTime, last: lastTime)
+                        Picker("Chart", selection: $tab) {
+                            ForEach(tabs, id: \.self) { Text(verbatim: title(of: $0)).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        page(history)
+                    }
+                }
+            }
+            // Full width from the first frame, before the history is read.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s6)
+        }
+        .titleOnScroll(Catalog.name(exerciseID), after: 64)
+        // A hard edge under the bar, so a section title never reads through the back button.
+        .scrollEdgeEffectStyle(.hard, for: .top)
+        .background(Palette.bg)
+    }
+
     private func load() async {
         let athlete = Profile(context: context).current()
         pinned = athlete?.pinnedNote(for: exerciseID)
         calibration = WorkoutLog(context: context).calibration(of: exerciseID)
+        let opening = ProgramBook(context: context).nextOpening(of: exerciseID)
         if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context) {
-            let opening = ProgramBook(context: context).nextOpening(of: exerciseID)
             nextTime = NextTimeCard.target(stats, opening: opening).map { ($0, opening?.because ?? stats.because) }
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
@@ -148,6 +153,11 @@ public struct ExerciseScreen: View {
         lastTime = LastTime(loaded, exerciseID: exerciseID)
         weekSets = WeekSets(loaded.sessions, since: period.start())
         if let day { selectedDot = fresh.dots.first { LocalDate.string(for: $0.date) == day } }
+        if loaded.sessions.isEmpty, measureBest == nil {
+            nextTime = NextTimeCard.first(opening)
+            // The card says its first sets find the weight.
+            calibration = nil
+        }
         history = loaded
     }
 

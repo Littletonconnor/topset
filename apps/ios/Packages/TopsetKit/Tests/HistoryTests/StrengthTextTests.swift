@@ -47,14 +47,11 @@ struct StrengthTextTests {
         #expect(header { $0.bestE1RMLb = 400 } == .init(title: "400 lb", detail: "Est. max"))
     }
 
-    @Test("the card says what to do next, and a lift without levels how much stronger it got")
-    func card() {
-        let missing = LiftStandingTests.standing(nil, details: LifterDetails())
-        #expect(StrengthText.card(missing) == .init(title: "Find your level", detail: "Add your details"))
-        let known = lift { $0.levelSet = LiftStandingTests.set(230) }
-        #expect(StrengthText.card(known) == StrengthText.header(known))
-        #expect(StrengthText.stronger(9.2) == "9% stronger in 12 weeks")
-        #expect(StrengthText.stronger(0.4) == nil && StrengthText.stronger(nil) == nil)
+    @Test("the row on a lift's page names the level, or what gives one")
+    func row() {
+        #expect(StrengthText.row(LiftStandingTests.standing(nil, details: LifterDetails())) == "Add your details")
+        #expect(StrengthText.row(lift { $0.levelSet = LiftStandingTests.set(230) }) == "Intermediate")
+        #expect(StrengthText.row(LiftStandingTests.standing(nil)) == "One set to go")
     }
 
     @Test("only a gain of half a percent or more shows, rounded")

@@ -11,6 +11,8 @@ nonisolated struct LiftFrequency: Hashable, Sendable {
     let unit: String
     /// "56 workouts", "Every Monday", "Both on a Monday".
     let detail: String
+    /// There are enough weeks to count them.
+    let countsWeeks: Bool
 
     /// Weeks before how many of them were trained says anything.
     static let countsWeeksFrom = 3
@@ -35,7 +37,8 @@ nonisolated struct LiftFrequency: Hashable, Sendable {
         let count = dates.count
         let days = Set(dates.map { calendar.component(.weekday, from: $0) })
         let only = days.count == 1 ? days.first.map { Self.weekdays[$0 - 1] } : nil
-        guard weeks >= Self.countsWeeksFrom else {
+        countsWeeks = weeks >= Self.countsWeeksFrom
+        guard countsWeeks else {
             value = "\(count)"
             unit = noun.word(count)
             detail = Self.early(dates, only: only, weeks: done.count)
