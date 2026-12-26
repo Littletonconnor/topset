@@ -16,6 +16,9 @@ struct LifterInks: Equatable {
     static let drawn = LifterInks(body: 0xC7C7CC, kit: 0x48484A, muscle: 0x0A84FF)
     static let drawnHighContrast = LifterInks(body: 0x83838C, kit: 0x232328, muscle: 0x005BCC)
 
+    /// The light drawings' ink for an arm or a leg on the lifter's other side.
+    static let drawnFarSide = channels(0xE1E1E6)
+
     private static func channels(_ hex: Int) -> SIMD3<Double> {
         SIMD3(Double(hex >> 16 & 0xFF), Double(hex >> 8 & 0xFF), Double(hex & 0xFF)) / 255
     }

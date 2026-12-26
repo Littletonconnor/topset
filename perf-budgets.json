@@ -102,6 +102,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/DesignSystemTests/LiftGuideTests.swift"
     },
     {
+      "id": "lift_motion",
+      "path": "How to do it: a lift's movement read and ready to play",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten reads of the back squat's movement; a test build runs it several times slower than the app does",
+      "reason": "It is read once, on the tap that opens the sheet, so the picture is right from its first frame with no loading state.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/DesignSystemTests/LiftMotionTests.swift"
+    },
+    {
       "id": "new_exercise_guess",
       "path": "New exercise: the choices filled in from the name, for each keystroke",
       "limit": 8,
