@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The day a friend last did the lift and its heaviest set, or only the day
+/// The day a friend last did the lift and its sets, or only the day
 /// while they keep weights private.
 struct FriendLastTime: View {
     let last: FriendLift.Workout
@@ -9,11 +9,11 @@ struct FriendLastTime: View {
     var body: some View {
         Card {
             SideBySide(alignment: .firstTextBaseline) {
-                Text(verbatim: last.topSet == nil ? String(localized: "Last time") : NextTimeCard.label(last.date))
+                Text(verbatim: last.sets == nil ? String(localized: "Last time") : NextTimeCard.label(last.date))
                     .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
             } trailing: {
-                if let set = last.topSet {
-                    SetLineView(line: set, style: .callout, stacked: true)
+                if let sets = last.sets {
+                    SetLineView(line: sets, style: .callout, stacked: true)
                 } else {
                     Text(last.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
                         .font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -24,18 +24,20 @@ struct FriendLastTime: View {
     }
 }
 
-/// Every workout a friend did with the lift in 6 months, newest first: its
-/// heaviest set, or how far they had come while they keep weights private.
+/// Every workout of the last 6 months from a friend who keeps weights private,
+/// newest first, each with how far they had come. With weights the list is `SessionsScreen`, as the lifter's own is.
 struct FriendLiftWorkouts: View {
     let exerciseID: String
     let title: String
     let workouts: [FriendLift.Workout]
+    /// "Strength up 4% since Nov 2".
+    let progress: String?
 
     var body: some View {
         ScrollView {
             SceneCard(
                 exerciseID, title: Text("^[\(workouts.count) workout](inflect: true)"),
-                detail: Self.detail(workouts).map { Text(verbatim: $0) }, size: .strip
+                detail: progress.map { Text(verbatim: $0) }, size: .strip
             )
             .padding(.bottom, Space.s2)
             LazyVStack(spacing: 0) {
@@ -55,12 +57,6 @@ struct FriendLiftWorkouts: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// "Strength since Nov 2", over percents that count from there; nil over weights.
-    static func detail(_ workouts: [FriendLift.Workout]) -> String? {
-        guard let first = workouts.last(where: { $0.gain != nil }) else { return nil }
-        return String(localized: "Strength \(ExerciseScreen.since(first.date))")
-    }
-
     private func row(_ workout: FriendLift.Workout) -> some View {
         SideBySide(alignment: .firstTextBaseline) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
@@ -70,9 +66,7 @@ struct FriendLiftWorkouts: View {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         } trailing: {
-            if let set = workout.topSet {
-                SetLineView(line: set, style: .callout, stacked: true)
-            } else if let gain = workout.gain {
+            if let gain = workout.gain {
                 Text(verbatim: gain).font(.topsetCallout.weight(.semibold)).monospacedDigit()
                     .foregroundStyle(Palette.ink)
             }

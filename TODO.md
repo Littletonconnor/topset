@@ -116,7 +116,10 @@ On the next TestFlight build.
       opens Friends, and What friends see has no Workouts switch any more.
 - [ ] 🙋 **Friends' last 3 months** (since 25 Dec): on Friends, each friend has
       a dot for every workout. Tap one for their workouts, then a workout for
-      its lifts. Weights show only when they share them.
+      its lifts, with weights unless they turned them off.
+- [ ] 🙋 **Friends' weights** (since 26 Dec): Today asks once whether to show
+      friends your weights; tap Show. Ask Justin to update Topset and do the
+      same, then check their Back Squat reads in weights, set by set like yours.
 - [ ] 🙋 **A friend's lift, from Friends** (since 25 Dec): on Friends, open a
       friend, then one of their Lifts, and check it loads. Lifts in History are now
       yours alone, with no faces to switch to.

@@ -53,13 +53,24 @@ struct FriendLiftPage: View {
             if let lift {
                 if let last = lift.workouts.first { FriendLastTime(last: last) }
                 links(lift)
+                if lift.history == nil {
+                    Text("Weights show here once \(friend.firstName) shares them.")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .padding(.horizontal, Space.s4)
+                }
             } else if isMissing {
                 FriendLiftMissing(
                     name: friend.firstName, lift: Catalog.name(exerciseID), outcome: outcome, onRetry: onRetry)
             }
         }
         .navigationDestination(isPresented: $showsWorkouts) {
-            FriendLiftWorkouts(exerciseID: exerciseID, title: title, workouts: lift?.workouts ?? [])
+            if let history = lift?.history {
+                SessionsScreen(
+                    exerciseID: exerciseID, name: title, rows: SessionRows.rows(history, exerciseID: exerciseID))
+            } else {
+                FriendLiftWorkouts(
+                    exerciseID: exerciseID, title: title, workouts: lift?.workouts ?? [], progress: lift?.progress)
+            }
         }
         .task(id: Asked(friendID: friend.athleteID, period: period, readAt: stored.first?.updatedAt)) { await load() }
     }

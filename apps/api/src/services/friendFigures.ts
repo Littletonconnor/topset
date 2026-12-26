@@ -7,7 +7,7 @@ import type { FriendTopSet, FriendWeek, LiftLevelName } from "@topset/schema/fri
 import type { AthleteID, SessionID } from "@topset/schema/ids.ts";
 import type { Effort } from "@topset/training/gameEfforts.ts";
 import type { MatchMove } from "@topset/training/matchMe.ts";
-import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
+import type { Exposure, LiftHistory, WorkSet } from "@topset/training/exposures.ts";
 import { LEVEL_LIFTS, liftLevel } from "@topset/training/liftLevel.ts";
 import { GAIN_DAYS, gainPct, levelSet } from "@topset/training/liftStrength.ts";
 import { isRpe } from "@topset/training/rpe.ts";
@@ -80,10 +80,14 @@ export function weekOf(lifter: Lifter): FriendWeek {
   return { trained: Math.min(7, trained), planned: lifter.planned };
 }
 
-export const topSetOf = (set: Exposure["top_set"]): FriendTopSet | null =>
-  set === null
-    ? null
-    : { load_lb: set.load_lb, reps: set.reps, rpe: set.rpe !== null && isRpe(set.rpe) ? set.rpe : null };
+/** One of a lifter's sets, as a friend who may see weights reads it. */
+export const sharedSet = (set: WorkSet): FriendTopSet => ({
+  load_lb: set.load_lb,
+  reps: set.reps,
+  rpe: set.rpe !== null && isRpe(set.rpe) ? set.rpe : null,
+});
+
+export const topSetOf = (set: Exposure["top_set"]): FriendTopSet | null => (set === null ? null : sharedSet(set));
 
 /** Percent the lift's est. max rose over 12 weeks, to a tenth. */
 export const gainOf = (lifter: Lifter, liftId: string): number | null =>

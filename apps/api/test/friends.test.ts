@@ -93,16 +93,16 @@ describe("a friend link", () => {
 });
 
 describe("the Friends tab", () => {
-  it("shows a friend's week and workouts, and their weights only when they share them", async () => {
+  it("shows a friend's week and workouts, and their weights until they turn them off", async () => {
     const { ana, ben } = await pair();
     const tab = FriendsTab.parse(await friendsTab(deps(), ana));
     expect(tab.people.find((p) => p.athlete_id === ben.athleteId)?.week?.trained).toBeGreaterThanOrEqual(0);
     expect(tab.latest.length).toBeGreaterThan(0);
     expect(tab.latest.every((w) => w.athlete_id === ben.athleteId)).toBe(true);
-    expect(tab.latest.flatMap((w) => w.lifts).every((lift) => lift.top_set === null)).toBe(true);
-    await putFriendSharing(deps(), ben, { days: true, workouts: true, strength: true, weights: true });
-    const shared = await friendsTab(deps(), ana);
-    expect(shared.latest.flatMap((w) => w.lifts).some((lift) => lift.top_set !== null)).toBe(true);
+    expect(tab.latest.flatMap((w) => w.lifts).some((lift) => lift.top_set !== null)).toBe(true);
+    await putFriendSharing(deps(), ben, { days: true, workouts: true, strength: true, weights: false });
+    const hidden = await friendsTab(deps(), ana);
+    expect(hidden.latest.flatMap((w) => w.lifts).every((lift) => lift.top_set === null)).toBe(true);
   });
 
   it("hides what a friend switched off", async () => {

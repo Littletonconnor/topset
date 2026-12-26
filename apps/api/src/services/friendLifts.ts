@@ -11,7 +11,7 @@ import { GAIN_DAYS } from "@topset/training/liftStrength.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { trainingCatalog } from "./catalog.ts";
-import { gainOf, levelOf, topSetOf } from "./friendFigures.ts";
+import { gainOf, levelOf, sharedSet, topSetOf } from "./friendFigures.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
@@ -65,6 +65,7 @@ function daysOf(exposures: readonly Exposure[], weights: boolean): FriendLiftHis
     gain_pct: gainFrom(start, e.e1rm_lb),
     e1rm_lb: weights ? e.e1rm_lb : null,
     top_set: weights ? topSetOf(e.top_set) : null,
+    sets: weights ? e.sets.map(sharedSet) : [],
   }));
 }
 
