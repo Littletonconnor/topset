@@ -28,18 +28,23 @@ nonisolated extension HomeData {
         let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let active = programs.first { $0.status == .active }
         let firstWorkoutAt = read { try context.fetch(oldest) }?.first?.startedAt
+        let stats = read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? []
+        let recordSets = latestRecord(stats).flatMap { record in
+            read { try context.fetch(WorkoutQuery.sets(of: record.exerciseID)) }
+        }
         let inputs = Inputs(
             workouts: workouts,
             loggedSets: WorkoutQuery.logged(sets),
             totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
             firstWorkoutAt: firstWorkoutAt,
-            stats: read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? [],
+            stats: stats,
             program: active,
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [],
             monthsLiftedOn: Set(monthsLiftedOn),
             firstMonth: firstMonth(in: context, now: now, first: firstWorkoutAt, recent: workouts),
-            programWorkouts: programWorkouts(active, before: window, in: context))
+            programWorkouts: programWorkouts(active, before: window, in: context),
+            recordSets: recordSets ?? [])
         return HomeData(inputs, now: now)
     }
 

@@ -25,6 +25,8 @@ nonisolated extension HomeData {
         var firstMonth: FirstMonth?
         /// Every workout since the program began, when that is more than 12 weeks ago.
         var programWorkouts: [Workout]?
+        /// Every set ever done of the lift with the newest record, so what it beat can be older than 12 weeks.
+        var recordSets: [WorkoutSet] = []
     }
 
     init(_ inputs: Inputs, now: Date) {

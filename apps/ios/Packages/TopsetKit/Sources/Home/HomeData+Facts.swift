@@ -28,28 +28,30 @@ nonisolated extension HomeData {
         var latest: Double? { nights.last { $0 != nil } ?? nil }
     }
 
-    /// A record against the heaviest set for at least its reps in the workouts
+    /// A record against the heaviest set for at least its reps in every workout
     /// before it. Nil when it isn't heavier, as with a best that came from more reps.
     static func gain(_ inputs: Inputs, record: Record?) -> Gain? {
         guard let record, let stats = inputs.stats.first(where: { $0.exerciseID == record.exerciseID }),
             let load = stats.bestLoadLb, let reps = stats.bestReps,
             Catalog.exercise(record.exerciseID)?.traits.tracking != .assistedReps
         else { return nil }
-        let before = inputs.workouts.filter { $0.startedAt <= record.date }.sorted { $0.startedAt < $1.startedAt }
-            .filter { workout in workout.exercises.contains { $0.exerciseID == record.exerciseID } }
-            // The newest of these is the workout that set it.
-            .dropLast()
+        let done = inputs.recordSets.filter { set in
+            guard let workout = set.exercise?.workout else { return false }
+            return set.isLogged && workout.status == .completed && workout.startedAt <= record.date
+        }
+        // The newest of these workouts is the one that set it.
+        guard let setIt = done.compactMap({ $0.exercise?.workout?.startedAt }).max() else { return nil }
         var beaten: Gain?
         var most = 0.0
-        for workout in before {
-            for exercise in workout.exercises where exercise.exerciseID == record.exerciseID {
-                for set in (inputs.loggedSets[exercise.persistentModelID] ?? []).map(\.input)
-                where set.type.isWork && (set.reps ?? 0) >= reps {
-                    guard let earlier = set.loadLb, earlier > 0, earlier >= most else { continue }
-                    most = earlier
-                    beaten = Gain(pounds: load - earlier, since: workout.startedAt)
-                }
-            }
+        for set in done {
+            let input = set.input
+            guard let day = set.exercise?.workout?.startedAt, day < setIt, input.type.isWork,
+                (input.reps ?? 0) >= reps, let earlier = input.loadLb, earlier > 0, earlier >= most
+            else { continue }
+            // At the same weight, the last day it was lifted.
+            if earlier == most, let since = beaten?.since, since >= day { continue }
+            most = earlier
+            beaten = Gain(pounds: load - earlier, since: day)
         }
         return beaten.flatMap { $0.pounds > 0 ? $0 : nil }
     }

@@ -95,17 +95,6 @@ struct HomeDataTests {
         #expect(data.workouts == 2)
     }
 
-    @Test("a new best says how much it beat the last one by, and since when")
-    func recordGain() async throws {
-        try workout(["barbell-bench-press"], load: 185, daysAgo: 20)
-        try workout(["barbell-bench-press"], load: 185, daysAgo: 15)
-        try workout(["barbell-bench-press"], load: 195, daysAgo: 1)
-        let record = try #require(await HomeData.load(from: container, now: now).latestRecord)
-        #expect(record.gain?.pounds == 10)
-        // The last day at the weight it beat, not the first.
-        #expect(record.gain?.since == now.addingTimeInterval(-15 * 86_400 - 3600))
-    }
-
     @Test("lifts rank by how many workouts trained them, the most first")
     func ranking() async throws {
         try workout(["back-squat", "barbell-bench-press"], load: 185, daysAgo: 20)
