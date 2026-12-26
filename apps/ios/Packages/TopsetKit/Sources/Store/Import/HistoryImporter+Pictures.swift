@@ -8,7 +8,7 @@ extension HistoryImporter {
     public func read(_ pictures: [[PictureText]], preferred: WeightUnit = .current) async -> PictureLog {
         let known = knownExercises
         let log = await Task.detached(priority: .userInitiated) {
-            let match = ExerciseMatch(known)
+            let match = ExerciseMatch.of(known)
             let reader = PictureReader(unit: preferred == .kilograms ? .kilograms : .pounds) {
                 match.classify($0).band != .none
             }

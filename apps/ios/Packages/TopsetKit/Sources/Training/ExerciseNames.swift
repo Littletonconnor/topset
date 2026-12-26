@@ -35,15 +35,14 @@ public enum ExerciseNames {
         ExerciseWordRules.words[word] ?? ExerciseWordRules.words[singular(word)] ?? [singular(word)]
     }
 
+    /// The phrase rules by their first word, in order, so a word is only tried against the rules it can start.
+    private static let phrasesByFirstWord = Dictionary(grouping: ExerciseWordRules.phrases) { $0.from.first ?? "" }
+
     static func joinPhrases(_ words: [String]) -> [String] {
         var out: [String] = []
         var at = 0
         while at < words.count {
-            let rule = ExerciseWordRules.phrases.first { rule in
-                rule.from.enumerated().allSatisfy { offset, word in
-                    at + offset < words.count && words[at + offset] == word
-                }
-            }
+            let rule = phrasesByFirstWord[words[at]]?.first { words[at...].starts(with: $0.from) }
             if let rule {
                 out += rule.to
                 at += rule.from.count
