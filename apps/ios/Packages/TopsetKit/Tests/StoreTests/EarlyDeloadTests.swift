@@ -43,6 +43,7 @@ struct EarlyDeloadTests {
         #expect(Set(offer.exerciseIDs) == ["back-squat", "barbell-bench-press"])
         #expect(offer.week == nil)
         #expect(offer.headline.hasSuffix("stalled this week."))
+        #expect(offer.count == "2 lifts stalled this week")
     }
 
     @Test("Not now puts the offer away")

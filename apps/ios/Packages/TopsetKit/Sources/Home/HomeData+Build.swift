@@ -30,6 +30,7 @@ nonisolated extension HomeData {
         workouts = inputs.totalWorkouts
         firstWorkoutAt = inputs.firstWorkoutAt
         liftedOn = Set(inputs.workouts.map(\.localDate))
+        cardioOnly = liftedOn.subtracting(inputs.workouts.lazy.filter(\.hasLift).map(\.localDate))
         months = (0..<3).reversed().map { MonthDays(back: $0, now: now, trainedOn: inputs.monthsLiftedOn) }
         monthsBefore = Self.monthsBefore(now: now, first: inputs.firstWorkoutAt, liftedOn: inputs.monthsLiftedOn)
         firstMonth = inputs.firstMonth
@@ -37,7 +38,7 @@ nonisolated extension HomeData {
         recaps = firstMonth == nil ? RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn) : []
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
-        sessionsThisWeek = thisWeek.count
+        sessionsThisWeek = thisWeek.count(where: \.hasLift)
         let lastWeek = Self.lastWeek(inputs.workouts, now: now)
         volumeIsLastWeek = thisWeek.isEmpty && !lastWeek.isEmpty
         weekRanges = (0..<12).map { back in

@@ -73,6 +73,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     var now = Date.now
     /// "2026-12-14" for each day lifted in the last 12 weeks.
     var liftedOn: Set<String> = []
+    /// The days of those with cardio and no lift, which fill none of the program's days.
+    var cardioOnly: Set<String> = []
     /// Weekdays the program trains, 1 for Monday.
     var plannedWeekdays: Set<Int> = []
     /// "Dec 7–13" for this week and each of the 11 before it, newest first,

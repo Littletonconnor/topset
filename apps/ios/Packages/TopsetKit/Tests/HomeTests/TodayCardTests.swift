@@ -122,6 +122,19 @@ struct TodayCardTests {
         #expect(today.lineupDay == nil)
     }
 
+    @Test("a set to beat, or a line over the lifts, takes one lift's room so Start stays in view")
+    func lineupRoom() {
+        let lifts = ["barbell-bench-press", "pull-up", "back-squat", "leg-press", "leg-extension", "seated-leg-curl"]
+        func day(_ count: Int) -> ProgramDay {
+            ProgramDay(dayKey: "a", name: "Upper", weekday: nil, prescriptions: lifts.prefix(count).map(slot))
+        }
+        let beat = TodayLineup.Beat(exerciseID: "back-squat", text: "Beat 185 × 6")
+        #expect(TodayLineup.shown(of: day(6), beat: nil, under: nil) == 5)
+        #expect(TodayLineup.shown(of: day(6), beat: beat, under: nil) == 4)
+        #expect(TodayLineup.shown(of: day(5), beat: beat, under: nil) == 5)
+        #expect(TodayLineup.shown(of: day(5), beat: nil, under: "Two sets of each lift to start.") == 4)
+    }
+
     @MainActor
     @Test("in a deload week the card says so and takes its length from the shorter workout")
     func deload() {

@@ -57,6 +57,17 @@ struct FinishWeekTests {
         #expect(!week.isShared)
     }
 
+    @Test("a run puts no plate on the bar and counts toward no planned day")
+    func runs() throws {
+        try finished(on: "2026-12-14")
+        let run = try #require(ProgramBook.date(from: "2026-12-15", calendar: .iso)).addingTimeInterval(7 * 3600)
+        log.logRun(RunEntry(exerciseID: "outdoor-run", startedAt: run, metres: 6437, seconds: 2400))
+        let week = FinishWeek.read(container.mainContext, now: run.addingTimeInterval(3600))
+        #expect(week.lifted == 1)
+        #expect(week.plates.map(\.name) == ["Bench"])
+        #expect(week.lifetime == 2)
+    }
+
     @Test("a plate is gold when a lift done before beats its best, never on a first time")
     func goldPlates() throws {
         for (date, load) in [("2026-12-07", 135.0), ("2026-12-14", 135), ("2026-12-16", 155)] {

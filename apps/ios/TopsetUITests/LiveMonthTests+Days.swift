@@ -74,8 +74,9 @@ extension LiveMonthTests {
 
     /// Opens a row waiting on Today, keeps what it opens and does what its button says.
     @MainActor func openWaiting(_ phone: MonthPhone, _ title: String) {
-        phone.tap("Show ", within: 1, optional: true)
-        guard phone.tap(title, within: 2, optional: true) else { return }
+        defer { phone.scrollUp() }
+        guard let row = phone.find({ $0.label.hasPrefix(title) }) else { return phone.log("nothing waiting: \(title)") }
+        phone.tap(at: row.point)
         Launch.settle(1)
         phone.keepPage("waiting-\(TourCamera.slug(title))", screens: 3)
         for name in ["Bring it back", "Close", "Done", "Back"] where phone.look().button(name) != nil {
@@ -83,6 +84,5 @@ extension LiveMonthTests {
             break
         }
         Launch.settle(1)
-        phone.scrollUp()
     }
 }

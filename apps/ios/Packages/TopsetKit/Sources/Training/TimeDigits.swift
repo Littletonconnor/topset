@@ -23,6 +23,11 @@ public enum TimeDigits {
         return String(value)
     }
 
+    /// The digits in what a field holds, "42:10" with a 5 typed after it → "42105".
+    public static func typed(_ text: String) -> String {
+        String(text.filter(\.isNumber).drop { $0 == "0" }.prefix(maxDigits))
+    }
+
     /// The digits as the field shows them while typing: "45" → "0:45", "130" → "1:30".
     public static func text(_ digits: String) -> String {
         guard !digits.isEmpty else { return "" }

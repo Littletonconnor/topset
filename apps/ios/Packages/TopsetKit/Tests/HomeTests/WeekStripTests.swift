@@ -29,6 +29,18 @@ struct WeekStripTests {
         #expect(week.days.filter(\.lifted).map(\.number) == [14])
     }
 
+    @Test("a run fills its circle and none of the program's days")
+    func runs() {
+        var data = HomeData()
+        data.now = wednesday
+        data.plannedWeekdays = [1, 3, 5, 6]
+        data.liftedOn = ["2026-12-14", "2026-12-15"]
+        data.cardioOnly = ["2026-12-15"]
+        let week = WeekPlan(data: data)
+        #expect(week.days.filter(\.lifted).map(\.number) == [14, 15])
+        #expect(week.spoken == "1 of 4 days lifted this week. On track")
+    }
+
     @Test("a planned day missed turns the verdict to what is left, never red")
     func missed() {
         let week = plan(planned: [1, 3, 5, 6], lifted: [])
