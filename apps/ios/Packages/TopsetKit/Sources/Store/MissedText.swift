@@ -50,17 +50,72 @@ public enum MissedText {
         }
     }
 
-    /// Why to pick it, in one line.
-    public static func why(_ choice: MissedDay.Choice) -> String {
+    /// The sheet's title.
+    public static func heading(_ missed: MissedDay) -> String { String(localized: "You missed \(missed.day.name)") }
+
+    /// Under the title: why the best answer is the best.
+    public static func reason(_ missed: MissedDay) -> String {
+        switch missed.best {
+        case .move(let date):
+            return String(localized: "\(menuDay(date, today: missed.today)) is free, so it still fits this week.")
+        case .join(let join):
+            let day = menuDay(join.date, today: missed.today)
+            let count = join.lifts.count
+            return count == 1
+                ? String(localized: "\(day)’s \(join.day.name) has room for its first lift.")
+                : String(localized: "\(day)’s \(join.day.name) has room for its first \(count) lifts.")
+        case .skip: return String(localized: "The week goes on as planned.")
+        }
+    }
+
+    /// In the picture: what the choice changes.
+    public static func change(_ choice: MissedDay.Choice, of missed: MissedDay) -> String {
+        switch choice.fix {
+        case .move(let date):
+            return String(localized: "\(missed.day.name) moves to \(dayName(date, today: missed.today))")
+        case .join(let join):
+            let day = menuDay(join.date, today: missed.today)
+            let count = join.lifts.count
+            return count == 1
+                ? String(localized: "\(day) gets 1 more lift") : String(localized: "\(day) gets \(count) more lifts")
+        case .skip: return String(localized: "\(missed.day.name) is left out this week")
+        }
+    }
+
+    /// Under it: what that does to the rest of the week.
+    public static func effect(_ choice: MissedDay.Choice, of missed: MissedDay) -> String {
         switch choice.fix {
         case .move:
-            if let near = choice.near {
-                return String(localized: "Right beside \(near.name), which trains the same muscles")
+            guard choice.near == nil, let next = choice.next else {
+                return String(localized: "The rest of the week stays as planned")
             }
-            return choice.next.map { String(localized: "At least a full day before \($0.name)") }
+            return String(localized: "At least a full day before \(next.name)")
+        case .join(let join):
+            return String(localized: "\(join.day.name) takes about \(join.extraMinutes) min longer")
+        case .skip: return String(localized: "The rest of the week stays as planned")
+        }
+    }
+
+    /// Over a stack in the picture: "Upper" for Upper A, which its day already tells from Upper B.
+    public static func label(_ name: String) -> String {
+        let words = name.split(separator: " ")
+        guard name.count > 6, let first = words.first, let last = words.last, words.count > 1 else { return name }
+        let short = last.count == 1 ? words.dropLast().joined(separator: " ") : name
+        return short.count > 9 ? String(first) : short
+    }
+
+    /// Why to pick it, in one line.
+    public static func why(_ choice: MissedDay.Choice, of missed: MissedDay) -> String {
+        switch choice.fix {
+        case .move:
+            return choice.near.map { String(localized: "Right beside \($0.name), which trains the same muscles") }
                 ?? String(localized: "The whole workout, this week")
-        case .join(let join): return joining(join)
-        case .skip: return String(localized: "The week goes on as planned")
+        case .join:
+            guard case .move(let date) = missed.best else {
+                return String(localized: "Its first lifts still get done this week")
+            }
+            return String(localized: "If \(dayName(date, today: missed.today)) doesn’t work for you")
+        case .skip: return String(localized: "If this week is full")
         }
     }
 

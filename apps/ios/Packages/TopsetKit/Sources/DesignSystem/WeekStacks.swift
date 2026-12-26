@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One week as seven pins, a plate on each for every lift: solid for the days
 /// done, faint for the ones to come, with an arrow for a workout on the move
-/// and a runner on the day of a run.
+/// a runner on the day of a run, and what changes in words in the sky.
 public struct WeekStacks: View {
     /// One day of the week.
     public struct Peg: Equatable, Sendable {
@@ -13,9 +13,12 @@ public struct WeekStacks: View {
         /// A word over the stack: "Legs".
         let tag: String?
         let hasRun: Bool
+        /// Plates that were on top and are gone: a workout missed, or sets taken off.
+        let gone: Int
 
         public init(
-            letter: String, lifts: Int, isSolid: Bool, isToday: Bool, tag: String? = nil, hasRun: Bool = false
+            letter: String, lifts: Int, isSolid: Bool, isToday: Bool, tag: String? = nil, hasRun: Bool = false,
+            gone: Int = 0
         ) {
             self.letter = letter
             self.lifts = lifts
@@ -23,7 +26,11 @@ public struct WeekStacks: View {
             self.isToday = isToday
             self.tag = tag
             self.hasRun = hasRun
+            self.gone = gone
         }
+
+        /// The plates it stands as high as.
+        var height: Int { lifts + gone }
     }
 
     /// A workout going from one day to another, by place in the week, or two trading days.
@@ -39,26 +46,60 @@ public struct WeekStacks: View {
         }
     }
 
-    static let height: CGFloat = 206
+    static let height: CGFloat = 256
 
+    private let title: String
+    private let detail: String
     private let pegs: [Peg]
     private let move: Move?
     private let light: TrailLight
 
-    public init(_ pegs: [Peg], move: Move? = nil, light: TrailLight = .init(at: .now)) {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// - Parameters:
+    ///   - title: what changes: "Upper A moves to today".
+    ///   - detail: what that does to the rest: "At least a full day before Upper B".
+    public init(
+        _ title: String, detail: String, pegs: [Peg], move: Move? = nil, light: TrailLight = .init(at: .now)
+    ) {
+        self.title = title
+        self.detail = detail
         self.pegs = pegs
         self.move = move
         self.light = light
     }
 
     public var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            if typeSize.isAccessibilitySize { words(title: Palette.ink, detail: Palette.ink2) }
+            picture
+                .overlay(alignment: .topLeading) {
+                    if !typeSize.isAccessibilitySize {
+                        words(title: light.ink, detail: light.ink).lineLimit(1).minimumScaleFactor(0.7)
+                            .padding(Space.s4)
+                    }
+                }
+        }
+    }
+
+    private func words(title titleInk: Color, detail detailInk: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(titleInk)
+            Text(verbatim: detail).font(.topsetFootnote.weight(.medium)).foregroundStyle(detailInk)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var picture: some View {
         GeometryReader { proxy in
-            let shape = StackShape(size: proxy.size, weeks: pegs.count, planned: max(pegs.map(\.lifts).max() ?? 1, 1))
+            let shape = StackShape(size: proxy.size, weeks: pegs.count, planned: max(pegs.map(\.height).max() ?? 1, 1))
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     StackPainter(
                         shape: shape, done: pegs.map(\.lifts), easy: [], isAhead: false,
-                        ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }), light: light
+                        ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }),
+                        gone: Dictionary(uniqueKeysWithValues: pegs.indices.map { ($0 + 1, pegs[$0].gone) }),
+                        light: light
                     )
                     .paint(in: context)
                     if let move {
@@ -69,33 +110,41 @@ public struct WeekStacks: View {
                         Self.arrow(move, shape: shape, ink: light.ink, in: raised)
                     }
                 }
-                ForEach(Array(pegs.enumerated()), id: \.offset) { index, peg in
-                    Text(verbatim: peg.letter)
-                        .font(.topsetFootnote.weight(peg.isToday ? .bold : .medium))
-                        .foregroundStyle(peg.isToday ? Color.black : .white)
-                        .frame(minWidth: 24, minHeight: 24)
-                        .background(peg.isToday ? Color.white : .clear, in: .capsule)
-                        .position(x: shape.across(index + 1), y: proxy.size.height - 23)
-                    if let tag = peg.tag {
-                        Text(verbatim: tag)
-                            .font(.topsetLabel)
-                            .foregroundStyle(light.ink)
-                            .position(x: shape.across(index + 1), y: shape.tagHeight(over: peg.lifts))
-                    }
-                    if peg.hasRun {
-                        Image(systemName: "figure.run")
-                            .font(.topsetSymbolEmpty)
-                            .foregroundStyle(light.ink)
-                            .position(x: shape.across(index + 1), y: shape.runnerHeight(over: peg.lifts))
-                    }
-                }
-                .inFixedShape()
+                names(on: shape)
+                    .inFixedShape()
             }
         }
         .frame(height: Self.height)
-        .clipped()
-        // The choices under it say the same in words.
+        .clipShape(.rect(cornerRadius: Radius.xl))
+        // Its words say the same.
         .accessibilityHidden(true)
+    }
+
+    /// Each day's letter, and over its stack its workout and the run.
+    private func names(on shape: StackShape) -> some View {
+        ForEach(Array(pegs.enumerated()), id: \.offset) { index, peg in
+            Text(verbatim: peg.letter)
+                .font(.topsetFootnote.weight(peg.isToday ? .bold : .medium))
+                .foregroundStyle(peg.isToday ? Color.black : .white)
+                .frame(minWidth: 24, minHeight: 24)
+                .background(peg.isToday ? Color.white : .clear, in: .capsule)
+                .position(x: shape.across(index + 1), y: shape.size.height - 23)
+            if let tag = peg.tag {
+                Text(verbatim: tag)
+                    .font(.topsetLabel)
+                    .foregroundStyle(light.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: max(shape.column - 2, 0))
+                    .position(x: shape.across(index + 1), y: shape.tagHeight(over: peg.height))
+            }
+            if peg.hasRun {
+                Image(systemName: "figure.run")
+                    .font(.topsetSymbolEmpty)
+                    .foregroundStyle(light.ink)
+                    .position(x: shape.across(index + 1), y: shape.runnerHeight(over: peg.height))
+            }
+        }
     }
 
     /// Over the pins from the day left to the day it lands on.
@@ -119,18 +168,22 @@ public struct WeekStacks: View {
     }
 }
 
-#Preview {
+#Preview("A missed workout") {
     WeekStacks(
-        [5, 0, 5, 4, 5, 0, 0].enumerated().map { index, lifts in
-            .init(letter: "MTWTFSS".map(String.init)[index], lifts: lifts, isSolid: index < 3, isToday: index == 2)
+        "Upper A moves to today", detail: "At least a full day before Upper B",
+        pegs: [5, 0, 5, 4, 5, 0, 0].enumerated().map { index, lifts in
+            .init(
+                letter: "MTWTFSS".map(String.init)[index], lifts: lifts, isSolid: index < 3, isToday: index == 2,
+                tag: ["Lower", nil, "Upper", "Lower", "Upper", nil, nil][index], gone: index == 1 ? 5 : 0)
         }, move: .init(from: 1, to: 2), light: .day)
 }
 
 #Preview("After a long run") {
     WeekStacks(
-        [0, 4, 4, 0, 4, 4, 0].enumerated().map { index, lifts in
+        "Lower A moves to Tuesday", detail: "Upper A takes Monday",
+        pegs: [0, 4, 4, 0, 4, 4, 0].enumerated().map { index, lifts in
             .init(
                 letter: "SMTWTFS".map(String.init)[index], lifts: lifts, isSolid: index == 1 || index == 2,
-                isToday: index == 0, tag: index == 2 || index == 4 ? "Legs" : nil, hasRun: index == 0)
+                isToday: index == 0, tag: [nil, "Upper", "Legs", nil, "Legs", "Upper", nil][index], hasRun: index == 0)
         }, move: .init(from: 1, to: 2, isTrade: true), light: .day)
 }

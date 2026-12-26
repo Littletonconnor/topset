@@ -13,6 +13,8 @@ struct StackPainter {
     var ahead: Set<Int> = []
     /// Plates at the top of a stack that weren't there before, by stack: a deeper blue.
     var added: [Int: Int] = [:]
+    /// Plates taken off the top of a stack, by stack: only their outline is left.
+    var gone: [Int: Int] = [:]
     let light: TrailLight
 
     private var size: CGSize { shape.size }
@@ -90,6 +92,16 @@ struct StackPainter {
                 isFaint: isAhead || ahead.contains(week),
                 isAdded: place >= count - (added[week] ?? 0), in: context)
         }
+        for place in count..<(count + (gone[week] ?? 0)) {
+            outline(shape.plate(week: week, place: place, easy: easy.contains(week)), in: context)
+        }
+    }
+
+    /// Where a plate was.
+    private func outline(_ rect: CGRect, in context: GraphicsContext) {
+        let path = Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: min(4.5, rect.height * 0.36))
+        context.fill(path, with: .color(light.rim.opacity(0.2)))
+        context.stroke(path, with: .color(light.ink.opacity(0.75)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
     }
 
     /// A plate on its side, with light along its top edge and shade along its bottom one.
