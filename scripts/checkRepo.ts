@@ -50,9 +50,11 @@ import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { readSources } from "./src/swiftSource.ts";
+import { checkSwiftExclusive } from "./src/swiftExclusive.ts";
 import { checkSwiftHidden } from "./src/swiftHidden.ts";
 import { checkSwiftStyles } from "./src/swiftStyles.ts";
 import { checkSwiftSwitches } from "./src/swiftSwitches.ts";
+import { checkSwiftUnknown } from "./src/swiftUnknown.ts";
 import { APP_PROJECT, checkProjectIds } from "./src/swiftProject.ts";
 import { SIGNED_BUNDLES, SIGNING_SCRIPT, checkSignedEntitlements } from "./src/swiftEntitlements.ts";
 import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
@@ -119,6 +121,8 @@ process.exitCode = report("check:repo", [
   ...checkSwiftCalls(swiftSources),
   ...checkSwiftStyles(swiftSources),
   ...checkSwiftHidden(swiftSources),
+  ...checkSwiftExclusive(swiftSources),
+  ...checkSwiftUnknown(swiftSources),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),

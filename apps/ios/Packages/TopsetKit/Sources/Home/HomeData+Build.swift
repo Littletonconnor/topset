@@ -79,8 +79,10 @@ nonisolated extension HomeData {
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
         (volume, volumeBehindFirst) = Self.volumes(inputs, week: volumeIsLastWeek ? lastWeek : thisWeek, now: now)
-        latestRecord = Self.latestRecord(inputs.stats)
-        latestRecord?.gain = Self.gain(inputs, record: latestRecord)
+        var record = Self.latestRecord(inputs.stats)
+        let gain = Self.gain(inputs, record: record)
+        record?.gain = gain
+        latestRecord = record
         readHealth(inputs, now: now)
         workOutWilks()
         goals = Self.goals(inputs.goals, lifts: lifts, bodyweights: bodyweights)
