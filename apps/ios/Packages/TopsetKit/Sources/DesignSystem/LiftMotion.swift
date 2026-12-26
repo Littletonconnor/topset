@@ -33,8 +33,10 @@ nonisolated struct LiftMotion: Sendable {
     /// How long one rep takes.
     var seconds: Double { beats.reduce(0) { $0 + $1.seconds } }
 
-    /// How far above their feet the lifter and the weight get. `feet` is where the drawing's feet are.
-    func rise(feet: CGFloat) -> CGFloat { max(0, feet - reach.minY) }
+    /// The room the whole rep needs. `feet` is where the drawing's feet are.
+    func room(feet: CGFloat) -> LiftRoom {
+        LiftRoom(rise: feet - reach.minY, sink: max(0, reach.maxY - feet), left: reach.minX, right: reach.maxX)
+    }
 
     /// Where the lifter is, this many seconds into a set of reps. Nil once they are done.
     func moment(at time: Double, reps: Int) -> LiftMoment? {
