@@ -8,9 +8,10 @@ import { Prescription } from "@topset/schema/program.ts";
 import type { Deload, ProgramDay, ProgressionRule, Schedule } from "@topset/schema/program.ts";
 import type { z } from "zod";
 import { exerciseById, unknownExercise } from "./catalog.ts";
-import type { CatalogRow } from "./catalog.ts";
+import { carriedTarget } from "./carriedTarget.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
+import { settleWeeks } from "./programWeeks.ts";
 import { nextSlotKey, slotKeysOf } from "./programKeys.ts";
 import { changeLines, exerciseName, prescriptionLine, weeksSpan } from "./programDisplay.ts";
 
@@ -65,6 +66,8 @@ interface SlotEdit {
   readonly kind: "swapped" | "updated";
   /** The prescription with the op's fields over it; checked against the Prescription schema. */
   readonly patch: (item: Prescription) => unknown;
+  /** The op writes the weeks itself, so they stay as sent. */
+  readonly sendsWeeks?: boolean;
 }
 
 function replaceSlot(context: Context, edit: SlotEdit): Failure | null {
@@ -84,30 +87,15 @@ function replaceSlot(context: Context, edit: SlotEdit): Failure | null {
       { issues: next.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })) },
     );
   }
-  found.day.prescriptions[found.at] = next.data;
+  const settled = edit.sendsWeeks === true ? next.data : settleWeeks(item, next.data);
+  found.day.prescriptions[found.at] = settled;
   context.items.push({
     kind: edit.kind,
     where: where(found.day, context),
     slot_key: edit.slotKey,
-    ...changeLines(item, next.data),
+    ...changeLines(item, settled),
   });
   return null;
-}
-
-/** Targets that name one exercise's weight: a load, bodyweight or an assist means nothing on another lift. */
-const EXERCISE_BOUND: ReadonlySet<Prescription["target"]["kind"]> = new Set(["load", "bodyweight", "assisted"]);
-
-/**
- * The target a swapped-in exercise starts from when the op gives none. A load
- * never carries across lifts (a 165 lb barbell row is no dumbbell row): the new
- * lift starts on RPE, or bodyweight when it is logged in reps alone, and the
- * app finds its weight.
- */
-function carriedTarget(target: Prescription["target"], tracking: CatalogRow["tracking"]): Prescription["target"] {
-  if (!EXERCISE_BOUND.has(target.kind)) {
-    return target;
-  }
-  return tracking === "reps" ? { kind: "bodyweight", added_lb: null } : { kind: "rpe" };
 }
 
 export const swapExercise: Handler<"swap_exercise"> = (op, context) => {
@@ -128,7 +116,12 @@ export const swapExercise: Handler<"swap_exercise"> = (op, context) => {
 };
 
 export const updatePrescription: Handler<"update_prescription"> = (op, context) =>
-  replaceSlot(context, { slotKey: op.slot_key, kind: "updated", patch: (item) => ({ ...item, ...op.set }) });
+  replaceSlot(context, {
+    slotKey: op.slot_key,
+    kind: "updated",
+    patch: (item) => ({ ...item, ...op.set }),
+    sendsWeeks: op.set.by_week !== undefined,
+  });
 
 export const addExercise: Handler<"add_exercise"> = (op, context) => {
   const day = context.state.days.find((d) => d.day_key === op.day_key);

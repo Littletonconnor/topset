@@ -6,6 +6,7 @@ import * as feedback from "./readFeedback.ts";
 import * as history from "./readHistory.ts";
 import { HOME_TOOLS } from "./homeTools.ts";
 import * as plan from "./readPlan.ts";
+import * as search from "./searchExercises.ts";
 import * as summary from "./readSummary.ts";
 import * as training from "./readTraining.ts";
 import * as log from "./writeLog.ts";
@@ -65,9 +66,9 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Search exercises",
     scope: "training:read",
     description:
-      "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Its ids are the ones the program and log tools take.",
-    input: plan.SearchExercisesInput,
-    output: plan.SearchExercisesOutput,
+      "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load; or looks up every lift of a program at once with names. Its ids are the ones the program and log tools take.",
+    input: search.SearchExercisesInput,
+    output: search.SearchExercisesOutput,
   }),
   read({
     name: "list_changes",

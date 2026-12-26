@@ -27,6 +27,8 @@ public struct PrescriptionPatch: Hashable, Sendable {
     public var progression: PlanProgression??
     public var warmups: Prescription.Warmups?
     public var note: String??
+    /// The weeks the lift is written out for; empty makes every week the same.
+    public var byWeek: [WeekDose]?
 
     public init(
         sets: Int? = nil,
@@ -42,7 +44,7 @@ public struct PrescriptionPatch: Hashable, Sendable {
         self.restSeconds = restSeconds
     }
 
-    /// The prescription with this patch applied.
+    /// The prescription with this patch applied. A field it changes holds in every week, unless it sends the weeks too.
     public func applied(to prescription: Prescription) -> Prescription {
         var next = prescription
         Self.set(superset, \.superset, on: &next)
@@ -61,6 +63,8 @@ public struct PrescriptionPatch: Hashable, Sendable {
         Self.set(progression, \.progression, on: &next)
         Self.set(warmups, \.warmups, on: &next)
         Self.set(note, \.note, on: &next)
+        guard let byWeek else { return next.settled(from: prescription) }
+        next.byWeek = byWeek
         return next
     }
 

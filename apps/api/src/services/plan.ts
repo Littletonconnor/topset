@@ -15,6 +15,7 @@ import { blockWeek, blockWeekStart } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
 import { opsFor } from "./dayAdjustments.ts";
 import type { DayAdjustment } from "./dayAdjustments.ts";
+import { writtenDay } from "./programWeeks.ts";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -33,8 +34,11 @@ export interface PlanScope {
   readonly adjustments?: readonly DayAdjustment[];
 }
 
-function setsFor(day: ProgramVersion["days"][number], week: { easy: boolean; deloadDelta: number }): number {
-  return day.prescriptions.reduce(
+function setsFor(
+  day: ProgramVersion["days"][number],
+  week: { number: number; easy: boolean; deloadDelta: number },
+): number {
+  return writtenDay(day, week.number).prescriptions.reduce(
     (total, slot) => total + (week.easy ? Math.min(EASY_SETS, slot.sets) : Math.max(1, slot.sets + week.deloadDelta)),
     0,
   );
@@ -60,7 +64,13 @@ function scheduled(scope: PlanScope, span: { from: string; to: string }): Planne
         ? date === addDays(weekStart, 6)
         : day.weekday === weekday || (day.weekday === null && date === weekStart);
       if (dated) {
-        planned.push({ date, dayKey: day.day_key, name: day.name, week, sets: setsFor(day, { easy, deloadDelta }) });
+        planned.push({
+          date,
+          dayKey: day.day_key,
+          name: day.name,
+          week,
+          sets: setsFor(day, { number: week, easy, deloadDelta }),
+        });
       }
     }
   }

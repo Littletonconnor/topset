@@ -109,7 +109,8 @@ public enum PlanDiff {
                     kind: .dayUpdated, location: new.name, from: dayText(old), to: dayText(new)))
         }
         func describe(_ prescription: Prescription) -> String {
-            "\(exerciseName(prescription.exerciseID)) · \(PlanText.line(prescription))"
+            ([exerciseName(prescription.exerciseID), PlanText.line(prescription)] + PlanText.weekLines(prescription))
+                .joined(separator: " · ")
         }
         let newSlots = Set(new.prescriptions.map(\.slotKey))
         for slot in old.prescriptions where !newSlots.contains(slot.slotKey) {

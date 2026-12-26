@@ -3362,6 +3362,9 @@
                       "prescription": {
                         "type": "string"
                       },
+                      "weeks": {
+                        "type": "string"
+                      },
                       "next": {
                         "anyOf": [
                           {
@@ -3877,6 +3880,80 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "by_week": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "minItems": 1,
+                                "maxItems": 26,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "week": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 26
+                                    },
+                                    "sets": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 10
+                                    },
+                                    "reps": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "rpe": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "amrap_last": {
+                                      "type": "boolean"
+                                    },
+                                    "pct": {
+                                      "description": "Percent of max, for a pct_e1rm target only.",
+                                      "type": "number",
+                                      "minimum": 40,
+                                      "maximum": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "week"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
                           }
                         },
                         "required": [
@@ -3897,7 +3974,8 @@
                           "step_lb",
                           "progression",
                           "warmups",
-                          "note"
+                          "note",
+                          "by_week"
                         ],
                         "additionalProperties": false
                       }
@@ -4113,7 +4191,7 @@
     {
       "name": "search_exercises",
       "title": "Search exercises",
-      "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Its ids are the ones the program and log tools take.",
+      "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load; or looks up every lift of a program at once with names. Its ids are the ones the program and log tools take.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -4132,6 +4210,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80
+          },
+          "names": {
+            "description": "Look up a whole program's lifts in one call: one entry per name as the coach wrote it, unusual shorthand written out, such as [\"DB RDL\", \"Lat pulldown\", \"Bench\"]. Each comes back in named, whatever the gym has. Send it alone: the other filters don't apply.",
+            "minItems": 1,
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
           },
           "movement_pattern": {
             "description": "Only this movement pattern.",
@@ -4405,6 +4494,73 @@
               "string",
               "null"
             ]
+          },
+          "named": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asked": {
+                  "type": "string"
+                },
+                "sure": {
+                  "type": "boolean"
+                },
+                "match": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The lift to use, when sure."
+                },
+                "others": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Not sure: pick the one the coach's words mean, ask the lifter when they don't settle it, or search again with other words."
+                }
+              },
+              "required": [
+                "asked",
+                "sure",
+                "match",
+                "others"
+              ],
+              "additionalProperties": false
+            }
           },
           "results": {
             "type": "array",
@@ -5877,6 +6033,77 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "by_week": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "minItems": 1,
+                                "maxItems": 26,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "week": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 26
+                                    },
+                                    "sets": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 10
+                                    },
+                                    "reps": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    "rpe": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    "amrap_last": {
+                                      "type": "boolean"
+                                    },
+                                    "pct": {
+                                      "description": "Percent of max, for a pct_e1rm target only.",
+                                      "type": "number",
+                                      "minimum": 40,
+                                      "maximum": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "week"
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
                           }
                         },
                         "required": [
@@ -5922,6 +6149,11 @@
                 "core"
               ]
             }
+          },
+          "as_written": {
+            "default": false,
+            "description": "true when the lifter brings a program someone else wrote or that they already run: a coach's, a book's, one pasted or in a photo. Muscle groups under their weekly band then warn instead of stopping it, so nothing needs adding. Leave false for a program you write.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6936,6 +7168,77 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "by_week": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "minItems": 1,
+                                "maxItems": 26,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "week": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 26
+                                    },
+                                    "sets": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 10
+                                    },
+                                    "reps": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    "rpe": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    "amrap_last": {
+                                      "type": "boolean"
+                                    },
+                                    "pct": {
+                                      "description": "Percent of max, for a pct_e1rm target only.",
+                                      "type": "number",
+                                      "minimum": 40,
+                                      "maximum": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "week"
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
                           }
                         },
                         "required": [
@@ -6987,6 +7290,11 @@
                 "core"
               ]
             }
+          },
+          "as_written": {
+            "default": false,
+            "description": "true when the lifter brings a program someone else wrote or that they already run: a coach's, a book's, one pasted or in a photo. Muscle groups under their weekly band then warn instead of stopping it, so nothing needs adding. Leave false for a program you write.",
+            "type": "boolean"
           },
           "reason": {
             "type": "string",
@@ -7884,9 +8192,79 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "by_week": {
+                          "anyOf": [
+                            {
+                              "minItems": 1,
+                              "maxItems": 26,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "week": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 26
+                                  },
+                                  "sets": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "reps": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ]
+                                  },
+                                  "rpe": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ]
+                                  },
+                                  "amrap_last": {
+                                    "type": "boolean"
+                                  },
+                                  "pct": {
+                                    "description": "Percent of max, for a pct_e1rm target only.",
+                                    "type": "number",
+                                    "minimum": 40,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": [
+                                  "week"
+                                ]
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
                         }
                       },
-                      "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }."
+                      "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same."
                     }
                   },
                   "required": [
@@ -8386,6 +8764,77 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "by_week": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "minItems": 1,
+                              "maxItems": 26,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "week": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 26
+                                  },
+                                  "sets": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "reps": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ]
+                                  },
+                                  "rpe": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ]
+                                  },
+                                  "amrap_last": {
+                                    "type": "boolean"
+                                  },
+                                  "pct": {
+                                    "description": "Percent of max, for a pct_e1rm target only.",
+                                    "type": "number",
+                                    "minimum": 40,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": [
+                                  "week"
+                                ]
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
                         }
                       },
                       "required": [
@@ -8997,6 +9446,77 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "by_week": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "minItems": 1,
+                                    "maxItems": 26,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "week": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 26
+                                        },
+                                        "sets": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 10
+                                        },
+                                        "reps": {
+                                          "type": "object",
+                                          "properties": {
+                                            "min": {
+                                              "type": "number"
+                                            },
+                                            "max": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "min",
+                                            "max"
+                                          ]
+                                        },
+                                        "rpe": {
+                                          "type": "object",
+                                          "properties": {
+                                            "min": {
+                                              "type": "number"
+                                            },
+                                            "max": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "min",
+                                            "max"
+                                          ]
+                                        },
+                                        "amrap_last": {
+                                          "type": "boolean"
+                                        },
+                                        "pct": {
+                                          "description": "Percent of max, for a pct_e1rm target only.",
+                                          "type": "number",
+                                          "minimum": 40,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "required": [
+                                        "week"
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
                               }
                             },
                             "required": [

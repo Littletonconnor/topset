@@ -19,11 +19,20 @@ export const KeepUnderRange = z
     "Muscle groups the lifter asked to train less than their weekly band in topset://methodology, such as core for a lifter who skips direct core work. Left out, a new program with any group under its band is not valid. Never use it to skip work the lifter didn't ask to skip.",
   );
 
+/** The lifter brought the program: it keeps the volume its writer gave it. */
+export const AsWritten = z
+  .boolean()
+  .default(false)
+  .describe(
+    "true when the lifter brings a program someone else wrote or that they already run: a coach's, a book's, one pasted or in a photo. Muscle groups under their weekly band then warn instead of stopping it, so nothing needs adding. Leave false for a program you write.",
+  );
+
 export const ValidateProgramInput = z.object({
   program: ProgramSpec.describe(
     "The whole program: name, goal, weeks, start_on, days with their prescriptions. topset://schema/program has every field; topset://methodology the rules to write it by.",
   ),
   keep_under_range: KeepUnderRange,
+  as_written: AsWritten,
 });
 
 const Finding = z.object({
@@ -98,6 +107,7 @@ export const ProposeProgramInput = z.object({
     .optional()
     .describe("The review card's title. Left out, the program's name; the app shows weeks and days under it."),
   keep_under_range: KeepUnderRange,
+  as_written: AsWritten,
   ...writeInput,
   reason: Reason.describe(
     'The overview the lifter reads first: what this program is for and what to focus on, in one or two plain sentences to them. Words in full, no shorthand, nothing about tools or the app. E.g. "Eight weeks to build your squat and press. Stop each set with 2 to 3 reps left, and add weight once you reach the top of the range."',

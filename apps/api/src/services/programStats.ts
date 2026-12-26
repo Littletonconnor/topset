@@ -132,7 +132,7 @@ export function underRangeErrors(under: readonly UnderRange[]): Finding[] {
   return under.map((row) => ({
     code: "volume_under_range",
     path: "days",
-    message: `${capitalize(row.group)} gets ${row.sets} hard sets a week; a new program gives it ${row.floor} or more (its range is ${row.target}). Add sets for it as topset://methodology says, or name it in keep_under_range if the lifter asked for less.`,
+    message: `${capitalize(row.group)} gets ${row.sets} hard sets a week; a new program gives it ${row.floor} or more (its range is ${row.target}). Add sets for it as topset://methodology says, name it in keep_under_range if the lifter asked for less, or set as_written if the lifter brought the program.`,
   }));
 }
 

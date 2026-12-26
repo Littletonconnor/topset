@@ -31,7 +31,7 @@ describe("weekly ranges on a new program", () => {
     expect(out.valid).toBe(false);
     const under = out.errors.filter((error) => error.code === "volume_under_range");
     expect(under.map((error) => error.message)).toContain(
-      "Chest gets 3 hard sets a week; a new program gives it 10 or more (its range is 10\u201320). Add sets for it as topset://methodology says, or name it in keep_under_range if the lifter asked for less.",
+      "Chest gets 3 hard sets a week; a new program gives it 10 or more (its range is 10\u201320). Add sets for it as topset://methodology says, name it in keep_under_range if the lifter asked for less, or set as_written if the lifter brought the program.",
     );
     // Glutes and core need no direct work, so they are never under.
     expect(under.some((error) => /^(Glutes|Core) /.test(error.message))).toBe(false);

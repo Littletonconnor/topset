@@ -16,6 +16,7 @@ import * as notes from "./notes.ts";
 import * as oauth from "./oauth.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
+import * as weekDose from "./weekDose.ts";
 import * as target from "./target.ts";
 import * as profileRoutes from "./profileRoutes.ts";
 import * as programSync from "./programSync.ts";
@@ -67,6 +68,7 @@ export const NAMED_SCHEMAS = {
   TargetDistance: target.TargetDistance,
   TargetAssisted: target.TargetAssisted,
   Target: target.Target,
+  WeekDose: weekDose.WeekDose,
   Prescription: program.Prescription,
   ProgramDay: program.ProgramDay,
   Deload: program.Deload,

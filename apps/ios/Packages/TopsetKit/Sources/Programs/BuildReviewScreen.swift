@@ -54,7 +54,7 @@ struct BuildReviewScreen: View {
             }
             Section {
                 LabeledContent("Deload", value: PlanText.deload(plan.deload)).listRowBackground(Palette.surface1)
-                LabeledContent("Each week", value: PlanText.ramp(plan.ramp)).listRowBackground(Palette.surface1)
+                LabeledContent("Each week", value: PlanText.eachWeek(plan)).listRowBackground(Palette.surface1)
                 if !choosesSchedule {
                     LabeledContent("Days", value: PlanText.schedule(plan.schedule, days: plan.days.count))
                         .listRowBackground(Palette.surface1)

@@ -7,7 +7,8 @@ import type { Caller, Deps } from "./caller.ts";
 import { historyOf } from "./history.ts";
 import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import { blockOf } from "./periods.ts";
-import { rampedSlot, rampedWeek } from "./programRamp.ts";
+import { rampedWeek } from "./programRamp.ts";
+import { slotInWeek } from "./programWeeks.ts";
 import { lighterDays, slotTarget } from "./programSlots.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
 import { programSessions } from "./programView.ts";
@@ -51,7 +52,7 @@ export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay)
   const ramped = rampedWeek({ version: found.version, block, sessions: loaded.program, week });
   const loads = new Map<string, number>();
   for (const written of day.prescriptions) {
-    const load = slotTarget(rampedSlot(written, ramped), context)?.load_lb ?? null;
+    const load = slotTarget(slotInWeek(written, { week, ramped }), context)?.load_lb ?? null;
     if (load !== null && load > 0) {
       loads.set(written.slot_key, load);
     }

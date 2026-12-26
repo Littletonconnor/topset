@@ -20,6 +20,9 @@ import { dayDate } from "./programAdjustments.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { getActiveProgram } from "./programs.ts";
+import { writtenDay } from "./programWeeks.ts";
+import { blockWeek } from "@topset/training/periods.ts";
+import { blockOf } from "./periods.ts";
 import { appLink, insertProposal } from "./proposals.ts";
 import type { ProposalRow } from "./proposals.ts";
 import { overrideFromAdjustment } from "./sessionOverrides.ts";
@@ -116,10 +119,11 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
   if (problem !== null || found === null) {
     return problem ?? failure("not_found", { message: "No program.", fix: "Call get_program." });
   }
-  const day = dayFor(found, input);
-  if (isFailure(day)) {
-    return day;
+  const planned = dayFor(found, input);
+  if (isFailure(planned)) {
+    return planned;
   }
+  const day = writtenDay(planned, blockWeek(blockOf(found), input.date));
   const changes = snappedOps(day, input.changes, setup.gym);
   const plan = { found, day, date: input.date, athlete: context.athlete, today: context.today, setup };
   // Only a load op reads the planned loads, which cost a history read.

@@ -1,7 +1,6 @@
 // The exercise catalog, read once and indexed. Search matches names and
-// aliases word by word, so "ohp", "incline press", "rdl" and "dips" all find
-// their lift, and reads another app's name for the same lift ("Skullcrusher
-// (EZ Bar)", "rope overhead extensions") through the shared name index.
+// aliases word by word ("ohp", "rdl", "dips"), and reads another app's name for
+// the same lift ("Skullcrusher (EZ Bar)") through the shared name index.
 import { AsyncLocalStorage } from "node:async_hooks";
 import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
 import { CatalogExercise } from "@topset/schema/exercise.ts";
@@ -120,6 +119,9 @@ function passesFilters(row: Searchable, filters: CatalogFilters): boolean {
 const plainFirst = (a: Searchable, b: Searchable): number =>
   keyOf(a).name.length - keyOf(b).name.length || a.name.localeCompare(b.name);
 
+/** The name index over the catalog, for a name read once. */
+export const catalogNames = (): NameIndex<CatalogRow> => catalog().names;
+
 /** Matching catalog rows, best match first, then the plainest name. */
 export function searchCatalog(filters: CatalogFilters): CatalogRow[] {
   const { rows, names } = catalog();
@@ -141,9 +143,8 @@ function rankOf(row: Searchable, wanted: readonly string[] | null, score: number
 }
 
 /**
- * Matching rows of any list, such as the lifter's own exercises, best match
- * first, then the plainest name. Words that start the name or an alias come first; then
- * rows the name index finds, so "Overhead Triceps Extension (Rope)" finds the
+ * Matching rows of any list, such as the lifter's own exercises, best match first, then the plainest name. Words
+ * that start the name or an alias come first; then rows the name index finds, so "Overhead Triceps Extension (Rope)" finds the
  * cable extension done with a rope.
  */
 export function searchRows<Row extends Searchable>(

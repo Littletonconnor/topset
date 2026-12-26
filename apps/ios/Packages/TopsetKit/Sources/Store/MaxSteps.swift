@@ -121,7 +121,7 @@ public struct MaxSteps: Hashable, Sendable, Identifiable {
         /// Nil for a lift with no max, not trained, or whose max the lifter already changed since.
         func step(_ lift: String, done: [MaxStep.Session], stretch: PercentStretch, before: PercentStretch?) -> Lift? {
             let sessions = done.filter { stretch.weeks.contains($0.week) }
-            guard let max = plan.maxLb(of: lift), let heaviest = stretch.heaviest,
+            guard let max = plan.maxLb(of: lift), let heaviest = plan.heaviestWeek(of: lift, in: stretch),
                 let exercise = Catalog.exercise(lift),
                 let last = sessions.max(by: { $0.week < $1.week }), abs(last.maxLb - max) < 0.5
             else { return nil }

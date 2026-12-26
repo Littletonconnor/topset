@@ -28,10 +28,14 @@ extension AskAIScreen {
 
     func stepsSection(_ client: AIClient, choice: AskAIChoice) -> some View {
         Section {
-            step(1, Self.firstStepTitle(client), Self.firstStepDetail(client))
-            step(
-                2, String(localized: "It reads your history"),
-                String(localized: "\(client.name) reads your workouts, your bests and how hard each set was."))
+            step(1, Self.firstStepTitle(client), Self.firstStepDetail(client, topic: topic))
+            if topic == .coachProgram {
+                step(2, String(localized: "It keeps what your coach wrote"), Self.coachDetail)
+            } else {
+                step(
+                    2, String(localized: "It reads your history"),
+                    String(localized: "\(client.name) reads your workouts, your bests and how hard each set was."))
+            }
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             if choice.entries.count <= 1, topic != .newProgram { titleHeader(choice) }
@@ -46,7 +50,9 @@ extension AskAIScreen {
                 String(localized: "Claude, ChatGPT, Gemini and other AI apps."))
             step(
                 2, topic.askStep,
-                String(localized: "It reads your past workouts, your bests and how hard each set was."))
+                topic == .coachProgram
+                    ? Self.coachDetail
+                    : String(localized: "It reads your past workouts, your bests and how hard each set was."))
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             titleHeader(choice)
@@ -77,11 +83,17 @@ extension AskAIScreen {
 
     static func intro(_ choice: AskAIChoice, topic: AskTopic = .newProgram) -> String {
         guard let client = choice.selected else {
+            if topic == .coachProgram {
+                return String(localized: "Connect the AI you already use, and it writes the program in for you.")
+            }
             return String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
         }
         let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
         if case .session = topic {
             return String(localized: "\(who) suggests lifts from your training. You log them here as you go.")
+        }
+        if topic == .coachProgram {
+            return String(localized: "Paste it or attach a photo. \(who) writes it in, for you to review.")
         }
         if topic != .newProgram {
             return String(localized: "Tell \(who) what's going on. The change comes back here for you to review.")
@@ -96,14 +108,34 @@ extension AskAIScreen {
             ? String(localized: "Ask in \(client.name)") : String(localized: "Ask \(client.name)")
     }
 
-    static func firstStepDetail(_ client: AIClient) -> String {
-        switch client.askStyle {
+    /// What the AI does with a coach's program, connected or not.
+    private static var coachDetail: String {
+        String(localized: "The same lifts, sets and reps, week by week. It asks about anything it can't read.")
+    }
+
+    static func firstStepDetail(_ client: AIClient, topic: AskTopic = .newProgram) -> String {
+        if topic == .coachProgram { return coachStepDetail(client) }
+        return switch client.askStyle {
         case .prefilled:
             String(localized: "\(client.name) opens with a prompt already typed in. Add your own words, then send.")
         case .copyAndOpen:
             String(localized: "\(client.name) opens and the prompt is copied. Paste it, add your own words, then send.")
         case .copyOnly:
             String(localized: "Paste the prompt in \(client.name) on your computer. Add your own words, then send.")
+        }
+    }
+    private static func coachStepDetail(_ client: AIClient) -> String {
+        switch client.askStyle {
+        case .prefilled:
+            String(
+                localized: "\(client.name) opens with a prompt typed in. Add the program or a photo of it, then send.")
+        case .copyAndOpen:
+            String(
+                localized:
+                    "\(client.name) opens and the prompt is copied. Paste it, add the program or a photo, then send."
+            )
+        case .copyOnly:
+            String(localized: "Paste the prompt in \(client.name) on your computer. Add the program, then send.")
         }
     }
 }

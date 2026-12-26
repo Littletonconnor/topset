@@ -54,6 +54,7 @@ extension Prescription: Codable {
         case dropPct = "drop_pct"
         case restSeconds = "rest_s"
         case stepLb = "step_lb"
+        case byWeek = "by_week"
     }
 
     /// A prescription as a spec sends it may have no slot key yet; the day
@@ -78,6 +79,7 @@ extension Prescription: Codable {
         progression = try container.decodeIfPresent(PlanProgression.self, forKey: .progression)
         warmups = try container.decodeIfPresent(Warmups.self, forKey: .warmups) ?? .auto
         note = try container.decodeIfPresent(String.self, forKey: .note)
+        byWeek = try container.decodeIfPresent([WeekDose].self, forKey: .byWeek) ?? []
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -100,6 +102,7 @@ extension Prescription: Codable {
         try container.encode(progression, forKey: .progression)
         try container.encode(warmups, forKey: .warmups)
         try container.encode(note, forKey: .note)
+        try container.encode(byWeek.isEmpty ? nil : byWeek, forKey: .byWeek)
     }
 }
 

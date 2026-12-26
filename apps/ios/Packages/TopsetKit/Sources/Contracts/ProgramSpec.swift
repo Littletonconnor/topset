@@ -161,6 +161,8 @@ public struct Prescription: Hashable, Sendable, Identifiable {
     public var progression: PlanProgression?
     public var warmups: Warmups
     public var note: String?
+    /// The weeks a program writes out for this lift; empty when every week runs as written.
+    public var byWeek: [WeekDose]
 
     public var id: String { slotKey }
 
@@ -182,7 +184,8 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         stepLb: Double? = nil,
         progression: PlanProgression? = nil,
         warmups: Warmups = .auto,
-        note: String? = nil
+        note: String? = nil,
+        byWeek: [WeekDose] = []
     ) {
         self.slotKey = slotKey
         self.exerciseID = exerciseID
@@ -202,6 +205,7 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         self.progression = progression
         self.warmups = warmups
         self.note = note
+        self.byWeek = byWeek
     }
 }
 

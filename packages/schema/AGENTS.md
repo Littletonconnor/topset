@@ -41,5 +41,5 @@ Swift types are generated from it. README.md explains how the pieces fit.
 - `src/mcp/` tool inputs and outputs, `envelope.ts` for the shapes every tool
   shares, `toolContract.ts` what one tool promises, `tools.ts` the list of
   all 25 (one only for the developer), and `prompts.ts` and `resources.ts`,
-  the nine prompts and six resources.
+  the ten prompts and six resources.
 - `scripts/gen.ts` the generator. `test/` fixture runner and contract tests.

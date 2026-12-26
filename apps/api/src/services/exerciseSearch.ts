@@ -2,7 +2,7 @@
 // by default to what the lifter's gym can load, each with when they last did
 // it and their current e1RM.
 import type { ExerciseID } from "@topset/schema/ids.ts";
-import type { SearchExercisesInput, SearchExercisesOutput } from "@topset/schema/mcp/readPlan.ts";
+import type { SearchExercisesInput, SearchExercisesOutput } from "@topset/schema/mcp/searchExercises.ts";
 import { formatSet } from "@topset/training/display.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
 import type { z } from "zod";
@@ -12,6 +12,7 @@ import { gymCanLoad } from "./gymKit.ts";
 import type { CatalogRow } from "./catalog.ts";
 import { listCustomExercises } from "./customExercises.ts";
 import { plural } from "./display.ts";
+import { namedHeadline, namedLifts } from "./namedLifts.ts";
 import { historyOf, loadSessions } from "./history.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
@@ -57,6 +58,10 @@ export async function searchExercises(
     getSetup(deps, caller),
     listCustomExercises(deps, caller),
   ]);
+  if (input.names !== undefined) {
+    const named = namedLifts(input.names, own);
+    return { ...envelope(context, { headline: namedHeadline(named), caveats: [] }), named, results: [], more: 0 };
+  }
   const filters = {
     query: input.query,
     movementPattern: input.movement_pattern,

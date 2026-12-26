@@ -24,7 +24,9 @@ export const UpdatePrescriptionOp = z
     slot_key: SlotKey,
     set: PrescriptionFields.omit({ slot_key: true, exercise_id: true })
       .partial()
-      .describe("Only the fields to change, such as { reps: { min: 5, max: 8 } }."),
+      .describe(
+        "Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.",
+      ),
   })
   .describe("Changes a slot's sets, reps, target, RPE or rest.");
 export const AddExerciseOp = z.object({
