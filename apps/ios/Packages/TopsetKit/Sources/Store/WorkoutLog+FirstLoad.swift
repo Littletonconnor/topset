@@ -6,9 +6,11 @@ import Training
 /// failure, and the sessions of the lifts the guesses come from. One is made
 /// for the lifts opened together and let go with them, so nothing in it goes stale.
 @MainActor
-final class FirstLoadReads {
+public final class FirstLoadReads {
     private var hardSessions: Int?
     private var histories: [String: [Exposure]] = [:]
+
+    public init() {}
 
     func nearFailure(_ read: () -> Int) -> Int {
         let sessions = hardSessions ?? read()
@@ -25,7 +27,7 @@ final class FirstLoadReads {
 
 extension WorkoutLog {
     /// The same log, for opening several lifts at one moment: what their first loads share is read once.
-    func readingOnce(_ reads: FirstLoadReads = FirstLoadReads()) -> WorkoutLog {
+    public func readingOnce(_ reads: FirstLoadReads = FirstLoadReads()) -> WorkoutLog {
         var log = self
         log.firstReads = reads
         return log

@@ -29,8 +29,10 @@ extension WorkoutLog {
         let athlete = Profile(context: context).current()
         let loading = LoadingSettings(
             athlete: athlete, nearFailure: nearFailureSessions(), offset: ratingOffset(before: workout.startedAt))
+        // The lifts' first guesses come from the same few lifts, each read once.
+        let reading = readingOnce()
         for exercise in done {
-            let outcome = progress(exercise, in: workout, loading: loading)
+            let outcome = reading.progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
                 bests.append(
                     .init(

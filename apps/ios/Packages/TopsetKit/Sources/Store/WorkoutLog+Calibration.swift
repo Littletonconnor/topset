@@ -26,7 +26,7 @@ extension WorkoutLog {
     /// the first guess came from, for Why this weight. Remembers every lift's,
     /// so logging its sets reads no history (`knownCalibration`).
     public func unsureLifts(in workout: Workout) -> [String: Calibration] {
-        let nearFailure = nearFailureSessions()
+        let nearFailure = firstReads?.nearFailure { nearFailureSessions() } ?? nearFailureSessions()
         let offset = knownOffset(before: workout.startedAt)
         var unsure: [String: Calibration] = [:]
         var known: [String: Calibration] = [:]
@@ -137,7 +137,12 @@ extension WorkoutLog {
         descriptor.fetchLimit = Self.nearFailureScan
         descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
         let sets = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
-        return min(Set(sets.compactMap { $0.exercise?.workout?.id }).count, Self.nearFailureCap)
+        // Each workout is a read of its own, so it stops at the cap.
+        var workouts: Set<PersistentIdentifier> = []
+        for set in sets where workouts.count < Self.nearFailureCap {
+            if let workout = set.exercise?.workout { workouts.insert(workout.persistentModelID) }
+        }
+        return workouts.count
     }
 
     /// Calibration's rir bias stops changing after this many sessions.

@@ -109,10 +109,19 @@ public enum ExerciseStatsQuery {
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         if limit < Int.max { descriptor.fetchLimit = limit }
         let workouts = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
-        let entries = workouts.flatMap { workout in
-            workout.orderedExercises.filter { $0.exerciseID == exerciseID }
-        }
-        return Array(entries.prefix(limit))
+        guard let oldest = workouts.last?.startedAt else { return [] }
+        // Their lift and its sets in two more reads: walking each workout's
+        // exercises and each exercise's sets reads the store once for each.
+        var lift = FetchDescriptor<WorkoutExercise>(
+            predicate: #Predicate<WorkoutExercise> { entry in
+                entry.exerciseID == exerciseID
+                    && entry.workout.flatMap { $0.startedAt >= oldest && $0.startedAt < date } == true
+            },
+            sortBy: [SortDescriptor(\.position)])
+        lift.relationshipKeyPathsForPrefetching = [\.sets]
+        let entries = Diagnostics.attempt { try context.fetch(lift) } ?? []
+        let byWorkout = Dictionary(grouping: entries) { $0.workout?.persistentModelID }
+        return Array(workouts.flatMap { byWorkout[$0.persistentModelID] ?? [] }.prefix(limit))
     }
 }
 
