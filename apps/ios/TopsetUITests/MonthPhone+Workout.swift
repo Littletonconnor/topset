@@ -52,7 +52,7 @@ extension MonthPhone {
         return weights.first { lift.contains($0.key) }?.value ?? "40"
     }
 
-    /// Logs the open workout set by set. False when it got stuck.
+    /// Logs the open workout set by set. False when it got stuck, which is a problem of its own.
     @discardableResult
     func train(_ how: Training = Training()) -> Bool {
         var logged = 0
@@ -75,9 +75,15 @@ extension MonthPhone {
             let after = look()
             if state(after) == state(screen) {
                 stuck += 1
-                if stuck == 2 { probe() }
+                if stuck == 2 {
+                    problem("logging a set of \(open?.name ?? "a lift") did nothing, twice", keeping: "stuck")
+                    probe()
+                }
                 if stuck == 3 { app.swipeUp(velocity: .slow) }
-                if stuck == 5 { return false }
+                if stuck == 5 {
+                    problem("gave up logging the workout", keeping: "gave-up")
+                    return false
+                }
             } else {
                 stuck = 0
                 logged += 1
@@ -91,7 +97,6 @@ extension MonthPhone {
 
     /// The check did nothing twice: keeps the page, then whether its fields, its strip and the page itself answer.
     private func probe() {
-        keep("stuck")
         for name in ["Reps ", "Log "] {
             guard let node = look().nodes.first(where: { $0.kind == .button && $0.label.hasPrefix(name) }) else {
                 log("no \(name)to tap")
@@ -104,7 +109,7 @@ extension MonthPhone {
             tap("Hide keypad", within: 1, optional: true)
         }
         if let open = tiles(look()).first(where: { !$0.isOpen && $0.done < $0.of }) {
-            tap(open.name, within: 1)
+            tap(open.name, within: 1, optional: true)
             keep("stuck-other-lift")
         }
     }
@@ -192,6 +197,7 @@ extension MonthPhone {
             if keeping { keep("finish-asks") }
             tap("Finish and save")
         }
+        saved += 1
         Launch.settle(2)
         if keeping { keepPage("summary", screens: 4, back: false) }
         tap("Done")

@@ -6,8 +6,10 @@ import XCTest
 /// halfway, a short day and a trip. It keeps a picture and the words of every
 /// screen a lifter would see that day, and compares what they logged with what
 /// the server holds. No AI until the last days, when one sends a coach's program.
-/// It is a camera more than a check: a step it can't do is kept and the month
-/// goes on. `scripts/xcode.sh month` runs it with its server and its clock.
+/// A step that isn't there, a tap that does nothing or a workout the server never
+/// got fails it, but only at the end, so one play names everything wrong.
+/// `scripts/xcode.sh month` runs it with its server and its clock, and
+/// .github/workflows/month.yml plays it every Sunday night.
 final class LiveMonthTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
@@ -15,27 +17,20 @@ final class LiveMonthTests: XCTestCase {
 
     @MainActor func testAMonth() throws {
         let phone = try XCTUnwrap(MonthPhone(), "Run it with scripts/xcode.sh month")
-        guard firstWeek(phone) else { return XCTFail("Setup never reached Today") }
-        compare(phone)
+        guard firstWeek(phone) else {
+            return XCTFail("Setup never reached Today\n" + phone.problems.joined(separator: "\n"))
+        }
+        phone.compareWithServer()
         secondWeek(phone)
-        compare(phone)
+        phone.compareWithServer()
         thirdWeek(phone)
-        compare(phone)
+        phone.compareWithServer()
         fourthWeek(phone)
-        compare(phone)
+        phone.compareWithServer()
         phone.log(phone.server("coach"))
         coachProgram(phone)
-        compare(phone)
-    }
-
-    /// Lets the phone send what it holds, then prints what the server has.
-    @MainActor private func compare(_ phone: MonthPhone) {
-        phone.signal = .good
-        phone.leave()
-        phone.reopen()
-        Launch.settle(8)
-        let held = phone.server("held")
-        phone.log("server holds \(held)")
+        phone.compareWithServer()
+        if !phone.problems.isEmpty { XCTFail(phone.problems.joined(separator: "\n")) }
     }
 
     // MARK: The weeks
@@ -90,7 +85,8 @@ final class LiveMonthTests: XCTestCase {
         restLegs(phone)
         phone.day(16, at: 18) { train(phone) }
         phone.signal = .none
-        phone.day(17, at: 8, launching: false) {}
+        // Legs, moved a day off the long run.
+        phone.day(17, at: 18, launching: false) { train(phone) }
         phone.day(18, at: 18) { train(phone, .init(at: ("", { self.hurts(phone) }))) }
         // iOS ends the app mid-workout, still with no signal.
         phone.day(19, at: 18) { train(phone, .init(after: (5, { self.endedByIOS(phone) }))) }
@@ -113,7 +109,7 @@ final class LiveMonthTests: XCTestCase {
         }
         phone.day(27, at: 10, launching: false) {
             openWaiting(phone, "Shoulder")
-            openWaiting(phone, "Chest")
+            openWaiting(phone, "Your chest", optional: true)
             lookAround(phone)
         }
         phone.day(28, at: 10) { addRun(phone, miles: "4", time: "3900") }
@@ -126,18 +122,20 @@ final class LiveMonthTests: XCTestCase {
         Launch.settle(4)
         phone.keepPage("today-draft")
         if let review = phone.find({ $0.label == "Review" }) {
-            phone.tap(at: review.point)
-            Launch.settle(1.5)
+            phone.press(review)
+            Launch.settle(1)
             phone.keepPage("review", screens: 6)
             phone.tap("Accept")
             Launch.settle(1.5)
             phone.keep("accepted")
             phone.tap("Accept", within: 2, optional: true)
             phone.tap("Close", within: 2, optional: true)
+        } else {
+            phone.problem("the coach’s program never reached Today", keeping: "missing-review")
         }
         phone.day(29, at: 17) {
-            openWaiting(phone, "How week")
-            openWaiting(phone, "What’s next")
+            openWaiting(phone, "How week", optional: true)
+            openWaiting(phone, "What’s next", optional: true)
             lookAround(phone)
             phone.tap("Today", within: 2)
             train(phone, opening: true)

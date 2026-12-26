@@ -11,8 +11,10 @@ extension LiveMonthTests {
         // iOS teaches sliding over the letters the first time its keyboard shows.
         phone.tap("Send code")
         // A busy Mac's first request can take longer than the app waits; a person tries again.
-        for _ in 0..<3 where !phone.waitFor("Enter the 6-digit code") { phone.tap("Try again") }
-        guard phone.look().says("Enter the 6-digit code") else { return false }
+        for _ in 0..<3 where !phone.waitFor("Enter the 6-digit code", optional: true) {
+            phone.tap("Try again", optional: true)
+        }
+        guard phone.waitFor("Enter the 6-digit code", within: 1) else { return false }
         Launch.settle(1.5)
         phone.app.typeText("123456")
         guard phone.waitFor("About you") else { return false }
@@ -37,7 +39,7 @@ extension LiveMonthTests {
     ) {
         if phone.backToWorkout() {
             phone.log("goes back to the workout left open")
-            if !phone.train(how) { phone.keep("gave-up") }
+            phone.train(how)
             return phone.finish(how)
         }
         let start = phone.look().nodes.last { $0.kind == .button && $0.label.hasPrefix("Start ") }
@@ -46,8 +48,8 @@ extension LiveMonthTests {
             return
         }
         phone.log("starts \(start.label)")
-        phone.tap(at: phone.uncovered(start).point)
-        Launch.settle(2)
+        phone.press(phone.uncovered(start))
+        Launch.settle(1)
         phone.keep("workout")
         if opening {
             phone.scrollDown()
@@ -56,9 +58,11 @@ extension LiveMonthTests {
             phone.scrollUp(2)
             Launch.settle(1.5)
             phone.keep("workout-pulled-down")
-            if !phone.backToWorkout() { phone.log("no way back to the workout") }
+            if !phone.backToWorkout() {
+                phone.problem("no way back to the workout", keeping: "no-way-back")
+            }
         }
-        if !phone.train(how) { phone.keep("gave-up") }
+        phone.train(how)
         phone.keep("workout-end")
         phone.finish(how)
     }
@@ -73,11 +77,14 @@ extension LiveMonthTests {
     }
 
     /// Opens a row waiting on Today, keeps what it opens and does what its button says.
-    @MainActor func openWaiting(_ phone: MonthPhone, _ title: String) {
+    /// `optional` is for a row that how the month went decides.
+    @MainActor func openWaiting(_ phone: MonthPhone, _ title: String, optional: Bool = false) {
         defer { phone.scrollUp() }
-        guard let row = phone.find({ $0.label.hasPrefix(title) }) else { return phone.log("nothing waiting: \(title)") }
-        phone.tap(at: row.point)
-        Launch.settle(1)
+        guard let row = phone.find({ $0.label.hasPrefix(title) }) else {
+            guard !optional else { return phone.log("nothing waiting: \(title)") }
+            return phone.problem("“\(title)” isn’t waiting on Today", keeping: "missing-\(TourCamera.slug(title))")
+        }
+        phone.press(row)
         phone.keepPage("waiting-\(TourCamera.slug(title))", screens: 3)
         for name in ["Bring it back", "Close", "Done", "Back"] where phone.look().button(name) != nil {
             phone.tap(name, within: 1)

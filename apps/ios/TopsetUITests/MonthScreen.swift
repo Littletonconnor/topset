@@ -38,6 +38,14 @@ struct MonthScreen {
         nodes = found
     }
 
+    /// All of it as text, to tell whether anything changed.
+    var picture: String {
+        nodes.map { node in
+            "\(node.label)|\(node.value)|\(Int(node.frame.minX)),\(Int(node.frame.minY))|\(node.isSelected)|\(node.isEnabled)"
+        }
+        .joined(separator: "\n")
+    }
+
     var words: String { nodes.filter { $0.kind == .staticText }.map(\.label).joined(separator: "|") }
 
     private static let controls: Set<XCUIElement.ElementType> = [
