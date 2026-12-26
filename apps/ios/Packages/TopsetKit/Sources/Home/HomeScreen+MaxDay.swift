@@ -18,8 +18,14 @@ extension HomeScreen {
         maxDayAsk = maxDay == nil ? nil : ProgramBook(context: context).maxDayAsk(at: now)
     }
 
-    /// The last week is for rest: nothing missed moves onto it.
-    var restsForMaxDay: Bool { maxDay.map { $0.daysOut(on: now) < 7 } ?? false }
+    /// Changes to offer to this week's days, one at a time: a missed workout's comes first.
+    /// None in the last week before a max day, which is for rest.
+    func readChanges() async {
+        let rests = maxDay.map { $0.daysOut(on: now) < 7 } ?? false
+        let book = ProgramBook(context: context)
+        missed = restoredSoFar == nil && !rests ? await book.missedDay(at: now) : nil
+        legs = missed == nil && restoredSoFar == nil && !rests ? await book.legsAfterRun(at: now) : nil
+    }
 
     /// Whether to move the day, after a week missed or something that hurts.
     var maxDayItem: WaitingItem? {

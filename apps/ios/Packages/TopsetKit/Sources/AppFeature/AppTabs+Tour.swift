@@ -29,12 +29,12 @@ extension AppTabs {
     }
 
     /// Needs a lifter in a program's last week, such as the last-week seed, or
-    /// one with something to fix, such as stuck.
+    /// one with an answer for the week, such as stuck or all-good.
     private func openWeekAnswer() async {
         guard let review = await CheckInBuilder.due(in: context.container, at: .now) else { return }
         if review.asksWhatsNext {
             sheet = .whatsNext(review)
-        } else if review.advice != nil {
+        } else if review.advice != nil || review.steady != nil {
             sheet = .coach(review)
         }
     }

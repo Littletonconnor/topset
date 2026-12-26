@@ -59,6 +59,10 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
     /// The one change worth making after this week when nothing is in the way; nil once answered, for an
     /// older week, or with nothing to change.
     public var suggestion: CheckInHighlight?
+    /// Nothing needs changing: the lift that went up, and what else is fine. Nil with an answer or a suggestion.
+    public var steady: CoachSteady?
+    /// The nights, cardio and body weight behind either answer.
+    public var proof: WeekProof?
     /// Each main lift from start to now, while the program is in its last week.
     public var results: [LiftResult] = []
     /// While the program is in its last week: running it again, and the changes for it.

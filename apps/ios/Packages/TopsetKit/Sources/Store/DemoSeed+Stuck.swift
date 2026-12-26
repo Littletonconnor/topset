@@ -7,19 +7,22 @@ import Training
 /// sets are hard and well rested and body weight is climbing, so what is left
 /// is that six chest sets a week are too few.
 extension DemoSeed {
-    static func runStuckProgram(for athlete: Athlete, in context: ModelContext, at now: Date) {
-        athlete.goal = .muscle
+    static func runStuckProgram(
+        _ habits: Habits = .init(stuck: "barbell-bench-press"), for athlete: Athlete, in context: ModelContext,
+        at now: Date
+    ) {
+        athlete.goal = habits.goal
         let calendar = Calendar.iso
         let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         guard let startOn = calendar.date(byAdding: .day, value: -21, to: monday) else { return }
-        let program = ProgramBook(context: context).start(benchProgram, startOn: startOn, at: startOn)
+        let program = ProgramBook(context: context).start(benchProgram(habits.goal), startOn: startOn, at: startOn)
         for week in -4..<0 {
             for day in program.current?.plan.days ?? [] {
                 let offset = week * 7 + (day.weekday.flatMap(Weekday.allCases.firstIndex) ?? 0)
                 guard let date = calendar.date(byAdding: DateComponents(day: offset, hour: 7), to: monday) else {
                     continue
                 }
-                log(day, climbed: week + 4, in: context, at: date)
+                log(day, in: context, at: date) { $0 == habits.stuck ? 0 : Double((week + 4) * 5) }
             }
         }
         weighIns(from: monday, days: 42, weekly: 0.5, in: context)
@@ -59,17 +62,18 @@ extension DemoSeed {
         }
     }
 
-    /// Every lift gains 5 lb a week but the bench, which stays where it was.
-    private static func log(_ day: ProgramDay, climbed: Int, in context: ModelContext, at date: Date) {
+    /// - Parameter gained: pounds a lift is up since the first week.
+    private static func log(
+        _ day: ProgramDay, in context: ModelContext, at date: Date, gained: (String) -> Double
+    ) {
         let log = WorkoutLog(context: context)
         let workout = log.start(day, for: Profile(context: context).current(), at: date)
         for (position, lift) in workout.orderedExercises.enumerated() {
             guard let first = stuckLoads[lift.exerciseID] else { continue }
-            let gained = lift.exerciseID == "barbell-bench-press" ? 0 : Double(climbed * 5)
             for (index, set) in lift.orderedSets.enumerated() {
                 set.completedAt = date.addingTimeInterval(Double(position * 16 + index * 4 + 1) * 60)
                 guard set.type == .working else { continue }
-                set.loadLb = first + gained
+                set.loadLb = first + gained(lift.exerciseID)
                 set.reps = 6
                 set.rpe = 9
             }
@@ -82,7 +86,7 @@ extension DemoSeed {
         "back-squat": 235, "romanian-deadlift": 185, "leg-press": 320, "seated-leg-curl": 90,
     ]
 
-    private static var benchProgram: ProgramSpec {
+    private static func benchProgram(_ goal: Goal) -> ProgramSpec {
         let days: [(String, Weekday, [String])] = [
             ("Lower A", .mon, ["back-squat", "romanian-deadlift", "seated-leg-curl"]),
             ("Upper A", .tue, ["barbell-bench-press", "barbell-row", "overhead-press"]),
@@ -90,7 +94,7 @@ extension DemoSeed {
             ("Upper B", .fri, ["barbell-bench-press", "lat-pulldown", "overhead-press"]),
         ]
         return ProgramSpec(
-            name: "Upper Lower", goal: "muscle", weeks: 8, deload: PlanDeload(weeks: [8]),
+            name: "Upper Lower", goal: goal.rawValue, weeks: 8, deload: PlanDeload(weeks: [8]),
             days: days.map { name, weekday, lifts in
                 ProgramDay(
                     dayKey: "", name: name, weekday: weekday,

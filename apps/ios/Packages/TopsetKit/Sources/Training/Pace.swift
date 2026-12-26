@@ -97,7 +97,7 @@ public struct Pace: Codable, Hashable, Sendable {
         return slopes
     }
 
-    static func median(_ values: [Double]) -> Double {
+    public static func median(_ values: [Double]) -> Double {
         let sorted = values.sorted()
         let mid = sorted.count / 2
         guard !sorted.isEmpty else { return 0 }

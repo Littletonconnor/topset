@@ -88,8 +88,13 @@ public struct BodyPace: Codable, Hashable, Sendable {
     private static func caloriesBack(_ target: BodyTarget, _ perWeek: Double) -> Double {
         let offLb = target.aim - perWeek
         let most = target.aim < 0 && offLb < 0 ? 300.0 : 500
-        let size = (abs(offLb) * caloriesPerLbWeek / 50).rounded(.toNearestOrAwayFromZero) * 50
-        return (offLb < 0 ? -1 : 1) * min(most, max(100, size))
+        return (offLb < 0 ? -1 : 1) * calories(offLb: abs(offLb), most: most)
+    }
+
+    /// A day's eating that moves the pace by `offLb` a week: to the nearest 50, from 100 to `most`.
+    public static func calories(offLb: Double, most: Double = 500) -> Double {
+        let size = (offLb * caloriesPerLbWeek / 50).rounded(.toNearestOrAwayFromZero) * 50
+        return min(most, max(100, size))
     }
 }
 

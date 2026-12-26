@@ -15,6 +15,10 @@ struct LiftMotionTests {
             #expect(motion.beats.last?.to == 0, "\(drawing)")
             #expect(motion.beats.contains { $0.to == 1 }, "\(drawing)")
             #expect((1.5...8).contains(motion.seconds), "\(drawing) takes \(motion.seconds) s")
+            for id in motion.stays {
+                #expect(ExerciseIconMap.drawing(for: id) == drawing, "\(id) doesn't use \(drawing)")
+                #expect(LiftMotion.of(id) == nil, "\(id) moves")
+            }
             #expect(motion.hubs.count == (DrawingPlate.held[drawing] ?? []).count, "\(drawing)")
         }
     }

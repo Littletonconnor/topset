@@ -10,6 +10,8 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
         case losingWeight = "losing_weight"
         case stoppingEarly = "stopping_early"
         case shortRest = "short_rest"
+        case shortSleep = "short_sleep"
+        case moreCardio = "more_cardio"
         case tired
         case moreSets = "more_sets"
         case newLift = "new_lift"
@@ -22,11 +24,20 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
         public var restS: Double?
         /// Body weight's change a week.
         public var weightLbWeek: Double?
+        /// Minutes asleep a night over the last two weeks.
+        public var sleepMin: Double?
+        /// Cardio a week over the last two weeks, in the input's own measure.
+        public var cardio: Double?
 
-        public init(left: Double? = nil, restS: Double? = nil, weightLbWeek: Double? = nil) {
+        public init(
+            left: Double? = nil, restS: Double? = nil, weightLbWeek: Double? = nil, sleepMin: Double? = nil,
+            cardio: Double? = nil
+        ) {
             self.left = left
             self.restS = restS
             self.weightLbWeek = weightLbWeek
+            self.sleepMin = sleepMin
+            self.cardio = cardio
         }
     }
 
@@ -43,7 +54,8 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
     /// The set the stuck lift has not beaten, and for how many weeks.
     public var set: GoalSet?
     public var weeks: Int?
-    /// Now and suggested: sets a week, seconds of rest, pounds a week, or reps left.
+    /// Now and suggested: sets a week, seconds of rest, pounds a week, reps left,
+    /// minutes asleep, or cardio a week.
     public var from: Double?
     public var to: Double?
     public var cleared = Cleared()

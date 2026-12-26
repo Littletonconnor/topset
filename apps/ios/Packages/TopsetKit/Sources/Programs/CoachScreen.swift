@@ -18,11 +18,16 @@ public struct CoachScreen: View {
     let onConnect: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.systemPermissions) private var permissions
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var asking: AskTopic?
     @State private var connectAfterAsk = false
     /// The program changed while this was open, so the fix no longer fits it.
     @State private var isOutdated = false
+    /// The fix is taken, and iOS is being asked about its reminder.
+    @State private var isAsking = false
+    /// The fix is taken, but iOS won't let Topset remind.
+    @State private var isMuted = false
 
     /// Nil for a week with nothing to fix.
     public init?(
@@ -39,12 +44,13 @@ public struct CoachScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s6) {
-                    header
-                    if let sets = CoachText.setsNow(advice.answer) { picture(sets) }
+                    CoachHeader(
+                        title: CoachText.title(advice.answer), lead: CoachText.lead(advice.answer, proof: review.proof))
+                    CoachPicture(advice.answer, proof: review.proof)
                     TitledSection("The fix") { fix }
-                    let facts = CoachText.cleared(advice.answer)
+                    let facts = CoachText.cleared(advice.answer, in: review)
                     if !facts.isEmpty {
-                        TitledSection("Not the problem") { cleared(facts) }
+                        TitledSection("Not the problem") { CoachFacts(facts) }
                     }
                     if let ai = connections.first {
                         ask(ai.client.name)
@@ -72,30 +78,6 @@ public struct CoachScreen: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            Text(verbatim: CoachText.title(advice.answer)).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(verbatim: CoachText.lead(advice.answer)).font(.topsetBody).foregroundStyle(Palette.ink2)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, Space.s2)
-    }
-
-    /// The muscle's week as a loaded bar: a plate for each set, outlines for the ones to add.
-    private func picture(_ sets: (now: String, aim: String)) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                SetsBar(now: advice.answer.from ?? 0, aim: advice.answer.to ?? 0)
-                Text("\(Text(verbatim: sets.now).fontWeight(.semibold).foregroundStyle(Palette.ink)) \(sets.aim)")
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
     private var fix: some View {
         let words = CoachText.fix(advice)
         return HStack(spacing: Space.s3) {
@@ -111,23 +93,6 @@ public struct CoachScreen: View {
         .padding(.vertical, Space.s3)
         .cardSurface()
         .accessibilityElement(children: .combine)
-    }
-
-    private func cleared(_ facts: [CoachText.Fact]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(facts) { fact in
-                if fact.id != facts.first?.id { Divider().padding(.leading, PageRow.inset) }
-                HStack(spacing: Space.s3) {
-                    RowIcon("checkmark.circle.fill", tint: Palette.statusUp)
-                    AnswerText(title: fact.title, detail: fact.detail)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.vertical, Space.s3)
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .cardSurface()
     }
 
     private func ask(_ name: String) -> some View {
@@ -147,6 +112,12 @@ public struct CoachScreen: View {
                     .attention, title: Text("Your program has changed"),
                     detail: Text("Close this, and Today checks it again."))
                 PrimaryButton("Close") { onClose(false) }
+            } else if isMuted {
+                Notice(
+                    .attention, title: Text("Notifications are off"),
+                    detail: Text(
+                        "Turn them on for Topset in your iPhone’s Settings, and the next bedtime can remind you."))
+                PrimaryButton("Done") { onClose(true) }
             } else {
                 PrimaryButton(CoachText.button(advice), detail: nil, action: take)
                 SecondaryButton("\(CoachText.decline(advice.answer))") {
@@ -158,10 +129,22 @@ public struct CoachScreen: View {
     }
 
     private func take() {
-        if ProgramBook(context: context).take(advice, from: review) {
-            onClose(true)
-        } else {
+        guard !isAsking else { return }
+        guard ProgramBook(context: context).take(advice, from: review) else {
             isOutdated = true
+            return
+        }
+        guard case .sleepEarlier(let bedtime) = advice.fix.step else {
+            onClose(true)
+            return
+        }
+        isAsking = true
+        Task {
+            if await BedReminder.turnOn(bedtime, in: context, permissions: permissions) {
+                onClose(true)
+            } else {
+                isMuted = true
+            }
         }
     }
 

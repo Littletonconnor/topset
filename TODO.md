@@ -305,7 +305,9 @@ progression, calibration and warm-ups.
 
 - [ ] 🤖 A program shared as a link a friend can open and start, and the same
       program run together.
-- [ ] 🤖 One weekly answer across lifting, cardio, sleep and body weight.
+- [x] 🤖 One weekly answer across lifting, cardio, sleep and body weight:
+      one thing to change on Monday, or nothing. See it with `pnpm ios:run
+      --seed short-sleep`, `more-runs` or `all-good`.
 - [ ] 🤖 Losing weight while keeping muscle, with protein read from Apple
       Health.
 

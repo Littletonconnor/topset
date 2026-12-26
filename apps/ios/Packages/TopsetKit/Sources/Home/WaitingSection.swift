@@ -78,6 +78,13 @@ extension WaitingItem {
             }, open: open)
     }
 
+    /// A week with nothing to change, until it is opened or a week has passed.
+    static func steady(_ steady: CoachSteady, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "steady", title: CoachText.steadyTitle, detail: CoachText.steadyDetail(steady),
+            button: String(localized: "See"), mark: symbol("checkmark.circle"), open: open)
+    }
+
     /// A workout missed this week: the pill does the best thing about it, the row opens every choice.
     static func missed(_ missed: MissedDay, fix: @escaping () -> Void, choices: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

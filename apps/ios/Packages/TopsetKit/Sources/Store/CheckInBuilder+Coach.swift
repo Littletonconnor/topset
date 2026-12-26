@@ -16,11 +16,60 @@ extension CheckInBuilder {
     /// Shorter is a set logged late, longer is a break: neither is a rest.
     private static let restSeconds = 20.0...900
 
-    /// The answer and its fix, or nil: too early, nothing wrong, or nothing here to fix it with.
-    /// - Parameter signals: what the week's other suggestion reads, which the coach reads too.
-    func advice(_ read: WeekRead, slots: [ReviewSlot], signals: CheckInInput, at date: Date) -> CoachAdvice? {
+    /// Puts the coach's answer on a finished week: the one thing to change
+    /// with its fix, else the week's other suggestion, else, when a lift went
+    /// up and every workout was done, that nothing needs changing.
+    /// - Parameter log: the program's lifts, and what the week's other suggestion reads, which the coach reads too.
+    func answer(
+        _ checkIn: inout WeeklyCheckIn, _ read: WeekRead, from log: (slots: [ReviewSlot], signals: CheckInInput),
+        at date: Date
+    ) {
         // The weeks to a max day are planned to the day: nothing here to change until it is over.
-        guard read.week >= Self.coachWeeks, MaxDayRun.current(defaults, at: date) == nil else { return nil }
+        guard MaxDayRun.current(defaults, at: date) == nil else { return }
+        let (slots, signals) = log
+        guard read.week >= Self.coachWeeks else {
+            checkIn.suggestion = Self.suggestion(signals)
+            return
+        }
+        let nights = nights(before: read.end)
+        let cardio = cardio(before: read.end)
+        var input = coachInput(read, slots: slots, signals: signals, at: date)
+        input.nights = nights.map { .init(localDate: $0.localDate, minutes: $0.value) }
+        input.cardio = cardio.pieces
+        checkIn.advice = advice(input, read, slots: slots, bedtime: bedtime(input, nights: nights))
+        if checkIn.advice == nil {
+            checkIn.suggestion = Self.suggestion(signals)
+            if checkIn.suggestion == nil, !checkIn.asksWhatsNext, checkIn.daysDone >= checkIn.daysPlanned {
+                checkIn.steady = CoachSteady(input)
+            }
+        }
+        if checkIn.advice != nil || checkIn.steady != nil { checkIn.proof = proof(input, read, cardio: cardio) }
+    }
+
+    /// One thing to change a week. More sets come only from the coach's read, once effort, rest and food are fine.
+    private static func suggestion(_ signals: CheckInInput) -> CheckInHighlight? {
+        CheckInHighlights.of(signals).all.first { $0.action != nil && $0.kind != .muscleAdd }
+    }
+
+    /// The answer and its fix, or nil: nothing wrong, or nothing here to fix it with.
+    private func advice(
+        _ input: CoachInput, _ read: WeekRead, slots: [ReviewSlot], bedtime: Bedtime?
+    ) -> CoachAdvice? {
+        let lighter = read.plan.deload?.weeks ?? []
+        var fixer = CoachFixer(
+            plan: read.plan, fit: .init(athlete: BlockReviewer(context: context).lifter()), slots: slots,
+            lighterSoon: lighter.contains(read.week + 1) || lighter.contains(read.week + 2))
+        fixer.bedtime = bedtime
+        fixer.legDays = legDays(of: read.program, week: read.week + 1)
+        return CoachRead.answers(input).lazy.compactMap { answer in
+            fixer.fix(for: answer).map { CoachAdvice(answer, fix: $0) }
+        }.first
+    }
+
+    /// What the log says about the lifting, the food and what the lifter said to earlier answers.
+    private func coachInput(
+        _ read: WeekRead, slots: [ReviewSlot], signals: CheckInInput, at date: Date
+    ) -> CoachInput {
         let athlete = BlockReviewer(context: context).lifter()
         let memory = CoachMemory.read(defaults)
         var input = CoachInput(goal: read.program.goal, weekEnd: LocalDate.string(for: read.lastDay))
@@ -43,13 +92,7 @@ extension CheckInBuilder {
         input.declined = memory.declined(programID: read.program.id, at: date)
         // A weight goal speaks up about eating itself.
         if weightGoal != nil { input.declined.append("losing_weight") }
-        let lighter = read.plan.deload?.weeks ?? []
-        let fixer = CoachFixer(
-            plan: read.plan, fit: .init(athlete: athlete), slots: slots,
-            lighterSoon: lighter.contains(read.week + 1) || lighter.contains(read.week + 2))
-        return CoachRead.answers(input).lazy.compactMap { answer in
-            fixer.fix(for: answer).map { CoachAdvice(answer, fix: $0) }
-        }.first
+        return input
     }
 
     /// The program's lifts that one of the lifter's limits points away from.

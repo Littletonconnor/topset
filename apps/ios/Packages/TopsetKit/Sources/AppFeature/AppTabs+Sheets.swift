@@ -47,6 +47,7 @@ extension AppTabs {
                     // A fix taken shows on the week it came from, with its Undo.
                     if taken { openWeek(review.week) } else { self.sheet = nil }
                 }, onConnect: { self.sheet = .connectAI })
+            SteadyWeekScreen(review: review) { self.sheet = nil }
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
         case .maxDay: MaxDayFlow { self.sheet = nil }
         case .ownSets(let find):

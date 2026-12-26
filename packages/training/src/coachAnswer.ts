@@ -11,6 +11,8 @@ export type CoachKind =
   | "losing_weight"
   | "stopping_early"
   | "short_rest"
+  | "short_sleep"
+  | "more_cardio"
   | "tired"
   | "more_sets"
   | "new_lift";
@@ -22,6 +24,10 @@ export interface CoachCleared {
   readonly rest_s: number | null;
   /** Body weight's change a week. */
   readonly weight_lb_week: number | null;
+  /** Minutes asleep a night over the last two weeks. */
+  readonly sleep_min: number | null;
+  /** Cardio a week over the last two weeks, in the input's own measure. */
+  readonly cardio: number | null;
 }
 
 export interface CoachAnswer {
@@ -37,7 +43,7 @@ export interface CoachAnswer {
   /** The set the stuck lift has not beaten, and for how many weeks. */
   readonly set: GoalSet | null;
   readonly weeks: number | null;
-  /** Now and suggested: sets a week, seconds of rest, pounds a week, or reps left. */
+  /** Now and suggested: sets a week, seconds of rest, pounds a week, reps left, minutes asleep, or cardio a week. */
   readonly from: number | null;
   readonly to: number | null;
   readonly cleared: CoachCleared;

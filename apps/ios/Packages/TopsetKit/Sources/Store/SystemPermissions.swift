@@ -29,6 +29,15 @@ public struct SystemPermissions: Sendable {
         self.saveBodyToHealth = saveBodyToHealth
     }
 
+    /// Whether notifications are allowed, asking iOS if it never has.
+    @MainActor
+    public func allowNotifications(for preferences: Preferences?) async -> Bool {
+        if await notificationsAllowed() { return true }
+        guard let preferences, !preferences.askedForNotifications else { return false }
+        preferences.askedForNotifications = true
+        return await requestNotifications()
+    }
+
     /// Asks nothing and allows nothing, for previews and tests.
     public static let none = SystemPermissions(
         requestHealth: {}, requestNotifications: { false }, notificationsAllowed: { false })
