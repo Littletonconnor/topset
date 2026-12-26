@@ -16,7 +16,7 @@ extension HomeScreen {
         guard today.canBeShort, let opening, opening.isEasy || wantsAllSets else { return nil }
         return EasySets(allSets: wantsAllSets) {
             Motion.animate(.layout) {
-                wholeDay = wantsAllSets ? nil : wholeKey(opening.day.dayKey)
+                wholeDay = wantsAllSets ? "" : wholeKey(opening.day.dayKey)
                 openToday()
             }
         }
@@ -24,7 +24,7 @@ extension HomeScreen {
 
     /// The lifter asked for every set of the workout to come, today only.
     private var wantsAllSets: Bool {
-        guard let wholeDay, let day = today.lineupDay else { return false }
+        guard let day = today.lineupDay else { return false }
         return wholeDay == wholeKey(day.dayKey)
     }
 

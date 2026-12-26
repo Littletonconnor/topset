@@ -33,11 +33,20 @@ struct ShortTimeMenu: View {
 /// What Today knows of a short day: the times on offer, the one picked and the workout it leaves.
 struct ShortState {
     /// A time picked for one workout on one day, so tomorrow is whole again.
-    struct Pick: Equatable {
+    struct Pick: Codable, Equatable {
+        static let key = "home.shortPick"
+
         let minutes: Int
         let dayKey: String
         /// "2026-12-24", the day it was picked on.
         let on: String
+
+        var kept: Data? { Diagnostics.attempt { try JSONEncoder().encode(self) } }
+
+        /// The pick as it was kept on this phone; nil when there is none.
+        static func from(_ data: Data?) -> Pick? {
+            data.flatMap { data in Diagnostics.attempt { try JSONDecoder().decode(Pick.self, from: data) } }
+        }
     }
 
     var choices: [Int] = []
@@ -70,6 +79,7 @@ extension HomeScreen {
                         .init(minutes: minutes, dayKey: $0.day.dayKey, on: LocalDate.string(for: now))
                     }
                 }
+                shortPick = short.pick?.kept
                 arrangeShort()
             }
         }
@@ -77,6 +87,7 @@ extension HomeScreen {
 
     /// Again each time the workout to come or the pick changes.
     func arrangeShort() {
+        if short.pick == nil { short.pick = ShortState.Pick.from(shortPick) }
         if ScreenTour.current == "home-short", short.pick == nil, let day = opening?.day {
             short.pick = .init(minutes: 25, dayKey: day.dayKey, on: LocalDate.string(for: now))
         }

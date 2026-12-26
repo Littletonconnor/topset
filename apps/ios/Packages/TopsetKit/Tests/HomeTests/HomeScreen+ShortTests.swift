@@ -31,6 +31,16 @@ struct HomeScreenShortTests {
         #expect(short.workout == nil)
     }
 
+    @Test("a picked time is still there when the app comes back")
+    func outlivesTheApp() {
+        var short = ShortState()
+        #expect(ShortState.Pick.from(nil) == nil)
+        let pick = ShortState.Pick(minutes: 25, dayKey: "upper", on: "2026-12-24")
+        short.pick = ShortState.Pick.from(pick.kept)
+        short.arrange(day("upper"), on: "2026-12-24", focus: [])
+        #expect(short.workout?.minutes == 25)
+    }
+
     @Test("a short day, or none, offers no times")
     func nothingToCut() {
         var short = ShortState()

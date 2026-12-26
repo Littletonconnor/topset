@@ -16,7 +16,7 @@ struct RecordsWidget: View {
             if let record = data.latestRecord {
                 // The lift leads: "215 × 8 @ 7" means nothing until you know what was lifted.
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: record.name).font(.topsetHeadline).lineLimit(2)
+                    Text(verbatim: record.name).font(.topsetHeadline).maxLines(2)
                         .foregroundStyle(isFresh ? Palette.onRecord : Palette.ink)
                     WidgetNumber(value: size == .small ? Self.loadAndReps(record.setText) : record.setText)
                 }

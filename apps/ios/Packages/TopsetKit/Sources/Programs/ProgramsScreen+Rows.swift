@@ -22,6 +22,24 @@ extension ProgramsScreen {
         if !Task.isCancelled { historyPlanMark = mark }
     }
 
+    /// Waiting on you: drafts from the lifter's AI.
+    @ViewBuilder var drafted: some View {
+        if !waiting.isEmpty {
+            Section(label: "Waiting on you") {
+                ForEach(waiting) { proposal in
+                    ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+            }
+        }
+    }
+
+    private var waiting: [Proposal] {
+        let now = Date.now
+        return proposals.filter { $0.isPending(now: now) }
+    }
+
     /// Cardio: the last two kinds in one tap, and every kind behind All cardio.
     var cardio: some View {
         TitledListSection("Cardio") {
@@ -49,6 +67,48 @@ extension ProgramsScreen {
                 .listRowBackground(Palette.surface1)
             }
         }
+    }
+
+    /// New programs closed before they were finished: a tap goes on where the days are, a swipe deletes one.
+    @ViewBuilder var drafts: some View {
+        if !unfinished.isEmpty {
+            Section {
+                ForEach(unfinished) { kept in
+                    Button {
+                        continuing = kept
+                    } label: {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: kept.plan.name).foregroundStyle(Palette.ink)
+                                    Text(verbatim: Self.left(in: kept.plan))
+                                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                                }
+                            } icon: {
+                                RowIcon("square.and.pencil")
+                            }
+                            Spacer(minLength: Space.s2)
+                            Chevron()
+                        }
+                        .contentShape(.rect)
+                    }
+                    .listRowBackground(Palette.surface1)
+                }
+                .onDelete { offsets in
+                    for kept in offsets.map({ unfinished[$0] }) {
+                        KeptPlan.forget(kept.id)
+                        toast = .undo(String(localized: "\(kept.plan.name) deleted")) { kept.keep() }
+                    }
+                }
+            }
+        }
+    }
+
+    /// "Draft · 2 of 4 days filled", or "Draft · ready to start" once every day has a lift.
+    static func left(in plan: ProgramSpec) -> String {
+        let filled = plan.days.count { !$0.prescriptions.isEmpty }
+        guard filled < plan.days.count else { return String(localized: "Draft · ready to start") }
+        return String(localized: "Draft · \(filled) of \(plan.days.count) days filled")
     }
 
     /// The shelves of ready-made programs with none running, an empty workout beside one that is, and
@@ -150,38 +210,5 @@ extension ProgramsScreen {
         if programs.contains(where: { $0.status == .waiting }) { parts.append("1 starting") }
         if finished > 0 { parts.append("\(finished) finished") }
         return parts.joined(separator: " · ")
-    }
-}
-
-/// Nothing running or starting: two questions lead to a program, and a workout
-/// can start without one. The other ways to a program are in the + menu. At
-/// the largest text sizes the picture goes, so both buttons fit.
-struct EmptyProgramCard: View {
-    let onFind: () -> Void
-    /// Nil while a workout is on.
-    let onEmpty: (() -> Void)?
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !typeSize.isAccessibilitySize {
-                LiftScene("back-squat", light: TrailLight(at: .now), across: 0.6).frame(height: 132)
-            }
-            VStack(alignment: .leading, spacing: Space.s3) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Get a program that fits").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                    Text("Two questions, then every lift, set and rep.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-                CardButton("Find my program", action: onFind)
-                if let onEmpty { CardButton("Empty workout", .tinted, systemImage: "plus", action: onEmpty) }
-            }
-            .padding(Space.s4)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 }

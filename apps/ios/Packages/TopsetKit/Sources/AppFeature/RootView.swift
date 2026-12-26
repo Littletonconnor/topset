@@ -3,6 +3,7 @@ import DesignSystem
 import Health
 import Logging
 import Onboarding
+import Programs
 import Settings
 import Store
 import SwiftData
@@ -150,6 +151,8 @@ struct RootView: View {
         let notifications = UNUserNotificationCenter.current()
         notifications.removeAllPendingNotificationRequests()
         WorkoutReminders.forget()
+        KeptPlan.forgetAll()
+        KeptEdits.forget()
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
         runs.discard()
