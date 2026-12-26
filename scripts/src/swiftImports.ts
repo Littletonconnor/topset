@@ -8,16 +8,19 @@
 // 2. uses a member whose type lives in a module it doesn't import, and then a
 //    member of that type (`gear.items.map(\.id)`),
 // 3. follows a value whose type it writes (`missed: MissedDay`) to a member in
-//    a module it doesn't import (`missed.day.lifts`), or
-// 4. uses one of the Apple members below without Apple's module.
+//    a module it doesn't import (`missed.day.lifts`, swiftPaths.ts),
+// 4. names a case or a type (`effort: .rpe`) that only modules it doesn't
+//    import declare, or
+// 5. uses one of the Apple members below without Apple's module.
 //
 // It has no types to go by, so it can miss one; the Mac build still decides.
 // When it is wrong, the name is one Apple also declares: add it to APPLE_NAMES.
 import { APPLE_MEMBERS, APPLE_NAMES, APPLE_TYPES } from "./appleNames.ts";
 import { SWIFT_LAYERS } from "./layers.ts";
 import type { Problem } from "./problem.ts";
-import { canUse, readSources } from "./swiftSource.ts";
-import type { Declared, Package, SwiftFile } from "./swiftSource.ts";
+import { refusedOnPaths } from "./swiftPaths.ts";
+import { KIT_CODE, canUse } from "./swiftSource.ts";
+import type { Declared, Package, Sources, SwiftFile } from "./swiftSource.ts";
 
 /** The names a file writes after a dot, and the package they are looked up in. */
 interface Uses {
@@ -43,20 +46,50 @@ function unknownNames(file: SwiftFile, { used, all }: Uses): Missing[] {
   return [...used].flatMap((name) => {
     const declared = all.byName.get(name) ?? [];
     const elsewhere = declared.filter((member) => member.isPublic && allowed.includes(member.module));
-    // `(level: String, gain: Double)`: the file labels the value itself.
-    const isLabel = new RegExp(`\\b${name}: \\(*\\[*[A-Z]`).test(file.code);
-    if (isLabel || elsewhere.length === 0 || declared.some((member) => canUse(file, member))) {
+    if (elsewhere.length === 0 || declared.some((member) => canUse(file, member))) {
       return [];
     }
-    return [{ module: [...new Set(elsewhere.map(({ module }) => module))].join(" or "), use: `.${name}` }];
+    // `(level: String, gain: Double)`: the file labels the value itself.
+    const isLabel = new RegExp(`\\b${name}: \\(*\\[*[A-Z]`).test(file.code);
+    return isLabel
+      ? []
+      : [{ module: [...new Set(elsewhere.map(({ module }) => module))].join(" or "), use: `.${name}` }];
   });
+}
+
+/** Public in a module the file could import but doesn't. */
+const isMissing = (file: SwiftFile, member: Declared): boolean =>
+  member.isPublic && !file.imports.has(member.module) && importable(file.module).includes(member.module);
+
+/** Where Swift takes the type from what comes before: `effort: .rpe`, `== .warmup`, `case .working`. */
+const IMPLICIT = /(?:[([,:={&|] *|\b(?:case|return|in|else) +|[?] +)\.([a-z]\w*)/g;
+
+/** Cases, static members and types that only modules the file doesn't import declare. */
+function unimportedNames(file: SwiftFile, all: Package): Missing[] {
+  const found = (name: string, isKind: (member: Declared) => boolean): Missing[] => {
+    const declared = (all.byName.get(name) ?? []).filter(isKind);
+    // A type inside another can't be named alone from outside, so it is never the one that is missing.
+    const missing = declared.filter(
+      (member) => isMissing(file, member) && (member.owner !== null || member.path === name),
+    );
+    return APPLE_NAMES.has(name) || missing.length === 0 || declared.some((member) => canUse(file, member))
+      ? []
+      : [{ module: [...new Set(missing.map(({ module }) => module))].join(" or "), use: name }];
+  };
+  const names = (pattern: RegExp) => new Set([...file.code.matchAll(pattern)].map((match) => match[1] ?? ""));
+  return [
+    ...[...names(IMPLICIT)].flatMap((name) =>
+      found(name, ({ isStatic }) => isStatic).map(({ module }) => ({ module, use: `.${name}` })),
+    ),
+    ...[...names(/(?<![\w.])([A-Z]\w*)/g)].flatMap((name) => found(name, ({ owner }) => owner === null)),
+  ];
 }
 
 /** The declarations a use of `name` can mean: those on the type it is written after, else on a type the file names. */
 function meanings(file: SwiftFile, name: string, all: Package): readonly Declared[] {
   const visible = (all.byName.get(name) ?? []).filter((member) => member.owner !== null && canUse(file, member));
   const direct = visible.filter((member) => file.code.includes(`${member.owner}.${name}`));
-  const named = visible.filter((member) => new RegExp(`\\b${member.owner}\\b`).test(file.code));
+  const named = visible.filter((member) => file.words.has(member.owner ?? ""));
   return [direct, named, visible].find((group) => group.length > 0) ?? [];
 }
 
@@ -72,7 +105,9 @@ function missingForType(file: SwiftFile, type: string, { used, all }: Uses): Mis
   }
   const member = all.byOwner
     .get(type)
-    ?.find(({ name, module, isPublic }) => used.has(name) && isPublic && !file.imports.has(module));
+    ?.find(
+      ({ kind, name, module, isPublic }) => kind !== "init" && used.has(name) && isPublic && !file.imports.has(module),
+    );
   return member === undefined || !importable(file.module).includes(member.module)
     ? null
     : { module: member.module, use: `${type}.${member.name}` };
@@ -81,63 +116,17 @@ function missingForType(file: SwiftFile, type: string, { used, all }: Uses): Mis
 function unknownTypes(file: SwiftFile, { used, all }: Uses): Missing[] {
   const called = [...file.code.matchAll(/\b([a-z]\w*)\(/g)].map((match) => match[1] ?? "");
   const known = called.filter((name) => !APPLE_NAMES.has(name));
-  return [...new Set([...used, ...known])].flatMap((name) => {
+  // Written after a type of the package, as `Strip.width(…)`, a name Apple also declares isn't Apple's.
+  const written = [...file.code.matchAll(/\b([A-Z]\w*)\.([a-z]\w*)/g)].flatMap(([, type = "", name = ""]) =>
+    all.byOwner.get(type)?.some((member) => member.name === name) === true ? [name] : [],
+  );
+  return [...new Set([...used, ...known, ...written])].flatMap((name) => {
     const found = meanings(file, name, all).map(({ types }) =>
       types.map((type) => missingForType(file, type, { used, all })).find((missing) => missing !== null),
     );
     // Where one reading of the name needs no import, take that one.
     const [first] = found;
     return first === undefined || found.includes(undefined) ? [] : [first];
-  });
-}
-
-const OUTER_TYPE = /\b(\w+): (?:some |any )?\[?([A-Z]\w*)[\]?]*/g;
-
-/** The names the file gives exactly one type in writing, never a value it also names without one. */
-function writtenTypes(file: SwiftFile): Map<string, string> {
-  const types = new Map<string, Set<string>>();
-  for (const [, name = "", type = ""] of file.code.matchAll(OUTER_TYPE)) {
-    types.set(name, (types.get(name) ?? new Set()).add(type));
-  }
-  return new Map(
-    [...types].flatMap(([name, [type = "", ...others]]) =>
-      others.length > 0 ||
-      new RegExp(`\\b(?:let|var) ${name}(?: =|\\b *[,}])|\\b${name}(?:, \\w+)* in\\b`).test(file.code)
-        ? []
-        : [[name, type] as const],
-    ),
-  );
-}
-
-/** The first member along `start.a.b` that lives in a module the file doesn't import. */
-function missingAlong(file: SwiftFile, path: { start: string; steps: readonly string[] }, all: Package): Missing[] {
-  let type = path.start;
-  for (const step of path.steps) {
-    const found = (all.byOwner.get(type) ?? []).filter(({ name }) => name === step);
-    const [member] = found;
-    // Apple's own (`first`) and names two modules declare tell nothing about what comes next.
-    if (member === undefined || new Set(found.map(({ module }) => module)).size > 1) {
-      return [];
-    }
-    if (!found.some((each) => canUse(file, each))) {
-      return member.isPublic && importable(file.module).includes(member.module)
-        ? [{ module: member.module, use: `${type}.${step}` }]
-        : [];
-    }
-    const [next, ...others] = member.types;
-    if (next === undefined || others.length > 0) {
-      return [];
-    }
-    type = next;
-  }
-  return [];
-}
-
-function alongPaths(file: SwiftFile, all: Package): Missing[] {
-  const types = writtenTypes(file);
-  return [...file.code.matchAll(/(?<![\w.])(\w+)((?:\??\.\w+)+)/g)].flatMap(([, root = "", rest = ""]) => {
-    const start = types.get(root);
-    return start === undefined ? [] : missingAlong(file, { start, steps: rest.match(/\w+/g) ?? [] }, all);
   });
 }
 
@@ -156,7 +145,10 @@ function missingImports(file: SwiftFile, all: Package): Problem[] {
   for (const { module, use } of [
     ...unknownNames(file, { used, all }),
     ...unknownTypes(file, { used, all }),
-    ...alongPaths(file, all),
+    ...unimportedNames(file, all),
+    ...refusedOnPaths(file, all)
+      .filter((member) => isMissing(file, member))
+      .map((member) => ({ module: member.module, use: `${member.owner}.${member.name}` })),
     ...appleMembers(file),
   ]) {
     missing.set(module, missing.get(module) ?? use);
@@ -170,9 +162,6 @@ function missingImports(file: SwiftFile, all: Package): Problem[] {
   }));
 }
 
-const SOURCE = /^apps\/ios\/Packages\/TopsetKit\/(?:Sources|Tests)\/(?!.*\/Generated\/).*\.swift$/;
-
-export function checkSwiftImports(files: readonly string[], read: (file: string) => string): Problem[] {
-  const { swift, all } = readSources(files, read);
-  return swift.filter(({ file }) => SOURCE.test(file)).flatMap((file) => missingImports(file, all));
+export function checkSwiftImports({ swift, all }: Sources): Problem[] {
+  return swift.filter(({ file }) => KIT_CODE.test(file)).flatMap((file) => missingImports(file, all));
 }

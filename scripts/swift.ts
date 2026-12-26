@@ -10,13 +10,15 @@
 //
 // On a Mac the pinned Xcode's tools run directly. On Linux they run in the
 // official `swift` Docker image of the version in .swift-version, so a cloud
-// agent, Linux CI and a Mac format the same way. With neither, the command
-// says so and passes, except in CI, where it fails.
+// agent, Linux CI and a Mac format the same way. Linux without Docker fails,
+// because a skipped check used to pass `verify` and then fail in CI. A Mac
+// without Xcode says so and passes, except in CI.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withoutSwift } from "./src/withoutSwift.ts";
 import { openRepo } from "./src/repoFiles.ts";
 import {
   GENERATOR_PACKAGE,
@@ -186,9 +188,7 @@ if (!["format", "format:check", "lint"].includes(command) && !openApiCommand) {
 } else if (files.length === 0 && !openApiCommand) {
   process.exitCode = 0;
 } else if (tool === null) {
-  const why = "swift: skipped, needs Xcode on a Mac or Docker on Linux.";
-  process.stderr.write(`${why}${process.env.CI === undefined ? "" : " CI must run it."}\n`);
-  process.exitCode = process.env.CI === undefined ? 0 : 1;
+  process.exitCode = withoutSwift(process.platform, process.env.CI !== undefined);
 } else if (openApiCommand) {
   process.exitCode = openApi(tool, command === "openapi:check");
 } else if (command === "lint") {

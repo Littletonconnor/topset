@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkSwiftImports } from "./swiftImports.ts";
+import { problemsIn } from "./swiftKit.ts";
 
-const KIT = "apps/ios/Packages/TopsetKit/";
 const PACKAGE = {
   "Sources/Training/SetKind.swift": "public enum SetKind { case working, warmup }",
   "Sources/Store/Gear.swift": `
@@ -17,14 +17,8 @@ const PACKAGE = {
 };
 
 /** What the check says about one file added to the package. */
-function check(file: string, text: string) {
-  const all: Record<string, string> = { ...PACKAGE, [file]: text };
-  const problems = checkSwiftImports(
-    Object.keys(all).map((path) => KIT + path),
-    (path) => all[path.slice(KIT.length)] ?? "",
-  );
-  return problems.map((problem) => `${problem.file.slice(KIT.length)}: ${problem.message.split(", which")[0]}`);
-}
+const check = (file: string, text: string): string[] =>
+  problemsIn(checkSwiftImports, { ...PACKAGE, [file]: text }).map((problem) => problem.split(", which")[0] ?? "");
 
 describe("checkSwiftImports", () => {
   it("finds an enum case whose module isn't imported", () => {
@@ -67,6 +61,16 @@ describe("checkSwiftImports", () => {
       func title(_ strength: (level: String, warmup: Double)) -> Double { strength.warmup }
       let done = Day().lifted && list.first != nil`;
     expect(check("Sources/Logging/Day.swift", text)).toEqual([]);
+  });
+
+  it("finds a case and a type written with nothing before them", () => {
+    const text = "import Store\nlet a = Bag(kind: .warmup)";
+    expect(check("Sources/Logging/Rest.swift", text)).toEqual([
+      "Sources/Logging/Rest.swift: Import Training: the file uses .warmup",
+    ]);
+    expect(check("Sources/Logging/Rest.swift", "import Store\nfunc weigh(_ gear: GearItem) {}")).toEqual([
+      "Sources/Logging/Rest.swift: Import Training: the file uses GearItem",
+    ]);
   });
 
   it("never asks for a module the file's layer may not import", () => {

@@ -44,7 +44,10 @@ jobs:
           --health-timeout 3s
           --health-retries 30
     steps:
+      # Two commits deep, so the one this run builds on is here for check:repo below.
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
 
       # pnpm's version comes from `packageManager` in package.json.
       - uses: pnpm/action-setup@v6
@@ -72,9 +75,9 @@ jobs:
       - run: pnpm db:reset --seed week3
 
       # check:repo compares perf-budgets.json with main's, so a budget only rises with a new reason (RFC 0008).
-      # The + lets the fetch replace origin/main when main moved on since this push: a shallow fetch can't
-      # prove the new tip descends from the old one, and git otherwise refuses it as non-fast-forward.
-      - run: git fetch --depth=1 origin +main:refs/remotes/origin/main
+      # HEAD^1 is the main this run was merged onto. Fetching main's newest instead failed pull requests
+      # for a budget that another one had just added.
+      - run: git update-ref refs/remotes/origin/main HEAD^1
 
       # `pnpm verify` without its Swift parts, which the swift job runs. One package at a time, so the
       # speed budgets in the tests measure the code, not the other packages' tests beside them.

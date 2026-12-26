@@ -486,6 +486,7 @@ case "${1:-}" in
       exit 65
     fi
     echo "ios: tests passed, ${SECONDS}s in"
+    print_new_baselines
     slowest_tests "$results" || echo "ios: could not read how long each test took"
     exit $intents
     ;;

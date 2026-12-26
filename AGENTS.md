@@ -92,6 +92,7 @@ anything else (RFC 0002).
   `packages/catalog/exercises.json` and `exercises.csv` come from
   `packages/catalog/build.py`; `packages/schema/openapi.json` and
   `mcp-tools.json` come from `pnpm gen`.
+- A fix for a build that failed brings the check that would have caught it on Linux, in the same change.
 - A lint finding is fixed in the code. Disable comments fail `check:repo`; a
   real exception is a named override with its reason in `oxlint.config.ts`.
   Many findings fix themselves: `pnpm exec oxlint -c oxlint.config.ts --fix <file>`.
