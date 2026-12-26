@@ -35,6 +35,11 @@ extension LiveMonthTests {
     @MainActor func train(
         _ phone: MonthPhone, _ how: MonthPhone.Training = .init(), opening: Bool = false
     ) {
+        if phone.backToWorkout() {
+            phone.log("goes back to the workout left open")
+            if !phone.train(how) { phone.keep("gave-up") }
+            return phone.finish(how)
+        }
         let start = phone.look().nodes.last { $0.kind == .button && $0.label.hasPrefix("Start ") }
         guard let start, !start.label.hasSuffix(" now") else {
             phone.log("nothing to start today: \(start?.label ?? "no Start")")
@@ -47,7 +52,11 @@ extension LiveMonthTests {
         if opening {
             phone.scrollDown()
             phone.keep("workout-lower")
-            phone.scrollUp(1)
+            // At the top, a pull puts the workout away; the bar above the tabs brings it back.
+            phone.scrollUp(2)
+            Launch.settle(1.5)
+            phone.keep("workout-pulled-down")
+            if !phone.backToWorkout() { phone.log("no way back to the workout") }
         }
         if !phone.train(how) { phone.keep("gave-up") }
         phone.keep("workout-end")

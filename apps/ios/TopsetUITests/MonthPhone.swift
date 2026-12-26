@@ -111,6 +111,10 @@ final class MonthPhone {
         } else {
             reopen()
         }
+        if look().button("Minimize") != nil {
+            keep("workout-still-open")
+            tap("Minimize")
+        }
         tap("Today", within: 4)
         keepPage("today")
         doing()

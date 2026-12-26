@@ -137,6 +137,18 @@ extension MonthPhone {
         tap("Hide keypad", within: 1, optional: true)
     }
 
+    /// Opens the running workout from the bar above the tabs. False when no bar shows.
+    @discardableResult
+    func backToWorkout() -> Bool {
+        let bar = look().nodes.last {
+            $0.kind == .button && ($0.label.contains("Next ·") || $0.label.contains("Rest, then"))
+        }
+        guard let bar else { return false }
+        tap(at: bar.point)
+        Launch.settle(1.5)
+        return true
+    }
+
     /// Finishes, keeps the summary, and goes back to Today.
     func finish(_ how: Training = Training(), keeping: Bool = true) {
         if !tap("Finish workout", within: 1.5, optional: true) { tap("Finish") }

@@ -22,7 +22,7 @@ extension WorkoutLog {
             return nil
         }
         workout.status = .completed
-        workout.endedAt = date
+        workout.endedAt = Self.end(of: done, finishedAt: date)
         workout.restEndsAt = nil
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
@@ -75,6 +75,15 @@ extension WorkoutLog {
         context.delete(workout)
         save()
         followStillRunning(from: nil)
+    }
+
+    /// When a workout ended: at Finish, or with its last set when the lifter
+    /// forgot to finish and came back hours later, so a night isn't training.
+    private static func end(of lifts: [WorkoutExercise], finishedAt date: Date) -> Date {
+        guard let last = lifts.flatMap(\.sets).compactMap(\.completedAt).max(),
+            date.timeIntervalSince(last) > AppNotifications.stillRunningAfter
+        else { return date }
+        return last
     }
 
     /// Moves "Upper B is still running" to hours after the latest set, or

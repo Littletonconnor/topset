@@ -65,8 +65,27 @@ extension AppTabs {
     func close() {
         minimized = WorkoutLog(context: context).activeWorkout()
         workout = nil
+    }
+
+    /// The workout left the screen: by its own buttons, or pulled down, which
+    /// iOS allows on a screen that zoomed out of a card and which calls nothing
+    /// else. Still running, it rides above the tabs.
+    func workoutClosed() {
+        if minimized == nil { minimized = WorkoutLog(context: context).workoutToResume() }
         sync.schedule()
         afterWorkout()
+    }
+
+    /// Back in the app on a later day, a workout left with nothing logged closes, so Today is today's.
+    func closeForgotten() {
+        guard let running = workout ?? minimized, running.status == .inProgress, WorkoutLog.isForgotten(running)
+        else { return }
+        WorkoutActivity.end(workoutID: running.id)
+        guard workout == nil else {
+            workout = nil
+            return
+        }
+        minimized = WorkoutLog(context: context).workoutToResume()
     }
 
     /// Finished on the Watch: its screen and the bar above the tabs go.
