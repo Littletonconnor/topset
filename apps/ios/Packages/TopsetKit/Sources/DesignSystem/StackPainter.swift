@@ -21,7 +21,7 @@ struct StackPainter {
         Peak(0.05, 0.56, 0.35, 0.4), Peak(0.36, 0.66, 0.4, 0.4), Peak(0.98, 0.56, 0.35, 0.4),
     ]
     /// A finished workout, round and lit from the left: the blue that marks the lifter's own everywhere.
-    private static let plate = Gradient(stops: [
+    static let plate = Gradient(stops: [
         .init(color: TrailLight.color(0x1668D6), location: 0), .init(color: TrailLight.color(0x2E8BFA), location: 0.1),
         .init(color: TrailLight.color(0x6DB5FF), location: 0.32),
         .init(color: TrailLight.color(0x1F80F5), location: 0.6),
