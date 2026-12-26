@@ -81,7 +81,7 @@ struct BodyScreen: View {
                 .padding(.vertical, Space.s2)
             }
             Button {
-                opened = .pick
+                isPicking = true
             } label: {
                 SettingsLabel(
                     "Gain, hold or lose", detail: "Pick one, and see if you’re on pace", symbol: "flag")
