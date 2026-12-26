@@ -32,6 +32,19 @@ struct BarPainter {
         front(plates[place], on: face(of: place + 1) + away, full: false, in: context)
     }
 
+    /// The bar with its first `settled` plates on, and the rest waiting `gap` millimetres out, faint and dashed.
+    func paintGoal(_ settled: Int, gap: CGFloat, in context: GraphicsContext) {
+        paintResting(settled, isLoading: false, in: context)
+        for place in settled..<plates.count {
+            var ghost = context
+            ghost.opacity = 0.3
+            draw(plates[place], at: middle(of: place) + gap, in: ghost)
+            context.stroke(
+                disc(plates[place].radius - 3, on: face(of: place + 1) + gap), with: .color(Palette.accentText),
+                style: StrokeStyle(lineWidth: 1.8, dash: [5, 4]))
+        }
+    }
+
     /// What is in front of the outermost plate: its letters, and the sleeve through it.
     private func front(_ plate: BarPlate, on face: CGFloat, full: Bool, in context: GraphicsContext) {
         letter(plate, on: face, in: context)

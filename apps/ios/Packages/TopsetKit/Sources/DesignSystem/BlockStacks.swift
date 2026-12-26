@@ -14,14 +14,19 @@ public struct BlockStacks: View {
     private let current: Int?
     private let light: TrailLight
     private let selected: Binding<Int>?
+    private let share: CGFloat
+    private let isSmall: Bool
 
     /// - Parameters:
     ///   - done: the workouts finished in each week, one number a week.
     ///   - planned: the workouts a week asks for.
     ///   - easy: the deload weeks, counting from 1.
     ///   - current: the week now, or nil before the first or once stopped.
+    ///   - share: how much of the height a full stack may take, under two lines of words.
+    ///   - isSmall: a tile, with no week numbers.
     public init(
-        done: [Int], planned: Int, easy: Set<Int>, current: Int?, light: TrailLight, selected: Binding<Int>? = nil
+        done: [Int], planned: Int, easy: Set<Int>, current: Int?, light: TrailLight, selected: Binding<Int>? = nil,
+        share: CGFloat = 0.38, isSmall: Bool = false
     ) {
         self.done = done.isEmpty ? [0] : done
         self.planned = max(planned, 1)
@@ -29,6 +34,8 @@ public struct BlockStacks: View {
         self.current = current
         self.light = light
         self.selected = selected
+        self.share = share
+        self.isSmall = isSmall
     }
 
     /// Nothing lifted and no week running: the whole block is still to come.
@@ -39,16 +46,20 @@ public struct BlockStacks: View {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     StackPainter(
-                        shape: StackShape(size: proxy.size, weeks: done.count, planned: planned), done: done,
+                        shape: StackShape(
+                            size: proxy.size, weeks: done.count, planned: planned, share: share,
+                            foot: isSmall ? 10 : 46), done: done,
                         easy: easy, isAhead: isAhead, light: light
                     )
                     .paint(in: context)
                 }
                 .accessibilityHidden(true)
-                HStack(spacing: 0) {
-                    ForEach(1...done.count, id: \.self) { week in number(week) }
+                if !isSmall {
+                    HStack(spacing: 0) {
+                        ForEach(1...done.count, id: \.self) { week in number(week) }
+                    }
+                    .padding(.horizontal, StackShape.margin)
                 }
-                .padding(.horizontal, StackShape.margin)
             }
         }
         .clipped()

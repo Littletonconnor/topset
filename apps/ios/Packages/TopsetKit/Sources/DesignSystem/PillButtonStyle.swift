@@ -24,6 +24,31 @@ public struct PillButtonStyle: ButtonStyle {
     }
 }
 
+/// The small capsule action over a picture: blue words on white, whatever the
+/// hour and the appearance.
+public struct PicturePillButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(.subheadline, weight: .semibold))
+            .foregroundStyle(Palette.accentText)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 36)
+            .background(.white, in: .capsule)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .padding(.vertical, (HitTarget.min - 36) / 2)
+            .contentShape(.rect)
+            // The blue of light mode, which reads on white.
+            .transformEnvironment(\.colorScheme) { $0 = .light }
+    }
+}
+
+extension ButtonStyle where Self == PicturePillButtonStyle {
+    /// A white capsule action over a picture.
+    public static var pillOnPicture: PicturePillButtonStyle { PicturePillButtonStyle() }
+}
+
 /// Icon and title close together, the icon a little smaller.
 private struct PillLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {

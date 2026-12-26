@@ -61,18 +61,7 @@ public struct NightBars: View {
         }
         painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: size.height), in: context)
         painter.haze(foot: size.height * 0.9, height: size.height * 0.5, opacity: 0.4, in: context)
-        for night in nights.indices {
-            if let gap = shape.missing(night) {
-                context.stroke(
-                    Path(roundedRect: gap.insetBy(dx: 0.75, dy: 0.75), cornerRadius: shape.corner),
-                    with: .color(.white.opacity(0.8)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-            }
-            if let bar = shape.bar(night) {
-                context.fill(
-                    Path(roundedRect: bar, cornerRadius: shape.corner),
-                    with: LandPainter.down([Self.lit, Palette.accent], from: bar.minY, to: bar.maxY))
-            }
-        }
+        shape.paint(in: context)
         context.fill(
             Path(
                 CGRect(
@@ -80,9 +69,6 @@ public struct NightBars: View {
             with: .color(light.ground))
         painter.grain(in: context)
     }
-
-    /// The top of a bar, under the moon.
-    private static let lit = Palette.accent.mix(with: .white, by: 0.35)
 }
 
 /// Where each night stands.
@@ -90,24 +76,29 @@ struct NightBarsShape {
     let size: CGSize
     let nights: [Double?]
     let usual: Double?
+    /// The room kept clear beside the nights, for words on the leading side.
+    var leading = NightBarsShape.edge
+    var trailing = NightBarsShape.edge
+    /// The strip under them.
+    var foot = NightBarsShape.ground
+    /// Sky kept clear over the tallest bar.
+    var sky: CGFloat = 48
 
     /// The strip the dates stand on.
     static let ground: CGFloat = 28
     static let edge: CGFloat = 16
-    /// Sky kept clear over the tallest bar for the moon.
-    private static let sky: CGFloat = 48
     /// Less than this missing isn't worth a dashed top.
     private static let least = 15.0
 
-    private var step: CGFloat { (size.width - Self.edge * 2) / CGFloat(max(nights.count, 1)) }
+    private var step: CGFloat { (size.width - leading - trailing) / CGFloat(max(nights.count, 1)) }
     private var width: CGFloat { step * 0.72 }
-    private var foot: CGFloat { size.height - Self.ground }
+    private var floor: CGFloat { size.height - foot }
     var corner: CGFloat { min(6, width / 3) }
 
     /// Points for a minute: the longest night, or the usual, just reaches the sky kept clear.
     private var scale: CGFloat {
         let most = max(nights.compactMap(\.self).max() ?? 0, usual ?? 0, 1)
-        return (foot - Self.sky) / CGFloat(most)
+        return (floor - sky) / CGFloat(most)
     }
 
     func bar(_ night: Int) -> CGRect? { nights[night].map { column(night, minutes: $0) } }
@@ -118,11 +109,37 @@ struct NightBarsShape {
         return column(night, minutes: usual)
     }
 
+    func middle(of night: Int) -> CGFloat { leading + step * (CGFloat(night) + 0.5) }
+
     /// Down past the ground's edge, so its feet are square.
     private func column(_ night: Int, minutes: Double) -> CGRect {
         let height = CGFloat(minutes) * scale
-        let left = Self.edge + step * CGFloat(night) + (step - width) / 2
-        return CGRect(x: left, y: foot - height, width: width, height: height + corner)
+        let left = leading + step * CGFloat(night) + (step - width) / 2
+        return CGRect(x: left, y: floor - height, width: width, height: height + corner)
+    }
+}
+
+extension NightBarsShape {
+    /// Every night's bar, with a dashed top where it fell short.
+    ///
+    /// - Parameter last: the inks of the last night's, top to bottom, when it stands out.
+    func paint(last: [Color]? = nil, in context: GraphicsContext) {
+        // The top of a bar is lighter, under the moon.
+        let inks = [Palette.accent.mix(with: .white, by: 0.35), Palette.accent]
+        for night in nights.indices {
+            if let gap = missing(night) { dash(gap, in: context) }
+            guard let bar = bar(night) else { continue }
+            context.fill(
+                Path(roundedRect: bar, cornerRadius: corner),
+                with: LandPainter.down(
+                    (night == nights.count - 1 ? last : nil) ?? inks, from: bar.minY, to: bar.maxY))
+        }
+    }
+
+    func dash(_ rect: CGRect, in context: GraphicsContext) {
+        context.stroke(
+            Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: corner),
+            with: .color(.white.opacity(0.8)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
     }
 }
 

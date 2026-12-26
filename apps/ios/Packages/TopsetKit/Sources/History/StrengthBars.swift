@@ -28,16 +28,6 @@ enum StrengthBars {
 
     /// Each side's plates for the bar nearest this weight, heaviest first.
     static func plates(_ pounds: Double, unit: WeightUnit) -> [WeightPlate] {
-        let gym = unit.standardGym
-        // In quarters, so a 1.25 stays exact.
-        let smallest = unit == .pounds ? 10 : 5
-        let side = (unit.fromPounds(pounds) - unit.stamped(gym.barLb)) / 2 * 4
-        var left = max(0, Int((side / Double(smallest)).rounded()) * smallest)
-        return gym.platesLb.map(unit.stamped).sorted(by: >).flatMap { plate -> [WeightPlate] in
-            let quarters = Int((plate * 4).rounded())
-            let count = left / quarters
-            left -= count * quarters
-            return Array(repeating: WeightPlate(plate, metric: unit == .kilograms), count: count)
-        }
+        NearestPlates.side(pounds, unit: unit).map { WeightPlate($0, metric: unit == .kilograms) }
     }
 }

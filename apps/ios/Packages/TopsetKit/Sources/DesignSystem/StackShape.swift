@@ -6,11 +6,15 @@ struct StackShape: Equatable {
     let weeks: Int
     /// The plates a full week holds.
     let planned: Int
+    /// How much of the height a full stack may take: less under more words.
+    var share: CGFloat = 0.38
+    /// The room under the pins for the week numbers.
+    var foot: CGFloat = 46
 
     static let margin: CGFloat = 12
 
-    /// The line the pins stand on, with room under it for the week numbers.
-    var ground: CGFloat { size.height - 46 }
+    /// The line the pins stand on.
+    var ground: CGFloat { size.height - foot }
 
     /// The width a week has for its stack, its number and a tap.
     var column: CGFloat { max(size.width - 2 * Self.margin, 0) / CGFloat(max(weeks, 1)) }
@@ -20,7 +24,7 @@ struct StackShape: Equatable {
 
     /// One plate, lying flat. A full stack stays clear of the words over it.
     var plate: CGSize {
-        CGSize(width: min(column * 0.8, 52), height: min(18, size.height * 0.38 / CGFloat(max(planned, 1))))
+        CGSize(width: min(column * 0.8, 52), height: min(18, size.height * share / CGFloat(max(planned, 1))))
     }
 
     /// A pin's top: a little above a full stack.
