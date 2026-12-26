@@ -52,6 +52,7 @@ import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { readSources } from "./src/swiftSource.ts";
 import { checkSwiftSwitches } from "./src/swiftSwitches.ts";
 import { APP_PROJECT, checkProjectIds } from "./src/swiftProject.ts";
+import { SIGNED_BUNDLES, SIGNING_SCRIPT, checkSignedEntitlements } from "./src/swiftEntitlements.ts";
 import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
 
@@ -94,6 +95,11 @@ process.exitCode = report("check:repo", [
   ...checkSwiftLayers(targets),
   ...(repo.exists(APP_SCHEME) ? checkSchemeTests(repo.read(APP_SCHEME), targets) : []),
   ...(repo.exists(APP_PROJECT) ? checkProjectIds(repo.read(APP_PROJECT)) : []),
+  ...(repo.exists(SIGNING_SCRIPT)
+    ? SIGNED_BUNDLES.flatMap((bundle) =>
+        checkSignedEntitlements(bundle, repo.read(bundle.file), repo.read(SIGNING_SCRIPT)),
+      )
+    : []),
   ...checkSwiftFiles(repo.files, targets),
   ...checkSwiftFileNames(repo.files),
   ...checkTypeScriptImports(repo.files, repo.read),
