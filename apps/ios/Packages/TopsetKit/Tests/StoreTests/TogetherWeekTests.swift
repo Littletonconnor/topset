@@ -49,7 +49,7 @@ struct TogetherWeekTests {
     func ownFromThePhone() throws {
         let program = run(with: [partner("ath_maya", name: "Maya", done: [])])
         let day = try #require(program.current?.plan.days.first)
-        DemoSeed.train(day, in: context, at: .now)
+        DemoSeed.train(day, with: WorkoutLog(context: context), at: .now)
         let week = try #require(TogetherWeek.read(in: context))
         #expect(week.me.done == 1 && week.me.places.first?.dayKey == day.dayKey)
         let opened = try #require(TogetherDay.read(day.dayKey, in: week, context: context))

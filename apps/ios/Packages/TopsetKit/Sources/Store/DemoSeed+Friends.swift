@@ -42,7 +42,7 @@ extension DemoSeed {
         let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let days = ProgramBook(context: context).activeProgram()?.current?.plan.days ?? []
         for (day, hours) in zip(days, [26.0, 2]) {
-            train(day, in: context, at: max(monday, now.addingTimeInterval(-hours * 3600)))
+            train(day, with: WorkoutLog(context: context), at: max(monday, now.addingTimeInterval(-hours * 3600)))
         }
     }
 
