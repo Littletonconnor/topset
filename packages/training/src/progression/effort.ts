@@ -7,6 +7,8 @@ import { DEFAULT_GYM } from "../types.ts";
 import { displayUnit } from "../units.ts";
 import { daysBetween } from "../weeks.ts";
 import { assistDown, onTopWithoutHelp } from "./assisted.ts";
+import { oneMoreRep } from "./oneMoreRep.ts";
+import { firstSetUp, lessHelpFirst } from "./oneSetUp.ts";
 import { onTopRepsOnly } from "./repsOnly.ts";
 import { effortRoom, effortRooms, median, trustedRatings } from "./effortRoom.ts";
 import { nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
@@ -23,8 +25,6 @@ const BIG_STEP = 0.1;
 /** Rated sessions at a load that must each read too hard before top reps above the RPE range drop it. */
 const HEAVY_SESSIONS = 3;
 const BIG_STEP_EXTRA_REPS = 2;
-/** A dumbbell step over this share of the load points the lifter to their gym's dumbbell steps. */
-const HUGE_STEP = 0.25;
 
 /** The most a load may rise in one session: 5% once calibrated, 10% before. */
 function cap(judged: Judged): number {
@@ -36,28 +36,21 @@ function adding(judged: Judged, up: number, felt: string): NextTargetResult {
   return result(judged, { load_lb: up, decision: "add_load", because: clip(`Hit ${judged.hit}${felt}. ${change}`) });
 }
 
-/** A dumbbell jump of over a quarter: the rack may have smaller steps than You › Units and equipment says. */
-function gymHint(judged: Judged, up: number): string {
-  const huge = judged.input.exercise.loading_type === "dumbbell" && (up - judged.load) / judged.load > HUGE_STEP;
-  return huge ? ", or check your dumbbell steps" : "";
-}
-
 /**
- * A step over 10% of the load waits until every set beats the top of the range by two reps, four once a try at
- * that load has missed, so a lifter doesn't cycle between two dumbbells. Linear progression takes it.
+ * A step over 10% of a load added to the body waits until every set beats the top of the range by two reps, four
+ * once a try at that load has missed. Other lifts take a big step one set at a time.
  */
 function waitForBigStep(judged: Judged, up: number): NextTargetResult | null {
-  const { load, assisted, hit } = judged;
-  const max = judged.input.prescription.reps?.max ?? 0;
-  const fewest = Math.min(...judged.sets.map((s) => s.reps ?? 0));
-  if (judged.input.linear === true || assisted || load <= 0 || (up - load) / load <= BIG_STEP) {
+  const { load, assisted, hit, input } = judged;
+  if (input.linear === true || assisted || load <= 0 || (up - load) / load <= BIG_STEP) {
     return null;
   }
-  const aim = max + BIG_STEP_EXTRA_REPS * (triedBefore(judged, up) ? 2 : 1);
-  if (fewest >= aim) {
+  const extra = BIG_STEP_EXTRA_REPS * (triedBefore(judged, up) ? 2 : 1);
+  const aim = (input.prescription.reps?.max ?? 0) + extra;
+  if (Math.min(...judged.sets.map((s) => s.reps ?? 0)) >= aim) {
     return null;
   }
-  const because = `Hit ${hit}. Aim for ${aim} before adding ${loadText(up - load)} ${displayUnit()}${gymHint(judged, up)}.`;
+  const because = `Hit ${hit}. Aim for ${aim} before adding ${loadText(up - load)} ${displayUnit()}.`;
   return result(judged, { load_lb: load, decision: "add_reps", because: clip(because) });
 }
 
@@ -105,7 +98,13 @@ export function onTop(judged: Judged): NextTargetResult {
     const because = clip(`Hit ${hit}. ${loadText(load)} is the heaviest here, so hold.`);
     return result(judged, { load_lb: load, decision: "hold", because });
   }
-  return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? paceSteps(judged, up) ?? adding(judged, up, "");
+  return (
+    firstSetUp(judged, up) ??
+    waitForBigStep(judged, up) ??
+    twoSteps(judged, up) ??
+    paceSteps(judged, up) ??
+    adding(judged, up, "")
+  );
 }
 
 /** Take 4% per point of effort over target off, rounded down; null when that rounds to no change or a big kit step. */
@@ -166,6 +165,10 @@ export function onHeavy(judged: Judged): NextTargetResult {
   if (lighter !== null) {
     return dropping(judged, lighter);
   }
+  const helped = lessHelpFirst(judged);
+  if (helped !== null) {
+    return helped;
+  }
   const because = clip(`Hit ${hit} at RPE ${hardest(judged)}. Same ${loadText(load)} until it's RPE ${top}.`);
   return result(judged, { load_lb: load, decision: "hold", because });
 }
@@ -175,6 +178,10 @@ export function onInRange(judged: Judged): NextTargetResult {
   const lighter = tooHard(judged);
   if (lighter !== null) {
     return dropping(judged, lighter);
+  }
+  const oneMore = oneMoreRep(judged);
+  if (oneMore !== null) {
+    return oneMore;
   }
   const reps = judged.input.prescription.reps;
   const goal = reps === null ? "" : ` Aim for ${reps.max} on every set.`;

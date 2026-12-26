@@ -46,6 +46,8 @@ public enum ExerciseStatsQuery {
     public struct Decided: Hashable, Sendable {
         public var because: String
         public var decision: NextTargetResult.Decision
+        /// The lift's first sets go heavier than the rest.
+        public var oneSetAtATime: Bool
     }
 
     /// Each exercise's last progression decision, in one fetch, read when a
@@ -55,7 +57,13 @@ public enum ExerciseStatsQuery {
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
         let stats = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         return Dictionary(
-            stats.map { ($0.exerciseID, Decided(because: $0.because, decision: $0.decision)) },
+            stats.map { stat in
+                let first = stat.nextClimb.firstSets != nil
+                return (
+                    stat.exerciseID,
+                    Decided(because: stat.because, decision: stat.decision, oneSetAtATime: first)
+                )
+            },
             uniquingKeysWith: { first, _ in first })
     }
 

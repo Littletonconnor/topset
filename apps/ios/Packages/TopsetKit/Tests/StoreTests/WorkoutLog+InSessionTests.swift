@@ -49,6 +49,18 @@ struct WorkoutLogInSessionTests {
         #expect(working(entry).allSatisfy { $0.loadLb == 100 })
     }
 
+    @Test("a first set a step ahead of the rest is judged on the fewer reps it starts from, and moves nothing")
+    func firstSetsAhead() throws {
+        let entry = try press()
+        entry.targetLoadLb = 85
+        let sets = working(entry)
+        log.update(sets[2], loadLb: 85, reps: 10)
+        // Six reps is short of 8 to 10, but right where a set starts on a big step up.
+        done(sets[0], reps: 6, rpe: 8)
+        #expect(log.adjustLoads(after: sets[0], learning: false) == nil)
+        #expect(sets.map(\.loadLb) == [100, 100, 85])
+    }
+
     @Test("an easy first working set raises the sets still to come, and Undo puts them back")
     func firstSetRaise() throws {
         let entry = try press()

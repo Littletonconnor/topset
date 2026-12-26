@@ -5,6 +5,7 @@ import { snapLoad } from "../src/loads.ts";
 import { daysBetween } from "../src/weeks.ts";
 import { groupBy } from "./simChecks.ts";
 import type { Finding } from "./simChecks.ts";
+import { deloadReturn } from "./simDeloads.ts";
 import type { LiftLog } from "./simSession.ts";
 import { longStall } from "./simStall.ts";
 import type { Year } from "./simYear.ts";
@@ -79,28 +80,6 @@ function flips(logs: readonly LiftLog[]): Found[] {
   return [];
 }
 
-/** The first workout after a deload week plans less than the lifter lifted before it. */
-function deloadReturn(logs: readonly LiftLog[]): Found[] {
-  return logs.flatMap((log, i) => {
-    const prev = logs[i - 1];
-    const before = logs.slice(0, i).findLast((l) => !l.deload);
-    if (log.deload || prev?.deload !== true || before === undefined || log.planned === null || log.layoff !== null) {
-      return [];
-    }
-    const assisted = log.kit === "machine" && log.lift.startsWith("assisted");
-    const lower = assisted ? log.planned > before.start + 1e-6 : log.planned < before.start - 1e-6;
-    return lower
-      ? [
-          {
-            date: log.date,
-            check: "deload return",
-            detail: `planned ${log.planned} after a deload, ${before.start} before`,
-          },
-        ]
-      : [];
-  });
-}
-
 /** Calibration's first suggestion for a lift heavier than the lifter can lift for the bottom of the reps. */
 function firstGuess(logs: readonly LiftLog[]): Found[] {
   const first = logs[0];
@@ -162,7 +141,8 @@ function judgedEnd(year: Year, logs: readonly LiftLog[]): (LiftLog & { readonly 
   if (last === undefined || load === null || logs.length < 30 || year.persona.rule === "fixed") {
     return null;
   }
-  return weighted(last) ? { ...last, next: load } : null;
+  // A lift moving up one set at a time is as heavy as its first set.
+  return weighted(last) ? { ...last, next: last.result.first_sets?.load_lb ?? load } : null;
 }
 
 /** Where the year ends: the next load against the load for the bottom of the reps at the top RPE. */

@@ -49,6 +49,8 @@ public struct WorkoutResult: Hashable, Sendable {
         public var linear: Bool
         /// The program names the weight as a percent of the lifter's max, so no reps today add to it.
         public var isPercent = false
+        /// The sets that differ from the rest next time, on a lift that climbs one set at a time.
+        public var climb: Climb
         public var id: String { exerciseID }
 
         public init(
@@ -66,7 +68,8 @@ public struct WorkoutResult: Hashable, Sendable {
             lastTime: [SetInput] = [],
             plannedSets: Int? = nil,
             rpe: Bounds? = nil,
-            linear: Bool = false
+            linear: Bool = false,
+            climb: Climb = Climb()
         ) {
             self.exerciseID = exerciseID
             self.name = name
@@ -83,6 +86,7 @@ public struct WorkoutResult: Hashable, Sendable {
             self.plannedSets = plannedSets
             self.rpe = rpe
             self.linear = linear
+            self.climb = climb
         }
 
         /// Today's top set against last time's, when it beat it.

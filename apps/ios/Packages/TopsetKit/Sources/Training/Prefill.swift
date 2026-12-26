@@ -18,26 +18,59 @@ public enum Prefill {
         }
     }
 
+    /// What the working sets of the next exposure are planned from.
+    public struct Plan {
+        /// How many working sets.
+        var sets: Int
+        /// The prescription's rep range, if it has one.
+        var reps: Bounds?
+        /// The target load, or nil when the lifter picks it.
+        var loadLb: Double?
+        /// The sets that differ from the rest.
+        var climb: Climb
+
+        public init(sets: Int, reps: Bounds?, loadLb: Double?, climb: Climb = Climb()) {
+            self.sets = sets
+            self.reps = reps
+            self.loadLb = loadLb
+            self.climb = climb
+        }
+    }
+
     /// Working sets for the next exposure. At the same load as last time, each
     /// set starts from what that set hit, so beating it is one nudge away, but
     /// always inside today's range, the one written beside it: a set that fell
     /// short aims for the bottom, and one that went past stops at the top. At
-    /// a new load, every set starts at the bottom of the range.
+    /// a new load, every set starts at the bottom of the range. On a lift that
+    /// climbs one set at a time, the first sets take their own load and reps,
+    /// and the set to add a rep to starts one past what it hit.
     ///
-    /// - Parameters:
-    ///   - sets: how many working sets to plan.
-    ///   - reps: the prescription's rep range, if it has one.
-    ///   - loadLb: the target load, or nil when the lifter picks it.
-    ///   - last: the working sets of the last exposure, in order.
-    public static func workingSets(sets: Int, reps: Bounds?, loadLb: Double?, last: [SetInput]) -> [Row] {
+    /// - Parameter last: the working sets of the last exposure, in order.
+    public static func workingSets(_ plan: Plan, last: [SetInput]) -> [Row] {
         let lastWork = last.filter { $0.type != .warmup && !$0.type.isPart }
-        let sameLoad = loadLb != nil && lastWork.first?.loadLb == loadLb
-        let floor = reps.map { Int($0.min) }
-        return (0..<max(sets, 1)).map { index in
-            let previous = index < lastWork.count ? lastWork[index].reps : lastWork.last?.reps
-            let start = sameLoad ? (previous ?? floor) : (floor ?? previous)
-            return Row(type: .working, loadLb: loadLb, reps: start.map { inside(reps, $0) })
+        return (0..<max(plan.sets, 1)).map { index in
+            let first = plan.climb.firstSets.flatMap { index < $0.sets ? $0 : nil }
+            let load = first?.loadLb ?? plan.loadLb
+            let range = first?.reps ?? plan.reps
+            let before = index < lastWork.count ? lastWork[index] : lastWork.last
+            let hit = load.flatMap { repsHit(at: $0, by: before, among: lastWork) }
+            if let hit, index == plan.climb.oneMore {
+                return Row(type: .working, loadLb: load, reps: max(hit + 1, range.map { Int($0.min) } ?? 0))
+            }
+            let start = hit ?? range.map { Int($0.min) } ?? before?.reps
+            return Row(type: .working, loadLb: load, reps: start.map { inside(range, $0) })
         }
+    }
+
+    /// What a set hit at this load last time. A set done at another load goes
+    /// by the first one at this load, and by its own reps when it was lighter
+    /// and got fewer. Nil when no set had this load.
+    private static func repsHit(at load: Double, by set: SetInput?, among sets: [SetInput]) -> Int? {
+        guard let first = sets.first(where: { ($0.loadLb ?? 0) == load }) else { return nil }
+        guard let set, let reps = set.reps else { return first.reps }
+        let own = set.loadLb ?? 0
+        if own == load { return reps }
+        return own < load ? min(reps, first.reps ?? reps) : first.reps
     }
 
     /// Reps moved to the nearest end of the range when they fall outside it.

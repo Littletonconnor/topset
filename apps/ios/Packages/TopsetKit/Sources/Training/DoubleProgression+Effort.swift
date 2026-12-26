@@ -87,9 +87,8 @@ extension DoubleProgression {
         }
     }
 
-    /// A step over 10% of the load waits until every set beats the top of the
-    /// range by two reps, four once a try at that load has missed, so a lifter
-    /// doesn't cycle between two dumbbells.
+    /// A step over 10% of a load added to the body waits until every set beats the top of the range by two reps, four
+    /// once a try at that load has missed. Other lifts take a big step one set at a time.
     private static func waitForBigStep(_ judged: Judged, _ up: Double) -> NextTargetResult? {
         let load = judged.load
         let top = Int(judged.input.prescription.reps?.max ?? 0)
@@ -97,11 +96,8 @@ extension DoubleProgression {
         guard !judged.input.linear, !judged.input.isAssisted, load > 0, (up - load) / load > bigStep else { return nil }
         let aim = top + bigStepExtraReps * (triedBefore(judged, up) ? 2 : 1)
         guard fewest < aim else { return nil }
-        // A dumbbell jump of over a quarter: the rack may have smaller steps than You › Units and equipment says.
-        let gym = judged.input.loadingType == .dumbbell && (up - load) / load > hugeStep
-        let hint = gym ? ", or check your dumbbell steps" : ""
         return judged.result(
-            load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load))\(hint).")
+            load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load)).")
     }
 
     /// Two steps when trusted ratings show two or more points of room, within the session cap.
@@ -126,20 +122,6 @@ extension DoubleProgression {
         return judged.result(twice, .addLoad, "Hit \(judged.hit). Climbing fast, so adding \(loadLabel(twice - load)).")
     }
 
-    /// Reps past the top on every set at which a reps-only lift leads with adding weight.
-    static let wellPastReps = 5
-
-    /// More reps, and adding weight once the reps run well past the range.
-    private static func onTopRepsOnly(_ judged: Judged) -> NextTargetResult {
-        let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
-        let top = Int(judged.input.prescription.reps?.max ?? Double(fewest))
-        let because =
-            fewest >= top + wellPastReps
-            ? "Hit \(judged.hit), well past \(top). Add weight next time, or aim for \(fewest + 1)."
-            : "Hit \(judged.hit). Aim for \(fewest + 1) on every set, or add weight when you want it."
-        return judged.result(judged.load, .addReps, because)
-    }
-
     /// Top reps: one step, two with trusted room to spare or a fast pace, reps first when the step is big.
     static func onTop(_ judged: Judged) -> NextTargetResult {
         let load = judged.load
@@ -155,7 +137,7 @@ extension DoubleProgression {
         guard let up = nextLoadUp(load, judged.input) else {
             return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
         }
-        return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? paceSteps(judged, up)
+        return firstSetUp(judged, up) ?? waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? paceSteps(judged, up)
             ?? adding(judged, up, felt: "")
     }
 
@@ -203,6 +185,7 @@ extension DoubleProgression {
             return onTop(judged)
         }
         if let lighter = tooHard(judged, every: true) { return dropping(judged, lighter) }
+        if let helped = lessHelpFirst(judged) { return helped }
         let felt = decimalText(hardest(judged))
         let load = loadText(judged.load)
         return judged.result(
@@ -212,6 +195,7 @@ extension DoubleProgression {
     /// Inside the range: more reps, unless trusted ratings say the load is two or more points too hard.
     static func onInRange(_ judged: Judged) -> NextTargetResult {
         if let lighter = tooHard(judged) { return dropping(judged, lighter) }
+        if let oneMore = oneMoreRep(judged) { return oneMore }
         let goal = judged.input.prescription.reps.map { " Aim for \(decimalText($0.max)) on every set." } ?? ""
         return judged.result(judged.load, .addReps, "Hit \(judged.hit).\(goal)")
     }

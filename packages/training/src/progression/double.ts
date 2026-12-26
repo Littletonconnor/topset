@@ -6,7 +6,9 @@ import { onStall } from "./stall.ts";
 import type { Judged, Outcome } from "./judged.ts";
 import type { ExerciseInput } from "../types.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
-import { outOfReach } from "./reach.ts";
+import { onSplit } from "./oneSetUp.ts";
+import { gainingReps, outOfReach } from "./reach.ts";
+import { fewerHeavySets } from "./setsBack.ts";
 import { clip, loadText, repList, times } from "./voice.ts";
 
 /** Consecutive recent non-deload exposures that missed the bottom of the range at this load. */
@@ -35,13 +37,19 @@ function onShort(judged: Judged): NextTargetResult {
   return result(judged, { load_lb: load, decision: "hold", because });
 }
 
+/** Misses in a row with no reps gained: fewer sets at the load, then the out-of-reach rule. Null when the load holds. */
+function lighterSets(judged: Judged, streak: number): NextTargetResult | null {
+  const fewer = streak >= 2 && !gainingReps(judged, streak) ? fewerHeavySets(judged) : null;
+  return fewer ?? outOfReach(judged, streak);
+}
+
 /** The program's miss rule once it has run out of patience, else the out-of-reach rule; null when the load holds. */
 function afterMisses(judged: Judged, streak: number): NextTargetResult | null {
   const { rule } = judged.input;
   const action = rule.kind === "double" ? (rule.miss_action ?? "hold") : "hold";
   const limit = rule.kind === "double" ? (rule.miss_limit ?? 2) : 2;
   const dropped = action !== "hold" && streak >= limit ? dropAfterMisses(judged, action, streak) : null;
-  return dropped ?? outOfReach(judged, streak);
+  return dropped ?? lighterSets(judged, streak);
 }
 
 function onMiss(judged: Judged): NextTargetResult {
@@ -93,6 +101,17 @@ function linearOutcome(judgedOutcome: Outcome, input: NextTargetInput, sets: Jud
   return top === undefined || sets.every((s) => (rpeForTarget(s, input) ?? 0) <= top) ? "top" : judgedOutcome;
 }
 
+/** The load the lift was set to before `history[0]`: as recorded, else what the sessions before it asked for. */
+function plannedBefore(input: NextTargetInput, sets: Judged["sets"]): number | null {
+  const [before, ...rest] = input.history.slice(1).filter((e) => e.deload !== true);
+  const mixed = sets.some((s) => s.load_lb !== sets[0]?.load_lb);
+  if (typeof input.current_load_lb === "number" || !mixed || before === undefined) {
+    return input.current_load_lb ?? null;
+  }
+  const judged = judgedSets(before, input.prescription.scheme ?? "straight");
+  return judged.length === 0 ? null : doubleProgression({ ...input, history: [before, ...rest] }, before).load_lb;
+}
+
 /** Double progression for one slot, given that history[0] is a judged, non-deload exposure. */
 export function doubleProgression(input: NextTargetInput, last: Exposure): NextTargetResult {
   const assisted = input.exercise.tracking === "assisted_reps";
@@ -104,6 +123,10 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
     assisted,
     hit: repList(sets.map((s) => s.reps ?? 0)),
   };
+  const split = onSplit(judged, plannedBefore(input, sets));
+  if (split !== null) {
+    return split;
+  }
   const judgedOutcome = linearOutcome(outcome(sets, input), input, sets);
   const stalled = judgedOutcome === "top" || judgedOutcome === "short" ? null : onStall(judged);
   if (stalled !== null) {

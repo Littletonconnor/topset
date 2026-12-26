@@ -1,5 +1,5 @@
 {
-  "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand. From the third stall, a load the lifter now misses the bottom of the range at drops again (5%, 10% when 2+ reps short) once every 3 sessions. The ai rule also falls back while the lift is still finding its weight (not calibrated): the AI proposes reps and RPE, and the rules ramp the load. A stall measures each run of 3 sessions against the best of the 6 before it, back to the last break of more than 2 weeks. A drop that rounds down past 20% and past twice its share (10 to 5 lb dumbbells) holds instead. A lift's own pace (pace_pct_per_week, from its log) adds a second step at the top of the range when load × pace × days since the previous session ÷ 7 covers both steps, within the 5% cap. rating_offset (whole reps, default 0) reads every rating through the lifter's rating offset: RPE minus the offset, held at 6 and 10, with 6 and below and 10 never moving. Three misses in a row with no reps gained, where a stall can't drop the load: an assisted lift takes 5% more help (10% when 2+ reps short); on coarse kit the next load down comes once the best set is 3+ reps under the range; with nothing lighter, an easier variation is suggested. A big step (over 10%) that missed before waits for 4 reps past the top, not 2. A reps-only lift whose every set is 5 or more reps past the top leads with adding weight. A dumbbell step over a quarter of the load points the lifter to their gym's dumbbell steps.",
+  "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand. From the third stall, a load the lifter now misses the bottom of the range at drops again (5%, 10% when 2+ reps short) once every 3 sessions. The ai rule also falls back while the lift is still finding its weight (not calibrated): the AI proposes reps and RPE, and the rules ramp the load. A stall measures each run of 3 sessions against the best of the 6 before it, back to the last break of more than 2 weeks. A drop that rounds down past 20% and past twice its share (10 to 5 lb dumbbells) holds instead. A lift's own pace (pace_pct_per_week, from its log) adds a second step at the top of the range when load × pace × days since the previous session ÷ 7 covers both steps, within the 5% cap. rating_offset (whole reps, default 0) reads every rating through the lifter's rating offset: RPE minus the offset, held at 6 and 10, with 6 and below and 10 never moving. Three misses in a row with no reps gained, where a stall can't drop the load: an assisted lift takes 5% more help (10% when 2+ reps short); on coarse kit the next load down comes once the best set is 3+ reps under the range; with nothing lighter, an easier variation is suggested. A big step (over 10%) is taken one set at a time: set 1 goes up at 3 reps past the top, or sooner when its reps and rating say it can hold just over half the bottom of the range, and 2 reps later for each try that fell far short. first_sets holds the sets already on the next load, load_lb the others'. The next set follows once those reach the bottom of the range. one_more is the set, from 0, that goes for one more rep. A reps-only lift whose every set is 5 or more reps past the top leads with adding weight. A dumbbell step over a quarter of the load points the lifter to their gym's dumbbell steps.",
   "cases": [
     {
       "name": "double: every set at the top, at target RPE → add the step",
@@ -1394,7 +1394,7 @@
       }
     },
     {
-      "name": "double: bodyweight pull-ups logged as reps add reps, not load",
+      "name": "double: bodyweight pull-ups logged as reps add a rep to one set, not load",
       "input": {
         "rule": {
           "kind": "double"
@@ -1446,8 +1446,9 @@
         "load_lb": 0,
         "decision": "add_reps",
         "sets_delta": 0,
-        "because": "Hit 10, 10, 10. Aim for 11 on every set, or add weight when you want it.",
-        "rule_applied": "double"
+        "because": "Hit 10, 10, 10. Next, one more rep on set 1, or add weight.",
+        "rule_applied": "double",
+        "one_more": 0
       }
     },
     {
@@ -3274,12 +3275,13 @@
         "load_lb": 20,
         "decision": "add_reps",
         "sets_delta": 0,
-        "because": "Hit 12, 12, 12. Aim for 14 before adding 5 lb.",
+        "one_more": 0,
+        "because": "Hit 12, 12, 12. Aim for 15 on set 1 to try 25 lb.",
         "rule_applied": "double"
       }
     },
     {
-      "name": "big step: two reps past the top earns the dumbbell step",
+      "name": "big step: two reps past the top is not yet enough for set 1",
       "input": {
         "rule": {
           "kind": "double"
@@ -3333,10 +3335,11 @@
         "current_load_lb": 20
       },
       "expected": {
-        "load_lb": 25,
-        "decision": "add_load",
+        "load_lb": 20,
+        "decision": "add_reps",
         "sets_delta": 0,
-        "because": "Hit 14, 14, 14. Adding 5 lb.",
+        "one_more": 0,
+        "because": "Hit 14, 14, 14. Aim for 15 on set 1 to try 25 lb.",
         "rule_applied": "double"
       }
     },
@@ -8149,7 +8152,7 @@
           }
         ],
         "current_load_lb": 225,
-        "pace_pct_per_week": 4.0
+        "pace_pct_per_week": 4
       },
       "expected": {
         "load_lb": 230,
@@ -8245,7 +8248,7 @@
       }
     },
     {
-      "name": "double: a dumbbell 3 or more reps under the range 3 times, no reps gained, steps down to the next dumbbell",
+      "name": "double: a dumbbell 3 or more reps under the range 3 times, no reps gained, keeps set 1 and eases the rest",
       "input": {
         "rule": {
           "kind": "double"
@@ -8347,8 +8350,16 @@
         "load_lb": 10,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "Under 12 3 times at 15. Dropping to 10.",
-        "rule_applied": "double"
+        "because": "Hit 9, 8, 8. Set 1 stays at 15 lb, the rest go to 10.",
+        "rule_applied": "double",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 15,
+          "reps": {
+            "min": 7,
+            "max": 12
+          }
+        }
       }
     },
     {
@@ -8673,7 +8684,7 @@
       }
     },
     {
-      "name": "double: a big dumbbell step that missed before waits for 4 reps past the top",
+      "name": "big step: a try that still got 7 reps doesn't make set 1 wait longer",
       "input": {
         "rule": {
           "kind": "double"
@@ -8821,7 +8832,8 @@
         "load_lb": 20,
         "decision": "add_reps",
         "sets_delta": 0,
-        "because": "Hit 14, 14, 14. Aim for 16 before adding 5 lb.",
+        "one_more": 0,
+        "because": "Hit 14, 14, 14. Aim for 15 on set 1 to try 25 lb.",
         "rule_applied": "double"
       }
     },
@@ -8987,7 +8999,8 @@
         "decision": "add_reps",
         "sets_delta": 0,
         "because": "Hit 15, 15, 16, well past 10. Add weight next time, or aim for 16.",
-        "rule_applied": "double"
+        "rule_applied": "double",
+        "one_more": 0
       }
     },
     {
@@ -9047,7 +9060,8 @@
         "load_lb": 10,
         "decision": "add_reps",
         "sets_delta": 0,
-        "because": "Hit 15, 15, 15. Aim for 17 before adding 5 lb, or check your dumbbell steps.",
+        "one_more": 0,
+        "because": "Hit 15, 15, 15. Aim for 18 on set 1 to try 15 lb, or check your dumbbell steps.",
         "rule_applied": "double"
       }
     },
@@ -9117,6 +9131,1339 @@
         "sets_delta": 0,
         "because": "Hit 7, 7, 7, 7 at RPE 9. Same 115 until it's RPE 8.",
         "rule_applied": "double"
+      }
+    },
+    {
+      "name": "one set at a time: three reps past the top sends set 1 up",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "add_load",
+        "because": "Hit 15, 15, 15. Set 1 goes to 20 lb, the rest stay at 15.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: set 1 goes up at the top of the range when its reps say it can",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 45,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 45,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 45,
+                "reps": 8,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 45
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 45,
+        "decision": "add_load",
+        "because": "Hit 8, 8, 8. Set 1 goes to 50 lb, the rest stay at 45.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 50,
+          "reps": {
+            "min": 4,
+            "max": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: set 1 stays up until it reaches the bottom of the range",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 6,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "add_reps",
+        "because": "Set 1 got 6 at 20 lb. Set 2 goes up once it gets 8.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: set 1 at the bottom of the range sends set 2 up",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "add_load",
+        "because": "Set 1 got 8 at 20 lb. Set 2 goes up too.",
+        "first_sets": {
+          "sets": 2,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: sets 1 and 2 at the bottom of the range send every set up",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 9,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 20,
+        "decision": "add_load",
+        "because": "Sets 1 and 2 got 9, 8 at 20 lb. Now every set."
+      }
+    },
+    {
+      "name": "one set at a time: a first set with room to spare sends every set up at once",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 7
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 20,
+        "decision": "add_load",
+        "because": "Set 1 got 8 at 20 lb. Now every set."
+      }
+    },
+    {
+      "name": "one set at a time: a first set far short comes back down",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 2,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "drop",
+        "because": "Set 1 got 2 at 20 lb. Back to 15 on every set to build reps."
+      }
+    },
+    {
+      "name": "one set at a time: a try that fell far short asks for two more reps",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 2,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "add_reps",
+        "one_more": 0,
+        "because": "Hit 15, 15, 15. Aim for 17 on set 1 to try 20 lb, or check your dumbbell steps."
+      }
+    },
+    {
+      "name": "one set at a time: a workout planned at the heavier load and eased partway is not split",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 20
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 20,
+        "decision": "add_reps",
+        "because": "Hit 8, 12, 12. Aim for 12 on every set."
+      }
+    },
+    {
+      "name": "one set at a time: with no planned load, the workout before says every set was heavier",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 10,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 9,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 9,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": null
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 20,
+        "decision": "add_reps",
+        "because": "Hit 8, 12, 12. Aim for 12 on every set."
+      }
+    },
+    {
+      "name": "one set at a time: inside the range, one set adds a rep",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 9
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 14,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 13,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "add_reps",
+        "because": "Hit 14, 13, 12. Next, one more rep on set 2.",
+        "one_more": 1
+      }
+    },
+    {
+      "name": "one set at a time: sets that all felt easy aim for the top together",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 9
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 13,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 13,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 7
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "add_reps",
+        "because": "Hit 13, 13, 12. Aim for 15 on every set."
+      }
+    },
+    {
+      "name": "one set at a time: pull-ups at 7, 6, 6 add a rep to set 2",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "bodyweight"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "bodyweight",
+          "tracking": "reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 6,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 6,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": null
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 0,
+        "decision": "add_reps",
+        "because": "Hit 7, 6, 6. Next, one more rep on set 2.",
+        "one_more": 1
+      }
+    },
+    {
+      "name": "one set at a time: an assisted lift stuck at hard top reps takes less help on set 1",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "assisted",
+            "assist_lb": 55
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "machine",
+          "tracking": "assisted_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-14",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-11",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 10
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 55
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 55,
+        "decision": "add_load",
+        "because": "Hit 10, 10, 10. Set 1 takes 50 lb of help, the rest stay at 55.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 50,
+          "reps": {
+            "min": 4,
+            "max": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: set 1 with less help at the bottom of the range sends set 2 after it",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "assisted",
+            "assist_lb": 55
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "machine",
+          "tracking": "assisted_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 50,
+                "reps": 6,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 55,
+                "reps": 10,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 55
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 55,
+        "decision": "add_load",
+        "because": "Set 1 got 6 with 50 lb of help. Set 2 goes up too.",
+        "first_sets": {
+          "sets": 2,
+          "load_lb": 50,
+          "reps": {
+            "min": 4,
+            "max": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: back from a deload, set 1 is still the heavier one",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 6
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 6
+              }
+            ],
+            "deload": true
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 6,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "hold",
+        "because": "Deload done. Set 1 at 20, the rest at 15.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: back from a deload after set 1 fell far short, every set is light",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 6
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 12,
+                "rpe": 6
+              }
+            ],
+            "deload": true
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 2,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "load_lb": 15,
+        "sets_delta": 0,
+        "decision": "hold",
+        "because": "Deload done. Back to 15.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "one set at a time: far short twice with the rest eased, every set goes to the eased load",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 2,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": 2,
+                "rpe": 10
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 25
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 20,
+        "decision": "drop",
+        "because": "Set 1 got 2 at 25 lb, twice running. Back to 20."
       }
     }
   ]

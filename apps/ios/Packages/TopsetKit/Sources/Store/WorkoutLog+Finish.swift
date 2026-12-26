@@ -117,12 +117,7 @@ extension WorkoutLog {
         let input = loading.paced(
             NextTargetInput(
                 rule: loading.rule,
-                prescription: PrescriptionInput(
-                    sets: exercise.plannedSets,
-                    reps: exercise.repRange,
-                    rpe: exercise.rpeRange,
-                    target: exercise.target
-                ),
+                prescription: Self.plan(of: exercise),
                 loadingType: traits.loadingType,
                 tracking: traits.tracking,
                 history: history,
@@ -158,9 +153,17 @@ extension WorkoutLog {
             lastTime: lastTime,
             plannedSets: exercise.plannedSets,
             rpe: exercise.rpeRange,
-            linear: input.linear
+            linear: input.linear,
+            climb: stats.nextClimb
         )
         return (best, previousBestLb, next)
+    }
+
+    /// The lift's plan, as the progression rule reads it.
+    private static func plan(of exercise: WorkoutExercise) -> PrescriptionInput {
+        PrescriptionInput(
+            sets: exercise.plannedSets, reps: exercise.repRange, rpe: exercise.rpeRange, target: exercise.target,
+            scheme: exercise.scheme == .topBackoff ? .topBackoff : .straight)
     }
 
     /// The lift's stats row, made on its first workout.

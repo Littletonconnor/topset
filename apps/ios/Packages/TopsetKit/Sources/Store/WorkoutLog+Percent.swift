@@ -25,6 +25,7 @@ extension WorkoutLog {
             written.because = opening.because
             written.decision = .hold
             written.isPercent = true
+            written.climb = Climb()
             return written
         }
     }

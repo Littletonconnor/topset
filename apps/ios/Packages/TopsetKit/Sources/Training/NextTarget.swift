@@ -15,6 +15,8 @@ public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
     let fewer = deload.setsDelta == 0 ? "" : " and \(count) \(deload.setsDelta == -1 ? "set" : "sets") fewer"
     let shown = load.map { loadText($0) } ?? "lighter"
     var deloaded = result
+    deloaded.firstSets = nil
+    deloaded.oneMore = nil
     deloaded.loadLb = load
     deloaded.setsDelta = deload.setsDelta
     deloaded.decision = .deload
@@ -33,8 +35,8 @@ enum NextTarget {
             let before = beforeDeload(input)
             var then = input
             then.history = before
-            let earned = before.isEmpty ? nil : baseTarget(then).loadLb
-            return afterDeload(input, applied, earned: earned)
+            let earned = before.isEmpty ? nil : baseTarget(then)
+            return afterDeload(input, applied, before: earned)
         }
         let judged = last.map { DoubleProgression.judgedSets($0, scheme: input.prescription.scheme) } ?? []
         if judged.isEmpty { return firstTime(input, applied) }
@@ -69,7 +71,7 @@ enum NextTarget {
         return input.result(load: nil, .hold, "Same \(what) next time.", applied)
     }
 
-    private static func plannedLoad(_ input: NextTargetInput) -> Double? {
+    static func plannedLoad(_ input: NextTargetInput) -> Double? {
         if let current = input.currentLoadLb { return current }
         switch input.prescription.target {
         case .load(let lb): return lb
@@ -98,8 +100,7 @@ enum NextTarget {
         return Loads.snap(raw, loadingType: input.loadingType, gym: input.gym, mode: .down)
     }
 
-    private static func firstTime(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied) -> NextTargetResult
-    {
+    static func firstTime(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied) -> NextTargetResult {
         // New to this slot, but the lift has an e1RM from elsewhere: say where the load comes from.
         let fromE1rm = e1rmLoad(input)
         if let load = fromE1rm ?? plannedLoad(input) {
@@ -152,56 +153,11 @@ enum NextTarget {
             return input.result(load: load, .hold, "\(loadText(load)) until \(who) sends this week's update.", .ai)
         }
     }
-
-    /// The history from the last session before the deload that has sets to judge; empty with none.
-    private static func beforeDeload(_ input: NextTargetInput) -> [Exposure] {
-        let scheme = input.prescription.scheme
-        guard
-            let index = input.history.firstIndex(where: {
-                !$0.deload && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
-            })
-        else { return [] }
-        return Array(input.history[index...])
-    }
-
-    /// The week after a deload: on to the load the last session before it earned (`earned`, that session's own next
-    /// target) when that is a step forward, else back to the load lifted then, with the reps past the range it had
-    /// reached.
-    private static func afterDeload(
-        _ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied, earned: Double?
-    ) -> NextTargetResult {
-        let scheme = input.prescription.scheme
-        let before = input.history.first {
-            !$0.deload && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
-        }
-        let sets = before.map { DoubleProgression.judgedSets($0, scheme: scheme) } ?? []
-        let lifted =
-            before.map { _ in DoubleProgression.liftedLoad(sets, assisted: input.isAssisted) } ?? plannedLoad(input)
-        guard let lifted else { return firstTime(input, applied) }
-        if let earned, input.isAssisted ? earned < lifted : earned > lifted {
-            return input.result(
-                load: earned, .hold, "Deload done. On to \(loadText(earned)), as earned before it.", applied)
-        }
-        return input.result(load: lifted, .hold, backFromDeload(input, load: lifted, sets: sets), applied)
-    }
-
-    /// What to say after a deload: back to the load before it, and to the reps
-    /// past the top of the range that every set had reached. A bodyweight lift
-    /// logged as reps has no load to name, only reps.
-    private static func backFromDeload(_ input: NextTargetInput, load: Double, sets: [SetInput]) -> String {
-        let top = input.prescription.reps?.max
-        let fewest = sets.map { $0.reps ?? 0 }.min() ?? 0
-        if input.tracking == .reps, load == 0, let top {
-            return "Deload done. Aim for \(decimalText(Swift.max(Double(fewest), top))) on every set."
-        }
-        guard let top, Double(fewest) > top else { return "Deload done. Back to \(loadText(load))." }
-        return "Deload done. Back to \(loadText(load)). Aim for \(fewest) on every set."
-    }
 }
 
 extension NextTargetInput {
     /// The result for this slot: its prescribed reps and the load, with the reason clipped to one line.
-    fileprivate func result(
+    func result(
         load: Double?,
         _ decision: NextTargetResult.Decision,
         _ because: String,

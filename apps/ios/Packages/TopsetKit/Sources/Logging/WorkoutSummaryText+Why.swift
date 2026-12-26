@@ -23,7 +23,7 @@ extension WorkoutSummaryText {
     static func change(_ next: WorkoutResult.NextTime) -> Change? {
         guard next.measure == nil, !assisted(next), !bodyweightOnly(next), let load = next.loadLb else { return nil }
         guard let today = judged(next).compactMap(\.loadLb).max() else { return nil }
-        let diff = load - today
+        let diff = climbed(next) ?? load - today
         guard loadText(abs(diff)) != "0" else { return .same }
         return diff > 0 ? .up(loadLabel(diff)) : .down(loadLabel(-diff))
     }
@@ -31,7 +31,7 @@ extension WorkoutSummaryText {
     /// Today against the plan: "3 of 4 sets done.", "All 3 sets at 7, under the 8–10 range."
     static func why(_ next: WorkoutResult.NextTime, effort scale: EffortScale = .rpe) -> String {
         let because = scale.reworded(next.because)
-        if next.isPercent { return because }
+        if next.isPercent || next.climb != Climb() { return climbingWhy(next) ?? because }
         // Held by the rule, yet heavier than today: the first workout after a
         // deload, which only the rule's own line explains.
         if next.decision == .hold, case .up = change(next) { return because }
@@ -61,6 +61,12 @@ extension WorkoutSummaryText {
     /// What earns the next jump, or what comes after one: "To add weight",
     /// "All 4 sets at 6 reps, RPE 8 or easier." Nil when there's nothing to add.
     static func goal(_ next: WorkoutResult.NextTime, effort scale: EffortScale = .rpe) -> Goal? {
+        if next.climb != Climb() { return climbingGoal(next, effort: scale) }
+        return plainGoal(next, effort: scale)
+    }
+
+    /// The goal of a lift whose sets move together.
+    private static func plainGoal(_ next: WorkoutResult.NextTime, effort scale: EffortScale) -> Goal? {
         guard next.measure == nil, !next.isPercent, !assisted(next), let range = next.reps, (next.loadLb ?? 0) > 0
         else { return nil }
         // A new lifter's barbell lift adds weight at the bottom of its range.
@@ -106,11 +112,11 @@ extension WorkoutSummaryText {
     }
 
     /// The sets the rule judges: working sets with reps.
-    private static func judged(_ next: WorkoutResult.NextTime) -> [SetInput] {
+    static func judged(_ next: WorkoutResult.NextTime) -> [SetInput] {
         next.sets.filter { ($0.type == .working || $0.type == .failure) && $0.reps != nil }
     }
 
-    private static func assisted(_ next: WorkoutResult.NextTime) -> Bool {
+    static func assisted(_ next: WorkoutResult.NextTime) -> Bool {
         next.columns?.columns.contains(.load(.assist)) ?? false
     }
 
@@ -122,7 +128,7 @@ extension WorkoutSummaryText {
         return "\(everySet(reps.count)) at \(first), \(tail)."
     }
 
-    private static func everySet(_ count: Int) -> String {
+    static func everySet(_ count: Int) -> String {
         switch count {
         case 1: "Your set"
         case 2: "Both sets"

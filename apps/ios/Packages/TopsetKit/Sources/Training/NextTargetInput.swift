@@ -208,6 +208,10 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
 
     public var loadLb: Double?
     public var reps: Bounds?
+    /// The first sets when they take the next load before the others; `loadLb` is then the others'.
+    public var firstSets: FirstSets?
+    /// The set that goes for one more rep than last time, from 0, when reps grow one set at a time.
+    public var oneMore: Int?
     /// Seconds per set, for types with time. Nil for rep-based types.
     public var seconds: Bounds?
     /// Metres per set, for types with distance. Nil for rep-based types.
@@ -228,7 +232,9 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
         setsDelta: Int = 0,
         decision: Decision,
         because: String,
-        ruleApplied: RuleApplied
+        ruleApplied: RuleApplied,
+        firstSets: FirstSets? = nil,
+        oneMore: Int? = nil
     ) {
         self.loadLb = loadLb
         self.reps = reps
@@ -238,6 +244,8 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
         self.decision = decision
         self.because = because
         self.ruleApplied = ruleApplied
+        self.firstSets = firstSets
+        self.oneMore = oneMore
     }
 }
 

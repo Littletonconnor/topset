@@ -41,6 +41,29 @@ extension ProgramBookTests {
         #expect(lift.targetReason == "Set for 10\u{2013}14 reps, from your 25 × 8 last time.")
     }
 
+    @Test("a small lift opens with set 1 a step heavier and the rest where they were")
+    func firstSetHeavier() throws {
+        curled(at: Bounds(min: 10, max: 14))
+        let stats = try #require(ExerciseStatsQuery.stats(for: Self.curl, in: container.mainContext))
+        stats.nextClimb = Climb(firstSets: FirstSets(sets: 1, loadLb: 30, reps: Bounds(min: 6, max: 10)))
+        let (_, day) = try curlDay()
+        let workout = WorkoutLog(context: container.mainContext).start(day, for: nil)
+        let lift = try #require(workout.orderedExercises.first)
+        #expect(lift.orderedSets.first?.loadLb == 30 && lift.orderedSets.first?.reps == 6)
+        #expect(lift.orderedSets.dropFirst().allSatisfy { $0.loadLb == 25 && $0.reps == 10 })
+        #expect(lift.targetLoadLb == 25)
+    }
+
+    @Test("another rep range today drops the heavier first set with the rest of the old target")
+    func newRangeDropsTheClimb() throws {
+        curled(at: Bounds(min: 6, max: 8))
+        let stats = try #require(ExerciseStatsQuery.stats(for: Self.curl, in: container.mainContext))
+        stats.nextClimb = Climb(firstSets: FirstSets(sets: 1, loadLb: 30, reps: Bounds(min: 4, max: 6)))
+        let (_, day) = try curlDay()
+        let workout = WorkoutLog(context: container.mainContext).start(day, for: nil)
+        #expect(workout.orderedExercises.first?.orderedSets.allSatisfy { $0.loadLb == 20 } == true)
+    }
+
     @Test("a lift that fell short of the same range keeps its weight and aims for the bottom of it")
     func aimsForTheRange() throws {
         curled(at: Bounds(min: 10, max: 14))

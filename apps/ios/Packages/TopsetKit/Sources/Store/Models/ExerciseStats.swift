@@ -15,6 +15,13 @@ public final class ExerciseStats {
     public var nextRepsMin: Double?
     public var nextRepsMax: Double?
     public var nextSets: Int
+    /// The first sets that go a step heavier than `nextLoadLb`: how many, at what load, for how many reps.
+    var nextFirstSets: Int?
+    var nextFirstLoadLb: Double?
+    var nextFirstRepsMin: Double?
+    var nextFirstRepsMax: Double?
+    /// The set that aims for one more rep, counted from 0.
+    var nextOneMore: Int?
     /// The next time and distance, for holds, carries and cardio.
     public var nextSecondsMin: Double?
     public var nextSecondsMax: Double?
@@ -63,6 +70,25 @@ public final class ExerciseStats {
         return Bounds(min: nextRepsMin, max: nextRepsMax)
     }
 
+    /// The sets that differ from the rest next time, on a lift that climbs one set at a time.
+    public var nextClimb: Climb {
+        get {
+            guard let nextFirstSets, let nextFirstLoadLb, let nextFirstRepsMin, let nextFirstRepsMax else {
+                return Climb(oneMore: nextOneMore)
+            }
+            let reps = Bounds(min: nextFirstRepsMin, max: nextFirstRepsMax)
+            return Climb(
+                firstSets: FirstSets(sets: nextFirstSets, loadLb: nextFirstLoadLb, reps: reps), oneMore: nextOneMore)
+        }
+        set {
+            nextFirstSets = newValue.firstSets?.sets
+            nextFirstLoadLb = newValue.firstSets?.loadLb
+            nextFirstRepsMin = newValue.firstSets?.reps.min
+            nextFirstRepsMax = newValue.firstSets?.reps.max
+            nextOneMore = newValue.oneMore
+        }
+    }
+
     /// The next time and distance, or nil for a lift counted in reps.
     public var nextMeasure: MeasureRange? {
         let seconds = nextSecondsMin.map { Bounds(min: $0, max: nextSecondsMax ?? $0) }
@@ -99,6 +125,7 @@ public final class ExerciseStats {
         nextLoadLb = nil
         nextRepsMin = nil
         nextRepsMax = nil
+        nextClimb = Climb()
         nextSecondsMin = nil
         nextSecondsMax = nil
         nextMetresMin = nil
@@ -119,6 +146,7 @@ public final class ExerciseStats {
         nextLoadLb = target.loadLb
         nextRepsMin = target.reps?.min
         nextRepsMax = target.reps?.max
+        nextClimb = Climb(firstSets: target.firstSets, oneMore: target.oneMore)
         nextSecondsMin = target.seconds?.min
         nextSecondsMax = target.seconds?.max
         nextMetresMin = target.distanceM?.min

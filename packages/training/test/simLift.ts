@@ -5,15 +5,14 @@ import { nextSetLoad } from "../src/progression/inSession.ts";
 import { historyPace } from "../src/progression/pace.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import { offDayOffer } from "../src/progression/sessionStart.ts";
-import type { NextTargetResult, ProgressionRule } from "../src/progression/types.ts";
+import type { FirstSets, NextTargetResult, ProgressionRule } from "../src/progression/types.ts";
 import type { SetInput } from "../src/types.ts";
 import { DELOAD } from "./simProgram.ts";
-import { liftSet } from "./simLifter.ts";
+import { liftOnce, planSets } from "./simPlan.ts";
+import type { Plan } from "./simPlan.ts";
 import { recordNextTarget, recordOffDay, recordSetToSet } from "./simRecord.ts";
 import { capacity, ideal, startLoad, suggested, warmups } from "./simSession.ts";
 import type { LiftLog, LiftMemory, SessionContext } from "./simSession.ts";
-
-const FATIGUE_PER_SET = 0.02;
 
 interface Running {
   load: number;
@@ -92,27 +91,24 @@ function lighterDay(context: SessionContext, run: Running, set: SetInput): void 
   }
 }
 
-/** The reps the lifter aims for: the top of the range, or more when Topset's reason asks ("Aim for 12"). */
-function aim(context: SessionContext, memory: LiftMemory): { min: number; max: number } {
-  const reps = context.slot.prescription.reps ?? { min: 8, max: 8 };
-  const asked = Number(/Aim for (\d+)/.exec(memory.next?.because ?? "")?.[1] ?? 0);
-  return { min: reps.min, max: Math.max(reps.max, asked) };
+/** The first sets that go heavier, as Topset planned them; the rest move from set to set. */
+function heavierSets(context: SessionContext, first: FirstSets, { run, count }: { run: Running; count: number }): void {
+  for (let i = 0; i < Math.min(first.sets, count); i += 1) {
+    const { set, trueRpe } = liftOnce(context, first, i);
+    run.sets.push(set);
+    run.firstTrueRpe ||= trueRpe;
+  }
 }
 
-function workingSets(context: SessionContext, start: number, reps: { min: number; max: number }): Running {
-  const { persona, slot, random, exercise } = context;
-  const count = slot.prescription.sets + (context.deload ? DELOAD.sets_delta : 0);
+function workingSets(context: SessionContext, { start, reps, first }: Plan): Running {
+  const count = context.slot.prescription.sets + (context.deload ? DELOAD.sets_delta : 0);
   const run: Running = { load: start, adjustments: 0, settled: false, aim: null, firstTrueRpe: 0, moves: [], sets: [] };
-  for (let i = 0; i < count; i += 1) {
-    const attempt = {
-      load_lb: run.load,
-      reps: { min: reps.min, max: run.aim ?? reps.max },
-      rpe: slot.prescription.rpe,
-      e1rm: context.e1rm * (1 - FATIGUE_PER_SET * i),
-      tracking: exercise.tracking,
-      bodyweight: persona.bodyweight_lb,
-    };
-    const { set, trueRpe } = liftSet(persona, attempt, random);
+  if (first !== null) {
+    heavierSets(context, first, { run, count });
+  }
+  for (let i = run.sets.length; i < count; i += 1) {
+    const { min, max } = reps(i);
+    const { set, trueRpe } = liftOnce(context, { load_lb: run.load, reps: { min, max: run.aim ?? max } }, i);
     run.sets.push(set);
     const before = run.moves.length;
     moveNextSet(context, run, set);
@@ -170,7 +166,7 @@ export function runLift(context: SessionContext, memory: LiftMemory): LiftLog {
   const guess = suggested(context);
   const { planned, start, layoff } = startLoad(context, memory);
   const warm = warmups(context, start);
-  const run = workingSets(context, start, aim(context, memory));
+  const run = workingSets(context, planSets(context, memory, { start, planned }));
   const warmSets = warm.map((w): SetInput => ({ type: "warmup", load_lb: w.load_lb, reps: w.reps, rpe: null }));
   memory.history.unshift({ local_date: context.date, sets: [...warmSets, ...run.sets], deload: context.deload });
   const result = next(context, memory, { planned, start });

@@ -123,7 +123,7 @@ function timeOrDistance(input: NextTargetInput, applied: Applied): NextTargetRes
 /** The week after a deload, from what the last session before it earned, judged as it was then. */
 function fromDeload(input: NextTargetInput, applied: Applied): NextTargetResult {
   const before = beforeDeload(input);
-  const earned = before.length === 0 ? null : baseTarget({ ...input, history: before }).load_lb;
+  const earned = before.length === 0 ? null : baseTarget({ ...input, history: before });
   return afterDeload(input, applied, earned) ?? firstTime(input, applied);
 }
 
@@ -182,6 +182,8 @@ export function nextTarget(input: NextTargetInput): NextTargetResult {
   const shown = load === null ? "lighter" : loadText(load);
   return {
     ...result,
+    first_sets: undefined,
+    one_more: undefined,
     load_lb: load,
     sets_delta: deload.sets_delta,
     decision: "deload",
