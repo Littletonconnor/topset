@@ -39,7 +39,9 @@ extension SyncEngine {
     func pullFriends(using api: TopsetAPI, now: Date) async throws {
         let state = friendsState()
         async let challenges = api.challenges()
-        let tab = try await api.friends()
+        var tab = try await api.friends()
+        // Stopping goes up after this read or fails for now: the week with friends stays gone meanwhile.
+        if waiting(.leaveProgram) { tab.together = nil }
         state.apply(tab, at: now)
         takeChallenges(try await challenges, into: state)
         // The server makes the link on a profile, which goes up once setup's first questions are answered;

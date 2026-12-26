@@ -105,11 +105,17 @@ public enum AppNotifications {
     /// Reminds the lifter of a workout still open hours after it started;
     /// moved on with each set, and taken back when it ends.
     public static func followWorkout(_ message: Message?, lastActivity: Date?, enabled: Bool, now: Date = .now) {
-        center?.removePendingNotificationRequests(withIdentifiers: [stillRunningID])
-        guard enabled, let message, let lastActivity else { return }
-        let fireIn = lastActivity.addingTimeInterval(stillRunningAfter).timeIntervalSince(now)
-        post(message, id: stillRunningID, after: max(60, fireIn))
+        // Runs with every set logged, and iOS answers each call from another
+        // process: in turn off the main thread, so the tap never waits on it.
+        queue.async {
+            center?.removePendingNotificationRequests(withIdentifiers: [stillRunningID])
+            guard enabled, let message, let lastActivity else { return }
+            let fireIn = lastActivity.addingTimeInterval(stillRunningAfter).timeIntervalSince(now)
+            post(message, id: stillRunningID, after: max(60, fireIn))
+        }
     }
+
+    private static let queue = DispatchQueue(label: "app.topset.notifications", qos: .userInitiated)
 
     /// Schedules (or takes back) Sunday 6 PM's summary with this week's numbers.
     public static func scheduleWeekly(_ message: Message, enabled: Bool) {

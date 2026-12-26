@@ -40,7 +40,7 @@ public struct LiftScene: View {
             let name = ExerciseIconMap.drawing(for: exerciseID)
             let layout = LiftSceneLayout(
                 size: proxy.size, across: across, share: share, clear: clear, tallest: tallest,
-                rise: play?.motion.rise(feet: DrawingFeet.height(of: name)) ?? 0,
+                room: play?.motion.room(feet: DrawingFeet.height(of: name)),
                 place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
             ZStack(alignment: .topLeading) {
                 Landscape(light: light, layout: layout, leading: leading)
@@ -103,6 +103,16 @@ enum ScenePlace: Equatable {
     private static let classes: Set = ["hiit-class", "dance-class", "mixed-cardio", "step-aerobics"]
 }
 
+/// How far a moving lifter and the weight go, in sides of the drawing.
+nonisolated struct LiftRoom: Equatable {
+    /// Above the drawing's feet, and below them.
+    let rise: CGFloat
+    let sink: CGFloat
+    /// From the drawing's left edge.
+    let left: CGFloat
+    let right: CGFloat
+}
+
 /// Where everything in the scene goes.
 struct LiftSceneLayout: Equatable {
     let size: CGSize
@@ -112,8 +122,8 @@ struct LiftSceneLayout: Equatable {
     var clear: CGFloat = 0
     /// The most the drawing grows to.
     var tallest: CGFloat = .infinity
-    /// How far above their feet a moving lifter reaches, in sides of the drawing; 0 for one who stays still.
-    var rise: CGFloat = 0
+    /// The room a moving lifter needs. Nil for one who stays still.
+    var room: LiftRoom?
     var place = ScenePlace.land
     var leading = LeadingLand.hills
 
@@ -132,7 +142,8 @@ struct LiftSceneLayout: Equatable {
     var figure: CGFloat {
         min(
             size.height * share, size.width * 0.8, tallest, clear > 0 ? ground * 0.9 : .infinity,
-            rise > 0 ? (ground - Space.s2) / rise : .infinity)
+            room.map { (ground - Space.s2) / ($0.rise + $0.sink) } ?? .infinity,
+            room.map { (size.width * (1 - Self.words) - Space.s1) / ($0.right - $0.left) } ?? .infinity)
     }
     /// Where the lifter's feet are.
     var ground: CGFloat { min(size.height * (hasDeepFloor ? 0.89 : 0.93), size.height - clear) }
@@ -140,9 +151,15 @@ struct LiftSceneLayout: Equatable {
     var floor: CGFloat { hasDeepFloor ? ground - size.height * 0.09 : size.height * 0.86 }
 
     /// Moves the drawing so its lowest line, `feet` of the way down it, is on the ground.
+    /// A lift that goes lower than that starts in the air, and one that reaches past the edge starts further in.
     func place(feet: CGFloat) -> CGSize {
-        CGSize(width: size.width * across - figure / 2, height: ground - figure * feet)
+        let middle = size.width * across - figure / 2
+        let inside = room.map { size.width - Space.s1 - figure * $0.right } ?? .infinity
+        return CGSize(width: min(middle, inside), height: ground - figure * (feet + (room?.sink ?? 0)))
     }
+
+    /// How much of the width a lifter who stands beside the words leaves them.
+    static let words: CGFloat = 0.4
 
     /// The plate in the sky, right behind the lifter and as tall as they are.
     var sun: CGRect {

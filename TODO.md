@@ -55,6 +55,11 @@ named, or tell any thread.
 
 On the next TestFlight build.
 
+- [ ] 🙋 **Train a program with a friend** (since 26 Dec; thread "Design training
+      a program with friends"): on your program's page tap Train with a friend
+      and send the link to someone with Topset. Once they start it, open the
+      line under Start on Train: a pin each, and a tap on a plate shows that
+      workout lift by lift. Say if a name on a plate is hard to read.
 - [ ] 🙋 **The first-day guide** (since 23 Dec; thread "Build a first
       sign-in guide"): open You › Guide › Practice the basics and go through
       every page, then read a few topics. Say if a card covers what it points
@@ -303,7 +308,7 @@ progression, calibration and warm-ups.
 
 **Friends and health**
 
-- [ ] 🤖 A program shared as a link a friend can open and start, and the same
+- [x] 🤖 A program shared as a link a friend can open and start, and the same
       program run together.
 - [x] 🤖 One weekly answer across lifting, cardio, sleep and body weight:
       one thing to change on Monday, or nothing. See it with `pnpm ios:run

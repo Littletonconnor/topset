@@ -34,7 +34,8 @@ public struct HomeScreen: View {
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
     @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
-    @Query var health: [BodyMetric]
+    /// The day of sleep, HRV or weight saved last: a new one means Home's numbers may have moved.
+    @Query(HomeData.latestHealth()) var latestHealth: [BodyMetric]
     @Query var goals: [LifterGoal]
     @Query(sort: \HomeInsight.updatedAt, order: .reverse) var insights: [HomeInsight]
     @Query var layouts: [HomeLayoutState]
@@ -144,7 +145,6 @@ public struct HomeScreen: View {
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
         _recent = Query(WorkoutQuery.completed(in: twelveWeeks))
-        _health = Query(HomeData.healthDays(endingOn: now))
     }
 
     /// Today's cards, top to bottom, exactly the phone's width.

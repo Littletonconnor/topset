@@ -172,7 +172,7 @@ extension LiveWorkoutScreen {
     /// Which lifts are still finding their weight and each lift's best so
     /// far, read once when the lifts change, so a tap never waits on a fetch.
     func loadCalibration() {
-        calibrations = log.unsureLifts(in: workout)
+        calibrations = log.readingOnce(openingReads ?? FirstLoadReads()).unsureLifts(in: workout)
         gym = log.gym
         let exercises = workout.orderedExercises
         let ids = Set(exercises.map(\.exerciseID))
@@ -187,5 +187,12 @@ extension LiveWorkoutScreen {
             open = first.id
         }
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
+    }
+
+    /// The same lifts read through the lifter's rating offset, once it is
+    /// learned: the sessions read as the workout opened, judged again.
+    func readThroughOffset() {
+        calibrations = log.readingOnce(openingReads ?? FirstLoadReads()).unsureLifts(in: workout)
+        openingReads = nil
     }
 }

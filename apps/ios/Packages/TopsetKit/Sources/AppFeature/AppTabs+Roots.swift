@@ -29,7 +29,11 @@ extension AppTabs {
     private var friendsSection: FriendsHomeSection {
         FriendsHomeSection(
             sync: sync, onSignIn: { sheet = .signIn }, onTrackRun: { open(ProgramsRoute.trackRun) },
-            onStartWorkout: { open(HomeRoute.startWorkout) })
+            onStartWorkout: { open(HomeRoute.startWorkout) }, onStartDay: { open(ProgramsRoute.startDay($0)) })
+    }
+
+    private var togetherPage: TogetherScreen {
+        TogetherScreen(sync: sync) { open(ProgramsRoute.startDay($0)) }
     }
 
     /// A friend's lift, which is laid out as the lifter's own is in History.
@@ -42,8 +46,10 @@ extension AppTabs {
         inputs.programStart = programStart?.id
         inputs.programWeek = programWeek
         return SteadyTab(inputs: inputs) {
-            ProgramsScreen(newProgram: $programStart, openWeek: $programWeek, onRoute: open)
-                .pageWidth()
+            ProgramsScreen(
+                newProgram: $programStart, openWeek: $programWeek, together: { AnyView(togetherPage) }, onRoute: open
+            )
+            .pageWidth()
         }
     }
 

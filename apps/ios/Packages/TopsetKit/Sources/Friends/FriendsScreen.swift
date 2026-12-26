@@ -16,6 +16,8 @@ public struct FriendsScreen: View {
     @Environment(\.modelContext) var context
     @Query private var states: [FriendsState]
     @State private var adding = false
+    /// The running program's week with the friends on it.
+    @State private var together: TogetherWeek?
     /// The lifter's own training this week.
     @State private var own = OwnWeek()
     /// Each friend's three months in dots.
@@ -74,6 +76,7 @@ public struct FriendsScreen: View {
 
     private func readOwn() {
         own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty)
+        together = TogetherWeek.read(in: context)
         dots = DotWeeks.all(states.first?.tab.people ?? [], monday: FriendsWeek.monday())
     }
 
@@ -107,6 +110,7 @@ public struct FriendsScreen: View {
             }
         }
         RanWithAsksSection(asks: state.runsTogether.asks, colors: week.colors, sync: sync)
+        if let together { TogetherCard(week: together) }
         ChallengesSection(
             races: races.filter { $0.stage != .asked },
             older: (challenges.running + challenges.invites).filter { Race.Kind($0.kind) == nil },
