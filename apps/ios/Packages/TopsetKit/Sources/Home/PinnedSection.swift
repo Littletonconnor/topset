@@ -55,14 +55,12 @@ struct PinnedActions {
     let edit: () -> Void
 }
 
-/// One pinned item at full width: a widget, a stack paging sideways, or a finding.
+/// One pinned item at full width: a widget, a stack one under another, or a finding.
 struct PinnedItemView: View {
     let item: HomeItemRecord
     let data: HomeData
     let content: PinnedContent
     let actions: PinnedActions
-    /// A stack's pages grow with the text, as each card does.
-    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     var body: some View {
         switch item {
@@ -70,15 +68,13 @@ struct PinnedItemView: View {
             WidgetView(
                 widget: widget, size: Self.width(size), data: data, onRoute: actions.route, onSetGoal: actions.setGoal)
         case .stack(_, let size, let widgets):
-            TabView {
+            VStack(spacing: Space.s3) {
                 ForEach(Array(widgets.enumerated()), id: \.offset) { _, widget in
                     WidgetView(
                         widget: widget, size: Self.width(size), data: data, onRoute: actions.route,
                         onSetGoal: actions.setGoal)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: WidgetSizeClass(Self.width(size)).height(scaled: textScale))
         case .insight(_, _, let insightID):
             if let insight = content.pinned[insightID.rawValue], let record = insight.record {
                 InsightCard(

@@ -47,7 +47,7 @@ struct MonthDaysTests {
         #expect(november.days.allSatisfy { !$0.isFuture && !$0.isToday })
     }
 
-    @Test("compares with last month, and says nothing when last month had no training")
+    @Test("compares with the same days of last month, and says nothing when last month had no training")
     func comparison() {
         func month(_ back: Int, _ days: [Int]) -> MonthDays {
             let month = back == 0 ? 12 : 11
@@ -56,8 +56,10 @@ struct MonthDaysTests {
         }
         let december = month(0, [1, 2, 3])
         #expect(MonthDays.comparison(this: december, last: month(1, [])) == nil)
-        #expect(MonthDays.comparison(this: december, last: month(1, [4])) == "2 more than Nov")
-        #expect(MonthDays.comparison(this: december, last: month(1, [4, 5, 6])) == "Same as Nov")
-        #expect(MonthDays.comparison(this: december, last: month(1, [4, 5, 6, 7])) == "4 in all of Nov")
+        #expect(MonthDays.comparison(this: december, last: month(1, [4])) == "2 ahead of November")
+        #expect(MonthDays.comparison(this: december, last: month(1, [4, 5, 6])) == "Same as November by now")
+        #expect(MonthDays.comparison(this: december, last: month(1, [4, 5, 6, 7])) == "1 behind November")
+        // Days of last month later than today don't count against this one.
+        #expect(MonthDays.comparison(this: december, last: month(1, [4, 20, 21, 22])) == "2 ahead of November")
     }
 }

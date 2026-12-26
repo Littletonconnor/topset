@@ -55,6 +55,10 @@ named, or tell any thread.
 
 On the next TestFlight build.
 
+- [ ] 🙋 **The pinned cards** (since 26 Dec; thread "Redesign the pinned
+      widgets"): on Today open See all and look at each card, then Edit and add
+      the ones you haven't pinned. Say if a number is hard to read over its
+      picture, or if a picture doesn't say what its number does.
 - [ ] 🙋 **Train a program with a friend** (since 26 Dec; thread "Design training
       a program with friends"): on your program's page tap Train with a friend
       and send the link to someone with Topset. Once they start it, open the

@@ -59,7 +59,7 @@ struct PinnedNumber: Identifiable, Equatable {
         if asks, let behind {
             title = String(
                 localized:
-                    "\(behind.group) \(VolumeBar.whole(behind.sets)), aim for \(VolumeBar.whole(behind.target))")
+                    "\(behind.group) \(VolumeRow.whole(behind.sets)), aim for \(VolumeRow.whole(behind.target))")
             picture = .meter(behind.sets / max(behind.target, 1))
         }
         return PinnedNumber(
