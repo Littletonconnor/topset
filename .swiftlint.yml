@@ -99,6 +99,13 @@ custom_rules:
     regex: "makeContainer\\([^\\n]*\\)\\.mainContext"
     message: "Nothing keeps this container, so SwiftData crashes on the context's first use. Hold it: let container = try TopsetStore.makeContainer(...), then container.mainContext."
     severity: error
+  shape_off_main:
+    name: "Shape tied to the main actor"
+    regex: "(?<!nonisolated )(?<!nonisolated private )(?<!nonisolated public )\\bstruct \\w+(<[^>\\n]*>)?\\s*:[^{\\n]*\\b(Shape|InsettableShape)\\b"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "SwiftUI draws a shape off the main thread, and only a Mac says that this one can't leave it. Write nonisolated struct."
+    severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
     regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("
@@ -231,9 +238,9 @@ custom_rules:
     regex: "\\bProgressView\\b(?!\\(\\s*timerInterval:)|\\bStackLoader\\b"
     match_kinds: [identifier]
     # The named exceptions, each a wait that only the server can answer: signing in
-    # (no account opens offline) and opening a friend's link (who it belongs to is on the server).
+    # (no account opens offline) and opening a friend's link or their program's (what is behind it is on the server).
     excluded:
-      - "apps/ios/Packages/TopsetKit/Sources/(Onboarding/(SignInButtons|CodeScreen)|Friends/FriendInviteSheet)\\.swift"
+      - "apps/ios/Packages/TopsetKit/Sources/(Onboarding/(SignInButtons|CodeScreen)|Friends/FriendInviteSheet|Programs/SharedProgramSheet)\\.swift"
     included:
       - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals|Widgets)/"
     message: "Features show no spinners: the screen updates from the local write. Signing in and opening a friend link are the exceptions, each named in this rule; a system countdown (ProgressView(timerInterval:)) is not a spinner."

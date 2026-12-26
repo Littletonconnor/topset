@@ -8,7 +8,9 @@ import {
   listCustomExercises,
   saveCustomExercise,
 } from "../src/services/customExercises.ts";
+import { getSharedProgram, leaveProgramFriends, putProgramLink } from "../src/services/friendPrograms.ts";
 import { listPrograms } from "../src/services/programList.ts";
+import { getActiveProgram } from "../src/services/programs.ts";
 import { saveProgram } from "../src/services/programUpload.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
@@ -64,5 +66,22 @@ describe("programs and custom exercises", () => {
     expect(await deleteCustomExercise(database.deps, ana, exercise.id)).toBe(false);
     expect((await listCustomExercises(database.deps, ana)).map((row) => row.id)).not.toContain(exercise.id);
     expect((await exerciseNames(database.deps, ana, [exercise.id])).get(exercise.id)).toBe("Ana's Curl");
+  });
+
+  it("links a shared program id to the caller's own copy, and stops only their own links", async () => {
+    // Ana and Ben hold the same seeded program id, so a link by that id must read its sender's row.
+    const found = await getActiveProgram(database.deps, ana);
+    const programId = found?.program.id;
+    if (programId === undefined) {
+      throw new Error("week3 seeds an active program");
+    }
+    expect(await putProgramLink(database.deps, ana, { programId, code: "ANAANAANA1" })).toBeNull();
+    expect(await putProgramLink(database.deps, ben, { programId, code: "BENBENBEN1" })).toBeNull();
+    await leaveProgramFriends(database.deps, ben, programId);
+    expect(await getSharedProgram(database.deps, ben, "ANAANAANA1")).toMatchObject({
+      display_name: "Ana",
+      own_program_id: null,
+    });
+    expect(await getSharedProgram(database.deps, ana, "BENBENBEN1")).toMatchObject({ error: { code: "not_found" } });
   });
 });

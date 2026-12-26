@@ -22,6 +22,14 @@ struct SleepNightsTests {
         #expect(SleepNights.minutes(asleep: [night], calendar: calendar) == ["2026-12-11": 450])
     }
 
+    @Test("a night begins with its first sleep, whichever device saw it")
+    func starts() {
+        let watch = DateInterval(start: at(10, 23, 20), end: at(11, 6))
+        let phone = DateInterval(start: at(11, 0), end: at(11, 7))
+        #expect(
+            SleepNights.starts(asleep: [phone, watch], calendar: calendar) == ["2026-12-11": at(10, 23, 20)])
+    }
+
     @Test("the Watch and the phone recording the same night count it once")
     func overlap() {
         let watch = DateInterval(start: at(10, 23), end: at(11, 6))

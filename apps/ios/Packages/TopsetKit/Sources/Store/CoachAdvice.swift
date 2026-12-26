@@ -19,7 +19,8 @@ public struct CoachAdvice: Codable, Hashable, Sendable {
     /// stuck at. Nil when the fix takes the lift out, or no lift is stuck.
     public var proof: GoalSet? {
         switch answer.kind {
-        case .moreSets, .stoppingEarly, .shortRest: answer.set.map { GoalSet(loadLb: $0.loadLb, reps: $0.reps + 1) }
+        case .moreSets, .stoppingEarly, .shortRest, .shortSleep, .moreCardio:
+            answer.set.map { GoalSet(loadLb: $0.loadLb, reps: $0.reps + 1) }
         case .limit, .missed, .gap, .losingWeight, .tired, .newLift: nil
         }
     }
@@ -78,13 +79,17 @@ public struct CoachMemory: Codable, Sendable {
         losingOnPurposeAt.map { date.timeIntervalSince($0) < Self.cut } ?? false
     }
 
-    /// Answers to leave out: turned down for good, or eating while a gain is under way.
+    /// Answers to leave out: turned down for good, eating while a gain is under way, or sleep and
+    /// cardio while the fix taken for them has time to show.
     func declined(programID: String, at date: Date) -> [String] {
         let prefix = Self.downKey(programID, "")
         var keys = turnedDown.filter { $0.key.hasPrefix(prefix) && $0.value >= Self.enough }
             .map { String($0.key.dropFirst(prefix.count)) }
         if let gainingAt, date.timeIntervalSince(gainingAt) < Self.gainQuiet { keys.append("losing_weight") }
-        return keys.sorted()
+        let habits = taken.filter {
+            date.timeIntervalSince($0.at) < Self.quiet && [.shortSleep, .moreCardio].contains($0.advice.answer.kind)
+        }
+        return Set(keys + habits.map(\.advice.answer.key)).sorted()
     }
 
     static func downKey(_ programID: String, _ answer: String) -> String { "\(programID)|\(answer)" }
@@ -94,21 +99,28 @@ extension CoachAdvice {
     /// The lift the problem shows on, for its row; nil for one about the whole lifter.
     public var problemLift: String? {
         switch answer.kind {
-        case .losingWeight, .tired: nil
+        case .losingWeight, .shortSleep, .moreCardio, .tired: nil
         case .limit, .missed, .gap, .stoppingEarly, .shortRest, .moreSets, .newLift: answer.exerciseId ?? pictured
         }
     }
 
     /// The SF Symbol that stands in when no lift does.
-    public var symbol: String { answer.kind == .losingWeight ? "scalemass" : "arrow.down.right" }
+    public var symbol: String {
+        switch answer.kind {
+        case .losingWeight: "fork.knife"
+        case .shortSleep: "moon"
+        case .moreCardio: "figure.run"
+        case .limit, .missed, .gap, .stoppingEarly, .shortRest, .tired, .moreSets, .newLift: "arrow.down.right"
+        }
+    }
 
     /// The lift that pictures the fix: the new one, or the one it is about. Nil for one about the whole lifter.
     public var pictured: String? {
         switch fix.step {
         case .swap(let id): id
         case .addLift(let prescription): prescription.exerciseID
-        case .addSets, .pushHarder, .restLonger: answer.exerciseId
-        case .lighterWeek, .gainWeight: nil
+        case .addSets, .pushHarder, .restLonger, .fewerLegSets: answer.exerciseId
+        case .lighterWeek, .gainWeight, .sleepEarlier: nil
         }
     }
 }

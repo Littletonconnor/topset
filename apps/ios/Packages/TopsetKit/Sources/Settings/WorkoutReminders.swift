@@ -47,11 +47,7 @@ public enum WorkoutReminders {
     /// start. False, and they stay off, when iOS says no.
     public static func turnOn(in context: ModelContext, permissions: SystemPermissions) async -> Bool {
         guard let preferences = Profile(context: context).current()?.preferences else { return false }
-        var allowed = await permissions.notificationsAllowed()
-        if !allowed, !preferences.askedForNotifications {
-            preferences.askedForNotifications = true
-            allowed = await permissions.requestNotifications()
-        }
+        let allowed = await permissions.allowNotifications(for: preferences)
         if allowed { preferences.notifyReminder = true }
         Profile(context: context).save()
         Diagnostics.note("reminders answered", area: "settings", ["on": .bool(allowed)])

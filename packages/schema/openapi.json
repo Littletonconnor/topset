@@ -1133,6 +1133,273 @@
         ]
       }
     },
+    "/v1/programs/{id}/links/{code}": {
+      "put": {
+        "operationId": "putProgramLink",
+        "summary": "Makes a link to the program, under a code the phone chose. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProgramID"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The link works."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The lifter's profile isn't on the server yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another program has this code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/programs/{id}/friends": {
+      "delete": {
+        "operationId": "leaveProgramFriends",
+        "summary": "Stops running the program with friends and ends its links. The program stays. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProgramID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Stopped."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/programs/links/{code}": {
+      "get": {
+        "operationId": "getSharedProgram",
+        "summary": "The program behind a friend's link, with no weights or notes in it.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The program.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedProgram"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or its sender stopped it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "joinSharedProgram",
+        "summary": "Runs the reader's own copy together with the sender, and makes them friends. Idempotent.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramJoin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Together."
+          },
+          "400": {
+            "description": "Not a ProgramJoin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or the lifter's profile isn't on the server yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your own link, four people already run it, or a friend limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/reports": {
       "get": {
         "operationId": "listReports",
@@ -12279,6 +12546,215 @@
         ],
         "additionalProperties": false
       },
+      "PartnerWorkout": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "$ref": "#/components/schemas/SessionID"
+          },
+          "day_key": {
+            "$ref": "#/components/schemas/DayKey"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "lifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendLift"
+            }
+          }
+        },
+        "required": [
+          "session_id",
+          "day_key",
+          "local_date",
+          "lifts"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramPartner": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "week": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "starts_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day_key": {
+                  "$ref": "#/components/schemas/DayKey"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "weekday": {
+                  "$ref": "#/components/schemas/Weekday"
+                }
+              },
+              "required": [
+                "day_key",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "shares_days": {
+            "type": "boolean"
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerWorkout"
+            }
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "week",
+          "weeks",
+          "starts_on",
+          "days",
+          "shares_days",
+          "done"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramTogether": {
+        "type": "object",
+        "properties": {
+          "program_id": {
+            "$ref": "#/components/schemas/ProgramID"
+          },
+          "partners": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramPartner"
+            }
+          }
+        },
+        "required": [
+          "program_id",
+          "partners"
+        ],
+        "additionalProperties": false
+      },
+      "SharedProgram": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "own_program_id": {
+            "$ref": "#/components/schemas/ProgramID"
+          },
+          "full": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "deload": {
+            "$ref": "#/components/schemas/Deload"
+          },
+          "ramp": {
+            "default": false,
+            "type": "boolean"
+          },
+          "schedule": {
+            "default": "set_days",
+            "type": "string",
+            "enum": [
+              "set_days",
+              "any_days"
+            ]
+          },
+          "progression": {
+            "$ref": "#/components/schemas/ProgressionRule"
+          },
+          "days": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramDay"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomExerciseSpec"
+            }
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "full",
+          "name",
+          "goal",
+          "weeks",
+          "ramp",
+          "schedule",
+          "progression",
+          "days",
+          "exercises"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramJoin": {
+        "type": "object",
+        "properties": {
+          "program_id": {
+            "$ref": "#/components/schemas/ProgramID"
+          }
+        },
+        "required": [
+          "program_id"
+        ],
+        "additionalProperties": false
+      },
       "FriendsTab": {
         "type": "object",
         "properties": {
@@ -12322,6 +12798,9 @@
             "items": {
               "$ref": "#/components/schemas/StrengthBoard"
             }
+          },
+          "together": {
+            "$ref": "#/components/schemas/ProgramTogether"
           }
         },
         "required": [
@@ -12498,11 +12977,19 @@
           },
           "top_set": {
             "$ref": "#/components/schemas/FriendTopSet"
+          },
+          "sets": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendTopSet"
+            }
           }
         },
         "required": [
           "local_date",
-          "gain_pct"
+          "gain_pct",
+          "sets"
         ],
         "additionalProperties": false
       },

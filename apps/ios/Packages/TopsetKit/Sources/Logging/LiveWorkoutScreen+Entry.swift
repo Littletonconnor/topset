@@ -30,7 +30,7 @@ extension LiveWorkoutScreen {
         self.typing = nil
         let wasLogged = typing.set.isLogged
         commit(typing.set, typing.values)
-        guard wasLogged else { return }
+        guard wasLogged else { return askLeft(after: typing.set) }
         // Finish asked for every effort still missing: on to the next one,
         // unless this one was passed over.
         if ratingMissing, typing.set.rpe != nil { return addMissingRPE() }
@@ -80,6 +80,7 @@ extension LiveWorkoutScreen {
         }
         putKeypadAway()
         toggle(set, via: .row)
+        askLeft(after: set)
     }
 
     func keypad(_ typing: SetTyping) -> some View {
@@ -121,7 +122,7 @@ extension LiveWorkoutScreen {
             guard !set.isLogged else {
                 // RPE added after the check, or corrected to a harder one, moves the
                 // sets still to come, as logging does.
-                if movesNext { adjustLoads(after: set, with: log) }
+                if movesNext, !isAttempt(set) { adjustLoads(after: set, with: log) }
                 return
             }
             if hold?.setID == set.id { hold = nil }

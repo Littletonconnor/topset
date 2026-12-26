@@ -81,6 +81,8 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
       startedAt: sessions.startedAt,
       endedAt: sessions.endedAt,
       pausedS: sessions.pausedS,
+      programId: sessions.programId,
+      dayKey: sessions.dayKey,
     })
     .from(sessions)
     .where(
@@ -104,6 +106,8 @@ async function recentOf(deps: Deps, caller: Caller, scope: { friendIds: readonly
         minutes: minutesOf(row),
         startedAt: row.startedAt,
         endedAt: row.endedAt,
+        programId: row.programId,
+        dayKey: row.dayKey,
       });
     }
   }

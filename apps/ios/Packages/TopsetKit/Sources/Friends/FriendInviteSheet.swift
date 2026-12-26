@@ -1,6 +1,7 @@
 import Contracts
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// "Add Sam as a friend?", opened by a friend link or QR code: you
@@ -14,6 +15,8 @@ public struct FriendInviteSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.modelContext) private var context
+    @Query private var states: [FriendsState]
     @State private var lookup: SyncService.InviteLookup?
     @State private var adding = false
     @State private var failed = false
@@ -78,7 +81,10 @@ public struct FriendInviteSheet: View {
                 detail: "Their week and workouts show under Friends on Today.")
             PrimaryButton("Open Friends") { done() }
         case .found(let invite):
-            message(nil, title: "Add \(invite.displayName) as a friend?", detail: Self.detail)
+            message(
+                nil, title: "Add \(invite.displayName) as a friend?",
+                detail:
+                    Self.detail(sharesWeights: FriendsState.nextFriendSeesWeights(states.first)))
             if failed {
                 Text("Couldn’t add them just now. Check your connection and try again.")
                     .font(.topsetFootnote)
@@ -107,8 +113,17 @@ public struct FriendInviteSheet: View {
         }
     }
 
-    static let detail =
-        "You’ll each see the other’s week, strength levels and workouts, as each of you chooses in What friends see."
+    static func detail(sharesWeights: Bool) -> String {
+        sharesWeights
+            ? String(
+                localized:
+                    "They’ll see your workouts and weights, and you’ll see what they share. Change yours any time in What friends see."
+            )
+            : String(
+                localized:
+                    "They’ll see what you chose in What friends see, with your weights off, and you’ll see what they share."
+            )
+    }
 
     private func message(_ symbol: String?, title: String, detail: String) -> some View {
         VStack(spacing: Space.s2) {
@@ -139,9 +154,19 @@ public struct FriendInviteSheet: View {
     private func add() async {
         adding = true
         failed = false
+        // Read before the friend is on the phone: what the sheet said is what happens.
+        let turnsOnWeights = states.first?.sharesWeightsOnAdding ?? false
         let friend = await sync.acceptFriend(code: code)
         adding = false
-        if friend == nil { failed = true } else { done() }
+        guard friend != nil else {
+            failed = true
+            return
+        }
+        if turnsOnWeights {
+            FriendsBook(context: context).answerWeights(true)
+            sync.schedule()
+        }
+        done()
     }
 
     private func done() {

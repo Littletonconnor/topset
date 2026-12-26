@@ -12,5 +12,6 @@ describe("swiftCode", () => {
     );
     expect(swiftCode('let a = """\n  .b "c"\n  """; d()')).toBe('let a = ""\n\n; d()');
     expect(swiftCode(String.raw`say("a \" .b"); .c`)).toBe('say(""); .c');
+    expect(swiftCode('read(#"<a b="1"/>"#)')).toBe('read("")');
   });
 });

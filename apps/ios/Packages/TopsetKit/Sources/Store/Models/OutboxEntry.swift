@@ -50,6 +50,11 @@ public final class OutboxEntry {
         case declineChallenge = "decline_challenge"
         case pauseChallenge = "pause_challenge"
         case leaveChallenge = "leave_challenge"
+        /// The same program with friends. Record id "<program id>:<link code>" for a link made and one started from.
+        case putProgramLink = "put_program_link"
+        case joinProgram = "join_program"
+        /// Record id: the program's id.
+        case leaveProgram = "leave_program"
 
         /// Sends go in this order, oldest first within each: an exercise before
         /// the program naming it, and a decision before the program upload that
@@ -64,6 +69,7 @@ public final class OutboxEntry {
                 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram, .deleteProgram, .deleteExercise: 2
+            case .putProgramLink, .joinProgram, .leaveProgram: 3
             }
         }
     }

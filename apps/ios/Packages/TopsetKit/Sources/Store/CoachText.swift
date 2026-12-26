@@ -13,9 +13,11 @@ public enum CoachText {
         case .limit: return String(localized: "Swap \(lift)")
         case .missed: return String(localized: "Nothing trains your \(muscle(answer))")
         case .gap: return gap(answer.job).title
-        case .losingWeight: return String(localized: "You’re losing weight")
+        case .losingWeight: return String(localized: "Eat more this week")
         case .stoppingEarly: return String(localized: "You’re stopping too early")
         case .shortRest: return String(localized: "Rest longer on \(lift)")
+        case .shortSleep: return String(localized: "Sleep more this week")
+        case .moreCardio: return String(localized: "Do fewer leg sets this week")
         case .tired: return String(localized: "Take a lighter week")
         case .moreSets:
             return isPlural(muscle(answer))
@@ -35,6 +37,11 @@ public enum CoachText {
         case .gap: return gap(answer.job).detail
         case .losingWeight: return lost(answer)
         case .tired: return String(localized: "The same weights feel harder")
+        case .shortSleep:
+            return answer.exerciseId == nil
+                ? String(localized: "\(hours(answer.from ?? 0)) a night")
+                : String(localized: "\(lift(answer)) is stuck")
+        case .moreCardio: return String(localized: "\(lift(answer)) is stuck")
         case .shortRest: return String(localized: "You take about \(PlanText.rest(Int(answer.from ?? 0)))")
         case .stoppingEarly, .moreSets, .newLift:
             return String(localized: "\(lift(answer)) stuck \(answer.weeks ?? 0) weeks")
@@ -42,7 +49,8 @@ public enum CoachText {
     }
 
     /// The problem and its proof, under the page's title.
-    public static func lead(_ answer: CoachAnswer, effort: EffortScale = .current) -> String {
+    /// - Parameter proof: the nights and cardio an answer about them is read from.
+    public static func lead(_ answer: CoachAnswer, proof: WeekProof? = nil, effort: EffortScale = .current) -> String {
         switch answer.kind {
         case .limit:
             return String(
@@ -55,8 +63,9 @@ public enum CoachText {
         case .gap: return gap(answer.job).lead
         case .losingWeight:
             return String(
-                localized:
-                    "\(lost(answer)). Muscle is hard to build while your weight drops, so more sets won’t help yet.")
+                localized: "\(lost(answer)), and muscle is hard to build while your weight drops.")
+        case .shortSleep: return shortSleep(answer, proof)
+        case .moreCardio: return moreCardio(answer, proof)
         case .stoppingEarly:
             return String(
                 localized:
@@ -99,7 +108,7 @@ public enum CoachText {
     }
 
     /// "195 × 6" in the lifter's unit; "× 12" for a lift with no weight added.
-    static func set(_ set: GoalSet?) -> String {
+    public static func set(_ set: GoalSet?) -> String {
         guard let set else { return "" }
         return HouseText.set(loadLb: set.loadLb > 0 ? set.loadLb : nil, reps: set.reps, rpe: nil)
     }
@@ -115,6 +124,7 @@ public enum CoachText {
 
     /// The page's small title once it scrolls: "Your chest", or the whole title for an answer about no one muscle.
     public static func subject(_ answer: CoachAnswer) -> String {
+        if [.losingWeight, .shortSleep, .moreCardio].contains(answer.kind) { return String(localized: "This week") }
         let name = muscle(answer)
         return name.isEmpty ? title(answer) : String(localized: "Your \(name)")
     }

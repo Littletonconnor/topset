@@ -77,6 +77,7 @@ extension AppSheet {
         case .whatsNext: "whatsNext"
         case .coach: "coach"
         case .bringUp: "bringUp"
+        case .maxDay: "maxDay"
         case .ownSets: "ownSets"
         case .maxSteps: "maxSteps"
         case .wayBack: "wayBack"
@@ -85,6 +86,7 @@ extension AppSheet {
         case .firstMonth: "firstMonth"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
+        case .sharedProgram: "sharedProgram"
         case .challengeResult: "challengeResult"
         }
     }

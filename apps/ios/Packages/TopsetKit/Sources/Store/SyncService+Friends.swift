@@ -145,7 +145,7 @@ extension SyncService {
         }
     }
 
-    private func friendsRequest<Value: Sendable>(
+    func friendsRequest<Value: Sendable>(
         area: StaticString, _ call: (TopsetAPI) async throws -> Value
     ) async -> FriendsOutcome<Value> {
         guard let configuration else { return .needsAccount }

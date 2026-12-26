@@ -26,6 +26,8 @@ extension LiveWorkoutScreen {
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
         case superset(WorkoutExercise)
         case link(WorkoutLink)
+        /// Reps left after an attempt on max day, which picks the next.
+        case left(WorkoutSet)
         case picker
         case rest
 
@@ -42,6 +44,7 @@ extension LiveWorkoutScreen {
             case .howTo(let exercise): "how-to-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
             case .link(let link): "link-\(link.hashValue)"
+            case .left(let set): "left-\(set.id)"
             case .picker: "picker"
             case .rest: "rest"
             }
@@ -86,7 +89,7 @@ extension LiveWorkoutScreen {
     /// none, in workout order.
     var setsWithoutRPE: [WorkoutSet] {
         workout.orderedExercises.flatMap(\.orderedSets).filter { set in
-            set.isLogged && set.rpe == nil && RestPolicy.asksForRPE(after: set, athlete: athlete)
+            set.isLogged && set.rpe == nil && !isAttempt(set) && RestPolicy.asksForRPE(after: set, athlete: athlete)
         }
     }
 
@@ -221,6 +224,8 @@ extension LiveWorkoutScreen {
                 },
                 onSkip: { log.endRest(of: workout) }
             )
+        case .left(let set):
+            leftSheet(set)
         case .picker:
             ExercisePicker { exercise in
                 let added = log.add(exercise, to: workout, for: athlete)

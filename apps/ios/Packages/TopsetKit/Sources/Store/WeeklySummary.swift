@@ -52,11 +52,7 @@ public enum WeeklySummary {
     /// says no.
     public static func turnOn(in context: ModelContext, permissions: SystemPermissions) async -> Bool {
         guard let preferences = Profile(context: context).current()?.preferences else { return false }
-        var allowed = await permissions.notificationsAllowed()
-        if !allowed, !preferences.askedForNotifications {
-            preferences.askedForNotifications = true
-            allowed = await permissions.requestNotifications()
-        }
+        let allowed = await permissions.allowNotifications(for: preferences)
         if allowed { preferences.notifyWeeklySummary = true }
         Profile(context: context).save()
         if allowed { schedule(in: context) }

@@ -61,12 +61,13 @@ extension ProgramBook {
                 return dayKey
             })
         let days = sources.isEmpty ? [] : program.current?.plan.days.filter { sources.contains($0.dayKey) } ?? []
-        return SessionPlan(
+        let plan = SessionPlan(
             day: ramped(day, in: program, week: week),
             changes: (deload.map(SessionPlan.deloadChanges) ?? []) + changes,
             // A ramping program's percents have their lighter week written in.
             deload: deload != nil, percentsWritten: program.current?.plan.ramp == true ? deload?.loadPct ?? 0 : 0,
             days: days.map { ramped($0, in: program, week: week) })
+        return toMaxDay(plan, of: day, in: program, week: week)
     }
 
     /// The day as an easy week runs it: the week the program goes on with, at two sets of each lift. Neither the

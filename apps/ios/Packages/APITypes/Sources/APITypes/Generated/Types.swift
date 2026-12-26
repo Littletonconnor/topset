@@ -93,6 +93,26 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/changes/{id}/undo`.
     /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)`.
     func undoChange(_ input: Operations.UndoChange.Input) async throws -> Operations.UndoChange.Output
+    /// Makes a link to the program, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/programs/{id}/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)`.
+    func putProgramLink(_ input: Operations.PutProgramLink.Input) async throws -> Operations.PutProgramLink.Output
+    /// Stops running the program with friends and ends its links. The program stays. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/programs/{id}/friends`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)`.
+    func leaveProgramFriends(_ input: Operations.LeaveProgramFriends.Input) async throws -> Operations.LeaveProgramFriends.Output
+    /// The program behind a friend's link, with no weights or notes in it.
+    ///
+    /// - Remark: HTTP `GET /v1/programs/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)`.
+    func getSharedProgram(_ input: Operations.GetSharedProgram.Input) async throws -> Operations.GetSharedProgram.Output
+    /// Runs the reader's own copy together with the sender, and makes them friends. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/programs/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)`.
+    func joinSharedProgram(_ input: Operations.JoinSharedProgram.Input) async throws -> Operations.JoinSharedProgram.Output
     /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     ///
     /// - Remark: HTTP `GET /v1/reports`.
@@ -611,6 +631,60 @@ extension APIProtocol {
         body: Operations.UndoChange.Input.Body
     ) async throws -> Operations.UndoChange.Output {
         try await undoChange(Operations.UndoChange.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Makes a link to the program, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/programs/{id}/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)`.
+    package func putProgramLink(
+        path: Operations.PutProgramLink.Input.Path,
+        headers: Operations.PutProgramLink.Input.Headers = .init()
+    ) async throws -> Operations.PutProgramLink.Output {
+        try await putProgramLink(Operations.PutProgramLink.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Stops running the program with friends and ends its links. The program stays. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/programs/{id}/friends`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)`.
+    package func leaveProgramFriends(
+        path: Operations.LeaveProgramFriends.Input.Path,
+        headers: Operations.LeaveProgramFriends.Input.Headers = .init()
+    ) async throws -> Operations.LeaveProgramFriends.Output {
+        try await leaveProgramFriends(Operations.LeaveProgramFriends.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// The program behind a friend's link, with no weights or notes in it.
+    ///
+    /// - Remark: HTTP `GET /v1/programs/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)`.
+    package func getSharedProgram(
+        path: Operations.GetSharedProgram.Input.Path,
+        headers: Operations.GetSharedProgram.Input.Headers = .init()
+    ) async throws -> Operations.GetSharedProgram.Output {
+        try await getSharedProgram(Operations.GetSharedProgram.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Runs the reader's own copy together with the sender, and makes them friends. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/programs/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)`.
+    package func joinSharedProgram(
+        path: Operations.JoinSharedProgram.Input.Path,
+        headers: Operations.JoinSharedProgram.Input.Headers = .init(),
+        body: Operations.JoinSharedProgram.Input.Body
+    ) async throws -> Operations.JoinSharedProgram.Output {
+        try await joinSharedProgram(Operations.JoinSharedProgram.Input(
             path: path,
             headers: headers,
             body: body
@@ -6260,6 +6334,1200 @@ package enum Operations {
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
             package var conflict: Operations.UndoChange.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Makes a link to the program, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/programs/{id}/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)`.
+    package enum PutProgramLink {
+        package static let id: Swift.String = "putProgramLink"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/path/id`.
+                package var id: Components.Schemas.ProgramID
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - code:
+                package init(
+                    id: Components.Schemas.ProgramID,
+                    code: Components.Schemas.FriendCode
+                ) {
+                    self.id = id
+                    self.code = code
+                }
+            }
+            package var path: Operations.PutProgramLink.Input.Path
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutProgramLink.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutProgramLink.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutProgramLink.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.PutProgramLink.Input.Path,
+                headers: Operations.PutProgramLink.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// The link works.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutProgramLink.Output.NoContent)
+            /// The link works.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutProgramLink.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgramLink.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgramLink.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutProgramLink.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutProgramLink.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgramLink.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgramLink.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutProgramLink.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutProgramLink.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgramLink.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgramLink.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The lifter's profile isn't on the server yet.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PutProgramLink.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PutProgramLink.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/links/{code}/PUT/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgramLink.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgramLink.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Another program has this code.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/links/{code}/put(putProgramLink)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.PutProgramLink.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.PutProgramLink.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stops running the program with friends and ends its links. The program stays. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/programs/{id}/friends`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)`.
+    package enum LeaveProgramFriends {
+        package static let id: Swift.String = "leaveProgramFriends"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/path/id`.
+                package var id: Components.Schemas.ProgramID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.ProgramID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.LeaveProgramFriends.Input.Path
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.LeaveProgramFriends.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.LeaveProgramFriends.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.LeaveProgramFriends.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.LeaveProgramFriends.Input.Path,
+                headers: Operations.LeaveProgramFriends.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stopped.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.LeaveProgramFriends.Output.NoContent)
+            /// Stopped.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.LeaveProgramFriends.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.LeaveProgramFriends.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.LeaveProgramFriends.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.LeaveProgramFriends.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.LeaveProgramFriends.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/friends/DELETE/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.LeaveProgramFriends.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.LeaveProgramFriends.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/friends/delete(leaveProgramFriends)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.LeaveProgramFriends.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.LeaveProgramFriends.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The program behind a friend's link, with no weights or notes in it.
+    ///
+    /// - Remark: HTTP `GET /v1/programs/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)`.
+    package enum GetSharedProgram {
+        package static let id: Swift.String = "getSharedProgram"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                package init(code: Components.Schemas.FriendCode) {
+                    self.code = code
+                }
+            }
+            package var path: Operations.GetSharedProgram.Input.Path
+            /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSharedProgram.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSharedProgram.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetSharedProgram.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.GetSharedProgram.Input.Path,
+                headers: Operations.GetSharedProgram.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SharedProgram)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.SharedProgram {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetSharedProgram.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetSharedProgram.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The program.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSharedProgram.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetSharedProgram.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetSharedProgram.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetSharedProgram.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetSharedProgram.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetSharedProgram.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetSharedProgram.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetSharedProgram.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetSharedProgram.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetSharedProgram.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetSharedProgram.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetSharedProgram.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such link, or its sender stopped it.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/get(getSharedProgram)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetSharedProgram.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.GetSharedProgram.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Runs the reader's own copy together with the sender, and makes them friends. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/programs/links/{code}`.
+    /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)`.
+    package enum JoinSharedProgram {
+        package static let id: Swift.String = "joinSharedProgram"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                package init(code: Components.Schemas.FriendCode) {
+                    self.code = code
+                }
+            }
+            package var path: Operations.JoinSharedProgram.Input.Path
+            /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.JoinSharedProgram.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.JoinSharedProgram.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.JoinSharedProgram.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.ProgramJoin)
+            }
+            package var body: Operations.JoinSharedProgram.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.JoinSharedProgram.Input.Path,
+                headers: Operations.JoinSharedProgram.Input.Headers = .init(),
+                body: Operations.JoinSharedProgram.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Together.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.JoinSharedProgram.Output.NoContent)
+            /// Together.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.JoinSharedProgram.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.JoinSharedProgram.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.JoinSharedProgram.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a ProgramJoin.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.JoinSharedProgram.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.JoinSharedProgram.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.JoinSharedProgram.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.JoinSharedProgram.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.JoinSharedProgram.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.JoinSharedProgram.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.JoinSharedProgram.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.JoinSharedProgram.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.JoinSharedProgram.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.JoinSharedProgram.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.JoinSharedProgram.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.JoinSharedProgram.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such link, or the lifter's profile isn't on the server yet.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.JoinSharedProgram.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.JoinSharedProgram.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/links/{code}/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.JoinSharedProgram.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.JoinSharedProgram.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Your own link, four people already run it, or a friend limit reached.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/links/{code}/post(joinSharedProgram)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.JoinSharedProgram.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.JoinSharedProgram.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -36660,6 +37928,448 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PartnerWorkout`.
+        package struct PartnerWorkout: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PartnerWorkout/session_id`.
+            package var sessionId: Components.Schemas.SessionID
+            /// - Remark: Generated from `#/components/schemas/PartnerWorkout/day_key`.
+            package var dayKey: Components.Schemas.DayKey
+            /// - Remark: Generated from `#/components/schemas/PartnerWorkout/local_date`.
+            package var localDate: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PartnerWorkout/lifts`.
+            package var lifts: [Components.Schemas.FriendLift]
+            /// Creates a new `PartnerWorkout`.
+            ///
+            /// - Parameters:
+            ///   - sessionId:
+            ///   - dayKey:
+            ///   - localDate:
+            ///   - lifts:
+            package init(
+                sessionId: Components.Schemas.SessionID,
+                dayKey: Components.Schemas.DayKey,
+                localDate: Swift.String,
+                lifts: [Components.Schemas.FriendLift]
+            ) {
+                self.sessionId = sessionId
+                self.dayKey = dayKey
+                self.localDate = localDate
+                self.lifts = lifts
+            }
+            package enum CodingKeys: String, CodingKey {
+                case sessionId = "session_id"
+                case dayKey = "day_key"
+                case localDate = "local_date"
+                case lifts
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.sessionId = try container.decode(
+                    Components.Schemas.SessionID.self,
+                    forKey: .sessionId
+                )
+                self.dayKey = try container.decode(
+                    Components.Schemas.DayKey.self,
+                    forKey: .dayKey
+                )
+                self.localDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                self.lifts = try container.decode(
+                    [Components.Schemas.FriendLift].self,
+                    forKey: .lifts
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "session_id",
+                    "day_key",
+                    "local_date",
+                    "lifts"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramPartner`.
+        package struct ProgramPartner: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/week`.
+            package var week: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/weeks`.
+            package var weeks: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/starts_on`.
+            package var startsOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/DaysPayload`.
+            package struct DaysPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ProgramPartner/DaysPayload/day_key`.
+                package var dayKey: Components.Schemas.DayKey
+                /// - Remark: Generated from `#/components/schemas/ProgramPartner/DaysPayload/name`.
+                package var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/ProgramPartner/DaysPayload/weekday`.
+                package var weekday: Components.Schemas.Weekday?
+                /// Creates a new `DaysPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - dayKey:
+                ///   - name:
+                ///   - weekday:
+                package init(
+                    dayKey: Components.Schemas.DayKey,
+                    name: Swift.String,
+                    weekday: Components.Schemas.Weekday? = nil
+                ) {
+                    self.dayKey = dayKey
+                    self.name = name
+                    self.weekday = weekday
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case dayKey = "day_key"
+                    case name
+                    case weekday
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.dayKey = try container.decode(
+                        Components.Schemas.DayKey.self,
+                        forKey: .dayKey
+                    )
+                    self.name = try container.decode(
+                        Swift.String.self,
+                        forKey: .name
+                    )
+                    self.weekday = try container.decodeIfPresent(
+                        Components.Schemas.Weekday.self,
+                        forKey: .weekday
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "day_key",
+                        "name",
+                        "weekday"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/days`.
+            package typealias DaysPayload = [Components.Schemas.ProgramPartner.DaysPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/days`.
+            package var days: Components.Schemas.ProgramPartner.DaysPayload
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/shares_days`.
+            package var sharesDays: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ProgramPartner/done`.
+            package var done: [Components.Schemas.PartnerWorkout]
+            /// Creates a new `ProgramPartner`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - week:
+            ///   - weeks:
+            ///   - startsOn:
+            ///   - days:
+            ///   - sharesDays:
+            ///   - done:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                week: Swift.Int? = nil,
+                weeks: Swift.Int,
+                startsOn: Swift.String? = nil,
+                days: Components.Schemas.ProgramPartner.DaysPayload,
+                sharesDays: Swift.Bool,
+                done: [Components.Schemas.PartnerWorkout]
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.week = week
+                self.weeks = weeks
+                self.startsOn = startsOn
+                self.days = days
+                self.sharesDays = sharesDays
+                self.done = done
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case week
+                case weeks
+                case startsOn = "starts_on"
+                case days
+                case sharesDays = "shares_days"
+                case done
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.week = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .week
+                )
+                self.weeks = try container.decode(
+                    Swift.Int.self,
+                    forKey: .weeks
+                )
+                self.startsOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .startsOn
+                )
+                self.days = try container.decode(
+                    Components.Schemas.ProgramPartner.DaysPayload.self,
+                    forKey: .days
+                )
+                self.sharesDays = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .sharesDays
+                )
+                self.done = try container.decode(
+                    [Components.Schemas.PartnerWorkout].self,
+                    forKey: .done
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "week",
+                    "weeks",
+                    "starts_on",
+                    "days",
+                    "shares_days",
+                    "done"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramTogether`.
+        package struct ProgramTogether: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramTogether/program_id`.
+            package var programId: Components.Schemas.ProgramID
+            /// - Remark: Generated from `#/components/schemas/ProgramTogether/partners`.
+            package var partners: [Components.Schemas.ProgramPartner]
+            /// Creates a new `ProgramTogether`.
+            ///
+            /// - Parameters:
+            ///   - programId:
+            ///   - partners:
+            package init(
+                programId: Components.Schemas.ProgramID,
+                partners: [Components.Schemas.ProgramPartner]
+            ) {
+                self.programId = programId
+                self.partners = partners
+            }
+            package enum CodingKeys: String, CodingKey {
+                case programId = "program_id"
+                case partners
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.programId = try container.decode(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .programId
+                )
+                self.partners = try container.decode(
+                    [Components.Schemas.ProgramPartner].self,
+                    forKey: .partners
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "program_id",
+                    "partners"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SharedProgram`.
+        package struct SharedProgram: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/own_program_id`.
+            package var ownProgramId: Components.Schemas.ProgramID?
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/full`.
+            package var full: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/goal`.
+            package var goal: Components.Schemas.Goal
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/weeks`.
+            package var weeks: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/deload`.
+            package var deload: Components.Schemas.Deload?
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/ramp`.
+            package var ramp: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/schedule`.
+            @frozen package enum SchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setDays = "set_days"
+                case anyDays = "any_days"
+            }
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/schedule`.
+            package var schedule: Components.Schemas.SharedProgram.SchedulePayload
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/progression`.
+            package var progression: Components.Schemas.ProgressionRule
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/days`.
+            package var days: [Components.Schemas.ProgramDay]
+            /// - Remark: Generated from `#/components/schemas/SharedProgram/exercises`.
+            package var exercises: [Components.Schemas.CustomExerciseSpec]
+            /// Creates a new `SharedProgram`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - ownProgramId:
+            ///   - full:
+            ///   - name:
+            ///   - goal:
+            ///   - weeks:
+            ///   - deload:
+            ///   - ramp:
+            ///   - schedule:
+            ///   - progression:
+            ///   - days:
+            ///   - exercises:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                ownProgramId: Components.Schemas.ProgramID? = nil,
+                full: Swift.Bool,
+                name: Swift.String,
+                goal: Components.Schemas.Goal,
+                weeks: Swift.Int,
+                deload: Components.Schemas.Deload? = nil,
+                ramp: Swift.Bool,
+                schedule: Components.Schemas.SharedProgram.SchedulePayload,
+                progression: Components.Schemas.ProgressionRule,
+                days: [Components.Schemas.ProgramDay],
+                exercises: [Components.Schemas.CustomExerciseSpec]
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.ownProgramId = ownProgramId
+                self.full = full
+                self.name = name
+                self.goal = goal
+                self.weeks = weeks
+                self.deload = deload
+                self.ramp = ramp
+                self.schedule = schedule
+                self.progression = progression
+                self.days = days
+                self.exercises = exercises
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case ownProgramId = "own_program_id"
+                case full
+                case name
+                case goal
+                case weeks
+                case deload
+                case ramp
+                case schedule
+                case progression
+                case days
+                case exercises
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.ownProgramId = try container.decodeIfPresent(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .ownProgramId
+                )
+                self.full = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .full
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.goal = try container.decode(
+                    Components.Schemas.Goal.self,
+                    forKey: .goal
+                )
+                self.weeks = try container.decode(
+                    Swift.Int.self,
+                    forKey: .weeks
+                )
+                self.deload = try container.decodeIfPresent(
+                    Components.Schemas.Deload.self,
+                    forKey: .deload
+                )
+                self.ramp = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .ramp
+                )
+                self.schedule = try container.decode(
+                    Components.Schemas.SharedProgram.SchedulePayload.self,
+                    forKey: .schedule
+                )
+                self.progression = try container.decode(
+                    Components.Schemas.ProgressionRule.self,
+                    forKey: .progression
+                )
+                self.days = try container.decode(
+                    [Components.Schemas.ProgramDay].self,
+                    forKey: .days
+                )
+                self.exercises = try container.decode(
+                    [Components.Schemas.CustomExerciseSpec].self,
+                    forKey: .exercises
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "own_program_id",
+                    "full",
+                    "name",
+                    "goal",
+                    "weeks",
+                    "deload",
+                    "ramp",
+                    "schedule",
+                    "progression",
+                    "days",
+                    "exercises"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramJoin`.
+        package struct ProgramJoin: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramJoin/program_id`.
+            package var programId: Components.Schemas.ProgramID
+            /// Creates a new `ProgramJoin`.
+            ///
+            /// - Parameters:
+            ///   - programId:
+            package init(programId: Components.Schemas.ProgramID) {
+                self.programId = programId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case programId = "program_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.programId = try container.decode(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .programId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "program_id"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/FriendsTab`.
         package struct FriendsTab: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/FriendsTab/people`.
@@ -36674,6 +38384,8 @@ extension Components {
             package var strength: [Components.Schemas.StrengthBoard]
             /// - Remark: Generated from `#/components/schemas/FriendsTab/gains`.
             package var gains: [Components.Schemas.StrengthBoard]
+            /// - Remark: Generated from `#/components/schemas/FriendsTab/together`.
+            package var together: Components.Schemas.ProgramTogether?
             /// Creates a new `FriendsTab`.
             ///
             /// - Parameters:
@@ -36683,13 +38395,15 @@ extension Components {
             ///   - week:
             ///   - strength:
             ///   - gains:
+            ///   - together:
             package init(
                 people: [Components.Schemas.Friend],
                 latest: [Components.Schemas.FriendWorkout],
                 mine: [Components.Schemas.FriendWorkout],
                 week: Components.Schemas.WeekTogether,
                 strength: [Components.Schemas.StrengthBoard],
-                gains: [Components.Schemas.StrengthBoard]
+                gains: [Components.Schemas.StrengthBoard],
+                together: Components.Schemas.ProgramTogether? = nil
             ) {
                 self.people = people
                 self.latest = latest
@@ -36697,6 +38411,7 @@ extension Components {
                 self.week = week
                 self.strength = strength
                 self.gains = gains
+                self.together = together
             }
             package enum CodingKeys: String, CodingKey {
                 case people
@@ -36705,6 +38420,7 @@ extension Components {
                 case week
                 case strength
                 case gains
+                case together
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -36732,13 +38448,18 @@ extension Components {
                     [Components.Schemas.StrengthBoard].self,
                     forKey: .gains
                 )
+                self.together = try container.decodeIfPresent(
+                    Components.Schemas.ProgramTogether.self,
+                    forKey: .together
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "people",
                     "latest",
                     "mine",
                     "week",
                     "strength",
-                    "gains"
+                    "gains",
+                    "together"
                 ])
             }
         }
@@ -37036,6 +38757,8 @@ extension Components {
             package var e1rmLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/FriendLiftDay/top_set`.
             package var topSet: Components.Schemas.FriendTopSet?
+            /// - Remark: Generated from `#/components/schemas/FriendLiftDay/sets`.
+            package var sets: [Components.Schemas.FriendTopSet]
             /// Creates a new `FriendLiftDay`.
             ///
             /// - Parameters:
@@ -37043,22 +38766,26 @@ extension Components {
             ///   - gainPct:
             ///   - e1rmLb:
             ///   - topSet:
+            ///   - sets:
             package init(
                 localDate: Swift.String,
                 gainPct: Swift.Double? = nil,
                 e1rmLb: Components.Schemas.Lb? = nil,
-                topSet: Components.Schemas.FriendTopSet? = nil
+                topSet: Components.Schemas.FriendTopSet? = nil,
+                sets: [Components.Schemas.FriendTopSet]
             ) {
                 self.localDate = localDate
                 self.gainPct = gainPct
                 self.e1rmLb = e1rmLb
                 self.topSet = topSet
+                self.sets = sets
             }
             package enum CodingKeys: String, CodingKey {
                 case localDate = "local_date"
                 case gainPct = "gain_pct"
                 case e1rmLb = "e1rm_lb"
                 case topSet = "top_set"
+                case sets
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -37078,11 +38805,16 @@ extension Components {
                     Components.Schemas.FriendTopSet.self,
                     forKey: .topSet
                 )
+                self.sets = try container.decode(
+                    [Components.Schemas.FriendTopSet].self,
+                    forKey: .sets
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "local_date",
                     "gain_pct",
                     "e1rm_lb",
-                    "top_set"
+                    "top_set",
+                    "sets"
                 ])
             }
         }

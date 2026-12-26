@@ -32,9 +32,16 @@ extension CoachText {
                 String(localized: "Up to 3 fewer sets a lift, 10% lighter")
             )
         case .gainWeight:
+            let (from, to) = (advice.answer.from ?? 0, advice.answer.to ?? 0)
             return (
-                String(localized: "Gain about \(BodyText.text(.bodyweightLb, advice.answer.to ?? 0)) a week"),
-                String(localized: "Topset checks it against your weigh-ins")
+                String(localized: "About \(Int(BodyPace.calories(offLb: to - from))) calories more a day"),
+                String(localized: "Aim to gain \(BodyText.text(.bodyweightLb, to)) a week")
+            )
+        case .sleepEarlier(let bedtime): return (inBed(bedtime), earlier(bedtime))
+        case .fewerLegSets(let count):
+            let days = fix.days.map(\.name).formatted(.list(type: .and))
+            return (
+                String(localized: "\(sets(count)) of each leg lift"), String(localized: "Same weights, on \(days)")
             )
         }
     }
@@ -54,6 +61,8 @@ extension CoachText {
             return advice.fix.changes.isEmpty ? String(localized: "Got it") : String(localized: "Rest longer")
         case .lighterWeek: return String(localized: "Make it lighter")
         case .gainWeight: return String(localized: "Set this goal")
+        case .sleepEarlier(let bedtime): return String(localized: "Remind me at \(clock(bedtime.reminder))")
+        case .fewerLegSets: return String(localized: "Change this week")
         }
     }
 
@@ -62,7 +71,8 @@ extension CoachText {
         switch answer.kind {
         case .limit: String(localized: "Keep \(lift(answer))")
         case .losingWeight: String(localized: "I’m losing on purpose")
-        case .missed, .gap, .stoppingEarly, .shortRest, .tired, .moreSets, .newLift: String(localized: "Not now")
+        case .missed, .gap, .stoppingEarly, .shortRest, .shortSleep, .moreCardio, .tired, .moreSets, .newLift:
+            String(localized: "Not now")
         }
     }
 
@@ -81,53 +91,13 @@ extension CoachText {
             case .pushHarder: String(localized: "Stop with 1–2 reps left")
             case .restLonger(let seconds): String(localized: "Rest \(PlanText.rest(seconds)) between sets")
             case .lighterWeek: String(localized: "Next week runs lighter")
-            case .gainWeight: fix(advice).title
+            case .gainWeight, .sleepEarlier: fix(advice).title
+            case .fewerLegSets(let count): String(localized: "\(sets(count)) of each leg lift this week")
             }
         guard let proof = advice.proof else { return (title, nil) }
         let by = taken.at.addingTimeInterval(Double(CoachAdvice.proofWeeks * 7) * 86_400)
         let day = by.formatted(.dateTime.month(.wide).day())
         return (title, String(localized: "Look for \(set(proof)) on \(lift(advice.answer)) by \(day)"))
-    }
-
-    /// One thing looked at and found fine.
-    public struct Fact: Hashable, Sendable, Identifiable {
-        public var title: String
-        public var detail: String
-        public var id: String { title }
-    }
-
-    /// Effort, rest and eating, each only when the log says it is fine.
-    public static func cleared(_ answer: CoachAnswer) -> [Fact] {
-        var facts: [Fact] = []
-        if let left = answer.cleared.left {
-            facts.append(Fact(title: String(localized: "Effort"), detail: effort(left)))
-        }
-        if let rest = answer.cleared.restS {
-            facts.append(
-                Fact(
-                    title: String(localized: "Rest"),
-                    detail: String(localized: "About \(PlanText.rest(Int(rest))) between sets")))
-        }
-        if let change = answer.cleared.weightLbWeek {
-            facts.append(Fact(title: String(localized: "Eating"), detail: eating(change)))
-        }
-        return facts
-    }
-
-    private static func effort(_ left: Double) -> String {
-        switch Int(left) {
-        case ...0: String(localized: "Most sets go to your limit")
-        case 1: String(localized: "1 rep left on most sets")
-        default: String(localized: "\(Int(left)) reps left on most sets")
-        }
-    }
-
-    private static func eating(_ change: Double) -> String {
-        let size = BodyText.text(.bodyweightLb, abs(change))
-        if change > 0 { return String(localized: "Up \(size) a week, enough to grow") }
-        return change < 0
-            ? String(localized: "Down \(size) a week, slow enough to hold muscle")
-            : String(localized: "Your weight is holding steady")
     }
 
     /// The picture's caption: "6 sets a week now." and what most lifters grow on.

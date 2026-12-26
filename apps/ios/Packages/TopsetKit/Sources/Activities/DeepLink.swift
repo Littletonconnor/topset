@@ -17,11 +17,13 @@ public nonisolated enum DeepLink: Hashable, Sendable {
     case reports
     /// "Add Sam as a friend?", by the code in a friend link.
     case friend(String)
+    /// A friend's program to read and start, by the code in its link.
+    case sharedProgram(String)
     /// A challenge's result page, by the result's id.
     case challengeResult(String)
 
     public static let scheme = "topset"
-    /// The host whose /open/ and /f/ links the app claims.
+    /// The host whose /open/, /f/ and /p/ links the app claims.
     public static let appLinkHost = "mcp.gettopset.app"
 
     /// The URL to hand WidgetKit; nil only for an id that is not a valid path.
@@ -40,6 +42,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case .reports: components.host = "reports"
         case .friend(let code):
             components.host = "friends"
+            components.path = "/\(code)"
+        case .sharedProgram(let code):
+            components.host = "p"
             components.path = "/\(code)"
         case .challengeResult(let id):
             components.host = "results"
@@ -62,6 +67,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         } else if isAppLink, url.pathComponents.dropFirst().first == "f" {
             host = "friends"
             id = url.pathComponents.dropFirst(2).first
+        } else if isAppLink, url.pathComponents.dropFirst().first == "p" {
+            host = "p"
+            id = url.pathComponents.dropFirst(2).first
         } else {
             return nil
         }
@@ -78,6 +86,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case "friends":
             guard let id, !id.isEmpty else { return nil }
             self = .friend(id)
+        case "p":
+            guard let id, !id.isEmpty else { return nil }
+            self = .sharedProgram(id)
         case "results":
             guard let id, !id.isEmpty else { return nil }
             self = .challengeResult(id)

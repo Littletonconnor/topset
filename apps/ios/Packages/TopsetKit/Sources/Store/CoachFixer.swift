@@ -11,6 +11,10 @@ struct CoachFixer {
     let slots: [ReviewSlot]
     /// Next week is already a lighter one, or there is none left to make lighter.
     let lighterSoon: Bool
+    /// When to be in bed, for sleep that is short.
+    var bedtime: Bedtime?
+    /// This week's days with leg sets to take off.
+    var legDays: [ProgramDay] = []
 
     /// The effort that builds muscle: 1–2 reps left.
     static let effort = WireRange(min: 8, max: 9)
@@ -42,6 +46,8 @@ struct CoachFixer {
         case .losingWeight: CoachFix(.gainWeight)
         case .stoppingEarly: answer.group.flatMap(pushHarder)
         case .shortRest: answer.exerciseId.flatMap(restLonger)
+        case .shortSleep: bedtime.map { CoachFix(.sleepEarlier($0)) }
+        case .moreCardio: fewerLegSets
         case .tired: lighterSoon ? nil : CoachFix(.lighterWeek)
         case .moreSets: moreSets(answer)
         }
@@ -192,9 +198,16 @@ struct CoachFixer {
     }
 }
 
-// MARK: Reading the program
+// MARK: This week only, and reading the program
 
 extension CoachFixer {
+    private var fewerLegSets: CoachFix? {
+        guard !legDays.isEmpty else { return nil }
+        var fix = CoachFix(.fewerLegSets(LegsAfterRun.sets))
+        fix.days = legDays.map { CoachFix.Day(name: $0.name, weekday: $0.weekday) }
+        return fix
+    }
+
     func held(_ matches: (Prescription) -> Bool) -> [Prescription] {
         plan.days.flatMap(\.prescriptions).filter(matches)
     }

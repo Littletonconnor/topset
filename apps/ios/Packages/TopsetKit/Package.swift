@@ -80,7 +80,7 @@ let package = Package(
                 .process("ExerciseIcons.xcassets"), .process("Barbell.xcassets"), .process("GymGear.xcassets"),
                 .process("Land.xcassets"), .process("BallPass.xcassets"),
                 .copy("ExerciseIconMap.json"), .copy("DrawingFeet.json"), .copy("DrawingPlates.json"),
-                .copy("Guides/guides.json"),
+                .copy("Guides/guides.json"), .copy("LiftMotions"),
             ],
             swiftSettings: uiSettings
         ),

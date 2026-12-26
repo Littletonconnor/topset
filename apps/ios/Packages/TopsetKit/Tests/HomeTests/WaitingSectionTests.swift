@@ -60,6 +60,15 @@ struct WaitingSectionTests {
         #expect(item.detail == "Barbell Bench Press stuck 3 weeks")
     }
 
+    @Test("a week with nothing in the way says to change nothing, and why")
+    func steady() {
+        let steady = CoachSteady(
+            exerciseId: "back-squat", set: GoalSet(loadLb: 255, reps: 5), lifts: 3, cleared: .init())
+        let item = WaitingItem.steady(steady) {}
+        #expect(item.title == "Change nothing this week")
+        #expect(item.detail == "Back Squat went up to 255 × 5")
+    }
+
     @Test("body weight is offered to be picked, and read once its goal is over")
     func weight() {
         let offer = WaitingItem.weight(.offer) {}

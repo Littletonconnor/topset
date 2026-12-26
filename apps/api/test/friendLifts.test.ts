@@ -41,16 +41,20 @@ async function pair() {
 const liftOf = async (caller: ReturnType<typeof userCaller>) =>
   (await friendLifts(database.deps, caller, BENCH)).friends;
 
-it("shows a friend's lift in percent, with no weight in it, until they share weights", async () => {
+it("shows a friend's lift with every set from the start, and in percent with no weight once they turn weights off", async () => {
   const { ana, ben } = await pair();
+  const [shared] = await liftOf(ana);
+  expect(shared).toMatchObject({ display_name: "Ben", weights: true });
+  expect(shared?.days.every((day) => day.e1rm_lb !== null && day.top_set !== null)).toBe(true);
+  expect(shared?.days.every((day) => day.sets.length > 1)).toBe(true);
+  expect(shared?.days.every((day) => day.sets.some((set) => set.load_lb === day.top_set?.load_lb))).toBe(true);
+  await putFriendSharing(database.deps, ben, { ...ALL, weights: false });
   const [friend] = await liftOf(ana);
   expect(friend).toMatchObject({ display_name: "Ben", weights: false });
   expect(friend?.days[0]?.gain_pct).toBe(0);
   expect(friend?.days.every((day) => day.e1rm_lb === null && day.top_set === null)).toBe(true);
+  expect(friend?.days.flatMap((day) => day.sets)).toEqual([]);
   expect(friend?.days.map((day) => day.local_date)).toEqual(friend?.days.map((day) => day.local_date).toSorted());
-  await putFriendSharing(database.deps, ben, ALL);
-  const [shared] = await liftOf(ana);
-  expect(shared?.days.every((day) => day.e1rm_lb !== null && day.top_set !== null)).toBe(true);
 });
 
 it("counts the times in the last 4 weeks", async () => {
@@ -81,7 +85,7 @@ const trainedBy = async (caller: ReturnType<typeof userCaller>, friend: ReturnTy
   return page.trained;
 };
 
-it("lists every lift a friend shows on their page, the last trained first, with no weight until they share it", async () => {
+it("lists every lift a friend shows on their page, the last trained first, with no weight once they turn weights off", async () => {
   const { ana, ben } = await pair();
   const lifts = await trainedBy(ana, ben);
   const tab = await friendsTab(database.deps, ana);
@@ -89,9 +93,9 @@ it("lists every lift a friend shows on their page, the last trained first, with 
   expect(lifts.map((lift) => lift.exercise_id).toSorted()).toEqual(shown.toSorted());
   const days = lifts.map((lift) => lift.last_date ?? "");
   expect(days).toEqual(days.toSorted().toReversed());
-  expect(lifts.every((lift) => lift.e1rm_lb === null)).toBe(true);
-  await putFriendSharing(database.deps, ben, ALL);
-  expect((await trainedBy(ana, ben)).every((lift) => lift.e1rm_lb !== null)).toBe(true);
+  expect(lifts.every((lift) => lift.e1rm_lb !== null)).toBe(true);
+  await putFriendSharing(database.deps, ben, { ...ALL, weights: false });
+  expect((await trainedBy(ana, ben)).every((lift) => lift.e1rm_lb === null)).toBe(true);
 });
 
 it("lists no lifts from a friend who hides strength, and no days or their order from one who hides days", async () => {

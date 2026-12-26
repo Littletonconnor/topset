@@ -47,7 +47,9 @@ extension AppTabs {
                     // A fix taken shows on the week it came from, with its Undo.
                     if taken { openWeek(review.week) } else { self.sheet = nil }
                 }, onConnect: { self.sheet = .connectAI })
+            SteadyWeekScreen(review: review) { self.sheet = nil }
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
+        case .maxDay: MaxDayFlow { self.sheet = nil }
         case .ownSets(let find):
             OwnSetsScreen(find: find) { taken in
                 // The change shows on this week of the program, with its Undo.
@@ -69,13 +71,20 @@ extension AppTabs {
             CardioSheet(onStart: { runAfterSheet = RunStart(activity: $0) }, onPast: { pastCardioNext = true })
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
-        case .friendInvite(let code):
-            FriendInviteSheet(
-                code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .home })
+        case .friendInvite(let code): friendInvite(code)
+        case .sharedProgram(let code): sharedProgram(code)
         case .challengeResult(let id): RaceResultScreen(resultID: id, sync: sync)
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
         }
+    }
+
+    private func friendInvite(_ code: String) -> some View {
+        FriendInviteSheet(code: code, sync: sync, onSignIn: { sheet = .signIn }, onAdded: { selection = .home })
+    }
+
+    private func sharedProgram(_ code: String) -> some View {
+        SharedProgramSheet(code: code, sync: sync, onSignIn: { sheet = .signIn }, onOpen: { selection = .programs })
     }
 
     /// An exercise's history, opened on a day when one is given.
@@ -175,6 +184,8 @@ enum AppSheet: Identifiable, Hashable {
     case coach(WeeklyCheckIn)
     /// Bring up a muscle, from the program or Today.
     case bringUp(String)
+    /// A day to test the big lifts, and the weeks to it, from Train or Today.
+    case maxDay
     /// The number of sets a muscle did best on, from Today.
     case ownSets(OwnSetsFind)
     /// Maxes that step up after the weeks they held for, from Today.
@@ -191,6 +202,8 @@ enum AppSheet: Identifiable, Hashable {
     case addFriends
     /// "Add Sam as a friend?", from a friend link's code.
     case friendInvite(String)
+    /// A friend's program, from its link's code.
+    case sharedProgram(String)
     /// A race's result page, from its notification.
     case challengeResult(String)
 

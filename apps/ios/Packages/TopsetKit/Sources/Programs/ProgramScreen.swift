@@ -27,7 +27,7 @@ struct ProgramScreen: View {
     @Environment(\.modelContext) var context
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
     @Query(ProgramQuery.changes()) var changes: [ChangeEntry]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query var workouts: [Workout]
@@ -52,8 +52,9 @@ struct ProgramScreen: View {
     @State var moves: WeekMoves?
     @State var toast: ToastMessage?
     @State private var editing = false
-    @State private var confirmingDelete = false
-    @State private var asking: AskTopic?
+    @State var confirmingDelete = false
+    @State var confirmingAlone = false
+    @State var asking: AskTopic?
     @State private var connectAfterAsk = false
     /// What a finished program's run came to, counted when the screen opens.
     @State var run: ProgramRun?
@@ -116,10 +117,9 @@ struct ProgramScreen: View {
                 }
                 if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
                 weekFollowUp
+                if program.isInUse { TrainTogetherRow(program: program, onRoute: onRoute) }
                 maxesSection
-                if let change {
-                    WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
-                }
+                waitingChange
                 if !isActive || week == currentWeek { recapSection }
             }
             .padding(.horizontal, Space.s4)
@@ -144,6 +144,7 @@ struct ProgramScreen: View {
             } message: {
                 Text("Its versions go too. Workouts you logged on it stay in History.")
             }
+            .stopsTogether(program, isAsked: $confirmingAlone, onRoute: onRoute)
         }
         .safeAreaBar(edge: .bottom) {
             // Only over the week it starts in: looking ahead or back is not training.
@@ -196,25 +197,6 @@ struct ProgramScreen: View {
 }
 
 extension ProgramScreen {
-    /// What the ⋯ menu holds.
-    @ViewBuilder fileprivate var moreActions: some View {
-        if isActive {
-            if !connections.isEmpty {
-                Button("Ask your AI to change it", systemImage: "sparkles") {
-                    asking = .program(programID: program.id)
-                }
-            }
-            if !startsLater {
-                Button("Stop program", systemImage: "stop.circle") {
-                    ProgramBook(context: context).stop(program)
-                }
-            }
-        }
-        Button("Change log", systemImage: "clock.arrow.circlepath", action: onChangeLog)
-        Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
-        Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
-    }
-
     var isActive: Bool { program.status == .active }
 
     /// In use but before its first day: one start card in place of the week bar's card.
@@ -235,6 +217,12 @@ extension ProgramScreen {
         guard connectAfterAsk else { return }
         connectAfterAsk = false
         onRoute(.connectAI)
+    }
+
+    @ViewBuilder private var waitingChange: some View {
+        if let change {
+            WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
+        }
     }
 
     private var change: Proposal? {

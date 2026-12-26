@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What friends see: your card as they see it, over four switches, the same for every friend. Weights
-/// start off, so a friend sees levels and gains but not the loads behind them.
+/// What friends see: your card as they see it, over four switches, the same for every friend. With
+/// Weights off a friend sees levels and gains but not the loads behind them.
 /// A switch saves on the phone at once and syncs behind it.
 struct FriendSharingScreen: View {
     let sync: SyncService
@@ -31,7 +31,7 @@ struct FriendSharingScreen: View {
                 toggle("Days trained", detail: "Each workout’s name and day, for the last 3 months", \.days)
                 toggle(
                     "Strength", detail: "The lifts in each workout, and your level and progress in percent", \.strength)
-                toggle("Weights", detail: "Your loads on each lift, and how they have moved", \.weights)
+                toggle("Weights", detail: "The weight and reps of your sets on each lift, past workouts too", \.weights)
             } footer: {
                 Text(
                     "The same for every friend. Your body weight, age and notes are never shared, and no AI ever reads your friends’ training."

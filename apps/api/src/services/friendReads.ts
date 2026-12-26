@@ -2,7 +2,8 @@
 // figures pass through their own sharing switches here, the one place a
 // lifter's training reaches another lifter. MCP never calls this file.
 import { and, eq, inArray } from "drizzle-orm";
-import type { Friend, FriendSharing, FriendsTab, FriendWorkout } from "@topset/schema/friends.ts";
+import type { Friend, FriendSharing } from "@topset/schema/friends.ts";
+import type { FriendsTab } from "@topset/schema/friendsTab.ts";
 import type { FriendPage } from "@topset/schema/friendPage.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
@@ -13,13 +14,15 @@ import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendRivalry.ts";
 import { duelStartLb } from "./friendDuelStarts.ts";
-import { gainOf, levelOf, liftsLogged, topSetOf, weekOf } from "./friendFigures.ts";
-import { liftsToCompare, sharesLifts, showsLoad, trainedLifts } from "./friendLifts.ts";
+import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
+import { liftsToCompare, sharesLifts, trainedLifts } from "./friendLifts.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
+import { programTogether } from "./friendProgramWeek.ts";
 import { gainsOf, strengthOf } from "./friendStrength.ts";
 import type { Person } from "./friendStrength.ts";
 import { weekTogether } from "./friendWeekTogether.ts";
+import { workoutsOf } from "./friendWorkouts.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 
@@ -92,50 +95,11 @@ function friendOf(person: Person): Friend {
 const shareOfPlan = (friend: Friend): number =>
   friend.week === null ? -1 : friend.week.trained / Math.max(1, friend.week.planned ?? friend.week.trained);
 
-interface Workouts {
-  /** Whose workouts to show. */
-  readonly people: readonly Person[];
-  readonly limit: number;
-}
-
-/**
- * Their latest workouts, newest first. The app has no switch for them: one says when they trained,
- * so it goes with Days, and its lifts go with Strength.
- */
-function workoutsOf({ people, limit }: Workouts): FriendWorkout[] {
-  const heads = people
-    .filter((person) => person.shares.workouts && person.shares.days)
-    .flatMap((person) => person.lifter.recent.map((head) => ({ person, head })))
-    .toSorted((a, b) => b.head.localDate.localeCompare(a.head.localDate))
-    .slice(0, limit);
-  return heads.map(({ person, head }) => {
-    // This session's own lifts: a walk on the day of a workout shows only the walk.
-    const done = person.shares.strength || head.outingMetres !== null ? person.lifter.lifts.get(head.id) : undefined;
-    const lifts = (done ?? []).map((lift) => ({
-      exercise_id: lift.exercise_id,
-      top_set: person.shares.weights && showsLoad(lift.exercise_id) ? topSetOf(lift.top_set) : null,
-      new_best: lift.prs.some((hit) => hit.kind === "e1rm"),
-    }));
-    return {
-      session_id: head.id,
-      athlete_id: person.lifter.id,
-      display_name: person.lifter.athlete.display_name,
-      name: head.name,
-      local_date: head.localDate,
-      minutes: head.minutes,
-      metres: head.outingMetres,
-      lifts,
-      cheered_by: [],
-      cheered: false,
-    };
-  });
-}
-
 /** The Friends tab. With no friends it is empty, and the app shows no tab. */
 export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab> {
   const friendIds = await friendIdsOf(deps, caller);
   if (friendIds.length === 0) {
-    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [] };
+    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [], together: null };
   }
   const people = await peopleOf(deps, caller, { friendIds });
   const [me, ...friends] = people.map(friendOf);
@@ -149,6 +113,7 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
     week: weekTogether(people),
     strength: strengthOf(people),
     gains: gainsOf(people),
+    together: await programTogether(deps, caller, people),
   };
 }
 

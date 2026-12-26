@@ -7,6 +7,7 @@ extension WorkoutLog {
     /// exercise's next target and bests, and returns what the summary shows.
     /// A workout with no working set logged (nothing, or only warm-ups) is
     /// discarded instead, and returns nil, so it never counts as a day trained.
+    @discardableResult
     public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
         let watch = Stopwatch()
         let skipped = workout.exercises.count { !$0.sets.contains(where: \.isLogged) }
@@ -40,6 +41,7 @@ extension WorkoutLog {
         }
         let figures = WorkoutQuery.figures(of: workout)
         commit(workout, at: date)
+        hearMaxDay(workout, at: date)
         nextTimes = percentNextTimes(nextTimes, after: workout, at: date)
         followStillRunning(from: nil)
         Diagnostics.timing(

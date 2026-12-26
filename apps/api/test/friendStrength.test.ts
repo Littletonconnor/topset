@@ -1,6 +1,6 @@
 // Strength beyond the lifts with levels: how much stronger friends got on
 // every other weighted lift, only for people who trained it 12 weeks ago too.
-import { FriendsTab } from "@topset/schema/friends.ts";
+import { FriendsTab } from "@topset/schema/friendsTab.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
