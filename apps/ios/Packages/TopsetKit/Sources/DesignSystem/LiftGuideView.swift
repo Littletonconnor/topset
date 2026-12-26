@@ -4,9 +4,12 @@ import SwiftUI
 /// mid-workout and on the lift's own page before it has any history.
 public struct LiftGuideView: View {
     private let guide: LiftGuide
+    private let cue: String?
 
-    public init(_ guide: LiftGuide) {
+    /// - Parameter cue: the cue a moving lifter above is on, by its phase.
+    public init(_ guide: LiftGuide, cue: String? = nil) {
         self.guide = guide
+        self.cue = cue
     }
 
     public var body: some View {
@@ -38,7 +41,9 @@ public struct LiftGuideView: View {
 
     private func words(_ step: LiftGuide.Step) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: step.phase).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: step.phase).font(.topsetFootnote)
+                .foregroundStyle(step.phase == cue ? Palette.accentText : Palette.ink2)
+                .motion(.fade, value: cue)
             Text(verbatim: step.cue).font(.topsetHeadline).foregroundStyle(Palette.ink)
             Text(verbatim: step.why).font(.subheadline).foregroundStyle(Palette.ink2)
         }

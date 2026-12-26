@@ -525,9 +525,9 @@ export default defineConfig({
     "topset/service-caller": [
       "error",
       // None acts for a user: one checks the database is up, one opens the connections before the server
-      // listens, one finds the caller from a token, and one names a friend link's owner on the page a
-      // signed-out visitor opens from it.
-      { allow: ["pingDatabase", "openConnections", "callerForToken", "friendLinkOwner"] },
+      // listens, one finds the caller from a token, and two read what a friend's link shows on the
+      // page a signed-out visitor opens from it: its owner's name, or the program they sent.
+      { allow: ["pingDatabase", "openConnections", "callerForToken", "friendLinkOwner", "openProgramLink"] },
     ],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "vitest/valid-expect": ["error", { maxArgs: 2 }],

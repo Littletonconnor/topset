@@ -84,7 +84,7 @@ The `Generated` folders hold code `pnpm gen` writes: the route table in
   Type, VoiceOver, dark mode and Liquid Glass for free.
 - Colours, spacing, radii and hit targets come from the generated tokens
   (`Palette`, `Space`, `Radius`, `HitTarget`) only; gym-sized targets come from `.gymSized()`, set once by the live workout. Blue (`accent`) is a fill, always with
-  `onAccent` ink; blue text is `accentText`, only on what taps (`.tint` in a Button label).
+  `onAccent` ink; blue text is `accentText`, only on what taps (`.tint` in a Button label), and on the cue a moving lifter is on.
   One blue action per screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
 - Copy is part of the design (`rfc/0020-voice-and-tone.md`). Describe a
   feature by what the lifter can do or gets ("Claude drafts a program from
@@ -112,7 +112,7 @@ The `Generated` folders hold code `pnpm gen` writes: the route table in
   "More" button.
 - Type is quiet: titles bold, labels semibold or regular in sentence case, heavy only in the `xl` and
   `hero` number styles. Icons are SF Symbols (`systemImage:`, `Image(systemName:)`); pictures of
-  Topset's own (`LiftScene`, `WeightBar`, `GymWeight`, `LoadedBar`, the trail) each show the lifter's data, one to a screen. A new page or sheet without one opens with `SceneCard` (`SceneSection` in a form): the lift it is about and its first fact, never its title again; the rest timer has none. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
+  Topset's own (`LiftScene`, `WeightBar`, `GymWeight`, `LoadedBar`, the trail) each show the lifter's data, one to a screen. A new page or sheet without one opens with `SceneCard` (`SceneSection` in a form): the lift it is about and its first fact, never its title again; the rest timer has none. A lift moves only on How to do it (`LiftMotion`, one file a drawing in `Packages/TopsetKit/Sources/DesignSystem/LiftMotions/`): two reps, again on a tap, still with Reduce Motion. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - Motion comes from the `Motion` tokens through `.motion(_:value:)`,
   `Motion.animate` or `.motionTransition`, which apply Reduce Motion

@@ -28,13 +28,12 @@ afterAll(async () => {
 });
 
 describe("app links", () => {
-  it("lets the iPhone app claim /open/* and friend links", async () => {
+  it("lets the iPhone app claim /open/*, friend links and program links", async () => {
     const response = await fetch(`${served.url}/.well-known/apple-app-site-association`);
     expect(response.headers.get("content-type")).toContain("application/json");
+    const components = ["/open/*", "/f/*", "/p/*"].map((path) => ({ "/": path }));
     expect(await response.json()).toEqual({
-      applinks: {
-        details: [{ appIDs: ["ZB22VWXUUQ.app.topset.Topset"], components: [{ "/": "/open/*" }, { "/": "/f/*" }] }],
-      },
+      applinks: { details: [{ appIDs: ["ZB22VWXUUQ.app.topset.Topset"], components }] },
     });
   });
 

@@ -7,17 +7,7 @@ import { friendLinkOwner } from "../services/friendLinks.ts";
 import { APP_ORIGIN } from "../services/openLink.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { FRIEND_LINK_IMAGE_PATH } from "./pageImages.ts";
-import { linkPage, page, STACK } from "./pageStyle.ts";
-
-const ESCAPES: Readonly<Record<string, string>> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-const escaped = (text: string): string => text.replaceAll(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
+import { escaped, linkPage, page, STACK } from "./pageStyle.ts";
 
 /**
  * Topset's Apple ID, from App Store Connect › App Information. It is Topset's from the day the app was registered;
@@ -43,15 +33,16 @@ export function firstName(name: string): string {
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
 
-function previewTags(title: string, code: string): string {
+/** What Messages shows for a link: its title, a line and a picture, all already escaped. */
+export function previewTags(link: { title: string; description: string; image: string; opens: string }): string {
   return [
-    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:title" content="${link.title}">`,
     `<meta property="og:site_name" content="Topset">`,
-    `<meta property="og:description" content="See each other’s week, compare lifts and set challenges.">`,
-    `<meta property="og:image" content="${APP_ORIGIN}${FRIEND_LINK_IMAGE_PATH}">`,
+    `<meta property="og:description" content="${link.description}">`,
+    `<meta property="og:image" content="${APP_ORIGIN}${link.image}">`,
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${APP_ORIGIN}/f/${code}">`,
+    `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${link.opens}">`,
   ].join("");
 }
 
@@ -59,8 +50,14 @@ function previewTags(title: string, code: string): string {
 export function friendLinkPage(name: string, code: string): string {
   const title = `Train with ${escaped(firstName(name))} on Topset`;
   const rows = TOGETHER.map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("");
+  const head = previewTags({
+    title,
+    description: "See each other’s week, compare lifts and set challenges.",
+    image: FRIEND_LINK_IMAGE_PATH,
+    opens: `${APP_ORIGIN}/f/${code}`,
+  });
   const body = `<main>${STACK}<h1>${title}</h1><dl>${rows}</dl><a class="go" href="topset://friends/${code}">Open in Topset</a><p class="note">New to Topset? Put it on your iPhone, then open this link again to add ${escaped(firstName(name))}. You each choose what the other sees.</p></main>`;
-  return page({ title, style: STYLE, head: previewTags(title, code), body });
+  return page({ title, style: STYLE, head, body });
 }
 
 /** For a link its owner has replaced, or one that was cut short. */

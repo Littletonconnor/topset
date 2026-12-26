@@ -17,6 +17,17 @@ p{margin:0 0 16px;color:var(--ink2);text-wrap:pretty}b{color:var(--ink);font-wei
 .go,.quiet{display:block;width:100%;min-height:50px;font:inherit;font-weight:600;line-height:24px;padding:13px 20px;border:0;border-radius:25px;text-align:center;cursor:pointer}
 .go{background:var(--accent);color:var(--on)}.go:hover{text-decoration:none}.quiet{background:none;color:var(--link)}button:disabled{opacity:.5;cursor:default}`;
 
+const ESCAPES: Readonly<Record<string, string>> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** Text someone typed, safe inside a page. */
+export const escaped = (text: string): string => text.replaceAll(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
+
 /** One mark as a tile, from Topset's own constants, never request data. */
 export function markHtml(mark: BrandMark): string {
   return `<span class="mark" aria-hidden="true" style="background:${mark.tile};box-shadow:inset 0 0 0 1px ${mark.edge}">${mark.inner}</span>`;
