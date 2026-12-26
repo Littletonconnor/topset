@@ -327,20 +327,14 @@ print_flows() {
 # Builds the library that moves the app's clock: loaded into the simulator's
 # copy of Topset alone, it adds the seconds in the file named by MONTH_CLOCK to
 # every way of asking what time it is. A call made while answering one is left
-# alone, so nothing is moved twice. The network's own timers are left alone too:
-# half moved, they gave up on every request as it was sent.
+# alone, so nothing is moved twice.
 build_clock() {
   xcrun --sdk iphonesimulator clang -dynamiclib -O2 -target arm64-apple-ios26.0-simulator \
     -framework CoreFoundation -x c - -o "$1" <<'C'
 #include <CoreFoundation/CoreFoundation.h>
 #include <fcntl.h>
-#include <dlfcn.h>
-#include <mach-o/dyld.h>
-#include <mach-o/getsect.h>
 #include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/mman.h>
 #include <sys/time.h>
 #include <time.h>
@@ -349,39 +343,7 @@ build_clock() {
 static const volatile double *seconds;
 static __thread int depth;
 
-// Where the network's code is loaded.
-static struct { uintptr_t from, to; } network[4];
-static int networks;
-
-static void find_network(const struct mach_header *header, intptr_t slide) {
-  Dl_info image;
-  if (networks == 4 || !dladdr(header, &image) || !image.dli_fname) return;
-  const char *name = strrchr(image.dli_fname, '/');
-  if (!name || (strcmp(name, "/CFNetwork") && strcmp(name, "/Network") && strcmp(name, "/libnetwork.dylib"))) return;
-  unsigned long size = 0;
-  uintptr_t from = (uintptr_t)getsegmentdata((const struct mach_header_64 *)header, "__TEXT", &size);
-  network[networks].from = from;
-  network[networks].to = from + size;
-  networks++;
-}
-
-// Whether the network is asking, itself or through Foundation.
-__attribute__((noinline)) static int network_asks(void) {
-  const uintptr_t mask = 0x00007fffffffffff;
-  uintptr_t *frame = __builtin_frame_address(0);
-  for (int level = 0; level < 12 && frame; level++) {
-    uintptr_t caller = frame[1] & mask;
-    for (int i = 0; i < networks; i++)
-      if (caller >= network[i].from && caller < network[i].to) return 1;
-    uintptr_t *next = (uintptr_t *)(frame[0] & mask);
-    if (next <= frame || (uintptr_t)next & 7 || next > frame + 65536) break;
-    frame = next;
-  }
-  return 0;
-}
-
 __attribute__((constructor)) static void open_clock(void) {
-  _dyld_register_func_for_add_image(find_network);
   const char *path = getenv("MONTH_CLOCK");
   int file = path ? open(path, O_RDONLY) : -1;
   if (file < 0) return;
@@ -390,7 +352,7 @@ __attribute__((constructor)) static void open_clock(void) {
   close(file);
 }
 
-static double ahead(void) { return depth == 0 && seconds && !network_asks() ? floor(*seconds) : 0; }
+static double ahead(void) { return depth == 0 && seconds ? floor(*seconds) : 0; }
 
 static int moved_gettimeofday(struct timeval *now, void *zone) {
   double add = ahead();
@@ -457,7 +419,11 @@ print_month() {
     cat "$1/$name" 2>/dev/null || true
     echo "ios: log-end $name"
   done
-  grep -E '"level":"(warn|error)"' "$1/api.log" | tail -100 || true
+  grep -E '"level":"(warn|error)"' "$1/api.log" 2>/dev/null | tail -100 || true
+  echo "ios: log-begin app.log"
+  xcrun simctl spawn "$simulator_id" log show --style compact --last 3h \
+    --predicate 'subsystem == "app.topset.Topset" AND messageType IN {"error", "fault"}' | tail -300 || true
+  echo "ios: log-end app.log"
 }
 
 # In CI, print each MenuPlacementTests screenshot ("<screen>-menu", the

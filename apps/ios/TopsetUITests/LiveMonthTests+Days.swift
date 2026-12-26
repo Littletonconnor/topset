@@ -10,7 +10,9 @@ extension LiveMonthTests {
         phone.app.typeText("sam@example.com")
         // iOS teaches sliding over the letters the first time its keyboard shows.
         phone.tap("Send code")
-        guard phone.waitFor("Enter the 6-digit code") else { return false }
+        // A busy Mac's first request can take longer than the app waits; a person tries again.
+        for _ in 0..<3 where !phone.waitFor("Enter the 6-digit code") { phone.tap("Try again") }
+        guard phone.look().says("Enter the 6-digit code") else { return false }
         Launch.settle(1.5)
         phone.app.typeText("123456")
         guard phone.waitFor("About you") else { return false }

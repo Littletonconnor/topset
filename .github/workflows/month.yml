@@ -25,46 +25,6 @@ jobs:
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
-      - name: Ask the network with a moved clock
-        run: |
-          export DEVELOPER_DIR="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
-          mkdir -p "$RUNNER_TEMP/probe" && work="$RUNNER_TEMP/probe"
-          sed -n "/<<'C'$/,/^C$/p" apps/ios/scripts/xcode.sh | sed '1d;$d' > "$work/clock.c"
-          sed 's/&& !network_asks()//' "$work/clock.c" > "$work/all.c"
-          for kind in clock all; do
-            xcrun --sdk iphonesimulator clang -dynamiclib -O2 -target arm64-apple-ios26.0-simulator \
-              -framework CoreFoundation "$work/$kind.c" -o "$work/$kind.dylib"
-          done
-          cat > "$work/main.swift" <<'S'
-          import Foundation
-          print("date", Date(), Date.now, Calendar.current.startOfDay(for: .now), NSDate())
-          for timeout in [15.0, 1e8] {
-            let configuration = URLSessionConfiguration.default
-            configuration.timeoutIntervalForRequest = timeout
-            configuration.timeoutIntervalForResource = timeout
-            let session = URLSession(configuration: configuration)
-            var request = URLRequest(url: URL(string: "http://127.0.0.1:8791/x")!, timeoutInterval: timeout)
-            request.httpMethod = "POST"
-            request.httpBody = Data("{}".utf8)
-            let from = ContinuousClock.now
-            do {
-              let (data, _) = try await session.data(for: request)
-              print("timeout", timeout, "through", data.count, ContinuousClock.now - from)
-            } catch { print("timeout", timeout, "failed", (error as NSError).code, error, ContinuousClock.now - from) }
-          }
-          S
-          xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios26.0-simulator "$work/main.swift" -o "$work/ask"
-          node -e 'require("http").createServer((q,r)=>q.resume().on("end",()=>r.end("{}"))).listen(8791)' & server=$!
-          node -e 'const b=Buffer.alloc(8);b.writeDoubleLE(1468800);require("fs").writeFileSync(process.argv[1],b)' "$work/moved"
-          udid=$(xcrun simctl list devices available -j | jq -r '[.devices[][]|select(.name|test("Pro$"))][0].udid')
-          xcrun simctl bootstatus "$udid" -b >/dev/null
-          echo "== real"; xcrun simctl spawn "$udid" "$work/ask" || true
-          for kind in all clock; do
-            echo "== $kind"
-            SIMCTL_CHILD_MONTH_CLOCK="$work/moved" SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$work/$kind.dylib" \
-              xcrun simctl spawn "$udid" "$work/ask" || true
-          done
-          kill $server; xcrun simctl shutdown "$udid"
       - name: Start Postgres
         run: |
           which postgres initdb || true
