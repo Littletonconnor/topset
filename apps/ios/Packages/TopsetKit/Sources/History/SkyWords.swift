@@ -4,7 +4,7 @@ import Training
 /// What the sky over a lift's page says: the weight now and how it moved, or
 /// the touched workout's weight, day and reps.
 nonisolated struct SkyWords: Equatable, Sendable {
-    /// "215", or an en dash while the range has no workouts.
+    /// "215", "Stronger" for a friend who keeps weights private, or an en dash while the range has no workouts.
     let number: String
     /// "lb", "reps", "hold", or "kg added" where the number alone could be the whole weight.
     let unit: String?
@@ -17,7 +17,7 @@ nonisolated struct SkyWords: Equatable, Sendable {
         let value = dot?.value ?? lift.now
         number =
             if measure == .gain, let shown = dot ?? lift.mark {
-                // One workout is the first; a latest one level with it reads as the same, never "0%".
+                // One workout is the first; a latest one level with it reads as the same, never "First".
                 dot == nil && lift.line.count > 1 && lift.now == 0
                     ? String(localized: "Same") : lift.gainText(shown)
             } else {
@@ -27,8 +27,6 @@ nonisolated struct SkyWords: Equatable, Sendable {
         goesDown = measure.lessIsBetter
         if let dot {
             change = .note(Self.day(dot, now: now))
-        } else if measure == .gain, lift.line.count > 1, case .note(let since) = lift.change {
-            change = .note(String(localized: "Strength \(since)"))
         } else {
             change = lift.change
         }

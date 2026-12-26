@@ -6,7 +6,7 @@ import SwiftUI
 
 /// A friend's lift, laid out as the lifter's own page is: the dots in the sky,
 /// last time, their level, how to do it and every workout, all of it the friend's.
-/// In percent while they keep weights private.
+/// In words for how it moved while they keep weights private.
 struct FriendLiftPage: View {
     let exerciseID: String
     let friend: FriendRecord
@@ -19,6 +19,8 @@ struct FriendLiftPage: View {
     @Query private var stored: [FriendLiftsState]
     @State private var period: ExerciseScreen.Period = .sixMonths
     @State private var lift: FriendLift?
+    /// Every workout as a row, worked out once on load.
+    @State private var rows: [SessionRows.Row] = []
     /// The phone has none of this friend's workouts on the lift.
     @State private var isMissing = false
     @State private var selected: LiftDots.Dot?
@@ -51,10 +53,14 @@ struct FriendLiftPage: View {
             periods: lift == nil ? [] : [.threeMonths, .sixMonths], selected: $selected
         ) {
             if let lift {
-                if let last = lift.workouts.first { FriendLastTime(last: last) }
+                if let history = lift.history {
+                    NextTimeCard(next: nil, last: LastTime(history, exerciseID: exerciseID))
+                } else if let last = lift.days.first {
+                    FriendLastTime(date: last.date)
+                }
                 links(lift)
                 if lift.history == nil {
-                    Text("Weights show here once \(friend.firstName) shares them.")
+                    Text(verbatim: weightsNote)
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s4)
                 }
@@ -64,22 +70,23 @@ struct FriendLiftPage: View {
             }
         }
         .navigationDestination(isPresented: $showsWorkouts) {
-            if let history = lift?.history {
-                SessionsScreen(
-                    exerciseID: exerciseID, name: title, rows: SessionRows.rows(history, exerciseID: exerciseID))
-            } else {
-                FriendLiftWorkouts(
-                    exerciseID: exerciseID, title: title, workouts: lift?.workouts ?? [], progress: lift?.progress)
-            }
+            SessionsScreen(
+                exerciseID: exerciseID, name: title, rows: rows,
+                note: lift?.history == nil ? weightsNote : nil)
         }
         .task(id: Asked(friendID: friend.athleteID, period: period, readAt: stored.first?.updatedAt)) { await load() }
+    }
+
+    /// Where their weights come from, while they are off.
+    private var weightsNote: String {
+        String(localized: "Weights show once \(friend.firstName) turns them on in What friends see.")
     }
 
     private func links(_ lift: FriendLift) -> some View {
         VStack(spacing: 0) {
             if let level = lift.level { FriendLevelRow(exerciseID: exerciseID, level: level) }
             GuideRow(exerciseID: exerciseID, isLast: false)
-            LinkRow(title: SessionNoun.workout.all(lift.workouts.count)) { showsWorkouts = true }
+            LinkRow(title: SessionNoun.workout.all(rows.count)) { showsWorkouts = true }
         }
         .cardSurface()
     }
@@ -95,6 +102,8 @@ struct FriendLiftPage: View {
         guard !Task.isCancelled else { return }
         selected = nil
         isMissing = false
+        rows =
+            fresh.history.map { SessionRows.rows($0, exerciseID: exerciseID) } ?? SessionRows.rows(fresh.days)
         lift = fresh
     }
 }

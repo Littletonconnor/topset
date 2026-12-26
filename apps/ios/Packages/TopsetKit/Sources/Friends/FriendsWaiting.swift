@@ -91,7 +91,7 @@ public struct FriendsWaiting: View {
 }
 
 extension WaitingItem {
-    /// "Show Justin your weights?", asked once of a lifter whose friends see percentages.
+    /// "Show Justin your weights?", asked once of a lifter whose friends don't see weights.
     /// A tap on the row opens What friends see, so only the button itself shares.
     static func weights(
         _ tab: FriendsTabRecord, more: @escaping () -> Void, answer: @escaping (Bool) -> Void

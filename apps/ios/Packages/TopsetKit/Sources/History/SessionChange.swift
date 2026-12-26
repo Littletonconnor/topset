@@ -84,6 +84,18 @@ nonisolated enum SessionChange: Hashable, Sendable {
             ? .up(String(localized: "\(size) less help")) : .down(String(localized: "\(size) more help"))
     }
 
+    /// How a friend's strength moved while they keep weights private, in words: a percent says little without its weight.
+    /// - Parameters:
+    ///   - now: percent gained since their first workout, to a tenth.
+    ///   - before: the same at the workout before; nil on the first.
+    static func strength(_ now: Double, before: Double?) -> SessionChange {
+        guard let before else { return .first }
+        // To a tenth, as the server sends them, so the last decimals never read as a change.
+        let moved = ((now - before) * 10).rounded()
+        if moved == 0 { return .same }
+        return moved > 0 ? .up(LiftDots.strengthText(moved)) : .down(LiftDots.strengthText(moved))
+    }
+
     private static func reps(_ change: Int) -> SessionChange {
         guard change != 0 else { return .same }
         let size = abs(change) == 1 ? "1 rep" : "\(abs(change)) reps"
