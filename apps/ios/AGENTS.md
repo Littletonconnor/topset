@@ -103,7 +103,7 @@ The `Generated` folders hold code `pnpm gen` writes: the route table in
   once, first), `EmptyCard`, `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`; what sits inside one
   gets no tile of its own (`StatFigure`). Dock: `PrimaryButton`/`SecondaryButton`; card or sheet: `CardButton`; row:
   a pill. Markers never tap. SwiftLint fails on a hand-drawn card surface. A new best shows only as `NewBestMark`
-  (the gold star); `Badge` is grey. A pushed page that draws its own title puts `.titleOnScroll(name)` on its scroll
+  (the gold star, or a gold pill on a picture); `Badge` is grey. A pushed page that draws its own title puts `.titleOnScroll(name)` on its scroll
   view, so the name moves into the bar as the page scrolls. A tab or cover takes `.pageWidth()`: one column on a wide display.
 - A screen's, card's or row's occasional actions go behind one ⋯ button,
   `MoreMenu` (`.toolbar` beside the close button, `.inline` on a card or row
@@ -112,7 +112,7 @@ The `Generated` folders hold code `pnpm gen` writes: the route table in
   "More" button.
 - Type is quiet: titles bold, labels semibold or regular in sentence case, heavy only in the `xl` and
   `hero` number styles. Icons are SF Symbols (`systemImage:`, `Image(systemName:)`); pictures of
-  Topset's own (`LiftScene`, `WeightBar`, `GymWeight`, `LoadedBar`, the trail) each show the lifter's data, one to a screen. A new page or sheet without one opens with `SceneCard` (`SceneSection` in a form): the lift it is about and its first fact, never its title again; the rest timer has none. A lift moves only on How to do it (`LiftMotion`, one file a drawing in `Packages/TopsetKit/Sources/DesignSystem/LiftMotions/`): two reps, again on a tap, still with Reduce Motion. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
+  Topset's own (`LiftScene`, `WeightBar`, `GymWeight`, `LoadedBar`, the trail) each show the lifter's data, one to a screen (a pinned card is a `PictureCard`, each with its own). A new page or sheet without one opens with `SceneCard` (`SceneSection` in a form): the lift it is about and its first fact, never its title again; the rest timer has none. A lift moves only on How to do it (`LiftMotion`, one file a drawing in `Packages/TopsetKit/Sources/DesignSystem/LiftMotions/`): two reps, again on a tap, still with Reduce Motion. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - Motion comes from the `Motion` tokens through `.motion(_:value:)`,
   `Motion.animate` or `.motionTransition`, which apply Reduce Motion

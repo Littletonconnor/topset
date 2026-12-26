@@ -73,6 +73,9 @@ public final class ExerciseStats {
     /// The best set's weight, in pounds.
     public var bestLoadLb: Double? { bestSetLoadLb }
 
+    /// The best set's reps.
+    public var bestReps: Int? { bestSetReps }
+
     /// "185 × 8 @ 8", the best set in the lifter's unit.
     public var bestSet: String? {
         guard let bestSetReps else {

@@ -19,6 +19,8 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// one, light sessions left out, oldest first. The news in Your progress reads its
         /// sentence, number and line from it, so Today and the page agree.
         var trend: [Double] = []
+        /// When each point of `trend` was lifted.
+        var trendDates: [Date] = []
         /// "Dec 14".
         let asOf: Date
         /// When each of `points` was lifted, oldest first.
@@ -42,6 +44,8 @@ nonisolated struct HomeData: Equatable, Sendable {
         let date: Date
         /// "Dec 13", formatted when Home's data is built rather than on each render.
         let dayText: String
+        /// What it beat, when that is in the last 12 weeks.
+        var gain: Gain?
 
         init(exerciseID: String, name: String, setText: String, date: Date) {
             self.exerciseID = exerciseID
@@ -68,6 +72,17 @@ nonisolated struct HomeData: Equatable, Sendable {
         var isEasy = false
         /// The day the program begins, while that is still ahead.
         var startsOn: Date?
+        /// The workouts finished in each week, week 1 first.
+        var done: [Int] = []
+        /// The workouts a week asks for.
+        var planned = 0
+        /// The weeks that are lighter on purpose, counting from 1.
+        var easyWeeks: Set<Int> = []
+        /// This week's workouts still to do; nil before the program starts.
+        var leftThisWeek: Int?
+
+        /// Every workout of the last week is done.
+        var isDone: Bool { week >= weeks && leftThisWeek == 0 }
     }
 
     var now = Date.now
@@ -112,6 +127,7 @@ nonisolated struct HomeData: Equatable, Sendable {
     var program: Program?
     var lastNight: LastNight?
     var sleepNights = 0
+    var sleepWeek: SleepWeek?
     /// Oldest first, the last 12 weigh-ins.
     var weighIns: [Double] = []
     /// The day of the first of `weighIns`.
@@ -143,17 +159,6 @@ nonisolated struct HomeData: Equatable, Sendable {
         guard let firstWorkoutAt else { return 0 }
         return Calendar.current.dateComponents([.day], from: firstWorkoutAt, to: now).day ?? 0
     }
-}
-
-/// How far a goal is: the lift's current estimated max against the target.
-nonisolated struct GoalProgress: Equatable, Identifiable, Sendable {
-    let id: String
-    /// "Deadlift", "Bodyweight".
-    let name: String
-    let isBodyweight: Bool
-    let currentLb: Double?
-    let targetLb: Double
-    let reached: Bool
 }
 
 /// This program week of a program on any days: how many of its days are done,

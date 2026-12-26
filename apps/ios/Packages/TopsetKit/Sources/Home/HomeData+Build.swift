@@ -23,6 +23,10 @@ nonisolated extension HomeData {
         var monthsLiftedOn: Set<String> = []
         /// A new lifter's first month, while Today offers it.
         var firstMonth: FirstMonth?
+        /// Every workout since the program began, when that is more than 12 weeks ago.
+        var programWorkouts: [Workout]?
+        /// Every set ever done of the lift with the newest record, so what it beat can be older than 12 weeks.
+        var recordSets: [WorkoutSet] = []
     }
 
     init(_ inputs: Inputs, now: Date) {
@@ -70,35 +74,16 @@ nonisolated extension HomeData {
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
                 isEasy: started && calendar.isEasy(week: calendar.currentWeek(now: now)),
                 startsOn: started ? nil : calendar.firstDay)
+            countProgram(inputs, now: now)
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
         (volume, volumeBehindFirst) = Self.volumes(inputs, week: volumeIsLastWeek ? lastWeek : thisWeek, now: now)
         latestRecord = Self.latestRecord(inputs.stats)
-        let days = inputs.health.compactMap { day in
-            day.kind.map { (kind: $0, value: day.value, localDate: day.localDate) }
-        }
-        lastNight = LastNight(days, today: LocalDate.string(for: now))
-        sleepNights = days.count { $0.kind == .sleepMin }
-        let lastWeighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12)
-        weighIns = lastWeighIns.map(\.value)
-        weighInsSince = lastWeighIns.first.flatMap { LocalDate.date(from: $0.localDate) }
-        bodyweights = days.filter { $0.kind == .bodyweightLb }.map {
-            BodyEntry(localDate: $0.localDate, value: $0.value)
-        }
+        latestRecord?.gain = Self.gain(inputs, record: latestRecord)
+        readHealth(inputs, now: now)
         workOutWilks()
-        goals = Self.goals(inputs.goals, lifts: lifts, weightLb: weighIns.last)
-    }
-
-    /// The lifter's own goals, each against the lift's est. max or the last weigh-in.
-    private static func goals(_ goals: [LifterGoal], lifts: [String: Lift], weightLb: Double?) -> [GoalProgress] {
-        goals.filter { $0.status != .removed && !$0.isBlockGoal }.map { goal in
-            let current = goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weightLb : nil)
-            let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Body weight")
-            return GoalProgress(
-                id: goal.id, name: name, isBodyweight: goal.exerciseID == nil, currentLb: current,
-                targetLb: goal.loadLb, reached: goal.status == .reached)
-        }
+        goals = Self.goals(inputs.goals, lifts: lifts, bodyweights: bodyweights)
     }
 
     /// Days trained in each month before this one, newest first, from the
@@ -131,10 +116,11 @@ nonisolated extension HomeData {
             let history = ExerciseHistory(entry.value, traits: traits)
             let points = history.sessions.reversed().compactMap { session in session.e1rmLb.map { (session.date, $0) } }
             guard let last = points.last else { return }
-            let trend = history.steps(since: .distantPast).map(\.trendLb)
+            let steps = history.steps(since: .distantPast)
             result[entry.key] = Lift(
-                exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key), e1rmLb: trend.last ?? last.1,
-                points: points.map(\.1), trend: trend, asOf: last.0,
+                exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key),
+                e1rmLb: steps.last?.trendLb ?? last.1,
+                points: points.map(\.1), trend: steps.map(\.trendLb), trendDates: steps.map(\.date), asOf: last.0,
                 dates: points.map(\.0))
         }
     }
