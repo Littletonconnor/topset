@@ -5,6 +5,7 @@ import Training
 
 @testable import Store
 
+@MainActor
 @Suite("A friend's program in the lifter's gym")
 struct ProgramSpecGymFitTests {
     private let plan = DemoSeed.claudeProgram
