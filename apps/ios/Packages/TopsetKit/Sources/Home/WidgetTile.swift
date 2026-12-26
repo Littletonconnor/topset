@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The card every pinned chart sits in: a label with its symbol in the data
+/// The card the week and the calendar sit in: a label with its symbol in the data
 /// colour and a chevron when a tap opens something, the number, at most one
 /// picture, and one verdict line in plain words at the foot. It
 /// hugs its content, so it never reads as a Home Screen widget inside the app;
@@ -14,8 +14,6 @@ struct WidgetTile<Content: View>: View {
     /// When the figure is from, on the label's line: "Dec 7–13", "Last night".
     var corner: String?
     var verdict: Verdict?
-    /// Gold for 24 hours after a record, a goal reached or a block done.
-    var event = false
     /// A tile that opens a screen ends its label line with a chevron, as
     /// Health's cards do.
     var opens = false
@@ -28,47 +26,34 @@ struct WidgetTile<Content: View>: View {
             HStack(spacing: 5) {
                 // One colour per card: the symbol carries the data colour, the words stay ink.
                 Image(systemName: systemImage).font(.caption.weight(.bold))
-                    .foregroundStyle(event ? Palette.onRecord : tint)
+                    .foregroundStyle(tint)
                 Text(label).font(.topsetLabel).maxLines(1).layoutPriority(1)
-                    .foregroundStyle(event ? Palette.onRecord : Palette.ink)
+                    .foregroundStyle(Palette.ink)
                 if corner != nil || opens { Spacer(minLength: Space.s1) }
                 if !typeSize.isAccessibilitySize { cornerText.layoutPriority(-1) }
                 if opens {
                     Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
-                        .foregroundStyle(event ? Palette.onRecord : Palette.ink3)
+                        .foregroundStyle(Palette.ink3)
                         .accessibilityHidden(true)
                 }
             }
             // No room for both on one line at the largest text sizes.
             if typeSize.isAccessibilitySize { cornerText }
-            // On the gold fill every word is dark: white or grey text there is unreadable in dark mode.
             content.frame(maxWidth: .infinity, alignment: .topLeading)
-                .foregroundStyle(event ? AnyShapeStyle(Palette.onRecord) : AnyShapeStyle(.primary))
-                .environment(\.onWidgetEvent, event)
-            if let verdict { VerdictText(verdict: verdict, onEvent: event) }
+            if let verdict { VerdictText(verdict: verdict) }
         }
         .padding(Space.s4)
-        // A card hugs what it shows; only a swiped stack, which fixes its height, stretches it.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(background, in: .rect(cornerRadius: Radius.xl, style: .continuous))
+        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var cornerText: some View {
         if let corner {
             Text(verbatim: corner).font(.caption.weight(.medium))
-                .foregroundStyle(event ? Palette.onRecord : Palette.ink2).maxLines(1)
+                .foregroundStyle(Palette.ink2).maxLines(1)
         }
     }
-
-    private var background: AnyShapeStyle {
-        event ? AnyShapeStyle(Palette.recordFill) : AnyShapeStyle(Palette.surface1)
-    }
-}
-
-extension EnvironmentValues {
-    /// Whether this tile is on the gold event fill, where text takes `Palette.onRecord`.
-    @Entry var onWidgetEvent = false
 }
 
 /// How tall each size is; small and medium share a row height.
@@ -110,7 +95,6 @@ struct Verdict: Equatable {
 
 struct VerdictText: View {
     let verdict: Verdict
-    var onEvent = false
 
     var body: some View {
         Group {
@@ -123,7 +107,7 @@ struct VerdictText: View {
         }
         .font(.topsetFootnote.weight(.semibold))
         .maxLines(1)
-        .foregroundStyle(onEvent ? Palette.onRecord : colour)
+        .foregroundStyle(colour)
     }
 
     private var systemImage: String? {
@@ -148,39 +132,13 @@ struct VerdictText: View {
 struct WidgetNumber: View {
     let value: String
     var unit: String?
-    @Environment(\.onWidgetEvent) private var onEvent
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(verbatim: value).numberStyle(.md).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink)
+            Text(verbatim: value).numberStyle(.md).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if let unit {
-                Text(verbatim: unit).font(.topsetCallout).foregroundStyle(onEvent ? Palette.onRecord : Palette.ink2)
-            }
-        }
-    }
-}
-
-/// A widget with too little to show yet: its shape dashed, one sentence and,
-/// when something fixes it, one button.
-struct EmptyWidgetBody: View {
-    let sentence: String
-    var fix: (title: String, action: () -> Void)?
-    /// The dashed outline of the picture still to come; off where no picture ever comes.
-    var outline = true
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            if outline {
-                RoundedRectangle(cornerRadius: Radius.sm)
-                    .strokeBorder(Palette.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                    .frame(height: 36)
-            }
-            Text(sentence).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                .maxLines(3).fixedSize(horizontal: false, vertical: true)
-            if let fix {
-                Button(fix.title, action: fix.action).font(.topsetFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.accentText)
+                Text(verbatim: unit).font(.topsetCallout).foregroundStyle(Palette.ink2)
             }
         }
     }

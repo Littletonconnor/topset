@@ -17,21 +17,21 @@ struct WidgetView: View {
         case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.calendar) }
         case .records:
-            RecordsWidget(data: data, size: sizeClass)
+            RecordsWidget(data: data)
                 .onTapGesture { if let id = data.latestRecord?.exerciseID { onRoute(.exercise(id: id)) } }
                 .zoomSource(data.latestRecord.flatMap { HomeRoute.exercise(id: $0.exerciseID).zoomID })
         case .volume: VolumeWidget(data: data, size: sizeClass)
-        case .program: ProgramWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
-        case .consistency: ConsistencyWidget(data: data, size: sizeClass).onTapGesture { onRoute(.calendar) }
-        case .recovery: RecoveryWidget(data: data, size: sizeClass) { onRoute(.connectHealth) }
+        case .program:
+            ProgramWidget(data: data) { onRoute(.newProgram(.forMe)) }.onTapGesture { onRoute(.programs) }
+        case .consistency: ConsistencyWidget(data: data).onTapGesture { onRoute(.calendar) }
+        case .recovery: RecoveryWidget(data: data) { onRoute(.connectHealth) }
         case .bodyweight:
-            BodyweightWidget(data: data, size: sizeClass).onTapGesture { onRoute(.body) }
+            BodyweightWidget(data: data) { onRoute(.body) }.onTapGesture { onRoute(.body) }
                 .zoomSource(HomeRoute.body.zoomID)
         case .goal:
             GoalWidget(
-                goal: data.goals.first { $0.id == widget.goalID?.rawValue } ?? data.goals.first, size: sizeClass,
-                onAdd: onSetGoal)
-        case .wilks: WilksWidget(data: data, size: sizeClass, onRoute: onRoute)
+                goal: data.goals.first { $0.id == widget.goalID?.rawValue } ?? data.goals.first, onAdd: onSetGoal)
+        case .wilks: WilksWidget(data: data, onRoute: onRoute)
         }
     }
 
@@ -74,10 +74,10 @@ extension WidgetType {
         case .calendar: String(localized: "When did I lift?")
         case .records: String(localized: "What did I beat?")
         case .volume: String(localized: "Is each muscle getting enough?")
-        case .program: String(localized: "Where am I in my program?")
-        case .consistency: String(localized: "Do I show up?")
+        case .program: String(localized: "How far through am I?")
+        case .consistency: String(localized: "Am I showing up?")
         case .recovery: String(localized: "Am I sleeping enough?")
-        case .bodyweight: String(localized: "Where is my weight heading?")
+        case .bodyweight: String(localized: "Where is it heading?")
         case .goal: String(localized: "How far to my target?")
         case .wilks: String(localized: "How strong am I for my size?")
         }

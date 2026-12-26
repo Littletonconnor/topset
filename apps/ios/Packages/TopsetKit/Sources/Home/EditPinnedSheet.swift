@@ -20,13 +20,9 @@ struct EditPinnedSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                SceneSection(
-                    SceneCard(
-                        "front-rack-carry", title: Text("Your charts, your order"),
-                        detail: Text("Drag to reorder."), size: .strip))
                 Section("Pinned") {
                     ForEach(pinned) { item in
-                        PinnedRow(title: title(item), systemImage: systemImage(item))
+                        PinnedRow(title: title(item)) { mark(item) }
                     }
                     .onMove { from, to in
                         var next = pinned
@@ -39,13 +35,9 @@ struct EditPinnedSheet: View {
                     }
                 }
                 if !addable.isEmpty {
-                    Section("More charts") {
+                    Section("More") {
                         ForEach(addable, id: \.self) { type in
-                            GalleryRow(
-                                title: type.title, question: type.question, image: type.systemImage, added: false
-                            ) {
-                                add(type)
-                            }
+                            GalleryRow(type: type) { add(type) }
                         }
                     }
                 }
@@ -88,11 +80,13 @@ struct EditPinnedSheet: View {
         }
     }
 
-    private func systemImage(_ item: HomeItemRecord) -> String {
+    /// A widget's own picture; a finding is the AI's, so it keeps its sparkles.
+    @ViewBuilder
+    private func mark(_ item: HomeItemRecord) -> some View {
         switch item {
-        case .widget(_, _, let widget): widget.type.systemImage
-        case .stack(_, _, let widgets): widgets.first?.type.systemImage ?? "square.stack"
-        case .insight, .aiStack: "sparkles"
+        case .widget(_, _, let widget): PinnedPicture(type: widget.type)
+        case .stack(_, _, let widgets): PinnedPicture(type: widgets.first?.type ?? .records)
+        case .insight, .aiStack: RowIcon("sparkles").frame(width: PinnedPicture.side)
         }
     }
 
@@ -122,32 +116,24 @@ extension HomeItemRecord {
     }
 }
 
-/// One chart to add under Edit Pinned: its name, its question, and whether it is on Home.
+/// One chart to add under Edit Pinned: its picture, its name and its question.
 struct GalleryRow: View {
-    let title: String
-    let question: String
-    let image: String
-    let added: Bool
+    let type: WidgetType
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: Space.s3) {
-                RowIcon(image)
+                PinnedPicture(type: type)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(question).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: type.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: type.question).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer()
-                Image(systemName: added ? "checkmark.circle.fill" : "plus.circle")
-                    .font(.title3)
-                    .foregroundStyle(Palette.accentText)
-                    .contentTransition(.symbolEffect(.replace))
+                Image(systemName: "plus.circle").font(.title3).foregroundStyle(Palette.accentText)
             }
         }
-        .accessibilityValue(added ? Text("On Today") : Text(""))
-        .accessibilityHint(added ? Text("Removes it from Today") : Text("Adds it to Today"))
-        .cue(.selection, trigger: added)
+        .accessibilityHint(Text("Adds it to Today"))
     }
 }
 
