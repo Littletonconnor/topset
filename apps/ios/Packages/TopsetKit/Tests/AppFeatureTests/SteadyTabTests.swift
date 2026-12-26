@@ -39,16 +39,19 @@
     @MainActor
     @Suite("Steady tab")
     struct SteadyTabTests {
+        private static var shown: [UIWindow] = []
+
         @Test("a tab is built again for its own inputs and state, never because the tabs around it changed")
         func builtOnlyWhenItChanges() throws {
             let builds = Builds()
-            // A window without a scene, as package tests have none; see HomeScreenTests.
+            // A window without a scene, as package tests have none, that stays shown; see HomeScreenTests.
             let made = (UIWindow.self as NSObject.Type).init()
             let window = try #require(made as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
             window.rootViewController = UIHostingController(rootView: Parent(builds: builds))
-            window.makeKeyAndVisible()
-            defer { window.isHidden = true }
+            window.isHidden = false
+            Self.shown.append(window)
+            defer { window.rootViewController = nil }
             try waitUntil { builds.tab > 0 }
             settle(builds)
             // SwiftUI may build a view once more the first time it compares it,

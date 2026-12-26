@@ -2,13 +2,11 @@
 # Builds the app, runs the TopsetKit tests, or screenshots the app, on an
 # iPhone simulator.
 #
-#   scripts/xcode.sh boot          boot the simulator; CI runs it in the
-#                                  background so the boot overlaps the compile
 #   scripts/xcode.sh build         build the Topset app, warnings as errors
 #   scripts/xcode.sh test          build the app and the TopsetKit tests in one
-#                                  pass, then run the tests, warnings as
-#                                  errors: every one, or the targets
-#                                  ONLY_TESTING names (from
+#                                  pass, then run the tests without booting a
+#                                  simulator, warnings as errors: every one, or
+#                                  the targets ONLY_TESTING names (from
 #                                  scripts/swiftTests.ts; "none" builds the
 #                                  app alone)
 #   scripts/xcode.sh screenshots   launch the built app onto each screen and
@@ -84,8 +82,7 @@ fi
 # An iPhone simulator on the newest installed iOS runtime, by its id, so the
 # script does not depend on which device names this Xcode ships with. The
 # newest runtime is the one the selected Xcode's SDK matches. Only the steps
-# that run something look it up: while a simulator boots, CoreSimulator
-# answers slowly, and compiling must not wait for it. An optional pattern
+# that run something look it up, so compiling never waits for CoreSimulator. An optional pattern
 # picks the device by name instead, such as "iphone.*pro max" for the 6.9-inch
 # iPhone the App Store screenshots need, or "ipad" for an iPad. Without one,
 # $SIMULATOR names the pattern, so a whole CI job can pick its device.
@@ -121,7 +118,8 @@ derived_data="$PWD/build/DerivedData"
 workspace=(-workspace Topset.xcworkspace -scheme Topset)
 
 # Builds target any simulator rather than a particular one, so they never
-# touch CoreSimulator and run at full speed while the simulator boots.
+# touch CoreSimulator. Boot one only after the build: on CI's three-core Mac a
+# boot beside it stopped the compile for over five minutes.
 # ARCHS keeps that to Apple silicon, the only kind of Mac that builds Topset.
 build_destination="generic/platform=iOS Simulator"
 
@@ -396,40 +394,113 @@ print_new_baselines() {
     done
 }
 
-# Prints how long each test target ran and its slowest tests, because the
-# tests take a third of the CI job and xcodebuild -quiet says nothing of where.
-slowest_tests() {
-  xcrun xcresulttool get test-results tests --path "$1" --compact | python3 -c '
-import json, sys
-bundles, cases = {}, []
-def walk(node, bundle):
-    kind = node.get("nodeType", "")
-    if kind.endswith("test bundle"):
-        bundle = node["name"]
-    if kind == "Test Case":
-        seconds = node.get("durationInSeconds") or 0
-        bundles[bundle] = bundles.get(bundle, 0) + seconds
-        cases.append((seconds, bundle, node["name"]))
-        return
-    for child in node.get("children", []):
-        walk(child, bundle)
-for root in json.load(sys.stdin)["testNodes"]:
-    walk(root, "?")
-print("ios: seconds of tests in each target (they overlap, so they add up to more than the wait):")
-for bundle, seconds in sorted(bundles.items(), key=lambda item: -item[1]):
-    print(f"  {seconds:7.1f}  {bundle}")
+# Runs one test target in a process of its own on $simulator_id's iOS, which
+# never boots: no Home Screen, daemons or widgets start, so the tests have the
+# Mac to themselves. On CI, Store's tests took 2 to 3 minutes this way against
+# 4 to 9 on a booted simulator, whose boot took another 3 to 5. What needs those
+# daemons doesn't work here: a key window, iOS's list of file types, the GPU
+# (component images are drawn by the CPU). The log stays in build/tests, and
+# <target>.failed beside it marks a failure. A run that tested nothing
+# fails too.
+run_target() {
+  local target=$1 log="$PWD/build/tests/$1.log" from=$SECONDS status=0
+  perl -e 'alarm 900; exec @ARGV' xcrun simctl spawn --standalone "$simulator_id" \
+    "$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest" \
+    -XCTest All "$products/$target.xctest" >"$log" 2>&1 || status=$?
+  if [[ $status -ne 0 ]] || ! grep -qE 'Test run with [1-9][0-9]* test' "$log"; then
+    touch "$PWD/build/tests/$target.failed"
+    echo "ios: $target failed after $((SECONDS - from))s (exit $status)"
+  else
+    echo "ios: $target passed in $((SECONDS - from))s"
+  fi
+}
+
+# Whether every issue in a target's log is a speed test's ("own_week took
+# 0.0085 seconds, budget 8 ms"), in a run that reached its end.
+only_over_budget() {
+  local issues slow
+  issues=$(grep -c ' recorded an issue' "$1" || true)
+  slow=$(grep -cE 'budget [0-9.]+ ms$' "$1" || true)
+  [[ $issues -gt 0 && $issues -eq $slow ]] && grep -q 'Test run with' "$1"
+}
+
+# Runs the test targets ONLY_TESTING names, or all of them, two at a time: one
+# more made Store's slower and saved nothing. The longest start first, so
+# the short ones fill the other place.
+run_tests() {
+  export simulator_id products="$derived_data/Build/Products/Debug-iphonesimulator"
+  export DEVELOPER_DIR="${DEVELOPER_DIR:-$(xcode-select -p)}"
+  local platform="$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer"
+  export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks:$platform/Library/Frameworks"
+  export SIMCTL_CHILD_DYLD_LIBRARY_PATH="$products:$platform/usr/lib"
+  export -f run_target
+  rm -rf build/tests
+  mkdir -p build/tests
+  local targets longest="StoreTests DesignSystemTests HomeTests AppFeatureTests"
+  if [[ "${ONLY_TESTING:-all}" == all ]]; then
+    targets=$(find "$products" -maxdepth 1 -name '*.xctest' -exec basename {} .xctest \; | sort)
+  else
+    targets=$(tr ' ' '\n' <<<"$ONLY_TESTING" | sed '/^$/d')
+  fi
+  {
+    for target in $longest; do grep -x "$target" <<<"$targets" || true; done
+    grep -vxE "${longest// /|}" <<<"$targets" || true
+  } | xargs -P 2 -I{} bash -c 'run_target {}'
+  # A speed test that ran over its budget beside another target gets one more
+  # go with the Mac to itself; code that is slow fails that too.
+  local failed target log
+  for failed in build/tests/*.failed; do
+    [[ -e "$failed" ]] || break
+    target=$(basename "$failed" .failed)
+    log="build/tests/$target.log"
+    if only_over_budget "$log"; then
+      echo "ios: $target only ran over a time budget, so it runs again alone:"
+      grep -E 'budget [0-9.]+ ms$' "$log"
+      rm "$failed"
+      run_target "$target"
+    fi
+  done
+  ! compgen -G 'build/tests/*.failed' >/dev/null
+}
+
+# Prints why each failed target failed, then how long each target's tests ran
+# and the slowest, because the tests take a third of the CI job.
+report_tests() {
+  python3 - build/tests <<'PY'
+import pathlib, re, sys
+folder = pathlib.Path(sys.argv[1])
+seconds, cases = {}, []
+ended = re.compile(r"^\S+ Test (?!run with|case )(.+?)(?: with \d+ test cases?)? (?:passed|failed) after ([\d.]+) seconds")
+for log in sorted(folder.glob("*.log")):
+    lines = log.read_text(errors="replace").splitlines()
+    running = set()
+    for line in lines:
+        if started := re.match(r"^\S+ Test (?!run |case )(.+) started\.$", line):
+            running.add(started[1])
+        if done := ended.match(line):
+            running.discard(done[1])
+            cases.append((float(done[2]), log.stem, done[1]))
+        if whole := re.search(r"Test run with .* after ([\d.]+) seconds", line):
+            seconds[log.stem] = float(whole[1])
+    if not log.with_suffix(".failed").exists():
+        continue
+    print(f"ios: why {log.stem} failed:")
+    # Core Data says the same line for every store when no daemon answers it.
+    told = [line for line in lines if not line.startswith("CoreData: error: unable to check registration")]
+    reasons = [line for line in told if re.search(r"^[^\w\s]+ .*(recorded an issue|failed after)|↳|[Ff]atal error|signal \d", line)]
+    print("\n".join(f"  {line}" for line in (reasons or told[-40:])[:200]))
+    if running:
+        print(f"  still running when it ended: {', '.join(sorted(running))}")
+print("ios: seconds of tests in each target:")
+for target, took in sorted(seconds.items(), key=lambda item: -item[1]):
+    print(f"  {took:7.1f}  {target}")
 print("ios: slowest tests:")
-for seconds, bundle, name in sorted(cases, reverse=True)[:25]:
-    print(f"  {seconds:7.1f}  {bundle}  {name}")
-'
+for took, target, name in sorted(cases, reverse=True)[:25]:
+    print(f"  {took:7.1f}  {target}  {name}")
+PY
 }
 
 case "${1:-}" in
-  boot)
-    find_simulator
-    boot
-    echo "ios: simulator $simulator_id is booted"
-    ;;
   build)
     build_app
     ;;
@@ -437,7 +508,6 @@ case "${1:-}" in
     # Pull requests run only the test targets their change can reach
     # (scripts/swiftTests.ts); main and local runs take every one. The build
     # compiles every test either way: -only-testing does not narrow it.
-    only=()
     case "${ONLY_TESTING:-all}" in
       all) ;;
       none)
@@ -446,7 +516,6 @@ case "${1:-}" in
         exit 0
         ;;
       *)
-        for target in $ONLY_TESTING; do only+=("-only-testing:$target"); done
         echo "ios: testing only $ONLY_TESTING"
         ;;
     esac
@@ -454,11 +523,7 @@ case "${1:-}" in
     # this commit, for TrainingTests to replay through the Swift port.
     node ../../packages/training/test/writeSimLifters.ts build/sim-lifters.json
     # One build-for-testing compiles the app, its extensions and every test,
-    # for any simulator, and only then do the tests run on the one booted
-    # simulator rather than on clones, which would each boot from cold;
-    # Swift Testing still runs them in parallel.
-    # -quiet hides why a test failed or the runner crashed, so on failure
-    # the result bundle's summary prints each failure's message.
+    # for any simulator, and only then do the tests run.
     # Code coverage stays off: nothing reads it, and it instruments every
     # module and makes each test process write its counters on exit.
     compile build-for-testing build-for-testing \
@@ -472,22 +537,12 @@ case "${1:-}" in
     intents=0
     check_intents || intents=65
     find_simulator
-    results="$derived_data/../TestResults.xcresult"
-    rm -rf "$results"
-    if ! xcodebuild test-without-building -quiet \
-      "${workspace[@]}" \
-      -destination "$destination" -derivedDataPath "$derived_data" \
-      -resultBundlePath "$results" \
-      -enableCodeCoverage NO \
-      -parallel-testing-enabled NO \
-      ${only[@]+"${only[@]}"} "${settings[@]}"; then
-      xcrun xcresulttool get test-results summary --path "$results" --compact || true
-      print_new_baselines
-      exit 65
-    fi
-    echo "ios: tests passed, ${SECONDS}s in"
+    failed=0
+    run_tests || failed=65
     print_new_baselines
-    slowest_tests "$results" || echo "ios: could not read how long each test took"
+    report_tests
+    [[ $failed -eq 0 ]] || exit $failed
+    echo "ios: tests passed, ${SECONDS}s in"
     exit $intents
     ;;
   screenshots)
@@ -743,7 +798,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh boot|build|test|screenshots|store|sweep|journey|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

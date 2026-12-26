@@ -126,5 +126,6 @@ export const APPLE_MEMBERS: readonly { readonly use: RegExp; readonly modules: r
   { use: /\.(?:formatted|precision|fractionLength)\(/, modules: ["Foundation", "SwiftUI"] },
   { use: /\.host\(/, modules: ["Foundation", "SwiftUI", "UIKit"] },
   { use: /\.(?:min|mid|max)[XY]\b|\bCGRect\(/, modules: ["CoreGraphics", "ImageIO", ...SHOWS_VIEWS] },
+  { use: /\.activityViewControllerLinkMetadata\(|\bLPLinkMetadata\b/, modules: ["LinkPresentation"] },
   { use: /\.boundingRect\b|\bPath\s*[({]/, modules: SHOWS_VIEWS },
 ];

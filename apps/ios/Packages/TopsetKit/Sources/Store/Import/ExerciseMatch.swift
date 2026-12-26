@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Training
 
 /// Finds the catalog exercise another app's name means. Strong and Hevy write
@@ -8,7 +9,7 @@ import Training
 /// movement and its gear: "Skullcrusher (EZ Bar)" is the EZ-bar skull crusher.
 /// Anything else is scored by its words and lands in one of three bands
 /// (`MatchBand`).
-struct ExerciseMatch {
+struct ExerciseMatch: Sendable {
     /// Where one imported name landed, and the exercise it most likely means.
     struct Result: Equatable {
         var band: MatchBand
@@ -21,6 +22,18 @@ struct ExerciseMatch {
     private let entries: [(exercise: CatalogExercise, names: [[String]], gear: [String])]
     private let scorer: NameScore
     private let nameIndex: ExerciseNameIndex
+
+    /// The matcher last made, with the list it was made from.
+    private static let last = Mutex<(exercises: [CatalogExercise], match: ExerciseMatch)?>(nil)
+
+    /// The matcher for a list of exercises, kept until the list changes: splitting every
+    /// catalog name into words is most of an import's work, and one import asks several times.
+    static func of(_ exercises: [CatalogExercise]) -> ExerciseMatch {
+        if let kept = last.withLock({ $0 }), kept.exercises == exercises { return kept.match }
+        let match = ExerciseMatch(exercises)
+        last.withLock { $0 = (exercises, match) }
+        return match
+    }
 
     init(_ exercises: [CatalogExercise]) {
         var index: [String: CatalogExercise] = [:]

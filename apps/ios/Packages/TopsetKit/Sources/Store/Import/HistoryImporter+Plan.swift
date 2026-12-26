@@ -68,7 +68,7 @@ extension HistoryImporter {
         let known = snapshot.known
         let byID = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let saved = snapshot.saved[file.source] ?? [:]
-        let match = ExerciseMatch(known)
+        let match = ExerciseMatch.of(known)
         var names: [String: NameChoice] = [:]
         for item in file.workouts.flatMap(\.exercises) {
             let key = ExerciseMatch.normalized(item.name)
@@ -114,7 +114,7 @@ extension HistoryImporter {
 extension HistoryImporter {
     /// The closest exercises to an imported name, best first, for "Which exercise?".
     public func candidates(for name: String) -> [CatalogExercise] {
-        ExerciseMatch(knownExercises).candidates(for: name)
+        ExerciseMatch.of(knownExercises).candidates(for: name)
     }
 
     /// The catalog and the lifter's own exercises, to search when changing a guess.

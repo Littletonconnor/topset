@@ -9,7 +9,9 @@ import UIKit
 /// and passes: only a Mac can draw the first image, so failing would break
 /// main for every new component. CI prints it in the job log, to be reviewed
 /// and committed. To change a component's look on purpose, delete its images
-/// in the same change.
+/// in the same change. The images are drawn by the CPU, as `xcode.sh test`
+/// runs without a booted simulator; one drawn on a booted simulator's GPU
+/// differs at its edges.
 @MainActor
 @Suite("Component baselines")
 struct ComponentGalleryTests {

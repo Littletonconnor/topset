@@ -40,7 +40,7 @@ struct SharedProgramPage: View {
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        Text(verbatim: Self.title(shared)).font(.topsetTitle).foregroundStyle(Palette.ink)
+                        Text(verbatim: Self.title(shared)).font(.topsetTitle2).foregroundStyle(Palette.ink)
                             .accessibilityAddTraits(.isHeader)
                         Text(verbatim: Self.detail(shared)).font(.topsetBody).foregroundStyle(Palette.ink2)
                     }

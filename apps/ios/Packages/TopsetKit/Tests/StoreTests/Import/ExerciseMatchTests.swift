@@ -42,6 +42,15 @@ struct ExerciseMatchTests {
         #expect(Self.match.exercise(named: "Zercher Carry") == nil)
     }
 
+    @Test("a changed list of exercises is matched afresh")
+    func changedList() {
+        let press = Self.exercise("landmine-press", "Landmine Press")
+        let own = Self.exercise("cx_1", "Zercher Carry")
+        #expect(ExerciseMatch.of([press]).exercise(named: "Zercher Carry") == nil)
+        #expect(ExerciseMatch.of([press, own]).exercise(named: "Zercher Carry")?.id == "cx_1")
+        #expect(ExerciseMatch.of([press]).exercise(named: "Zercher Carry") == nil)
+    }
+
     @Test("names split into the movement and the equipment in brackets")
     func split() {
         #expect(ExerciseMatch.split("Bench Press (Barbell)") == ("bench press", "barbell"))

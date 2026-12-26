@@ -113,4 +113,11 @@ describe("checkSwiftImports on Apple's members", () => {
     ]);
     expect(check("Sources/DesignSystem/Room.swift", `import CoreGraphics\n${text}`)).toEqual([]);
   });
+
+  it("finds a link's title read in a file without LinkPresentation", () => {
+    const text = "import UIKit\nlet a = item.activityViewControllerLinkMetadata(sheet)?.title";
+    expect(check("Tests/DesignSystemTests/LinkTests.swift", text)).toEqual([
+      expect.stringContaining("Import LinkPresentation"),
+    ]);
+  });
 });
