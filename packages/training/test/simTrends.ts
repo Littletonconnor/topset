@@ -53,14 +53,20 @@ function outOfReach(log: LiftLog): boolean {
   return first !== undefined && !floor && (first.reps ?? 0) < min && log.first_true_rpe >= 10;
 }
 
-/** The top of the range with 3+ more RPE points of room than the target asks: far too light. */
+/** The next load up on this kit fits the lifter. False between dumbbells: 5 lb is easy, 8 would fit and the next is 10. */
+function heavierFits(log: LiftLog): boolean {
+  const lifted = log.sets[0]?.load_lb ?? log.start;
+  return log.ideal <= 0 || snapLoad(lifted + 0.01, { loadingType: log.kit, gym: log.gym, mode: "up" }) <= log.ideal;
+}
+
+/** The top of the range with 3+ more RPE points of room than the target asks, and a heavier load that fits: far too light. */
 function tooLight(log: LiftLog): boolean {
   const first = log.sets[0];
   const { reps, rpe } = log.prescription;
   if (first === undefined || reps === null || rpe === null || log.kit === "time") {
     return false;
   }
-  return (first.reps ?? 0) >= reps.max && log.first_true_rpe <= rpe.min - 3;
+  return (first.reps ?? 0) >= reps.max && log.first_true_rpe <= rpe.min - 3 && heavierFits(log);
 }
 
 function flips(logs: readonly LiftLog[]): Found[] {
