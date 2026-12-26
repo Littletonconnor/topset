@@ -22,7 +22,8 @@ extension PlanDraft {
 
     func update(_ prescription: Prescription) {
         guard let at = plan.locate(prescription.slotKey) else { return }
-        plan.days[at.day].prescriptions[at.slot] = prescription
+        let before = plan.days[at.day].prescriptions[at.slot]
+        plan.days[at.day].prescriptions[at.slot] = prescription.settled(from: before)
     }
 
     func remove(_ slotKey: String) {

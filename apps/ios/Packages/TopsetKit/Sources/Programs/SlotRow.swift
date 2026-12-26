@@ -32,6 +32,7 @@ struct SlotRow: View {
         if let load = PlanText.load(prescription) { parts.append("start \(load)") }
         let rest = prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID)
         parts.append("rest \(PlanText.rest(rest))")
+        if !prescription.byWeek.isEmpty { parts.append(String(localized: "changes by week")) }
         return parts.joined(separator: " · ")
     }
 }

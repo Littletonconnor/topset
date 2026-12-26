@@ -131,6 +131,7 @@ extension ProgramsScreen {
                 Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
             }
             Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
+            Button("Bring in a coach's program", systemImage: "doc.viewfinder") { newProgram = .coachProgram }
         } label: {
             Label("New program", systemImage: "plus").labelStyle(.iconOnly)
         }

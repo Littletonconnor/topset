@@ -128,6 +128,7 @@ public struct ProgramsScreen: View {
             }
         case "build": newProgram = .build
         case "ask": newProgram = .ask
+        case "coach": newProgram = .coachProgram
         case "find": newProgram = .forMe
         case "ready": newProgram = .readyMade
         case "library": path.append(ProgramsPath.library)

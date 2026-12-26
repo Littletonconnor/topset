@@ -7,8 +7,11 @@ import Training
 /// and what was logged so far in the run of weeks (Training's `BlockRamp`),
 /// the same arithmetic the server shows an AI in get_program.
 extension ProgramBook {
-    /// The day as a ramping program runs it in `week`; the day unchanged when the program doesn't ramp.
+    /// The day as the program runs it in `week`: a lift whose weeks are written out at that week's numbers, any
+    /// other as the ramp works it out, or unchanged when the program doesn't ramp.
     public func ramped(_ day: ProgramDay, in program: Program, week: Int) -> ProgramDay {
+        var day = day
+        for index in day.prescriptions.indices { day.prescriptions[index] = day.prescriptions[index].inWeek(week) }
         guard let plan = program.current?.plan, plan.ramp else { return day }
         let slots = plan.days.flatMap(\.prescriptions)
         let exercises = Dictionary(
@@ -23,9 +26,8 @@ extension ProgramBook {
         // The calendar comes from the plan already decoded here: `program.calendar` decodes it again.
         let calendar = ProgramCalendar(startedOn: program.startedOn, weeks: plan.weeks, resumes: program.resumes)
         let weekPlan = BlockRamp.plan(input, met: metInRun(program, calendar: calendar, at: at))
-        var day = day
         day.prescriptions = day.prescriptions.map { written in
-            guard let found = weekPlan[written.slotKey] else { return written }
+            guard written.byWeek.isEmpty, let found = weekPlan[written.slotKey] else { return written }
             var slot = written
             slot.sets = found.sets
             slot.rpe = found.rpe.map { WireRange(min: $0.min, max: $0.max) }

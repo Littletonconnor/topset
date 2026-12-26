@@ -7422,6 +7422,40 @@
           }
         }
       },
+      "WeekDose": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "reps": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "rpe": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "amrap_last": {
+            "type": "boolean"
+          },
+          "pct": {
+            "description": "Percent of max, for a pct_e1rm target only.",
+            "type": "number",
+            "minimum": 40,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "week"
+        ],
+        "additionalProperties": false
+      },
       "Prescription": {
         "type": "object",
         "properties": {
@@ -7536,6 +7570,19 @@
               "null"
             ],
             "maxLength": 140
+          },
+          "by_week": {
+            "default": null,
+            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.",
+            "minItems": 1,
+            "maxItems": 26,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WeekDose"
+            }
           }
         },
         "required": [
@@ -7552,7 +7599,8 @@
           "drop_pct",
           "rest_s",
           "warmups",
-          "note"
+          "note",
+          "by_week"
         ],
         "additionalProperties": false
       },
@@ -7732,6 +7780,19 @@
               "null"
             ],
             "maxLength": 140
+          },
+          "by_week": {
+            "default": null,
+            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.",
+            "minItems": 1,
+            "maxItems": 26,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WeekDose"
+            }
           }
         },
         "required": [
@@ -7747,7 +7808,8 @@
           "drop_pct",
           "rest_s",
           "warmups",
-          "note"
+          "note",
+          "by_week"
         ],
         "additionalProperties": false
       },
@@ -8745,10 +8807,22 @@
                   "null"
                 ],
                 "maxLength": 140
+              },
+              "by_week": {
+                "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.",
+                "minItems": 1,
+                "maxItems": 26,
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "$ref": "#/components/schemas/WeekDose"
+                }
               }
             },
             "additionalProperties": false,
-            "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }."
+            "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same."
           }
         },
         "required": [

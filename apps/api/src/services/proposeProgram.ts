@@ -127,7 +127,7 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
     athlete: context.athlete,
     setup,
     today: context.today,
-    newProgram: { keepUnderRange: input.keep_under_range ?? [] },
+    newProgram: { keepUnderRange: input.keep_under_range ?? [], asWritten: input.as_written },
   });
   if (!checked.output.valid) {
     return invalidProgram(checked.output.errors);

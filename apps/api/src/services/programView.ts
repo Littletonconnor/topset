@@ -18,6 +18,7 @@ import { plannedDays, plannedInputs } from "./plan.ts";
 import { adjustedDays } from "./programAdjustments.ts";
 import { easyLine, positionOf } from "./programPosition.ts";
 import { programHeader } from "./programHeader.ts";
+import { weeksLine } from "./programDisplay.ts";
 import { programProposals } from "./programProposals.ts";
 import { lighterDays, prescriptionLine, slotNext } from "./programSlots.ts";
 import type { SlotContext } from "./programSlots.ts";
@@ -25,7 +26,8 @@ import { getActiveProgram, getProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
-import { rampedSlot, rampedWeek } from "./programRamp.ts";
+import { rampedWeek } from "./programRamp.ts";
+import { slotInWeek } from "./programWeeks.ts";
 import type { RampedSlot } from "@topset/training/rampPlan.ts";
 import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import type { Setup } from "./setup.ts";
@@ -48,6 +50,7 @@ function headlineOf(found: ActiveProgram, week: number | null, today: string): s
 type DaysContext = SlotContext & {
   detail: "outline" | "full";
   ramped: ReadonlyMap<string, RampedSlot> | null;
+  week: number | null;
   setup: Setup;
   names: ReadonlyMap<string, string>;
 };
@@ -58,12 +61,13 @@ function daysOf(found: ActiveProgram, slots: DaysContext) {
     name: day.name,
     weekday: day.weekday,
     slots: day.prescriptions.map((written) => {
-      const slot = rampedSlot(written, slots.ramped);
+      const slot = slotInWeek(written, slots);
       const exercise = exerciseById(slot.exercise_id);
       return {
         slot_key: slot.slot_key,
         exercise: { id: slot.exercise_id, name: slots.names.get(slot.exercise_id) ?? slot.exercise_id },
         prescription: prescriptionLine(slot, exercise, slots.setup),
+        ...((written.by_week ?? []).length === 0 ? {} : { weeks: weeksLine(written.by_week) }),
         next: slotNext(slot, slots),
         ...(slots.detail === "full" ? { full: written } : {}),
       };
@@ -136,23 +140,20 @@ export async function programView(
       tz: context.athlete.tz,
     }),
   ]);
-  const sessions = loaded.program;
-  const lifts = historyOf(loaded.all);
+  const { program: sessions, all } = loaded;
+  const lifts = historyOf(all);
   const { week, nextWeek, position } = positionOf(scope, sessions, context);
   // From the program's first day, whose weeks pair planned and logged days.
   const from = block?.start ?? context.today;
   const planned = scope === null ? [] : plannedInputs(plannedDays(scope, { from, to: context.today }));
   const done = adherence({ planned, sessions, from, to: context.today, as_of: context.today, week_from: from, block });
-  const calibrations = liftCalibrations(exerciseIds, {
-    athlete: context.athlete,
-    sessions: loaded.all,
-    nearFailure: nearFailureSessions(loaded.all),
-    asOf: context.today,
-  });
-  const experience = context.athlete.experience;
+  const known = { athlete: context.athlete, sessions: all, nearFailure: nearFailureSessions(all), asOf: context.today };
+  const calibrations = liftCalibrations(exerciseIds, known);
+  const { experience } = context.athlete;
   const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations, experience };
-  const ramped = rampedWeek({ version: found.version, block, sessions, week: nextWeek ?? week });
-  const shown = { ...slots, lighterDays: lighterDays(adjustments), detail: input.detail, names, ramped };
+  const at = nextWeek ?? week;
+  const ramped = rampedWeek({ version: found.version, block, sessions, week: at });
+  const shown = { ...slots, lighterDays: lighterDays(adjustments), detail: input.detail, names, ramped, week: at };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week, context.today), caveats }),

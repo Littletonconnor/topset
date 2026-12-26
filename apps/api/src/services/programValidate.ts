@@ -17,6 +17,7 @@ import { groupsUnderRange, programStats, statsWarnings, underRangeErrors } from 
 import { readContext } from "./readContext.ts";
 import { getSetup } from "./setup.ts";
 import type { Setup } from "./setup.ts";
+import { weekWarnings } from "./weekChecks.ts";
 import { lintText } from "./voiceLint.ts";
 
 type Output = z.infer<typeof ValidateProgramOutput>;
@@ -33,10 +34,11 @@ interface ValidationInputs {
   readonly today: string;
   /**
    * A whole new program, which must reach every group's weekly band except
-   * the ones the lifter asked to keep under it. Left out for a change to a
+   * the ones the lifter asked to keep under it, unless the lifter brought it
+   * as someone else wrote it. Left out for a change to a
    * running program, where the band is a warning.
    */
-  readonly newProgram?: { readonly keepUnderRange: readonly MuscleGroup[] };
+  readonly newProgram?: { readonly keepUnderRange: readonly MuscleGroup[]; readonly asWritten: boolean };
   /** Lifts in the program the lifter has never logged, for the fit check; 0 when not counted. */
   readonly newLifts?: number;
 }
@@ -76,7 +78,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
     accessory_s: settings.rest_accessory_s,
   });
   const under =
-    inputs.newProgram === undefined
+    inputs.newProgram === undefined || inputs.newProgram.asWritten
       ? []
       : groupsUnderRange(spec, stats, {
           experience: inputs.athlete.experience,
@@ -91,6 +93,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
     ),
     ...equipmentWarnings(normalized.days, equipment),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
+    ...weekWarnings(spec, normalized.days),
     ...methodologyWarnings(spec, normalized.days, inputs.athlete.experience),
   ];
   const valid = errors.length === 0;
@@ -119,7 +122,11 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
 export async function validateProgram(
   deps: Deps,
   caller: Caller,
-  input: { readonly program: ProgramSpec; readonly keep_under_range?: readonly MuscleGroup[] | undefined },
+  input: {
+    readonly program: ProgramSpec;
+    readonly keep_under_range?: readonly MuscleGroup[] | undefined;
+    readonly as_written: boolean;
+  },
 ): Promise<ValidatedProgram> {
   const days = input.program.days.map((day) => ({ prescriptions: day.prescriptions }));
   const [context, setup, newLifts] = await Promise.all([
@@ -132,6 +139,6 @@ export async function validateProgram(
     setup,
     today: context.today,
     newLifts,
-    newProgram: { keepUnderRange: input.keep_under_range ?? [] },
+    newProgram: { keepUnderRange: input.keep_under_range ?? [], asWritten: input.as_written },
   });
 }

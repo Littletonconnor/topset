@@ -7,6 +7,7 @@ import { ProgramFocus } from "./programFocus.ts";
 import { ProgramResumes } from "./programResume.ts";
 import { SetScheme, setStyleDefaults, setStyleFields } from "./setStyle.ts";
 import { Target } from "./target.ts";
+import { ByWeek } from "./weekDose.ts";
 
 export const ProgressionDouble = z.object({
   kind: z.literal("double"),
@@ -53,6 +54,7 @@ export const PrescriptionFields = z.object({
   progression: ProgressionRule.nullable(),
   warmups: z.enum(["auto", "none", "custom"]),
   note: z.string().max(140).nullable(),
+  by_week: ByWeek,
 });
 
 const fields = PrescriptionFields.shape;
@@ -70,12 +72,12 @@ export const Prescription = PrescriptionFields.extend({
   progression: fields.progression.default(null),
   warmups: fields.warmups.default("auto"),
   note: fields.note.default(null),
+  by_week: fields.by_week.default(null),
 });
 
 /**
- * When the lifter trains. set_days: each day on its weekday. any_days: the
- * days run in order on whichever days the lifter trains, one each a week, and
- * the week is done once every day is.
+ * set_days: each day on its weekday. any_days: the days run in order on
+ * whichever days the lifter trains, and the week is done once every day is.
  */
 export const Schedule = z.enum(["set_days", "any_days"]);
 
@@ -94,7 +96,7 @@ export const Deload = z.object({
   load_pct: z.number().int().min(-30).max(0).default(-10),
 });
 
-/** A prescription as sent by a person or an AI: the server assigns slot_key from the day. */
+/** As sent by a person or an AI: the server assigns slot_key from the day. */
 export const PrescriptionSpec = Prescription.partial({ slot_key: true });
 
 /** A day as sent: the server fills day_key from the name. */
@@ -107,12 +109,10 @@ export const ProgramSpec = z.object({
   name: z.string().min(1).max(60),
   goal: Goal,
   weeks: z.number().int().min(1).max(26),
-  /** Any day from today on: week 1 starts that day. Defaults to next Monday. */
   start_on: LocalDate.optional().describe(
     "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
   ),
   deload: Deload.nullable().default(null),
-  /** Topset works out each week's RPE and sets; see topset://methodology. */
   ramp: z
     .boolean()
     .default(false)

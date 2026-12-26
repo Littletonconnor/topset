@@ -25,6 +25,20 @@ extension ProgramBookTests {
         #expect(book.ramped(day, in: program, week: 5) == day)
     }
 
+    @Test("a lift whose weeks are written out runs them, and a ramp moves only the others")
+    func writtenWeeks() throws {
+        var plan = Self.plan
+        plan.ramp = true
+        plan.days[0].prescriptions[0].byWeek = [WeekDose(week: 5, sets: 5, rpe: WireRange(min: 8, max: 8))]
+        let program = book.start(plan, startOn: Self.thisMonday)
+        let day = try #require(program.current?.plan.days.first)
+        let fifth = book.ramped(day, in: program, week: 5).prescriptions
+        #expect(fifth[0].sets == 5)
+        #expect(fifth[0].rpe == WireRange(min: 8, max: 8))
+        #expect(fifth[1].rpe == WireRange(min: 9, max: 9))
+        #expect(book.ramped(day, in: program, week: 4).prescriptions[0].sets == day.prescriptions[0].sets)
+    }
+
     @Test("a ramp grows from met slots, and workouts kept before slots were judged give the same plan")
     func rampFromLegacyWorkouts() throws {
         var plan = Self.plan

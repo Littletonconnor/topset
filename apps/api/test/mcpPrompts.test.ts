@@ -1,5 +1,5 @@
 // What a client gets besides tools: the server instructions at connect, the
-// nine prompts, lift completion for "Why am I stuck on…", and the five
+// ten prompts, lift completion for "Why am I stuck on…", and the five
 // resources. Prompts and resources follow the connection's scopes like tools.
 import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
 import type { Scope } from "@topset/schema/audit.ts";
@@ -65,7 +65,7 @@ describe("connecting", () => {
 });
 
 describe("prompts", () => {
-  it("lists all nine in order with every scope", async () => {
+  it("lists all ten in order with every scope", async () => {
     const { prompts } = Prompts.parse(await (await as()).rpc("prompts/list"));
     expect(prompts.map((prompt) => prompt.name)).toEqual(PROMPTS.map((prompt) => prompt.name));
     expect(prompts.map((prompt) => prompt.title)).toContain("Build me a program");

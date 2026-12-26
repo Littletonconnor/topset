@@ -51,6 +51,8 @@ struct NewProgramSheet: View {
                 switch start {
                 case .ask:
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
+                case .coachProgram:
+                    AskAIScreen(athlete: athletes.first, topic: .coachProgram, onConnect: onConnect)
                 case .forMe:
                     WantScreen(onPick: answer)
                 case .readyMade:
@@ -77,7 +79,7 @@ struct NewProgramSheet: View {
             .navigationDestination(for: Step.self) { destination($0, draft: draft) }
         }
         .onAppear(perform: begin)
-        .interactiveDismissDisabled(start != .ask)
+        .interactiveDismissDisabled(start != .ask && start != .coachProgram)
     }
 
     @ViewBuilder
@@ -138,7 +140,7 @@ struct NewProgramSheet: View {
     private func begin() {
         guard draft == nil else { return }
         switch start {
-        case .ask, .forMe, .readyMade: return
+        case .ask, .coachProgram, .forMe, .readyMade: return
         case .fromHistory:
             guard let plan = historyPlan else { return }
             draft = newDraft(plan)

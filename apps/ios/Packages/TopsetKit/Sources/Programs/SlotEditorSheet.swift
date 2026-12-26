@@ -79,7 +79,7 @@ struct SlotEditorSheet: View {
         } header: {
             SectionLabel("Prescription")
         } footer: {
-            if let note = rangeNote { Text(note) }
+            if let note = PlanText.weeksNote(original) ?? rangeNote { Text(verbatim: note) }
         }
     }
 

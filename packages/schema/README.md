@@ -50,7 +50,7 @@ const athlete = Athlete.parse(body); // throws when body does not match
 
 ## MCP definitions
 
-`src/mcp/` holds everything an AI app sees: 25 tools (one is for Topset's developers only), nine prompts and six `topset://` resources. The server that implements them is in [`apps/api`](../../apps/api).
+`src/mcp/` holds everything an AI app sees: 25 tools (one is for Topset's developers only), ten prompts and six `topset://` resources. The server that implements them is in [`apps/api`](../../apps/api).
 
 ## Layout
 

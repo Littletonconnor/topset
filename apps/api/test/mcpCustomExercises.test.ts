@@ -1,7 +1,8 @@
 // The lifter's own exercises reach the AI by name: in search, in the
 // exercises resource, in the program and in logged sessions, never as a bare id.
 import { EXERCISES_URI } from "@topset/schema/mcp/resources.ts";
-import { GetProgramOutput, SearchExercisesOutput } from "@topset/schema/mcp/readPlan.ts";
+import { GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
+import { SearchExercisesOutput } from "@topset/schema/mcp/searchExercises.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { Caller } from "../src/services/caller.ts";

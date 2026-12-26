@@ -1,4 +1,4 @@
-// The nine MCP prompts: one-click starting points a client shows as slash
+// The ten MCP prompts: one-click starting points a client shows as slash
 // commands or a menu. Each names its arguments here; the server writes the
 // message text. Prompt arguments are strings in MCP, so every one is a string.
 import { z } from "zod";
@@ -21,6 +21,14 @@ export const BuildProgramArgs = {
     .max(280)
     .optional()
     .describe('What the program is for, in your words: "bigger bench, 4 days a week".'),
+};
+
+export const BringInProgramArgs = {
+  program: z
+    .string()
+    .max(12_000)
+    .optional()
+    .describe("The program, pasted as your coach wrote it. Leave it out to attach a photo or file instead."),
 };
 
 export const WhyStuckArgs = {
@@ -48,6 +56,14 @@ export const PROMPTS: readonly PromptContract[] = [
     title: "Build me a program",
     description: "Reads your profile and recent training, drafts a program, checks it, and sends it to the app.",
     args: BuildProgramArgs,
+    scopes: ["training:read", "program:propose"],
+  },
+  {
+    name: "bring_in_program",
+    title: "Bring in a coach's program",
+    description:
+      "Paste a program or attach a photo of one. It goes to the app as your coach wrote it, for you to review.",
+    args: BringInProgramArgs,
     scopes: ["training:read", "program:propose"],
   },
   {
