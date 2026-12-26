@@ -126,6 +126,8 @@ extension NextTargetTests {
         let setsDelta: Int
         let because: String
         let ruleApplied: NextTargetResult.RuleApplied
+        let firstSets: FirstSets?
+        let oneMore: Int?
 
         func model(reps: Bounds?) -> NextTargetResult {
             NextTargetResult(
@@ -136,7 +138,9 @@ extension NextTargetTests {
                 setsDelta: setsDelta,
                 decision: decision,
                 because: because,
-                ruleApplied: ruleApplied
+                ruleApplied: ruleApplied,
+                firstSets: firstSets,
+                oneMore: oneMore
             )
         }
     }

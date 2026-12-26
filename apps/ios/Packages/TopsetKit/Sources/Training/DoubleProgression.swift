@@ -93,6 +93,7 @@ enum DoubleProgression {
             load: liftedLoad(sets, assisted: input.isAssisted),
             hit: repList(sets.map { $0.reps ?? 0 })
         )
+        if let split = onSplit(judged, planned: plannedBefore(input, sets)) { return split }
         let judgedOutcome = linearOutcome(outcome(sets, input), input, sets)
         if judgedOutcome != .top, judgedOutcome != .short, let stalled = onStall(judged) { return stalled }
         switch judgedOutcome {
@@ -119,6 +120,7 @@ enum DoubleProgression {
         if action != .hold, streak >= limit, let dropped = dropAfterMisses(judged, action: action, streak: streak) {
             return dropped
         }
+        if streak >= 2, !gainingReps(judged, streak: streak), let fewer = fewerHeavySets(judged) { return fewer }
         if streak >= outOfReachMisses, !gainingReps(judged, streak: streak),
             let lighter = outOfReach(judged, streak: streak)
         {

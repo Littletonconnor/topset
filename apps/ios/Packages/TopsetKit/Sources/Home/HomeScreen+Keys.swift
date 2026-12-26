@@ -92,6 +92,7 @@ extension HomeScreen {
         key.combine(stats.stalledAt)
         key.combine(stats.stallAnsweredAt)
         key.combine(stats.nextLoadLb)
+        key.combine(stats.nextClimb)
     }
 
     /// Changes whenever the news, the pinned charts, the AI connection or the Wilks scale does.

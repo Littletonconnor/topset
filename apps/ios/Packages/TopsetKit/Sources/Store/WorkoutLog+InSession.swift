@@ -16,7 +16,8 @@ extension WorkoutLog {
     public func adjustLoads(after set: WorkoutSet, learning: Bool) -> LoadChange? {
         guard set.isLogged, set.type.isWork, let exercise = set.exercise, let workout = exercise.workout,
             let catalog = Catalog.exercise(exercise.exerciseID), let reps = set.reps,
-            let lifted = set.loadLb ?? (catalog.tracking == .reps ? 0 : nil), let target = Self.target(of: exercise)
+            let lifted = set.loadLb ?? (catalog.tracking == .reps ? 0 : nil),
+            let target = Self.target(of: exercise, at: set)
         else { return nil }
         let sets = exercise.orderedSets
         let later = sets.drop { $0.id != set.id }.dropFirst().filter { $0.type.isWork }
@@ -64,6 +65,18 @@ extension WorkoutLog {
     static func target(of exercise: WorkoutExercise) -> (reps: Bounds, rpe: Bounds)? {
         guard let reps = exercise.repRange else { return nil }
         return (reps, exercise.rpeRange ?? Bounds(min: 7, max: 9))
+    }
+
+    /// The target of one set: a first set that went a step up ahead of the
+    /// rest aims for the fewer reps it starts from there.
+    static func target(of exercise: WorkoutExercise, at set: WorkoutSet) -> (reps: Bounds, rpe: Bounds)? {
+        guard var target = Self.target(of: exercise) else { return nil }
+        if let planned = exercise.targetLoadLb, let load = set.loadLb, exercise.scheme != .topBackoff,
+            let reps = FirstSets.reps(at: load, from: planned, range: target.reps)
+        {
+            target.reps = reps
+        }
+        return target
     }
 
     /// Today's working sets before `set`: whether it's the first, how many

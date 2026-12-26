@@ -8,7 +8,7 @@ extension LiveWorkoutScreen {
         let item = entry.exercise
         let id = item.exerciseID
         let calibration = calibrations[id]
-        let last = decided[id]
+        let last = decided[id].flatMap { $0.because == item.targetReason ? $0 : nil }
         let hasLoad =
             (entry.sets.first(where: { !$0.isLogged && $0.type.isWork })?.loadLb ?? item.targetLoadLb) != nil
         return WhyThisWeight.Facts(
@@ -20,7 +20,8 @@ extension LiveWorkoutScreen {
             reps: item.repRange,
             rpe: item.rpeMin.flatMap { low in item.rpeMax.map { Bounds(min: low, max: $0) } },
             reason: item.targetReason,
-            decision: last.flatMap { $0.because == item.targetReason ? $0.decision : nil },
+            decision: last?.decision,
+            oneSetAtATime: last?.oneSetAtATime ?? false,
             deload: item.workout?.deload ?? false,
             back: backFromBreak.contains(id),
             onBlocks: ExerciseMenu.onBlocks(entry, gym: gym),

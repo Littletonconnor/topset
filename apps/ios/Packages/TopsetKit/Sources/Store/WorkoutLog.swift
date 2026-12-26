@@ -96,7 +96,9 @@ public struct WorkoutLog {
         let rows =
             measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
             ?? Prefill.workingSets(
-                sets: plan.sets, reps: plan.reps, loadLb: load, last: stats?.lastSets ?? [])
+                .init(
+                    sets: plan.sets, reps: plan.reps, loadLb: load,
+                    climb: back == nil ? stats?.nextClimb ?? Climb() : Climb()), last: stats?.lastSets ?? [])
         insertSets(OpeningLoad.fewer(rows, share: back?.share ?? 1), into: entry, athlete: athlete)
         commit(workout)
         return entry

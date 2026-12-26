@@ -15,6 +15,8 @@ struct OpeningLoad {
     var because: String?
     /// The reps to aim for when the load was worked out for a new range.
     private var aim: Int?
+    /// The sets that differ from the rest, while the load is the one the rule gave them with.
+    private var climb = Climb()
     /// The percent the load is, of the lifter's max, when that is all that set it.
     private(set) var percent: (pct: Double, maxLb: Double)?
     /// A percent with no max yet: the first workout finds one.
@@ -45,6 +47,7 @@ struct OpeningLoad {
         let isRule = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil
         because = isRule ? fit?.because ?? stats?.because : first
         aim = loadLb == fit?.loadLb ? fit?.reps : nil
+        if let stats, isRule, fit == nil, plan.scheme != .topBackoff { climb = stats.nextClimb }
         if slot.loadLb == nil, let written = plan.target.percent {
             openAtPercent(slot, of: written, exercise: exercise, gym: gym)
         }
@@ -55,6 +58,7 @@ struct OpeningLoad {
             because = back.because
             repShare = back.share
             aim = nil
+            climb = Climb()
             percent = nil
             return
         }
@@ -67,6 +71,7 @@ struct OpeningLoad {
         loadLb = back.loadLb
         because = back.because
         aim = nil
+        climb = Climb()
         percent = nil
     }
 
@@ -100,10 +105,10 @@ struct OpeningLoad {
     }
 
     /// The rows the lift opens with: last time's reps at last time's load,
-    /// kept inside today's range, or the reps its load was worked out for.
+    /// kept inside today's range, its first sets heavier while it climbs one set at a time, or the reps its load was worked out for.
     func rows(_ plan: PrescriptionInput, stats: ExerciseStats?) -> [Prefill.Row] {
         let rows = Prefill.workingSets(
-            sets: plan.sets, reps: plan.reps, loadLb: loadLb, last: stats?.lastSets ?? [])
+            .init(sets: plan.sets, reps: plan.reps, loadLb: loadLb, climb: climb), last: stats?.lastSets ?? [])
         if repShare < 1 {
             return Self.fewer(rows, share: repShare)
         }

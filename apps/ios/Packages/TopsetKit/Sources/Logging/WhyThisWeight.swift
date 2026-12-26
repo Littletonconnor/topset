@@ -32,6 +32,8 @@ enum WhyThisWeight {
         var reason: String?
         /// What progression last decided, when its line is today's reason.
         var decision: NextTargetResult.Decision?
+        /// The first sets go heavier than the rest.
+        var oneSetAtATime = false
         /// A lighter session: a planned deload week, or a day made lighter.
         var deload = false
         /// First time back after more than 4 weeks away.
@@ -80,6 +82,14 @@ enum WhyThisWeight {
                     ))
             }
             return Part(title: String(localized: "Today's target"), reason: reason)
+        }
+        if facts.oneSetAtATime {
+            return Part(
+                title: String(localized: "One set at a time"), reason: reason,
+                detail: String(
+                    localized:
+                        "The next weight is a big jump for this lift, so the first sets take it and the rest keep their reps. Each set follows as you get stronger."
+                ))
         }
         switch decision {
         case .addLoad:

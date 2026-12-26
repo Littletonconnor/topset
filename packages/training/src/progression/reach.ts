@@ -26,7 +26,7 @@ function recentAtLoad(judged: Judged, count: number): (readonly number[])[] {
 }
 
 /** Whether the newest of the last `streak` sessions at this load has more reps than the oldest: still climbing. */
-function gainingReps(judged: Judged, streak: number): boolean {
+export function gainingReps(judged: Judged, streak: number): boolean {
   const totals = recentAtLoad(judged, streak).map((reps) => reps.reduce((sum, r) => sum + r, 0));
   return (totals[0] ?? 0) > (totals.at(-1) ?? 0);
 }
