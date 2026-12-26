@@ -121,3 +121,21 @@ describe("checkSwiftImports on Apple's members", () => {
     ]);
   });
 });
+
+describe("checkSwiftImports on comparisons", () => {
+  it("finds a compared case whose type isn't imported, though an imported type has the same case", () => {
+    const files = {
+      "Sources/Contracts/Slot.swift": "public struct Slot { public enum Scheme { case straight, backoff } }",
+      "Sources/Training/Plan.swift": "public enum Scheme { case straight, backoff }",
+      "Sources/Store/Lift.swift":
+        "import Contracts\npublic final class Lift { public var scheme: Slot.Scheme { .straight } }",
+    };
+    const text = "import Training\nfunc way(lift: Lift) -> Scheme { lift.scheme == .backoff ? .backoff : .straight }";
+    const found = (code: string) =>
+      problemsIn(checkSwiftImports, { ...files, "Sources/Store/Finish.swift": code }).map(
+        (problem) => problem.split(", which")[0],
+      );
+    expect(found(text)).toEqual(["Sources/Store/Finish.swift: Import Contracts: the file uses Scheme.backoff"]);
+    expect(found(`import Contracts\n${text}`)).toEqual([]);
+  });
+});
