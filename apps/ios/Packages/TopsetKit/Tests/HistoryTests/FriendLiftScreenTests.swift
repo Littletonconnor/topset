@@ -57,7 +57,7 @@ struct FriendLiftScreenTests {
             let window = try #require((UIWindow.self as NSObject.Type).init() as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
             window.rootViewController = host
-            window.makeKeyAndVisible()
+            window.isHidden = false
             let deadline = ContinuousClock.now + .seconds(15)
             while asked.outcomes.isEmpty, ContinuousClock.now < deadline {
                 Self.turnRunLoop()

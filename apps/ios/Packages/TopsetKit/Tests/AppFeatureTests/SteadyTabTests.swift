@@ -47,7 +47,7 @@
             let window = try #require(made as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
             window.rootViewController = UIHostingController(rootView: Parent(builds: builds))
-            window.makeKeyAndVisible()
+            window.isHidden = false
             defer { window.isHidden = true }
             try waitUntil { builds.tab > 0 }
             settle(builds)

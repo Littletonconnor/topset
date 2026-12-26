@@ -1,159 +1,202 @@
 name: iOS
 
-# Temporary, for timing only: never merged.
+# Builds the iPhone app and runs every TopsetKit test on a GitHub-hosted macOS
+# runner. It needs no Apple account or secrets: the app is built for the
+# simulator, unsigned. Linux CI cannot build SwiftUI, so this is where a
+# Swift change is proven.
+#
+# Screenshots never hold up the check: a run started by hand (Actions › iOS ›
+# Run workflow, on any branch) also takes light and dark screenshots of every
+# screen and uploads them as the run's `screenshots` artifact.
+#
+# It runs only when something the app is built from changed: the app, the
+# shared schema, tokens and training packages, the pinned Xcode, or this file.
+# Markdown files never change the build, so a change to them alone skips it.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
+      - "apps/ios/**"
+      - "packages/schema/**"
+      - "packages/tokens/**"
+      - "packages/training/**"
+      - "packages/catalog/*.json"
+      - ".xcode-version"
+      - ".swiftlint.yml"
+      - ".swift-format"
       - ".github/workflows/ios.yml"
+      - "!**/*.md"
+      # The generated API types, which only Linux builds.
+      - "!apps/ios/Packages/APITypes/**"
+  push:
+    branches: [main]
+    paths:
+      - "apps/ios/**"
+      - "packages/schema/**"
+      - "packages/tokens/**"
+      - "packages/training/**"
+      - "packages/catalog/*.json"
+      - ".xcode-version"
+      - ".github/workflows/ios.yml"
+      - "!**/*.md"
+      # The generated API types, which only Linux builds.
+      - "!apps/ios/Packages/APITypes/**"
+  workflow_dispatch:
 
+# A newer push to a pull request cancels the older run, and so does merging or
+# closing it: that starts a run with nothing to do, which takes the older one's
+# place, so no Mac builds a pull request that main already holds. One labelled
+# `flows` keeps its run, for the photos. On main every run finishes: Railway waits for CI before it deploys and counts a cancelled
+# run as failed, so a cancelled main run would skip that deploy.
 concurrency:
-  group: ios-measure-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ios-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'flows') && '-closed' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
-  measure:
-    name: build-and-test (measure ${{ matrix.variant }})
+  # One job: compiling on two macOS runners at once made each several times
+  # slower than one runner alone (tests compiled in 4.6 minutes alone, over
+  # 13 beside the app build), so the tests and the app share a runner, and
+  # one build compiles both (scripts/xcode.sh test). A run started by hand
+  # also takes the screenshots.
+  build-and-test:
+    if: github.event.action != 'closed'
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 45
+    env:
+      SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' }}
+    steps:
+      # Two commits deep, so a pull request's merge commit can be compared with
+      # its base to pick the tests.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          if [[ ! -d "$xcode" ]]; then
+            echo "::error::.xcode-version names an Xcode this runner does not have: $xcode"
+            ls -d /Applications/Xcode_*.app
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+          DEVELOPER_DIR="$xcode/Contents/Developer" swift --version
+
+      # Resolved packages, keyed on the manifest: Sentry's prebuilt
+      # framework. It used to come as its whole git repository, which made this
+      # cache a gigabyte and took over two minutes to restore.
+      - id: packages
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      # There is no compilation cache, tried twice (12 and 24 Dec). Unpacking
+      # its 275 MB took six minutes beside a booting simulator, and a pull
+      # request that touches Store or Contracts recompiles almost every module
+      # anyway: 14.6 minutes against 15 to 22 with no cache.
+
+      # Node picks a pull request's tests and writes the simulated lifters'
+      # recording that TrainingTests replays (scripts/xcode.sh test).
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # A pull request builds and runs only the test targets its change can
+      # reach, from the target graph in Package.swift; main runs every test.
+      - name: Pick the tests
+        if: github.event_name == 'pull_request'
+        run: |
+          picked=$(node scripts/swiftTests.ts | tr '\n' ' ' | xargs)
+          echo "ONLY_TESTING=${picked:-none}" >> "$GITHUB_ENV"
+
+      # Builds the app, its extensions and every test in one pass, then runs
+      # the tests. A compile error anywhere fails this step. No simulator boots
+      # beside it: booting one stopped the compile for over five minutes and
+      # then slowed it, 20 minutes against 3 to 7 without. Spotlight is turned
+      # off, because it indexes everything the build writes.
+      - name: Build the app and test TopsetKit
+        run: |
+          sudo mdutil -a -i off >/dev/null 2>&1 &
+          apps/ios/scripts/xcode.sh test
+
+      # Saved as soon as the tests have resolved the packages, even when they
+      # then fail: a pull request reads only main's caches, and a cache saved
+      # only on success went unsaved through a day of red main runs, so every
+      # run resolved the packages from scratch.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && steps.packages.outputs.cache-hit != 'true' && hashFiles('apps/ios/build/DerivedData/SourcePackages/artifacts/**/Info.plist') != '' }}
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+
+      # A component that no longer matches its baseline leaves its new render
+      # beside it as *.actual.png; keep them so the reviewed image can be
+      # committed without a Mac.
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: component-renders
+          path: apps/ios/Packages/TopsetKit/Tests/DesignSystemTests/Baselines/*.actual.png
+          if-no-files-found: ignore
+
+      - name: Screenshot the app
+        if: env.SCREENSHOTS == 'true'
+        run: apps/ios/scripts/xcode.sh screenshots
+
+      - uses: actions/upload-artifact@v6
+        if: env.SCREENSHOTS == 'true'
+        with:
+          name: screenshots
+          path: apps/ios/build/screenshots/
+
+  # The design canvas's photographs of the app: every screen the tour opens,
+  # scrolled through, every screen one tap from it and a workout tapped
+  # through (FlowTourTests), printed into each shard's log. It runs on a run
+  # started by hand, or on a pull request labelled `flows`, and never holds
+  # up a merge.
+  flows:
+    # The build a merge waits on gets the first free Mac.
+    needs: build-and-test
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')
+    runs-on: xcode-27
+    timeout-minutes: 120
+    # A plain 6.3-inch iPhone, and for the duo set an iPhone Duo, whose open
+    # display is wide enough that the tab bar becomes a side rail.
+    env:
+      SIMULATOR: ${{ matrix.shard == 'duo' && 'iphone duo' || 'iphone \d+ pro$' }}
+    # GitHub runs five Mac jobs at once for the whole account. On 22 and 23 Dec
+    # photos used 96 Mac hours against the builds' 66, often on every Mac at
+    # once, and builds waited over an hour behind them. So every pull request's
+    # sets share two lanes: at most two Macs take photos, and the rest are
+    # always left for builds. A set waits for its lane in
+    # order (queue: max) without holding a Mac, so GitHub doesn't drop it.
+    concurrency:
+      group: photos-${{ contains(fromJSON('["4", "6", "5", "3"]'), format('{0}', matrix.shard)) && 'a' || 'b' }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
-        # What the five bundles that fail without a booted simulator need.
-        variant: [why, beside, after]
-    env:
-      VARIANT: ${{ matrix.variant }}
-      # The last commit whose build passed on main.
-      MEASURED: 9312ae0d
+        # The main tabs, and the states a layout breaks in, first.
+        shard: [4, 7, 6, 2, 5, 1, 3, duo]
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - run: |
-          git checkout "$MEASURED"
-          git checkout 30f2341 -- $(git show --name-only --format= f602803)
-      - run: |
-          echo "DEVELOPER_DIR=/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+
       - uses: actions/cache/restore@v6
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - name: Measure
-        run: |
-          set +e +o pipefail
-          sudo mdutil -a -i off >/dev/null 2>&1 &
-          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
-          cd apps/ios
-          mkdir -p build
-          stamp() { perl -MTime::HiRes=time -ne 'BEGIN{$|=1;$s=time}printf "%7.1f %s",time-$s,$_'; }
-          # What is busy, every 10 seconds, in one line.
-          (
-            while true; do
-              printf 'BUSY %s ' "$(date +%T)"
-              top -l 2 -n 7 -s 1 -o cpu -stats command,cpu | tail -7 | awk '{printf "%s, ", $0}'
-              echo "$(iostat -d -c 2 -w 1 disk0 | tail -1)"
-              sleep 8
-            done
-          ) > build/busy.log 2>&1 &
-          node ../../packages/training/test/writeSimLifters.ts build/sim-lifters.json
-          settings=(ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=NO SWIFT_SUPPRESS_WARNINGS=NO
-            COMPILATION_CACHE_ENABLE_CACHING=NO COMPILER_INDEX_STORE_ENABLE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO
-            'OTHER_SWIFT_FLAGS=$(inherited) -warnings-as-errors' SWIFT_COMPILATION_MODE=wholemodule)
-          export NSUnbufferedIO=YES
-          echo "MEASURE build starts at $(date +%T)"
-          xcodebuild build-for-testing -workspace Topset.xcworkspace -scheme Topset \
-            -destination "generic/platform=iOS Simulator" -derivedDataPath build/DerivedData \
-            -enableCodeCoverage NO "${settings[@]}" -showBuildTimingSummary 2>&1 | stamp > build/compile.log
-          echo "MEASURE build ended at $(date +%T)"
-          grep -E 'BUILD (SUCCEEDED|FAILED)|error:' build/compile.log
-          echo "=== gaps over 8 s, with the line before and after"
-          perl -ne '($t)=/^\s*([\d.]+)/; if($t-$p>8){printf "GAP %.0f s\n  before: %s  after: %s",$t-$p,substr($l,0,200)."\n",substr($_,0,200)."\n"} $p=$t;$l=$_' build/compile.log
-          echo "=== steps"
-          grep -E '^ *[0-9.]+ (SwiftCompile|SwiftDriver|SwiftEmitModule|CompileAssetCatalog\w*|GenerateAssetSymbols|Ld|ValidateEmbeddedBinary|AppIntentsSSUTraining|ExtractAppIntentsMetadata) ' build/compile.log | sed -E "s/^( *[0-9.]+ \w+) .*in target '([^']+)'.*/\1 \2/" | uniq
-          sed -n '/Build Timing Summary/,$p' build/compile.log | grep -v '^ *[0-9.]* *$'
-          export AGENT="$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest"
-          export PRODUCTS="$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator"
-          export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$PRODUCTS:$PRODUCTS/PackageFrameworks:$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks"
-          export SIMCTL_CHILD_DYLD_LIBRARY_PATH="$PRODUCTS:$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/usr/lib"
-          export DEVICE
-          DEVICE=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) ] | sort_by(.key) | last | .value | map(select(.name | test("^iPhone"))) | .[0].udid')
-          alone() {
-            local from=$SECONDS code=0
-            perl -e 'alarm 600; exec @ARGV' xcrun simctl spawn --standalone "$DEVICE" "$AGENT" -XCTest All "$PRODUCTS/$1.xctest" > "build/alone-$1.log" 2>&1 || code=$?
-            echo "MEASURE $1 exit $code in $((SECONDS - from))s: $(grep -E 'Test run with' "build/alone-$1.log" | cut -c1-120)"
-          }
-          export -f alone
-          needs="HomeTests AppFeatureTests HistoryTests OnboardingTests DesignSystemTests"
-          others() { echo StoreTests; ls "$PRODUCTS" | sed -n 's/[.]xctest$//p' | grep -vxE "StoreTests|${needs// /|}"; }
-          only=()
-          for bundle in $needs; do only+=("-only-testing:$bundle"); done
-          boot() {
-            local from=$SECONDS
-            xcrun simctl boot "$DEVICE"
-            xcrun simctl bootstatus "$DEVICE" -b > /dev/null
-            echo "MEASURE booted in $((SECONDS - from))s"
-          }
-          alone_all() {
-            local from=$SECONDS
-            others | xargs -P 2 -I{} bash -c 'alone {}'
-            echo "MEASURE the fourteen took $((SECONDS - from))s"
-          }
-          echo "MEASURE tests start at $(date +%T)"
-          if [[ "$VARIANT" == why ]]; then
-            for bundle in $needs; do alone "$bundle"; done
-            sleep 20
-            for report in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/*.ips | head -8); do
-              echo "=== $report"
-              python3 -c '
-          import json, sys
-          text = open(sys.argv[1]).read()
-          body = json.loads(text[text.index("\n") + 1:])
-          images = body.get("usedImages", [])
-          print(body.get("exception"), body.get("asi", ""))
-          for frame in body.get("lastExceptionBacktrace", [])[:30] + body["threads"][body.get("faultingThread", 0)].get("frames", [])[:45]:
-              image = images[frame["imageIndex"]].get("name", "?")
-              print("  ", image, frame.get("symbol", "?")[:150], frame.get("sourceFile", ""), frame.get("sourceLine", ""))
-          ' "$report"
-            done
-            grep -A2 '✘' build/alone-DesignSystemTests.log | grep differs | cut -c1-200
-            grep -vE 'CoreData' build/alone-HomeTests.log | tail -40 | cut -c1-300
-            grep -vE 'CoreData' build/alone-AppFeatureTests.log | tail -40 | cut -c1-300
-            for file in $(ls -rS Packages/TopsetKit/Tests/DesignSystemTests/Baselines/*.actual.png | head -6); do
-              echo "ios: baseline-begin $file"; base64 -b 76 -i "$file"; echo "ios: baseline-end $file"
-            done
-          else
-            if [[ "$VARIANT" == beside ]]; then alone_all & first=$!; boot; wait "$first"; else alone_all; boot; fi
-            echo "MEASURE ready for the five at $(date +%T)"
-            five() {
-              local from=$SECONDS code=0
-              rm -rf build/T.xcresult
-              xcodebuild test-without-building -quiet -workspace Topset.xcworkspace -scheme Topset \
-                -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE" -derivedDataPath build/DerivedData \
-                -resultBundlePath build/T.xcresult -enableCodeCoverage NO -parallel-testing-enabled NO \
-                "${only[@]}" "${settings[@]}" > build/five.log 2>&1 || code=$?
-              echo "MEASURE the five through xcodebuild exit $code in $((SECONDS - from))s"
-            }
-            spawned() {
-              local from=$SECONDS code
-              for bundle in $needs; do
-                code=0; from=$SECONDS
-                perl -e 'alarm 600; exec @ARGV' xcrun simctl spawn "$DEVICE" "$AGENT" -XCTest All "$PRODUCTS/$bundle.xctest" > "build/alone-$bundle.log" 2>&1 || code=$?
-                echo "MEASURE spawned $bundle exit $code in $((SECONDS - from))s: $(grep -E 'Test run with' "build/alone-$bundle.log" | cut -c1-120)"
-              done
-            }
-            if [[ "$VARIANT" == beside ]]; then five; spawned; else spawned; five; fi
-            tail -20 build/five.log | cut -c1-300
-          fi
-          echo "MEASURE tests ended at $(date +%T)"
-          for log in build/alone-*.log; do
-            echo "=== $log"
-            grep -E '✘|rror:|Fatal' "$log" | grep -v CoreData | cut -c1-420 | head -30
-          done
-          echo "=== busy"
-          cat build/busy.log
+
+      - name: Photograph every flow
+        run: apps/ios/scripts/xcode.sh flows ${{ matrix.shard }}

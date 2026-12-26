@@ -26,12 +26,13 @@
                 rootView: HomeScreen(onRoute: { _ in }).modelContainer(container).environment(\.dynamicTypeSize, text))
             // Package tests run with no app scene, so `UIWindow(windowScene:)` has
             // nothing to take, and iOS 26 deprecates `UIWindow(frame:)`. A plain
-            // NSObject init gives a scene-less window the same way.
+            // NSObject init gives a scene-less window the same way. It is shown but
+            // never made key, which needs a booted simulator.
             let made = (UIWindow.self as NSObject.Type).init()
             let window = try #require(made as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: width, height: 852)
             window.rootViewController = host
-            window.makeKeyAndVisible()
+            window.isHidden = false
             host.view.frame = window.bounds
             // Home starts with only its title, builds its data off the main actor,
             // then draws its cards. Check only once the page has grown, so a slow
@@ -58,7 +59,9 @@
                     "Home is \(page.contentSize.width) pt wide on a \(width) pt phone at \(text)")
             }
             // Every part sits inside the phone's edges, so none is cut off either.
-            for element in Self.elements(in: host.view) {
+            let elements = Self.elements(in: host.view)
+            #expect(!elements.isEmpty)
+            for element in elements {
                 let frame = element.accessibilityFrame
                 guard frame.width > 0, frame.height > 0, frame.maxY > 0, frame.minY < 852 else { continue }
                 #expect(
