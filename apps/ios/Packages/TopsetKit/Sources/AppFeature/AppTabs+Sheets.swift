@@ -70,16 +70,20 @@ extension AppTabs {
             CardioSheet(onStart: { runAfterSheet = RunStart(activity: $0) }, onPast: { pastCardioNext = true })
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
-        case .friendInvite(let code):
-            FriendInviteSheet(
-                code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .home })
-        case .sharedProgram(let code):
-            SharedProgramSheet(
-                code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onOpen: { selection = .programs })
+        case .friendInvite(let code): friendInvite(code)
+        case .sharedProgram(let code): sharedProgram(code)
         case .challengeResult(let id): RaceResultScreen(resultID: id, sync: sync)
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
         }
+    }
+
+    private func friendInvite(_ code: String) -> some View {
+        FriendInviteSheet(code: code, sync: sync, onSignIn: { sheet = .signIn }, onAdded: { selection = .home })
+    }
+
+    private func sharedProgram(_ code: String) -> some View {
+        SharedProgramSheet(code: code, sync: sync, onSignIn: { sheet = .signIn }, onOpen: { selection = .programs })
     }
 
     /// An exercise's history, opened on a day when one is given.
