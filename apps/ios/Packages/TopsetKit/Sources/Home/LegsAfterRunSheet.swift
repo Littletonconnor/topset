@@ -49,7 +49,7 @@ struct LegsAfterRunSheet: View {
             changed = joins.lifts > 0 ? [from, to] : [to]
         } else if let stays = week.firstIndex(where: { $0.date == legs.date }) {
             changed = [stays]
-            cut = legs.liftsCut
+            cut = fix == .fewerSets ? legs.liftsCut : 0
         }
         return week.enumerated().map { index, peg in
             let gone = peg.date == legs.date ? cut : 0

@@ -61,4 +61,11 @@ struct LegsAfterRunSheetTests {
         #expect(LegsAfterRunSheet.pegs(legs, fix: .fewerSets).map(\.gone) == [0, 2, 0, 0, 0, 0, 0])
         #expect(LegsAfterRunSheet.move(legs, fix: .fewerSets) == nil)
     }
+
+    @Test("another workout first keeps every set of leg day")
+    func first() {
+        let pegs = LegsAfterRunSheet.pegs(legs, fix: .first(Self.upper))
+        #expect(pegs.map(\.lifts) == [0, 4, 5, 0, 0, 0, 0])
+        #expect(pegs.allSatisfy { $0.gone == 0 })
+    }
 }
