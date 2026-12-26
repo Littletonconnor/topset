@@ -7,12 +7,14 @@ import Training
 /// Edit sets on a finished workout: every lift with its sets, each number
 /// typed on the workout's own keypad. A swipe deletes a set and Add set
 /// appends one. ✓ saves, and works the lift's next weight, est. max and bests
-/// out again; ✕ leaves the workout as it was.
+/// out again; ✕ leaves the workout as it was. Leaving the app keeps what was
+/// changed for when Edit sets opens again (`KeptEdits`).
 public struct EditSetsScreen: View {
     private let workout: Workout
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var lifts: [LiftEdit]
     @State private var typing: SetTyping?
@@ -20,7 +22,7 @@ public struct EditSetsScreen: View {
 
     public init(workout: Workout) {
         self.workout = workout
-        _lifts = State(initialValue: WorkoutLog.edits(of: workout))
+        _lifts = State(initialValue: KeptEdits.opening(workout))
     }
 
     public var body: some View {
@@ -50,6 +52,7 @@ public struct EditSetsScreen: View {
         }
         .environment(\.effortScale, effort)
         .interactiveDismissDisabled(isChanged)
+        .onChange(of: phase) { if phase != .active { keep() } }
     }
 
     private var effort: EffortScale { EffortScale(athletes.first) }
@@ -61,12 +64,12 @@ public struct EditSetsScreen: View {
         ToolbarItem(placement: .cancellationAction) {
             Button(role: .close) {
                 keepTyped()
-                if isChanged { confirmingClose = true } else { dismiss() }
+                if isChanged { confirmingClose = true } else { leave() }
             }
             .confirmationDialog(
                 Text("Leave without saving?"), isPresented: $confirmingClose, titleVisibility: .visible
             ) {
-                Button("Discard changes", role: .destructive) { dismiss() }
+                Button("Discard changes", role: .destructive, action: leave)
             }
         }
         ToolbarItem(placement: .confirmationAction) {
@@ -155,71 +158,22 @@ public struct EditSetsScreen: View {
                 close: { keepTyped() }))
     }
 
+    /// The number being typed counts, and its keypad stays open.
+    private func keep() {
+        if let typing { write(LiveWorkoutScreen.filled(typing.values, from: typing.set.input), to: typing.set) }
+        if isChanged { KeptEdits(lifts, of: workout).keep() } else { KeptEdits.forget() }
+    }
+
+    private func leave() {
+        KeptEdits.forget()
+        dismiss()
+    }
+
     private func save() {
         keepTyped()
         let log = WorkoutLog(context: context)
         let changed = log.save(lifts, to: workout)
-        dismiss()
+        leave()
         Task { await log.refigure(changed) }
-    }
-}
-
-/// One set to edit: its number, then a box for each number it keeps. The
-/// focused box is ringed and shows what the keypad has typed.
-private struct EditSetRow: View {
-    let set: WorkoutSet
-    let label: String
-    let columns: SetColumns
-    let asksRPE: Bool
-    let typing: SetTyping?
-    let onEdit: (SetEntry.Field) -> Void
-
-    @Environment(\.effortScale) private var effort
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s2))
-            : AnyLayout(HStackLayout(spacing: Space.s2))
-        layout {
-            SetBadge(label: label)
-            ForEach(columns.columns, id: \.self) { column in
-                let field = SetEntry.Field(column)
-                box(columns.title(column), typing?.entry.display(field) ?? columns.text(column, of: set.input), field)
-            }
-            if asksRPE {
-                box(effort.title, typing?.entry.rpe.map(effort.value) ?? (typing == nil ? own : ""), .rpe)
-            }
-        }
-        .padding(.vertical, Space.s1)
-    }
-
-    private var own: String { self.set.rpe.map(effort.value) ?? "" }
-
-    private func box(_ title: String, _ value: String, _ field: SetEntry.Field) -> some View {
-        let focused = typing?.field == field
-        let shown = value.isEmpty ? "–" : value
-        return Button {
-            onEdit(field)
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: shown).font(.topsetHeadline).monospacedDigit()
-                    .foregroundStyle(shown == "–" ? Palette.ink2 : Palette.ink)
-                Text(verbatim: title).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.horizontal, Space.s2)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.min, alignment: .leading)
-            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-            .overlay {
-                if focused { RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(Palette.accentText, lineWidth: 2) }
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: "\(title) \(shown)"))
-        .accessibilityHint(Text("Type to change"))
-        .accessibilityAddTraits(focused ? .isSelected : [])
     }
 }

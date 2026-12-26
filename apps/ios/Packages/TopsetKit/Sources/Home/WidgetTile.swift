@@ -177,7 +177,7 @@ struct EmptyWidgetBody: View {
                     .frame(height: 36)
             }
             Text(sentence).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                .maxLines(3).fixedSize(horizontal: false, vertical: true)
             if let fix {
                 Button(fix.title, action: fix.action).font(.topsetFootnote.weight(.semibold))
                     .foregroundStyle(Palette.accentText)

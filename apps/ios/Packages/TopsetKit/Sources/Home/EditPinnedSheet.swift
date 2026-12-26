@@ -190,6 +190,7 @@ struct GoalSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(!load.isEmpty)
         .onAppear { exerciseID = lifts.first?.exerciseID }
     }
 }

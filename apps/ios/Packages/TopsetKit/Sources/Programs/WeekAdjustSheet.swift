@@ -56,6 +56,7 @@ struct WeekAdjustSheet: View {
             .cue(.selection, trigger: setsDelta + loadPct)
         }
         .presentationDetents([.medium])
+        .interactiveDismissDisabled(!changes.isEmpty)
     }
 
     private var changes: [AdjustOp] {

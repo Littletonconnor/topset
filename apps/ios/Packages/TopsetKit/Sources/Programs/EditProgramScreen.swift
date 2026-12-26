@@ -9,7 +9,8 @@ import Training
 /// The plan editor, as a sheet: program settings, the week the changes start,
 /// and each day. Edits collect as "3 changes, not saved" until Review saves
 /// them as the next version. The same editor changes an AI's draft before
-/// accepting it.
+/// accepting it. Edits left unsaved when the app closes are there when the
+/// editor opens again.
 struct EditProgramScreen: View {
     enum Subject {
         case program(Program)
@@ -30,6 +31,8 @@ struct EditProgramScreen: View {
     @State private var path: [Step] = []
     @State private var confirmingDiscard = false
     @State private var failure: String?
+    /// Saved or thrown away, so nothing is kept from here on.
+    @State private var isDone = false
 
     init(program: Program) {
         subject = .program(program)
@@ -47,12 +50,12 @@ struct EditProgramScreen: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) {
-                            if draft?.changes.isEmpty ?? true { dismiss() } else { confirmingDiscard = true }
+                            if draft?.changes.isEmpty ?? true { finish() } else { confirmingDiscard = true }
                         }
                         .confirmationDialog(
                             "Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible
                         ) {
-                            Button("Discard changes", role: .destructive) { dismiss() }
+                            Button("Discard changes", role: .destructive, action: finish)
                             Button("Keep editing", role: .cancel) {}
                         }
                     }
@@ -63,6 +66,9 @@ struct EditProgramScreen: View {
                 } message: {
                     Text(verbatim: failure ?? "")
                 }
+        }
+        .background {
+            if let draft { Color.clear.modifier(KeepsPlan(draft: draft, id: keptID, isOn: !isDone)) }
         }
         .interactiveDismissDisabled(!(draft?.changes.isEmpty ?? true))
         .onAppear(perform: load)
@@ -76,7 +82,7 @@ struct EditProgramScreen: View {
                     onReview: { path.append(.review) },
                     onEnd: { program in
                         ProgramBook(context: context).stop(program)
-                        dismiss()
+                        finish()
                     })
             } else {
                 EmptyPage(
@@ -138,6 +144,21 @@ struct EditProgramScreen: View {
             guard let plan = book.preview(proposal).after else { return }
             draft = PlanDraft(plan: plan, original: plan, experience: experience, startingLoad: loads)
         }
+        draft?.takeBack(keptID, currentWeek: currentWeek)
+    }
+
+    private var keptID: String {
+        switch subject {
+        case .program(let program): program.id
+        case .proposal(let proposal): proposal.id
+        }
+    }
+
+    /// Closes the editor with nothing left to come back to.
+    func finish() {
+        isDone = true
+        KeptPlan.forget(keptID)
+        dismiss()
     }
 
     private func save(_ draft: PlanDraft) {
@@ -145,11 +166,11 @@ struct EditProgramScreen: View {
         switch subject {
         case .program(let program):
             book.save(draft.plan, to: program, fromWeek: draft.fromWeek)
-            dismiss()
+            finish()
         case .proposal(let proposal):
             do {
                 try book.accept(proposal, editedPlan: draft.plan)
-                dismiss()
+                finish()
             } catch {
                 failure = ProposalFailure.text(error)
             }

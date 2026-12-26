@@ -24,11 +24,11 @@ struct InsightCard: View {
             Text(InsightHeadline.text(record.headline, figures: record.figures, tint: record.kind.tint))
                 .font(size == .large ? .topsetTitle3 : .topsetHeadline)
                 .foregroundStyle(Palette.ink)
-                .lineLimit(size == .large ? 4 : 3)
+                .maxLines(size == .large ? 4 : 3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s2)
             if size == .large, let why = record.body {
-                Text(why).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(4)
+                Text(why).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(4)
                     .padding(.top, Space.s1)
             }
             if size == .large, let figure = record.figures.first, figure.series.count > 1 {
@@ -58,7 +58,7 @@ struct InsightCard: View {
                 .background(record.kind.tint, in: .rect(cornerRadius: 5, style: .continuous))
                 .accessibilityHidden(true)
             Text(record.kind.title).foregroundStyle(record.kind.tint)
-            Text(verbatim: "· \(record.author)").foregroundStyle(Palette.ink2).lineLimit(1)
+            Text(verbatim: "· \(record.author)").foregroundStyle(Palette.ink2).maxLines(1)
             Spacer(minLength: 0)
         }
         .font(.topsetFootnote.weight(.semibold))
@@ -84,7 +84,7 @@ struct InsightCard: View {
                         Text(action.label).font(.topsetCallout.weight(.semibold)).foregroundStyle(.tint)
                         Spacer(minLength: Space.s2)
                         if let aside = action.aside {
-                            Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+                            Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(1)
                         }
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink3)
                     }
@@ -103,16 +103,21 @@ struct InsightCard: View {
 /// the number, one chip per figure.
 struct InsightChips: View {
     let figures: [InsightFigureRecord]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Space.s2) {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s2))
+            : AnyLayout(HStackLayout(spacing: Space.s2))
+        layout {
             ForEach(figures, id: \.self) { figure in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(figure.label).font(.caption2.weight(.medium)).foregroundStyle(Palette.ink2)
                     Text(figure.display).font(.topsetCallout.weight(.bold)).fontDesign(.rounded)
                         .monospacedDigit().foregroundStyle(Palette.ink)
                 }
-                .lineLimit(1)
+                .maxLines(1)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, Space.s3 - 2)
                 .padding(.vertical, 6)
@@ -129,14 +134,18 @@ struct AnswerRow: View {
     let answers: [String]
     let chosen: String?
     let onAnswer: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Space.s1) {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Space.s1)) : AnyLayout(HStackLayout(spacing: Space.s1))
+        layout {
             ForEach(answers, id: \.self) { answer in
                 Button {
                     onAnswer(answer)
                 } label: {
-                    Text(answer).font(.topsetFootnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(answer).font(.topsetFootnote.weight(.semibold)).maxLines(1).minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                         .foregroundStyle(answer == chosen ? Palette.onAccent : Palette.ink)
                         .background(

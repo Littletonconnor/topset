@@ -72,6 +72,7 @@ struct ExerciseChooser: View {
                     }
                 }
         }
+        .interactiveDismissDisabled(!picked.isEmpty)
     }
 
     private var exerciseList: some View {

@@ -51,6 +51,11 @@ struct StrengthDetailsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(isChanged)
+    }
+
+    private var isChanged: Bool {
+        sex != details.sex || birthYear != details.birthYear || weight != Self.shown(details.bodyweightLb)
     }
 
     private var fields: some View {

@@ -69,5 +69,6 @@ struct MaxSheet: View {
             }
         }
         .presentationDetents([.large])
+        .interactiveDismissDisabled(maxLb != plan.maxLb(of: exerciseID) ?? 0)
     }
 }

@@ -48,7 +48,7 @@ struct FindingByline: View {
         }
         .font(.topsetFootnote)
         .foregroundStyle(Palette.ink2)
-        .lineLimit(1)
+        .maxLines(1)
     }
 
     /// "today", "yesterday", a weekday within the week, then "Dec 14".

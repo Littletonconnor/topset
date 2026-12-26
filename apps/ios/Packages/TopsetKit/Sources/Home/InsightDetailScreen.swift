@@ -149,9 +149,9 @@ struct FindingChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            HStack {
+            SideBySide {
                 Text(figure.label).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                Spacer()
+            } trailing: {
                 Text(figure.period.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if FindingRow.counted.contains(figure.metric) {
@@ -172,9 +172,9 @@ struct FigureRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
+            SideBySide(alignment: .firstTextBaseline) {
                 Text(figure.label).font(.topsetBody).foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s2)
+            } trailing: {
                 Text(verbatim: [figure.display, figure.changeDisplay].compactMap(\.self).joined(separator: " · "))
                     .font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink2)
             }

@@ -83,7 +83,13 @@ extension HomeScreen {
 
     /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
     func rebuild() async {
-        data = await HomeData.load(from: context.container, now: now)
+        // Read side by side, off the main actor: Today shows once both are in.
+        let container = context.container
+        let date = now
+        async let loaded = HomeData.load(from: container, now: date)
+        // How the week went reads every lift's sessions.
+        async let due = CheckInBuilder.due(in: container, at: date)
+        data = await loaded
         week = WeekPlan(data: data)
         highlights = found()
         let interval = WeekDays(containing: now).interval
@@ -99,8 +105,7 @@ extension HomeScreen {
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         missed = restoredSoFar == nil ? await ProgramBook(context: context).missedDay(at: now) : nil
-        // How the week went reads every lift's sessions: worked out off the main actor.
-        checkIn = await CheckInBuilder.due(in: context.container, at: now)
+        checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
         bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
@@ -111,6 +116,10 @@ extension HomeScreen {
         grow()
         // The numbers may have moved with the same news and the same charts.
         arrangeProgress()
+        if !built {
+            Diagnostics.note(
+                "today shown", area: "home", ["ms": .double(opened.total), "workouts": .int(recent.count)])
+        }
         built = true
     }
 

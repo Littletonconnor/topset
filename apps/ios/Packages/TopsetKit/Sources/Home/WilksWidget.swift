@@ -60,7 +60,7 @@ struct WilksWidget: View {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Text("Wilks scores men and women on different scales. Choose yours to see your score.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    .maxLines(3).fixedSize(horizontal: false, vertical: true)
                 ScaleMenu { setScale($0) }
             }
         }
@@ -103,6 +103,9 @@ struct WilksWidget: View {
 struct WilksShares: View {
     let parts: [WilksReading.Part]
     private static let shades: [Double] = [1, 0.55, 0.8]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// A name over its points, grown with the text.
+    @ScaledMetric(relativeTo: .footnote) private var namesHeight: CGFloat = 36
 
     var body: some View {
         let total = max(parts.reduce(0) { $0 + $1.points }, 1)
@@ -116,20 +119,29 @@ struct WilksShares: View {
         }
         .frame(height: 10)
         .accessibilityHidden(true)
-        GeometryReader { proxy in
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(parts) { part in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: part.name).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
-                        Text(verbatim: WilksWidget.whole(part.points)).font(.topsetFootnote.weight(.semibold))
-                            .foregroundStyle(Palette.ink).monospacedDigit()
+        if typeSize.isAccessibilitySize {
+            // One under another: a third of the card is too narrow for a name this large.
+            ForEach(parts) { named($0) }
+        } else {
+            GeometryReader { proxy in
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(parts) { part in
+                        named(part).lineLimit(1)
+                            .frame(width: proxy.size.width * part.points / total, alignment: .leading)
                     }
-                    .frame(width: proxy.size.width * part.points / total, alignment: .leading)
-                    .accessibilityElement(children: .combine)
                 }
             }
+            .frame(height: namesHeight)
         }
-        .frame(height: 36)
+    }
+
+    private func named(_ part: WilksReading.Part) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: part.name).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: WilksWidget.whole(part.points)).font(.topsetFootnote.weight(.semibold))
+                .foregroundStyle(Palette.ink).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
