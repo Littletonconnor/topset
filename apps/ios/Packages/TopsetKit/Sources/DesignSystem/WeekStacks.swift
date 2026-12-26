@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// One week as seven pins, a plate on each for every lift: solid for the days
-/// done, faint for the ones to come, with an arrow for a workout on the move.
+/// done, faint for the ones to come, with an arrow for a workout on the move
+/// and a runner on the day of a run.
 public struct WeekStacks: View {
     /// One day of the week.
     public struct Peg: Equatable, Sendable {
@@ -9,23 +10,32 @@ public struct WeekStacks: View {
         let lifts: Int
         let isSolid: Bool
         let isToday: Bool
+        /// A word over the stack: "Legs".
+        let tag: String?
+        let hasRun: Bool
 
-        public init(letter: String, lifts: Int, isSolid: Bool, isToday: Bool) {
+        public init(
+            letter: String, lifts: Int, isSolid: Bool, isToday: Bool, tag: String? = nil, hasRun: Bool = false
+        ) {
             self.letter = letter
             self.lifts = lifts
             self.isSolid = isSolid
             self.isToday = isToday
+            self.tag = tag
+            self.hasRun = hasRun
         }
     }
 
-    /// A workout going from one day to another, by place in the week.
+    /// A workout going from one day to another, by place in the week, or two trading days.
     public struct Move: Equatable, Sendable {
         let from: Int
         let to: Int
+        let isTrade: Bool
 
-        public init(from: Int, to: Int) {
+        public init(from: Int, to: Int, isTrade: Bool = false) {
             self.from = from
             self.to = to
+            self.isTrade = isTrade
         }
     }
 
@@ -51,7 +61,13 @@ public struct WeekStacks: View {
                         ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }), light: light
                     )
                     .paint(in: context)
-                    if let move { Self.arrow(move, shape: shape, ink: light.ink, in: context) }
+                    if let move {
+                        // Clear of the words over the stacks.
+                        let lift: CGFloat = pegs.contains { $0.tag != nil } ? 18 : 0
+                        var raised = context
+                        raised.translateBy(x: 0, y: -lift)
+                        Self.arrow(move, shape: shape, ink: light.ink, in: raised)
+                    }
                 }
                 ForEach(Array(pegs.enumerated()), id: \.offset) { index, peg in
                     Text(verbatim: peg.letter)
@@ -60,6 +76,18 @@ public struct WeekStacks: View {
                         .frame(minWidth: 24, minHeight: 24)
                         .background(peg.isToday ? Color.white : .clear, in: .capsule)
                         .position(x: shape.across(index + 1), y: proxy.size.height - 23)
+                    if let tag = peg.tag {
+                        Text(verbatim: tag)
+                            .font(.topsetLabel)
+                            .foregroundStyle(light.ink)
+                            .position(x: shape.across(index + 1), y: shape.tagHeight(over: peg.lifts))
+                    }
+                    if peg.hasRun {
+                        Image(systemName: "figure.run")
+                            .font(.topsetSymbolEmpty)
+                            .foregroundStyle(light.ink)
+                            .position(x: shape.across(index + 1), y: shape.runnerHeight(over: peg.lifts))
+                    }
                 }
                 .inFixedShape()
             }
@@ -77,10 +105,17 @@ public struct WeekStacks: View {
         var line = Path()
         line.move(to: start)
         line.addQuadCurve(to: end, control: CGPoint(x: (start.x + end.x) / 2, y: shape.top - 48))
-        line.move(to: CGPoint(x: end.x - 9, y: end.y - 7))
-        line.addLine(to: end)
-        line.addLine(to: CGPoint(x: end.x + 2, y: end.y - 12))
+        head(at: end, from: start, in: &line)
+        if move.isTrade { head(at: start, from: end, in: &line) }
         context.stroke(line, with: .color(ink), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+    }
+
+    /// The arrow's point, its longer side back toward where it came from.
+    private static func head(at point: CGPoint, from other: CGPoint, in line: inout Path) {
+        let back: CGFloat = other.x <= point.x ? -1 : 1
+        line.move(to: CGPoint(x: point.x + back * 9, y: point.y - 7))
+        line.addLine(to: point)
+        line.addLine(to: CGPoint(x: point.x - back * 2, y: point.y - 12))
     }
 }
 
@@ -89,4 +124,13 @@ public struct WeekStacks: View {
         [5, 0, 5, 4, 5, 0, 0].enumerated().map { index, lifts in
             .init(letter: "MTWTFSS".map(String.init)[index], lifts: lifts, isSolid: index < 3, isToday: index == 2)
         }, move: .init(from: 1, to: 2), light: .day)
+}
+
+#Preview("After a long run") {
+    WeekStacks(
+        [0, 4, 4, 0, 4, 4, 0].enumerated().map { index, lifts in
+            .init(
+                letter: "SMTWTFS".map(String.init)[index], lifts: lifts, isSolid: index == 1 || index == 2,
+                isToday: index == 0, tag: index == 2 || index == 4 ? "Legs" : nil, hasRun: index == 0)
+        }, move: .init(from: 1, to: 2, isTrade: true), light: .day)
 }

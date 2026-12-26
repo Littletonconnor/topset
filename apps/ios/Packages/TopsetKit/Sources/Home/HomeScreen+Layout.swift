@@ -105,6 +105,8 @@ extension HomeScreen {
         bar = FinishWeek.read(context, now: now)
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         missed = restoredSoFar == nil ? await ProgramBook(context: context).missedDay(at: now) : nil
+        // One change to the week at a time: a missed workout's comes first.
+        legs = missed == nil && restoredSoFar == nil ? await ProgramBook(context: context).legsAfterRun(at: now) : nil
         checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
@@ -138,6 +140,9 @@ extension HomeScreen {
         // First: it is about today, and gone once its day has passed.
         if let missed, running.isEmpty {
             items.append(.missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) }))
+        }
+        if let legs, running.isEmpty {
+            items.append(.legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) }))
         }
         if let checkIn, let advice = checkIn.advice {
             items.append(.coach(advice) { onRoute(.coach(checkIn)) })

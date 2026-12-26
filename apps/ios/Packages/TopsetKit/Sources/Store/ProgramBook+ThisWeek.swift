@@ -12,8 +12,16 @@ extension ProgramBook {
     public func changeThisWeek(
         _ changes: [AdjustOp], day: ProgramDay, in program: Program, at date: Date = .now
     ) -> SessionOverride? {
+        guard let calendar = program.calendar else { return nil }
+        return change(changes, on: (day, calendar.week(of: date)), in: program, at: date)
+    }
+
+    /// The same for a week named, this one or one to come.
+    func change(
+        _ changes: [AdjustOp], on place: (day: ProgramDay, week: Int), in program: Program, at date: Date
+    ) -> SessionOverride? {
         guard !changes.isEmpty, let calendar = program.calendar else { return nil }
-        let week = calendar.week(of: date)
+        let (day, week) = place
         guard (1...calendar.weeks).contains(week) else { return nil }
         let override = SessionOverride(week: week, dayKey: day.dayKey, changes: changes, at: date)
         override.program = program

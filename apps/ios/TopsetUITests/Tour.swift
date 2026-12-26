@@ -200,7 +200,7 @@ enum Tour {
 
 extension Tour {
     /// Gaining, holding or losing weight: the choice, the fix and the trail on Body. Then a sore lift coming back, and a
-    /// muscle's own number of sets, maxes that step up, and a new lifter's first month.
+    /// muscle's own number of sets, maxes that step up, legs after a long run, and a new lifter's first month.
     private static let weight = [
         Start(name: "weight-goal", screen: "weight-goal"),
         Start(name: "weight-off", screen: "weight-off", seed: "gaining"),
@@ -208,6 +208,7 @@ extension Tour {
         Start(name: "way-back", screen: "way-back", seed: "sore"),
         Start(name: "own-sets", screen: "own-sets", seed: "own-sets"),
         Start(name: "max-steps", screen: "max-steps", seed: "percent"),
+        Start(name: "legs-after-run", screen: "home", seed: "long-run"),
         Start(name: "first-month", screen: "first-month", seed: "first-month"),
     ]
 

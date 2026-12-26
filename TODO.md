@@ -277,7 +277,10 @@ included, without finding anything he wants fixed.** In this order:
       editor, and the ready-made Strong by Percent (Connor picked A · A steady max
       that steps up, 25 Dec). Try it with `pnpm ios:run --seed percent`.
 - [ ] 🤖 Peaking for a meet or a day of testing maxes.
-- [ ] 🤖 A lifting plan that takes the week's runs into account.
+- [x] 🤖 **Lifting around your runs**: after a long or hard run, Today offers to
+      move the leg day right behind it, this week or every week, or to do two
+      sets of each leg lift (Connor picked A · One offer after a long run,
+      26 Dec). Try it with `pnpm ios:run --seed long-run`.
 
 Also here: the open boxes in Coaching that learns you, and in Smart
 progression, calibration and warm-ups.

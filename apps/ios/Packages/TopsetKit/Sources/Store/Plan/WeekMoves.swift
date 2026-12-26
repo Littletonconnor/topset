@@ -37,18 +37,24 @@ public struct WeekMoves: Sendable {
     let runsOn: [String: Date]
     /// The lifter's time for a workout, when they set one.
     let limit: Int?
+    /// The lifter's recent runs, which keep hard leg work off some days.
+    let runs: TiringRuns?
 
     /// - Parameters:
     ///   - program: its days, its changed weeks from this one on, and recent workouts.
     ///   - limit: the lifter's minutes for a workout, nil for no limit.
-    public init?(_ program: WorkoutReminderPlan.Running, now: Date, limit: Int?) {
+    ///   - week: the program week to look at, today's unless named.
+    public init?(
+        _ program: WorkoutReminderPlan.Running, now: Date, limit: Int?, runs: TiringRuns? = nil, week: Int? = nil
+    ) {
         let calendar = program.calendar
-        let week = calendar.week(of: now)
+        let week = week ?? calendar.week(of: now)
         guard !ProgramCalendar.runsOnAnyDays(program.days), calendar.isInProgram(now) else { return nil }
         days = program.days
         self.calendar = calendar
         self.week = week
         self.limit = limit
+        self.runs = runs
         today = calendar.startOfDay(now)
         trained = Set(program.log.logged.map { calendar.startOfDay($0.date) })
         let done = calendar.done(week: week, days: program.days, log: program.log)
@@ -84,9 +90,14 @@ public struct WeekMoves: Sendable {
     /// Where a day can move: every free date left this week.
     public func moves(for day: ProgramDay) -> [Date] { isToDo(day) ? freeDates : [] }
 
-    /// The first free date whose neighbours don't train the same muscles hard.
+    /// The first free date whose neighbours don't train the same muscles hard,
+    /// and for a leg day one clear of long and hard runs.
     public func bestMove(for day: ProgramDay) -> Date? {
-        moves(for: day).first { neighbour(of: $0, training: day) == nil }
+        let hasLegs = Self.trainsLegs(day)
+        return moves(for: day).first { date in
+            neighbour(of: date, training: day) == nil
+                && !(hasLegs && runs?.isTired(on: LocalDate.string(for: date)) == true)
+        }
     }
 
     /// The workout the day before or after a date that trains the same muscles
@@ -167,6 +178,18 @@ public struct WeekMoves: Sendable {
             }
         }
         return Set(sets.filter { $0.value >= hardSets }.keys)
+    }
+
+    /// The muscles a long run leaves tired that a squat or a hinge needs.
+    static let legs: Set<MuscleGroup> = [.quads, .hamstrings, .glutes]
+
+    /// True for a day hard enough on the legs to keep away from a long run.
+    static func trainsLegs(_ day: ProgramDay) -> Bool { !hardMuscles(day).isDisjoint(with: legs) }
+
+    /// True for a lift that trains them directly.
+    static func isLegLift(_ lift: Prescription) -> Bool {
+        let muscles = Catalog.exercise(lift.exerciseID)?.primaryMuscles ?? []
+        return !legs.isDisjoint(with: muscles.compactMap { Muscle(rawValue: $0)?.group })
     }
 }
 
