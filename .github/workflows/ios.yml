@@ -22,10 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # today: the simulator boots beside the compile, as on main.
-        # late: it boots once the compile is done.
-        # lean: late, without debug information.
-        variant: [today, late, lean]
+        # A simulator with its background jobs off, booted after the compile,
+        # beside it, and after a compile with optimization.
+        variant: [quiet, beside, optimized]
     env:
       VARIANT: ${{ matrix.variant }}
       # The last commit whose build passed on main.
@@ -62,18 +61,31 @@ jobs:
             done
           ) > build/busy.log 2>&1 &
           boot() {
-            local from=$SECONDS id
+            local from=$SECONDS id root off=() label
             id=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) ] | sort_by(.key) | last | .value | map(select(.name | test("^iPhone"))) | .[0].udid')
-            xcrun simctl boot "$id" || true
+            xcrun simctl help boot
+            xcrun simctl runtime list
+            root=$(xcrun simctl list runtimes --json | jq -r '[.runtimes[] | select(.platform == "iOS")] | last | .runtimeRoot')
+            echo "runtime root $root"
+            for plist in "$root"/System/Library/LaunchDaemons/*.plist "$root"/System/Library/LaunchAgents/*.plist; do
+              [[ -e "$plist" ]] || continue
+              label=$(plutil -extract Label raw "$plist" 2>/dev/null) || continue
+              echo "LABEL $label"
+              if grep -qiE 'apsd|chrono|siri|assistant|intelligence|mediaanalysis|photoanalysis|photolibrary|triald|suggest|spotlight|searchd|searchparty|duet|knowledge|biome|health|calendar|calaccess|contacts|news|weather|stock|podcast|music|itunes|appstore|storekit|amsaccounts|amsengagement|mobileassetd|softwareupdate|gamed|gamecenter|homed|familycircle|screentime|usagetracking|parsec|parsecd|proactive|generative|modelcatalog|modelmanager|translation|speech|voice|dictation|findmy|icloud|cloudd|bird|nanoregistry|passd|wallet|safari|webbookmark|maps|navd|geoanalytics|helpd|tipsd|remindd|reminder|sharingd|rapport|identityservices|imagent|facetime|callkit|telephony|companion|awdd|analytics|reportcrash|diagnosticextension|feedback|donotdisturb|focus|poster|wallpaper|liveactivit|storagekit' <<<"$label"; then
+                off+=("--disabled-job=$label")
+              fi
+            done
+            echo "MEASURE turning off ${#off[@]} jobs"
+            xcrun simctl boot "$id" "${off[@]}" || xcrun simctl boot "$id"
             xcrun simctl bootstatus "$id" -b | stamp | tail -25
             echo "MEASURE booted $id in $((SECONDS - from))s at $(date +%T)"
           }
-          if [[ "$VARIANT" == today ]]; then boot > build/boot.log 2>&1 & booting=$!; fi
+          if [[ "$VARIANT" == beside ]]; then boot > build/boot.log 2>&1 & booting=$!; fi
           node ../../packages/training/test/writeSimLifters.ts build/sim-lifters.json
           settings=(ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=NO SWIFT_SUPPRESS_WARNINGS=NO
             COMPILATION_CACHE_ENABLE_CACHING=NO COMPILER_INDEX_STORE_ENABLE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO
             'OTHER_SWIFT_FLAGS=$(inherited) -warnings-as-errors' SWIFT_COMPILATION_MODE=wholemodule)
-          if [[ "$VARIANT" == lean ]]; then settings+=(GCC_GENERATE_DEBUGGING_SYMBOLS=NO DEBUG_INFORMATION_FORMAT=); fi
+          if [[ "$VARIANT" == optimized ]]; then settings+=(SWIFT_OPTIMIZATION_LEVEL=-O ENABLE_TESTABILITY=YES); fi
           export NSUnbufferedIO=YES
           echo "MEASURE build starts at $(date +%T)"
           xcodebuild build-for-testing -workspace Topset.xcworkspace -scheme Topset \
@@ -86,7 +98,7 @@ jobs:
           echo "=== steps"
           grep -E '^ *[0-9.]+ (SwiftCompile|SwiftDriver|SwiftEmitModule|CompileAssetCatalog\w*|GenerateAssetSymbols|Ld|ValidateEmbeddedBinary|AppIntentsSSUTraining|ExtractAppIntentsMetadata) ' build/compile.log | sed -E "s/^( *[0-9.]+ \w+) .*in target '([^']+)'.*/\1 \2/" | uniq
           sed -n '/Build Timing Summary/,$p' build/compile.log | grep -v '^ *[0-9.]* *$'
-          if [[ "$VARIANT" != today ]]; then boot; else wait "$booting"; cat build/boot.log; fi
+          if [[ "$VARIANT" != beside ]]; then boot; else wait "$booting"; cat build/boot.log; fi
           # Where StoreTests spends its time.
           (
             for n in 1 2 3 4; do
@@ -110,6 +122,24 @@ jobs:
           grep -E 'Test run (started|with)|Test Suite .*(xctest|All tests).*(started|passed|failed)|Testing (started|failed)|TEST EXECUTE' build/test.log | cut -c1-200
           perl -ne '($t)=/^\s*([\d.]+)/; if($t-$p>6){printf "GAP %.0f s\n  before: %s  after: %s",$t-$p,substr($l,0,200)."\n",substr($_,0,200)."\n"} $p=$t;$l=$_' build/test.log
           tail -15 build/test.log | cut -c1-200
+          grep -E '✘|failed|crash' build/test.log | cut -c1-300 | head -40
+          echo "=== processor time used so far"
+          ps -Ao time,command | sort -r | grep -v '^ *0:0' | cut -c1-200 | head -45
+          sysctl vm.swapusage
+          done
+          # Can a test bundle run without booting a simulator at all?
+          other=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) ] | sort_by(.key) | last | .value | map(select(.name | test("^iPhone"))) | .[1].udid')
+          find build/DerivedData/Build/Products -maxdepth 2 -name '*.xctest' | head -30
+          xcrun simctl help spawn
+          agent="$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest"
+          products="$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator"
+          for name in TrainingTests StoreTests; do
+            from=$SECONDS
+            SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks:$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks" \
+            SIMCTL_CHILD_DYLD_LIBRARY_PATH="$products:$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/usr/lib" \
+              perl -e 'alarm 400; exec @ARGV' xcrun simctl spawn --standalone "$other" "$agent" -XCTest All "$products/$name.xctest" > "build/alone-$name.log" 2>&1
+            echo "MEASURE $name without booting: exit $? in $((SECONDS - from))s"
+            tail -12 "build/alone-$name.log" | cut -c1-300
           done
           cat build/sampler.log
           for n in 1 2 3 4; do
