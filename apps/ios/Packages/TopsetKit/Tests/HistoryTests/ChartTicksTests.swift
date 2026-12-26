@@ -31,37 +31,4 @@ struct ChartTicksTests {
         #expect(ticks.count <= ChartTicks.most)
         #expect(ChartTicks.dates(in: date(2026, 12, 18)...date(2026, 12, 18), calendar: calendar).isEmpty)
     }
-
-    /// A time in December 2026.
-    func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute)) ?? .distantPast
-    }
-
-    @Test("two walks a day apart span both whole days, one label under each day")
-    func twoDays() {
-        let points = at(20, 17, 40)...at(21, 7, 50)
-        #expect(ChartTicks.isFewDays(points))
-        let days = ChartTicks.wholeDays(points, calendar: calendar)
-        #expect(days == date(2026, 12, 20)...date(2026, 12, 22))
-        #expect(ChartTicks.days(in: days, calendar: calendar) == [at(20, 12), at(21, 12)])
-    }
-
-    @Test("two weeks of days get at most four labels, at noon, none against the right edge")
-    func fewDays() {
-        let days = ChartTicks.wholeDays(at(1, 9)...at(13, 18), calendar: calendar)
-        let ticks = ChartTicks.days(in: days, calendar: calendar)
-        #expect(!ticks.isEmpty)
-        #expect(ticks.count <= ChartTicks.most)
-        #expect(ticks.allSatisfy { calendar.component(.hour, from: $0) == 12 })
-        #expect(ticks.allSatisfy { $0 < at(13, 12) })
-        #expect(!ChartTicks.isFewDays(date(2026, 11, 18)...date(2026, 12, 18)))
-    }
-
-    @Test("a time axis steps by whole minutes: 17:10 to 19:46 reads 17:00, 18:00, 19:00, 20:00")
-    func times() {
-        #expect(ChartTicks.timeStep(1007...1209) == 60)
-        #expect(ChartTicks.timeStep(300...330) == 15)
-        #expect(ChartTicks.timeStep(1200...2400) == 300)
-        #expect(ChartTicks.timeStep(0...100_000) == 3600)
-    }
 }

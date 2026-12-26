@@ -64,12 +64,16 @@ public struct RunFigure: Identifiable, Equatable, Sendable {
             out.append(RunFigure(label: String(localized: "Steps"), value: steps.formatted()))
         }
         if let metres = detail?.elevationGainM {
-            let climb = mile ? metres / DistanceSymbol.metresPerYard * 3 : metres
-            out.append(
-                RunFigure(
-                    label: String(localized: "Climb"), value: "\(Int(climb.rounded()))", unit: mile ? "ft" : "m"))
+            let climb = climb(metres, unit: unit)
+            out.append(RunFigure(label: String(localized: "Climb"), value: climb.value, unit: climb.unit))
         }
         return out
+    }
+
+    /// "118" and "ft", or metres for a lifter on kilometres.
+    public static func climb(_ metres: Double, unit: RunUnit) -> (value: String, unit: String) {
+        let climb = unit == .mi ? metres / DistanceSymbol.metresPerYard * 3 : metres
+        return ("\(Int(climb.rounded()))", unit == .mi ? "ft" : "m")
     }
 
     /// Miles or km an hour, to the tenth it is shown in, so two rides that read the same are the same.

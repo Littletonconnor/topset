@@ -19,48 +19,45 @@ struct RunDayTests {
             detail: nil, source: nil)
     }
 
-    @Test("two walks on one day are one row with their distance, time and mile time together")
+    @Test("two walks on one day are one row, newest first, with their time together")
     func totals() throws {
         let walks = [
             outing(hour: 8, miles: 0.5, seconds: 600), outing(hour: 17, miles: 0.6, seconds: 720),
             outing(hour: -9, miles: 0.7, seconds: 721),
         ]
-        let days = RunDay.days(walks, unit: .mi)
+        let days = RunDay.days(walks)
         #expect(days.map(\.id) == ["2026-12-21", "2026-12-20"])
         let day = try #require(days.first)
-        #expect(abs(day.metres / mile - 1.1) < 0.001)
+        #expect(day.seconds == 1320)
         #expect(day.outings.map(\.workoutID) == ["17.0", "8.0"])
         #expect(day.only == nil)
-        #expect(words.day(day) == "2 walks · 22:00 · 20:00 /mi")
+        #expect(words.what(day) == "2 walks")
         #expect(days.last?.only == walks[2])
     }
 
-    @Test("a run and a walk add up without a mile time, which they don't share")
+    @Test("a run and a walk are named one by one")
     func mixed() {
         let day = RunDay(
             id: "2026-12-21",
             outings: [
                 outing(hour: 8, miles: 3, seconds: 1620, walk: false), outing(hour: 17, miles: 1, seconds: 1200),
-            ], unit: .mi)
-        #expect(day.runMetres == 3 * mile)
-        #expect(day.walkMetres == mile)
-        #expect(day.pace == nil)
-        #expect(words.day(day) == "1 run, 1 walk · 47:00")
+            ])
+        #expect(words.what(day) == "3 mi run and 1 mi walk")
+        #expect(day.time == 2820)
     }
 
-    @Test("one with no time leaves the day's time out, so the total never reads short")
+    @Test("one with no time leaves the day's exact time out, so the total never reads short")
     func untimed() {
         let day = RunDay(
             id: "2026-12-21",
-            outings: [outing(hour: 8, miles: 1, seconds: 1200), outing(hour: 17, miles: 1, seconds: nil)], unit: .mi)
+            outings: [outing(hour: 8, miles: 1, seconds: 1200), outing(hour: 17, miles: 1, seconds: nil)])
         #expect(day.seconds == nil)
-        #expect(words.day(day) == "2 walks")
+        #expect(day.time == 1200)
     }
 
     @Test("a day with one reads as that run or walk")
     func single() {
-        let day = RunDay(
-            id: "2026-12-21", outings: [outing(hour: 8, miles: 5, seconds: 2700, walk: false)], unit: .mi)
-        #expect(words.day(day) == "Outdoor run · 45:00 · 9:00 /mi")
+        let day = RunDay(id: "2026-12-21", outings: [outing(hour: 8, miles: 5, seconds: 2700, walk: false)])
+        #expect(words.what(day) == "Outdoor run")
     }
 }

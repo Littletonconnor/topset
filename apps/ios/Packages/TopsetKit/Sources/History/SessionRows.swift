@@ -13,19 +13,12 @@ struct SessionRows: View {
         let id: String
         let date: Date
         let line: SetLine
-        /// "100 × 6 @ 8", for the Top set tab.
-        let top: String?
         let change: SessionChange
         /// Weeks off before this session, three or more; nil otherwise.
         let weeksOff: Int?
     }
 
     let rows: [Row]
-    /// Only the top set, as the Top set tab reads.
-    var topOnly = false
-    /// "All 13 workouts", pushed when there are more rows than shown.
-    var more: (label: String, total: Int)?
-    var onMore: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,10 +31,6 @@ struct SessionRows: View {
                     }
                 }
                 rowView(row)
-            }
-            if let more {
-                Divider().overlay(Palette.separator).padding(.leading, Space.s4)
-                AllRow(label: more.label, action: onMore)
             }
         }
         .cardSurface()
@@ -59,11 +48,7 @@ struct SessionRows: View {
                 Spacer(minLength: Space.s2)
                 ChangeLabel(change: row.change)
             }
-            if topOnly, let top = row.top {
-                Text(verbatim: top)
-                    .font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-            } else if row.line.groups.allSatisfy({ $0.load != nil }) {
+            if row.line.groups.allSatisfy({ $0.load != nil }) {
                 SetRowsView(line: row.line)
             } else {
                 SetLineView(line: row.line)
@@ -92,12 +77,8 @@ struct SessionRows: View {
         return sessions.enumerated().map { index, session in
             let before = index + 1 < sessions.count ? sessions[index + 1] : nil
             let weeks = before.map { Int(session.date.timeIntervalSince($0.date) / (7 * 86_400)) }
-            let top =
-                history.isAssisted
-                ? DaySummary.leastHelp(session.sets) : DaySummary.top(session.sets) ?? session.bestSet
             return Row(
                 id: session.id, date: session.date, line: SetLine(session.sets, columns: columns),
-                top: top.map(PersonalBest.setText),
                 change: SessionChange.between(
                     session.sets, before?.sets, measure: SessionChange.measure(history, tracking: tracking),
                     assisted: history.isAssisted),

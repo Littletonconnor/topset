@@ -21,7 +21,7 @@ struct CardioCardTests {
         let figures = try #require(
             CardioCard.Figures([outing("2026-12-21", miles: 3), outing("2026-12-14", miles: 6)], now: now))
         #expect(figures.title == "3 mi this week")
-        #expect(figures.detail == "Last run yesterday, 3 mi")
+        #expect(figures.detail == "Outdoor run yesterday, 3 mi")
         #expect(figures.exerciseID == RunExercises.outdoor)
     }
 
@@ -41,7 +41,7 @@ struct CardioCardTests {
         let figures = try #require(
             CardioCard.Figures([outing("2026-12-20", miles: 0.61, walk: true)], now: now))
         #expect(figures.exerciseID == RunExercises.walk)
-        #expect(figures.title.hasPrefix("Last walk "))
+        #expect(figures.title.hasPrefix("Outdoor walk "))
         #expect(figures.title.hasSuffix(", 0.61 mi"))
         #expect(CardioCard.Figures([], now: now) == nil)
     }

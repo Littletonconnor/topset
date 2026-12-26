@@ -40,7 +40,7 @@ nonisolated extension LiftDots {
         guard beats(first.value, now, measure) else { return .better(size, since: since) }
         return switch measure {
         case .help: .note(String(localized: "\(size) more \(since)"))
-        case .speed, .splitTime: .note(String(localized: "\(size) slower \(since)"))
+        case .hold, .far: .note(String(localized: "\(size) shorter \(since)"))
         case .weight, .added, .reps, .gain: .note(String(localized: "\(size) lower \(since)"))
         }
     }
@@ -59,11 +59,5 @@ nonisolated extension LiftDots {
     /// "60 lb" or "2 reps".
     static func text(_ value: Double, _ measure: Measure) -> String {
         [measure.number(value), measure.unit(value)].compactMap { $0 }.joined(separator: " ")
-    }
-
-    static func labelled(_ dots: [Dot]) -> [Dot] {
-        guard dots.count <= 8 else { return [] }
-        return dots.enumerated().filter { $0.offset == 0 || dots[$0.offset - 1].value != $0.element.value }
-            .map(\.element)
     }
 }

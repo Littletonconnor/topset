@@ -123,10 +123,26 @@ struct LiftDotsTests {
         #expect(warmUps.change == .note(LiftDots.startNote))
     }
 
-    @Test("a few workouts name each new weight; many leave it to the axis")
-    func labels() {
-        #expect(dots([(0, 200), (7, 205), (14, 205)]).labelled.map(\.id) == ["d0", "d7"])
-        #expect(dots((0..<9).map { ($0 * 7, 200 + Double($0)) }).labelled.isEmpty)
+    @Test("a hold's dots are its longest each time, and a shorter one says so")
+    func holds() {
+        func hold(_ seconds: Double) -> SetInput {
+            SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: seconds)
+        }
+        let plank = ExerciseTraits(tracking: .time, loadingType: .bodyweight, laterality: .bilateral)
+        let lift = LiftDots(history([(0, hold(40)), (7, hold(65))], plank), since: .distantPast, bodyweight: true)
+        #expect(lift.measure == .hold)
+        #expect(lift.now == 65)
+        #expect(lift.change == .better("0:25", since: since(0)))
+        #expect(LiftDots.change(lift.dots.reversed(), now: 40, .hold) == .note("0:25 shorter \(since(7))"))
+    }
+
+    @Test("a carry's dots are its heaviest, in the weight's own unit")
+    func carries() {
+        let farmer = ExerciseTraits(tracking: .weightDistance, loadingType: .dumbbell, laterality: .bilateral)
+        let carry = SetInput(type: .working, loadLb: 70, reps: nil, rpe: nil, distanceM: 36)
+        let lift = LiftDots(history([(0, carry)], farmer), since: .distantPast)
+        #expect(lift.measure == .weight)
+        #expect(lift.now == 70)
     }
 
     @Test("a touch reads the closest workout")

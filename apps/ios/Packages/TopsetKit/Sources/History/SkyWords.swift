@@ -6,7 +6,7 @@ import Training
 nonisolated struct SkyWords: Equatable, Sendable {
     /// "215", or an en dash while the range has no workouts.
     let number: String
-    /// "lb", "reps", or "kg added" where the number alone could be the whole weight.
+    /// "lb", "reps", "hold", or "kg added" where the number alone could be the whole weight.
     let unit: String?
     let change: LiftDots.Change
     /// The arrow points down: less help is a gain.
@@ -39,7 +39,8 @@ nonisolated struct SkyWords: Equatable, Sendable {
         return switch measure {
         case .added: unit.map { String(localized: "\($0) added") }
         case .help: unit.map { String(localized: "\($0) help") }
-        case .weight, .reps, .gain, .speed, .splitTime: unit
+        case .hold: String(localized: "hold")
+        case .weight, .reps, .gain, .far: unit
         }
     }
 

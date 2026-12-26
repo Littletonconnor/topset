@@ -6,15 +6,6 @@ import Training
 /// plate behind the weight now, the lifter on the ground, and the words over
 /// and under them. Before the first workout the lifter stands there larger.
 struct LiftSkyScene: View {
-    /// Where the scene is on the screen.
-    struct Place: Equatable {
-        /// The status and navigation bars' height.
-        let top: CGFloat
-        /// The spare width each side of the page on a wide display, which the sky fills.
-        let margin: CGFloat
-        let width: CGFloat
-    }
-
     let exerciseID: String
     let title: String
     /// Nil while the workouts are being read.
@@ -23,42 +14,31 @@ struct LiftSkyScene: View {
     let isEmpty: Bool
     /// "Your first time", in place of the weight while there are none.
     var emptyNote: String?
-    let place: Place
+    let place: SkyPlace
     let light: TrailLight
     @Binding var selected: LiftDots.Dot?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The ground that runs on under the page's rounded top.
-    static let tuck: CGFloat = Radius.xl
     /// The sky and the lifter while there are no dots.
     private static let emptyHeight: CGFloat = 270
     private static let emptyFigure: CGFloat = 170
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        SkyStage(place: place, light: light, height: isEmpty ? Self.emptyHeight : SkyPlot.height) {
             words
-                .foregroundStyle(light.ink)
-                .padding(.horizontal, Space.s5)
-                .padding(.top, place.top + Space.s1)
+        } chart: {
             chart
-                .frame(height: isEmpty ? Self.emptyHeight : SkyPlot.height)
-                .anchorPreference(key: PlotBounds.self, value: .bounds) { $0 }
+        } ground: {
             SkyGround(picture: isEmpty ? nil : picture, width: place.width, light: light)
-                .padding(.top, Space.s2)
-                .padding(.bottom, Space.s4 + Self.tuck)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .backgroundPreferenceValue(PlotBounds.self) { bounds in
-            GeometryReader { proxy in
-                if let bounds { sky(over: proxy[bounds]) }
-            }
+        } sky: { chart in
+            sky(over: chart)
         }
     }
 
     // MARK: The picture
 
-    private func sky(over chart: CGRect) -> some View {
+    private func sky(over chart: CGRect) -> LiftSky {
         // Until the dots are read the plate waits where the latest one is on most lifts.
         var plate = CGPoint(x: place.width - SkyPlot.trailing, y: SkyPlot.top)
         var lifter = picture?.plot.lifter ?? place.width - 102
@@ -71,9 +51,7 @@ struct LiftSkyScene: View {
         return LiftSky(
             exerciseID, light: light, floor: chart.maxY,
             plate: CGPoint(x: plate.x + place.margin, y: plate.y + chart.minY), lifter: lifter + place.margin,
-            figure: isEmpty ? Self.emptyFigure : SkyPlot.figure
-        )
-        .padding(.horizontal, -place.margin)
+            figure: isEmpty ? Self.emptyFigure : SkyPlot.figure)
     }
 
     @ViewBuilder private var chart: some View {
@@ -138,14 +116,5 @@ struct LiftSkyScene: View {
         case .note(let text): return Text(verbatim: text)
         case nil: return Text(verbatim: " ")
         }
-    }
-}
-
-/// Where the dots are in the scene, for the sky behind them.
-private nonisolated struct PlotBounds: PreferenceKey {
-    static let defaultValue: Anchor<CGRect>? = nil
-
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        value = value ?? nextValue()
     }
 }

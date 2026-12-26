@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Testing
 import Training
@@ -5,60 +6,84 @@ import Training
 @testable import History
 @testable import Store
 
-@Suite("Cardio in time")
+@Suite("Cardio: the same page for every kind")
 struct CardioPageTests {
-    private func piece(_ id: String, _ day: String, minutes: Double, miles: Double = 0)
-        -> RunSummary
-    {
+    /// Thursday, Dec 24, 2026.
+    private let now = CardioSamples.now
+
+    private func page(_ runs: [RunSummary], kind: CardioGroup? = nil) -> CardioPage {
+        CardioPage(runs.sorted { $0.startedAt > $1.startedAt }, kind: kind, unit: .mi, now: now)
+    }
+
+    @Test("a lifter who only walks has the page of walks from the start")
+    func onlyKind() throws {
+        let page = page([.walk("2026-12-21", miles: 1.12), .walk("2026-12-23", miles: 2.42)])
+        #expect(page.kind == .walks)
+        #expect(page.sky?.title == "Walks")
+        #expect(page.kinds.isEmpty)
+        #expect(page.listTitle == "This week")
+        #expect(page.days.map(\.value) == ["2.42 mi", "1.12 mi"])
+        #expect(page.more == nil)
+    }
+
+    @Test("several kinds add up in time, each leading to its own, most time first")
+    func together() throws {
+        let page = page([
+            .run("2026-12-21", miles: 4, minutes: 37), .piece("spin-bike", "2026-12-22", minutes: 40),
+            .piece("stationary-bike", "2026-12-23", minutes: 40, miles: 9), .walk("2026-12-05", miles: 2),
+            .run("2026-12-12", miles: 5),
+        ])
+        #expect(page.kind == nil)
+        #expect(page.sky?.number == "117" && page.sky?.unit == "min")
+        #expect(page.kinds.map(\.kind) == [.rides, .runs, .walks])
+        #expect(page.kinds.map(\.value) == ["1 h 20 min", "37 min", nil])
+        #expect(page.kinds.map(\.detail) == ["2 this week", "1 this week", "Sat, Dec 5"])
+        #expect(page.shown == 3)
+        #expect(page.more == "All workouts")
+        #expect(page.figures.isEmpty)
+    }
+
+    @Test("a kind asked for holds only its own, a rower's on a page apart")
+    func asked() {
+        let all: [RunSummary] = [
+            .run("2026-12-21", miles: 4), .piece("rowing-machine", "2026-12-22", minutes: 9, miles: 1.24),
+        ]
+        #expect(page(all, kind: .runs).runs.map(\.exerciseID) == ["outdoor-run"])
+        #expect(page(all, kind: .of("rowing-machine")).sky?.unit == "m")
+        #expect(page(all, kind: .walks).sky == nil)
+    }
+
+    @Test("a long list shows the latest and leads to the rest")
+    func latest() {
+        let page = page((1...20).map { .run(String(format: "2026-12-%02d", $0), miles: 3) })
+        #expect(page.shown == CardioPage.latest)
+        #expect(page.listTitle == "Latest")
+        #expect(page.more == "All 20 runs")
+    }
+}
+
+/// Runs, walks and rides for the cardio tests.
+enum CardioSamples {
+    /// Noon on Thursday, Dec 24, 2026.
+    static var now: Date { (LocalDate.date(from: "2026-12-24") ?? .now).addingTimeInterval(43_200) }
+}
+
+extension RunSummary {
+    static func piece(_ id: String, _ day: String, minutes: Double?, miles: Double = 0) -> RunSummary {
         RunSummary(
             workoutID: day + id, exerciseID: id, name: "", localDate: day,
-            startedAt: LocalDate.date(from: day) ?? .distantPast, metres: miles * RunUnit.mi.metres,
-            seconds: minutes * 60, detail: nil, source: nil)
+            startedAt: (LocalDate.date(from: day) ?? .distantPast).addingTimeInterval(28_800),
+            metres: miles * RunUnit.mi.metres, seconds: minutes.map { $0 * 60 }, detail: nil, source: nil)
     }
 
-    @Test("a lifter who only runs and walks has no page in time: theirs is in miles")
-    func onFoot() {
-        #expect(CardioPage([piece("walk", "2026-12-21", minutes: 30, miles: 1)], unit: .mi, today: "2026-12-22") == nil)
-        #expect(CardioPage([], unit: .mi, today: "2026-12-22") == nil)
+    /// - Parameter bpm: its average heart rate, 12 under its highest.
+    static func run(_ day: String, miles: Double, minutes: Double? = 30, bpm: Int? = nil) -> RunSummary {
+        var run = piece(RunExercises.outdoor, day, minutes: minutes, miles: miles)
+        run.detail = bpm.map { RunDetailRecord(avgBpm: $0, maxBpm: $0 + 12, elevationGainM: nil, splits: []) }
+        return run
     }
 
-    @Test("weeks add up in time, with every family in the order it stacks")
-    func weeks() throws {
-        let all = [
-            piece("spin-bike", "2026-12-21", minutes: 45), piece("outdoor-run", "2026-12-21", minutes: 27, miles: 3),
-            piece("walk", "2026-12-22", minutes: 38, miles: 2.1), piece("rowing-machine", "2026-12-02", minutes: 20),
-        ]
-        let page = try #require(CardioPage(all, unit: .mi, today: "2026-12-22"))
-        #expect(page.weeks.map(\.id) == ["2026-12-21", "2026-11-30"])
-        #expect(page.weeks.map(\.seconds) == [110 * 60, 20 * 60])
-        #expect(page.longest == 72 * 60)
-        #expect(page.families == [.ride, .run, .walk, .other])
-        #expect(page.week(tapped: "2026-12-14") == "2026-11-30")
-    }
-
-    @Test("a row says what the time was")
-    func words() {
-        let words = RunningWords(unit: .mi)
-        func text(_ outings: [RunSummary]) -> String {
-            words.pieces(RunDay(id: "2026-12-21", outings: outings, unit: .mi))
-        }
-        var spin = piece("spin-bike", "2026-12-21", minutes: 45)
-        spin.source = "Apple Watch"
-        #expect(text([spin]) == "Spin class, from Apple Watch")
-        #expect(text([piece("walk", "2026-12-21", minutes: 38, miles: 2.1)]) == "Outdoor walk, 2.1 mi")
-        var run = piece("outdoor-run", "2026-12-21", minutes: 27, miles: 3)
-        run.startedAt = run.startedAt.addingTimeInterval(3600)
-        #expect(text([run, spin]) == "Spin class and 3 mi run")
-    }
-
-    @Test("the hours beside the chart are round, and the longest week fits under the top one")
-    func axis() {
-        #expect(CardioTimeAxis(longest: 9300) == CardioTimeAxis(longest: 10_000))
-        let axis = CardioTimeAxis(longest: 9300)
-        #expect(axis.lines == [3600, 7200, 10_800])
-        #expect(CardioTimeAxis(longest: 45 * 60).lines == [1200, 2400, 3600])
-        #expect(CardioTimeAxis(longest: 0).lines == [600])
-        let huge = CardioTimeAxis(longest: 50 * 3600)
-        #expect(huge.top >= 50 * 3600 && huge.lines.count <= 4)
+    static func walk(_ day: String, miles: Double, minutes: Double? = 30) -> RunSummary {
+        piece(RunExercises.walk, day, minutes: minutes, miles: miles)
     }
 }
