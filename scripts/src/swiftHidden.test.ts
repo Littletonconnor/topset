@@ -15,6 +15,13 @@ describe("checkSwiftHidden", () => {
     expect(check('    let timeText = ""\n    var a: String { timeText(8) }')).toEqual(hidden);
   });
 
+  it("reads a type's extensions with it, and other types apart", () => {
+    const extension = (type: string) =>
+      `    var timeText = ""\n}\n\nextension ${type} {\n    var a: String { timeText(8) }`;
+    expect(check(extension("Row"))).toHaveLength(1);
+    expect(check(extension("Card"))).toEqual([]);
+  });
+
   it("allows the property alone, the function alone and a member of another type", () => {
     expect(check('    var timeText: String { "" }\n    var a: String { row(timeText) }')).toEqual([]);
     expect(check("    var a: String { timeText(8) }")).toEqual([]);
