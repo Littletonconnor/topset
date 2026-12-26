@@ -71,9 +71,9 @@ up a merge.
   `check:agents`.
 - `.railway/railway.ts`: the Railway service that hosts the API (build,
   start, health check, region, variable names).
-- `rfc/`: how this repo is built and how the app should feel. `TODO.md` is the roadmap; its
-  Waiting on Connor list holds every pick or decision he still owes. Add a
-  line when you ask him one, and delete it once it is answered.
+- `rfc/`: how this repo is built and how the app should feel.
+- The roadmap is a Claude Doc, [Topset roadmap](https://claude.ai/artifact/XuUHdNRQ771SaXXAyEpZgw), never a file here:
+  only what Connor chose to build next, ideas To decide, and the picks Waiting on Connor. Keep it current.
 
 `scripts/src/placement.ts` names the one home for each kind of file and
 `scripts/src/layers.ts` the imports each layer may make; `pnpm verify` fails on

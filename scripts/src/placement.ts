@@ -16,7 +16,6 @@ const TOP_FILES = new Set([
   "AGENTS.md",
   "CLAUDE.md",
   "README.md",
-  "TODO.md",
   "oxlint.config.ts",
   "package.json",
   "pnpm-lock.yaml",
