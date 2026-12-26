@@ -20,4 +20,6 @@ enum ProgramsPath: Hashable {
     case changeLog
     /// The running program's week with the friends on it.
     case together
+    /// The lifter's own trail to their weekly cardio target.
+    case cardioTarget
 }
