@@ -11,7 +11,7 @@ extension DemoFriends {
         maya.id: [bench], jo.id: [bench],
     ]
 
-    /// Riley's lifts as rows of the list on their page, in percent.
+    /// Riley's lifts as rows of the list on their page, with weights off.
     var rileyLifts: [JSON] {
         let figures: [(ago: Int, gain: Double?)] = [(0, 2.6), (2, 3.1), (3, 4.5), (4, 0), (6, nil), (9, -1.2)]
         return zip(Self.lifts[Self.riley.id] ?? [], figures).map { id, figure in

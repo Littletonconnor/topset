@@ -12,8 +12,10 @@ struct SessionRows: View {
     struct Row: Hashable, Identifiable {
         let id: String
         let date: Date
-        let line: SetLine
-        let change: SessionChange
+        /// Nil for a friend who keeps weights private.
+        let line: SetLine?
+        /// Nil when there is nothing to compare by.
+        let change: SessionChange?
         /// Weeks off before this session, three or more; nil otherwise.
         let weeksOff: Int?
     }
@@ -46,12 +48,14 @@ struct SessionRows: View {
                 Text(row.date, format: .dateTime.weekday(.abbreviated))
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 Spacer(minLength: Space.s2)
-                ChangeLabel(change: row.change)
+                if let change = row.change { ChangeLabel(change: change) }
             }
-            if row.line.groups.allSatisfy({ $0.load != nil }) {
-                SetRowsView(line: row.line)
-            } else {
-                SetLineView(line: row.line)
+            if let line = row.line {
+                if line.groups.allSatisfy({ $0.load != nil }) {
+                    SetRowsView(line: line)
+                } else {
+                    SetLineView(line: line)
+                }
             }
         }
         .padding(.horizontal, Space.s4)
@@ -76,22 +80,39 @@ struct SessionRows: View {
         let columns = DaySummary.measuredColumns(exerciseID, sets: sessions.flatMap(\.sets))
         return sessions.enumerated().map { index, session in
             let before = index + 1 < sessions.count ? sessions[index + 1] : nil
-            let weeks = before.map { Int(session.date.timeIntervalSince($0.date) / (7 * 86_400)) }
             return Row(
                 id: session.id, date: session.date, line: SetLine(session.sets, columns: columns),
                 change: SessionChange.between(
                     session.sets, before?.sets, measure: SessionChange.measure(history, tracking: tracking),
                     assisted: history.isAssisted),
-                weeksOff: weeks.flatMap { $0 >= 3 ? $0 : nil })
+                weeksOff: weeksOff(session.date, since: before?.date))
         }
+    }
+
+    /// The workouts of a friend who keeps weights private: the same rows without the sets.
+    static func rows(_ days: [FriendLift.PrivateDay]) -> [Row] {
+        days.enumerated().map { index, day in
+            Row(
+                id: day.id, date: day.date, line: nil, change: day.change,
+                weeksOff: weeksOff(day.date, since: index + 1 < days.count ? days[index + 1].date : nil))
+        }
+    }
+
+    /// Whole weeks between two workouts, from three.
+    private static func weeksOff(_ date: Date, since before: Date?) -> Int? {
+        guard let before else { return nil }
+        let weeks = Int(date.timeIntervalSince(before) / (7 * 86_400))
+        return weeks >= 3 ? weeks : nil
     }
 }
 
-/// Every session of a lift, from "All 13 workouts".
+/// Every session of a lift, the lifter's own or a friend's, from "All 13 workouts".
 struct SessionsScreen: View {
     let exerciseID: String
     let name: String
     let rows: [SessionRows.Row]
+    /// Why a friend's rows have no weights.
+    var note: String?
 
     var body: some View {
         ScrollView {
@@ -100,8 +121,15 @@ struct SessionsScreen: View {
                 .padding(.bottom, Space.s2)
             SessionRows(rows: rows)
                 .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s6)
+            if let note {
+                Text(verbatim: note)
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.s4 * 2)
+                    .padding(.top, Space.s2)
+            }
         }
+        .contentMargins(.bottom, Space.s6, for: .scrollContent)
         .background(Palette.bg)
         .navigationTitle(Text(verbatim: name))
         .navigationBarTitleDisplayMode(.inline)

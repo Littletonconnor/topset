@@ -18,7 +18,7 @@ nonisolated extension LiftDots {
             }
             return .note(String(localized: "On \(day)"))
         }
-        // The percent is already counted from the first workout, so it only needs the day.
+        // "Stronger" is already against the first workout, so it only needs the day.
         if measure == .gain { return .note(ExerciseScreen.since(first.date)) }
         if let best = bestBeforeBreak(dots, now: now, measure) {
             let day = best.date.formatted(.dateTime.month(.abbreviated).day())

@@ -20,12 +20,14 @@ struct FriendLiftRowTests {
         #expect(figure(e1rm: 243.6, gain: 6)?.isGain == false)
     }
 
-    @Test("a private weight shows as percent, green only when they got stronger")
-    func percent() {
-        #expect(figure(gain: 6)?.value == "+6%")
+    @Test("a private weight says which way it moved, never a percent, green only when they got stronger")
+    func words() {
+        #expect(figure(gain: 6)?.value == "Stronger")
         #expect(figure(gain: 6)?.isGain == true)
         #expect(figure(gain: -1.4)?.isGain == false)
-        #expect(figure(gain: 0)?.value == "0%")
+        #expect(figure(gain: -1.4)?.value == "Lower")
+        #expect(figure(gain: 0)?.value == "Same")
+        #expect(figure(gain: 0.04)?.value == "Same")
         #expect(figure() == nil)
     }
 }

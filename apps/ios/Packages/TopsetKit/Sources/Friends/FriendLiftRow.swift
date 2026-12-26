@@ -58,7 +58,7 @@ struct FriendLiftRow: View {
 }
 
 extension FriendLiftRow {
-    /// "244 lb" over "Est. max", or "+6%" over "12 weeks" from a friend who keeps weights private.
+    /// "244 lb" over "Est. max", or "Stronger" over "In 12 weeks" from a friend who keeps weights private.
     struct Figure: Equatable {
         let value: String
         let caption: String
@@ -72,9 +72,14 @@ extension FriendLiftRow {
                 caption = String(localized: "Est. max")
                 isGain = false
             } else if let gain = lift.gainPct {
-                value = RaceText.gain(gain)
-                caption = String(localized: "12 weeks")
-                isGain = gain > 0
+                // To a tenth, so a change too small to see reads as the same.
+                let moved = (gain * 10).rounded()
+                value =
+                    moved == 0
+                    ? String(localized: "Same")
+                    : moved > 0 ? String(localized: "Stronger") : String(localized: "Lower")
+                caption = String(localized: "In 12 weeks")
+                isGain = moved > 0
             } else {
                 return nil
             }

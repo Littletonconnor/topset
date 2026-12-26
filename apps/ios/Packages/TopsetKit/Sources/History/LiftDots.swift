@@ -17,6 +17,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         /// Most reps in a set, where no weight is logged.
         case reps
         /// Percent the est. max moved from the range's first workout, for a friend who keeps weights private.
+        /// It only places the dot: the page says it in words.
         case gain
         /// Seconds, for the day's longest hold.
         case hold
@@ -38,7 +39,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
             }
         }
 
-        /// "lb", "kg", "reps" or "rep"; nil for a percent, which carries its own sign, and a time.
+        /// "lb", "kg", "reps" or "rep"; nil for a friend's strength, which is in words, and a time.
         func unit(_ value: Double) -> String? {
             switch self {
             case .weight, .added, .help: WeightUnit.current.symbol
@@ -48,11 +49,11 @@ nonisolated struct LiftDots: Hashable, Sendable {
             }
         }
 
-        /// "215", "+6.1%" or "1:05".
+        /// "215", "Stronger" or "1:05".
         func number(_ value: Double) -> String {
             switch self {
             case .weight, .added, .help, .reps, .far: decimalText(value)
-            case .gain: "\(value > 0 ? "+" : "")\(decimalText(value))%"
+            case .gain: LiftDots.strengthText(value)
             case .hold: timeText(value)
             }
         }
@@ -189,11 +190,16 @@ nonisolated struct LiftDots: Hashable, Sendable {
     /// stands out is the number the page shows.
     var mark: Dot? { line.last { $0.value == now } }
 
-    /// A dot's percent in words where a number says nothing: "First" on the one the rest count from, and
-    /// "Same" on a day level with it. "+4.5%" for any other.
+    /// A friend's workout in words: "First" on the one the rest count from, and "Stronger", "Same" or
+    /// "Lower" against it for any other.
     func gainText(_ dot: Dot) -> String {
-        if dot.id == line.first?.id { return String(localized: "First") }
-        return dot.value == 0 ? String(localized: "Same") : measure.number(dot.value)
+        dot.id == line.first?.id ? String(localized: "First") : Self.strengthText(dot.value)
+    }
+
+    /// "Stronger", "Same" or "Lower" for how far an est. max moved.
+    static func strengthText(_ moved: Double) -> String {
+        if moved == 0 { return String(localized: "Same") }
+        return moved > 0 ? String(localized: "Stronger") : String(localized: "Lower")
     }
 
     private static func shown(_ pounds: Double) -> Double {
