@@ -73,6 +73,9 @@ extension AppTabs {
         case .friendInvite(let code):
             FriendInviteSheet(
                 code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .home })
+        case .sharedProgram(let code):
+            SharedProgramSheet(
+                code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onOpen: { selection = .programs })
         case .challengeResult(let id): RaceResultScreen(resultID: id, sync: sync)
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
@@ -192,6 +195,8 @@ enum AppSheet: Identifiable, Hashable {
     case addFriends
     /// "Add Sam as a friend?", from a friend link's code.
     case friendInvite(String)
+    /// A friend's program, from its link's code.
+    case sharedProgram(String)
     /// A race's result page, from its notification.
     case challengeResult(String)
 

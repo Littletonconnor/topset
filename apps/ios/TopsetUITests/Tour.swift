@@ -146,7 +146,7 @@ enum Tour {
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),
             Start(name: "friends-none", screen: "home", taps: false, path: ["Train with a friend"]),
             Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
-        ] + games
+        ] + games + together
 
     /// A look at each main screen on a wide display, for the `duo` set.
     static let wide: [Start] = {

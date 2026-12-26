@@ -84,6 +84,7 @@ public struct FriendsBook {
                 kept.rows.removeAll { $0.athleteID == friendID }
                 return kept
             }.filter { board in board.rows.contains { !$0.me } }
+            tab.together = tab.together?.without(friendID)
             state.apply(tab, at: date)
         }
         if let page = pageState(of: friendID) { context.delete(page) }

@@ -85,6 +85,7 @@ extension AppSheet {
         case .firstMonth: "firstMonth"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
+        case .sharedProgram: "sharedProgram"
         case .challengeResult: "challengeResult"
         }
     }

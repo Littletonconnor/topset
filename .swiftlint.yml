@@ -238,9 +238,9 @@ custom_rules:
     regex: "\\bProgressView\\b(?!\\(\\s*timerInterval:)|\\bStackLoader\\b"
     match_kinds: [identifier]
     # The named exceptions, each a wait that only the server can answer: signing in
-    # (no account opens offline) and opening a friend's link (who it belongs to is on the server).
+    # (no account opens offline) and opening a friend's link or their program's (what is behind it is on the server).
     excluded:
-      - "apps/ios/Packages/TopsetKit/Sources/(Onboarding/(SignInButtons|CodeScreen)|Friends/FriendInviteSheet)\\.swift"
+      - "apps/ios/Packages/TopsetKit/Sources/(Onboarding/(SignInButtons|CodeScreen)|Friends/FriendInviteSheet|Programs/SharedProgramSheet)\\.swift"
     included:
       - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals|Widgets)/"
     message: "Features show no spinners: the screen updates from the local write. Signing in and opening a friend link are the exceptions, each named in this rule; a system countdown (ProgressView(timerInterval:)) is not a spinner."

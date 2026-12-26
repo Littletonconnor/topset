@@ -58,3 +58,26 @@ extension TopsetAPI {
         try await send(.reportFriend(id: id), body: report)
     }
 }
+
+/// The same program run with friends.
+extension TopsetAPI {
+    /// Makes a link to one of the lifter's programs, under the code the phone chose. Idempotent.
+    public func putProgramLink(_ programID: ProgramID, code: String) async throws {
+        try await send(.putProgramLink(id: programID.rawValue, code: code))
+    }
+
+    /// Stops running a program with friends and ends its links. The program stays.
+    public func leaveProgramFriends(_ programID: ProgramID) async throws {
+        try await send(.leaveProgramFriends(id: programID.rawValue))
+    }
+
+    /// The program behind a friend's link. Throws `APIError.rejected(status: 404, …)` once it no longer works.
+    public func sharedProgram(code: String) async throws -> SharedProgramRecord {
+        try await fetch(.getSharedProgram(code: code), as: SharedProgramRecord.self)
+    }
+
+    /// Runs the lifter's own copy together with the sender, and makes them friends. Idempotent.
+    public func joinSharedProgram(code: String, programID: ProgramID) async throws {
+        try await send(.joinSharedProgram(code: code), body: ProgramJoinRecord(programID: programID.rawValue))
+    }
+}
