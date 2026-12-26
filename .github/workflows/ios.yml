@@ -97,7 +97,7 @@ jobs:
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
 
       # There is no compilation cache, tried twice (12 and 24 Dec). Unpacking
-      # its 275 MB took six minutes beside the booting simulator, and a pull
+      # its 275 MB took six minutes beside a booting simulator, and a pull
       # request that touches Store or Contracts recompiles almost every module
       # anyway: 14.6 minutes against 15 to 22 with no cache.
 
@@ -115,21 +115,15 @@ jobs:
           picked=$(node scripts/swiftTests.ts | tr '\n' ' ' | xargs)
           echo "ONLY_TESTING=${picked:-none}" >> "$GITHUB_ENV"
 
-      # A cold simulator takes about three minutes to boot on this runner, so
-      # it boots in the background while the tests compile, which never wait
-      # for it. Running the tests waits for it. It starts last: beside it the
-      # quick steps above took up to six minutes instead of seconds. Spotlight
-      # is turned off first, because it indexes everything the boot and the
-      # build write.
-      - name: Boot the simulator
-        run: |
-          sudo mdutil -a -i off >/dev/null || true
-          nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
-
       # Builds the app, its extensions and every test in one pass, then runs
-      # the tests. A compile error anywhere fails this step.
+      # the tests. A compile error anywhere fails this step. No simulator boots
+      # beside it: booting one stopped the compile for over five minutes and
+      # then slowed it, 20 minutes against 3 to 7 without. Spotlight is turned
+      # off, because it indexes everything the build writes.
       - name: Build the app and test TopsetKit
-        run: apps/ios/scripts/xcode.sh test
+        run: |
+          sudo mdutil -a -i off >/dev/null 2>&1 &
+          apps/ios/scripts/xcode.sh test
 
       # Saved as soon as the tests have resolved the packages, even when they
       # then fail: a pull request reads only main's caches, and a cache saved
@@ -198,9 +192,6 @@ jobs:
           xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
           DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
-
-      - name: Boot the simulator
-        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       - uses: actions/cache/restore@v6
         with:

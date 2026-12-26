@@ -6,14 +6,12 @@ import UniformTypeIdentifiers
 @MainActor
 @Suite("Import file picker")
 struct ImportFileTests {
+    /// Compared as types, not by file name: tests run without the iOS service
+    /// that knows which type a file extension stands for.
     @Test("CSV, TSV, text and Excel exports match a type of their own, not only the catch-all")
     func textExports() {
-        let text = ImportFile.pickable.filter { $0 != .data }
-        for name in [
-            "strong.csv", "workouts.CSV", "WorkoutExport.txt", "export.tsv", "MacroFactor-20261212140431.xlsx",
-        ] {
-            let type = UTType(filenameExtension: (name as NSString).pathExtension)
-            #expect(type.map { found in text.contains { found.conforms(to: $0) } } == true, "\(name)")
+        for type in [UTType.commaSeparatedText, .tabSeparatedText, .plainText, .spreadsheet] {
+            #expect(ImportFile.pickable.contains(type), "\(type.identifier)")
         }
     }
 

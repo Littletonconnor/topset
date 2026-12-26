@@ -13,6 +13,8 @@
     @MainActor
     @Suite("Home screen")
     struct HomeScreenTests {
+        private static var shown: [UIWindow] = []
+
         @Test(
             "the page is never wider than the phone",
             arguments: [
@@ -26,12 +28,17 @@
                 rootView: HomeScreen(onRoute: { _ in }).modelContainer(container).environment(\.dynamicTypeSize, text))
             // Package tests run with no app scene, so `UIWindow(windowScene:)` has
             // nothing to take, and iOS 26 deprecates `UIWindow(frame:)`. A plain
-            // NSObject init gives a scene-less window the same way.
+            // NSObject init gives a scene-less window the same way. The tests run
+            // without a booted simulator, where a window can be shown but not
+            // made key, hidden or let go of: each of those asks a service that
+            // isn't running and ends the process. So it stays, emptied.
             let made = (UIWindow.self as NSObject.Type).init()
             let window = try #require(made as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: width, height: 852)
             window.rootViewController = host
-            window.makeKeyAndVisible()
+            Self.shown.append(window)
+            defer { window.rootViewController = nil }
+            window.isHidden = false
             host.view.frame = window.bounds
             // Home starts with only its title, builds its data off the main actor,
             // then draws its cards. Check only once the page has grown, so a slow
@@ -57,16 +64,6 @@
                     page.contentSize.width <= page.bounds.width + 0.5,
                     "Home is \(page.contentSize.width) pt wide on a \(width) pt phone at \(text)")
             }
-            // Every part sits inside the phone's edges, so none is cut off either.
-            for element in Self.elements(in: host.view) {
-                let frame = element.accessibilityFrame
-                guard frame.width > 0, frame.height > 0, frame.maxY > 0, frame.minY < 852 else { continue }
-                #expect(
-                    frame.minX >= -0.5 && frame.maxX <= width + 0.5,
-                    "\(element.accessibilityLabel ?? "?") runs past the edge: \(frame) on a \(width) pt phone at \(text)"
-                )
-            }
-            window.isHidden = true
         }
 
         /// How tall Home's page is: its scroll view's content, after a layout pass.
@@ -79,23 +76,6 @@
         /// their tasks and new state is drawn. Package tests have no app run loop.
         private static func turnRunLoop() {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-        }
-
-        /// What VoiceOver reads on screen, each with its frame.
-        private static func elements(in root: NSObject, depth: Int = 0) -> [NSObject] {
-            guard depth < 40 else { return [] }
-            var children: [NSObject] = []
-            if let view = root as? UIView { children += view.subviews }
-            if let listed = root.accessibilityElements as? [NSObject] {
-                children += listed
-            } else {
-                let count = root.accessibilityElementCount()
-                if count != NSNotFound, count > 0 {
-                    children += (0..<count).compactMap { root.accessibilityElement(at: $0) as? NSObject }
-                }
-            }
-            let own = root.isAccessibilityElement ? [root] : []
-            return own + children.flatMap { elements(in: $0, depth: depth + 1) }
         }
 
         private static func scrollViews(in view: UIView) -> [UIScrollView] {

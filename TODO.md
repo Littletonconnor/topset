@@ -1337,6 +1337,13 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ### iOS check: next
 
+- [x] 🤖 Stop booting a simulator for the iOS check (26 Dec). The boot in the
+      background stopped the compile for over five minutes and then slowed
+      it: about 20 minutes, against 3 to 7 for the same code with no boot. The
+      tests run in a process of their own with no simulator up (`run_target`
+      in `apps/ios/scripts/xcode.sh`). Tried and dropped: booting after the
+      compile (3 to 5 minutes), turning the simulator's background apps off,
+      building without debug information, and building optimized (12 minutes).
 - [x] 🤖 Take the generated API types and client out of the app. 50,000 lines
       that only one test used sat in `Contracts` and `APIClient`, which nearly
       every module waits for: `Contracts` took 56 seconds to compile on Linux

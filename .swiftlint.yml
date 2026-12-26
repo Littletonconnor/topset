@@ -113,6 +113,20 @@ custom_rules:
       - "apps/ios/"
     message: "The package turns ExistentialAny on, and only a Mac says so for this file. Write any Decoder or any Encoder."
     severity: error
+  mixed_heights_in_loop:
+    name: "Loop over a list whose type Swift can't tell"
+    regex: "\\bin \\[[a-z]\\w*\\.\\w+, *[0-9]"
+    included:
+      - "apps/ios/"
+    message: "A member beside plain numbers can come out as Any, and only a Mac says so. Name the list with its type first: let heights: [CGFloat] = [...]."
+    severity: error
+  seed_off_main_actor:
+    name: "Demo data read outside the main actor"
+    regex: "(?<!@MainActor\\n)@Suite[^\\n]*\\n(final class|struct) \\w+ \\{(?:(?!\\n\\})[\\s\\S])*?\\n    (private )?let \\w+ = DemoSeed\\."
+    included:
+      - "apps/ios/Packages/TopsetKit/Tests/"
+    message: "DemoSeed lives on the main actor, and only a Mac says that this suite doesn't. Write @MainActor above @Suite."
+    severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
     regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("

@@ -56,7 +56,9 @@ final class LinkItem: NSObject, UIActivityItemSource {
         _ controller: UIActivityViewController, subjectForActivityType type: UIActivity.ActivityType?
     ) -> String { link.title }
 
-    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
+    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? { metadata }
+
+    var metadata: LPLinkMetadata {
         let metadata = LPLinkMetadata()
         metadata.originalURL = link.url
         metadata.url = link.url
