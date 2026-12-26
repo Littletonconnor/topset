@@ -68,14 +68,14 @@ struct KeptSunShape: Equatable {
 
     init(room: PictureRoom) {
         self.room = room
-        horizon = room.isCard ? room.foot * 0.86 : room.foot - min(80, room.height * 0.16)
-        radius = room.isCard ? room.foot * 0.25 : min(112, room.height * 0.22)
+        horizon = room.isCard ? room.down(0.86) : room.foot - min(80, room.height * 0.16)
+        radius = room.isCard ? room.height * 0.25 : min(112, room.height * 0.22)
     }
 
     /// At 0 half the plate and a little more still stands over the hills.
     func sun(_ height: Double) -> CGRect {
         let low = horizon - radius * 0.15
-        let high = room.top + radius + (room.isCard ? room.foot * 0.1 : 10)
+        let high = room.top + radius + (room.isCard ? room.height * 0.1 : 10)
         let share = CGFloat(min(max(height, -0.3), 1))
         return CGRect(center: CGPoint(x: room.size.width / 2, y: low - (low - high) * share), radius: radius)
     }

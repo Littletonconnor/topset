@@ -4,6 +4,8 @@ import CoreGraphics
 public enum PicturePlace: Hashable, Sendable {
     /// Across the top of a card.
     case card
+    /// The last `height` points of a card it fills, below the card's words in its sky.
+    case underWords(height: CGFloat)
     /// The whole screen, with a title over the first `words` points and a panel over the last `covered`.
     case screen(covered: CGFloat, words: CGFloat = 0)
 }
@@ -24,6 +26,7 @@ struct PictureRoom: Equatable {
         self.size = size
         switch place {
         case .card: (isCard, top, foot) = (true, 0, size.height)
+        case .underWords(let height): (isCard, top, foot) = (true, max(0, size.height - height), size.height)
         case .screen(let covered, let words):
             let foot = max(size.height - covered, size.height * 0.5)
             (isCard, self.foot, top) = (false, foot, max(0, min(words, foot - Self.least)))
@@ -31,6 +34,9 @@ struct PictureRoom: Equatable {
     }
 
     var height: CGFloat { foot - top }
+
+    /// A part of the way down it: 0 under the words, 1 at the foot.
+    func down(_ share: CGFloat) -> CGFloat { top + height * share }
 }
 
 extension CGRect {

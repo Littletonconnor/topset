@@ -9,6 +9,7 @@ struct LaneShapeTests {
     private let rooms = [
         PictureRoom(CGSize(width: 370, height: 104), place: .card),
         PictureRoom(CGSize(width: 370, height: 150), place: .card),
+        PictureRoom(CGSize(width: 370, height: 162), place: .underWords(height: 104)),
         PictureRoom(CGSize(width: 402, height: 874), place: .screen(covered: 260, words: 170)),
     ]
 
@@ -28,7 +29,7 @@ struct LaneShapeTests {
             let shape = LaneShape(most: 95, lanes: lanes, room: room)
             for lane in 0..<lanes {
                 let tip = shape.point(CGFloat(lane) + 0.5, 95)
-                #expect(tip.y - PinOutline.height(face: shape.face(95)) > 0)
+                #expect(tip.y - PinOutline.height(face: shape.face(95)) > room.top)
                 #expect(tip.x > 0 && tip.x < room.size.width)
             }
         }

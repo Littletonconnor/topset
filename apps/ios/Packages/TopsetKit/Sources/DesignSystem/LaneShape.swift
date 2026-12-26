@@ -29,9 +29,9 @@ struct LaneShape: Equatable {
         let size = room.size
         middle = size.width / 2
         if room.isCard {
-            (horizon, foot, half) = (room.foot * 0.5, room.foot, min(size.height * 0.67, size.width * 0.4))
+            (horizon, foot, half) = (room.down(0.5), room.foot, min(room.height * 0.67, size.width * 0.4))
             sun = CGRect(
-                center: CGPoint(x: size.width * 0.85, y: room.foot * 0.36), radius: room.foot * 0.24)
+                center: CGPoint(x: size.width * 0.85, y: room.down(0.36)), radius: room.height * 0.24)
         } else {
             foot = room.foot - min(56, room.height * 0.12)
             horizon = min(max(size.height * 0.37, room.top + room.height * 0.3), foot - 90)

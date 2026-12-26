@@ -56,8 +56,9 @@ struct GamePicture: View {
     private var relay: some View {
         let course = RelayCourse(sides, order: game.order)
         switch place {
-        case .card:
-            TrailStrip(walkers: course.walkers, me: me, light: light, faceSize: faceSize, way: course.way) {
+        case .card, .underWords:
+            TrailStrip(walkers: course.walkers, me: me, light: light, faceSize: faceSize, place: place, way: course.way)
+            {
                 face($0.id, faceSize)
             }
         case .screen(let covered, let words):

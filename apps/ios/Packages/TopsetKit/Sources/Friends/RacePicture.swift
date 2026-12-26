@@ -46,8 +46,10 @@ struct RacePicture: View {
     private func trail(_ now: [Race.Side]) -> some View {
         let walkers = now.map { TrailWalker(id: $0.id, metres: $0.along) }
         switch place {
-        case .card:
-            TrailStrip(walkers: walkers, me: me, light: light, faceSize: faceSize) { face($0.id, faceSize) }
+        case .card, .underWords:
+            TrailStrip(walkers: walkers, me: me, light: light, faceSize: faceSize, place: place) {
+                face($0.id, faceSize)
+            }
         case .screen(let covered, let words):
             TrailValley(walkers: walkers, me: me, light: light, covered: covered, words: words, way: way) {
                 face($0.id, $1)

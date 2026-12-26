@@ -32,14 +32,14 @@ struct TugShape: Equatable {
         self.right = right
         self.room = room
         middle = room.size.width / 2
-        ground = room.isCard ? room.foot * 0.93 : room.foot - min(90, room.height * 0.2)
+        ground = room.isCard ? room.down(0.93) : room.foot - min(90, room.height * 0.2)
         let most = max(left, right, 1)
         let reach = Self.start + CGFloat(most - 1) * Self.apart + Self.behind
         let fits = min((ground - room.top) / Self.tall, (middle - PinOutline.ring - 2) / reach)
-        unit = min(fits, room.isCard ? room.size.height * 0.0046 : 1.05)
-        horizon = room.isCard ? room.foot * 0.8 : ground - 88 * unit
+        unit = min(fits, room.isCard ? room.height * 0.0046 : 1.05)
+        horizon = room.isCard ? room.down(0.8) : ground - 88 * unit
         faceSize = (most > 1 ? Self.apart - 8 : 46) * unit
-        let radius = room.isCard ? room.size.height * 0.36 : min(150, (horizon - room.top) * 0.6)
+        let radius = room.isCard ? room.height * 0.36 : min(150, (horizon - room.top) * 0.6)
         sun = CGRect(center: CGPoint(x: middle, y: horizon - radius * 0.65), radius: radius)
     }
 

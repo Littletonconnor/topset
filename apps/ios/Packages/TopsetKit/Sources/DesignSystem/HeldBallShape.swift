@@ -29,11 +29,12 @@ struct HeldBallShape: Equatable {
         let size = room.size
         let widest = size.width / 290
         guard !room.isCard else {
-            unit = min(size.height / 170, widest)
-            ground = size.height * 0.935
-            horizon = size.height * 0.82
-            faceSize = 26
-            sun = CGRect(center: CGPoint(x: size.width / 2, y: size.height * 0.56), radius: size.height * 0.36)
+            unit = min(room.height / 170, widest)
+            ground = room.down(0.935)
+            horizon = room.down(0.82)
+            // A short card has less sky over their heads for a pin.
+            faceSize = min(26, room.height * 0.175)
+            sun = CGRect(center: CGPoint(x: size.width / 2, y: room.down(0.56)), radius: room.height * 0.36)
             return
         }
         let fits = room.height / 330
