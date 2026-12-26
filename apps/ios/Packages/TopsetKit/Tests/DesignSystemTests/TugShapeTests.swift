@@ -6,10 +6,11 @@ import Testing
 @MainActor
 @Suite("Where a tug of war stands")
 struct TugShapeTests {
-    /// A card's two heights and a phone's screen with a short and a tall panel.
+    /// A card's two heights, under a card's words, and a phone's screen with a short and a tall panel.
     private let rooms = [
         PictureRoom(CGSize(width: 370, height: 104), place: .card),
         PictureRoom(CGSize(width: 370, height: 150), place: .card),
+        PictureRoom(CGSize(width: 370, height: 162), place: .underWords(height: 104)),
         PictureRoom(CGSize(width: 402, height: 874), place: .screen(covered: 260, words: 170)),
         PictureRoom(CGSize(width: 375, height: 667), place: .screen(covered: 330, words: 160)),
     ]

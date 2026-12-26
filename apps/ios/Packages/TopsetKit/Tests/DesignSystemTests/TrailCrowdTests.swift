@@ -14,7 +14,9 @@ struct TrailCrowdTests {
         _ metres: [Double], width: CGFloat = 358, face: CGFloat = 48
     ) -> (spots: [TrailCrowd.Spot], pins: [TrailCrowd.Pin]) {
         let walkers = metres.enumerated().map { TrailWalker(id: "\($0)", metres: $1) }
-        let shape = TrailShape(size: CGSize(width: width, height: 240), furthest: metres.max() ?? 0, faceSize: face)
+        let shape = TrailShape(
+            room: PictureRoom(CGSize(width: width, height: 240), place: .card), furthest: metres.max() ?? 0,
+            faceSize: face)
         let crowd = TrailCrowd(walkers, width: width) { metres in
             let across = shape.across(metres)
             return .init(tip: CGPoint(x: across, y: shape.path(at: across)), face: face)

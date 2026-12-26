@@ -9,6 +9,7 @@ struct RaisedBarShapeTests {
     private let rooms = [
         PictureRoom(CGSize(width: 370, height: 104), place: .card),
         PictureRoom(CGSize(width: 370, height: 150), place: .card),
+        PictureRoom(CGSize(width: 370, height: 162), place: .underWords(height: 104)),
         PictureRoom(CGSize(width: 402, height: 874), place: .screen(covered: 260, words: 170)),
     ]
 
@@ -37,6 +38,6 @@ struct RaisedBarShapeTests {
     func holes() {
         let card = RaisedBarShape(highest: 2, count: 2, room: rooms[1])
         #expect(card.holes.count == card.most * 2 + 1 && card.labels.isEmpty)
-        #expect(RaisedBarShape(highest: 2, count: 2, room: rooms[2]).labels.first == 0)
+        #expect(RaisedBarShape(highest: 2, count: 2, room: rooms[3]).labels.first == 0)
     }
 }

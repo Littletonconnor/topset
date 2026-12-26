@@ -6,10 +6,11 @@ import Testing
 @MainActor
 @Suite("Where the ball and its people stand")
 struct HeldBallShapeTests {
-    /// A tile, a card, and a phone's screen with a short and a tall panel.
+    /// A tile, a card, under a card's words, and a phone's screen with a short and a tall panel.
     private let rooms = [
         PictureRoom(CGSize(width: 214, height: 150), place: .card),
         PictureRoom(CGSize(width: 370, height: 150), place: .card),
+        PictureRoom(CGSize(width: 370, height: 162), place: .underWords(height: 104)),
         PictureRoom(CGSize(width: 402, height: 874), place: .screen(covered: 230, words: 170)),
         PictureRoom(CGSize(width: 375, height: 667), place: .screen(covered: 330, words: 160)),
     ]

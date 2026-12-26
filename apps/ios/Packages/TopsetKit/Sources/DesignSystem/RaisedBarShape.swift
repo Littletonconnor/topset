@@ -31,9 +31,9 @@ struct RaisedBarShape: Equatable {
         most = max(4, Int((highest + 0.6).rounded(.up)))
         let size = room.size
         middle = size.width * (room.isCard ? 0.5 : 0.47)
-        floor = room.isCard ? room.foot * 0.9 : room.foot - min(56, room.height * 0.12)
-        unit = room.isCard ? size.height / 150 * 0.52 : min(1, room.height / 420)
-        crown = room.top + (room.isCard ? room.foot * 0.14 : 8)
+        floor = room.isCard ? room.down(0.9) : room.foot - min(56, room.height * 0.12)
+        unit = room.isCard ? room.height / 150 * 0.52 : min(1, room.height / 420)
+        crown = room.top + (room.isCard ? room.height * 0.14 : 8)
         start = floor - (room.isCard ? 15 : 55 * unit)
         half = 82 * unit
         reach = 150 * unit
@@ -41,7 +41,7 @@ struct RaisedBarShape: Equatable {
         // The holes end under the beam, and a pin on the highest bar ends under the words or a card's edge.
         let pin = PinOutline.height(face: faceSize) + 2.5 * unit + 2
         step = max(1, min((start - crown - 29 * unit) / CGFloat(most), (start - room.top - pin) / max(highest, 1)))
-        let radius = room.isCard ? size.height * 0.4 : min(150, room.height * 0.34)
+        let radius = room.isCard ? room.height * 0.4 : min(150, room.height * 0.34)
         sun = CGRect(center: CGPoint(x: middle, y: floor - radius * 1.4), radius: radius)
     }
 

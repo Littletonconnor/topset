@@ -20,7 +20,7 @@ public struct TrailStrip<Face: View>: View {
     private let me: String?
     private let light: TrailLight
     private let faceSize: CGFloat
-    private let underWords: Bool
+    private let place: PicturePlace
     private let way: TrailWay
     private let face: (TrailWalker) -> Face
     @State private var memo = TrailCrowdMemo<TrailShape>()
@@ -28,19 +28,19 @@ public struct TrailStrip<Face: View>: View {
     /// - Parameters:
     ///   - me: whose pin has the blue ring, and whose stretch of the path is blue.
     ///   - faceSize: the size `face` draws itself.
-    ///   - underWords: keeps the sky for two lines of words: a lower hill, and the plate behind it.
+    ///   - place: `.underWords` keeps the sky above it all for a card's words.
     ///   - way: what stands along the path, when everyone doesn't simply start at its foot.
     ///   - face: a person's round picture.
     public init(
-        walkers: [TrailWalker], me: String? = nil, light: TrailLight, faceSize: CGFloat, underWords: Bool = false,
-        way: TrailWay = TrailWay(), @ViewBuilder face: @escaping (TrailWalker) -> Face
+        walkers: [TrailWalker], me: String? = nil, light: TrailLight, faceSize: CGFloat,
+        place: PicturePlace = .card, way: TrailWay = TrailWay(), @ViewBuilder face: @escaping (TrailWalker) -> Face
     ) {
         // The furthest is drawn first, so nearer faces stand in front.
         self.walkers = walkers.sorted { ($0.metres, $0.id) > ($1.metres, $1.id) }
         self.me = me
         self.light = light
         self.faceSize = faceSize
-        self.underWords = underWords
+        self.place = place
         self.way = way
         self.face = face
     }
@@ -48,8 +48,8 @@ public struct TrailStrip<Face: View>: View {
     public var body: some View {
         GeometryReader { proxy in
             let shape = TrailShape(
-                size: proxy.size, furthest: way.reached ?? walkers.first?.metres ?? 0, faceSize: faceSize,
-                underWords: underWords, finish: way.finish)
+                room: PictureRoom(proxy.size, place: place), furthest: way.reached ?? walkers.first?.metres ?? 0,
+                faceSize: faceSize, finish: way.finish)
             let crowd = memo.crowd(walkers, on: shape) {
                 TrailCrowd(walkers, width: shape.size.width) { metres in
                     let across = shape.across(metres)
