@@ -415,6 +415,15 @@ run_target() {
   fi
 }
 
+# Whether every issue in a target's log is a speed test's ("own_week took
+# 0.0085 seconds, budget 8 ms"), in a run that reached its end.
+only_over_budget() {
+  local issues slow
+  issues=$(grep -c ' recorded an issue' "$1" || true)
+  slow=$(grep -cE 'budget [0-9.]+ ms$' "$1" || true)
+  [[ $issues -gt 0 && $issues -eq $slow ]] && grep -q 'Test run with' "$1"
+}
+
 # Runs the test targets ONLY_TESTING names, or all of them, two at a time: one
 # more made Store's slower and saved nothing. The longest start first, so
 # the short ones fill the other place.
@@ -437,6 +446,20 @@ run_tests() {
     for target in $longest; do grep -x "$target" <<<"$targets" || true; done
     grep -vxE "${longest// /|}" <<<"$targets" || true
   } | xargs -P 2 -I{} bash -c 'run_target {}'
+  # A speed test that ran over its budget beside another target gets one more
+  # go with the Mac to itself; code that is slow fails that too.
+  local failed target log
+  for failed in build/tests/*.failed; do
+    [[ -e "$failed" ]] || break
+    target=$(basename "$failed" .failed)
+    log="build/tests/$target.log"
+    if only_over_budget "$log"; then
+      echo "ios: $target only ran over a time budget, so it runs again alone:"
+      grep -E 'budget [0-9.]+ ms$' "$log"
+      rm "$failed"
+      run_target "$target"
+    fi
+  done
   ! compgen -G 'build/tests/*.failed' >/dev/null
 }
 

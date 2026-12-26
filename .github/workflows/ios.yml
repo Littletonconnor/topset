@@ -125,34 +125,6 @@ jobs:
           sudo mdutil -a -i off >/dev/null 2>&1 &
           apps/ios/scripts/xcode.sh test
 
-      # Temporary: which screen services a hosted window asks for.
-      - name: Probe
-        if: always()
-        run: |
-          set +e +o pipefail
-          cd apps/ios
-          products="$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator"
-          platform="$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer"
-          export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks:$platform/Library/Frameworks"
-          export SIMCTL_CHILD_DYLD_LIBRARY_PATH="$products:$platform/usr/lib"
-          device=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) ] | sort_by(.key) | last | .value | map(select(.name | test("^iPhone"))) | .[0].udid')
-          for report in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/xctest*.ips | head -3); do
-            echo "PROBE $report"
-            python3 -c '
-          import json, sys
-          text = open(sys.argv[1]).read()
-          body = json.loads(text[text.index("\n") + 1:])
-          for f in (body.get("lastExceptionBacktrace", []) + body["threads"][body["faultingThread"]]["frames"])[:26]:
-              print("   ", body["usedImages"][f["imageIndex"]].get("name"), f.get("symbol", "?")[:130], f.get("sourceLine", ""))
-          ' "$report"
-          done
-          time xcrun simctl bootstatus "$device" -b > /dev/null
-          for bundle in HomeTests; do
-            xcrun simctl spawn "$device" "$platform/Library/Xcode/Agents/xctest" -XCTest All "$products/$bundle.xctest" > "$RUNNER_TEMP/$bundle.log" 2>&1
-            echo "PROBE booted $bundle exit $?"
-            grep -E '✘|↳|signal|Test run|page is never' "$RUNNER_TEMP/$bundle.log" | cut -c1-300
-          done
-
       # Saved as soon as the tests have resolved the packages, even when they
       # then fail: a pull request reads only main's caches, and a cache saved
       # only on success went unsaved through a day of red main runs, so every
