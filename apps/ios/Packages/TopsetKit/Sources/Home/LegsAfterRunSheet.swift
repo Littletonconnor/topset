@@ -5,74 +5,43 @@ import Store
 import SwiftUI
 
 /// Every choice for a leg day too close to a run, from its row on Today: the
-/// week from the run on, where leg day would land, and one button that does it.
+/// week from the run on, and what each choice does to it.
 struct LegsAfterRunSheet: View {
     let legs: LegsAfterRun
     let onPick: (LegsAfterRun.Fix) -> Void
 
-    @Environment(\.dismiss) private var dismiss
     /// The best one until the lifter picks another.
     @State private var picked: String?
 
     private var fix: LegsAfterRun.Fix { legs.fixes.first { $0.id == picked } ?? legs.best }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s4) {
-                    // On any days no workout has a date to draw.
-                    if !legs.pegs.isEmpty {
-                        WeekStacks(Self.pegs(legs, fix: fix), move: Self.move(legs, fix: fix))
-                            .clipShape(.rect(cornerRadius: Radius.xl))
-                    }
-                    choices
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s4)
-            }
-            .background(Palette.bg)
-            .navigationTitle(Text(verbatim: LegsText.heading(legs)))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
-            }
-            .safeAreaBar(edge: .bottom) {
-                PrimaryButton(LegsText.button(fix), detail: nil) {
-                    dismiss()
-                    onPick(fix)
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-            }
-            .cue(.selection, trigger: picked)
+        WeekChoiceSheet(
+            title: LegsText.heading(legs), reason: LegsText.reason(legs),
+            // On any days no workout has a date to draw.
+            week: legs.pegs.isEmpty
+                ? nil
+                : WeekStacks(
+                    LegsText.change(fix, of: legs), detail: LegsText.effect(fix, of: legs),
+                    pegs: Self.pegs(legs, fix: fix), move: Self.move(legs, fix: fix)),
+            options: legs.fixes.map { option in
+                .init(
+                    id: option.id, title: LegsText.choice(option, of: legs), detail: LegsText.why(option, of: legs))
+            },
+            selected: fix.id, button: LegsText.sheetButton(fix)
+        ) {
+            picked = $0
+        } onDone: {
+            onPick(fix)
         }
-        .presentationDetents([.large])
     }
 
-    private var choices: some View {
-        VStack(spacing: 0) {
-            ForEach(legs.fixes) { option in
-                if option.id != legs.best.id { Divider().padding(.leading, Space.s4) }
-                ChoiceRow(
-                    LegsText.choice(option, of: legs), detail: LegsText.why(option, of: legs),
-                    badge: option.id == legs.best.id && legs.fixes.count > 1 ? String(localized: "Best") : nil,
-                    isSelected: option.id == fix.id
-                ) {
-                    Motion.animate(.layout) { picked = option.id }
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.vertical, Space.s2)
-            }
-        }
-        .cardSurface()
-    }
-
-    /// The week with leg day where the choice puts it, the days it changes solid.
+    /// The week with leg day where the choice puts it, the days it changes
+    /// solid and the sets it drops as outlines.
     static func pegs(_ legs: LegsAfterRun, fix: LegsAfterRun.Fix) -> [WeekStacks.Peg] {
         var week = legs.pegs
         var changed: Set<Int> = []
+        var cut = 0
         if let (from, to) = places(legs, fix: fix) {
             let (leaves, joins) = (week[from], week[to])
             week[from] = joins.on(leaves)
@@ -80,12 +49,15 @@ struct LegsAfterRunSheet: View {
             changed = joins.lifts > 0 ? [from, to] : [to]
         } else if let stays = week.firstIndex(where: { $0.date == legs.date }) {
             changed = [stays]
+            cut = legs.liftsCut
         }
         return week.enumerated().map { index, peg in
-            WeekStacks.Peg(
-                letter: peg.date.formatted(.dateTime.weekday(.narrow)), lifts: peg.lifts,
+            let gone = peg.date == legs.date ? cut : 0
+            return WeekStacks.Peg(
+                letter: peg.date.formatted(.dateTime.weekday(.narrow)), lifts: peg.lifts - gone,
                 isSolid: peg.isDone || changed.contains(index), isToday: peg.date == legs.today,
-                tag: peg.hasLegs ? String(localized: "Legs") : nil, hasRun: peg.hasRun)
+                tag: peg.hasLegs ? String(localized: "Legs") : peg.name.map(MissedText.label), hasRun: peg.hasRun,
+                gone: gone)
         }
     }
 
@@ -111,6 +83,7 @@ struct LegsAfterRunSheet: View {
 extension LegsAfterRun.Peg {
     /// This day's workout on another's date, which keeps its own run.
     fileprivate func on(_ other: LegsAfterRun.Peg) -> LegsAfterRun.Peg {
-        LegsAfterRun.Peg(date: other.date, lifts: lifts, hasLegs: hasLegs, isDone: isDone, hasRun: other.hasRun)
+        LegsAfterRun.Peg(
+            date: other.date, lifts: lifts, name: name, hasLegs: hasLegs, isDone: isDone, hasRun: other.hasRun)
     }
 }

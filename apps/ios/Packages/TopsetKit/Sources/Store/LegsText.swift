@@ -35,16 +35,67 @@ public enum LegsText {
 
     /// The sheet's title.
     public static func heading(_ legs: LegsAfterRun) -> String {
-        legs.cause.isRun ? String(localized: "Legs after your run") : String(localized: "Legs before your run")
+        legs.best == .fewerSets
+            ? String(localized: "Go easier on your legs") : String(localized: "Give your legs a day")
     }
 
-    /// The pill, and the sheet's button: one word.
+    /// Under the title: why the offer is there.
+    public static func reason(_ legs: LegsAfterRun) -> String {
+        let day = relative(legs.date, to: legs.today)
+        switch legs.cause {
+        case .usual(let date):
+            return String(
+                localized:
+                    "\(weekday(date)) is your long run day. \(legs.day.name) \(day) would tire your legs for it.")
+        case .ran(let date, let metres, let exerciseID, let isLong):
+            let run = distance(metres, exerciseID: exerciseID, isLong: isLong)
+            return String(
+                localized:
+                    "You ran \(run) \(relative(date, to: legs.today)). \(legs.day.name) \(day) would be on tired legs.")
+        }
+    }
+
+    /// In the picture: what the choice changes.
+    public static func change(_ fix: LegsAfterRun.Fix, of legs: LegsAfterRun) -> String {
+        switch fix {
+        case .move(let to, _):
+            String(localized: "\(legs.day.name) moves to \(MissedText.dayName(to, today: legs.today))")
+        case .everyWeek(let to, _): String(localized: "\(legs.day.name) on \(weekday(to))s from now on")
+        case .first(let day): String(localized: "\(day.name) goes first")
+        case .fewerSets: String(localized: "\(legs.day.name) stays on \(weekday(legs.date)), but lighter")
+        }
+    }
+
+    /// Under it: what that does to the other workout, or to leg day's sets.
+    public static func effect(_ fix: LegsAfterRun.Fix, of legs: LegsAfterRun) -> String {
+        let day = weekday(legs.date)
+        return switch fix {
+        case .move(_, let other?): String(localized: "\(other.name) takes \(day)")
+        case .move: String(localized: "\(day) is left free")
+        case .everyWeek(_, let other?): String(localized: "\(other.name) takes \(day)s")
+        case .everyWeek: String(localized: "\(day)s are left free")
+        case .first: String(localized: "\(legs.day.name) comes next, on fresher legs")
+        case .fewerSets: String(localized: "\(LegsAfterRun.sets) sets of each leg lift, same weights")
+        }
+    }
+
+    /// The pill: one word.
     public static func button(_ fix: LegsAfterRun.Fix) -> String {
         switch fix {
         case .move(_, let other), .everyWeek(_, let other):
             other == nil ? String(localized: "Move") : String(localized: "Swap")
         case .first: String(localized: "Start")
         case .fewerSets: String(localized: "Change")
+        }
+    }
+
+    /// The sheet's button: what the pill says, or all of it where one word hides a lasting change.
+    public static func sheetButton(_ fix: LegsAfterRun.Fix) -> String {
+        switch fix {
+        case .everyWeek(_, let other):
+            other == nil ? String(localized: "Move every week") : String(localized: "Swap every week")
+        case .fewerSets: String(localized: "Do fewer sets")
+        case .move, .first: button(fix)
         }
     }
 
@@ -67,11 +118,15 @@ public enum LegsText {
     /// Why to pick it, in one line.
     public static func why(_ fix: LegsAfterRun.Fix, of legs: LegsAfterRun) -> String {
         switch fix {
-        case .move: String(localized: "Your legs get \(weekday(legs.date)) off")
+        case .move: return String(localized: "You still do every set")
         case .everyWeek:
-            String(localized: "You ran long on \(legs.longRuns) of your last 4 \(weekday(legs.cause.date))s")
-        case .first: String(localized: "\(legs.day.name) comes next, on fresher legs")
-        case .fewerSets: String(localized: "\(LegsAfterRun.sets) sets of each leg lift, same weights")
+            return String(localized: "You ran long on \(legs.longRuns) of your last 4 \(weekday(legs.cause.date))s")
+        case .first: return effect(fix, of: legs)
+        case .fewerSets:
+            // On any days no picture says it.
+            guard !legs.pegs.isEmpty else { return effect(fix, of: legs) }
+            guard case .move(let to, _) = legs.best else { return String(localized: "You still do every lift") }
+            return String(localized: "If \(MissedText.dayName(to, today: legs.today)) doesn’t work for you")
         }
     }
 
@@ -94,6 +149,12 @@ public enum LegsText {
     /// The two days, the earlier one first.
     private static func pair(_ legs: LegsAfterRun, _ to: Date) -> (String, String) {
         (weekday(min(legs.date, to)), weekday(max(legs.date, to)))
+    }
+
+    /// "yesterday", "today", "tomorrow": the run and leg day are never further off.
+    private static func relative(_ date: Date, to today: Date) -> String {
+        if Calendar.current.isDate(date, inSameDayAs: today) { return String(localized: "today") }
+        return date < today ? String(localized: "yesterday") : String(localized: "tomorrow")
     }
 
     private static func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide)) }

@@ -130,9 +130,25 @@ struct WeekMovesTests {
         let week = try moves(today: 16)
         let choices = week.choices(for: Self.split[1])
         #expect(choices.map(\.id) == ["move", "join", "skip"])
-        #expect(MissedText.why(choices[0]) == "At least a full day before Upper B")
+        let missed = MissedDay(
+            day: Self.split[1], date: week.today, today: week.today, choices: choices, week: week.pegs)
+        #expect(MissedText.reason(missed) == "Today is free, so it still fits this week.")
+        #expect(MissedText.change(choices[0], of: missed) == "Upper A moves to today")
+        #expect(MissedText.effect(choices[0], of: missed) == "At least a full day before Upper B")
+        #expect(MissedText.why(choices[1], of: missed) == "If today doesn’t work for you")
+        #expect(week.pegs.compactMap(\.name) == ["Lower B", "Upper B"])
         #expect(MissedText.choice(choices[0].fix, today: week.today) == "Move it to today")
         #expect(MissedText.choice(choices[2].fix, today: week.today) == "Skip it")
+    }
+
+    @Test(
+        "a stack is named in a word its column holds",
+        arguments: [
+            ("Upper A", "Upper"), ("Push", "Push"), ("Day 1", "Day 1"), ("Full Body C", "Full Body"),
+            ("Chest and triceps", "Chest"),
+        ])
+    func labels(name: String, label: String) {
+        #expect(MissedText.label(name) == label)
     }
 
     @Test("a program on any days has nothing to miss")

@@ -17,17 +17,23 @@ struct LegsAfterRunSheetTests {
 
     private static let upper = ProgramDay(dayKey: "u", name: "Upper", weekday: .tue, prescriptions: [])
 
+    /// Half their sets come off when legs stay put.
+    private static let squats = (1...4).map { index in
+        Prescription(
+            slotKey: "l.\(index)", exerciseID: "back-squat", sets: 4, reps: WireRange(min: 6, max: 8), target: .rpe)
+    }
+
     /// A run today, four leg lifts tomorrow and five others on Tuesday.
     private var legs: LegsAfterRun {
         LegsAfterRun(
-            day: ProgramDay(dayKey: "l", name: "Lower", weekday: .mon, prescriptions: []), date: Self.date(1), week: 2,
-            today: Self.sunday,
+            day: ProgramDay(dayKey: "l", name: "Lower", weekday: .mon, prescriptions: Self.squats),
+            date: Self.date(1), week: 2, today: Self.sunday,
             cause: .ran(on: Self.sunday, metres: 14_484, exerciseID: "outdoor-run", isLong: true), longRuns: 1,
             fixes: [.move(to: Self.date(2), with: Self.upper), .move(to: Self.date(3), with: nil), .fewerSets],
             pegs: (0..<7).map { day in
                 LegsAfterRun.Peg(
-                    date: Self.date(day), lifts: [1: 4, 2: 5][day] ?? 0, hasLegs: day == 1, isDone: false,
-                    hasRun: day == 0)
+                    date: Self.date(day), lifts: [1: 4, 2: 5][day] ?? 0, name: [1: "Lower", 2: "Upper"][day],
+                    hasLegs: day == 1, isDone: false, hasRun: day == 0)
             })
     }
 
@@ -35,7 +41,7 @@ struct LegsAfterRunSheetTests {
     func trades() {
         let pegs = LegsAfterRunSheet.pegs(legs, fix: legs.fixes[0])
         #expect(pegs[0] == WeekStacks.Peg(letter: "S", lifts: 0, isSolid: false, isToday: true, hasRun: true))
-        #expect(pegs[1] == WeekStacks.Peg(letter: "M", lifts: 5, isSolid: true, isToday: false))
+        #expect(pegs[1] == WeekStacks.Peg(letter: "M", lifts: 5, isSolid: true, isToday: false, tag: "Upper"))
         #expect(pegs[2] == WeekStacks.Peg(letter: "T", lifts: 4, isSolid: true, isToday: false, tag: "Legs"))
         #expect(
             LegsAfterRunSheet.move(legs, fix: legs.fixes[0]) == WeekStacks.Move(from: 1, to: 2, isTrade: true))
@@ -49,9 +55,10 @@ struct LegsAfterRunSheetTests {
         #expect(LegsAfterRunSheet.move(legs, fix: legs.fixes[1]) == WeekStacks.Move(from: 1, to: 3))
     }
 
-    @Test("fewer sets moves nothing")
+    @Test("fewer sets moves nothing and outlines the share taken off")
     func stays() {
-        #expect(LegsAfterRunSheet.pegs(legs, fix: .fewerSets).map(\.lifts) == [0, 4, 5, 0, 0, 0, 0])
+        #expect(LegsAfterRunSheet.pegs(legs, fix: .fewerSets).map(\.lifts) == [0, 2, 5, 0, 0, 0, 0])
+        #expect(LegsAfterRunSheet.pegs(legs, fix: .fewerSets).map(\.gone) == [0, 2, 0, 0, 0, 0, 0])
         #expect(LegsAfterRunSheet.move(legs, fix: .fewerSets) == nil)
     }
 }

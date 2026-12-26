@@ -184,8 +184,8 @@ struct LegDayPlanner {
             let date = adding(offset, to: first)
             let here = placed[date]
             return LegsAfterRun.Peg(
-                date: date, lifts: here?.day.prescriptions.count ?? 0, hasLegs: here.map { hasLegs($0.day) } ?? false,
-                isDone: here?.isDone ?? false, hasRun: date == run)
+                date: date, lifts: here?.day.prescriptions.count ?? 0, name: here?.day.name,
+                hasLegs: here.map { hasLegs($0.day) } ?? false, isDone: here?.isDone ?? false, hasRun: date == run)
         }
     }
 }

@@ -38,14 +38,17 @@ public struct LegsAfterRun: Equatable, Sendable, Identifiable {
     public struct Peg: Equatable, Sendable {
         public let date: Date
         public let lifts: Int
+        /// The workout's name; nil on a day with none.
+        public let name: String?
         public let hasLegs: Bool
         public let isDone: Bool
         /// The run stands here: the one done, or the usual one.
         public let hasRun: Bool
 
-        public init(date: Date, lifts: Int, hasLegs: Bool, isDone: Bool, hasRun: Bool) {
+        public init(date: Date, lifts: Int, name: String?, hasLegs: Bool, isDone: Bool, hasRun: Bool) {
             self.date = date
             self.lifts = lifts
+            self.name = name
             self.hasLegs = hasLegs
             self.isDone = isDone
             self.hasRun = hasRun
@@ -84,6 +87,15 @@ public struct LegsAfterRun: Equatable, Sendable, Identifiable {
 
     public var id: String { "\(week)/\(day.dayKey)" }
     public var best: Fix { fixes.first ?? .fewerSets }
+
+    /// Leg day's share of sets that fewer sets takes off, in whole lifts of its stack.
+    public var liftsCut: Int {
+        let all = day.prescriptions.map(\.sets).reduce(0, +)
+        let cut = Self.lifts(of: day).map { $0.sets - Self.sets }.reduce(0, +)
+        let lifts = day.prescriptions.count
+        guard cut > 0, lifts > 1 else { return 0 }
+        return min(max(Int((Double(lifts * cut) / Double(all)).rounded()), 1), lifts - 1)
+    }
 
     /// The same offer less one of its ways; nil with none left.
     func without(_ fix: Fix) -> LegsAfterRun? {

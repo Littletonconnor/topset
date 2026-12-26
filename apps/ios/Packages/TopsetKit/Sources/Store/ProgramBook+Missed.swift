@@ -40,11 +40,14 @@ public struct MissedDay: Equatable, Sendable, Identifiable {
         public let date: Date
         /// The lifts of the workout done or planned there.
         public let lifts: Int
+        /// Its name; nil on a day with none.
+        public let name: String?
         public let isDone: Bool
 
-        public init(date: Date, lifts: Int, isDone: Bool) {
+        public init(date: Date, lifts: Int, name: String?, isDone: Bool) {
             self.date = date
             self.lifts = lifts
+            self.name = name
             self.isDone = isDone
         }
     }
@@ -221,7 +224,8 @@ extension WeekMoves {
             let date = calendar.adding(offset, to: calendar.firstDate(week: week))
             let here = days.first { runsOn[$0.dayKey] == date && (done[$0.dayKey] != nil || date >= today) }
             return MissedDay.Peg(
-                date: date, lifts: here?.prescriptions.count ?? 0, isDone: here.map { done[$0.dayKey] != nil } ?? false)
+                date: date, lifts: here?.prescriptions.count ?? 0, name: here?.name,
+                isDone: here.map { done[$0.dayKey] != nil } ?? false)
         }
     }
 }

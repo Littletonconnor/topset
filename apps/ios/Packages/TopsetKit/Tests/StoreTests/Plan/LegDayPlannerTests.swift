@@ -75,7 +75,8 @@ struct LegDayPlannerTests {
         #expect(legs.fixes == [.move(to: midnight(22), with: Self.split[1]), .fewerSets])
         #expect(LegsText.title(legs) == "Swap Monday and Tuesday?")
         #expect(LegsText.detail(legs) == "Rests your legs after 9 mi")
-        #expect(LegsText.why(legs.best, of: legs) == "Your legs get Monday off")
+        #expect(legs.liftsCut == 1)
+        #expect(legs.pegs[1].name == "Lower A")
         #expect(legs.pegs.first?.hasRun == true)
         #expect(legs.pegs.map(\.hasLegs) == [false, true, false, false, true, false, false])
     }
@@ -104,7 +105,8 @@ struct LegDayPlannerTests {
         #expect(legs.cause == .usual(on: midnight(27)))
         #expect(legs.best == .move(to: midnight(25), with: days[1]))
         #expect(LegsText.detail(legs) == "Rests your legs for Sunday’s long run")
-        #expect(LegsText.heading(legs) == "Legs before your run")
+        #expect(
+            LegsText.reason(legs) == "Sunday is your long run day. Lower tomorrow would tire your legs for it.")
     }
 
     @Test("nothing after an easy or short run, on a done or changed leg day, or in a lighter week")
