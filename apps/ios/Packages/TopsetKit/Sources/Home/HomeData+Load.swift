@@ -85,4 +85,13 @@ nonisolated extension HomeData {
             predicate: #Predicate { $0.localDate >= start && $0.deletedAt == nil },
             sortBy: [SortDescriptor(\.localDate)])
     }
+
+    /// The health day changed last, deleted ones included. Every save stamps its
+    /// rows, so this one row moves whenever `healthDays` would, and Home draws
+    /// without reading 90 days of them.
+    static func latestHealth() -> FetchDescriptor<BodyMetric> {
+        var descriptor = FetchDescriptor<BodyMetric>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
 }

@@ -22,7 +22,8 @@ public struct SettingsScreen: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
-    @Query(BodyQuery.entries()) private var bodyRows: [BodyMetric]
+    @Query(BodyQuery.latest(.bodyweightLb)) private var weight: [BodyMetric]
+    @Query(BodyQuery.latest(.waistIn)) private var waist: [BodyMetric]
     @State private var path: [SettingsPage] = []
 
     /// - Parameters:
@@ -93,7 +94,7 @@ public struct SettingsScreen: View {
             ProfileHeaderRow(athlete: athlete)
             NavigationLink(value: SettingsPage.body) {
                 SettingsLabel(
-                    "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass")
+                    "Body", verbatimDetail: Self.bodySummary(weight + waist), symbol: "scalemass")
             }
             FriendsRow { onRoute(.friends) }
         }
