@@ -13,6 +13,8 @@
     @MainActor
     @Suite("Home screen")
     struct HomeScreenTests {
+        private static var shown: [UIWindow] = []
+
         @Test(
             "the page is never wider than the phone",
             arguments: [
@@ -26,12 +28,16 @@
                 rootView: HomeScreen(onRoute: { _ in }).modelContainer(container).environment(\.dynamicTypeSize, text))
             // Package tests run with no app scene, so `UIWindow(windowScene:)` has
             // nothing to take, and iOS 26 deprecates `UIWindow(frame:)`. A plain
-            // NSObject init gives a scene-less window the same way. It is shown but
-            // never made key, which needs a booted simulator.
+            // NSObject init gives a scene-less window the same way. The tests run
+            // without a booted simulator, where a window can be shown but not
+            // made key, hidden or let go of: each of those asks a service that
+            // isn't running and ends the process. So it stays, emptied.
             let made = (UIWindow.self as NSObject.Type).init()
             let window = try #require(made as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: width, height: 852)
             window.rootViewController = host
+            Self.shown.append(window)
+            defer { window.rootViewController = nil }
             window.isHidden = false
             host.view.frame = window.bounds
             // Home starts with only its title, builds its data off the main actor,
@@ -69,7 +75,6 @@
                     "\(element.accessibilityLabel ?? "?") runs past the edge: \(frame) on a \(width) pt phone at \(text)"
                 )
             }
-            window.isHidden = true
         }
 
         /// How tall Home's page is: its scroll view's content, after a layout pass.

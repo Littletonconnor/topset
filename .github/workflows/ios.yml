@@ -131,57 +131,26 @@ jobs:
         run: |
           set +e +o pipefail
           cd apps/ios
-          cat > "$RUNNER_TEMP/stub.m" <<'M'
-          #import <UIKit/UIKit.h>
-          #import <objc/runtime.h>
-          __attribute__((constructor)) static void stub(void) {
-            for (NSString *each in [@(getenv("STUBS") ?: "") componentsSeparatedByString:@","]) {
-              NSArray *p = [each componentsSeparatedByString:@"|"];
-              if (p.count != 3) continue;
-              Class c = NSClassFromString(p[1]);
-              SEL s = NSSelectorFromString(p[2]);
-              Method m = [p[0] isEqual:@"+"] ? class_getClassMethod(c, s) : class_getInstanceMethod(c, s);
-              fprintf(stderr, "STUB %s found %d\n", each.UTF8String, m != NULL);
-              if (m) method_setImplementation(m, imp_implementationWithBlock(^id(id me) { return nil; }));
-            }
-          }
-          M
-          xcrun --sdk iphonesimulator clang -dynamiclib -fobjc-arc -target arm64-apple-ios26.0-simulator -framework UIKit -framework Foundation -o "$RUNNER_TEMP/stub.dylib" "$RUNNER_TEMP/stub.m" || exit 0
-          cat > "$RUNNER_TEMP/crash.py" <<'P'
-          import glob, json, os, re, sys
-          files = sorted(glob.glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/xctest*.ips")), key=os.path.getmtime)
-          text = open(files[-1]).read()
-          body = json.loads(text[text.index("\n") + 1:])
-          images = body["usedImages"]
-          frames = body.get("lastExceptionBacktrace", []) + body["threads"][body["faultingThread"]]["frames"]
-          print("CRASH", files[-1], body.get("asi"), file=sys.stderr)
-          for f in frames[:26]:
-              print("   ", images[f["imageIndex"]].get("name"), f.get("symbol", "?")[:130], file=sys.stderr)
-          names = [re.match(r"(?:__\d+)?([+-])\[(\w+)(?:\(\w+\))? ([\w:]+)\]", f.get("symbol", "")) for f in frames[:26]]
-          names = [n for n in names if n and n[2] not in ("NSException", "NSAssertionHandler")]
-          pick = next((n for n in names if n[1] == "+" and re.match("shared|default|main", n[3])), names[0] if names else None)
-          print("|".join(pick.groups()) if pick else "")
-          P
           products="$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator"
           platform="$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer"
           export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks:$platform/Library/Frameworks"
           export SIMCTL_CHILD_DYLD_LIBRARY_PATH="$products:$platform/usr/lib"
-          export SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$RUNNER_TEMP/stub.dylib"
           device=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) ] | sort_by(.key) | last | .value | map(select(.name | test("^iPhone"))) | .[0].udid')
-          export SIMCTL_CHILD_STUBS="+|BKSHIDEventDeliveryManager|sharedInstance"
-          for bundle in HistoryTests AppFeatureTests HomeTests; do
-            for try in 1 2 3 4 5 6 7 8; do
-              xcrun simctl spawn --standalone "$device" "$platform/Library/Xcode/Agents/xctest" -XCTest All "$products/$bundle.xctest" > "$RUNNER_TEMP/$bundle.log" 2>&1
-              code=$?
-              echo "PROBE $bundle try $try exit $code"
-              grep -E 'STUB|✘|↳|signal|Test run' "$RUNNER_TEMP/$bundle.log" | cut -c1-300 | sort -u | head -30
-              if [[ $code -lt 128 ]]; then break; fi
-              sleep 8
-              more=$(python3 "$RUNNER_TEMP/crash.py")
-              echo "PROBE next stub $more"
-              if [[ -z "$more" || ",$SIMCTL_CHILD_STUBS," == *",$more,"* ]]; then break; fi
-              export SIMCTL_CHILD_STUBS="$SIMCTL_CHILD_STUBS,$more"
-            done
+          for report in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/xctest*.ips | head -3); do
+            echo "PROBE $report"
+            python3 -c '
+          import json, sys
+          text = open(sys.argv[1]).read()
+          body = json.loads(text[text.index("\n") + 1:])
+          for f in (body.get("lastExceptionBacktrace", []) + body["threads"][body["faultingThread"]]["frames"])[:26]:
+              print("   ", body["usedImages"][f["imageIndex"]].get("name"), f.get("symbol", "?")[:130], f.get("sourceLine", ""))
+          ' "$report"
+          done
+          time xcrun simctl bootstatus "$device" -b > /dev/null
+          for bundle in HomeTests; do
+            xcrun simctl spawn "$device" "$platform/Library/Xcode/Agents/xctest" -XCTest All "$products/$bundle.xctest" > "$RUNNER_TEMP/$bundle.log" 2>&1
+            echo "PROBE booted $bundle exit $?"
+            grep -E '✘|↳|signal|Test run|page is never' "$RUNNER_TEMP/$bundle.log" | cut -c1-300
           done
 
       # Saved as soon as the tests have resolved the packages, even when they

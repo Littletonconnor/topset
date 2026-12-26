@@ -53,11 +53,13 @@ struct FriendLiftScreenTests {
                 }
                 .modelContainer(container)
                 .environment(SyncService(container: container)))
-            // Package tests run with no app scene: see `HomeScreenTests`.
+            // Package tests run with no app scene, and the window stays shown: see `HomeScreenTests`.
             let window = try #require((UIWindow.self as NSObject.Type).init() as? UIWindow)
             window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
             window.rootViewController = host
             window.isHidden = false
+            Self.shown.append(window)
+            defer { window.rootViewController = nil }
             let deadline = ContinuousClock.now + .seconds(15)
             while asked.outcomes.isEmpty, ContinuousClock.now < deadline {
                 Self.turnRunLoop()
@@ -65,8 +67,9 @@ struct FriendLiftScreenTests {
             }
             // The answer of a phone with no account, which only comes from having asked.
             #expect(asked.outcomes.first == .needsAccount)
-            window.isHidden = true
         }
+
+        @MainActor private static var shown: [UIWindow] = []
 
         @MainActor
         final class Asked {
