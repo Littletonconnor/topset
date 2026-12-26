@@ -94,38 +94,38 @@ extension MonthPhone {
         if day == 1, logged < 3 { answerSystem() }
     }
 
+    /// Taps the next set's check, or types what it asks for and logs that.
     private func logSet(_ screen: MonthScreen, lift: String, reps: Int?) {
         if screen.button("Hide keypad") == nil {
-            guard let check = screen.button("Log ") ?? screen.button("Stop and log") else {
-                return scrollDown()
-            }
-            if let reps, let field = screen.button("Reps ") {
-                tap(at: field.point)
-                Launch.settle(0.6)
-                type("\(reps)")
-                return tapLog()
-            }
-            tap(at: check.point)
+            guard let check = screen.check else { return scrollDown() }
+            let field = reps == nil ? nil : screen.nodes.first { $0.kind == .button && $0.label.hasPrefix("Reps ") }
+            tap(at: (field ?? check).point)
             Launch.settle(0.9)
+            if field != nil, let reps { type("\(reps)") }
         }
-        let after = look()
-        guard after.button("Hide keypad") != nil else { return }
-        if after.button("Log ") == nil { type(firstWeight(lift)) }
-        tapLog()
-        // A keypad still up has another number to ask for.
+        // The weight first, where there is none to go by; then what else it asks for.
+        for _ in 0..<3 {
+            let now = look()
+            guard now.button("Hide keypad") != nil else { return }
+            if let log = now.keypadLog {
+                tap(at: log.point)
+                Launch.settle(0.9)
+            } else {
+                type(firstWeight(lift))
+            }
+        }
         if look().button("Hide keypad") != nil {
             keep("keypad-still-up")
             tap("Hide keypad", within: 1, optional: true)
         }
     }
 
-    private func tapLog() {
-        if let log = look().button("Log ") { tap(at: log.point) }
-        Launch.settle(0.9)
-    }
-
     func type(_ digits: String) {
-        for digit in digits { tap("\(digit)", within: 1, optional: true, below: false) }
+        for digit in digits {
+            guard let key = look().key(digit) else { return log("no key \(digit)") }
+            tap(at: key.point)
+            Launch.settle(0.15)
+        }
     }
 
     /// Picks how hard the last logged set was, where the page asks.

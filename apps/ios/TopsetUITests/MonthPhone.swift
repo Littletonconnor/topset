@@ -135,7 +135,7 @@ final class MonthPhone {
         repeat {
             let screen = look()
             if let found = screen.control(words) {
-                tap(at: found.point)
+                tap(at: uncovered(found).point)
                 Launch.settle(0.9)
                 return true
             }
@@ -162,6 +162,28 @@ final class MonthPhone {
         log("NEVER SHOWED \(words)")
         keep("missing-\(TourCamera.slug(words))")
         return false
+    }
+
+    /// Scrolls until the tab bar or the title no longer covers `node`, as a thumb would.
+    func uncovered(_ node: MonthScreen.Node) -> MonthScreen.Node {
+        var node = node
+        for _ in 0..<4 {
+            let screen = look()
+            guard let bar = screen.tabBar, !screen.isTab(node), !screen.isInTitleBar(node) else { return node }
+            if node.frame.maxY > bar.minY {
+                app.swipeUp(velocity: .slow)
+            } else if node.point.y < 118 {
+                app.swipeDown(velocity: .slow)
+            } else {
+                return node
+            }
+            Launch.settle(0.8)
+            guard let moved = look().nodes.last(where: { $0.kind == node.kind && $0.label == node.label }) else {
+                return node
+            }
+            node = moved
+        }
+        return node
     }
 
     func tap(at point: CGPoint) {

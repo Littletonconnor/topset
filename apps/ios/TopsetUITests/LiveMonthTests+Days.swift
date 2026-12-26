@@ -46,7 +46,7 @@ extension LiveMonthTests {
             return
         }
         phone.log("starts \(start.label)")
-        phone.tap(at: start.point)
+        phone.tap(at: phone.uncovered(start).point)
         Launch.settle(2)
         phone.keep("workout")
         if opening {

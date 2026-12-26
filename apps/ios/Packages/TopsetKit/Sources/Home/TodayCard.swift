@@ -35,12 +35,13 @@ struct TodayCard: View {
     let onRoute: (HomeRoute) -> Void
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.skyTime) private var skyTime
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             switch picture {
             case .lift(let id):
-                LiftSceneHeader(id, eyebrow: eyebrowText, title: title, light: TrailLight(at: .now))
+                LiftSceneHeader(id, eyebrow: eyebrowText, title: title, light: TrailLight(at: skyTime ?? .now))
                 if showsProgramLink { programLink.padding(.horizontal, Space.s5).padding(.top, Space.s1) }
             case .week(let week):
                 if !typeSize.isAccessibilitySize {
@@ -140,7 +141,9 @@ struct TodayCard: View {
             }
             if let lineupDay = today.lineupDay {
                 TodayLineup(
-                    day: short?.day ?? opening?.day ?? lineupDay, beat: beat, joined: opening?.joined ?? [:]
+                    day: short?.day ?? opening?.day ?? lineupDay, beat: beat, joined: opening?.joined ?? [:],
+                    // A line over the lifts takes one lift's room, so Start stays above the tab bar.
+                    shown: detail == nil ? TodayLineup.shown : TodayLineup.shown - 1
                 )
                 .padding(.top, Space.s3)
                 if let line = short?.leftOutLine {

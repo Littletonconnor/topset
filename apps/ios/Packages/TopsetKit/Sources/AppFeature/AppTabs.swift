@@ -114,6 +114,7 @@ struct AppTabs: View {
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
         .environment(\.zoomNamespace, zoom)
+        .environment(\.skyTime, now)
         .environment(\.addFriendsLink, addFriendsLink)
         .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)

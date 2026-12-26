@@ -57,6 +57,43 @@ struct MonthScreen {
         nodes.last { $0.kind == .button && $0.isEnabled && $0.label.hasPrefix(words) }
     }
 
+    /// Where the tab bar is, while one shows.
+    var tabBar: CGRect? { nodes.first { $0.kind == .tabBar }?.frame }
+
+    func isTab(_ node: Node) -> Bool {
+        ["Today", "Train", "History", "You"].contains(node.label) && tabBar?.contains(node.point) == true
+    }
+
+    func isInTitleBar(_ node: Node) -> Bool {
+        nodes.contains { $0.kind == .navigationBar && $0.frame.contains(node.point) }
+    }
+
+    /// The set to log next: its check, the first on the page.
+    var check: Node? {
+        nodes.first { $0.kind == .button && $0.isEnabled && $0.label.hasPrefix("Log ") }
+            ?? button("Stop and log")
+    }
+
+    /// The keypad's own Log, beside the key that hides it. Not there until there is something to log.
+    var keypadLog: Node? {
+        guard let hide = button("Hide keypad") else { return nil }
+        return nodes.last {
+            $0.kind == .button && $0.isEnabled && $0.label.hasPrefix("Log") && abs($0.point.y - hide.point.y) < 12
+        }
+    }
+
+    /// A key of the keypad.
+    func key(_ digit: Character) -> Node? {
+        guard let hide = button("Hide keypad") else { return nil }
+        return nodes.last { $0.kind == .button && $0.label == String(digit) && $0.point.y > hide.point.y }
+    }
+
+    /// The field on the row that says `title`.
+    func field(besides title: String) -> Node? {
+        guard let row = nodes.last(where: { $0.kind == .staticText && $0.label == title }) else { return nil }
+        return nodes.last { $0.kind == .textField && abs($0.point.y - row.point.y) < 14 }
+    }
+
     /// Whether any words on screen contain `text`.
     func says(_ text: String) -> Bool { nodes.contains { $0.label.localizedCaseInsensitiveContains(text) } }
 }

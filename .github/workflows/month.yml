@@ -14,7 +14,7 @@ permissions:
 jobs:
   month:
     runs-on: xcode-27
-    timeout-minutes: 150
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6

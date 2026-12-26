@@ -18,6 +18,8 @@ struct TodayLineup: View {
     var beat: Beat?
     /// Lifts that joined from a missed day, by slot key.
     var joined: [String: ProgramDay.Source] = [:]
+    /// How many lifts it names before counting the rest.
+    var shown = Self.shown
     @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -25,7 +27,7 @@ struct TodayLineup: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            ForEach(day.prescriptions.prefix(Self.shown)) { prescription in
+            ForEach(day.prescriptions.prefix(shown)) { prescription in
                 HStack(spacing: Space.s3) {
                     ExerciseIcon(prescription.exerciseID, size: min(drawing, 56))
                     VStack(alignment: .leading, spacing: 2) {
@@ -45,8 +47,8 @@ struct TodayLineup: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            if day.prescriptions.count > Self.shown {
-                let more = day.prescriptions.count - Self.shown
+            if day.prescriptions.count > shown {
+                let more = day.prescriptions.count - shown
                 Text(verbatim: more == 1 ? "1 more lift" : "\(more) more lifts").font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
             }

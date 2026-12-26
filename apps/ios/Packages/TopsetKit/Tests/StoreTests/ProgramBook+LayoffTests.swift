@@ -33,6 +33,15 @@ extension ProgramBookTests {
         #expect(book.layoff(of: program, at: after) == Layoff(week: 3, of: 8))
     }
 
+    @Test("a program started and never trained waits too, with nothing to come back to")
+    func layoffNeverTrained() throws {
+        let layoff = try #require(book.layoff(of: try trained(on: []), at: try day("2026-10-20")))
+        #expect(layoff.week == 1)
+        #expect(layoff.isFirst)
+        let trained = try trained(on: ["2026-10-07"])
+        #expect(try book.layoff(of: trained, at: day("2026-10-28"))?.isFirst == false)
+    }
+
     @Test("a week left half done is the one to pick up, and a long break starts lighter")
     func layoffUnfinishedWeek() throws {
         let program = try trained(on: ["2026-10-07"])

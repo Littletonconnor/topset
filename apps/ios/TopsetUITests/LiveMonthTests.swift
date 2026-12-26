@@ -125,6 +125,7 @@ final class LiveMonthTests: XCTestCase {
         phone.launch()
         Launch.settle(4)
         phone.keepPage("today-draft")
+        phone.tap("Show ", within: 1, optional: true)
         if phone.tap("Review", within: 5) {
             phone.keepPage("review", screens: 6)
             phone.tap("Accept")
